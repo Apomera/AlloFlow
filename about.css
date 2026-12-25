@@ -169,7 +169,7 @@
     margin: 26px 0 24px;
     padding: 22px;
     border: 1px solid #a5b4fc;
-    border-left: 5px solid #4f46e5;
+    border-inline-start: 5px solid #4f46e5;
     border-radius: 12px;
     background: #eef2ff;
 }
@@ -226,7 +226,7 @@
 .about-note {
     margin: 24px 0 0;
     padding: 17px 19px;
-    border-left: 4px solid #0f766e;
+    border-inline-start: 4px solid #0f766e;
     background: #f0fdfa;
     color: #334155;
     line-height: 1.68;
@@ -479,13 +479,14 @@
 :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .about-answer-list article {
     background: var(--site-surface);
 }
-:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.about-table-wrap, .about-card, .about-callout, .about-answer-list, .about-actions .btn-primary, .about-actions .btn-secondary) {
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.about-table-wrap, .about-card, .about-callout, .about-answer-list),
+:is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) .about-actions :is(.btn-primary, .btn-secondary) {
     border-width: 2px;
     transition: none;
 }
 :is(html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(.about-callout, .about-note) {
-    border-left-width: 5px;
-    border-left-color: #ffff00;
+    border-inline-start-width: 5px;
+    border-inline-start-color: #ffff00;
 }
 @media (prefers-contrast: more) {
     .about-table-wrap, .about-card, .about-callout, .about-answer-list { border-width: 2px; }

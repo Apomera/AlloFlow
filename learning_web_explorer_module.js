@@ -49,6 +49,7 @@
       SC + ' :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }',
       '@media (forced-colors: active) { ' + SC + ' :is(button,[role="tab"],[role="button"],input,select,textarea,summary,a):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } ' + SC + ' button, ' + SC + ' input, ' + SC + ' select, ' + SC + ' table, ' + SC + ' th, ' + SC + ' td { border-color: CanvasText !important; } }',
       '@media (prefers-reduced-motion: reduce) { ' + SC + ' * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }',
+      '@media print { ' + SC + ' { display: none !important; } }',
       '@media screen {',
       rtRules,
       on(DARK, '') + ' { background-color: #0f172a !important; color: #f1f5f9 !important; border-color: #334155 !important; }',

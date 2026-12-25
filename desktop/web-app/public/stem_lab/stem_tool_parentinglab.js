@@ -728,6 +728,544 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
     } catch (_) {}
   }
 
+  // ── Pure Developmental Effect-Size & Evidence Precision Engine ──
+  function _plErf(x) {
+    var sign = x < 0 ? -1 : 1;
+    var ax = Math.abs(x);
+    var t = 1 / (1 + 0.3275911 * ax);
+    var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-ax * ax);
+    return sign * y;
+  }
+  function normalCdf(z) {
+    var v = Number(z);
+    if (!isFinite(v)) return v > 0 ? 1 : 0;
+    return 0.5 * (1 + _plErf(v / Math.SQRT2));
+  }
+  function normalPdf(z) {
+    var v = Number(z);
+    if (!isFinite(v)) return 0;
+    return Math.exp(-0.5 * v * v) / Math.sqrt(2 * Math.PI);
+  }
+
+  var PL_EVIDENCE_PRESETS = [
+    { id: 'null_myth', label: 'No Effect (d=0.00)', cohenD: 0.0, sampleN: 240, evidenceTier: 'popular' },
+    { id: 'small_meta', label: 'Small Assoc. (d=0.20)', cohenD: 0.2, sampleN: 600, evidenceTier: 'meta' },
+    { id: 'mod_rct', label: 'PCIT / PMT (d=0.50)', cohenD: 0.5, sampleN: 160, evidenceTier: 'rct' },
+    { id: 'large_rct', label: 'Targeted RCT (d=0.80)', cohenD: 0.8, sampleN: 120, evidenceTier: 'rct' }
+  ];
+
+  function computeEffectSizeOverlap(opts) {
+    opts = (opts && typeof opts === 'object') ? opts : {};
+    var rawD = Number(opts.cohenD);
+    var d = isFinite(rawD) ? Math.max(-3, Math.min(3, rawD)) : 0.5;
+    var rawN = Number(opts.sampleN);
+    var sampleN = (isFinite(rawN) && rawN >= 4) ? Math.round(rawN) : 120;
+    var tierKey = String(opts.evidenceTier || 'rct').toLowerCase();
+    if (!BADGES[tierKey]) tierKey = 'rct';
+    var tierMeta = BADGES[tierKey];
+
+    // Exact distributional identities
+    var u3 = normalCdf(d);
+    var cles = normalCdf(d / Math.SQRT2);
+    var overlap = 2 * normalCdf(-Math.abs(d) / 2);
+    var nonOverlap = Math.max(0, 1 - overlap);
+
+    // Hedges-Olkin SE(d) for balanced two-group design n1 = n2 = N/2:
+    // SE(d) = sqrt((4 + d^2 / 2) / N) — scales strictly as 1 / sqrt(N).
+    var se = Math.sqrt((4 + (d * d) / 2) / sampleN);
+    var z95 = 1.959963984540054;
+    var ci95HalfWidth = z95 * se;
+    var ci95Width = 2 * ci95HalfWidth;
+    var ci95Low = d - ci95HalfWidth;
+    var ci95High = d + ci95HalfWidth;
+    var spansZero = ci95Low <= 0 && ci95High >= 0;
+
+    var magnitude = Math.abs(d) < 0.1 ? 'negligible' : (Math.abs(d) < 0.35 ? 'small' : (Math.abs(d) < 0.65 ? 'moderate' : 'large'));
+    var minX = Math.min(-3.5, d - 3.5);
+    var maxX = Math.max(3.5, d + 3.5);
+    var steps = 60;
+    var controlCurve = [];
+    var treatmentCurve = [];
+    for (var i = 0; i <= steps; i++) {
+      var x = minX + (maxX - minX) * (i / steps);
+      controlCurve.push({ x: x, y: normalPdf(x) });
+      treatmentCurve.push({ x: x, y: normalPdf(x - d) });
+    }
+
+    return {
+      cohenD: d,
+      sampleN: sampleN,
+      evidenceTier: tierKey,
+      evidenceLabel: tierMeta.label,
+      evidenceMeaning: tierMeta.meaning,
+      u3: u3,
+      u3Pct: u3 * 100,
+      cles: cles,
+      clesPct: cles * 100,
+      overlap: overlap,
+      overlapPct: overlap * 100,
+      nonOverlap: nonOverlap,
+      nonOverlapPct: nonOverlap * 100,
+      standardError: se,
+      ci95HalfWidth: ci95HalfWidth,
+      ci95Width: ci95Width,
+      ci95Low: ci95Low,
+      ci95High: ci95High,
+      spansZero: spansZero,
+      magnitude: magnitude,
+      xRange: [minX, maxX],
+      controlCurve: controlCurve,
+      treatmentCurve: treatmentCurve
+    };
+  }
+
+  function _plClampedDpr() {
+    var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio))
+      ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _plIsReducedMotion(propRM) {
+    if (propRM === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+        if (typeof document.querySelector === 'function' && document.querySelector('.reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq && mq.matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _plStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName) : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000',
+        canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff',
+        muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00',
+        buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#00ff00',
+        ctrl: '#00ffff', treat: '#ffff00', overlapFill: 'rgba(0,255,0,0.28)', ciCol: '#00ff00', grid: '#333333'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#0f172a',
+        canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc',
+        muted: (p && p.muted) || '#94a3b8',
+        border: (p && p.border) || '#334155',
+        buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        ctrl: '#38bdf8', treat: '#fb7185', overlapFill: 'rgba(167,139,250,0.28)', ciCol: '#34d399', grid: '#1e293b'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#f8fafc',
+      canvas: (p && p.canvas) || '#ffffff',
+      ink: (p && p.ink) || '#0f172a',
+      muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1',
+      buttonBg: (p && p.buttonBg) || '#f1f5f9',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      ctrl: '#0284c7', treat: '#be123c', overlapFill: 'rgba(124,58,237,0.20)', ciCol: '#047857', grid: '#e2e8f0'
+    };
+  }
+
+  function ParentingEvidenceCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var propRM = !!(props && props.reduceMotion);
+    var pal = _plStemPalette(isDark, isContrast);
+
+    var stD = React.useState(0.5); var cohenD = stD[0], setCohenD = stD[1];
+    var stN = React.useState(160); var sampleN = stN[0], setSampleN = stN[1];
+    var stTier = React.useState('rct'); var tier = stTier[0], setTier = stTier[1];
+    var stBoxW = React.useState(520); var boxW = stBoxW[0], setBoxW = stBoxW[1];
+    var stDesc = React.useState(''); var gaDesc = stDesc[0], setGaDesc = stDesc[1];
+    var stStep = React.useState(0); var stepIdx = stStep[0], setStepIdx = stStep[1];
+    var stPlay = React.useState(false); var isSonifying = stPlay[0], setIsSonifying = stPlay[1];
+    var stAnim = React.useState(false); var animating = stAnim[0], setAnimating = stAnim[1];
+    var stMorph = React.useState(1); var morphT = stMorph[0], setMorphT = stMorph[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var stats = computeEffectSizeOverlap({ cohenD: cohenD, sampleN: sampleN, evidenceTier: tier });
+    var gaSamples = stats.treatmentCurve.filter(function (_, idx) { return idx % 3 === 0; }).map(function (pt, idx) {
+      return { x: Number(pt.x.toFixed(2)), y: Number(pt.y.toFixed(3)), label: 'z=' + pt.x.toFixed(1) };
+    });
+
+    React.useEffect(function () {
+      var el = wrapRef.current;
+      if (!el) return undefined;
+      var measure = function () {
+        var w = el.clientWidth || 520;
+        setBoxW(Math.max(260, Math.min(820, Math.round(w))));
+      };
+      measure();
+      var RO = (typeof ResizeObserver === 'function')
+        ? ResizeObserver
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? window.ResizeObserver : null);
+      if (RO) {
+        var ro = new RO(measure);
+        ro.observe(el);
+        return function () { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function () { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function () {
+      if (!animating) return undefined;
+      if (_plIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+        setMorphT(1);
+        setAnimating(false);
+        return undefined;
+      }
+      var rafId = null;
+      var t0 = null;
+      var tick = function (now) {
+        if (_plIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+          setMorphT(1);
+          setAnimating(false);
+          return;
+        }
+        if (t0 === null) t0 = now;
+        var prog = Math.min(1, (now - t0) / 1100);
+        setMorphT(prog);
+        if (prog < 1) rafId = window.requestAnimationFrame(tick);
+        else setAnimating(false);
+      };
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setMorphT(1);
+        setAnimating(false);
+      }
+      return function () {
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+      };
+    }, [animating, propRM]);
+
+    React.useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, boxW);
+      var cssH = 248;
+      var dpr = _plClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var effD = cohenD * Math.max(0, Math.min(1, morphT));
+      var cur = computeEffectSizeOverlap({ cohenD: effD, sampleN: sampleN, evidenceTier: tier });
+      var padL = 28, padR = 20, baseY = 176, topY = 26;
+      var plotW = cssW - padL - padR;
+      var xMin = cur.xRange[0], xMax = cur.xRange[1];
+      var toX = function (x) { return padL + ((x - xMin) / Math.max(0.1, xMax - xMin)) * plotW; };
+      var toY = function (y) { return baseY - (y / 0.42) * (baseY - topY); };
+
+      // Grid & baseline
+      ctx2.strokeStyle = pal.grid;
+      ctx2.lineWidth = 1;
+      for (var gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+        var px = toX(gx);
+        ctx2.beginPath();
+        if (typeof ctx2.moveTo === 'function') ctx2.moveTo(px, topY);
+        if (typeof ctx2.lineTo === 'function') ctx2.lineTo(px, baseY);
+        ctx2.stroke();
+      }
+      ctx2.strokeStyle = pal.muted;
+      ctx2.lineWidth = 1.4;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(padL, baseY);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(cssW - padR, baseY);
+      ctx2.stroke();
+
+      // Overlap area fill: min(pdf(x), pdf(x - d))
+      ctx2.fillStyle = pal.overlapFill;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(toX(cur.controlCurve[0].x), baseY);
+      for (var oi = 0; oi < cur.controlCurve.length; oi++) {
+        var ox = cur.controlCurve[oi].x;
+        var oy = Math.min(cur.controlCurve[oi].y, cur.treatmentCurve[oi].y);
+        if (typeof ctx2.lineTo === 'function') ctx2.lineTo(toX(ox), toY(oy));
+      }
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(toX(cur.controlCurve[cur.controlCurve.length - 1].x), baseY);
+      if (typeof ctx2.closePath === 'function') ctx2.closePath();
+      if (typeof ctx2.fill === 'function') ctx2.fill();
+
+      // Control curve N(0,1)
+      ctx2.strokeStyle = pal.ctrl;
+      ctx2.lineWidth = 2.4;
+      ctx2.beginPath();
+      cur.controlCurve.forEach(function (pt, idx) {
+        if (idx === 0 && typeof ctx2.moveTo === 'function') ctx2.moveTo(toX(pt.x), toY(pt.y));
+        else if (typeof ctx2.lineTo === 'function') ctx2.lineTo(toX(pt.x), toY(pt.y));
+      });
+      ctx2.stroke();
+
+      // Treatment/Comparison curve N(d,1)
+      ctx2.strokeStyle = pal.treat;
+      ctx2.lineWidth = 2.6;
+      ctx2.beginPath();
+      cur.treatmentCurve.forEach(function (pt, idx) {
+        if (idx === 0 && typeof ctx2.moveTo === 'function') ctx2.moveTo(toX(pt.x), toY(pt.y));
+        else if (typeof ctx2.lineTo === 'function') ctx2.lineTo(toX(pt.x), toY(pt.y));
+      });
+      ctx2.stroke();
+
+      // Mean markers
+      if (typeof ctx2.save === 'function') ctx2.save();
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 3]);
+      ctx2.strokeStyle = pal.ctrl;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(toX(0), topY);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(toX(0), baseY);
+      ctx2.stroke();
+      ctx2.strokeStyle = pal.treat;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(toX(effD), topY);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(toX(effD), baseY);
+      ctx2.stroke();
+      if (typeof ctx2.restore === 'function') ctx2.restore();
+
+      // 95% CI precision bar under axis (width ~ 1 / sqrt(N))
+      var ciY = 214;
+      var ciLeft = toX(cur.ci95Low);
+      var ciRight = toX(cur.ci95High);
+      ctx2.strokeStyle = pal.ciCol;
+      ctx2.lineWidth = 3;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(ciLeft, ciY);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(ciRight, ciY);
+      ctx2.stroke();
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(ciLeft, ciY - 6);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(ciLeft, ciY + 6);
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(ciRight, ciY - 6);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(ciRight, ciY + 6);
+      ctx2.stroke();
+      ctx2.fillStyle = pal.treat;
+      ctx2.beginPath();
+      ctx2.arc(toX(effD), ciY, 4.5, 0, Math.PI * 2);
+      if (typeof ctx2.fill === 'function') ctx2.fill();
+
+      // Stepped sample indicator
+      if (gaSamples.length > 0) {
+        var sp = gaSamples[stepIdx % gaSamples.length];
+        ctx2.strokeStyle = pal.ink;
+        ctx2.lineWidth = 2;
+        ctx2.beginPath();
+        ctx2.arc(toX(sp.x), toY(sp.y), 6, 0, Math.PI * 2);
+        ctx2.stroke();
+      }
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Overlap ' + cur.overlapPct.toFixed(1) + '% \u00B7 U\u2083 ' + cur.u3Pct.toFixed(1) + '% \u00B7 CLES ' + cur.clesPct.toFixed(1) + '%', padL, 16);
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '11px system-ui, sans-serif';
+        ctx2.fillText('95% CI [' + cur.ci95Low.toFixed(2) + ', ' + cur.ci95High.toFixed(2) + '] (N=' + sampleN + ', width=' + cur.ci95Width.toFixed(2) + ')', padL, 238);
+      }
+    }, [boxW, cohenD, sampleN, tier, morphT, stepIdx, isDark, isContrast]);
+
+    var getGA = function () {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    };
+    var handleDescribe = function () {
+      var ga = getGA();
+      var summary = 'Cohen d = ' + stats.cohenD.toFixed(2) + ' (' + stats.evidenceLabel + '), U3 = ' + stats.u3Pct.toFixed(1) + '%, CLES = ' + stats.clesPct.toFixed(1) + '%, overlap = ' + stats.overlapPct.toFixed(1) + '%, 95% CI width = ' + stats.ci95Width.toFixed(2) + ' at N = ' + stats.sampleN + '.';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var r = ga.describeGraph(gaSamples, { name: 'Effect-size overlap curve', xLabel: 'z-score', yLabel: 'density' });
+        if (r && r.text) summary = r.text + ' ' + summary;
+      }
+      setGaDesc(summary);
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
+      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
+    };
+    var handleSonify = function () {
+      var ga = getGA();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaDesc('Audio sonification helper unavailable in this environment.');
+        return;
+      }
+      if (isSonifying && typeof ga.stop === 'function') {
+        ga.stop();
+        setIsSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaSamples, { name: 'Effect-size distribution' });
+      ga.playPlan(plan, { key: 'parenting-effect-overlap' });
+      setIsSonifying(true);
+    };
+    var handleStepKeyDown = function (e) {
+      var ga = getGA();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaSamples,
+          index: stepIdx,
+          onMove: function (nextIdx) {
+            setStepIdx(nextIdx);
+            var pt = gaSamples[nextIdx];
+            var msg = pt && typeof ga.pointText === 'function' ? ga.pointText(pt) : ('Point ' + (nextIdx + 1));
+            setGaDesc(msg);
+            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
+          }
+        });
+      }
+    };
+
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        border: '1px solid ' + (active ? pal.treat : pal.border),
+        background: active ? pal.overlapFill : pal.buttonBg,
+        color: pal.buttonText,
+        fontWeight: 700,
+        fontSize: 12,
+        cursor: 'pointer'
+      };
+    };
+
+    return h('section', {
+      'data-pl-evidence-lab': 'true',
+      'aria-labelledby': 'pl-evidence-lab-heading',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 14,
+        padding: 14,
+        marginBottom: 16
+      }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+        h('div', null,
+          h('h3', { id: 'pl-evidence-lab-heading', style: { margin: 0, fontSize: 15, fontWeight: 800, color: pal.ink } },
+            'Effect-Size Overlap & Evidence Precision Explorer'),
+          h('p', { id: 'pl-evidence-lab-caption', style: { margin: '2px 0 0', fontSize: 12, color: pal.muted } },
+            'Group-average distributions (never a family score): d = ' + stats.cohenD.toFixed(2) + ' \u00B7 Overlap ' + stats.overlapPct.toFixed(1) + '% \u00B7 U\u2083 ' + stats.u3Pct.toFixed(1) + '% \u00B7 CLES ' + stats.clesPct.toFixed(1) + '%')
+        ),
+        h('button', {
+          type: 'button',
+          'data-pl-evidence-animate': 'true',
+          style: btnStyle(animating),
+          onClick: function () { setMorphT(0); setAnimating(true); }
+        }, 'Animate Shift 0 \u2192 d')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': 'pl-evidence-lab-heading',
+          'aria-describedby': 'pl-evidence-lab-caption',
+          'data-pl-evidence-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 248 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        PL_EVIDENCE_PRESETS.map(function (p) {
+          var active = Math.abs(cohenD - p.cohenD) < 0.01 && sampleN === p.sampleN && tier === p.evidenceTier;
+          return h('button', {
+            key: p.id,
+            type: 'button',
+            'data-pl-evidence-preset': p.id,
+            'aria-pressed': active ? 'true' : 'false',
+            style: btnStyle(active),
+            onClick: function () { setCohenD(p.cohenD); setSampleN(p.sampleN); setTier(p.evidenceTier); setMorphT(1); setAnimating(false); }
+          }, p.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: 'pl-cohen-d', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Effect Size Cohen\u2019s d = ' + cohenD.toFixed(2)),
+          h('input', {
+            id: 'pl-cohen-d', type: 'range', min: -1.2, max: 1.5, step: 0.05, value: cohenD,
+            style: { width: '100%' },
+            onChange: function (e) { setCohenD(Number(e.target.value)); setMorphT(1); }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'pl-sample-n', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Sample Size N = ' + sampleN + ' (95% CI width ' + stats.ci95Width.toFixed(2) + ')'),
+          h('input', {
+            id: 'pl-sample-n', type: 'range', min: 20, max: 2000, step: 20, value: sampleN,
+            style: { width: '100%' },
+            onChange: function (e) { setSampleN(Number(e.target.value)); }
+          })
+        )
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        Object.keys(BADGES).map(function (tk) {
+          return h('button', {
+            key: tk,
+            type: 'button',
+            'aria-pressed': tier === tk ? 'true' : 'false',
+            style: btnStyle(tier === tk),
+            onClick: function () { setTier(tk); }
+          }, BADGES[tk].short);
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-pl-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Graph'),
+        h('button', { type: 'button', 'data-pl-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Curves'),
+        h('button', {
+          type: 'button',
+          'data-pl-ga-step': 'true',
+          style: btnStyle(false),
+          onKeyDown: handleStepKeyDown,
+          onClick: function () {
+            var next = (stepIdx + 1) % Math.max(1, gaSamples.length);
+            setStepIdx(next);
+            var pt = gaSamples[next];
+            if (pt) setGaDesc('Stepped to ' + pt.label + ': density ' + pt.y.toFixed(3));
+          }
+        }, 'Step Curve (Arrows)')
+      ),
+      gaDesc ? h('p', { 'data-pl-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
+    );
+  }
+
+  var _PARENTING_LAB_PURE = Object.freeze({
+    computeEffectSizeOverlap: computeEffectSizeOverlap,
+    normalCdf: normalCdf,
+    normalPdf: normalPdf,
+    ParentingEvidenceCanvas: ParentingEvidenceCanvas,
+    EVIDENCE_PRESETS: PL_EVIDENCE_PRESETS
+  });
+  try { window.__alloParentingLabPure = _PARENTING_LAB_PURE; } catch (_) {}
+
   (function() {
     if (typeof document === 'undefined' || document.getElementById('allo-live-parentinglab')) return;
     var lr = document.createElement('div');
@@ -740,6 +1278,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
   })();
 
   window.StemLab.registerTool('parentingLab', {
+    themeMode: 'native',
+    _engine: _PARENTING_LAB_PURE,
     icon: '🫂',
     label: 'Science of Parenting Lab',
     desc: 'What the parenting literature actually says — and how to tell its strongest claims from its weakest. Warmth and structure as two dials (not four boxes), with a strength-of-evidence badge on every claim: RCT-supported, meta-analytic association, culturally moderated, or popular-but-not-supported. Strengths-based and non-diagnostic. Sister tool to BehaviorLab and Learning Lab.',
@@ -762,8 +1302,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
       var setStemLabTool = ctx.setStemLabTool;
       var announceToSR = (typeof ctx.announceToSR === 'function') ? ctx.announceToSR : srAnnounce;
       var awardXP = function(n, why) { if (ctx.awardXP) ctx.awardXP('parentingLab', n, why); };
-      var isContrast = !!ctx.isContrast;
-      var isDark = !isContrast && !!ctx.isDark;
+      var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
+      var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
 
       var d = labToolData.parentingLab || {};
       function setPL(patch) {
@@ -835,10 +1377,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
 
       // Palette — calm, warm; readable in light, dark, and high-contrast hosts.
       var pal = isContrast
-        ? { text: '#ffffff', muted: '#e5e7eb', card: '#000000', border: '#ffff00', panel: '#000000', accent: '#ffff00', btn: '#ffff00', btnText: '#000000' }
+        ? { text: (astPal && astPal.ink) || '#ffffff', muted: (astPal && astPal.muted) || '#e5e7eb', card: '#000000', border: (astPal && astPal.border) || '#ffff00', panel: (astPal && astPal.panel) || '#000000', accent: '#ffff00', btn: '#ffff00', btnText: '#000000' }
         : isDark
-          ? { text: '#f1f5f9', muted: '#94a3b8', card: 'rgba(244,63,94,0.07)', border: 'rgba(244,63,94,0.25)', panel: 'rgba(15,23,42,0.6)', accent: '#fb7185', btn: '#be123c', btnText: '#ffffff' }
-          : { text: '#1e293b', muted: '#475569', card: 'rgba(244,63,94,0.05)', border: 'rgba(244,63,94,0.25)', panel: '#ffffff', accent: '#be123c', btn: '#be123c', btnText: '#ffffff' };
+          ? { text: (astPal && astPal.ink) || '#f1f5f9', muted: (astPal && astPal.muted) || '#94a3b8', card: 'rgba(244,63,94,0.07)', border: 'rgba(244,63,94,0.25)', panel: (astPal && astPal.panel) || 'rgba(15,23,42,0.6)', accent: '#fb7185', btn: '#be123c', btnText: '#ffffff' }
+          : { text: (astPal && astPal.ink) || '#1e293b', muted: (astPal && astPal.muted) || '#475569', card: 'rgba(244,63,94,0.05)', border: 'rgba(244,63,94,0.25)', panel: (astPal && astPal.surface) || '#ffffff', accent: '#be123c', btn: '#be123c', btnText: '#ffffff' };
 
       function badgeChip(key, size) {
         var b = BADGES[key]; if (!b) return null;
@@ -975,6 +1517,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('parentingLab')
           ),
           reviewBanner,
           badgeLegend(),
+          h(ParentingEvidenceCanvas, { React: React, isDark: isDark, isContrast: isContrast, reduceMotion: !!ctx.reduceMotion, announceToSR: announceToSR }),
           h('button', { type: 'button',
             onClick: function() { setPL({ view: 'm1' }); announceToSR(__alloT('stem.parentingLab.m1_open_sr', 'Opened module one: warmth and structure.')); },
             className: 'w-full text-left rounded-2xl p-4 mb-3 transition-all motion-reduce:transition-none hover:shadow-md',

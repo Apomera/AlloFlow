@@ -414,7 +414,7 @@
     put('measure-info', (s.digital ? 'Student file' : 'Adult scored') + ' · ' + s.unit + ' · 3 benchmarks and ' +
       (F.list(key).length - 3) + ' candidate monitoring forms. ' +
       (['orf', 'maze'].includes(key) ? 'Maze and oral reading share passages. Assign distinct texts if using both.'
-        : key === 'arithmetic' ? 'Whole-number fluency only. Use separate evidence for algebra.' : 'Form comparability requires local study.'));
+        : key === 'arithmetic' ? 'Secondary computation (signed integers, exponents/order of operations, percents/fractions of whole numbers, and multi-digit operations). Use Secondary Math or Placement for full algebra and geometry.' : 'Form comparability requires local study.'));
   }
   function windows(dates) {
     $('windows').replaceChildren(...F.seasons.map((s, i) => {
@@ -1543,6 +1543,39 @@
     notify('Restricted day list includes all calendar and extra days. Keep it with authorized staff.');
   });
   on('print-delivery', () => print(heading('Instructional delivery'), $('delivery-report')));
+  const RTI_MATH_STUDIO_SKILLS = Object.freeze([
+    ['Core Skills (18)', [
+      ['parts', 'Split a set'], ['ten', 'Complete a ten'], ['teen', 'Build teen numbers'],
+      ['bridge', 'Make ten to add'], ['back', 'Subtract through ten'], ['trade', 'Regroup ten ones'],
+      ['groups', 'Count equal groups'], ['share', 'Share equally'], ['half', 'Find half of a set'],
+      ['tenths', 'Connect tenths to percent'], ['story', 'Find the change'], ['box', 'Solve for a missing part'],
+      ['line', 'Count on a number line'], ['columns', 'Add tens and ones'], ['unbundle', 'Exchange a ten to subtract'],
+      ['quarters', 'Find one quarter'], ['fraction', 'Find several equal parts'], ['factor', 'Find a missing factor'],
+    ]],
+    ['Worksheet & Upper-Grade Skills (32)', [
+      ['makeWhole', 'Complete a whole'], ['equivalent', 'Make equivalent fractions'], ['compareHalf', 'Compare with one half'],
+      ['equivalentScale', 'Equivalent fractions (×3, ×4 & simplify)'], ['mixedImproper', 'Mixed numbers & improper fractions'],
+      ['fractionOps', 'Multiply & divide fractions'], ['columnSubtract', 'Subtract tens and ones · no trade'],
+      ['regroupAdd', 'Add two-digit numbers · regroup'], ['regroupSubtract', 'Subtract two-digit numbers · trade'],
+      ['doubles', 'Add doubles'], ['nearDoubles', 'Add near doubles'], ['startMinus', 'Find the starting amount (subtraction)'],
+      ['missingTake', 'Find the amount taken away'], ['startDivide', 'Find the total in equal groups'],
+      ['missingGroups', 'Find the number of equal groups'], ['wideAdd', 'Add 3- and 4-digit numbers · no regrouping'],
+      ['carryPlaces', 'Add 3- and 4-digit numbers · regroup'], ['wideSubtract', 'Subtract 3- and 4-digit numbers · no trade'],
+      ['tradePlaces', 'Subtract 3- and 4-digit numbers · trade'], ['crossZeros', 'Subtract across zeros'],
+      ['fiveGroups', 'Multiply from five groups'], ['splitTimes', 'Multiply by tens and ones (area model)'],
+      ['areaTwoDigit', '2-digit × 2-digit area-model multiplication'], ['shareTens', 'Divide by place · no trade'],
+      ['shareTrade', 'Divide by place · trade tens'], ['shareRemainders', 'Divide with remainders'],
+      ['shareThreeDigit', '3-digit ÷ 1-digit by place'], ['decimalAdd', 'Add decimals (tenths & hundredths)'],
+      ['decimalSubtract', 'Subtract decimals (tenths & hundredths)'], ['signedOps', 'Signed integer operations on the number line'],
+      ['ratioRate', 'Ratios & unit rates'], ['linearEq', '1-step & 2-step linear equations'],
+    ]],
+  ]);
+  function cleanRtiStudentCode(rawCode) {
+    let cur = '';
+    const src = String(rawCode || '');
+    try { cur = (src.normalize ? src.normalize('NFC') : src).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { cur = src.replace(/[^\w .-]+/g, ''); }
+    return cur.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
+  }
   function syncDiLinksForMeasure(measure) {
     const diLink = $('rti-di-script-link');
     const teachLink = $('rti-teach-sounds-link');
@@ -1551,6 +1584,8 @@
     const mId = String(measure).toLowerCase();
     const isMathMeasure = /math|arithmetic|math_comp|computation|missing_?num|^missing$|quantity|qd|mn|frac|word.?prob/.test(mId)
       && !/read|lit|vocab|maze|orf|nwf|lnf|ran|phon|sound/.test(mId);
+    const isSecondaryMath = isMathMeasure && (/arithmetic|secondary|algebra|geom/.test(mId) || (db && db.config && Number(db.config.grade) >= 6));
+    const curCode = cleanRtiStudentCode(val('student'));
     if (diLink) {
       diLink.href = /maze/.test(mId) ? 'packets-maze.html#practice-mode&script=1'
         : /vocab/.test(mId) ? 'packets-vocab.html#practice-mode&script=1'
@@ -1633,13 +1668,115 @@
         } else if (/word.?prob/.test(mId)) {
           mathTeachLink.href = 'packets-word-problem-teach.html';
           mathTeachLink.textContent = 'Teach word-problem schemas live';
+        } else if (isSecondaryMath) {
+          mathTeachLink.href = 'packets-number-line-teach.html' + (curCode ? ('#learners=' + encodeURIComponent(curCode)) : '');
+          mathTeachLink.textContent = 'Teach integers on number line live';
         } else {
           mathTeachLink.href = 'packets-math-teach.html';
           mathTeachLink.textContent = 'Teach math facts live';
         }
       }
+      if (mathTeachLink.parentNode) {
+        let visLink = $('rti-visual-studio-link');
+        if (!visLink) {
+          visLink = document.createElement('a');
+          visLink.className = 'btn';
+          visLink.id = 'rti-visual-studio-link';
+          visLink.setAttribute('data-rti-visual-studio', '1');
+          visLink.target = '_blank';
+          visLink.rel = 'noopener';
+          mathTeachLink.parentNode.insertBefore(visLink, mathTeachLink.nextSibling);
+        }
+        visLink.hidden = !isMathMeasure;
+        if (isMathMeasure) {
+          const learnerQ = curCode ? ('#learners=' + encodeURIComponent(curCode)) : '';
+          if (isSecondaryMath) {
+            visLink.href = 'packets-math-secondary.html' + (curCode ? ('#strand=rational&learners=' + encodeURIComponent(curCode)) : '#strand=rational');
+            visLink.textContent = 'Open Secondary Math Studio (6–12)';
+          } else if (/quantity|qd/.test(mId)) {
+            visLink.href = 'packets-place-value-teach.html' + learnerQ;
+            visLink.textContent = 'Open Place-Value Teach Studio';
+          } else if (/missing|mn/.test(mId)) {
+            visLink.href = 'packets-balance-teach.html' + learnerQ;
+            visLink.textContent = 'Open Balance-Scale Teach Studio';
+          } else {
+            visLink.href = 'packets-math-routines.html' + learnerQ;
+            visLink.textContent = 'Open Visual Math Lessons';
+          }
+        }
+        let plLink = $('rti-placement-link');
+        if (!plLink) {
+          plLink = document.createElement('a');
+          plLink.className = 'btn';
+          plLink.id = 'rti-placement-link';
+          plLink.setAttribute('data-rti-math-placement', '1');
+          plLink.target = '_blank';
+          plLink.rel = 'noopener';
+          visLink.parentNode.insertBefore(plLink, visLink.nextSibling);
+        }
+        plLink.hidden = !isSecondaryMath;
+        if (isSecondaryMath) {
+          plLink.href = 'packets-math-placement.html' + (curCode ? ('#learners=' + encodeURIComponent(curCode)) : '');
+          plLink.textContent = 'Open 6–12 Math Placement Check';
+        }
+        let studioBar = $('rti-math-studio-picker');
+        const actionsRow = mathTeachLink.parentNode;
+        if (!studioBar && actionsRow && actionsRow.parentNode) {
+          studioBar = el('div', null, 'rti-actions');
+          studioBar.id = 'rti-math-studio-picker';
+          studioBar.setAttribute('data-rti-math-studio-picker', '1');
+          const lbl = el('label', 'Math Intervention Studio (50 skills)');
+          const sel = el('select');
+          sel.id = 'rti-math-studio-skill';
+          sel.setAttribute('aria-label', 'Math Intervention Studio skill');
+          for (const [grpLabel, list] of RTI_MATH_STUDIO_SKILLS) {
+            const og = document.createElement('optgroup');
+            og.label = grpLabel;
+            for (const [sid, title] of list) {
+              const opt = el('option', title);
+              opt.value = sid;
+              og.append(opt);
+            }
+            sel.append(og);
+          }
+          lbl.append(sel);
+          const openBtn = document.createElement('a');
+          openBtn.className = 'btn';
+          openBtn.id = 'rti-math-studio-open';
+          openBtn.setAttribute('data-rti-math-studio-open', '1');
+          openBtn.target = '_blank';
+          openBtn.rel = 'noopener';
+          openBtn.textContent = 'Open Math Studio skill';
+          const syncStudioHref = () => {
+            const sid = sel.value || 'bridge';
+            const who = cleanRtiStudentCode(val('student'));
+            openBtn.href = 'packets-math-studio.html#from=rti&skill=' + encodeURIComponent(sid) + (who ? ('&learners=' + encodeURIComponent(who)) : '');
+          };
+          sel.addEventListener('change', syncStudioHref);
+          studioBar.append(lbl, openBtn);
+          actionsRow.parentNode.insertBefore(studioBar, actionsRow.nextSibling);
+        }
+        if (studioBar) {
+          studioBar.hidden = !isMathMeasure;
+          const sel = $('rti-math-studio-skill');
+          const openBtn = $('rti-math-studio-open');
+          if (isMathMeasure && sel && openBtn) {
+            const defaultSkill = isSecondaryMath ? 'signedOps'
+              : /quantity|qd/.test(mId) ? 'unbundle'
+              : /missing|mn/.test(mId) ? 'box'
+              : /frac/.test(mId) ? 'equivalent'
+              : /word.?prob/.test(mId) ? 'story'
+              : 'bridge';
+            if (sel.dataset.measure !== mId) {
+              sel.value = defaultSkill;
+              sel.dataset.measure = mId;
+            }
+            openBtn.href = 'packets-math-studio.html#from=rti&skill=' + encodeURIComponent(sel.value || defaultSkill) + (curCode ? ('&learners=' + encodeURIComponent(curCode)) : '');
+          }
+        }
+      }
     }
-    const anchorForLb = mathTeachLink || teachLink || diLink;
+    const anchorForLb = $('rti-placement-link') || $('rti-visual-studio-link') || mathTeachLink || teachLink || diLink;
     if (anchorForLb && anchorForLb.parentNode) {
       let lbLink = $('rti-lesson-block-link');
       if (!lbLink) {
@@ -1653,7 +1790,9 @@
         anchorForLb.parentNode.insertBefore(lbLink, anchorForLb.nextSibling);
       }
       const lbSteps = isMathMeasure
-        ? (/quantity|qd/.test(mId)
+        ? (isSecondaryMath
+          ? ['5 | Signed Integers & Number Line | number_line | Model signed jumps and order of operations', '7 | Secondary Math Interactive Practice | math_secondary | Multi-step rational, algebra, or geometry practice', '3 | Computation Fluency Check | math_check | Progress check']
+          : /quantity|qd/.test(mId)
           ? ['8 | Place Value & Base-10 | place_value | Compare and decompose multi-digit numbers', '4 | Supporting Math Facts | math | Quick fluency warm-up', '3 | 1-Minute Math Check | math_check | Progress check']
           : /missing|mn/.test(mId)
             ? ['8 | Open Number Line & Missing Numbers | number_line | Solve missing-addend jumps visually', '4 | Balance-Scale Equivalence | balance | Reinforce relational equals sign', '3 | 1-Minute Math Check | math_check | Progress check']
@@ -1673,15 +1812,108 @@
                 : /nwf/.test(mId)
                   ? ['5 | Sound-by-Sound Word Chaining | chain | Tap and swap phonemes cleanly', '6 | Elkonin Sound-Box Dictation | spelling | Map and write CVC/blend words', '4 | Connected Fluency Read | fluency | Apply decoding to connected text']
                   : ['5 | Phonics & Sound Warm-Up | phonics | Watch -> Say -> Try target sounds', '5 | Word-Chain Practice | chain | Build rapid sound-symbol automaticity', '5 | Elkonin Sound-Box Dictation | spelling | Spell target patterns cleanly']);
-      const rawCode = String(val('student') || '');
-      let curCode = '';
-      try { curCode = (rawCode.normalize ? rawCode.normalize('NFC') : rawCode).replace(new RegExp('[^\\p{L}\\p{M}\\p{N} ._-]+', 'gu'), ''); } catch (_) { curCode = rawCode.replace(/[^\w .-]+/g, ''); }
-      curCode = curCode.replace(/\s+/g, ' ').trim().slice(0, 40).trim();
       const lbTitle = 'RTI Intervention Block (' + String(measure).replace(/\|/g, '-').slice(0, 50) + ')';
       lbLink.href = 'packets-lesson-block.html#title=' + encodeURIComponent(lbTitle)
         + '&steps=' + encodeURIComponent(lbSteps.join('\n'))
         + (curCode ? ('&learners=' + encodeURIComponent(curCode)) : '');
     }
+  }
+  const RTI_DIAG_ALIASES = {
+    negative_sign_flip: 'diag_sign_error',
+    diag_neg_sign: 'diag_sign_error',
+    diag_added_denoms: 'diag_frac_add_den',
+    fraction_decimal_error: 'diag_frac_add_den',
+    diag_inverse_sign: 'diag_eq_inverse',
+    relational_equals: 'diag_eq_inverse',
+    subtraction_missing_inversion: 'diag_eq_inverse',
+    diag_slope_invert: 'diag_slope_inverted_run_rise'
+  };
+  const RTI_DIAG_COACHING_FALLBACK = {
+    diag_order_ops_ltr: {
+      code: 'diag_order_ops_ltr',
+      concrete: 'Build equal groups with counters for the multiplication or division chunk first, then combine remaining single counters.',
+      representational: 'Draw a box around grouping symbols or the multiplication/division chunk before computing addition or subtraction.',
+      abstract: 'Rewrite the expression line by line replacing one boxed chunk at a time, then compare with the left-to-right attempt.'
+    },
+    diag_one_side_only: {
+      code: 'diag_one_side_only',
+      concrete: 'Place equal counter sets on both pans of a balance model and remove or add the same amount on both pans to keep them level.',
+      representational: 'Draw a vertical line through the equals sign and write the matching inverse step directly underneath both sides.',
+      abstract: 'Complete both sides before simplifying, then substitute the solution back into the original equation to verify equality.'
+    },
+    diag_wrong_inverse: {
+      code: 'diag_wrong_inverse',
+      concrete: 'Model the equation with algebra tiles or cups and counters; show that adding more counters grows the side instead of creating zero pairs.',
+      representational: 'Label the operation attached to the variable and draw an arrow to its opposite pair before solving.',
+      abstract: 'Apply the inverse operation to both sides, confirm the constant cancels to zero or one, and substitute to check.'
+    },
+    diag_distribute_second_term: {
+      code: 'diag_distribute_second_term',
+      concrete: 'Build repeated groups of the entire binomial with tiles so both inside terms scale together.',
+      representational: 'Sketch a 1-by-2 area-model rectangle with the outside factor on the left and both inside terms across the top.',
+      abstract: 'Draw distribution arcs from the outside factor to every term inside parentheses, record both partial products, and simplify.'
+    },
+    diag_inequality_flip_sign: {
+      code: 'diag_inequality_flip_sign',
+      concrete: 'Mark two numbers such as 2 and 5 on a number line, then reflect both across zero to -2 and -5 to see the order reverse.',
+      representational: 'Highlight the negative coefficient before dividing, circle the inequality symbol as a reversal reminder, and shade the solution ray.',
+      abstract: 'Solve the inequality, reverse the symbol when multiplying or dividing by a negative, and test a shaded value.'
+    },
+    diag_slope_inverted_run_rise: {
+      code: 'diag_slope_inverted_run_rise',
+      concrete: 'Walk up and over on a stair or pegboard grid, naming vertical height first and horizontal step second.',
+      representational: 'Draw a right-angled rise/run triangle between two plotted points, labeling the vertical leg "rise (change in y)" first.',
+      abstract: 'Write m = (y2 - y1) / (x2 - x1) before substituting coordinates, keeping y-values in the numerator and x-values in the denominator.'
+    },
+    diag_area_perimeter_swap: {
+      code: 'diag_area_perimeter_swap',
+      concrete: 'Cover the inside of a rectangle with square tiles for area, then trace the outer border with string for perimeter.',
+      representational: 'Label the grid with square units inside ("cover = area") and linear edge lengths around the outside ("fence = perimeter").',
+      abstract: 'Write the matching formula with explicit units (square units for area, linear units for perimeter) before calculating.'
+    },
+    diag_median_unsorted: {
+      code: 'diag_median_unsorted',
+      concrete: 'Write each data value on a slip of paper and line the slips up from smallest to largest before finding the middle.',
+      representational: 'Plot every value on a dot plot and cross off pairs from the lowest and highest ends inward toward the center.',
+      abstract: 'Rewrite the ordered dataset, verify the count matches, and take the middle value (or average of the two middle values).'
+    },
+    diag_sign_error: {
+      code: 'diag_sign_error',
+      concrete: 'Use two-color zero-pair chips (+1 yellow, -1 red) to pair and cancel opposites, then count the color that remains.',
+      representational: 'Mark zero on an open number line, place a starting dot, and draw a labeled arrow left for negative moves and right for positive moves.',
+      abstract: 'Predict the sign of the answer before computing magnitude, then verify whether the move crosses zero.'
+    },
+    diag_frac_add_den: {
+      code: 'diag_frac_add_den',
+      concrete: 'Align fraction strips of the same whole and trade pieces until both fractions use equal-size parts before joining them.',
+      representational: 'Draw two equal-length fraction bars partitioned into a common denominator so the piece size stays the same.',
+      abstract: 'Rename both fractions with a common denominator, add or subtract only the numerators, keep the common denominator, and simplify.'
+    },
+    diag_decimal_place: {
+      code: 'diag_decimal_place',
+      concrete: 'Model tenths with base-ten rods and hundredths with unit cubes so students trade 10 hundredths for 1 tenth before combining.',
+      representational: 'Write each number in a place-value grid with decimal points stacked vertically and trailing zeros filled in.',
+      abstract: 'Estimate with whole numbers first, align decimal points vertically, compute, and check reasonableness against the estimate.'
+    },
+    diag_eq_inverse: {
+      code: 'diag_eq_inverse',
+      concrete: 'Build the equation with balance counters and show how removing the known part reveals the unknown weight on the other pan.',
+      representational: 'Draw a two-pan balance sketch, name the inverse operation underneath both sides, and cross out the canceled constant.',
+      abstract: 'Isolate the variable step by step using inverse operations on both sides, then plug the answer back into the original equation to verify.'
+    }
+  };
+  function resolveRtiDiagCoaching(code) {
+    const raw = typeof code === 'string' ? code.trim().toLowerCase() : '';
+    if (!raw) return null;
+    const canonical = Object.prototype.hasOwnProperty.call(RTI_DIAG_ALIASES, raw) ? RTI_DIAG_ALIASES[raw] : raw;
+    const lib = window.AlloPacketMathInstruction;
+    if (lib && typeof lib.getDiagCoaching === 'function') {
+      const hit = lib.getDiagCoaching(canonical);
+      if (hit) return hit;
+    }
+    return Object.prototype.hasOwnProperty.call(RTI_DIAG_COACHING_FALLBACK, canonical)
+      ? Object.assign({}, RTI_DIAG_COACHING_FALLBACK[canonical])
+      : null;
   }
   function drawProgress() {
     const id = val('student'), area = $('progress'), spec = F.specs[db.config.measure];
@@ -1691,6 +1923,62 @@
     drawDelivery(id);
     if (!id) { area.append(el('p', 'Load the coded roster first.')); return; }
     const checked = T.audit(db), phases = T.progress(db, id, checked);
+    if (typeof T.mathDiagnostics === 'function') {
+      const studentDiag = T.mathDiagnostics(db, id, checked);
+      const cohortDiag = !studentDiag.patterns.length ? T.mathDiagnostics(db, null, checked) : null;
+      const shownDiag = studentDiag.patterns.length ? studentDiag : (cohortDiag && cohortDiag.patterns.length ? cohortDiag : null);
+      if (shownDiag && shownDiag.patterns.length) {
+        const headingText = studentDiag.patterns.length
+          ? 'Error-pattern cues for ' + id + ' (' + shownDiag.sessionsWithDiag + (shownDiag.sessionsWithDiag === 1 ? ' check' : ' checks') + ')'
+          : 'Group error-pattern cues across returned checks (' + shownDiag.sessionsWithDiag + (shownDiag.sessionsWithDiag === 1 ? ' check' : ' checks') + ')';
+        const whoEnc = cleanRtiStudentCode(id);
+        const rows = shownDiag.patterns.slice(0, 6).map(p => {
+          const actions = el('div', null, 'rti-actions');
+          const stLink = document.createElement('a');
+          stLink.className = 'btn btn-small';
+          stLink.target = '_blank';
+          stLink.rel = 'noopener';
+          stLink.href = p.studioHref;
+          stLink.textContent = p.studioLabel;
+          const msLink = document.createElement('a');
+          msLink.className = 'btn btn-small';
+          msLink.target = '_blank';
+          msLink.rel = 'noopener';
+          msLink.href = 'packets-math-studio.html#from=rti&skill=' + encodeURIComponent(p.studioSkill) + (whoEnc ? ('&learners=' + encodeURIComponent(whoEnc)) : '');
+          msLink.textContent = 'Math Studio (' + p.studioSkill + ')';
+          actions.append(stLink, msLink);
+          const coaching = resolveRtiDiagCoaching(p.code);
+          let cueCell = p.cue;
+          if (coaching) {
+            const cellWrap = el('div', null, 'rti-cra-cell');
+            cellWrap.append(el('p', p.cue));
+            const craCard = el('div', null, 'rti-cra-note cra-coaching-card');
+            craCard.setAttribute('data-rti-cra-code', coaching.code);
+            const steps = [
+              ['Concrete', coaching.concrete],
+              ['Representational', coaching.representational],
+              ['Abstract', coaching.abstract]
+            ];
+            for (const [stepName, stepText] of steps) {
+              if (!stepText) continue;
+              const line = el('p');
+              line.append(el('strong', stepName + ': '), document.createTextNode(stepText));
+              craCard.append(line);
+            }
+            cellWrap.append(craCard);
+            cueCell = cellWrap;
+          }
+          return [p.label, String(p.count), cueCell, actions];
+        });
+        area.append(table(headingText, ['Pattern', 'Count', 'Teaching cue', 'Targeted studio'], rows));
+        const topSkill = shownDiag.patterns[0].studioSkill;
+        const skillSel = $('rti-math-studio-skill'), studioBtn = $('rti-math-studio-open');
+        if (topSkill && skillSel && studioBtn && Array.from(skillSel.options).some(o => o.value === topSkill)) {
+          skillSel.value = topSkill;
+          studioBtn.href = 'packets-math-studio.html#from=rti&skill=' + encodeURIComponent(topSkill) + (whoEnc ? ('&learners=' + encodeURIComponent(whoEnc)) : '');
+        }
+      }
+    }
     $('next-probe').disabled = !!phases.at(-1)?.closed;
     if ($('follow-up').parentElement.open) drawFollowUp(checked);
     const first = phases[0]?.plan.date || '9999-12-31';

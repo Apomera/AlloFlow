@@ -7610,7 +7610,9 @@
       "move_right": "Deplase sou bò dwat"
     },
     "home": "Akèy",
-    "more": "Plis"
+    "more": "Plis",
+    "focus_mode": "Mòd konsantrasyon",
+    "focus": "Konsantrasyon"
   },
   "header": {
     "accessible": "Aksesib",
@@ -7897,7 +7899,23 @@
     "voice_fast_model_preparing": "Vwa rapid sou aparèy la ap prepare. Sa ap pran jis yon ti moman.",
     "voice_fast_model_saved": "Vwa rapid sou aparèy la anrejistre sou aparèy sa a. L ap kòmanse lè lekti a kòmanse.",
     "voice_fast_model_missing": "Vwa rapid sou aparèy yo (~2.3–6.5 MB chak) fonksyone lokalman epi yo konsève kota Gemini pou lòt lang.",
-    "voice_fast_model_get": "Prepare Vwa Rapid la"
+    "voice_fast_model_get": "Prepare Vwa Rapid la",
+    "quick_jump": "Sote rapid",
+    "audio_cache_cleared": "Kach lekti odyo tanporè a efase. Klip leson ki sove yo ak vwa ki telechaje yo rete.",
+    "audio_cache_already_clear": "Pa gen okenn kach lekti odyo tanporè ki aktif kounye a.",
+    "audio_cache_ready": "Pare",
+    "audio_cache_saved": "Sove sou aparèy la",
+    "audio_cache_not_downloaded": "Pa telechaje",
+    "audio_cache_title": "Vwa san entènèt & odyo sove",
+    "audio_cache_lesson_clips": "Klip leson sove yo",
+    "audio_cache_none": "Poko genyen",
+    "audio_cache_fast_voice": "Vwa rapid",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Vwa Piper yo",
+    "audio_cache_saved_short": "sove",
+    "audio_cache_whisper": "Antre Whisper",
+    "audio_cache_storage": "Espas depo navigatè a",
+    "audio_cache_clear_buffer": "Efase kach lekti tanporè a"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Bonjou! Mwen se AlloBot. M ap pataje konsèy pandan w ap travay.",
@@ -9598,7 +9616,8 @@
     "remediation_recent_cleared": "Rezilta resan yo efase. Kach odit yo, pwogrè pakèt ak paj yo, ak fichye ki ekspòte yo separe.",
     "remediation_recent_clear_failed": "Gen kèk rezilta resan ki pa t ka retire. Verifye aksè depo a epi eseye ankò.",
     "remediation_recent_deleted": "Rezilta sa a retire nan Travay resan yo.",
-    "remediation_no_recovery_download": "Mòd « Onglè sa a sèlman » limen. Pa gen okenn fichye rekiperasyon ki telechaje. Kite onglè a louvri pou eseye ankò."
+    "remediation_no_recovery_download": "Mòd « Onglè sa a sèlman » limen. Pa gen okenn fichye rekiperasyon ki telechaje. Kite onglè a louvri pou eseye ankò.",
+    "pop_up_blocked_downloaded": "Pop-up bloke — batch-remediation-dashboard.html telechaje pou ou ka louvri l epi enprime l."
   },
   "tour": {
     "skipped_unavailable": "Sote, pa disponib nan vi sa a: {steps}",
@@ -14656,7 +14675,12 @@
     "zoom_in": "Agrandi",
     "zoom_out": "Diminye",
     "blank_empty_hint": "Ajoute yon tit sijè anlè a, epi chwazi Ajoute seksyon pou bati òganizatè ou a.",
-    "placeholder_main_title": "Tit sijè a oswa òganizatè a..."
+    "placeholder_main_title": "Tit sijè a oswa òganizatè a...",
+    "add_step": "Ajoute etap",
+    "flow_empty_hint": "Kòmanse bati dyagram koule w la lè w ajoute premye etap la.",
+    "remove_step": "Retire etap",
+    "remove_detail": "Retire detay",
+    "add_detail": "Ajoute detay"
   },
   "scaffolds": {
     "title": "Sipò Ekriti",
@@ -20106,7 +20130,8 @@
       "remove_text_tooltip": "Retire tèks/etikèt soti nan imaj sa a",
       "refine_placeholder": "pa egzanp, fè li pi bèl",
       "remove_image_aria": "Retire imaj pou",
-      "upload_image_title": "Telechaje imaj sou aparèy la"
+      "upload_image_title": "Telechaje imaj sou aparèy la",
+      "read_error": "Pa t kapab li fichye imaj la."
     },
     "progression_label_default": "Lòd Sekansyèl",
     "order_by": "Ranje pa:",
@@ -20570,7 +20595,8 @@
     "student_online": "Konekte:",
     "moved_earlier": " deplase pi bonè",
     "moved_later": " deplase pi ta",
-    "resource_default": "Resous"
+    "resource_default": "Resous",
+    "group_fallback": "Gwoup"
   },
   "text_tools": {
     "click_to_add": "Klike pou ajoute nan glosè",
@@ -22237,7 +22263,8 @@
     "offline_note_placeholder": "Ekri pwen esansyèl ou kenbe a epi site yon detay [¶1]...",
     "source_passage_aria": "Pasaj sous leson an",
     "teachback_panel_aria": "Verifikasyon metriz an re-eksplikan",
-    "teachback_placeholder": "Ak pwòp mo pa m, sa a mache paske..."
+    "teachback_placeholder": "Ak pwòp mo pa m, sa a mache paske...",
+    "teachback_input_label": "Eksplike lide prensipal la ak pwòp mo pa w"
   },
   "live_polling": {
     "open_aria": "Louvri sondaj dirèk",
@@ -26355,7 +26382,35 @@
     "take_home_player_word_families_di_rime_cue": "Konsantre sou fen -{rime} — mo nan menm fanmi an pataje menm son final sa a.",
     "take_home_player_word_families_di_sound_cue": "Koute son final chak mo anvan ou chwazi.",
     "take_home_player_word_scramble_slow": "Tande l dousman",
-    "take_home_player_word_scramble_di_retry": "Bwat vèt yo nan bon plas la. Di mo a dousman pou mete lòt lèt yo."
+    "take_home_player_word_scramble_di_retry": "Bwat vèt yo nan bon plas la. Di mo a dousman pou mete lòt lèt yo.",
+    "live_pace_region_aria": "Rit atik sesyon an dirèk",
+    "live_pace_on": "Pwofesè a ap gide rit la: AKTIVE",
+    "live_pace_start": "Fè klas la mache ansanm",
+    "live_pace_hint": "Kenbe chak elèv ki konekte sou menm atik Son Mo yo.",
+    "live_pace_prev_aria": "Atik anvan nan rit la",
+    "live_pace_select_aria": "Mennen klas la nan atik mo a",
+    "live_pace_next_aria": "Pwochen atik nan rit la",
+    "live_pace_answered": "reponn",
+    "live_pace_synced": "Senkronize ak klas la",
+    "live_pace_release": "Lage nan pwòp rit yo",
+    "live_pace_released": "Klas la lage nan pratik sou pwòp rit yo.",
+    "live_pace_announced": "Klas la mete sou atik {n} sou {total}",
+    "live_pace_reveal": "Montre ansanm",
+    "live_pace_revealed": "Montre bay klas la",
+    "live_pace_revealed_short": "Montre",
+    "live_pace_revealed_announced": "Montre repons lan bay klas la: {word}",
+    "live_pace_hidden_announced": "Kache repons lan sou ekran elèv yo.",
+    "present_pace_on": "Rit klas la: AKTIVE",
+    "present_pace_start": "Gide rit klas la ak tablo a",
+    "student_paced_waiting": "Trè byen! Ap tann pwofesè w la montre pwochen atik la…",
+    "student_paced_following": "Ap suiv pwofesè w la · Atik {n} sou {total}",
+    "student_paced_following_short": "Ap suiv pwofesè w la",
+    "student_paced_moved": "Pwofesè a ale nan atik {n} sou {total} nan {activity}",
+    "student_paced_moved_short": "Pwofesè a ale nan pwochen atik la",
+    "student_paced_check_together": "Tcheke ansanm",
+    "student_paced_check_together_aria": "Tcheke repons lan ansanm ak pwofesè w la",
+    "student_paced_revealed_sr": "Pwofesè a montre repons lan: {word}",
+    "student_paced_revealed_sr_short": "Pwofesè a montre repons lan pou tcheke ansanm."
   },
   "escape_room": {
     "save_config": "Sove Konfigirasyon",
@@ -34850,6 +34905,9 @@
     },
     "narration": {
       "tool_voice_title": "Zouti sa a li byen fò pa defo — klike pou etenn narasyon an"
+    },
+    "timeline": {
+      "blurb": "Kole yon lekti — yon fèy istwa, yon biyografi, istwa yon dekouvèt syantifik — epi AI a jwenn evènman ki gen dat yo epi ranje yo tankou yon liy tan entèaktif ou ka woule epi pase ladan l etap pa etap. Trè bon pou fè yon tèks chaje tounen yon sekans klè."
     }
   },
   "educator_hub": {
@@ -47142,7 +47200,27 @@
     "clear_student_signal": "Efase siyal {name} te bay la",
     "session_count": "Elèv nan sesyon an: {count}",
     "synced_seconds": "Dènye senkronizasyon an te fèt sa gen {count} segonn",
-    "synced_minutes": "Dènye senkronizasyon an te fèt sa gen {count} minit"
+    "synced_minutes": "Dènye senkronizasyon an te fèt sa gen {count} minit",
+    "code_copied": "Kòd sesyon an kopye:",
+    "copy_code_aria": "Kopye kòd sesyon an",
+    "copy_code_title": "Kopye kòd sesyon an san fèmen Tablo an Dirèk la",
+    "connection_qr": "Koneksyon & QR",
+    "resume_screens_title": "Reprann ekran elèv yo",
+    "eyes_up_title": "Fè poz sou ekran elèv yo ak yon avi Je anlè",
+    "unlock_room_title": "Pèmèt nouvo elèv rantre",
+    "lock_room_title": "Fèmen sal la pou okenn nouvo elèv pa ka rantre",
+    "room_locked": "Fèmen",
+    "lock_room": "Fèmen sal la",
+    "hand_chime_on_title": "Yon ti son dou jwe lè yon elèv leve men l",
+    "hand_chime_off_title": "Aktive yon ti son dou lè yon elèv leve men l",
+    "hand_chime": "Son men",
+    "forget_student_title": "Bliye elèv ki dekonekte a nan lis la",
+    "remove_student_title": "Retire elèv la nan sesyon an dirèk sa a",
+    "forget_student": "Bliye",
+    "remove_student": "Retire",
+    "ws_paced_active": "Son Mo Pwofesè a ap gide rit la",
+    "item_label": "Atik",
+    "open_word_sounds": "Louvri Son Mo yo"
   },
   "live_lesson": {
     "activity_pulse": "Ritm aktivite a",
@@ -47295,7 +47373,16 @@
       "send_needs_time": "Voye bay elèv ki bezwen tan yo ({count})",
       "groups_active_summary": "{count} gwoup aktif",
       "saved_presets_count": "{count} modèl anrejistre"
-    }
+    },
+    "debrief_saved_html": "Rezime klas HTML ki pwoteje vi prive sove.",
+    "debrief_save_failed": "Pa t kapab sove rezime klas HTML ki pwoteje vi prive a.",
+    "debrief_copied": "Rezime klas ki pwoteje vi prive kopye.",
+    "debrief_copy_failed": "Pa t kapab kopye rezime klas ki pwoteje vi prive a.",
+    "spoken_walkthrough": "Apèsi Gid Pale (Prive)",
+    "save_debrief_html_aria": "Sove rezime klas HTML ki pwoteje vi prive",
+    "save_debrief_html": "📄 Sove Rezime HTML",
+    "copy_debrief_aria": "Kopye rezime klas ki pwoteje vi prive",
+    "copy_debrief": "📋 Kopye Rezime"
   },
   "live_signals": {
     "button": "✋ Siyal",
@@ -47438,7 +47525,9 @@
     "results": "Rezilta yo",
     "run": "Kouri verifikasyon platfòm",
     "storage_probe": "Teste stokaj aparèy la",
-    "storage_probe_hint": "Teste stokaj aparèy la sèlman verifye si navigatè sa a ka kenbe done. Pou wè, restore, oswa efase pake resous ou anrejistre yo, itilize Stokaj lokal ak telechajman anwo a."
+    "storage_probe_hint": "Teste stokaj aparèy la sèlman verifye si navigatè sa a ka kenbe done. Pou wè, restore, oswa efase pake resous ou anrejistre yo, itilize Stokaj lokal ak telechajman anwo a.",
+    "copied": "Kopye",
+    "copy_failed": "Kopi echwe"
   },
   "ptour": {
     "altformats_text": "Menm kontni aksesib la an tèks pare pou bray, ePub pou lizez, tèks senp, ak Markdown.\n**Poukisa sa enpòtan:** aksesibilite pa yon sèl fòma — yon elèv ki wè fèb ka bezwen tèks ePub ki adapte, tandiske transkriptè bray distri w la bezwen fichye pare pou bray la kòm pwen depa. Se fini vizit la — bouton ? a bay èd pou chak bouton nenpòt kote.",
@@ -48871,7 +48960,11 @@
     "admin_autofill": "Jeton administratè (li ranpli lè w kopye script la, oswa ou ka kole yon jeton ou deja genyen)",
     "update_setup_notice": "Pase nan v{version} pou senplifye konfigirasyon administratè a epi korije pwoblèm sekirite ak konfidansyalite. Jeton ki deja la yo, fichye Drive yo ak done klas la ap rete la. Kenbe menm URL deplwaman an.",
     "live_retry": "Bwat lèt an dirèk la pa t ka chaje. Li ap eseye ankò otomatikman.",
-    "pack_shared": "Pwofesè ou a pataje {count} resous — eksplore yo nan pakè ou a."
+    "pack_shared": "Pwofesè ou a pataje {count} resous — eksplore yo nan pakè ou a.",
+    "forget_student_title": "Bliye nan lis la",
+    "remove_student_title": "Retire nan sesyon an dirèk la",
+    "forget_student": "Bliye",
+    "remove_student": "Retire"
   },
   "standards_finder": {
     "ambiguous_framework": "Plizyè korespondans egzak. Chwazi kad ki konsène a.",

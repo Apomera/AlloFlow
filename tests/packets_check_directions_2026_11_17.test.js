@@ -33,6 +33,8 @@ const LINES = { qd: 'Tap the bigger number.', mn: 'Type the missing number.', on
   none: 'There is no clock. Take your time.', tries: 'You get one try for each one. You cannot go back.',
   mc: 'Type the answer to each one.', maze: 'Read the passage. At each blank, choose the one word out of three that makes the best sense in the sentence.',
   three: 'You have 3 minutes. Do as many as you can.',
+  // 2026-12-25 Wave 4: 5-minute (300s) custom preset duration recorded with Vertex AI Kore.
+  five: 'You have 5 minutes. Do as many as you can.',
   // 2026-11-30: the vocabulary check's directions (packet_vocab_builder.js vocabDirections) and the Adaptive Word Reading
   // Check's printed instruction lines (packet_cat_builder.js INSTRUCTION_LINES).
   vBlank: 'Read the sentence. Choose the word that fits in the blank.', vMeaning: 'Read the word. Choose what it means.',

@@ -1518,7 +1518,7 @@ function FaqView(props) {
     "aria-atomic": "true",
     className: "rounded-lg border border-cyan-200 bg-cyan-50 p-3 text-sm text-cyan-900"
   }, audioNotice), isPlaying && playingContentId === 'faq-active' && /*#__PURE__*/React.createElement("div", {
-    className: "sticky top-0 z-20 bg-white/95 backdrop-blur shadow-sm rounded-lg p-3 mb-4 border border-cyan-100 flex items-center justify-between animate-in motion-reduce:animate-none fade-in slide-in-from-top-2",
+    className: "no-print print:hidden sticky top-0 z-20 bg-white/95 backdrop-blur shadow-sm rounded-lg p-3 mb-4 border border-cyan-100 flex items-center justify-between animate-in motion-reduce:animate-none fade-in slide-in-from-top-2",
     "aria-busy": isGeneratingAudio
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-3",
@@ -1570,7 +1570,7 @@ function FaqView(props) {
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-bold text-xs uppercase px-1"
   }, label('common.stop', 'Stop'))))), isTeacherMode && /*#__PURE__*/React.createElement("div", {
-    className: "bg-cyan-50 p-4 rounded-lg border border-cyan-100 mb-6 flex justify-between items-center flex-wrap gap-4",
+    className: "no-print print:hidden bg-cyan-50 p-4 rounded-lg border border-cyan-100 mb-6 flex justify-between items-center flex-wrap gap-4",
     "data-help-key": "faq_goal_panel"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-cyan-800 max-w-xl"
@@ -1631,7 +1631,7 @@ function FaqView(props) {
   }), isEditingFaq ? t('common.done_editing') || 'Done Editing' : t('faq.edit') || 'Edit FAQ'))),
   // Show all / Hide all + Play all + Self-Check & Search controls (only when not editing — teacher needs everything visible to edit)
   !isEditingFaq && faqItems.length > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "space-y-2 mb-2"
+    className: "no-print print:hidden space-y-2 mb-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
   }, filteredFaqEntries.length > 0 && /*#__PURE__*/React.createElement("button", {
@@ -1805,14 +1805,14 @@ function FaqView(props) {
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "✕"))), /*#__PURE__*/React.createElement("span", {
-    className: "text-xs text-slate-600 italic ml-1"
+    className: "text-xs text-slate-600 italic ms-1"
   }, label('faq.disclosure_tip', 'Select Play all to listen straight through, or select any question or answer sentence to start there.'))), studyMode && /*#__PURE__*/React.createElement("div", {
     "data-faq-study-bar": true,
     className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1.5"
   }, /*#__PURE__*/React.createElement("span", {
-    className: "text-xs font-bold text-indigo-900 mr-1",
+    className: "text-xs font-bold text-indigo-900 me-1",
     role: "status",
     "aria-live": "polite"
   }, label('faq.study_progress', 'Checked {done} of {total}').replace('{done}', String(reviewedCount)).replace('{total}', String(faqItems.length))), [['all', label('faq.filter_all', 'All') + ' (' + faqItems.length + ')'], ['review', label('faq.filter_review', 'Review again') + ' (' + reviewCount + ')'], ['got-it', label('faq.filter_got_it', 'Got it') + ' (' + gotItCount + ')']].map(function (pair) {
@@ -1937,7 +1937,7 @@ function FaqView(props) {
         rows: getRows(faq.question_en || ''),
         placeholder: t('common.placeholder_question_trans')
       })), /*#__PURE__*/React.createElement("div", {
-        className: "bg-slate-50 p-3 rounded border-l-4 border-cyan-400 text-slate-600 text-sm space-y-2"
+        className: "bg-slate-50 p-3 rounded border-s-4 border-cyan-400 text-slate-600 text-sm space-y-2"
       }, /*#__PURE__*/React.createElement("textarea", {
         "aria-label": t('faq.edit_answer') || 'Edit FAQ answer',
         value: faq.answer ?? '',
@@ -2019,7 +2019,7 @@ function FaqView(props) {
       }), "(", bt(faq.question_en), ")"), /*#__PURE__*/React.createElement("div", {
         id: `faq-answer-${idx}`,
         hidden: !isExpanded,
-        className: "bg-slate-50 p-3 rounded border-l-4 border-cyan-400 text-slate-600 text-sm leading-relaxed animate-in motion-reduce:animate-none fade-in slide-in-from-top-1 duration-200"
+        className: "bg-slate-50 p-3 rounded border-s-4 border-cyan-400 text-slate-600 text-sm leading-relaxed animate-in motion-reduce:animate-none fade-in slide-in-from-top-1 duration-200"
       }, isExpanded && studyMode && tryDrafts[idx] && tryDrafts[idx].trim() && /*#__PURE__*/React.createElement("div", {
         "data-faq-try-compare": idx,
         className: "mb-2.5 rounded-md border border-indigo-200 bg-indigo-50/70 px-2.5 py-1.5 text-xs text-indigo-950"
@@ -2067,7 +2067,7 @@ function FaqView(props) {
       })(), isExpanded && !effectiveHideFaqTranslations && faq.answer_en && /*#__PURE__*/React.createElement("p", _extends({}, _faqTranslationAttributes(generatedContent), {
         className: "text-xs text-slate-600 mt-2 pt-2 border-t border-slate-200 italic"
       }), "(", bt(faq.answer_en), ")"), isExpanded && /*#__PURE__*/React.createElement("div", {
-        className: "mt-2 flex flex-wrap items-center justify-between gap-2"
+        className: "no-print print:hidden mt-2 flex flex-wrap items-center justify-between gap-2"
       }, studyMode ? /*#__PURE__*/React.createElement("div", {
         className: "flex flex-wrap items-center gap-1.5",
         role: "group",
@@ -2155,7 +2155,7 @@ function FaqView(props) {
         "aria-expanded": isExpanded,
         "aria-controls": `faq-answer-${idx}`,
         "aria-label": (isExpanded ? label('faq.collapse_answer_named', 'Hide answer: {question}') : label('faq.expand_answer_named', 'Show answer: {question}')).replace('{question}', () => faqQuestionName(faq) || label('faq.audio_item', 'FAQ') + ' ' + (idx + 1)),
-        className: "shrink-0 mt-2 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus-visible:ring-2 focus-visible:ring-cyan-600"
+        className: "no-print print:hidden shrink-0 mt-2 min-w-11 min-h-11 inline-flex items-center justify-center rounded text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus-visible:ring-2 focus-visible:ring-cyan-600"
       }, /*#__PURE__*/React.createElement("span", {
         className: "text-xs font-semibold"
       }, isExpanded ? label('faq.hide_answer_action', 'Hide answer') : label('faq.show_answer_action', 'Show answer')), /*#__PURE__*/React.createElement(ChevronDown, {

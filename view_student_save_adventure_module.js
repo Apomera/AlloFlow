@@ -58,6 +58,9 @@ const STUDENT_SAVE_ANIMATION_CSS = `
   .student-save-history-pulse { animation: none; }
   [data-student-save-adventure="true"], [data-student-save-adventure="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+@media print {
+  [data-student-save-adventure="true"], div.fixed:has(> [data-student-save-adventure="true"]) { display: none !important; }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-student-save-adventure="true"],
   [data-student-save-adventure="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -666,7 +669,7 @@ function StudentSaveAdventurePanel({
     /* @__PURE__ */ React.createElement(Sparkles, { size: 18, "aria-hidden": "true" }),
     " ",
     tr("adventure.start", "Start Adventure")
-  )) : /* @__PURE__ */ React.createElement("div", { className: cx("p-4 rounded-xl text-center", styles.livePanel), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("p", { className: cx("text-sm font-bold mb-1", styles.liveTitle) }, /* @__PURE__ */ React.createElement(Wifi, { size: 16, className: "inline mr-1 animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), " ", tr("session.live_active", "Live session active")), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs", styles.liveText) }, bt(sessionData?.democracy?.isActive ? tr("session.vote_prompt", "Vote on the next step") : tr("session.watch_prompt", "Watch the shared adventure")))), studentStoryAllowed && /* @__PURE__ */ React.createElement(
+  )) : /* @__PURE__ */ React.createElement("div", { className: cx("p-4 rounded-xl text-center", styles.livePanel), role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("p", { className: cx("text-sm font-bold mb-1", styles.liveTitle) }, /* @__PURE__ */ React.createElement(Wifi, { size: 16, className: "inline me-1 animate-pulse motion-reduce:animate-none", "aria-hidden": "true" }), " ", tr("session.live_active", "Live session active")), /* @__PURE__ */ React.createElement("p", { className: cx("text-xs", styles.liveText) }, bt(sessionData?.democracy?.isActive ? tr("session.vote_prompt", "Vote on the next step") : tr("session.watch_prompt", "Watch the shared adventure")))), studentStoryAllowed && /* @__PURE__ */ React.createElement(
     "button",
     {
       ref: storyBtnRef,

@@ -286,7 +286,7 @@
     font-size: 0.7rem;
     color: #cbd5e1;
     letter-spacing: 0.05em;
-    margin-left: 4px;
+    margin-inline-start: 4px;
 }
 
 .slide-progress {
@@ -358,7 +358,7 @@
 .node-text {
     fill: #f8fafc;
     font-family: 'Outfit', sans-serif;
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 600;
     text-anchor: middle;
 }
@@ -366,7 +366,7 @@
 .node-subtext {
     fill: #cbd5e1;
     font-family: 'Inter', sans-serif;
-    font-size: 12px;
+    font-size: 0.75rem;
     text-anchor: middle;
 }
 
@@ -601,3 +601,63 @@ i[data-lucide] { display: inline-block; flex-shrink: 0; vertical-align: middle; 
 .tour-listen h2 { font-size: 1.4rem; line-height: 1.3; margin: 0 0 8px; }
 .tour-listen p { line-height: 1.7; margin: 0 0 14px; }
 .tour-listen audio { display: block; width: 100%; }
+
+@media print {
+    #controls,
+    #progress-bar-container,
+    .tour-hero-links,
+    .tour-chapter-nav,
+    .tour-share-btn,
+    .tour-hint,
+    .tour-share-status,
+    .tour-listen audio {
+        display: none !important;
+    }
+
+    .tour-hero,
+    .tour-stage,
+    #slider-container {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        border: none !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    #slider-container .slide {
+        display: flex !important;
+        flex-direction: column !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        min-height: 0 !important;
+        padding: 1.25rem 0 !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+
+    #slider-container .slide h3,
+    #slider-container .slide p,
+    #slider-container .info-title,
+    #slider-container .info-desc,
+    #slider-container .stat-number,
+    #slider-container .stat-label,
+    #slider-container .slide-title-label {
+        color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
+    }
+
+    #slider-container .info-box,
+    #slider-container .stat-callout {
+        background: #f8fafc !important;
+        border: 1px solid #94a3b8 !important;
+        box-shadow: none !important;
+    }
+
+    #slider-container .slide-visual {
+        height: auto !important;
+        max-height: none !important;
+    }
+}

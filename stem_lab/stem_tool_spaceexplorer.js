@@ -58,6 +58,32 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   var _seReqGen = 0;
   var _seRetryTimer = null;
 
+  function seClampDpr(raw) {
+    var n = Number(raw);
+    if (!Number.isFinite(n) || n <= 0) return 1;
+    return Math.max(1, Math.min(2.5, n));
+  }
+  function seSyncCanvasHiDpi(canvas, cssW, cssH, dprOverride) {
+    var dpr = seClampDpr(dprOverride != null ? dprOverride : ((typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    var w = Math.max(1, Math.round(Number(cssW) || (canvas && canvas.offsetWidth) || 380));
+    var hgt = Math.max(1, Math.round(Number(cssH) || (canvas && canvas.offsetHeight) || 140));
+    var bw = Math.round(w * dpr);
+    var bh = Math.round(hgt * dpr);
+    if (canvas) {
+      if (canvas.width !== bw) canvas.width = bw;
+      if (canvas.height !== bh) canvas.height = bh;
+      if (canvas.setAttribute) canvas.setAttribute('data-se-dpr', String(dpr));
+      try {
+        var c2 = canvas.getContext && canvas.getContext('2d');
+        if (c2 && typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      } catch (_) {}
+    }
+    return { dpr: dpr, cssWidth: w, cssHeight: hgt, backingWidth: bw, backingHeight: bh };
+  }
+  if (typeof window !== 'undefined') {
+    window.__alloSpaceExplorerHiDpi = { clampDpr: seClampDpr, syncCanvasHiDpi: seSyncCanvasHiDpi };
+  }
+
   // ── Space Explorer Audio System (Fail-Silent Global Mute) ──
   var _seAC = null;
   var _seMuteListenerAttached = false;
@@ -3083,7 +3109,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     },
       h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' } },
         h('h3', { style: { margin: 0, fontSize: '13px', fontWeight: 900, color: isContrast ? '#ffff00' : '#7dd3fc' } }, t('stem.spaceexplorer.bench_a_title', '🚀 Delta-V & Payload Mass-Fraction Bench')),
-        h('span', { style: { fontSize: '11px', fontWeight: 700, color: res.feasible ? (isContrast ? '#00ff00' : '#4ade80') : (isContrast ? '#ffff00' : '#fca5a5') } },
+        h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: res.feasible ? (isContrast ? '#00ff00' : '#4ade80') : (isContrast ? '#ffff00' : '#fca5a5') } },
           res.deltaV + ' m/s (' + (res.margin >= 0 ? '+' : '') + res.margin + ' m/s margin)')
       ),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }, role: 'group', 'aria-label': t('stem.spaceexplorer.bench_a_presets_aria', 'Rocket equation presets') },
@@ -3105,7 +3131,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           { k: 'isp', label: 'Isp (s)', min: 250, max: 3000, step: 25 }
         ].map(function(sl) {
           return h('div', { key: sl.k },
-            h('label', { htmlFor: 'se-ba-' + sl.k, style: { display: 'block', fontSize: '11px', fontWeight: 700, color: textMuted } }, sl.label + ': ' + params[sl.k]),
+            h('label', { htmlFor: 'se-ba-' + sl.k, style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: textMuted } }, sl.label + ': ' + params[sl.k]),
             h('input', {
               id: 'se-ba-' + sl.k,
               type: 'range',
@@ -3123,7 +3149,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           );
         })
       ),
-      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '11px', color: textMuted, marginBottom: '10px' } },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '0.75rem', color: textMuted, marginBottom: '10px' } },
         h('span', null, 'm0/mf: ' + res.massRatio.toFixed(2)),
         h('span', null, 'Payload: ' + res.payloadFraction.toFixed(1) + '%'),
         h('span', null, 'Propellant: ' + res.propellantFraction.toFixed(1) + '%')
@@ -3158,9 +3184,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             onClick: submitChallenge,
             style: getBtnStyle(selectedOpt >= 0)
           }, t('stem.spaceexplorer.check_answer', 'Check Answer')),
-          lockStatus && h('span', { style: { fontSize: '11px', color: textMuted } }, t('stem.spaceexplorer.xp_lock_note', 'First-reveal XP recorded for this profile'))
+          lockStatus && h('span', { style: { fontSize: '0.75rem', color: textMuted } }, t('stem.spaceexplorer.xp_lock_note', 'First-reveal XP recorded for this profile'))
         ),
-        revealState && h('p', { role: 'status', style: { marginTop: '6px', fontSize: '11px', color: revealState.correct ? (isContrast ? '#00ff00' : '#86efac') : (isContrast ? '#ffff00' : '#fca5a5') } },
+        revealState && h('p', { role: 'status', style: { marginTop: '6px', fontSize: '0.75rem', color: revealState.correct ? (isContrast ? '#00ff00' : '#86efac') : (isContrast ? '#ffff00' : '#fca5a5') } },
           (revealState.correct ? 'Correct! ' : 'Not quite. ') + _SE_BENCH_A_CHALLENGE.explanation + (revealState.xpAwarded > 0 ? ' (+15 XP)' : ' (0 XP)')
         )
       )
@@ -3248,7 +3274,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     },
       h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' } },
         h('h3', { style: { margin: 0, fontSize: '13px', fontWeight: 900, color: isContrast ? '#ffff00' : '#c4b5fd' } }, t('stem.spaceexplorer.bench_b_title', '🛰️ Orbital Decay & Drag Estimator Bench')),
-        h('span', { style: { fontSize: '11px', fontWeight: 700, color: isContrast ? '#00ff00' : '#e9d5ff' } },
+        h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: isContrast ? '#00ff00' : '#e9d5ff' } },
           'Fate: ' + res.fate.toUpperCase() + ' · r_p ' + res.periapsis.toFixed(2) + ' AU')
       ),
       h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }, role: 'group', 'aria-label': t('stem.spaceexplorer.bench_b_presets_aria', 'Orbital decay presets') },
@@ -3270,7 +3296,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           { k: 'drag', label: 'Atm. Drag (%)', min: 0, max: 100, step: 5 }
         ].map(function(sl) {
           return h('div', { key: sl.k },
-            h('label', { htmlFor: 'se-bb-' + sl.k, style: { display: 'block', fontSize: '11px', fontWeight: 700, color: textMuted } }, sl.label + ': ' + params[sl.k]),
+            h('label', { htmlFor: 'se-bb-' + sl.k, style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: textMuted } }, sl.label + ': ' + params[sl.k]),
             h('input', {
               id: 'se-bb-' + sl.k,
               type: 'range',
@@ -3288,7 +3314,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           );
         })
       ),
-      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '11px', color: textMuted, marginBottom: '10px' } },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', fontSize: '0.75rem', color: textMuted, marginBottom: '10px' } },
         h('span', null, 'Period: ' + res.periodYears.toFixed(2) + ' yr'),
         h('span', null, 'Apoapsis: ' + res.apoapsis.toFixed(2) + ' AU'),
         h('span', null, 'Drag Index: ' + res.dragIndex.toFixed(1))
@@ -3323,9 +3349,9 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             onClick: submitChallenge,
             style: getBtnStyle(selectedOpt >= 0)
           }, t('stem.spaceexplorer.check_answer', 'Check Answer')),
-          lockStatus && h('span', { style: { fontSize: '11px', color: textMuted } }, t('stem.spaceexplorer.xp_lock_note', 'First-reveal XP recorded for this profile'))
+          lockStatus && h('span', { style: { fontSize: '0.75rem', color: textMuted } }, t('stem.spaceexplorer.xp_lock_note', 'First-reveal XP recorded for this profile'))
         ),
-        revealState && h('p', { role: 'status', style: { marginTop: '6px', fontSize: '11px', color: revealState.correct ? (isContrast ? '#00ff00' : '#86efac') : (isContrast ? '#ffff00' : '#fca5a5') } },
+        revealState && h('p', { role: 'status', style: { marginTop: '6px', fontSize: '0.75rem', color: revealState.correct ? (isContrast ? '#00ff00' : '#86efac') : (isContrast ? '#ffff00' : '#fca5a5') } },
           (revealState.correct ? 'Correct! ' : 'Not quite. ') + _SE_BENCH_B_CHALLENGE.explanation + (revealState.xpAwarded > 0 ? ' (+15 XP)' : ' (0 XP)')
         )
       )
@@ -3408,7 +3434,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     },
       h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' } },
         h('h3', { style: { margin: 0, fontSize: '13px', fontWeight: 900, color: isContrast ? '#ffff00' : '#6ee7b7' } }, t('stem.spaceexplorer.offline_coach_title', '🧭 Offline Mission-Engineering Coach')),
-        h('span', { style: { fontSize: '11px', fontWeight: 700, color: textMuted } }, t('stem.spaceexplorer.offline_badge', '100% Offline Deterministic'))
+        h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: textMuted } }, t('stem.spaceexplorer.offline_badge', '100% Offline Deterministic'))
       ),
       h('p', { style: { fontSize: '12px', color: textMuted, margin: '0 0 8px 0' } }, t('stem.spaceexplorer.offline_coach_desc', 'Ask about O2 margins, delta-v tradeoffs, hull shielding, or crew specialties for this mission.')),
       h('textarea', {
@@ -3436,8 +3462,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       guidance && h('div', { style: { marginTop: '10px', padding: '10px', borderRadius: '8px', border: isContrast ? '1px solid #ffff00' : '1px solid rgba(52,211,153,0.35)', backgroundColor: isContrast ? '#000000' : 'rgba(6,78,59,0.25)' } },
         h('strong', { style: { display: 'block', fontSize: '12px', color: isContrast ? '#ffff00' : '#a7f3d0', marginBottom: '4px' } }, guidance.topic),
         h('p', { style: { fontSize: '12px', margin: '0 0 4px 0', color: textPrimary } }, guidance.summary),
-        h('p', { style: { fontSize: '11px', margin: '0 0 4px 0', color: textMuted } }, 'Tradeoff: ' + guidance.tradeoff),
-        h('p', { style: { fontSize: '11px', margin: 0, color: textMuted } }, 'Next test: ' + guidance.nextExperiment)
+        h('p', { style: { fontSize: '0.75rem', margin: '0 0 4px 0', color: textMuted } }, 'Tradeoff: ' + guidance.tradeoff),
+        h('p', { style: { fontSize: '0.75rem', margin: 0, color: textMuted } }, 'Next test: ' + guidance.nextExperiment)
       ),
       h('div', { className: 'sr-only' },
         h('table', null,
@@ -5588,8 +5614,25 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   var ctx2 = cvEl.getContext && cvEl.getContext('2d');
                   if (!ctx2) return;
                   var W = cvEl.offsetWidth || 400, H = cvEl.offsetHeight || 200;
-                  cvEl.width = W * 2; cvEl.height = H * 2;
-                  ctx2.setTransform(2, 0, 0, 2, 0, 0);
+                  var pR = Math.min(W, H) * 0.34;
+                  var planetX = W * 0.64, planetY = H * 0.52;
+                  var depX = W * 0.10, depY = H * 0.72;
+                  var ctrlX = W * 0.34, ctrlY = H * 0.14;
+                  var capX = planetX - pR * 1.18, capY = planetY - pR * 0.22;
+                  var orbRx = pR * 1.38, orbRy = pR * 0.64;
+                  var syncBriefDims = function() {
+                    var nextW = cvEl.offsetWidth || (cvEl.parentElement && cvEl.parentElement.clientWidth) || 400;
+                    var nextH = cvEl.offsetHeight || (cvEl.parentElement && cvEl.parentElement.clientHeight) || 200;
+                    var m = seSyncCanvasHiDpi(cvEl, nextW, nextH);
+                    W = m.cssWidth; H = m.cssHeight;
+                    pR = Math.min(W, H) * 0.34;
+                    planetX = W * 0.64; planetY = H * 0.52;
+                    depX = W * 0.10; depY = H * 0.72;
+                    ctrlX = W * 0.34; ctrlY = H * 0.14;
+                    capX = planetX - pR * 1.18; capY = planetY - pR * 0.22;
+                    orbRx = pR * 1.38; orbRy = pR * 0.64;
+                  };
+                  syncBriefDims();
                   var tick = 0;
                   var hasRG = typeof ctx2.createRadialGradient === 'function';
                   // Zero-GC pre-allocated phosphor comet trail ring buffer & ion/delta-v plume particle pool
@@ -5617,15 +5660,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     pSize[idx] = size; pLife[idx] = life; pMax[idx] = life;
                     pKind[idx] = kind;
                   }
-                  var pR = Math.min(W, H) * 0.34;
-                  var planetX = W * 0.64, planetY = H * 0.52;
-                  var depX = W * 0.10, depY = H * 0.72;
-                  var ctrlX = W * 0.34, ctrlY = H * 0.14;
-                  var capX = planetX - pR * 1.18, capY = planetY - pR * 0.22;
-                  var orbRx = pR * 1.38, orbRy = pR * 0.64;
 
                   function draw() {
-                    if (!cvEl.isConnected) { cancelAnimationFrame(cvEl._briefAnim); return; }
+                    if (!cvEl.isConnected) {
+                      cancelAnimationFrame(cvEl._briefAnim);
+                      if (cvEl._briefRo) { try { cvEl._briefRo.disconnect(); } catch (_) {} cvEl._briefRo = null; }
+                      return;
+                    }
                     var reduced = sePrefersReducedMotion();
                     var isHC = seIsHighContrast();
                     if (!reduced) cvEl._briefAnim = requestAnimationFrame(draw);
@@ -5792,9 +5833,21 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     }
                   }
                   draw();
-                  // Cancel animation when canvas leaves DOM
+                  if (typeof ResizeObserver === 'function') {
+                    cvEl._briefRo = new ResizeObserver(function() {
+                      if (!cvEl.isConnected) { try { cvEl._briefRo.disconnect(); } catch (_) {} cvEl._briefRo = null; return; }
+                      syncBriefDims();
+                      if (sePrefersReducedMotion()) draw();
+                    });
+                    cvEl._briefRo.observe(cvEl.parentElement || cvEl);
+                  }
+                  // Cancel animation & ResizeObserver when canvas leaves DOM
                   var obs = new MutationObserver(function() {
-                    if (!document.contains(cvEl)) { cancelAnimationFrame(cvEl._briefAnim); obs.disconnect(); }
+                    if (!document.contains(cvEl)) {
+                      cancelAnimationFrame(cvEl._briefAnim);
+                      if (cvEl._briefRo) { try { cvEl._briefRo.disconnect(); } catch (_) {} cvEl._briefRo = null; }
+                      obs.disconnect();
+                    }
                   });
                   obs.observe(document.body, { childList: true, subtree: true });
                 }
@@ -6270,16 +6323,16 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 if (!cvEl) return;
                 var ctx = cvEl._seCtx || (cvEl._seCtx = cvEl.getContext && cvEl.getContext('2d'));
                 if (!ctx) return;
+                var paintApproach = function() {
+                  if (!cvEl.isConnected) {
+                    if (cvEl._seApproachRo) { try { cvEl._seApproachRo.disconnect(); } catch (_) {} cvEl._seApproachRo = null; }
+                    return;
+                  }
                 var isHC = seIsHighContrast();
                 var reduced = sePrefersReducedMotion();
                 var hasRG = typeof ctx.createRadialGradient === 'function';
-                var W = cvEl.offsetWidth || 400, H = cvEl.offsetHeight || 120;
-                var _tw = W * 2, _th = H * 2;
-                if (cvEl.width !== _tw) cvEl.width = _tw;
-                if (cvEl.height !== _th) cvEl.height = _th;
-                // setTransform (absolute) not scale (relative): the realloc that used to
-                // reset the transform is conditional now, so scale() would COMPOUND.
-                ctx.setTransform(2, 0, 0, 2, 0, 0);
+                var dims = seSyncCanvasHiDpi(cvEl, cvEl.offsetWidth || (cvEl.parentElement && cvEl.parentElement.clientWidth) || 400, cvEl.offsetHeight || 120);
+                var W = dims.cssWidth, H = dims.cssHeight;
                 ctx.clearRect(0, 0, W, H);
                 ctx.fillStyle = isHC ? '#000000' : '#020010'; ctx.fillRect(0, 0, W, H);
                 drawStarfield(ctx, W, H, turn * 100, 84);
@@ -6353,6 +6406,16 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   var vg = ctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.3, W * 0.5, H * 0.5, Math.max(W, H) * 0.6);
                   vg.addColorStop(0, 'transparent'); vg.addColorStop(1, 'rgba(0,0,0,0.5)');
                   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+                }
+                };
+                cvEl._sePaintApproach = paintApproach;
+                paintApproach();
+                if (!cvEl._seApproachRo && typeof ResizeObserver === 'function') {
+                  cvEl._seApproachRo = new ResizeObserver(function() {
+                    if (!cvEl.isConnected) { try { cvEl._seApproachRo.disconnect(); } catch (_) {} cvEl._seApproachRo = null; return; }
+                    if (typeof cvEl._sePaintApproach === 'function') cvEl._sePaintApproach();
+                  });
+                  cvEl._seApproachRo.observe(cvEl.parentElement || cvEl);
                 }
               }
             })
@@ -6441,15 +6504,25 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                     if (!cvEl) return;
                     var cx2 = cvEl._specCtx || (cvEl._specCtx = cvEl.getContext && cvEl.getContext('2d'));
                     if (!cx2) return;
-                    var W2 = cvEl.offsetWidth || 360, H2 = cvEl.offsetHeight || 110;
-                    var _tw2 = W2 * 2, _th2 = H2 * 2;
-                    if (cvEl.width !== _tw2) cvEl.width = _tw2;
-                    if (cvEl.height !== _th2) cvEl.height = _th2;
-                    // setTransform (absolute) not scale (relative): the realloc that used to
-                    // reset the transform is conditional now, so scale() would COMPOUND.
-                    cx2.setTransform(2, 0, 0, 2, 0, 0);
-                    cx2.clearRect(0, 0, W2, H2);
-                    drawSpectrum(cx2, W2, H2, minigamePending.bands || []);
+                    var paintSpec = function() {
+                      if (!cvEl.isConnected) {
+                        if (cvEl._seSpecRo) { try { cvEl._seSpecRo.disconnect(); } catch (_) {} cvEl._seSpecRo = null; }
+                        return;
+                      }
+                      var dims2 = seSyncCanvasHiDpi(cvEl, cvEl.offsetWidth || (cvEl.parentElement && cvEl.parentElement.clientWidth) || 360, cvEl.offsetHeight || 110);
+                      cx2.clearRect(0, 0, dims2.cssWidth, dims2.cssHeight);
+                      drawSpectrum(cx2, dims2.cssWidth, dims2.cssHeight, cvEl._specBands || []);
+                    };
+                    cvEl._specBands = minigamePending.bands || [];
+                    cvEl._sePaintSpec = paintSpec;
+                    paintSpec();
+                    if (!cvEl._seSpecRo && typeof ResizeObserver === 'function') {
+                      cvEl._seSpecRo = new ResizeObserver(function() {
+                        if (!cvEl.isConnected) { try { cvEl._seSpecRo.disconnect(); } catch (_) {} cvEl._seSpecRo = null; return; }
+                        if (typeof cvEl._sePaintSpec === 'function') cvEl._sePaintSpec();
+                      });
+                      cvEl._seSpecRo.observe(cvEl.parentElement || cvEl);
+                    }
                   }
                 })
               ),
@@ -7124,10 +7197,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 var ctxO = cvEl.getContext && cvEl.getContext('2d');
                 if (!ctxO) return;
                 var W = 380, H = 168;
-                var dpr = Math.max(1, Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
-                cvEl.width = Math.round(W * dpr);
-                cvEl.height = Math.round(H * dpr);
-                ctxO.setTransform(dpr, 0, 0, dpr, 0, 0);
+                var syncOhDpr = function() {
+                  var dpr = seClampDpr((typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+                  var hostW = cvEl.offsetWidth || (cvEl.parentElement && cvEl.parentElement.clientWidth) || W;
+                  var hostH = cvEl.offsetHeight || H;
+                  var scaleX = (hostW > 0 ? hostW : W) / W;
+                  var scaleY = (hostH > 0 ? hostH : H) / H;
+                  var bw = Math.max(1, Math.round((hostW > 0 ? hostW : W) * dpr));
+                  var bh = Math.max(1, Math.round((hostH > 0 ? hostH : H) * dpr));
+                  if (cvEl.width !== bw) cvEl.width = bw;
+                  if (cvEl.height !== bh) cvEl.height = bh;
+                  if (cvEl.setAttribute) cvEl.setAttribute('data-se-dpr', String(dpr));
+                  ctxO.setTransform(dpr * scaleX, 0, 0, dpr * scaleY, 0, 0);
+                };
+                syncOhDpr();
                 var hasRG = typeof ctxO.createRadialGradient === 'function';
                 // Zero-GC pre-allocated Keplerian phosphor comet trail & delta-v burn particle pool
                 var TRAIL_N = 44;
@@ -7352,8 +7435,20 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
 
                 cvEl._ohRedraw = renderFrame;
                 renderFrame();
+                if (typeof ResizeObserver === 'function') {
+                  cvEl._ohRo = new ResizeObserver(function() {
+                    if (!cvEl.isConnected) { try { cvEl._ohRo.disconnect(); } catch (_) {} cvEl._ohRo = null; return; }
+                    syncOhDpr();
+                    if (sePrefersReducedMotion()) renderFrame();
+                  });
+                  cvEl._ohRo.observe(cvEl.parentElement || cvEl);
+                }
                 var obs = new MutationObserver(function() {
-                  if (!document.contains(cvEl)) { cancelAnimationFrame(cvEl._ohAnim); obs.disconnect(); }
+                  if (!document.contains(cvEl)) {
+                    cancelAnimationFrame(cvEl._ohAnim);
+                    if (cvEl._ohRo) { try { cvEl._ohRo.disconnect(); } catch (_) {} cvEl._ohRo = null; }
+                    obs.disconnect();
+                  }
                 });
                 obs.observe(document.body, { childList: true, subtree: true });
               }

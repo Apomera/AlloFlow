@@ -42,6 +42,12 @@ const _GLOBAL_LEVEL_UP_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-global-level-up="true"],
+  div.fixed:has(> [data-global-level-up="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-global-level-up="true"] .allo-docsuite,
   [data-global-level-up="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -281,7 +287,7 @@ function GlobalLevelUpModal({
     <div
       data-global-level-up="true"
       role="presentation"
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-500 motion-reduce:animate-none"
+      className="no-print print:hidden fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-500 motion-reduce:animate-none"
       onMouseDown={(event) => { pointerStartedInsideRef.current = event.target !== event.currentTarget; }}
       onClick={(event) => {
         if (pointerStartedInsideRef.current) { pointerStartedInsideRef.current = false; return; }
@@ -305,7 +311,7 @@ function GlobalLevelUpModal({
         <div className="relative z-10">
           <div aria-hidden="true" className="w-24 h-24 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg border-4 border-white relative">
             <Trophy size={48} className="text-indigo-900 fill-current animate-bounce motion-reduce:animate-none" />
-            <div className="absolute -top-2 -right-2 bg-indigo-900 text-yellow-300 text-xs font-black px-2 py-1 rounded-full border-2 border-white transform rotate-12 motion-reduce:transform-none">
+            <div className="absolute -top-2 -end-2 bg-indigo-900 text-yellow-300 text-xs font-black px-2 py-1 rounded-full border-2 border-white transform rotate-12 motion-reduce:transform-none">
               {t('common.new_badge')}
             </div>
           </div>

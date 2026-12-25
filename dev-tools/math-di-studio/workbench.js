@@ -2,6 +2,24 @@
 // construction moves, and completion-problem fading.
 let workspace=null;
 function buildMoves(id,item){
+ if(item&&item.visual&&item.visual[0]==='svg'){
+  const steps=item.steps||[];
+  const q=escAttr((item.q||'').replace(' = □',''));
+  const frames=[{move:'Show first step',figure:picture({...item,moved:false}),status:'Start: '+(item.q||'')}];
+  steps.forEach((st,i)=>{
+   if(i<steps.length-1){
+    const sTxt=escAttr(String(st.question||'').slice(0,74));
+    const fig='<div class="pic"><svg class="ws-art" role="img" aria-label="Step '+(i+1)+' of '+steps.length+': '+sTxt+'" viewBox="0 0 360 112" xmlns="http://www.w3.org/2000/svg">'+
+     '<rect x="8" y="8" width="344" height="96" rx="12" fill="#edf5ef" stroke="#146553" stroke-width="2"/>'+
+     '<text x="24" y="32" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#146553">STEP '+(i+1)+' OF '+steps.length+'</text>'+
+     '<text x="180" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="20" font-weight="700" fill="#123e36">'+q+'</text>'+
+     '<text x="180" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#163531">'+sTxt+'</text></svg></div>';
+    frames.push({move:'Next step',figure:fig,status:'Step '+(i+1)+': '+st.question+' ('+st.answer+')'});
+   }
+  });
+  frames.push({move:'Complete model',figure:'<div class="pic">'+item.visual[1]+'</div>',status:item.proof||('Answer: '+item.n)});
+  return frames;
+ }
  const [,a,b,take]=item.visual;
  const states=[];
  const add=(move,figure,status)=>states.push({move,figure,status});
@@ -60,13 +78,15 @@ function buildMoves(id,item){
  return states;
 }
 function buildControlsFor(id){
- if(id==='line')return {add:'Jump +1',sub:'Jump −1',goal:'Build the jumps from the starting number.'};
- if(id==='trade')return {add:'Bundle 10 ones',sub:'Undo bundle',goal:'Bundle 10 ones into 1 ten.'};
- if(id==='unbundle')return {add:'Open / take 1',sub:'Put 1 back',goal:'Open 1 ten and take away ones to model the difference.'};
- if(id==='tenths')return {add:'Shade +1 tenth',sub:'Unshade −1',goal:'Shade tenths to match the model.'};
- if(['groups','quarters','fraction'].includes(id))return {add:'Add 1 row',sub:'Remove 1 row',goal:'Build the rows needed to find the total.'};
- if(['share','half','factor'].includes(id))return {add:'Deal +1 per row',sub:'Take −1 back',goal:'Deal equal shares into every row.'};
- if(id==='columns')return {add:'Add next place',sub:'Undo place',goal:'Combine ones first, then tens.'};
+ if(id==='line'||id==='signedOps')return {add:'Jump +1',sub:'Jump −1',goal:'Build the jumps from the starting number.'};
+ if(id==='trade'||id==='regroupAdd'||id==='carryPlaces')return {add:'Next trade step',sub:'Undo step',goal:'Combine by place and regroup 10 for 1.'};
+ if(id==='unbundle'||id==='regroupSubtract'||id==='tradePlaces'||id==='crossZeros')return {add:'Open / step +1',sub:'Undo step',goal:'Open 1 larger place and subtract cleanly.'};
+ if(id==='tenths'||id==='decimalAdd'||id==='decimalSubtract')return {add:'Next place step',sub:'Undo step',goal:'Align decimal places and work step by step.'};
+ if(['groups','quarters','fraction','fiveGroups','splitTimes','areaTwoDigit'].includes(id))return {add:'Add next part',sub:'Remove part',goal:'Build each partial group or area box.'};
+ if(['share','half','factor','shareTens','shareTrade','shareRemainders','shareThreeDigit'].includes(id))return {add:'Share next step',sub:'Undo step',goal:'Deal equal shares place by place.'};
+ if(['makeWhole','equivalent','compareHalf','equivalentScale','mixedImproper','fractionOps'].includes(id))return {add:'Next strip step',sub:'Undo step',goal:'Compare equal parts and lengths on the model.'};
+ if(id==='columns'||id==='wideAdd'||id==='wideSubtract')return {add:'Next place',sub:'Undo place',goal:'Align every place value column.'};
+ if(id==='linearEq'||id==='ratioRate')return {add:'Next step',sub:'Undo step',goal:'Keep both sides balanced step by step.'};
  return {add:'Move +1',sub:'Move −1',goal:'Build the model one move at a time.'};
 }
 function workbench(id,item,opts={}){

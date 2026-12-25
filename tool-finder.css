@@ -94,7 +94,7 @@
 }
 .tool-directory-jump-count {
     color: #475569;
-    margin-left: 4px;
+    margin-inline-start: 4px;
 }
 /* The directory headings are jump targets, so keep them clear of the sticky navbar. */
 .tool-directory-group h3 {
@@ -154,7 +154,7 @@
     align-items: center;
     min-height: 44px;
     padding: 4px 8px;
-    margin-left: 2px;
+    margin-inline-start: 2px;
     color: #475569;
     font-size: .82rem;
     text-decoration: underline;
@@ -336,7 +336,7 @@ main .home-tool-empty a.home-tool-empty-link:hover,
     padding: 16px 20px;
     background: #eef2ff;
     border: 1px solid #c7d2fe;
-    border-left: 4px solid #3730a3;
+    border-inline-start: 4px solid #3730a3;
     border-radius: 12px;
 }
 .tool-stem-bridge[hidden] {

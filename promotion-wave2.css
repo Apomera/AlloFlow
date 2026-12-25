@@ -134,10 +134,10 @@
 }
 
 .promo-proof-list li {
-    border-left: 4px solid var(--promo-teal);
+    border-inline-start: 4px solid var(--promo-teal);
     color: var(--promo-muted);
     line-height: 1.55;
-    padding-left: 14px;
+    padding-inline-start: 14px;
 }
 
 .promo-proof-list strong {
@@ -533,7 +533,7 @@
 .source-list {
     columns: 2;
     line-height: 1.65;
-    padding-left: 22px;
+    padding-inline-start: 22px;
 }
 
 .source-list li {
@@ -644,7 +644,7 @@
     display: grid;
     font-size: 0.87rem;
     gap: 4px;
-    padding-left: 18px;
+    padding-inline-start: 18px;
 }
 
 .paper-toc a {
@@ -729,19 +729,19 @@
     display: grid;
     gap: 8px;
     margin-top: 12px;
-    padding-left: 24px;
+    padding-inline-start: 24px;
 }
 
 .paper-callout {
     background: var(--promo-soft-teal);
-    border-left: 5px solid var(--promo-teal);
+    border-inline-start: 5px solid var(--promo-teal);
     margin: 22px 0;
     padding: 18px 20px;
 }
 
 .paper-warning {
     background: var(--promo-soft-coral);
-    border-left-color: var(--promo-coral);
+    border-inline-start-color: var(--promo-coral);
 }
 
 .paper-flow {

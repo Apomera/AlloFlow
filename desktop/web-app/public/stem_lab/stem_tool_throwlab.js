@@ -3429,6 +3429,9 @@ window.StemLab = window.StemLab || {
   }
 
   function _tlLabPalette(isDarkOnly, isContrast) {
+    var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDarkOnly ? 'dark' : 'light'))
+      : null;
     if (isContrast) {
       return {
         panelBg: '#000000',
@@ -3457,12 +3460,12 @@ window.StemLab = window.StemLab || {
     }
     if (isDarkOnly) {
       return {
-        panelBg: '#0f172a',
-        cardBg: '#1e293b',
+        panelBg: (ast && ast.panel) || '#0f172a',
+        cardBg: (ast && ast.raised) || '#1e293b',
         inputBg: '#020617',
-        border: '#475569',
+        border: (ast && ast.border) || '#475569',
         borderSoft: '#334155',
-        text: '#f8fafc',
+        text: (ast && ast.text) || '#f8fafc',
         heading: '#fde68a',
         muted: '#cbd5e1',
         accent: '#fbbf24',
@@ -3509,6 +3512,120 @@ window.StemLab = window.StemLab || {
     };
   }
 
+  function _tlGetGraphAccess() {
+    return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+  }
+
+  function describeWave12Graph(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var model = computeDragMagnusComparison({
+      ballId: cfg.ballId || 'baseball',
+      speedMs: cfg.speedMs != null ? cfg.speedMs : 40,
+      launchAngleDeg: cfg.launchAngleDeg != null ? cfg.launchAngleDeg : 35,
+      spinRpm: cfg.spinRpm != null ? cfg.spinRpm : 1800,
+      g: cfg.g != null ? cfg.g : G
+    });
+    var pts = model.real.points.map(function (pt) { return { x: pt.x, y: pt.y }; });
+    var base = model.ballLabel + ' trajectory with quadratic drag and Magnus spin: range ' + model.real.rangeM.toFixed(1) + ' m, apex ' + model.real.apexM.toFixed(1) + ' m (vacuum ' + model.vacuum.rangeM.toFixed(1) + ' m).';
+    var ga = _tlGetGraphAccess();
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(pts, { name: 'Drag & Magnus trajectory (height vs distance)' })
+      : { text: base, points: pts };
+    var plan = (ga && typeof ga.sonifyPlan === 'function') ? ga.sonifyPlan(pts, {}) : null;
+    return {
+      points: pts,
+      summary: base,
+      description: base + (descObj && descObj.text ? ' ' + descObj.text : ''),
+      sonifyPlan: plan,
+      rangeM: model.real.rangeM,
+      apexM: model.real.apexM
+    };
+  }
+
+  function TlGraphAccessBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var pts = Array.isArray(props.points) ? props.points : [];
+    var scopeId = String(props.scopeId || 'trajectory');
+    var pal = props.pal || {};
+    var openSt = R.useState(false);
+    var descOpen = openSt[0], setDescOpen = openSt[1];
+    var playSt = R.useState(false);
+    var playing = playSt[0], setPlaying = playSt[1];
+    var gaKey = 'tl-ga-' + scopeId;
+
+    R.useEffect(function () {
+      return function () {
+        try {
+          var g = _tlGetGraphAccess();
+          if (g && g.isPlaying && g.isPlaying(gaKey) && g.stop) g.stop();
+        } catch (_e) {}
+      };
+    }, [gaKey]);
+
+    if (pts.length < 2) return null;
+    var ga = _tlGetGraphAccess();
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(pts, { name: props.primaryName || 'Projectile trajectory' })
+      : { text: props.summary || '', points: pts };
+    var fullDesc = (props.summary ? props.summary + ' ' : '') + (descObj && descObj.text ? descObj.text : '');
+    var btnStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? (pal.accent || '#fbbf24') : (pal.cardBg || '#1e293b'),
+        color: on ? (pal.accentInk || '#0f172a') : (pal.text || '#f8fafc'),
+        border: '1px solid ' + (on ? (pal.accent || '#fbbf24') : (pal.border || '#475569'))
+      };
+    };
+
+    var togglePlay = function () {
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+        else if (props.announce) props.announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(gaKey)) {
+        if (ga.stop) ga.stop();
+        setPlaying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(pts, {});
+      if (plan) {
+        setPlaying(true);
+        var hd = ga.playPlan(plan, { key: gaKey, onEnd: function () { setPlaying(false); } });
+        if (!hd) setPlaying(false);
+      }
+    };
+
+    return el('div', {
+      'data-tl-graph-access': scopeId,
+      style: { marginTop: 8, marginBottom: 10, padding: '8px 10px', borderRadius: 10, border: '1px solid ' + (pal.border || '#475569'), background: pal.panelBg || '#0f172a', display: 'flex', flexDirection: 'column', gap: 6 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' } },
+        el('button', {
+          type: 'button',
+          'data-tl-ga-describe': scopeId,
+          'aria-expanded': descOpen ? 'true' : 'false',
+          style: btnStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+            else if (props.announce) props.announce(fullDesc);
+          }
+        }, descOpen ? 'Hide trajectory summary' : 'Describe trajectory'),
+        el('button', {
+          type: 'button',
+          'data-tl-ga-sonify': scopeId,
+          'aria-pressed': playing ? 'true' : 'false',
+          style: btnStyle(playing),
+          onClick: togglePlay
+        }, playing ? 'Stop audio' : 'Hear trajectory')
+      ),
+      descOpen ? el('p', { 'data-tl-ga-summary': scopeId, style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: pal.text || '#f8fafc' } }, fullDesc) : null
+    );
+  }
+
   var _throwLabEngineObj = {
     RHO: RHO, G: G,
     BALLS: BALLS, MODES: MODES, SCENARIOS: SCENARIOS, GRAVITY_PRESETS: GRAVITY_PRESETS, STRIKE_ZONE: STRIKE_ZONE,
@@ -3523,6 +3640,7 @@ window.StemLab = window.StemLab || {
     DRAG_BALL_PRESETS: _TL_DRAG_BALL_PRESETS,
     computeElevatedOptimalAngle: computeElevatedOptimalAngle,
     computeDragMagnusComparison: computeDragMagnusComparison,
+    describeWave12Graph: describeWave12Graph,
     tlOfflineBallisticsCoach: tlOfflineBallisticsCoach,
     isSafeKey: _tlIsSafeKey, safeOwnGet: _tlSafeOwnGet, safePlainCopy: _tlSafePlainCopy, safeAssignPlain: _tlSafeAssignPlain,
     isGlobalMuted: _tlIsGlobalMuted, aiUsable: _tlAiUsable,
@@ -3530,7 +3648,12 @@ window.StemLab = window.StemLab || {
     normalizeCrisisPasses: _tlNormalizeCrisisPasses, screenCrisisDetail: _tlScreenCrisisDetail
   };
   _tlDeepFreeze(_throwLabEngineObj);
-  try { if (typeof window !== 'undefined') window.__throwLabPure = _throwLabEngineObj; } catch (_) {}
+  try {
+    if (typeof window !== 'undefined') {
+      window.__throwLabPure = _throwLabEngineObj;
+      window.__alloThrowLabPure = _throwLabEngineObj;
+    }
+  } catch (_) {}
 
   // ═══════════════════════════════════════════
   // TOOL REGISTRATION
@@ -3556,6 +3679,7 @@ window.StemLab = window.StemLab || {
     desc: 'Sports physics: how spin, speed, and release point shape the ball\'s path',
     color: 'amber',
     category: 'science',
+    themeMode: 'native',
     gradeRange: '5-12',
     _engine: _throwLabEngineObj,
     questHooks: [
@@ -6038,7 +6162,13 @@ window.StemLab = window.StemLab || {
         impactPoolRef.current = _pool;
       }
       function _tlIsReducedMotion() {
-        try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+        try {
+          if (typeof document !== 'undefined') {
+            if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+            if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+          }
+          return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (e) { return false; }
       }
       function _tlIsHighContrast(node) {
         try {
@@ -6133,7 +6263,7 @@ window.StemLab = window.StemLab || {
         }
         var ctx = null;
         try { ctx = canvas.getContext('2d'); } catch (e) { ctx = null; }
-        if (!ctx) return null;
+        if (!ctx || typeof ctx.fillRect !== 'function' || typeof ctx.beginPath !== 'function' || typeof ctx.stroke !== 'function' || typeof ctx.arc !== 'function' || typeof ctx.save !== 'function' || typeof ctx.restore !== 'function') return null;
         if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.imageSmoothingEnabled = true;
         if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
@@ -7465,6 +7595,7 @@ window.StemLab = window.StemLab || {
             drawImpactBurst(0.05, true);
             drawSpinningBall();
             var stepBurst = function(nowTs) {
+              if (typeof document !== 'undefined' && document.hidden) { burstRafId = null; return; }
               var elapsedMs = (nowTs || Date.now()) - burstStart;
               var bT = Math.max(0, Math.min(1, elapsedMs / burstDur));
               gfx.clearRect(0, 0, W, H);
@@ -7831,8 +7962,7 @@ window.StemLab = window.StemLab || {
       }
       React.useEffect(function() {
         if (!d.replayActive || replayPaused) return;
-        var prefersReduced = false;
-        try { prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+        var prefersReduced = _tlIsReducedMotion();
         if (prefersReduced) {
           writeReplayState(false, 1);
           tlAnnounce(__alloT('stem.throwlab.sr_replay_shown_without_animation_because_reduced_mo', 'Replay shown without animation because reduced motion is enabled. Use the timeline or step controls to inspect frames.'));
@@ -7844,6 +7974,7 @@ window.StemLab = window.StemLab || {
         var startTime = performance.now() - initial * duration * 1000;
         var raf, lastPaint = -1;
         function step() {
+          if (typeof document !== 'undefined' && document.hidden) { raf = null; return; }
           var progress = Math.min(1, (performance.now() - startTime) / 1000 / duration);
           if (progress >= 1 || lastPaint < 0 || progress - lastPaint >= 0.025) { lastPaint = progress; upd('replayT', progress); }
           if (progress < 1) raf = requestAnimationFrame(step);
@@ -8982,6 +9113,15 @@ window.StemLab = window.StemLab || {
             h('text', { x: padL + 148, y: padT + 12, fill: tlPal.curveB, fontSize: 10, fontWeight: 800 }, '\u2014 Drag+Spin (' + model.real.rangeM.toFixed(1) + ' m)'),
             h('text', { x: svgW / 2, y: svgH - 6, textAnchor: 'middle', fill: tlPal.muted, fontSize: 10, fontWeight: 700 }, 'Horizontal distance x (0 to ' + maxX.toFixed(0) + ' m)')
           ),
+          h(TlGraphAccessBar, {
+            React: React,
+            scopeId: 'drag-magnus',
+            primaryName: 'Drag and Magnus trajectory (height vs distance)',
+            points: model.real.points.map(function (pt) { return { x: pt.x, y: pt.y }; }),
+            summary: svgDesc,
+            pal: tlPal,
+            announce: tlAnnounce
+          }),
           h('div', { className: 'sr-only', style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', border: 0 } },
             h('table', null,
               h('caption', null, tr('stem.throwlab.w44_drag_tbl_cap', 'Vacuum versus quadratic air-drag and Magnus spin trajectory table')),
@@ -9497,6 +9637,20 @@ window.StemLab = window.StemLab || {
               }
             }, '⛶')
             ),
+            (function() {
+              var gaPts = (lr && Array.isArray(lr.points) && lr.points.length >= 2)
+                ? lr.points.map(function(pt) { return { x: pt.z != null ? pt.z : (pt.x || 0), y: pt.y || 0 }; })
+                : computeDragMagnusComparison({ ballId: 'baseball', speedMs: 36, launchAngleDeg: 32, spinRpm: 1600 }).real.points.map(function(pt) { return { x: pt.x, y: pt.y }; });
+              return h(TlGraphAccessBar, {
+                React: React,
+                scopeId: 'trajectory',
+                primaryName: 'Throw trajectory (height vs distance)',
+                points: gaPts,
+                summary: canvasSceneDescription() + (lr ? ' ' + cleanOutcomeText(lr) + '.' : ''),
+                pal: tlPal,
+                announce: tlAnnounce
+              });
+            })(),
             h('section', {
               id: 'throwlab-launch-controls',
               tabIndex: -1,
@@ -10975,11 +11129,11 @@ window.StemLab = window.StemLab || {
           var rhoActive = atmosphereRhoFor(d.gravityId || 'earth', atmMode, d.activeScenarioId);
           return h('div', {
             role: 'group',
-            'aria-label': 'Atmosphere density mode',
+            'aria-labelledby': 'tl-atmosphere-mode-label',
             'data-throwlab-atmosphere-toggle': 'true',
             style: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, flexWrap: 'wrap', fontSize: 12 }
           },
-            h('span', { style: { color: 'var(--allo-stem-text, #cbd5e1)' } }, 'Atmosphere (' + rhoActive.toFixed(3) + ' kg/m\u00B3):'),
+            h('span', { id: 'tl-atmosphere-mode-label', style: { color: 'var(--allo-stem-text, #cbd5e1)' } }, 'Atmosphere (' + rhoActive.toFixed(3) + ' kg/m\u00B3):'),
             ATMOSPHERE_MODES.map(function(am) {
               var sel = atmMode === am.id;
               return h('button', {

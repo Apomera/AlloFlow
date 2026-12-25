@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "generated": "2026-12-25T06:14:39.312Z",
+  "generated": "2026-12-25T22:37:33.609Z",
   "count": 63,
-  "total_keys_expected": 235565,
+  "total_keys_expected": 235911,
   "stemShards": 12,
   "available": [
     {
@@ -10,338 +10,338 @@
       "display": "Acholi",
       "endonym": "Leb Acholi",
       "provenance": "english-passthrough",
-      "keys": 235498,
-      "bytes": 4449921,
+      "keys": 235906,
+      "bytes": 4455221,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 13509187
+      "stemBytes": 13530588
     },
     {
       "slug": "amharic",
       "display": "Amharic",
       "endonym": "አማርኛ",
       "provenance": "ai-drafted",
-      "keys": 235640,
-      "bytes": 6820511,
+      "keys": 236092,
+      "bytes": 6827910,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 19459075
+      "stemBytes": 19492904
     },
     {
       "slug": "arabic",
       "display": "Arabic",
       "endonym": "العربية",
       "provenance": "ai-drafted",
-      "keys": 235469,
-      "bytes": 6362900,
+      "keys": 235921,
+      "bytes": 6369823,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 20368697
+      "stemBytes": 20400930
     },
     {
       "slug": "bengali",
       "display": "Bengali",
       "endonym": "বাংলা",
       "provenance": "ai-drafted",
-      "keys": 235651,
-      "bytes": 9228166,
+      "keys": 236103,
+      "bytes": 9238232,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 24807796
+      "stemBytes": 24853302
     },
     {
       "slug": "burmese",
       "display": "Burmese",
       "endonym": "မြန်မာ",
       "provenance": "ai-drafted",
-      "keys": 235641,
-      "bytes": 11449004,
+      "keys": 236093,
+      "bytes": 11460872,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 31768805
+      "stemBytes": 31821701
     },
     {
       "slug": "chin_falam",
       "display": "Chin (Falam)",
       "endonym": "Laiholh (Falam)",
       "provenance": "english-passthrough",
-      "keys": 209119,
-      "bytes": 2832733,
+      "keys": 235488,
+      "bytes": 4769728,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 15078249
+      "stemBytes": 15085083
     },
     {
       "slug": "chin_hakha",
       "display": "Chin (Hakha)",
       "endonym": "Laiholh (Hakha)",
       "provenance": "english-passthrough",
-      "keys": 209116,
-      "bytes": 2832867,
+      "keys": 235484,
+      "bytes": 4766972,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 14947002
+      "stemBytes": 14971469
     },
     {
       "slug": "chinese_simplified",
       "display": "Chinese (Simplified)",
       "endonym": "简体中文",
       "provenance": "ai-drafted",
-      "keys": 235454,
-      "bytes": 4618198,
+      "keys": 235906,
+      "bytes": 4623468,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 14425622
+      "stemBytes": 14449523
     },
     {
       "slug": "chinese_traditional",
       "display": "Chinese (Traditional)",
       "endonym": "繁體中文",
       "provenance": "ai-drafted",
-      "keys": 235452,
-      "bytes": 4643055,
+      "keys": 235904,
+      "bytes": 4648342,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 14174042
+      "stemBytes": 14196083
     },
     {
       "slug": "dari",
       "display": "Dari",
       "endonym": "دری",
       "provenance": "ai-drafted",
-      "keys": 235605,
-      "bytes": 6539364,
+      "keys": 236057,
+      "bytes": 6546438,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 19585500
+      "stemBytes": 19616490
     },
     {
       "slug": "dutch",
       "display": "Dutch",
       "endonym": "Nederlands",
       "provenance": "ai-drafted",
-      "keys": 235458,
-      "bytes": 5043193,
+      "keys": 235910,
+      "bytes": 5048970,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 15220102
+      "stemBytes": 15245274
     },
     {
       "slug": "esperanto",
       "display": "Esperanto",
       "endonym": "Esperanto",
       "provenance": "ai-drafted",
-      "keys": 235438,
-      "bytes": 4890386,
+      "keys": 235890,
+      "bytes": 4895911,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 14839400
+      "stemBytes": 14863709
     },
     {
       "slug": "farsi",
       "display": "Farsi",
       "endonym": "فارسی",
       "provenance": "ai-drafted",
-      "keys": 235680,
-      "bytes": 6611792,
+      "keys": 236132,
+      "bytes": 6619096,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 19626125
+      "stemBytes": 19658716
     },
     {
       "slug": "french",
       "display": "French",
       "endonym": "Français",
       "provenance": "ai-drafted",
-      "keys": 235404,
-      "bytes": 5439241,
+      "keys": 235856,
+      "bytes": 5445361,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 16715569
+      "stemBytes": 16742941
     },
     {
       "slug": "french_canadian",
       "display": "French (Canadian)",
       "endonym": "Français (Canada)",
       "provenance": "ai-drafted",
-      "keys": 235375,
-      "bytes": 5348434,
+      "keys": 235827,
+      "bytes": 5355847,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 16073554
+      "stemBytes": 16629822
     },
     {
       "slug": "german",
       "display": "German",
       "endonym": "Deutsch",
       "provenance": "ai-drafted",
-      "keys": 235457,
-      "bytes": 5205515,
+      "keys": 235909,
+      "bytes": 5211610,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 15661372
+      "stemBytes": 15687527
     },
     {
       "slug": "greek",
       "display": "Greek",
       "endonym": "Ελληνικά",
       "provenance": "ai-drafted",
-      "keys": 235667,
-      "bytes": 8016747,
+      "keys": 236119,
+      "bytes": 8025626,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 21712603
+      "stemBytes": 21750675
     },
     {
       "slug": "gujarati",
       "display": "Gujarati",
       "endonym": "ગુજરાતી",
       "provenance": "ai-drafted",
-      "keys": 235438,
-      "bytes": 8912507,
+      "keys": 235890,
+      "bytes": 8921850,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 23544064
+      "stemBytes": 23585259
     },
     {
       "slug": "haitian_creole",
       "display": "Haitian Creole",
       "endonym": "Kreyòl Ayisyen",
       "provenance": "ai-drafted",
-      "keys": 235665,
-      "bytes": 4739348,
+      "keys": 236117,
+      "bytes": 4744712,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 14430000
+      "stemBytes": 14453799
     },
     {
       "slug": "hausa",
       "display": "Hausa",
       "endonym": "Hausa",
       "provenance": "ai-drafted",
-      "keys": 235649,
-      "bytes": 4986661,
+      "keys": 236101,
+      "bytes": 4992195,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 15052015
+      "stemBytes": 15067705
     },
     {
       "slug": "hebrew",
       "display": "Hebrew",
       "endonym": "עברית",
       "provenance": "ai-drafted",
-      "keys": 235671,
-      "bytes": 5908047,
+      "keys": 236123,
+      "bytes": 5914478,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 17016271
+      "stemBytes": 17045768
     },
     {
       "slug": "hindi",
       "display": "Hindi",
       "endonym": "हिन्दी",
       "provenance": "ai-drafted",
-      "keys": 235452,
-      "bytes": 8923313,
+      "keys": 235904,
+      "bytes": 8932940,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 24267476
+      "stemBytes": 24310472
     },
     {
       "slug": "hmong",
       "display": "Hmong",
       "endonym": "Hmoob",
       "provenance": "ai-drafted",
-      "keys": 235644,
-      "bytes": 5184474,
+      "keys": 236096,
+      "bytes": 5190526,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 15568983
+      "stemBytes": 15596075
     },
     {
       "slug": "igbo",
       "display": "Igbo",
       "endonym": "Igbo",
       "provenance": "ai-drafted",
-      "keys": 235649,
-      "bytes": 5341567,
+      "keys": 236101,
+      "bytes": 5347525,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 15741919
+      "stemBytes": 15766998
     },
     {
       "slug": "indonesian",
       "display": "Indonesian",
       "endonym": "Bahasa Indonesia",
       "provenance": "ai-drafted",
-      "keys": 187493,
-      "bytes": 4956885,
+      "keys": 197463,
+      "bytes": 4962356,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 10689009
+      "stemBytes": 11461657
     },
     {
       "slug": "italian",
       "display": "Italian",
       "endonym": "Italiano",
       "provenance": "ai-drafted",
-      "keys": 153774,
-      "bytes": 5143149,
+      "keys": 155154,
+      "bytes": 5148923,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 7691529
+      "stemBytes": 7763545
     },
     {
       "slug": "japanese",
       "display": "Japanese",
       "endonym": "日本語",
       "provenance": "ai-drafted",
-      "keys": 235524,
-      "bytes": 5696790,
+      "keys": 235976,
+      "bytes": 5703258,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 17069349
+      "stemBytes": 17096762
     },
     {
       "slug": "kannada",
       "display": "Kannada",
       "endonym": "ಕನ್ನಡ",
       "provenance": "ai-drafted",
-      "keys": 137551,
-      "bytes": 10001162,
+      "keys": 155133,
+      "bytes": 10012762,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 7763148
+      "stemBytes": 9868369
     },
     {
       "slug": "karen",
       "display": "Karen",
       "endonym": "ကညီကျိာ်",
       "provenance": "partial-draft",
-      "keys": 209033,
-      "bytes": 4316493,
+      "keys": 235484,
+      "bytes": 8021214,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 24752243
+      "stemBytes": 24536913
     },
     {
       "slug": "khmer",
       "display": "Khmer",
       "endonym": "ភាសាខ្មែរ",
       "provenance": "ai-drafted",
-      "keys": 137760,
-      "bytes": 9609353,
+      "keys": 155268,
+      "bytes": 9620752,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 7551656
+      "stemBytes": 10096949
     },
     {
       "slug": "kinyarwanda",
       "display": "Kinyarwanda",
       "endonym": "Ikinyarwanda",
       "provenance": "ai-drafted",
-      "keys": 137755,
-      "bytes": 5272157,
+      "keys": 137758,
+      "bytes": 5272691,
       "updated": "2026-12-25",
       "stemShards": 12,
       "stemBytes": 6539068
@@ -351,8 +351,8 @@
       "display": "Kirundi",
       "endonym": "Ikirundi",
       "provenance": "ai-drafted",
-      "keys": 137702,
-      "bytes": 5203005,
+      "keys": 137705,
+      "bytes": 5203526,
       "updated": "2026-12-25",
       "stemShards": 12,
       "stemBytes": 6521675
@@ -362,19 +362,19 @@
       "display": "Korean",
       "endonym": "한국어",
       "provenance": "ai-drafted",
-      "keys": 235452,
-      "bytes": 5343412,
+      "keys": 235904,
+      "bytes": 5349400,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 16360333
+      "stemBytes": 16385920
     },
     {
       "slug": "lao",
       "display": "Lao",
       "endonym": "ພາສາລາວ",
       "provenance": "ai-drafted",
-      "keys": 114920,
-      "bytes": 5033517,
+      "keys": 114923,
+      "bytes": 5034561,
       "updated": "2026-12-25",
       "stemShards": 12,
       "stemBytes": 7351163
@@ -384,8 +384,8 @@
       "display": "Latin",
       "endonym": "Latina",
       "provenance": "ai-drafted",
-      "keys": 129483,
-      "bytes": 4306064,
+      "keys": 137652,
+      "bytes": 4921364,
       "updated": "2026-12-25",
       "stemShards": 12,
       "stemBytes": 6478173
@@ -395,8 +395,8 @@
       "display": "Lingala",
       "endonym": "Lingála",
       "provenance": "partial-draft",
-      "keys": 137506,
-      "bytes": 5139727,
+      "keys": 137509,
+      "bytes": 5140270,
       "updated": "2026-12-25",
       "stemShards": 12,
       "stemBytes": 6521390
@@ -406,8 +406,8 @@
       "display": "Maay Maay",
       "endonym": "Af-Maay",
       "provenance": "english-passthrough",
-      "keys": 120829,
-      "bytes": 3825785,
+      "keys": 120832,
+      "bytes": 3826352,
       "updated": "2026-12-25",
       "stemShards": 12,
       "stemBytes": 6382483
@@ -417,8 +417,8 @@
       "display": "Malayalam",
       "endonym": "മലയാളം",
       "provenance": "ai-drafted",
-      "keys": 137551,
-      "bytes": 10884075,
+      "keys": 137554,
+      "bytes": 10885160,
       "updated": "2026-12-25",
       "stemShards": 12,
       "stemBytes": 7964855
@@ -428,19 +428,19 @@
       "display": "Marathi",
       "endonym": "मराठी",
       "provenance": "ai-drafted",
-      "keys": 137551,
-      "bytes": 9165175,
+      "keys": 155133,
+      "bytes": 9175636,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 7534986
+      "stemBytes": 9588952
     },
     {
       "slug": "marshallese",
       "display": "Marshallese",
       "endonym": "Kajin Ṃajeḷ",
       "provenance": "partial-draft",
-      "keys": 110472,
-      "bytes": 2909983,
+      "keys": 110475,
+      "bytes": 2910566,
       "updated": "2026-12-25",
       "stemShards": 12,
       "stemBytes": 6390129
@@ -450,41 +450,41 @@
       "display": "Nepali",
       "endonym": "नेपाली",
       "provenance": "ai-drafted",
-      "keys": 137754,
-      "bytes": 9275297,
+      "keys": 155275,
+      "bytes": 9286301,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 7639766
+      "stemBytes": 9900679
     },
     {
       "slug": "pashto",
       "display": "Pashto",
       "endonym": "پښتو",
       "provenance": "ai-drafted",
-      "keys": 154016,
-      "bytes": 6438177,
+      "keys": 155328,
+      "bytes": 6445121,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 8141955
+      "stemBytes": 8233076
     },
     {
       "slug": "polish",
       "display": "Polish",
       "endonym": "Polski",
       "provenance": "ai-drafted",
-      "keys": 154047,
-      "bytes": 5038899,
+      "keys": 155359,
+      "bytes": 5044695,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 7657774
+      "stemBytes": 7731623
     },
     {
       "slug": "portuguese_angola",
       "display": "Portuguese (Angola)",
       "endonym": "Português (Angola)",
       "provenance": "ai-drafted",
-      "keys": 143111,
-      "bytes": 5208338,
+      "keys": 143114,
+      "bytes": 5208882,
       "updated": "2026-12-25",
       "stemShards": 12,
       "stemBytes": 7119351
@@ -494,19 +494,19 @@
       "display": "Portuguese (Brazil)",
       "endonym": "Português (Brasil)",
       "provenance": "ai-drafted",
-      "keys": 235454,
-      "bytes": 5188763,
+      "keys": 235906,
+      "bytes": 5194452,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 15991377
+      "stemBytes": 16017510
     },
     {
       "slug": "portuguese_portugal",
       "display": "Portuguese (Portugal)",
       "endonym": "Português (Portugal)",
       "provenance": "ai-drafted",
-      "keys": 137586,
-      "bytes": 5155942,
+      "keys": 137589,
+      "bytes": 5156483,
       "updated": "2026-12-25",
       "stemShards": 12,
       "stemBytes": 6559624
@@ -516,184 +516,184 @@
       "display": "Punjabi",
       "endonym": "ਪੰਜਾਬੀ",
       "provenance": "ai-drafted",
-      "keys": 137754,
-      "bytes": 8652205,
+      "keys": 155336,
+      "bytes": 8662424,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 7500407
+      "stemBytes": 9383883
     },
     {
       "slug": "romanian",
       "display": "Romanian",
       "endonym": "Română",
       "provenance": "ai-drafted",
-      "keys": 137774,
-      "bytes": 5209039,
+      "keys": 155356,
+      "bytes": 5215483,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 6562033
+      "stemBytes": 7900005
     },
     {
       "slug": "russian",
       "display": "Russian",
       "endonym": "Русский",
       "provenance": "ai-drafted",
-      "keys": 235476,
-      "bytes": 7395923,
+      "keys": 235928,
+      "bytes": 7403940,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 23924114
+      "stemBytes": 23960324
     },
     {
       "slug": "somali",
       "display": "Somali",
       "endonym": "Soomaali",
       "provenance": "ai-drafted",
-      "keys": 235663,
-      "bytes": 5292961,
+      "keys": 236115,
+      "bytes": 5298910,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 16883550
+      "stemBytes": 16910054
     },
     {
       "slug": "spanish_castilian",
       "display": "Spanish (Castilian)",
       "endonym": "Español (España)",
       "provenance": "ai-drafted",
-      "keys": 235395,
-      "bytes": 5285572,
+      "keys": 235847,
+      "bytes": 5291710,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 15886768
+      "stemBytes": 16359501
     },
     {
       "slug": "spanish_latin_america",
       "display": "Spanish (Latin America)",
       "endonym": "Español (Latinoamérica)",
       "provenance": "ai-drafted",
-      "keys": 235405,
-      "bytes": 5283294,
+      "keys": 235857,
+      "bytes": 5289349,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 16298282
+      "stemBytes": 16324713
     },
     {
       "slug": "swahili",
       "display": "Swahili",
       "endonym": "Kiswahili",
       "provenance": "ai-drafted",
-      "keys": 137776,
-      "bytes": 5040383,
+      "keys": 155358,
+      "bytes": 5046833,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 6499781
+      "stemBytes": 7854515
     },
     {
       "slug": "tagalog",
       "display": "Tagalog",
       "endonym": "Tagalog",
       "provenance": "ai-drafted",
-      "keys": 235643,
-      "bytes": 5315622,
+      "keys": 236095,
+      "bytes": 5321647,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 16130384
+      "stemBytes": 16156815
     },
     {
       "slug": "tamil",
       "display": "Tamil",
       "endonym": "தமிழ்",
       "provenance": "ai-drafted",
-      "keys": 137761,
-      "bytes": 10832927,
+      "keys": 155296,
+      "bytes": 10844771,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 7994795
+      "stemBytes": 10334492
     },
     {
       "slug": "telugu",
       "display": "Telugu",
       "endonym": "తెలుగు",
       "provenance": "ai-drafted",
-      "keys": 137760,
-      "bytes": 9806889,
+      "keys": 155295,
+      "bytes": 9818424,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 7756395
+      "stemBytes": 10041898
     },
     {
       "slug": "thai",
       "display": "Thai",
       "endonym": "ภาษาไทย",
       "provenance": "ai-drafted",
-      "keys": 138224,
-      "bytes": 9265627,
+      "keys": 155718,
+      "bytes": 9276118,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 7669779
+      "stemBytes": 10023255
     },
     {
       "slug": "tigrinya",
       "display": "Tigrinya",
       "endonym": "ትግርኛ",
       "provenance": "ai-drafted",
-      "keys": 137753,
-      "bytes": 6606394,
+      "keys": 155335,
+      "bytes": 6614331,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 6946063
+      "stemBytes": 8752051
     },
     {
       "slug": "turkish",
       "display": "Turkish",
       "endonym": "Türkçe",
       "provenance": "ai-drafted",
-      "keys": 140491,
-      "bytes": 5191526,
+      "keys": 155134,
+      "bytes": 5197741,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 6718930
+      "stemBytes": 7791589
     },
     {
       "slug": "ukrainian",
       "display": "Ukrainian",
       "endonym": "Українська",
       "provenance": "ai-drafted",
-      "keys": 235654,
-      "bytes": 7372695,
+      "keys": 236106,
+      "bytes": 7380693,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 20746710
+      "stemBytes": 20782797
     },
     {
       "slug": "urdu",
       "display": "Urdu",
       "endonym": "اردو",
       "provenance": "ai-drafted",
-      "keys": 153974,
-      "bytes": 6653377,
+      "keys": 158410,
+      "bytes": 6660540,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 8562018
+      "stemBytes": 9040326
     },
     {
       "slug": "vietnamese",
       "display": "Vietnamese",
       "endonym": "Tiếng Việt",
       "provenance": "ai-drafted",
-      "keys": 235457,
-      "bytes": 5927952,
+      "keys": 235909,
+      "bytes": 5934387,
       "updated": "2026-12-25",
       "stemShards": 12,
-      "stemBytes": 18487417
+      "stemBytes": 18516167
     },
     {
       "slug": "yoruba",
       "display": "Yoruba",
       "endonym": "Yorùbá",
       "provenance": "ai-drafted",
-      "keys": 137761,
-      "bytes": 5975139,
+      "keys": 137764,
+      "bytes": 5975791,
       "updated": "2026-12-25",
       "stemShards": 12,
       "stemBytes": 6716544

@@ -3708,7 +3708,7 @@ atcMenuPanel === 'airports' && h('div', { className: 'atc-menu-hero' },
                 atcRadarEmblem(!!ctx.isContrast),
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', minWidth: 0 } },
                   h('span', { className: 'atc-subject-pill' }, t('stem.atctower.subject_badge', 'Engineering · Aviation Control')),
-                  h('span', { style: { color: '#99f6e4', fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px' } }, t('stem.atctower.tower_briefing', 'Tower Briefing')))),
+                  h('span', { style: { color: '#99f6e4', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px' } }, t('stem.atctower.tower_briefing', 'Tower Briefing')))),
               h('h2', { id: 'atctower-command-title' }, t('stem.atctower.command_center_title', 'ATC Tower Command Center')),
               h('p', null, t('stem.atctower.command_center_copy', 'Sequence arriving aircraft, protect separation, and use rate math before the radar scope gets busy.')),
               h('div', { className: 'atc-career-stats' },
@@ -3919,7 +3919,7 @@ h('div', { role: 'tabpanel', id: 'stem-atctower-panel-' + atcMenuPanel, 'aria-la
                 var earned = !!earnedATCBadges[badge.id];
                 return h('div', { key: badge.id, title: badge.name + ': ' + badge.desc, style: { padding: '12px', borderRadius: '10px', background: earned ? 'rgba(6, 78, 59, 0.78)' : 'rgba(15, 23, 42, 0.62)', color: earned ? '#bbf7d0' : '#cbd5e1', border: '1px solid ' + (earned ? '#22c55e' : 'rgba(148, 163, 184, 0.24)') } },
                   h('div', { style: { fontSize: '12px', fontWeight: 900, lineHeight: 1.25 } }, earned ? badge.name : t('stem.atctower.locked_mission', 'Locked mission')),
-                  h('div', { style: { fontSize: '11px', lineHeight: 1.35, marginTop: '5px', color: earned ? '#dcfce7' : '#cbd5e1' } }, earned ? badge.desc : t('stem.atctower.keep_controlling_to_reveal', 'Keep controlling safely to reveal this badge.'))
+                  h('div', { style: { fontSize: '0.75rem', lineHeight: 1.35, marginTop: '5px', color: earned ? '#dcfce7' : '#cbd5e1' } }, earned ? badge.desc : t('stem.atctower.keep_controlling_to_reveal', 'Keep controlling safely to reveal this badge.'))
                 );
               })
             )
@@ -3928,8 +3928,8 @@ h('div', { role: 'tabpanel', id: 'stem-atctower-panel-' + atcMenuPanel, 'aria-la
 h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 163, 184, 0.18)', display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', background: 'rgba(2, 6, 23, 0.22)' } },
             [['Click/Enter', 'Select'], ['H', 'Heading'], ['S', 'Speed'], ['R', 'Runway'], ['C', 'Clear approach'], ['G', 'Go Around'], ['P', 'Hold'], ['Space', 'Pause'], ['ESC', 'Exit']].map(function(item) {
               return h('div', { key: item[0], style: { textAlign: 'center', minWidth: '58px' } },
-                h('kbd', { style: { display: 'inline-block', fontSize: '11px', fontWeight: 900, color: '#042f2e', background: '#99f6e4', padding: '3px 8px', borderRadius: '6px', fontFamily: 'monospace' } }, item[0]),
-                h('div', { style: { fontSize: '11px', color: '#cbd5e1', marginTop: '4px', fontWeight: 700 } }, item[1])
+                h('kbd', { style: { display: 'inline-block', fontSize: '0.75rem', fontWeight: 900, color: '#042f2e', background: '#99f6e4', padding: '3px 8px', borderRadius: '6px', fontFamily: 'monospace' } }, item[0]),
+                h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', marginTop: '4px', fontWeight: 700 } }, item[1])
               );
             })
           ));
@@ -3945,14 +3945,14 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
               [['🏆 ' + totalScore, 'Career Score'], ['✈️ ' + totalLanded, 'Total Landed'], ['🔥 ' + bestStreak, 'Best Streak']].map(function(s) {
                 return h('div', { key: s[1], style: { background: '#0a1a0a', padding: '6px 12px', borderRadius: '6px', textAlign: 'center', border: '1px solid #1a3a2a' } },
                   h('div', { style: { fontSize: '13px', fontWeight: 700, color: '#4ade80' } }, s[0]),
-                  h('div', { style: { fontSize: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, s[1])
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, s[1])
                 );
               })
             )
           ) : null,
           // Airport selection
           h('div', { style: { padding: '0 24px 16px' } },
-            h('div', { style: { fontSize: '10px', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, t('stem.atctower.select_airport', '🏢 Select Airport')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, t('stem.atctower.select_airport', '🏢 Select Airport')),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
               AIRPORTS.map(function(apt) {
                 return h('button', { key: apt.id, type: 'button', disabled: !!d.activeShift, onClick: function() { startGame(apt.id); },
@@ -3962,10 +3962,10 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
                   h('div', { style: { flex: 1 } },
                     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
                       h('span', { style: { fontSize: '13px', fontWeight: 800 } }, apt.name + ' (' + apt.code + ')'),
-                      h('span', { style: { fontSize: '9px', padding: '2px 8px', borderRadius: '10px', fontWeight: 700, background: apt.difficulty === 'Beginner' ? '#0a2e1a' : apt.difficulty === 'Intermediate' ? '#1a2a0a' : apt.difficulty === 'Advanced' ? '#2a1a0a' : '#2a0a0a', color: apt.difficulty === 'Beginner' ? '#4ade80' : apt.difficulty === 'Intermediate' ? '#fbbf24' : apt.difficulty === 'Advanced' ? '#f97316' : '#ef4444' } }, apt.difficulty)
+                      h('span', { style: { fontSize: '0.75rem', padding: '2px 8px', borderRadius: '10px', fontWeight: 700, background: apt.difficulty === 'Beginner' ? '#0a2e1a' : apt.difficulty === 'Intermediate' ? '#1a2a0a' : apt.difficulty === 'Advanced' ? '#2a1a0a' : '#2a0a0a', color: apt.difficulty === 'Beginner' ? '#4ade80' : apt.difficulty === 'Intermediate' ? '#fbbf24' : apt.difficulty === 'Advanced' ? '#f97316' : '#ef4444' } }, apt.difficulty)
                     ),
-                    h('div', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, __alloT('stem.atctower.' + (apt.id) + '_desc', apt.desc)),
-                    h('div', { style: { fontSize: '9px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, apt.runways.length + ' runway(s) · Max ' + apt.maxTraffic + ' aircraft')
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, __alloT('stem.atctower.' + (apt.id) + '_desc', apt.desc)),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, apt.runways.length + ' runway(s) · Max ' + apt.maxTraffic + ' aircraft')
                   )
                 );
               })
@@ -3973,16 +3973,16 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
           ),
           // Lessons
           h('div', { style: { padding: '0 24px 16px' } },
-            h('div', { style: { fontSize: '10px', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, '🏆 Badges (' + Object.keys(earnedATCBadges).length + '/' + ATC_BADGES.length + ')'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, '🏆 Badges (' + Object.keys(earnedATCBadges).length + '/' + ATC_BADGES.length + ')'),
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '3px', marginBottom: '12px' } },
               ATC_BADGES.map(function(badge) {
                 var earned = !!earnedATCBadges[badge.id];
                 return h('div', { key: badge.id, title: badge.name + ': ' + badge.desc,
-                  style: { padding: '3px 6px', borderRadius: '6px', fontSize: '9px', fontWeight: 600, background: earned ? '#0a2e1a' : '#0a1a0a', color: earned ? '#4ade80' : '#1a3a2a', border: '1px solid ' + (earned ? '#16a34a' : '#0a2e1a'), cursor: 'default' }
+                  style: { padding: '3px 6px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, background: earned ? '#0a2e1a' : '#0a1a0a', color: earned ? '#4ade80' : '#1a3a2a', border: '1px solid ' + (earned ? '#16a34a' : '#0a2e1a'), cursor: 'default' }
                 }, badge.icon + ' ' + (earned ? badge.name : '???'));
               })
             ),
-            h('div', { style: { fontSize: '10px', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, t('stem.atctower.atc_lessons', '📚 ATC Lessons')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '6px' } }, t('stem.atctower.atc_lessons', '📚 ATC Lessons')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '4px' } },
               Object.keys(ATC_LESSONS).map(function(key) {
                 var les = ATC_LESSONS[key];
@@ -3990,7 +3990,7 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
                   style: { padding: '8px 4px', borderRadius: '8px', border: '1px solid #1a3a2a', background: '#0a1a0a', color: '#fff', cursor: 'pointer', textAlign: 'center' }
                 },
                   h('div', { style: { fontSize: '18px' } }, les.icon),
-                  h('div', { style: { fontSize: '8px', fontWeight: 700, marginTop: '2px', lineHeight: '1.2' } }, les.title)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 700, marginTop: '2px', lineHeight: '1.2' } }, les.title)
                 );
               })
             )
@@ -4025,9 +4025,9 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
             ];
             return h('div', { style: { padding: '14px', margin: '0 24px 12px', borderRadius: '12px', background: sm.bg, border: '1px solid ' + sm.border, color: '#e8f0f5' } },
               h('h4', { style: { margin: '0 0 4px', fontSize: '13px', fontWeight: 800, color: sm.color, textTransform: 'uppercase', letterSpacing: '1px' } }, t('stem.atctower.ops_control_inquiry_widget', '🎚️ Ops Control — Inquiry Widget')),
-              h('p', { style: { margin: '0 0 10px', fontSize: '11px', opacity: 0.85, lineHeight: 1.4 } }, t('stem.atctower.live_model_observe_log_explain', 'This standalone load index updates live. Log at least two different setups, compare what changed, and explain a pattern from the visible evidence.')),
-              h('div', { style: { display: 'inline-block', padding: '4px 10px', borderRadius: '16px', background: sm.color, color: '#000', fontSize: '10px', fontWeight: 800, marginBottom: '6px' } }, 'Live modeled load: ' + sm.label),
-              h('p', { style: { margin: '0 0 10px', fontSize: '10px', opacity: 0.8 } }, sm.desc),
+              h('p', { style: { margin: '0 0 10px', fontSize: '0.75rem', opacity: 0.85, lineHeight: 1.4 } }, t('stem.atctower.live_model_observe_log_explain', 'This standalone load index updates live. Log at least two different setups, compare what changed, and explain a pattern from the visible evidence.')),
+              h('div', { style: { display: 'inline-block', padding: '4px 10px', borderRadius: '16px', background: sm.color, color: '#000', fontSize: '0.75rem', fontWeight: 800, marginBottom: '6px' } }, 'Live modeled load: ' + sm.label),
+              h('p', { style: { margin: '0 0 10px', fontSize: '0.75rem', opacity: 0.8 } }, sm.desc),
               h('div', { style: { display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', marginBottom: '10px' } },
                 rings.map(function(ring, i) {
                   var pct = Math.max(0, Math.min(1, ring.val));
@@ -4100,8 +4100,8 @@ h('div', { style: { padding: '12px 24px 18px', borderTop: '1px solid rgba(148, 1
           h('div', { style: { padding: '12px 24px', borderTop: '1px solid #1a3a2a', display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' } },
             [['Click/Enter', 'Select'], ['H', 'Heading'], ['S', 'Speed'], ['R', 'Runway'], ['C', 'Clear approach'], ['G', 'Go Around'], ['P', 'Hold'], ['D/U', 'Alt'], ['T', 'Tutorial'], ['ESC', 'Exit']].map(function(item) {
               return h('div', { key: item[0], style: { textAlign: 'center' } },
-                h('div', { style: { fontSize: '10px', fontWeight: 700, color: '#4ade80', background: '#0a2e1a', padding: '2px 8px', borderRadius: '4px', fontFamily: 'monospace' } }, item[0]),
-                h('div', { style: { fontSize: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, item[1])
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#4ade80', background: '#0a2e1a', padding: '2px 8px', borderRadius: '4px', fontFamily: 'monospace' } }, item[0]),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } }, item[1])
               );
             })
           )

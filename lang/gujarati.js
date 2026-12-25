@@ -10477,7 +10477,35 @@
     "take_home_player_word_families_di_rime_cue": "અંતિમ ભાગ -{rime} પર ધ્યાન આપો — સમાન પરિવારના શબ્દોનો અંતિમ ધ્વનિ એકસરખો હોય છે.",
     "take_home_player_word_families_di_sound_cue": "પસંદ કરતા પહેલા દરેક શબ્દનો અંતિમ ધ્વનિ સાંભળો.",
     "take_home_player_word_scramble_slow": "ધીમે સાંભળો",
-    "take_home_player_word_scramble_di_retry": "લીલા ખાના સાચી જગ્યાએ છે. બાકીના અક્ષરો મૂકવા માટે શબ્દ ધીમેથી બોલો."
+    "take_home_player_word_scramble_di_retry": "લીલા ખાના સાચી જગ્યાએ છે. બાકીના અક્ષરો મૂકવા માટે શબ્દ ધીમેથી બોલો.",
+    "live_pace_region_aria": "લાઇવ સત્ર આઇટમ ગતિ નિયંત્રણ",
+    "live_pace_on": "શિક્ષકની ગતિ: ચાલુ",
+    "live_pace_start": "વર્ગને સાથે ચલાવો",
+    "live_pace_hint": "જોડાયેલા બધા વિદ્યાર્થીઓને એક જ શબ્દના ધ્વનિ આઇટમ પર રાખો.",
+    "live_pace_prev_aria": "પાછલી નિયંત્રિત આઇટમ",
+    "live_pace_select_aria": "વર્ગને શબ્દ આઇટમ પર લઈ જાઓ",
+    "live_pace_next_aria": "આગલી નિયંત્રિત આઇટમ",
+    "live_pace_answered": "જવાબ આપ્યો",
+    "live_pace_synced": "વર્ગ સાથે સમન્વયિત",
+    "live_pace_release": "પોતાની ગતિએ છોડો",
+    "live_pace_released": "વર્ગને પોતાની ગતિએ અભ્યાસ માટે છોડવામાં આવ્યો છે.",
+    "live_pace_announced": "વર્ગને {total}માંથી આઇટમ {n} પર લઈ જવામાં આવ્યો",
+    "live_pace_reveal": "સાથે બતાવો",
+    "live_pace_revealed": "વર્ગને બતાવ્યું",
+    "live_pace_revealed_short": "બતાવ્યું",
+    "live_pace_revealed_announced": "વર્ગને જવાબ બતાવ્યો: {word}",
+    "live_pace_hidden_announced": "વિદ્યાર્થીઓની સ્ક્રીન પર જવાબ છુપાવ્યો.",
+    "present_pace_on": "વર્ગની ગતિ: ચાલુ",
+    "present_pace_start": "બોર્ડ સાથે વર્ગને ચલાવો",
+    "student_paced_waiting": "શાબાશ! તમારા શિક્ષક આગલી આઇટમ બતાવે તેની રાહ જુઓ…",
+    "student_paced_following": "તમારા શિક્ષકને અનુસરી રહ્યા છો · આઇટમ {n}/{total}",
+    "student_paced_following_short": "તમારા શિક્ષકને અનુસરી રહ્યા છો",
+    "student_paced_moved": "શિક્ષક {activity}માં {total}માંથી આઇટમ {n} પર ગયા",
+    "student_paced_moved_short": "શિક્ષક આગલી આઇટમ પર ગયા",
+    "student_paced_check_together": "સાથે તપાસો",
+    "student_paced_check_together_aria": "તમારા શિક્ષક સાથે મળીને જવાબ તપાસો",
+    "student_paced_revealed_sr": "શિક્ષકે જવાબ બતાવ્યો: {word}",
+    "student_paced_revealed_sr_short": "સાથે તપાસવા માટે શિક્ષકે જવાબ બતાવ્યો."
   },
   "common": {
     "audio_device_voice_no_file": "ઉપકરણનો અવાજ મોટેથી વાંચે છે, પણ તેને ફાઇલ તરીકે સાચવી શકાતો નથી. ઑડિયો ડાઉનલોડ કરવા માટે વાચકની સેટિંગ્સમાં ક્લાઉડ અવાજ અથવા સ્થાનિક અવાજ પસંદ કરો.",
@@ -11263,7 +11291,9 @@
     "simplified_reader_load_failed": "સ્તરીય-લખાણ રીડર લોડ થઈ શક્યું નહીં.",
     "video_transcript": "વિડિઓ લખાણ",
     "home": "હોમ",
-    "more": "વધુ"
+    "more": "વધુ",
+    "focus_mode": "ફોકસ મોડ",
+    "focus": "ફોકસ"
   },
   "meta": {
     "engagement_ideas": "જોડાણના વિચારો",
@@ -12575,7 +12605,8 @@
     "remediation_recent_cleared": "તાજેતરનાં પરિણામો સાફ થઈ ગયાં. ઑડિટ કેશ, બેચ અને પૃષ્ઠ પ્રગતિ અને નિકાસ કરેલી ફાઇલો અલગ છે.",
     "remediation_recent_clear_failed": "કેટલાંક તાજેતરનાં પરિણામો દૂર થઈ શક્યાં નહીં. સ્ટોરેજ ઍક્સેસ તપાસો અને ફરી પ્રયાસ કરો.",
     "remediation_recent_deleted": "આ પરિણામ તાજેતરના કાર્યમાંથી દૂર કરવામાં આવ્યું.",
-    "remediation_no_recovery_download": "«ફક્ત આ ટેબ» ચાલુ છે. કોઈ રિકવરી ફાઇલ ડાઉનલોડ થઈ નથી. ફરી પ્રયાસ કરવા માટે ટેબ ખુલ્લું રાખો."
+    "remediation_no_recovery_download": "«ફક્ત આ ટેબ» ચાલુ છે. કોઈ રિકવરી ફાઇલ ડાઉનલોડ થઈ નથી. ફરી પ્રયાસ કરવા માટે ટેબ ખુલ્લું રાખો.",
+    "pop_up_blocked_downloaded": "પૉપ-અપ અવરોધિત — ખોલીને પ્રિન્ટ કરવા માટે batch-remediation-dashboard.html ડાઉનલોડ થયું છે."
   },
   "large_file": {
     "modal_title": "મોટી ઑડિયો ફાઇલ આયાત કરો",
@@ -12945,7 +12976,23 @@
     "voice_diagnostics_copy_failed": "ડાયગ્નોસ્ટિક્સ કૉપી થઈ શક્યા નથી.",
     "voice_diagnostics_copy": "ડાયગ્નોસ્ટિક્સ કૉપી કરો",
     "personal_ai_available": "વ્યક્તિગત AI ઉપલબ્ધ છે",
-    "ai_tools_off": "AI ટૂલ્સ બંધ"
+    "ai_tools_off": "AI ટૂલ્સ બંધ",
+    "quick_jump": "ઝડપી જાઓ",
+    "audio_cache_cleared": "અસ્થાયી ઓડિયો પ્લેબેક કેશ સાફ કરી દેવામાં આવી છે. સાચવેલી પાઠ ક્લિપ્સ અને ડાઉનલોડ કરેલા અવાજો રાખવામાં આવ્યા છે.",
+    "audio_cache_already_clear": "હાલમાં કોઈ અસ્થાયી ઓડિયો પ્લેબેક કેશ સક્રિય નથી.",
+    "audio_cache_ready": "તૈયાર",
+    "audio_cache_saved": "ઉપકરણ પર સાચવેલું",
+    "audio_cache_not_downloaded": "ડાઉનલોડ કરેલું નથી",
+    "audio_cache_title": "ઓફલાઇન અવાજો અને સાચવેલો ઓડિયો",
+    "audio_cache_lesson_clips": "સાચવેલી પાઠ ક્લિપ્સ",
+    "audio_cache_none": "હજુ કંઈ નથી",
+    "audio_cache_fast_voice": "ઝડપી અવાજ",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper અવાજો",
+    "audio_cache_saved_short": "સાચવેલું",
+    "audio_cache_whisper": "Whisper ઇનપુટ",
+    "audio_cache_storage": "બ્રાઉઝર સ્ટોરેજ",
+    "audio_cache_clear_buffer": "અસ્થાયી પ્લેબેક કેશ સાફ કરો"
   },
   "translate": {
     "target_label": "આમાં અનુવાદ કરો",
@@ -19254,7 +19301,12 @@
     "live_need_two_sections_four_cards": "વિદ્યાર્થી પ્રવૃત્તિ શરૂ કરતાં પહેલાં ઓછામાં ઓછા બે વિભાગોમાં કુલ ચાર પ્રવૃત્તિ કાર્ડ ઉમેરો.",
     "live_open_and_save": "તેની વિદ્યાર્થી પ્રવૃત્તિ શરૂ કરતાં પહેલાં દૃશ્ય આયોજક ખોલો અને સાચવો.",
     "live_open_diagram_reflection": "તેનું ચિંતન શરૂ કરતાં પહેલાં પૂર્ણ આકૃતિ ખોલો.",
-    "live_unsupported": "અસમર્થિત દૃશ્ય-આયોજક પ્રવૃત્તિ."
+    "live_unsupported": "અસમર્થિત દૃશ્ય-આયોજક પ્રવૃત્તિ.",
+    "add_step": "પગલું ઉમેરો",
+    "flow_empty_hint": "પ્રથમ પગલું ઉમેરીને તમારો ફ્લો ચાર્ટ બનાવવાનું શરૂ કરો.",
+    "remove_step": "પગલું દૂર કરો",
+    "remove_detail": "વિગત દૂર કરો",
+    "add_detail": "વિગત ઉમેરો"
   },
   "visuals": {
     "title": "વિઝ્યુઅલ સપોર્ટ",
@@ -20307,7 +20359,8 @@
       "remove_text_tooltip": "આ છબીમાંથી ટેક્સ્ટ/લેબલ દૂર કરો",
       "refine_placeholder": "દા.ત., તેને વધુ સુંદર બનાવો",
       "remove_image_aria": "આના માટે છબી દૂર કરો",
-      "upload_image_title": "ઉપકરણમાંથી છબી અપલોડ કરો"
+      "upload_image_title": "ઉપકરણમાંથી છબી અપલોડ કરો",
+      "read_error": "છબી ફાઇલ વાંચી શકાઈ નથી."
     },
     "progression_label_default": "ક્રમિક ગોઠવણ",
     "order_by": "આના દ્વારા ક્રમ આપો:",
@@ -29475,7 +29528,8 @@
     "resource_default": "સંસાધન",
     "assign_student_group_aria": "જૂથ સોંપો:",
     "student_offline": "જોડાણ તૂટેલું:",
-    "student_online": "જોડાયેલું:"
+    "student_online": "જોડાયેલું:",
+    "group_fallback": "જૂથ"
   },
   "roster": {
     "title": "વર્ગ નામાવલિ કી",
@@ -33011,7 +33065,8 @@
     "offline_note_placeholder": "તમારો મુખ્ય મુદ્દો લખો અને [¶1] વિગતનો સંદર્ભ આપો...",
     "source_passage_aria": "પાઠનો મૂળ ફકરો",
     "teachback_panel_aria": "પાછું સમજાવીને પ્રભુત્વ તપાસ",
-    "teachback_placeholder": "મારા પોતાના શબ્દોમાં, આ કામ કરે છે કારણ કે..."
+    "teachback_placeholder": "મારા પોતાના શબ્દોમાં, આ કામ કરે છે કારણ કે...",
+    "teachback_input_label": "મુખ્ય વિચાર તમારા પોતાના શબ્દોમાં સમજાવો"
   },
   "hints": {
     "title": "ઉપયોગી સંકેતો અને વિચારો",
@@ -34072,6 +34127,9 @@
       "hint": "સાંભળવા માટે: ટૂલમાં ટેક્સ્ટ પર ક્લિક કરો અથવા ટેપ કરો. Alt+R પસંદગી અથવા ફોકસ કરેલી આઇટમને વાંચે છે. રોકવા માટે ફરીથી Alt+R દબાવો અથવા Esc દબાવો.",
       "no_voice": "આ ડિવાઇસ પર આ ભાષા માટે કોઈ અવાજ ઉપલબ્ધ નથી",
       "sr_note": "સ્ક્રીન રીડરનો ઉપયોગ કરી રહ્યા છો? લિસન (Listen) બંધ રાખો."
+    },
+    "timeline": {
+      "blurb": "કોઈ વાંચન પેસ્ટ કરો — ઇતિહાસની હેન્ડઆઉટ, જીવનચરિત્ર, કોઈ વૈજ્ઞાનિક શોધની વાર્તા — અને AI તારીખવાળી ઘટનાઓ શોધીને તેમને ઇન્ટરેક્ટિવ ટાઇમલાઇન તરીકે ગોઠવશે, જેને તમે સ્ક્રોલ કરીને પગલું-દર-પગલું જોઈ શકો. ગાઢ લખાણને સ્પષ્ટ ક્રમમાં ફેરવવા માટે ઉત્તમ."
     }
   },
   "glossary_health": {
@@ -45438,7 +45496,7 @@
     "warnings_delivery_and_updates_1tlwvof": "ચેતવણીઓ, વિતરણ અને અપડેટ્સ",
     "weight_in_final_evaluation_1uba7pk": "અંતિમ મૂલ્યાંકનમાં ભારાંક: ",
     "weight_in_final_evaluation_c37rky": "અંતિમ મૂલ્યાંકનમાં ભારાંક",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "આ વર્ષે મને શેનો ગર્વ છે… મારા રેટિંગ્સ સાથે હું જે સંદર્ભ ઉમેરવા માંગું છું…",
     "what_the_documentation_shows_5puljg": "દસ્તાવેજીકરણ શું દર્શાવે છે",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "શું સફળ રહ્યું, કયો પુરાવો તેને સમર્થન આપે છે, અને તમે શું બદલશો?",
@@ -46939,7 +46997,27 @@
     "clear_student_signal": "{name} નો સંકેત દૂર કરો",
     "session_count": "સત્રમાં વિદ્યાર્થીઓ: {count}",
     "synced_seconds": "છેલ્લું સિંક {count} સેકન્ડ પહેલાં",
-    "synced_minutes": "છેલ્લું સિંક {count} મિનિટ પહેલાં"
+    "synced_minutes": "છેલ્લું સિંક {count} મિનિટ પહેલાં",
+    "code_copied": "સત્ર કોડ કોપી થયો:",
+    "copy_code_aria": "સત્ર કોડ કોપી કરો",
+    "copy_code_title": "લાઇવ ડેશબોર્ડ બંધ કર્યા વિના સત્ર કોડ કોપી કરો",
+    "connection_qr": "કનેક્શન અને QR",
+    "resume_screens_title": "વિદ્યાર્થીઓની સ્ક્રીન ફરી ચાલુ કરો",
+    "eyes_up_title": "આગળ જુઓ સૂચના સાથે વિદ્યાર્થીઓની સ્ક્રીન થોભાવો",
+    "unlock_room_title": "નવા વિદ્યાર્થીઓને જોડાવાની મંજૂરી આપો",
+    "lock_room_title": "નવા વિદ્યાર્થીઓ ન જોડાય તે માટે રૂમ લોક કરો",
+    "room_locked": "લોક",
+    "lock_room": "રૂમ લોક કરો",
+    "hand_chime_on_title": "વિદ્યાર્થી હાથ ઊંચો કરે ત્યારે ધીમો ઘંટ વાગે છે",
+    "hand_chime_off_title": "વિદ્યાર્થી હાથ ઊંચો કરે ત્યારે ધીમો ઘંટ ચાલુ કરો",
+    "hand_chime": "હાથ ઘંટ",
+    "forget_student_title": "જોડાણ કપાયેલા વિદ્યાર્થીને યાદીમાંથી ભૂલી જાઓ",
+    "remove_student_title": "આ લાઇવ સત્રમાંથી વિદ્યાર્થીને દૂર કરો",
+    "forget_student": "ભૂલી જાઓ",
+    "remove_student": "દૂર કરો",
+    "ws_paced_active": "શબ્દના ધ્વનિ શિક્ષકની ગતિએ",
+    "item_label": "આઇટમ",
+    "open_word_sounds": "શબ્દના ધ્વનિ ખોલો"
   },
   "live_lesson": {
     "activity_pulse": "પ્રવૃત્તિ પલ્સ",
@@ -47092,7 +47170,16 @@
       "send_needs_time": "વધુ સમય જરૂરી હોય તેવા વિદ્યાર્થીઓને મોકલો ({count})",
       "groups_active_summary": "{count} જૂથો સક્રિય",
       "saved_presets_count": "{count} સાચવેલા પ્રીસેટ્સ"
-    }
+    },
+    "debrief_saved_html": "ગોપનીયતા-સુરક્ષિત વર્ગ સારાંશ HTML સાચવ્યું.",
+    "debrief_save_failed": "વર્ગ સારાંશ HTML સાચવી શકાયું નથી.",
+    "debrief_copied": "ગોપનીયતા-સુરક્ષિત વર્ગ સારાંશ કોપી કર્યો.",
+    "debrief_copy_failed": "વર્ગ સારાંશ કોપી કરી શકાયો નથી.",
+    "spoken_walkthrough": "બોલીને સમજૂતી પૂર્વાવલોકન (ખાનગી)",
+    "save_debrief_html_aria": "ગોપનીયતા-સુરક્ષિત વર્ગ સારાંશ HTML સાચવો",
+    "save_debrief_html": "📄 સારાંશ HTML સાચવો",
+    "copy_debrief_aria": "ગોપનીયતા-સુરક્ષિત વર્ગ સારાંશ કોપી કરો",
+    "copy_debrief": "📋 સારાંશ કોપી કરો"
   },
   "live_signals": {
     "button": "✋ સંકેત",
@@ -47235,7 +47322,9 @@
     "results": "પરિણામો",
     "run": "પ્લૅટફૉર્મ તપાસ ચલાવો",
     "storage_probe": "ઉપકરણ સંગ્રહ પરીક્ષણ કરો",
-    "storage_probe_hint": "ઉપકરણ સંગ્રહ પરીક્ષણ ફક્ત એટલું જ તપાસે છે કે આ બ્રાઉઝર ડેટા રાખી શકે છે કે નહીં. તમારાં સાચવેલાં સંસાધન પૅક્સ જોવા, પુનઃસ્થાપિત કરવા કે ભૂંસવા માટે ઉપર સ્થાનિક સંગ્રહ અને ડાઉનલોડ્સ વાપરો."
+    "storage_probe_hint": "ઉપકરણ સંગ્રહ પરીક્ષણ ફક્ત એટલું જ તપાસે છે કે આ બ્રાઉઝર ડેટા રાખી શકે છે કે નહીં. તમારાં સાચવેલાં સંસાધન પૅક્સ જોવા, પુનઃસ્થાપિત કરવા કે ભૂંસવા માટે ઉપર સ્થાનિક સંગ્રહ અને ડાઉનલોડ્સ વાપરો.",
+    "copied": "કૉપિ થઈ ગયું",
+    "copy_failed": "કૉપિ નિષ્ફળ ગઈ"
   },
   "ptour": {
     "altformats_text": "આ જ સુગમ સામગ્રી બ્રેઇલ-તૈયાર લખાણ, ઇ-રીડર્સ માટે ePub, સાદા લખાણ અને Markdown સ્વરૂપમાં.\n**આ કેમ મહત્વનું છે:** સુગમતા કોઈ એક ફૉર્મેટ પૂરતી નથી — ઓછી દ્રષ્ટિ ધરાવતા વિદ્યાર્થીને ePub નું અનુકૂળ લખાણ જોઈતું હોઈ શકે, જ્યારે તમારા જિલ્લાના બ્રેઇલ લિપ્યંતરકારને શરૂઆત માટે બ્રેઇલ-તૈયાર ફાઇલ જોઈએ. આ પરિચય પૂર્ણ થયો — ? બટન ગમે ત્યાં દરેક બટનની મદદ આપે છે.",
@@ -48668,7 +48757,11 @@
     "owner_admin_token_placeholder": "ઍપ્સ સ્ક્રિપ્ટ ગુણધર્મોમાંથી ઍડમિન ટોકન",
     "owner_token_setup": "પ્રોજેક્ટ સેટિંગ્સ > સ્ક્રિપ્ટ ગુણધર્મોમાંથી ઍડમિન નીચેના ઍડમિન ટોકન ખાનામાં નકલ કરો. તેને ખાનગી રાખો. જાહેર વેબ વિનંતીઓ ટોકન બનાવી શકતી નથી.",
     "update_v30_fixes": "સુરક્ષા અને ગોપનીયતા સુધારાઓ માટે v33 પર અપડેટ કરો: વધુ કડક સાઇન-ઇન તપાસ, નોંધણી અને ઉપલબ્ધતા મતદાન તેમની કાઢી નાખવાની તારીખે ભૂંસાઈ જાય છે, અને એવું પૃષ્ઠ રીડર જે ખાનગી નેટવર્ક સરનામાં નકારે છે. હાલનાં ટોકન, Drive ફાઇલો અને વર્ગખંડનો ડેટા સુરક્ષિત રહે છે. તે જ ડિપ્લોયમેન્ટ URL જાળવી રાખો:",
-    "pack_shared": "તમારા શિક્ષકે {count} સંસાધનો શેર કર્યાં છે — તમારા પૅકમાં તેમનું અન્વેષણ કરો."
+    "pack_shared": "તમારા શિક્ષકે {count} સંસાધનો શેર કર્યાં છે — તમારા પૅકમાં તેમનું અન્વેષણ કરો.",
+    "forget_student_title": "યાદીમાંથી ભૂલી જાઓ",
+    "remove_student_title": "લાઇવ સત્રમાંથી દૂર કરો",
+    "forget_student": "ભૂલી જાઓ",
+    "remove_student": "દૂર કરો"
   },
   "standards_finder": {
     "ambiguous_framework": "એક કરતાં વધુ ચોક્કસ મેળ. ઇચ્છિત માળખું પસંદ કરો.",

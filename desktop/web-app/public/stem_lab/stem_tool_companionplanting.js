@@ -497,6 +497,229 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     (grades || []).forEach(function(grade) { if (CP_EVIDENCE_RANK[grade] && (!weakest || CP_EVIDENCE_RANK[grade] < CP_EVIDENCE_RANK[weakest])) weakest = grade; });
     return weakest;
   }
+
+  // Clamped HiDPI pixel-ratio helper shared by all 4 Canvas2D viewports
+  function cpCanvasDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    return Math.min(2.5, Math.max(1, raw));
+  }
+
+  // Pure 3-Layer Soil-N/OM, Canopy LAI/PAR Microclimate & Holling Type II IPM Agroecology Engine
+  var CP_AGRO_MODEL = (function() {
+    var LAI_MAX_BY_CROP = {
+      corn: 3.4, sunflower: 3.1, tomato: 2.9, squash: 3.8, pumpkin: 3.7, melon: 3.0, cucumber: 2.7,
+      beans: 2.4, peas: 2.1, potato: 2.6, pepper: 2.0, eggplant: 2.2, lettuce: 1.6, spinach: 1.5,
+      carrot: 1.4, radish: 1.1, onion: 0.9, garlic: 0.9, basil: 1.5, marigold: 1.4, nasturtium: 1.8,
+      clover: 2.2, strawberry: 1.9, yarrow: 1.6, dill: 1.4, borage: 2.1, lavender: 1.5, blueberry: 2.5, asparagus: 1.8
+    };
+    var OVERSTORY_CROPS = { corn: true, sunflower: true, tomato: true, blueberry: true, asparagus: true };
+    var MULCH_CROPS = { squash: true, pumpkin: true, melon: true, cucumber: true, strawberry: true, clover: true, nasturtium: true };
+
+    function clampNum(v, lo, hi, fb) {
+      var n = Number(v);
+      if (!Number.isFinite(n)) return fb;
+      return Math.max(lo, Math.min(hi, n));
+    }
+
+    // (a) Multi-Year Soil-N & Organic-Matter Pool (mineral N, labile OM, stable humus)
+    // Shows corn monoculture depletion vs legume N-fixation + compost recovery across seasons.
+    function stepSoilNitrogenPool(pool, management) {
+      var p = pool || {};
+      var m = management || {};
+      var mineralN = clampNum(p.mineralN, 0, 260, 75);     // kg available N / ha equiv
+      var labileOM = clampNum(p.labileOM, 0.1, 8.0, 1.4);  // active organic matter %
+      var humusOM = clampNum(p.humusOM, 0.5, 10.0, 2.2);   // stable humus %
+      var year = Math.max(0, Math.round(Number(p.year) || 0));
+
+      var heavyFeeders = clampNum(m.heavyFeeders, 0, 1, 0);     // fraction of bed in heavy N feeders (corn/tomato)
+      var legumeShare = clampNum(m.legumeShare, 0, 1, 0);       // fraction of bed in nodulated legumes (beans/peas/clover)
+      var mulchShare = clampNum(m.mulchShare, 0, 1, 0);         // living mulch / cover crop fraction
+      var compostRate = clampNum(m.compostRate, 0, 2, 0);       // 0 = none, 1 = standard bed compost top-dress
+      var tillage = clampNum(m.tillage, 0, 1, 0.3);             // high tillage accelerates labile OM oxidation
+
+      // Mineralization from labile OM + humus (1% labile OM supplies ~26 kg N/ha/yr)
+      var mineralizedN = labileOM * (22 + 10 * tillage) + humusOM * 4.5;
+      // Biological N2 fixation by Rhizobium leghemoglobin nodules (incorporated with legume residue)
+      var fixedN = legumeShare * 72;
+      // Compost direct mineral N + labile OM contribution
+      var compostMineralN = compostRate * 24;
+      var compostLabileOM = compostRate * 0.42;
+      // Crop uptake (heavy feeders like corn demand ~110 kg N/ha; legumes draw ~20 kg soil N beyond fixation)
+      var cropDemandN = heavyFeeders * 112 + legumeShare * 18 + mulchShare * 26;
+      var actualUptakeN = Math.min(mineralN + mineralizedN + compostMineralN + fixedN * 0.25, cropDemandN);
+      // Nitrate leaching reduced by living mulch & higher SOM sponge
+      var totalOM = labileOM + humusOM;
+      var leachFrac = Math.max(0.05, 0.24 - mulchShare * 0.10 - Math.min(0.08, totalOM * 0.014));
+      var postUptakeN = Math.max(0, mineralN + mineralizedN + compostMineralN + fixedN - actualUptakeN);
+      var leachedN = postUptakeN * leachFrac;
+      var nextMineralN = clampNum(postUptakeN - leachedN, 5, 240, 50);
+
+      // Labile OM & humus balance
+      var residueOM = heavyFeeders * 0.14 + legumeShare * 0.28 + mulchShare * 0.24 + compostLabileOM;
+      var decayRate = 0.24 + 0.16 * tillage;
+      var decayedLabile = labileOM * decayRate;
+      var humified = decayedLabile * 0.22;
+      var nextLabileOM = clampNum(labileOM - decayedLabile + residueOM, 0.15, 7.5, 1.0);
+      var nextHumusOM = clampNum(humusOM + humified - humusOM * (0.015 + 0.015 * tillage), 0.6, 9.5, 2.0);
+      var yieldFactor = cropDemandN > 0 ? Math.min(1, actualUptakeN / cropDemandN) : 1;
+
+      return {
+        year: year + 1,
+        mineralN: Math.round(nextMineralN * 10) / 10,
+        labileOM: Math.round(nextLabileOM * 100) / 100,
+        humusOM: Math.round(nextHumusOM * 100) / 100,
+        totalOM: Math.round((nextLabileOM + nextHumusOM) * 100) / 100,
+        mineralizedN: Math.round(mineralizedN * 10) / 10,
+        fixedN: Math.round(fixedN * 10) / 10,
+        uptakeN: Math.round(actualUptakeN * 10) / 10,
+        leachedN: Math.round(leachedN * 10) / 10,
+        yieldFactor: Math.round(yieldFactor * 1000) / 1000
+      };
+    }
+
+    function simulateMultiYearSoilN(years, management, initialPool) {
+      var nYears = Math.max(1, Math.min(20, Math.round(Number(years) || 5)));
+      var cur = Object.assign({ year: 0, mineralN: 80, labileOM: 1.4, humusOM: 2.2, totalOM: 3.6, yieldFactor: 1 }, initialPool || {});
+      cur.totalOM = Math.round((cur.labileOM + cur.humusOM) * 100) / 100;
+      var series = [cur];
+      for (var y = 0; y < nYears; y++) {
+        cur = stepSoilNitrogenPool(cur, management);
+        series.push(cur);
+      }
+      return series;
+    }
+
+    // (b) Canopy Leaf-Area Index (LAI), Beer-Lambert Understory PAR Shading & Soil Evaporation
+    function computeCanopyMicroclimate(plots, opts) {
+      var o = opts || {};
+      var incidentPAR = clampNum(o.incidentPAR, 100, 2200, 1400); // umol photons / m^2 / s
+      var potEvapMm = clampNum(o.potEvapMm, 0.5, 12, 5.2);         // mm/day open-soil potential evaporation
+      var organicMatter = clampNum(o.organicMatter, 0.5, 10, 3.0);
+      var kExtinct = clampNum(o.kExtinct, 0.35, 0.9, 0.62);       // Beer-Lambert canopy light extinction coeff
+      var kEvap = clampNum(o.kEvap, 0.3, 0.85, 0.52);             // Soil evaporation attenuation coeff
+      var arr = Array.isArray(plots) ? plots : [];
+      var totalSlots = Math.max(1, arr.length || 16);
+
+      var overstorySum = 0;
+      var mulchSum = 0;
+      var otherSum = 0;
+      for (var i = 0; i < arr.length; i++) {
+        var cell = arr[i];
+        if (!cell || !cell.plantId) continue;
+        var pid = String(cell.plantId);
+        var maxLai = LAI_MAX_BY_CROP[pid] || 1.5;
+        var g = clampNum(cell.growthFrac != null ? cell.growthFrac : cell.growth, 0, 1, 0.6);
+        var lai = maxLai * Math.pow(g, 0.78);
+        if (OVERSTORY_CROPS[pid]) overstorySum += lai;
+        else if (MULCH_CROPS[pid]) mulchSum += lai;
+        else otherSum += lai;
+      }
+
+      var overstoryLAI = overstorySum / totalSlots;
+      var mulchLAI = mulchSum / totalSlots;
+      var totalLAI = (overstorySum + mulchSum + otherSum) / totalSlots;
+      var parTransmittance = Math.exp(-kExtinct * overstoryLAI);
+      var understoryPAR = incidentPAR * parTransmittance;
+      var shadeFraction = 1 - Math.exp(-kExtinct * totalLAI);
+      var omRetention = 1 - Math.min(0.22, organicMatter * 0.025);
+      var soilEvapMm = potEvapMm * Math.exp(-kEvap * (mulchLAI * 1.25 + overstoryLAI * 0.55 + (otherSum / totalSlots) * 0.35)) * omRetention;
+      var waterSavedPct = Math.max(0, Math.min(75, (1 - soilEvapMm / potEvapMm) * 100));
+
+      return {
+        overstoryLAI: Math.round(overstoryLAI * 100) / 100,
+        mulchLAI: Math.round(mulchLAI * 100) / 100,
+        totalLAI: Math.round(totalLAI * 100) / 100,
+        incidentPAR: Math.round(incidentPAR),
+        understoryPAR: Math.round(understoryPAR),
+        parTransmittance: Math.round(parTransmittance * 1000) / 1000,
+        shadeFraction: Math.round(shadeFraction * 1000) / 1000,
+        potEvapMm: Math.round(potEvapMm * 100) / 100,
+        soilEvapMm: Math.round(soilEvapMm * 100) / 100,
+        waterSavedPct: Math.round(waterSavedPct * 10) / 10
+      };
+    }
+
+    // (c) Holling Type II Predator-Prey Pest Dynamics: f(N) = (a * N) / (1 + a * h * N)
+    function hollingTypeIIRate(pestDensity, attackRate, handlingTime) {
+      var N = Math.max(0, Number(pestDensity) || 0);
+      var a = Math.max(0, Number(attackRate) || 0.045);
+      var h = Math.max(0.01, Number(handlingTime) || 0.35);
+      return (a * N) / (1 + a * h * N);
+    }
+
+    function stepHollingIPM(state, opts) {
+      var s = state || {};
+      var o = opts || {};
+      var N = clampNum(s.pests, 0, 500, 25);
+      var P = clampNum(s.predators, 0, 120, 6);
+      var r = clampNum(o.pestGrowthRate, 0.01, 0.8, 0.22);          // intrinsic pest growth rate / day
+      var K = clampNum(o.carryingCapacity, 20, 500, 160);           // crop pest carrying capacity
+      var a = clampNum(o.attackRate, 0.005, 0.5, 0.055);            // Holling II search/attack coefficient
+      var h = clampNum(o.handlingTime, 0.05, 2.0, 0.35);            // handling time (max intake = 1/h)
+      var conv = clampNum(o.conversionEff, 0.05, 0.6, 0.22);        // predator numerical efficiency
+      var mort = clampNum(o.predatorMortality, 0.02, 0.5, 0.14);    // predator emigration / mortality
+      var habitatFloor = clampNum(o.habitatRefuge, 0, 20, 1.5);     // aster/nectar floral refuge resident predators
+      var dt = clampNum(o.dt, 0.05, 1.0, 1.0);
+      var sub = 4;
+      var hdt = dt / sub;
+      var totalConsumed = 0;
+
+      for (var k = 0; k < sub; k++) {
+        var perPred = hollingTypeIIRate(N, a, h);
+        var eaten = perPred * P;
+        var dN = r * N * (1 - N / K) - eaten;
+        var dP = conv * eaten - mort * Math.max(0, P - habitatFloor);
+        N = Math.max(0, Math.min(K * 1.2, N + dN * hdt));
+        P = Math.max(0, Math.min(120, P + dP * hdt));
+        totalConsumed += eaten * hdt;
+      }
+
+      // Optional single-day IPM pulse action
+      var action = o.action || null;
+      if (action === 'neem') {
+        N *= (1 - CP_IPM_MODEL.neemPestShare);
+        P *= (1 - CP_IPM_MODEL.neemHelperShare);
+      } else if (action === 'handpick') {
+        N = Math.max(0, N - CP_IPM_MODEL.handpickUnits);
+      } else if (action === 'release') {
+        P += CP_LADYBUG_RELEASE.units * CP_LADYBUG_RELEASE.stayPerDay;
+      }
+
+      var curPerPred = hollingTypeIIRate(N, a, h);
+      var maxIntake = 1 / h;
+      return {
+        day: (Number(s.day) || 0) + 1,
+        pests: Math.round(N * 100) / 100,
+        predators: Math.round(P * 100) / 100,
+        consumed: Math.round(totalConsumed * 100) / 100,
+        perPredatorRate: Math.round(curPerPred * 1000) / 1000,
+        maxPerPredatorRate: Math.round(maxIntake * 1000) / 1000,
+        satiationPct: Math.round(Math.min(100, (curPerPred / maxIntake) * 100) * 10) / 10
+      };
+    }
+
+    function simulateHollingSeason(days, initialState, opts) {
+      var n = Math.max(1, Math.min(120, Math.round(Number(days) || 30)));
+      var cur = Object.assign({ day: 0, pests: 25, predators: 6, consumed: 0, perPredatorRate: 0, maxPerPredatorRate: 1 / (opts && opts.handlingTime || 0.35), satiationPct: 0 }, initialState || {});
+      var trace = [cur];
+      for (var d = 0; d < n; d++) {
+        cur = stepHollingIPM(cur, opts);
+        trace.push(cur);
+      }
+      return trace;
+    }
+
+    return {
+      LAI_MAX_BY_CROP: LAI_MAX_BY_CROP,
+      stepSoilNitrogenPool: stepSoilNitrogenPool,
+      simulateMultiYearSoilN: simulateMultiYearSoilN,
+      computeCanopyMicroclimate: computeCanopyMicroclimate,
+      hollingTypeIIRate: hollingTypeIIRate,
+      stepHollingIPM: stepHollingIPM,
+      simulateHollingSeason: simulateHollingSeason
+    };
+  })();
+  if (typeof window !== 'undefined') window.__alloCompanionAgroModel = CP_AGRO_MODEL;
   function companionEvidenceSummary(grades) {
     var counts = {};
     (grades || []).forEach(function(grade) { if (CP_EVIDENCE_LABELS[grade]) counts[grade] = (counts[grade] || 0) + 1; });
@@ -1509,20 +1732,24 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     var order = Array.from({ length: 16 }, function(_, i) { return i; }).sort(function(a, b) { return center(a).y - center(b).y; });
     // Timber, soil, and plot plaques only change with garden state. Retain one transparent
     // layer per canvas so ambient wind does not rebuild hundreds of material details.
-    var bedLayerKey = [W, H, season, frame.moisture, frame.phase, active, !!preview, lens.id, lensBlend,
+    var bedDpr = canvas._cgDpr || cpCanvasDpr();
+    var bedLayerKey = [W, H, bedDpr, season, frame.moisture, frame.phase, active, !!preview, lens.id, lensBlend,
       grid.map(function(cell) { return (plants[cell.plantId] ? 1 : 0) + ':' + !!cell.watered; }).join(','),
       lens.entries.map(function(entry) { return entry.crop ? entry.tone : ''; }).join(','),
       cropConditions.map(function(condition,index){return (condition.attention?1:0)+':'+(readyPlots[index]?1:0);}).join(',')].join('|');
     var bedLayer = canvas._cgBedLayer;
     if (!bedLayer) {
       var bedCanvas = document.createElement('canvas');
-      bedLayer = canvas._cgBedLayer = { canvas: bedCanvas, context: bedCanvas.getContext('2d'), key: null };
+      bedLayer = canvas._cgBedLayer = { canvas: bedCanvas, context: bedCanvas.getContext('2d'), key: null, dpr: bedDpr };
     }
     var sceneContext = ctx;
     if (bedLayer.key !== bedLayerKey) {
       if (bedLayer.canvas.width !== W) bedLayer.canvas.width = W;
       if (bedLayer.canvas.height !== H) bedLayer.canvas.height = H;
-      ctx = bedLayer.context; ctx.clearRect(0, 0, W, H); ctx.lineCap = 'round';
+      bedLayer.dpr = bedDpr;
+      ctx = bedLayer.context;
+      if (ctx && typeof ctx.setTransform === 'function') ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H); ctx.lineCap = 'round';
       order.forEach(function(index) {
         var p = center(index), cell = grid[index] || {}, planted = !!plants[cell.plantId], bw = tw * 0.91, bh = th * 0.91, depth = Math.max(12, tw * 0.075);
         var left = { x: p.x - bw / 2, y: p.y }, bottom = { x: p.x, y: p.y + bh / 2 }, right = { x: p.x + bw / 2, y: p.y };
@@ -2670,122 +2897,225 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         var hc = !!m.hc;
         var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x0b1f2e, hc ? 0 : 0x1a3828);
         shade(0, -1.06, 0, 3.8, 3.8, 0.52);
-        // Cedar raised bed walls (cutaway open front window reveals roots & soil)
-        var woodMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x8a5a36, roughness: 0.85, metalness: 0.05 });
-        var backW = new T.Mesh(new T.BoxGeometry(4.36, 0.96, 0.14), woodMat); backW.position.set(0, -0.44, -2.14); S.model.add(backW);
-        var leftW = new T.Mesh(new T.BoxGeometry(0.14, 0.96, 4.36), woodMat); leftW.position.set(-2.14, -0.44, 0); S.model.add(leftW);
-        var rightW = new T.Mesh(new T.BoxGeometry(0.14, 0.96, 4.36), woodMat); rightW.position.set(2.14, -0.44, 0); S.model.add(rightW);
-        var frontRim = new T.Mesh(new T.BoxGeometry(4.42, 0.10, 0.18), woodMat); frontRim.position.set(0, -0.01, 2.14); S.model.add(frontRim);
-        // Translucent cutaway glass pane on front
+        // PBR Cedar raised bed walls (cutaway front glass reveals multi-horizon rhizosphere & pink Rhizobium nodules)
+        var woodMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x8a5a36, roughness: 0.82, metalness: 0.06 });
+        var cornerMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x5c3a21, roughness: 0.86, metalness: 0.08 });
+        var backW = new T.Mesh(new T.BoxGeometry(4.36, 0.98, 0.14), woodMat); backW.position.set(0, -0.45, -2.14); S.model.add(backW);
+        var leftW = new T.Mesh(new T.BoxGeometry(0.14, 0.98, 4.36), woodMat); leftW.position.set(-2.14, -0.45, 0); S.model.add(leftW);
+        var rightW = new T.Mesh(new T.BoxGeometry(0.14, 0.98, 4.36), woodMat); rightW.position.set(2.14, -0.45, 0); S.model.add(rightW);
+        var frontRim = new T.Mesh(new T.BoxGeometry(4.42, 0.10, 0.18), cornerMat); frontRim.position.set(0, -0.01, 2.14); S.model.add(frontRim);
+        // Corner joinery posts
+        [[-2.14, -2.14], [2.14, -2.14], [-2.14, 2.14], [2.14, 2.14]].forEach(function(cp) {
+          var post = new T.Mesh(new T.BoxGeometry(0.22, 1.04, 0.22), cornerMat);
+          post.position.set(cp[0], -0.44, cp[1]);
+          S.model.add(post);
+        });
         if (!hc) {
-          var glass = new T.Mesh(new T.BoxGeometry(4.14, 0.88, 0.03), new T.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.09, depthWrite: false, roughness: 0.2 }));
-          glass.position.set(0, -0.46, 2.12);
+          var glass = new T.Mesh(new T.BoxGeometry(4.14, 0.90, 0.03), new T.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.08, depthWrite: false, roughness: 0.12, metalness: 0.1 }));
+          glass.position.set(0, -0.47, 2.12);
           S.model.add(glass);
         }
-        // Soil strata (cutaway translucency lets roots, tubers & N-fixing nodules shine through!)
+        // PBR Layered Soil Horizons: O (organic litter), A (topsoil), B (mineral subsoil), C (parent gravel)
         var moist = Math.max(0, Math.min(1, (m.moisture || 0) / 100));
-        var topSoilCol = hc ? 0x222200 : (moist > 0.65 ? 0x4a2f1d : (moist > 0.35 ? 0x62422c : 0x86613f));
-        var topSoil = new T.Mesh(new T.BoxGeometry(4.12, 0.46, 4.12), new T.MeshStandardMaterial({ color: topSoilCol, transparent: true, opacity: hc ? 0.32 : 0.34, depthWrite: false, roughness: 0.95 }));
-        topSoil.position.set(0, -0.25, 0);
+        var oHorizon = new T.Mesh(new T.BoxGeometry(4.12, 0.10, 4.12), new T.MeshStandardMaterial({ color: hc ? 0x333300 : 0x2e1f14, transparent: true, opacity: hc ? 0.36 : 0.48, depthWrite: false, roughness: 0.97 }));
+        oHorizon.position.set(0, -0.06, 0);
+        S.model.add(oHorizon);
+        var aSoilCol = hc ? 0x222200 : (moist > 0.65 ? 0x3f2718 : (moist > 0.35 ? 0x583a26 : 0x7c593a));
+        var topSoil = new T.Mesh(new T.BoxGeometry(4.12, 0.34, 4.12), new T.MeshStandardMaterial({ color: aSoilCol, transparent: true, opacity: hc ? 0.30 : 0.33, depthWrite: false, roughness: 0.94 }));
+        topSoil.position.set(0, -0.28, 0);
         S.model.add(topSoil);
-        var subSoil = new T.Mesh(new T.BoxGeometry(4.12, 0.42, 4.12), new T.MeshStandardMaterial({ color: hc ? 0x111100 : 0x73523a, transparent: true, opacity: hc ? 0.28 : 0.38, depthWrite: false, roughness: 0.95 }));
-        subSoil.position.set(0, -0.69, 0);
+        var subSoil = new T.Mesh(new T.BoxGeometry(4.12, 0.28, 4.12), new T.MeshStandardMaterial({ color: hc ? 0x111100 : 0x7c583c, transparent: true, opacity: hc ? 0.26 : 0.36, depthWrite: false, roughness: 0.92 }));
+        subSoil.position.set(0, -0.59, 0);
         S.model.add(subSoil);
-        // Solid dark earth floor at bottom of cutaway box
-        var bedFloor = new T.Mesh(new T.BoxGeometry(4.36, 0.08, 4.36), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x3f2a1d, roughness: 0.95 }));
-        bedFloor.position.set(0, -0.94, 0);
+        var cHorizon = new T.Mesh(new T.BoxGeometry(4.12, 0.18, 4.12), new T.MeshStandardMaterial({ color: hc ? 0x111100 : 0x57483d, transparent: true, opacity: hc ? 0.30 : 0.44, depthWrite: false, roughness: 0.96 }));
+        cHorizon.position.set(0, -0.82, 0);
+        S.model.add(cHorizon);
+        var bedFloor = new T.Mesh(new T.BoxGeometry(4.36, 0.08, 4.36), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x3a2618, roughness: 0.96 }));
+        bedFloor.position.set(0, -0.95, 0);
         S.model.add(bedFloor);
         // Water table ribbon inside subsoil
-        var waterH = 0.04 + moist * 0.22;
-        var waterRibbon = new T.Mesh(new T.BoxGeometry(4.10, waterH, 4.10), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x00ffff : 0x0284c7, emissiveIntensity: 0.35, transparent: true, opacity: 0.24, depthWrite: false, roughness: 0.25 }));
-        waterRibbon.position.set(0, -0.89 + waterH / 2, 0);
+        var waterH = 0.04 + moist * 0.20;
+        var waterRibbon = new T.Mesh(new T.BoxGeometry(4.08, waterH, 4.08), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x38bdf8, emissive: hc ? 0x00ffff : 0x0284c7, emissiveIntensity: 0.38, transparent: true, opacity: 0.24, depthWrite: false, roughness: 0.20, metalness: 0.15 }));
+        waterRibbon.position.set(0, -0.90 + waterH / 2, 0);
         S.model.add(waterRibbon);
-        // Subtle 4x4 plot grid lines on soil surface
+        // 4x4 soil surface plot grid lines
         for (var gi = -1.5; gi <= 1.5; gi += 1) {
-          var gxBar = new T.Mesh(new T.BoxGeometry(4.06, 0.015, 0.025), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x8f6b4b, roughness: 0.9 }));
+          var gxBar = new T.Mesh(new T.BoxGeometry(4.06, 0.014, 0.024), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x7d5d3f, roughness: 0.92 }));
           gxBar.position.set(0, 0.005, gi + 0.5 > 1.8 ? 0 : gi + 0.5);
           if (gi < 1.5) S.model.add(gxBar);
-          var gzBar = new T.Mesh(new T.BoxGeometry(0.025, 0.015, 4.06), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x8f6b4b, roughness: 0.9 }));
+          var gzBar = new T.Mesh(new T.BoxGeometry(0.024, 0.014, 4.06), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x7d5d3f, roughness: 0.92 }));
           gzBar.position.set(gi + 0.5, 0.005, 0);
           if (gi < 1.5) S.model.add(gzBar);
         }
         var anyLegume = false;
         var legAnchor = null;
         var cells = m.cells || [];
+        var hasLegume = cells.some(function(cc) { return cc && cc.legume; });
+        var rootAnchors = [];
         cells.forEach(function (c) {
           if (!c.plantId) return;
           var px = (c.col - 1.5) * 0.98;
           var pz = (c.row - 1.5) * 0.98;
-          var g = c.isStructure ? 1 : Math.max(0.22, Math.min(1, c.growth || 0.22));
+          var g = c.isStructure ? 1 : Math.max(0.24, Math.min(1, c.growth || 0.24));
           if (c.isStructure) {
             var sCol = c.plantId === 'rain_barrel' ? 0x0284c7 : (c.plantId === 'compost_bin' ? 0x451a03 : 0xd97706);
             var box = new T.Mesh(
               c.plantId === 'rain_barrel' ? new T.CylinderGeometry(0.26, 0.26, 0.58, 14) : new T.BoxGeometry(0.54, 0.48, 0.46),
-              new T.MeshStandardMaterial({ color: hc ? 0xffff00 : sCol, roughness: 0.6 })
+              new T.MeshStandardMaterial({ color: hc ? 0xffff00 : sCol, roughness: 0.58, metalness: 0.08 })
             );
             box.position.set(px, c.plantId === 'rain_barrel' ? 0.29 : 0.24, pz);
             S.model.add(box);
             return;
           }
-          // Underground root cone
-          var rootLen = 0.26 + g * 0.52;
-          var rootCol = c.legume ? (hc ? 0x00ff00 : 0xd9a066) : (hc ? 0xffffff : 0xc4a484);
-          var root = new T.Mesh(new T.ConeGeometry(0.11 + g * 0.08, rootLen, 8), new T.MeshStandardMaterial({ color: rootCol, roughness: 0.9 }));
+          // Subsurface root architecture: taproot vs fibrous branching vs nodulated legume roots
+          var isSquashMulch = c.plantId === 'squash' || c.plantId === 'pumpkin' || c.plantId === 'melon' || c.plantId === 'cucumber' || c.plantId === 'strawberry';
+          var rootLen = c.tall ? (0.34 + g * 0.48) : (c.rootCrop ? (0.32 + g * 0.44) : (0.24 + g * 0.42));
+          var rootCol = c.legume ? (hc ? 0x00ff00 : 0xd6a678) : (hc ? 0xffffff : 0xc4a484);
+          var rootMat = new T.MeshStandardMaterial({ color: rootCol, roughness: 0.92 });
+          var root = new T.Mesh(new T.ConeGeometry(0.08 + g * 0.06, rootLen, 8), rootMat);
           root.rotation.x = Math.PI;
           root.position.set(px, -rootLen / 2, pz);
           S.model.add(root);
+          rootAnchors.push([px, -Math.min(0.65, rootLen * 0.6), pz]);
+          // Lateral fibrous rootlets spreading into A/B horizons
+          for (var lr = 0; lr < 4; lr++) {
+            var rAng = lr * (Math.PI / 2) + (c.col + c.row) * 0.4;
+            var rSegLen = 0.18 + g * 0.18;
+            var rSeg = new T.Mesh(new T.CylinderGeometry(0.012, 0.022, rSegLen, 6), rootMat);
+            rSeg.position.set(px + Math.cos(rAng) * rSegLen * 0.45, -0.14 - lr * 0.11, pz + Math.sin(rAng) * rSegLen * 0.45);
+            rSeg.rotation.z = Math.cos(rAng) * 0.85;
+            rSeg.rotation.x = Math.sin(rAng) * 0.85;
+            S.model.add(rSeg);
+          }
+          // Visible pink Rhizobium leghemoglobin nodules on legume roots
           if (c.legume) {
             anyLegume = true;
-            if (!legAnchor) legAnchor = [px, -0.42, pz];
-            var nodGeo = new T.SphereGeometry(0.068, 8, 6);
-            var nodMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xfbbf24, emissive: hc ? 0xffff00 : 0xd97706, emissiveIntensity: 0.5 });
-            for (var ni = 0; ni < 3; ni++) {
+            if (!legAnchor) legAnchor = [px, -0.40, pz];
+            var nodGeo = new T.SphereGeometry(0.056, 10, 8);
+            var nodMat = new T.MeshStandardMaterial({ color: hc ? 0xff00ff : 0xf472b6, emissive: hc ? 0xff00ff : 0xdb2777, emissiveIntensity: 0.48, roughness: 0.35 });
+            for (var ni = 0; ni < 5; ni++) {
+              var nAng = ni * 1.26;
               var nod = new T.Mesh(nodGeo, nodMat);
-              nod.position.set(px + (ni - 1) * 0.09, -0.18 - ni * 0.12, pz + (ni % 2 ? 0.08 : -0.06));
+              nod.position.set(px + Math.cos(nAng) * (0.07 + ni * 0.024), -0.13 - ni * 0.10, pz + Math.sin(nAng) * (0.07 + ni * 0.022));
               S.model.add(nod);
             }
           }
           if (c.rootCrop) {
             var bulbCol = c.plantId === 'carrot' ? 0xf97316 : (c.plantId === 'radish' ? 0xef4444 : 0xeab308);
-            var bulb = new T.Mesh(new T.SphereGeometry(0.13 * g + 0.06, 10, 8), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : bulbCol, roughness: 0.6 }));
-            bulb.scale.set(0.85, 1.35, 0.85);
-            bulb.position.set(px, -0.14 - 0.08 * g, pz);
+            var bulb = new T.Mesh(new T.SphereGeometry(0.13 * g + 0.06, 10, 8), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : bulbCol, roughness: 0.55 }));
+            bulb.scale.set(0.85, 1.45, 0.85);
+            bulb.position.set(px, -0.16 - 0.08 * g, pz);
             S.model.add(bulb);
           }
-          // Above-ground stem + foliage / flower canopy
-          var stemH = c.tall ? (0.45 + g * 1.15) : (c.pollinator ? (0.28 + g * 0.55) : (0.12 + g * 0.34));
-          var stem = new T.Mesh(new T.CylinderGeometry(0.032, 0.045, stemH, 8), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x15803d, roughness: 0.8 }));
-          stem.position.set(px, stemH / 2, pz);
-          S.model.add(stem);
-          var leafCol = c.legume ? 0x22c55e : (c.tall ? 0x16a34a : 0x4ade80);
-          var cap = new T.Mesh(
-            c.tall ? new T.SphereGeometry(0.24 + g * 0.12, 12, 10) : new T.SphereGeometry(0.22 + g * 0.16, 12, 8),
-            new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : leafCol, roughness: 0.72 })
-          );
-          cap.scale.set(1, c.tall ? 1.15 : 0.62, 1);
-          cap.position.set(px, stemH + 0.04, pz);
-          S.model.add(cap);
-          if (c.pollinator) {
-            var flCol = c.plantId === 'lavender' ? 0xc084fc : (c.plantId === 'borage' ? 0x38bdf8 : (c.plantId === 'yarrow' ? 0xf8fafc : 0xfacc15));
-            var bloom = new T.Mesh(new T.DodecahedronGeometry(0.11 + g * 0.07), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : flCol, emissive: hc ? 0xffff00 : flCol, emissiveIntensity: 0.38, roughness: 0.4 }));
-            bloom.position.set(px, stemH + (c.tall ? 0.36 : 0.22), pz);
-            S.model.add(bloom);
+          // Above-ground botanical PBR structures
+          if (c.plantId === 'corn') {
+            var stalkH = 0.65 + g * 1.15;
+            var stalkMat = new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x3f7d20, roughness: 0.72 });
+            var stalk = new T.Mesh(new T.CylinderGeometry(0.036, 0.052, stalkH, 8), stalkMat);
+            stalk.position.set(px, stalkH / 2, pz);
+            S.model.add(stalk);
+            // Alternating arched corn blades
+            var bladeMat = new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x22c55e, roughness: 0.66, side: T.DoubleSide });
+            for (var bl = 0; bl < 4; bl++) {
+              var bAng = bl * 1.57 + 0.35;
+              var blade = new T.Mesh(new T.BoxGeometry(0.36 * g + 0.12, 0.018, 0.09), bladeMat);
+              blade.position.set(px + Math.cos(bAng) * 0.18, stalkH * (0.28 + bl * 0.16), pz + Math.sin(bAng) * 0.18);
+              blade.rotation.y = -bAng;
+              blade.rotation.z = -0.35;
+              S.model.add(blade);
+            }
+            // Golden tassel at top
+            var tassel = new T.Mesh(new T.ConeGeometry(0.08, 0.22, 7), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xeab308, roughness: 0.65 }));
+            tassel.position.set(px, stalkH + 0.10, pz);
+            S.model.add(tassel);
+            // Helical climbing bean vine wrapping the corn stalk when legumes share the bed
+            if (hasLegume && T.CatmullRomCurve3 && T.TubeGeometry) {
+              var vinePts = [];
+              for (var vp = 0; vp <= 12; vp++) {
+                var frac = vp / 12;
+                var vAng = frac * Math.PI * 4.5;
+                vinePts.push(new T.Vector3(px + Math.cos(vAng) * 0.085, 0.06 + frac * stalkH * 0.84, pz + Math.sin(vAng) * 0.085));
+              }
+              var vineCurve = new T.CatmullRomCurve3(vinePts);
+              var vineMesh = new T.Mesh(new T.TubeGeometry(vineCurve, 28, 0.018, 6, false), new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0x16a34a, roughness: 0.62 }));
+              S.model.add(vineMesh);
+              for (var vl = 1; vl <= 4; vl++) {
+                var lfPt = vinePts[vl * 3];
+                var vLeaf = new T.Mesh(new T.SphereGeometry(0.068, 8, 6), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x4ade80, roughness: 0.65 }));
+                vLeaf.scale.set(1.3, 0.35, 1.0);
+                vLeaf.position.set(lfPt.x * 1.02, lfPt.y, lfPt.z * 1.02);
+                S.model.add(vLeaf);
+              }
+            }
+          } else if (isSquashMulch) {
+            // Broad squash living-mulch leaves radiating over soil and casting shade shadow
+            if (!hc) {
+              var shadeDisc = new T.Mesh(new T.CylinderGeometry(0.42 * g + 0.14, 0.44 * g + 0.14, 0.01, 14), new T.MeshStandardMaterial({ color: 0x0f172a, transparent: true, opacity: 0.36, depthWrite: false, roughness: 1.0 }));
+              shadeDisc.position.set(px, 0.012, pz);
+              S.model.add(shadeDisc);
+            }
+            var sqLeafMat = new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x15803d, roughness: 0.72 });
+            for (var sl = 0; sl < 5; sl++) {
+              var sAng = sl * (Math.PI * 2 / 5) + 0.2;
+              var sqLeaf = new T.Mesh(new T.CylinderGeometry(0.17 + g * 0.10, 0.15 + g * 0.09, 0.025, 9), sqLeafMat);
+              sqLeaf.scale.set(1.18, 1, 0.92);
+              sqLeaf.position.set(px + Math.cos(sAng) * (0.16 + g * 0.12), 0.10 + (sl % 2) * 0.04, pz + Math.sin(sAng) * (0.16 + g * 0.12));
+              sqLeaf.rotation.z = Math.cos(sAng) * 0.14;
+              sqLeaf.rotation.x = Math.sin(sAng) * 0.14;
+              S.model.add(sqLeaf);
+            }
+            // Golden squash fruit nestled under the living mulch
+            if (g > 0.5) {
+              var gourd = new T.Mesh(new T.SphereGeometry(0.11 + g * 0.05, 10, 8), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0xf59e0b, roughness: 0.52 }));
+              gourd.scale.set(1.25, 0.82, 1.15);
+              gourd.position.set(px + 0.09, 0.09, pz + 0.08);
+              S.model.add(gourd);
+            }
+          } else {
+            var stemH = c.tall ? (0.45 + g * 1.15) : (c.pollinator ? (0.28 + g * 0.55) : (0.14 + g * 0.36));
+            var stem = new T.Mesh(new T.CylinderGeometry(0.032, 0.045, stemH, 8), new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x15803d, roughness: 0.78 }));
+            stem.position.set(px, stemH / 2, pz);
+            S.model.add(stem);
+            var leafCol = c.legume ? 0x22c55e : (c.tall ? 0x16a34a : 0x4ade80);
+            var cap = new T.Mesh(
+              c.tall ? new T.SphereGeometry(0.24 + g * 0.12, 12, 10) : new T.SphereGeometry(0.22 + g * 0.16, 12, 8),
+              new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : leafCol, roughness: 0.68 })
+            );
+            cap.scale.set(1, c.tall ? 1.15 : 0.62, 1);
+            cap.position.set(px, stemH + 0.04, pz);
+            S.model.add(cap);
+            if (c.pollinator) {
+              var flCol = c.plantId === 'lavender' ? 0xc084fc : (c.plantId === 'borage' ? 0x38bdf8 : (c.plantId === 'yarrow' ? 0xf8fafc : 0xfacc15));
+              var bloom = new T.Mesh(new T.DodecahedronGeometry(0.11 + g * 0.07), new T.MeshStandardMaterial({ color: hc ? 0xffff00 : flCol, emissive: hc ? 0xffff00 : flCol, emissiveIntensity: 0.38, roughness: 0.4 }));
+              bloom.position.set(px, stemH + (c.tall ? 0.36 : 0.22), pz);
+              S.model.add(bloom);
+            }
           }
           if (c.ready && T.TorusGeometry) {
-            var rHalo = new T.Mesh(new T.TorusGeometry(0.36, 0.032, 8, 22), new T.MeshStandardMaterial({ color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 0.75 }));
+            var rHalo = new T.Mesh(new T.TorusGeometry(0.36, 0.032, 8, 22), new T.MeshStandardMaterial({ color: 0xfde047, emissive: 0xfacc15, emissiveIntensity: 0.75, roughness: 0.3 }));
             rHalo.rotation.x = Math.PI / 2;
             rHalo.position.set(px, 0.03, pz);
             S.model.add(rHalo);
           }
         });
+        // Subsurface mycorrhizal hyphae connecting adjacent root zones
+        if (rootAnchors.length > 1 && T.CatmullRomCurve3 && T.TubeGeometry) {
+          var hyphaMat = new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xe9d5ff, emissive: hc ? 0x00ffff : 0xa855f7, emissiveIntensity: 0.32, transparent: true, opacity: 0.6, roughness: 0.5 });
+          for (var hi = 0; hi < Math.min(rootAnchors.length - 1, 6); hi++) {
+            var a0 = rootAnchors[hi], a1 = rootAnchors[hi + 1];
+            var mid = [(a0[0] + a1[0]) / 2, Math.min(a0[1], a1[1]) - 0.12, (a0[2] + a1[2]) / 2];
+            var hCurve = new T.CatmullRomCurve3([new T.Vector3(a0[0], a0[1], a0[2]), new T.Vector3(mid[0], mid[1], mid[2]), new T.Vector3(a1[0], a1[1], a1[2])]);
+            S.model.add(new T.Mesh(new T.TubeGeometry(hCurve, 12, 0.01, 5, false), hyphaMat));
+          }
+        }
         var mkLbl = window.StemLab.makeStudyLabel;
         if (mkLbl) {
-          var lSoil = mkLbl(T, 'Soil ' + Math.round(m.moisture || 0) + '% · N ' + Math.round(m.nitrogen || 0), { pos: [-1.15, -0.58, 2.38], color: '#bae6fd', border: '#38bdf8', height: 0.26, hc: hc });
+          var lSoil = mkLbl(T, 'Horizons O/A/B/C · Moist ' + Math.round(m.moisture || 0) + '% · N ' + Math.round(m.nitrogen || 0), { pos: [-1.05, -0.58, 2.38], color: '#bae6fd', border: '#38bdf8', height: 0.25, hc: hc });
           if (lSoil) S.model.add(lSoil);
           var lTop = mkLbl(T, m.planted ? ('Canopy · ' + m.planted + ' plots') : 'Plant crops to grow in 3D', { pos: [0, 1.85, -0.8], color: '#bbf7d0', border: '#22c55e', height: 0.28, hc: hc });
           if (lTop) S.model.add(lTop);
           if (anyLegume) {
-            var lLeg = mkLbl(T, 'N-fixing nodules', { pos: legAnchor ? [legAnchor[0], -0.42, legAnchor[2] + 0.52] : [0, -0.42, 2.32], color: '#fde68a', border: '#fbbf24', height: 0.24, hc: hc });
+            var lLeg = mkLbl(T, 'Pink Rhizobium nodules', { pos: legAnchor ? [legAnchor[0], -0.42, legAnchor[2] + 0.52] : [0, -0.42, 2.32], color: '#fbcfe8', border: '#f472b6', height: 0.24, hc: hc });
             if (lLeg) S.model.add(lLeg);
           }
         }
@@ -2800,6 +3130,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     icon: '\uD83C\uDF31',
     label: "Companion Planting Lab",
     _sisters: { model: CP_SISTERS_MODEL, bed: companionSistersBed, day: companionSistersDay, readout: companionSistersReadout, advance: companionSistersAdvance, history: companionSistersHistory, bedGeom: companionSistersBedGeom, chartGeom: companionSistersChartGeom },
+    _agroModel: CP_AGRO_MODEL,
+    _canvasDpr: cpCanvasDpr,
     desc: "Grow a Three Sisters garden by season, manage soil and pests, and learn which plants help or harm each other.",
     color: 'slate',
     category: 'science',
@@ -3798,22 +4130,45 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
 
             if (canvasEl._gardenInit && canvasEl._gardenAnim && document.contains(canvasEl)) return;
 
-            // Cancel any orphaned animation from previous mount
+            // Cancel any orphaned animation or ResizeObserver from previous mount
             if (canvasEl._gardenAnim) { cancelAnimationFrame(canvasEl._gardenAnim); canvasEl._gardenAnim = null; }
+            if (canvasEl._gardenRO) { try { canvasEl._gardenRO.disconnect(); } catch (_) {} canvasEl._gardenRO = null; }
 
             canvasEl._gardenInit = true;
 
-            var cW = canvasEl.width = canvasEl.offsetWidth * 2;
-
-            var cH = canvasEl.height = canvasEl.offsetHeight * 2;
-
             var ctx = canvasEl.getContext('2d');
-
-            var tick = 0;
-            var animStartTime = performance.now();
+            var cW = 960;
+            var cH = 440;
+            function syncSistersCanvas() {
+              var cssW = Math.max(240, Math.round(canvasEl.clientWidth || canvasEl.offsetWidth || 480));
+              var cssH = Math.max(140, Math.round(canvasEl.clientHeight || canvasEl.offsetHeight || 220));
+              var scale = cpCanvasDpr();
+              cW = cssW * 2;
+              cH = cssH * 2;
+              var bw = Math.round(cssW * scale);
+              var bh = Math.round(cssH * scale);
+              if (canvasEl.width !== bw || canvasEl.height !== bh) {
+                canvasEl.width = bw;
+                canvasEl.height = bh;
+              }
+              if (ctx && typeof ctx.setTransform === 'function') ctx.setTransform(scale * 0.5, 0, 0, scale * 0.5, 0, 0);
+              _cachedSeason = -1;
+            }
             var _cachedSeason = -1;
             var _cachedSkyGrad = null;
             var _cachedGroundGrad = null;
+            syncSistersCanvas();
+            if (typeof ResizeObserver === 'function') {
+              var sistersRO = new ResizeObserver(function() {
+                if (!document.contains(canvasEl)) { sistersRO.disconnect(); return; }
+                syncSistersCanvas();
+              });
+              sistersRO.observe(canvasEl);
+              canvasEl._gardenRO = sistersRO;
+            }
+
+            var tick = 0;
+            var animStartTime = performance.now();
 
             var _gt = growthTime;
 
@@ -7513,9 +7868,35 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   if (!mcvEl) return;
                   var mx = mcvEl.getContext('2d');
                   if (!mx) return;
-                  var MW = mcvEl.width = mcvEl.offsetWidth * 2; var MH = mcvEl.height = 360;
                   if (mcvEl._microAnim) cancelAnimationFrame(mcvEl._microAnim);
                   if (mcvEl._microObs) { try { mcvEl._microObs.disconnect(); } catch (_) {} mcvEl._microObs = null; }
+                  if (mcvEl._microRO) { try { mcvEl._microRO.disconnect(); } catch (_) {} mcvEl._microRO = null; }
+                  var MW = 960;
+                  var MH = 360;
+                  function syncMicroCanvas() {
+                    var cssW = Math.max(240, Math.round(mcvEl.clientWidth || mcvEl.offsetWidth || 480));
+                    var cssH = Math.max(140, Math.round(mcvEl.clientHeight || mcvEl.offsetHeight || 180));
+                    var scale = cpCanvasDpr();
+                    MW = cssW * 2;
+                    MH = cssH * 2;
+                    var bw = Math.round(cssW * scale);
+                    var bh = Math.round(cssH * scale);
+                    if (mcvEl.width !== bw || mcvEl.height !== bh) {
+                      mcvEl.width = bw;
+                      mcvEl.height = bh;
+                    }
+                    if (mx && typeof mx.setTransform === 'function') mx.setTransform(scale * 0.5, 0, 0, scale * 0.5, 0, 0);
+                  }
+                  syncMicroCanvas();
+                  if (typeof ResizeObserver === 'function') {
+                    var mRO = new ResizeObserver(function() {
+                      if (!mcvEl.isConnected) { mRO.disconnect(); return; }
+                      syncMicroCanvas();
+                      if (microReduced) drawMicro();
+                    });
+                    mRO.observe(mcvEl);
+                    mcvEl._microRO = mRO;
+                  }
                   var mStart = performance.now();
                   var activeLayer = cgMicroscopeLayer;
                   var isLeg = isLegume;
@@ -7779,7 +8160,12 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   }
                   drawMicro();
                   var mobs = new MutationObserver(function() {
-                    if (!document.contains(mcvEl)) { cancelAnimationFrame(mcvEl._microAnim); mobs.disconnect(); mcvEl._microObs = null; }
+                    if (!document.contains(mcvEl)) {
+                      cancelAnimationFrame(mcvEl._microAnim);
+                      if (mcvEl._microRO) { try { mcvEl._microRO.disconnect(); } catch (_) {} mcvEl._microRO = null; }
+                      mobs.disconnect();
+                      mcvEl._microObs = null;
+                    }
                   });
                   mcvEl._microObs = mobs;
                   mobs.observe(document.body, { childList: true, subtree: true });
@@ -12093,23 +12479,28 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   if (cvEl._cgCanvasInit) { if (cvEl._cgRequestDraw) cvEl._cgRequestDraw(); return; }
                   cvEl._cgCanvasInit = true;
                   var gctx = cvEl.getContext('2d');
-                  // Adaptive canvas resolution: track CSS size so the maximize
-                  // toggle (which changes CSS height from ~540px to 100vh) gets
-                  // proper internal resolution without blur. Re-applied via
-                  // ResizeObserver below so width/height stay in sync if the
-                  // window resizes too.
-                  var W = cvEl.width = cvEl.offsetWidth * 2;
-                  var H = cvEl.height = Math.max(760, cvEl.offsetHeight * 2);
+                  // Clamped devicePixelRatio + ResizeObserver keeps the isometric
+                  // garden crisp on 1x, 2x, and 2.5x screens without oversampling.
+                  var W = 1280;
+                  var H = 760;
+                  function syncGardenCanvas() {
+                    var scale = cpCanvasDpr();
+                    var cssW = Math.max(320, Math.round(cvEl.clientWidth || cvEl.offsetWidth || 640));
+                    var cssH = Math.max(360, Math.round(cvEl.clientHeight || cvEl.offsetHeight || 420));
+                    W = Math.round(cssW * scale);
+                    H = Math.max(Math.round(380 * scale), Math.round(cssH * scale));
+                    if (cvEl.width !== W || cvEl.height !== H) {
+                      cvEl.width = W;
+                      cvEl.height = H;
+                    }
+                    cvEl._cgDpr = scale;
+                    if (gctx && typeof gctx.setTransform === 'function') gctx.setTransform(1, 0, 0, 1, 0, 0);
+                  }
+                  syncGardenCanvas();
                   var startT = performance.now();
-                  // ResizeObserver: re-sync internal canvas resolution when the
-                  // CSS box changes (maximize toggle, window resize). Reads the
-                  // current offsetWidth/Height so the canvas never blurs from
-                  // CSS stretch. W/H/isoOX are referenced as closure vars in
-                  // drawCG, so reassigning here updates the next frame.
                   if (typeof ResizeObserver !== 'undefined') {
                     var _cgRo = new ResizeObserver(function() {
-                      W = cvEl.width = cvEl.offsetWidth * 2;
-                      H = cvEl.height = Math.max(760, cvEl.offsetHeight * 2);
+                      syncGardenCanvas();
                       // Drawing and hit-testing derive their geometry from the resized canvas.
                       if (cvEl._cgRequestDraw) cvEl._cgRequestDraw();
                     });
@@ -12241,6 +12632,61 @@ var d = (rawCp && typeof rawCp === 'object' && !Array.isArray(rawCp)) ? rawCp : 
                   { label: 'Open plot', detail: 'Available while planning', dot: 'bg-slate-300', card: 'border-slate-200 bg-white' }
                 ].map(function(item) { return h('div', { key: item.label, className: 'flex items-center gap-2 rounded-xl border p-2 ' + item.card }, h('span', { className: 'h-3 w-3 shrink-0 rounded-full ring-2 ring-white ' + item.dot, 'aria-hidden': true }), h('div', null, h('div', { className: 'text-[0.625rem] font-black text-slate-800' }, item.label), h('div', { className: 'text-[0.5625rem] text-slate-600' }, item.detail))); }))
               ),
+
+              plantedCells > 0 && (function() {
+                var agroPlots = cgGrid.map(function(cell) {
+                  var p = cell && cell.plantId && CG_PLANTS[cell.plantId];
+                  return p && !p.isStructure ? { plantId: cell.plantId, growthFrac: Math.min(1, (cell.growthDay || 0) / Math.max(1, p.days)) } : null;
+                }).filter(Boolean);
+                var micro = CP_AGRO_MODEL.computeCanopyMicroclimate(agroPlots, { organicMatter: cgOrganicMatter });
+                var hollingNow = CP_AGRO_MODEL.stepHollingIPM({ pests: cgPestPop, predators: cgBeneficialPop, day: cgDay }, {});
+                var monoN = CP_AGRO_MODEL.simulateMultiYearSoilN(5, { heavyFeeders: 0.9, legumeShare: 0, mulchShare: 0, compostRate: 0, tillage: 0.7 });
+                var polyN = CP_AGRO_MODEL.simulateMultiYearSoilN(5, { heavyFeeders: 0.4, legumeShare: 0.35, mulchShare: 0.35, compostRate: 0.8, tillage: 0.2 });
+                var agroTab = cg.agroModelTab || 'microclimate';
+                return h('section', { className: 'rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm space-y-3', 'data-cp-agro-panel': agroTab },
+                  h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('div', null,
+                      h('div', { className: 'text-xs font-black uppercase tracking-wider text-emerald-700' }, 'Agroecological Physics & IPM Model'),
+                      h('h3', { id: 'cp-agro-submodel-title', className: 'text-sm font-black text-slate-900' }, 'Canopy PAR Shading, Multi-Year Soil-N & Holling Type II Predation')
+                    ),
+                    h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-labelledby': 'cp-agro-submodel-title' },
+                      [['microclimate', 'Canopy LAI & PAR'], ['soilpool', '5-Yr Soil-N Pool'], ['holling', 'Holling-II IPM']].map(function(pair) {
+                        var active = agroTab === pair[0];
+                        return h('button', {
+                          key: pair[0],
+                          type: 'button',
+                          'aria-pressed': active,
+                          'data-cp-agro-tab': pair[0],
+                          onClick: function() { cgUpd({ agroModelTab: pair[0] }); },
+                          style: { minHeight: 44 },
+                          className: 'px-3 py-1.5 rounded-xl text-xs font-black border cursor-pointer ' + (active ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-emerald-50 text-emerald-900 border-emerald-200 hover:bg-emerald-100')
+                        }, pair[1]);
+                      })
+                    )
+                  ),
+                  agroTab === 'microclimate' && h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs' },
+                    h('div', { className: 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Total Canopy LAI'), h('div', { className: 'text-base font-black text-emerald-900' }, micro.totalLAI.toFixed(2))),
+                    h('div', { className: 'p-2.5 rounded-xl bg-amber-50 border border-amber-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Understory PAR'), h('div', { className: 'text-base font-black text-amber-900' }, micro.understoryPAR + ' \u00B5mol/m\u00B2s'), h('div', { className: 'text-slate-600' }, Math.round(micro.parTransmittance * 100) + '% of sun')),
+                    h('div', { className: 'p-2.5 rounded-xl bg-sky-50 border border-sky-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Soil Evaporation'), h('div', { className: 'text-base font-black text-sky-900' }, micro.soilEvapMm.toFixed(2) + ' mm/d'), h('div', { className: 'text-slate-600' }, '-' + micro.waterSavedPct.toFixed(0) + '% vs bare')),
+                    h('div', { className: 'p-2.5 rounded-xl bg-lime-50 border border-lime-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Living-Mulch LAI'), h('div', { className: 'text-base font-black text-lime-900' }, micro.mulchLAI.toFixed(2)))
+                  ),
+                  agroTab === 'soilpool' && h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs' },
+                    h('div', { className: 'p-3 rounded-xl bg-rose-50 border border-rose-200' },
+                      h('div', { className: 'font-black text-rose-900' }, 'Corn Monoculture (Year 5)'),
+                      h('div', { className: 'mt-1 text-slate-700' }, 'Mineral N: ' + monoN[5].mineralN + ' kg/ha \u00B7 SOM: ' + monoN[5].totalOM + '% \u00B7 Yield index: ' + Math.round(monoN[5].yieldFactor * 100) + '%')
+                    ),
+                    h('div', { className: 'p-3 rounded-xl bg-emerald-50 border border-emerald-200' },
+                      h('div', { className: 'font-black text-emerald-900' }, 'Legume Fixation + Compost (Year 5)'),
+                      h('div', { className: 'mt-1 text-slate-700' }, 'Mineral N: ' + polyN[5].mineralN + ' kg/ha \u00B7 SOM: ' + polyN[5].totalOM + '% \u00B7 Yield index: ' + Math.round(polyN[5].yieldFactor * 100) + '%')
+                    )
+                  ),
+                  agroTab === 'holling' && h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs' },
+                    h('div', { className: 'p-2.5 rounded-xl bg-indigo-50 border border-indigo-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Per-Predator Intake f(N)'), h('div', { className: 'text-base font-black text-indigo-900' }, hollingNow.perPredatorRate.toFixed(2) + ' / day'), h('div', { className: 'text-slate-600' }, 'Ceiling 1/h = ' + hollingNow.maxPerPredatorRate.toFixed(2))),
+                    h('div', { className: 'p-2.5 rounded-xl bg-violet-50 border border-violet-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Predator Satiation'), h('div', { className: 'text-base font-black text-violet-900' }, hollingNow.satiationPct.toFixed(1) + '%')),
+                    h('div', { className: 'p-2.5 rounded-xl bg-slate-50 border border-slate-200' }, h('div', { className: 'font-bold text-slate-600' }, 'Next-Day Projected Pests'), h('div', { className: 'text-base font-black text-slate-900' }, hollingNow.pests.toFixed(1) + ' units'))
+                  )
+                );
+              })(),
 
               plantedCells > 0 && h('section', { className: 'overflow-hidden rounded-2xl border border-emerald-800 bg-emerald-950 text-white shadow-lg', 'data-community-garden-layers': true, 'data-focus-stages': 'design observe transfer', 'aria-labelledby': 'community-garden-layers-title' },
                 h('div', { className: 'grid gap-3 border-b border-white/10 bg-gradient-to-r from-emerald-950 via-teal-950 to-slate-950 p-4 md:grid-cols-[minmax(0,1fr)_auto]' },

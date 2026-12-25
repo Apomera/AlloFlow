@@ -13,11 +13,22 @@ const SheetView=(()=>{
  const jump=typeof module==='object'&&module.exports?require('./jump_line.js'):JumpLine;
  const strips=typeof module==='object'&&module.exports?require('./strip_model.js'):StripModel;
  const fractions=typeof module==='object'&&module.exports?require('./fraction_tasks.js'):FractionTasks;
- // Only generated equations opt in. Escape the source first. Each visual
- // expression is paired with the full spoken question by its caller.
+ // Only generated equations or explicit math prompts opt in. Escape the source first.
+ // Stacked fractions avoid dates like 12/25/2026; superscripts handle ^n, ^{expr}, ² and ³.
  function fractionNotation(text){
-  return safe(text).replace(/(\d+|□)\/(\d+)/g,(_,top,bottom)=>
-   '<span class="fraction-notation"><span>'+top+'</span><span>'+bottom+'</span></span>');
+  return safe(text)
+   .replace(/(^|[^\d/])(\d+|□)\/(\d+)(?![\d/])/g,(_,lead,top,bottom)=>
+    lead+'<span class="fraction-notation"><span>'+top+'</span><span>'+bottom+'</span></span>')
+   .replace(/([A-Za-z0-9)\]])\^(?:\{([^}]+)\}|(-?\d+))/g,(_,base,braced,plain)=>
+    base+'<sup class="ws-sup">'+(braced!==undefined?braced:plain)+'</sup>')
+   .replace(/([A-Za-z0-9)\]])([²³])/g,(_,base,sup)=>
+    base+'<sup class="ws-sup">'+(sup==='²'?'2':'3')+'</sup>');
+ }
+ const richMathPattern=/(^|[^\d/])(\d+|□)\/(\d+)(?![\d/])|[A-Za-z0-9)\]]\^(?:\{[^}]+\}|-?\d+)|[A-Za-z0-9)\]]([²³])/;
+ const richMathSkills=new Set(['equivalentScale','mixedImproper','fractionOps','half','quarters','fraction']);
+ function mathMarkup(text,keepBlank=true){
+  const html=fractionNotation(text);
+  return keepBlank?html.replaceAll('□','<span class="ws-box" role="img" aria-label="missing number">□</span>'):html;
  }
  function stripBoard(c,complete=false){
   const rows=fractions.layout(c);
@@ -204,6 +215,62 @@ const SheetView=(()=>{
   return '<div class="ws-mat ws-group-split"><span>'+groupArt.instruction(c)+'</span>'+groupArt.draw(c,0)+
    '<div class="group-fields">'+fields+'</div></div>';
  }
+ function equationWorkspace(c,i,editing){
+  const eqStart=c.q===c.math&&c.math?String(c.math).split('→')[0].trim():'';
+  const twoStep=Boolean(c.eqA&&c.eqA>1&&c.eqB);
+  const stepRows=twoStep?['Step 1 (undo + / −)','Step 2 (isolate x)']:['Step 1 (isolate x)','Check work'];
+  const field=(rowLabel,colLabel)=>'<input type="text" maxlength="24" autocomplete="off" aria-label="Problem '+(i+1)+' · '+rowLabel+' · '+colLabel+'"'+(editing?' readonly':'')+'>';
+  return '<div class="ws-mat ws-sec-mat ws-eq-mat" role="group" aria-label="Equation steps workspace">'+
+   '<table class="ws-sec-table"><thead><tr><th scope="col">Operation (both sides)</th><th scope="col">Resulting equation</th></tr></thead><tbody>'+
+   (eqStart?'<tr class="ws-sec-given"><th scope="row">Start</th><td>'+mathMarkup(eqStart,false)+'</td></tr>':
+    '<tr><th scope="row">Write equation</th><td>'+field('Write equation','Equation')+'</td></tr>')+
+   stepRows.map(r=>'<tr><th scope="row">'+r+'</th><td>'+field(r,'Resulting equation')+'</td></tr>').join('')+
+   '</tbody></table>'+
+   '<div class="ws-sec-check">Check: substitute <em>x</em> = ________ into the original equation.</div></div>';
+ }
+ function ratioWorkspace(c,i,editing){
+  const hasGiven=c.id==='ratioRate'&&Number.isFinite(c.a)&&Number.isFinite(c.b)&&c.a>0&&c.b>0;
+  const unitRate=hasGiven&&c.a>=c.b&&c.a%c.b===0&&c.b<=8&&c.a/c.b>=3;
+  const h1=unitRate?'Total':'First quantity',h2=unitRate?'Units':'Second quantity';
+  const cell=label=>'<input type="text" maxlength="14" autocomplete="off" aria-label="Problem '+(i+1)+' · Ratio table · '+label+'"'+(editing?' readonly':'')+'>';
+  const body=hasGiven?
+   '<tr class="ws-sec-given"><td>'+safe(c.a)+'</td><td>'+safe(unitRate?c.b:c.a+1)+'</td></tr>'+
+   '<tr><td>'+cell(h1+' target')+'</td><td>'+safe(unitRate?1:(c.a+1)*c.b)+'</td></tr>':
+   '<tr><td>'+cell('Row 1 · '+h1)+'</td><td>'+cell('Row 1 · '+h2)+'</td></tr>'+
+   '<tr><td>'+cell('Row 2 · '+h1)+'</td><td>'+cell('Row 2 · '+h2)+'</td></tr>';
+  return '<div class="ws-mat ws-sec-mat ws-ratio-mat" role="group" aria-label="Ratio table workspace">'+
+   '<table class="ws-sec-table"><thead><tr><th scope="col">'+h1+'</th><th scope="col">'+h2+'</th></tr></thead><tbody>'+body+'</tbody></table>'+
+   '<div class="ws-sec-check">Scale factor: × or ÷ ________</div></div>';
+ }
+ function decimalWorkspace(c,i,editing){
+  const cell=(row,col)=>'<td><input type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Problem '+(i+1)+' · '+row+' · '+col+'"'+(editing?' readonly':'')+'></td>';
+  const rows=['First','Second','Result'].map(r=>'<tr><th scope="row">'+r+'</th>'+cell(r,'Ones')+'<td class="ws-dec-dot" aria-hidden="true">.</td>'+cell(r,'Tenths')+cell(r,'Hundredths')+'</tr>').join('');
+  return '<table aria-label="Decimal place-value chart" class="ws-place ws-mat ws-dec-mat">'+
+   '<thead><tr><th scope="col">Line</th><th scope="col">Ones</th><th scope="col" class="ws-dec-dot">.</th><th scope="col">Tenths</th><th scope="col">Hundredths</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ }
+ function coordinateGrid(range=5){
+  const n=Math.max(2,Math.min(10,Math.floor(range)||5));
+  const pad=22,span=180,size=pad*2+span,step=span/(n*2),mid=pad+span/2;
+  let lines='',ticks='';
+  for(let k=-n;k<=n;k++){
+   const p=mid+k*step;
+   if(k!==0){
+    lines+='<line x1="'+pad+'" y1="'+p+'" x2="'+(pad+span)+'" y2="'+p+'" stroke="#c5d6cf" stroke-width="0.8"/>'+
+     '<line x1="'+p+'" y1="'+pad+'" x2="'+p+'" y2="'+(pad+span)+'" stroke="#c5d6cf" stroke-width="0.8"/>';
+   }
+   if(k!==0&&(n<=5||k%2===0)){
+    ticks+='<text x="'+p+'" y="'+(mid+12)+'" text-anchor="middle" fill="#214b43" font-size="8.5">'+k+'</text>'+
+     '<text x="'+(mid-7)+'" y="'+(mid-k*step+3)+'" text-anchor="end" fill="#214b43" font-size="8.5">'+k+'</text>';
+   }
+  }
+  const axes='<line x1="'+(pad-6)+'" y1="'+mid+'" x2="'+(pad+span+6)+'" y2="'+mid+'" stroke="#164b45" stroke-width="1.6"/>'+
+   '<line x1="'+mid+'" y1="'+(pad-6)+'" x2="'+mid+'" y2="'+(pad+span+6)+'" stroke="#164b45" stroke-width="1.6"/>'+
+   '<text x="'+(pad+span+11)+'" y="'+(mid+3)+'" fill="#164b45" font-size="10" font-weight="700">x</text>'+
+   '<text x="'+mid+'" y="'+(pad-10)+'" text-anchor="middle" fill="#164b45" font-size="10" font-weight="700">y</text>'+
+   '<text x="'+(mid-5)+'" y="'+(mid+11)+'" text-anchor="end" fill="#214b43" font-size="8.5">0</text>';
+  return '<svg class="ws-mat ws-coord-mat" role="img" aria-label="Coordinate plane workspace from negative '+n+' to '+n+' on x and y axes" viewBox="0 0 '+size+' '+size+'" xmlns="http://www.w3.org/2000/svg">'+
+   '<rect x="'+pad+'" y="'+pad+'" width="'+span+'" height="'+span+'" fill="white" stroke="#4b6e66"/>'+lines+axes+ticks+'</svg>';
+ }
  function workspace(c,index=0,editing=true){
   const {id,a,b}=c;
   const box=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="white" stroke="#4b6e66"/>';
@@ -216,19 +283,27 @@ const SheetView=(()=>{
   if(id==='strips')return stripBoard(c);
   if(id==='jumps')return jumpBoard(c);
   if(id==='blocks')return blockTable(c,false,index,editing);
-  if(id==='decimalAdd'||id==='decimalSubtract'){
-   name='Decimal place-value chart';
-   pic=mark(52,13,'Ones')+mark(110,13,'.')+mark(164,13,'Tenths')+mark(224,13,'Hundredths')+
-    box(16,18,74,36)+box(126,18,74,36)+box(200,18,54,36);
-  }else if(id==='linearEq'){
-   name='Balance scale workspace';
-   pic=mark(70,13,'Left side')+mark(190,13,'Right side')+box(14,18,110,34)+box(136,18,110,34);
-  }else if(id==='ratioRate'){
-   name='Ratio table workspace';
-   pic=box(14,8,115,22)+box(129,8,115,22)+box(14,30,115,22)+box(129,30,115,22);
-  }else if(id==='equivalentScale'||id==='mixedImproper'||id==='fractionOps'){
-   name='Fraction workspace bar';
-   pic=box(10,6,240,20)+box(10,30,240,20);
+  if(id==='decimalAdd'||id==='decimalSubtract')return decimalWorkspace(c,index,editing);
+  if(id==='linearEq')return equationWorkspace(c,index,editing);
+  if(id==='ratioRate')return ratioWorkspace(c,index,editing);
+  if(id==='coordinate')return coordinateGrid(c.range||5);
+  if(id==='signedOps'){
+   const start=Number.isFinite(a)?a:0;
+   const line={min:-10,max:10,by:1,start};
+   return '<div class="ws-jump ws-mat">'+jump.graphic(line,[start])+'<span>Start at '+safe(jump.words(start))+' · Mark your jump on the number line</span></div>';
+  }
+  if(id==='equivalentScale'||id==='mixedImproper'||id==='fractionOps'){
+   name='Fraction workspace bars';
+   const den=b>=2&&b<=12?b:0;
+   let ticks='';
+   if(den)for(let k=1;k<den;k++){
+    const tx=10+k*240/den;
+    ticks+='<line x1="'+tx+'" y1="6" x2="'+tx+'" y2="26" stroke="#8aa89f" stroke-dasharray="2 2"/>';
+   }
+   pic=box(10,6,240,20)+ticks+box(10,30,240,20)+
+    '<text x="10" y="56" fill="#214b43" font-size="9">0</text>'+
+    '<text x="130" y="56" text-anchor="middle" fill="#214b43" font-size="9">1/2</text>'+
+    '<text x="250" y="56" text-anchor="end" fill="#214b43" font-size="9">1</text>';
   }else if(id==='counters'){
    const {count,stock}=c.counters,cols=count<=5?count:Math.ceil(count/2);
    const label=(stock===null?'':stock+' counter'+(stock===1?'':'s')+' · ')+count+' groups';
@@ -236,21 +311,21 @@ const SheetView=(()=>{
     '<div class="ws-group-boxes" style="--group-cols:'+cols+'" aria-hidden="true">'+
     Array.from({length:count},(_,i)=>'<span>'+(i+1)+'</span>').join('')+'</div></div>';
   }
-  if(id==='line'){
+  if(!pic&&id==='line'){
    name='Number line from zero to ten';
    pic='<path d="M10 26H250" stroke="#214b43"/>';
    for(let i=0;i<=10;i++)pic+=box(9+24*i,21,1,11)+mark(10+24*i,47,i);
-  }else if(['columns','unbundle','trade',...columns.ids].includes(id)){
+  }else if(!pic&&['columns','unbundle','trade',...columns.ids].includes(id)){
    name='Blank tens and ones columns';
    pic=mark(80,13,'Tens')+mark(180,13,'Ones')+box(30,18,100,36)+box(130,18,100,36);
-  }else if(['parts','ten','teen','bridge','back'].includes(id)){
+  }else if(!pic&&['parts','ten','teen','bridge','back'].includes(id)){
    const frames=['parts','ten'].includes(id)?1:2;
    name=frames===1?'Empty ten-frame':'Two empty ten-frames';
    for(let f=0;f<frames;f++)for(let i=0;i<10;i++)pic+=box((frames===1?70:5)+f*130+i%5*24,4+Math.floor(i/5)*24,24,24);
-  }else if(id==='box'||id==='story'){
+  }else if(!pic&&(id==='box'||id==='story')){
    name='Blank whole and two parts';
    pic=box(10,3,240,25)+box(10,28,120,25)+box(130,28,120,25);
-  }else{
+  }else if(!pic){
    const count={fraction:4,quarters:4,half:2,tenths:10,groups:a,share:b,factor:b}[id];
    name=count+' empty equal sections';
    for(let i=0;i<count;i++)pic+=box(10+i*240/count,5,240/count,46);
@@ -283,7 +358,8 @@ const SheetView=(()=>{
   return digits.wide.ids.includes(c.id)&&c.explain?'':digits.modelStart(c);
  }
  function teachingExample(c,i,editing=false){
-  const expression=c.stripTask&&c.q===c.math?'<span role="img" aria-label="'+safe(c.reading)+'">'+fractionNotation(c.q)+'</span>':missing(c.q);
+  const expression=c.stripTask&&c.q===c.math?'<span role="img" aria-label="'+safe(c.reading)+'">'+fractionNotation(c.q)+'</span>':
+   (richMathSkills.has(c.id)&&c.q===c.math)||richMathPattern.test(c.q)?mathMarkup(c.q,!c.rank):missing(c.q);
   const pair=c.comparison;
   const link=pair?'<div class="ws-compare"><strong>Compare</strong><div><b>A. '+missing(pair.first)+'</b><b>B. '+missing(pair.second)+'</b></div>'+safe(pair.ask)+'</div>':
    c.tile?'<div>'+missing(c.math)+'</div>':'';
@@ -308,7 +384,9 @@ const SheetView=(()=>{
   if(layout==='stack'&&c.op&&c.op!=='÷'){
    return '<div class="ws-stack" role="img" aria-label="'+safe(c.math.replace('□','missing number'))+'"><span>'+c.a+'</span><span>'+c.op+' '+c.b+'</span></div>';
   }
-  return '<div class="ws-q'+(c.q===c.math?' ws-eq':'')+'">'+longRuns(c.q,missing)+'</div>';
+  const useMath=(richMathSkills.has(c.id)&&c.q===c.math)||richMathPattern.test(c.q);
+  const body=useMath?longRuns(c.q,s=>mathMarkup(s,!c.rank)):longRuns(c.q,missing);
+  return '<div class="ws-q'+(c.q===c.math?' ws-eq':'')+'">'+body+'</div>';
  }
  function support(c,i,plan){
   const auto=!c.mat||c.mat==='auto',fixed=c.id==='own'||c.written;
@@ -421,6 +499,6 @@ const SheetView=(()=>{
    '<title>'+safe(plan.title)+(key?' · Teacher key':' · Practice')+'</title><style>body{margin:0;background:#e8eee9}'+css+'</style></head>'+
    '<body><main>'+pages(plan,key)+'</main></body></html>';
  }
- return {writing,card,demoArt,teachingExample,fractionNotation,stripBoard,pages,file,visual,workspace,support,safe,keyAnswer,counterKey,blockSteps,stepLabel,jumpPath,jumpPicture,jumpCaption,jumpBoard};
+ return {writing,card,demoArt,teachingExample,fractionNotation,mathMarkup,coordinateGrid,stripBoard,pages,file,visual,workspace,support,safe,keyAnswer,counterKey,blockSteps,stepLabel,jumpPath,jumpPicture,jumpCaption,jumpBoard};
 })();
 if(typeof module==='object'&&module.exports)module.exports=SheetView;

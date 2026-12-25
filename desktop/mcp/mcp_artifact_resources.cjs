@@ -230,7 +230,9 @@ function createArtifactResourceStore(deps) {
         let sizeBytes = null;
         try {
           enforceAllowedRoot(filePath, 'artifact');
-          sizeBytes = fs.statSync(filePath).size;
+          const ls = fs.lstatSync(filePath);
+          if (ls.isSymbolicLink() || !ls.isFile()) continue;
+          sizeBytes = ls.size;
         } catch (_) { continue; }
         out.push({
           uri: artifactUri(run.runId, role),

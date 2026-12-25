@@ -262,7 +262,8 @@ function _ensureMiscPanelsA11yCss() {
     HC + ' ' + R + ' :where(input,select,textarea){background-color:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}' +
     HC + ' ' + R + ' :where(input,textarea)::placeholder{color:#e2e8f0!important;opacity:1!important}' +
     HC + ' ' + R + ' :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}' +
-    '}';
+    '}' +
+    '@media print{' + R + ',[data-tour-layout],[data-tour-backdrop="true"]{display:none!important}}';
   document.head.appendChild(style);
 }
 try { _ensureMiscPanelsA11yCss(); } catch (_) {}
@@ -4747,14 +4748,14 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
   return (
         <div role="presentation" data-help-ignore="true" className="contents font-sans">
             <style>{`.allo-tour-copy{min-height:0;overflow-y:auto} .allo-tour-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;flex-shrink:0} .allo-tour-head>h4{flex:1 1 10rem;min-width:0;overflow-wrap:break-word} .allo-tour-head-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;margin-inline-start:auto;max-width:100%} .allo-tour-head-actions button{min-width:44px;min-height:44px} [dir="rtl"] [data-tour-layout] .allo-tour-next-arrow{transform:scaleX(-1)} [data-tour-layout] [data-tour-progress]{white-space:normal;max-width:100%} [data-tour-layout="main"][data-tour-theme="contrast"] [data-tour-progress],[data-tour-layout="minimized"][data-tour-theme="contrast"] [data-tour-progress]{background:#facc15!important;color:#000!important} [data-tour-layout] [data-tour-progress] bdi{color:inherit!important} [data-tour-layout] button{min-height:44px} [data-tour-layout] button:focus-visible,[data-tour-layout] a:focus-visible{outline:3px solid ${focusRingColor};outline-offset:2px} .allo-tour-controls{position:sticky;bottom:0;background:${controlsBg};flex-wrap:wrap;gap:8px;flex-shrink:0;padding-bottom:4px} .allo-tour-pills button{min-height:36px} @media(min-width:601px) and (max-width:1120px){[data-tour-layout="main"]{width:min(420px,44vw)!important;padding:20px!important}} @media(max-width:600px){[data-tour-layout="main"]{left:12px!important;right:12px!important;width:auto!important;max-height:58vh;max-height:58dvh;padding:12px!important;border:2px solid #fcd34d;border-radius:18px;gap:8px!important}[data-tour-layout="main"][data-tour-mobile-dock="bottom"]{top:auto!important;bottom:12px!important}[data-tour-layout="main"][data-tour-mobile-dock="top"]{top:12px!important;bottom:auto!important}[data-tour-layout="main"] [data-tour-section-pills]{display:none!important}[data-tour-layout="main"] .allo-tour-head-actions{width:100%}[data-tour-layout="main"] .allo-tour-head-actions [data-tour-progress]{margin-inline-end:auto}[data-tour-layout="main"] .allo-tour-controls{margin-top:0!important;padding-top:6px!important;padding-bottom:0!important;gap:6px}[data-tour-layout="main"] .allo-tour-controls span[aria-hidden="true"]{display:none}} @media(max-width:360px),(max-height:660px){[data-tour-layout="main"] .allo-tour-controls{position:static!important}}`}</style>
-            <div style={{ zIndex: 11050 }} className="fixed inset-0 pointer-events-none transition-all duration-300">
+            <div data-tour-backdrop="true" style={{ zIndex: 11050 }} className="no-print print:hidden fixed inset-0 pointer-events-none transition-all duration-300">
                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: safeRect.top, ...maskStyleBase }}></div>
                 <div style={{ position: 'absolute', top: safeRect.top, left: 0, width: safeRect.left, height: safeRect.height, ...maskStyleBase }}></div>
                 <div style={{ position: 'absolute', top: safeRect.top, right: 0, left: safeRect.right, height: safeRect.height, ...maskStyleBase }}></div>
                 <div style={{ position: 'absolute', top: safeRect.bottom, left: 0, right: 0, bottom: 0, ...maskStyleBase }}></div>
             </div>
             {isSpotlightMode && _beam && (
-                <svg className="fixed inset-0 pointer-events-none" style={{ overflow: 'visible', zIndex: 11051 }} aria-hidden="true">
+                <svg data-tour-backdrop="true" className="no-print print:hidden fixed inset-0 pointer-events-none" style={{ overflow: 'visible', zIndex: 11051 }} aria-hidden="true">
                     <defs>
                         <radialGradient
                             id="beamGradient"
@@ -4796,7 +4797,7 @@ function TourOverlay(props) { if (props && typeof props.t === 'function') _alloS
                 </svg>
             )}
             {!(isSpotlightMode && _beam) && (
-                <div className="animate-pulse motion-reduce:animate-none" style={{
+                <div data-tour-backdrop="true" className="no-print print:hidden animate-pulse motion-reduce:animate-none" style={{
                     position: 'fixed',
                     top: Math.max(0, safeRect.top - 4),
                     left: Math.max(0, safeRect.left - 4),

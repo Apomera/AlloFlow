@@ -191,6 +191,16 @@
       a:not(.launch-btn):not(.browser-app-btn):not(.path-btn) { color: LinkText !important; }
       a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
     }
+    @media print {
+      .skip-link, .top-link, .secondary-nav, .secondary-btn, .copy-feedback, #status-pill, .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .top { padding: 0 0 12pt; border-bottom: 1px solid #cbd5e1; }
+      .launch { max-width: none; padding: 12pt 0; }
+      .path { background: #ffffff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; break-inside: avoid; }
+      .launch-btn, .browser-app-btn, .path-btn { background: #ffffff !important; color: #0f172a !important; border: 1px solid #0f172a !important; box-shadow: none !important; }
+      a { color: #0f172a !important; }
+      footer { border-top: 1px solid #cbd5e1; background: #ffffff !important; color: #334155 !important; }
+    }
   </style>
     <link rel="icon" type="image/svg+xml" href="allobot.svg">
     <link rel="apple-touch-icon" href="allobot.png">
@@ -307,6 +317,7 @@
       <a class="secondary-link" href="./">AlloFlow home</a>
       <a class="secondary-link" href="about.html" aria-label="Learn about AlloFlow">About AlloFlow</a>
       <a class="secondary-link" href="principles.html">Principles</a>
+      <a class="secondary-link" href="manuals.html">Manuals</a>
       <a id="changelog-link" class="secondary-link" href="changelog.html"
          aria-label="View changelog for AlloFlow">
         View changelog

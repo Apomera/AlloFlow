@@ -1607,6 +1607,45 @@ function ConceptSortView(props) {
   }), /*#__PURE__*/React.createElement("path", {
     d: "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
   })), /*#__PURE__*/React.createElement("span", null, csCopied ? _conceptSortText(t, 'common.copied_short', 'Copied') : _conceptSortText(t, 'concept_sort.copy_sort', 'Copy sort')));
+  var handleOpenOfflineConceptSort = function () {
+    var cats = Array.isArray(reviewCategories) && reviewCategories.length ? reviewCategories : playableCats;
+    var items = Array.isArray(reviewItems) && reviewItems.length ? reviewItems : playableItems;
+    if (!cats.length || !items.length) return;
+    var clean = function (s) {
+      return String(s == null ? '' : s).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    };
+    var catById = {};
+    var catLines = [];
+    cats.slice(0, 8).forEach(function (c) {
+      if (!c) return;
+      var lbl = clean(c.label);
+      if (!lbl) return;
+      catById[String(c.id)] = lbl;
+      catLines.push(lbl);
+    });
+    var cardLines = [];
+    items.slice(0, 32).forEach(function (it) {
+      if (!it) return;
+      var txt = clean(it.content);
+      var catLbl = catById[String(it.categoryId)];
+      if (txt && catLbl) cardLines.push(txt + ' | ' + catLbl);
+    });
+    if (!catLines.length || !cardLines.length) return;
+    var topicTitle = clean(generatedContent?.title || generatedContent?.config?.topic || 'Concept Sort').slice(0, 80);
+    var base = typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || '') ? './packets-choice.html' : 'https://alloflow-cdn.pages.dev/packets-choice.html';
+    var url = base + '#activity=concept_sort&topic=' + encodeURIComponent(topicTitle) + '&cats=' + encodeURIComponent(catLines.join('\n')) + '&cards=' + encodeURIComponent(cardLines.join('\n').slice(0, 2800)) + '&from=alloflow';
+    if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+  };
+  var conceptSortOfflineButton = /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-concept-sort-open-offline": "true",
+    disabled: !playableCats.length || !playableItems.length,
+    onClick: handleOpenOfflineConceptSort,
+    title: "Open in AlloFlow Packets to build a zero-AI offline student Concept Sort (.html) file",
+    className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+  }, /*#__PURE__*/React.createElement("span", null, "Offline Sort Packet"), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "→"));
   return /*#__PURE__*/React.createElement("div", {
     className: "space-y-6 h-full flex flex-col",
     "data-help-key": "concept_sort_panel"
@@ -1619,12 +1658,12 @@ function ConceptSortView(props) {
     className: "sr-only"
   }, csCopySrStatus), isTeacherMode && !isIndependentMode && /*#__PURE__*/React.createElement("div", {
     "data-concept-sort-teacher-bar": true,
-    className: "bg-indigo-50 p-4 rounded-lg border border-indigo-100 mb-6 flex justify-between items-center flex-wrap gap-4"
+    className: "no-print print:hidden bg-indigo-50 p-4 rounded-lg border border-indigo-100 mb-6 flex justify-between items-center flex-wrap gap-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-indigo-800"
   }, /*#__PURE__*/React.createElement("strong", null, String(t('simplified.udl_goal') || 'UDL Goal').split(':')[0], ":"), " ", t('concept_sort.udl_goal_desc')), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
-  }, conceptSortProgressPill, conceptSortCopyButton, KR && csAudio && csAudio.totalCount > 0 && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
+  }, conceptSortProgressPill, conceptSortCopyButton, conceptSortOfflineButton, KR && csAudio && csAudio.totalCount > 0 && /*#__PURE__*/React.createElement(KR.KaraokeAudioControls, {
     audio: csAudio,
     isTeacherMode: true,
     t: t
@@ -1802,7 +1841,7 @@ function ConceptSortView(props) {
     className: "space-y-4 overflow-y-auto pe-2"
   }, /*#__PURE__*/React.createElement("div", {
     "data-concept-sort-review-bar": "true",
-    className: "flex items-center justify-between flex-wrap gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3"
+    className: "no-print print:hidden flex items-center justify-between flex-wrap gap-2 bg-amber-50 border border-amber-200 rounded-xl p-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "min-w-0"
   }, /*#__PURE__*/React.createElement("div", {
@@ -1856,7 +1895,7 @@ function ConceptSortView(props) {
     categories: reviewCategories.length,
     items: reviewItems.length
   }) || `${reviewCategories.length} categories · ${reviewItems.length} items`))), reviewItems.length >= 6 && /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap items-center gap-2"
+    className: "no-print print:hidden flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "relative flex-1 min-w-[12rem] max-w-sm"
   }, /*#__PURE__*/React.createElement("input", {
@@ -2284,7 +2323,7 @@ function ConceptSortView(props) {
         className: "hidden xl:inline text-xs font-semibold"
       }, _conceptSortText(t, 'common.delete', 'Delete')))), item.image && csRefineItemImage && /*#__PURE__*/React.createElement("div", {
         hidden: !!csEditDoor?.disabled || openRefineItemId !== item.id && !refineInput.trim(),
-        className: `${!!csEditDoor?.disabled || openRefineItemId !== item.id && !refineInput.trim() ? 'hidden' : 'flex'} items-center gap-1 pl-1 pr-1`
+        className: `${!!csEditDoor?.disabled || openRefineItemId !== item.id && !refineInput.trim() ? 'hidden' : 'flex'} items-center gap-1 px-1`
       }, /*#__PURE__*/React.createElement("input", {
         type: "text",
         value: refineInput,

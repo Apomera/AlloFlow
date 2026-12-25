@@ -21,6 +21,9 @@ function _ensureEndSessionPreviewA11yCss() {
     '@media (prefers-reduced-motion: reduce) {',
     '  [data-end-session-preview="true"], [data-end-session-preview="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
     '}',
+    '@media print {',
+    '  [data-end-session-preview="true"], div.fixed:has(> [data-end-session-preview="true"]) { display: none !important; }',
+    '}',
     '@media screen {',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] [role="dialog"], [data-end-session-preview="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-end-session-preview="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-violet-700"]):not([class~="bg-amber-700"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -415,7 +418,7 @@ function EndSessionPreview({
   };
 
   return (
-    <div data-end-session-preview="true" className="fixed inset-0 z-[10020] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="presentation">
+    <div data-end-session-preview="true" className="no-print print:hidden fixed inset-0 z-[10020] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="presentation">
       <div ref={endSessionPreviewRef} tabIndex={-1} data-help-key="end_session_preview_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} role="dialog" aria-modal="true" aria-labelledby="end-session-summary-title" aria-describedby="end-session-summary-description" className="allo-docsuite bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 border-2 border-indigo-100">
         <h2 id="end-session-summary-title" className="text-xl font-black text-slate-800">{tx('end_session.title', 'End session')}</h2>
         <p id="end-session-summary-description" className="text-sm text-slate-600 mt-1">{bt(tx('end_session.review_summary', 'Review the privacy-limited roster summary before temporary live-session data is deleted.'))}</p>

@@ -227,8 +227,12 @@
         add(host, 'p', 'Passage completed · No score');
         return;
       }
-      const expectedAct = r.focus === 'math_comp_practice' ? 'math_computation' : r.focus;
-      const items = s.items.filter(t => t.activity === expectedAct && !t.practice && t.attempted);
+      const matchesAct = act => {
+        if (r.focus === 'math_comp_practice') return act === 'math_computation';
+        if (r.focus === 'math_secondary') return act === 'math_secondary' || act === 'math_sec_rational' || act === 'math_sec_algebra' || act === 'math_sec_geometry';
+        return act === r.focus;
+      };
+      const items = s.items.filter(t => matchesAct(t.activity) && !t.practice && t.attempted);
       const correct = items.filter(t => t.firstTry && t.correct);
       const retry = items.filter(t => !t.firstTry || !t.correct).map(t => t.word).filter(Boolean);
       if (items.length) add(host, 'p', correct.length + ' of ' + items.length + ' correct on the first try.');

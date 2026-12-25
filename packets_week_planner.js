@@ -36,6 +36,9 @@
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', learners: false, words: false, firmKey: '' },
     visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', learners: true, words: false, problems: true, firmKey: '' },
     math_studio: { label: 'Math Intervention Studio', href: 'packets-math-studio.html', learners: true, words: false, problems: false, firmKey: '' },
+    math_secondary: { label: 'Grades 6\u201312 Interactive Math', href: 'packets-math-secondary.html', learners: true, words: false, problems: true, firmKey: '' },
+    reading_pathway: { label: 'Guided Reading Pathway', href: 'packets-pathway.html', rosterKiosk: true, learners: false, words: false, firmKey: '' },
+    math_pathway: { label: 'Guided Math Pathway', href: 'packets-math-pathway.html', rosterKiosk: true, learners: false, words: false, firmKey: '' },
     story_trail: { label: "Wordwright's Cottage (Story Trail)", href: 'packets-story-trail.html', learners: false, words: true, firmKey: '' }
   };
 
@@ -69,6 +72,17 @@
         'Tier-2 Gr 3–4 Reading | 9:15–9:35 | GreenOwl, GoldBear | habitat, shelter, ripple | vocab | fluency | sentence | vocab | orf',
         'Tier-2 Gr 4–5 Math | 10:15–10:35 | MintFox, SkyJay |  | area_model | fractions | word_problem | number_line | math_check',
         'Tier-2 Gr 6–8 Pre-Algebra | 1:10–1:30 | SilverHawk, TealWolf |  | number_line | balance | word_problem | balance | block:algebra_balance_20'
+      ]
+    },
+    {
+      id: 'k8_pathways_rotation',
+      label: 'K–8 Guided Reading & Math Pathways + 5-Min DI Rotation',
+      title: 'K–8 Guided Pathways & Small-Group DI Rotation',
+      rows: [
+        'Reading Group A · Foundational | 9:00–9:20 | BlueFox, RedPanda, GreenOwl | ship, chip, chop | chain | reading_pathway | spelling | reading_pathway | story_trail',
+        'Reading Group B · Fluency & Vocab | 9:25–9:45 | GoldBear, MintFox | habitat, adapt | reading_pathway | vocab | reading_pathway | fluency | orf',
+        'Math Group 1 · Place Value & Area | 10:30–10:50 | BlueFox, RedPanda |  | place_value | math_pathway | area_model | math_pathway | math_check',
+        'Math Group 2 · Fractions & Algebra | 10:55–11:15 | SilverHawk, TealWolf |  | fractions | math_pathway | balance | math_pathway | manipulatives'
       ]
     }
   ];
@@ -286,7 +300,7 @@
         items.push({ primary: 'Focus words', secondary: g.words.join(', ') });
       }
       var hasMath = (g.days || []).some(function (tok) {
-        return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|visual_math|math_studio/.test(String(tok || ''));
+        return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|visual_math|math_studio|math_secondary/.test(String(tok || ''));
       });
       return {
         title: cleanStr(g.label, 90) + ' (' + cleanStr(p.title || 'Weekly Rotation', 60) + ')',
@@ -358,6 +372,10 @@
 
     var info = Object.prototype.hasOwnProperty.call(STUDIO_MAP, key) ? STUDIO_MAP[key] : null;
     if (!info) return null;
+    if (info.rosterKiosk && hasCustomLearners) {
+      hashParts.push('roster=' + encodeURIComponent(learners.join(',')));
+      hashParts.push('zen=1');
+    }
     if (info.learners && hasCustomLearners) hashParts.push('learners=' + encodeURIComponent(learners.join(',')));
     if (info.words && Array.isArray(words) && words.length) hashParts.push('words=' + encodeURIComponent(words.join(',')));
     if (info.problems) {
@@ -413,17 +431,54 @@
     if (!h) return null;
     var title = '';
     var rowsRaw = '';
+    var learnersRaw = '';
+    var groupRaw = '';
+    var studioRaw = '';
+    var wordsRaw = '';
+    var domainRaw = '';
+    var isTriage = false;
     h.split('&').forEach(function (part) {
-      var eq = part.indexOf('=');
-      if (eq <= 0) return;
-      var k = part.slice(0, eq).trim().toLowerCase();
-      var rawVal = part.slice(eq + 1);
+      var seg = String(part || '').trim();
+      if (!seg) return;
+      var eq = seg.indexOf('=');
+      if (eq < 0) {
+        if (seg.toLowerCase() === 'triage') isTriage = true;
+        return;
+      }
+      if (eq === 0) return;
+      var k = seg.slice(0, eq).trim().toLowerCase();
+      var rawVal = seg.slice(eq + 1);
       var val = '';
       try { val = decodeURIComponent(rawVal.replace(/\+/g, ' ')); } catch (_) { val = rawVal; }
-      if (k === 'title') title = cleanStr(val, 120);
+      if (k === 'triage') isTriage = true;
+      else if (k === 'title') title = cleanStr(val, 120);
       else if (k === 'rows') rowsRaw = String(val || '').slice(0, 6000);
+      else if (k === 'learners') learnersRaw = cleanStr(val, 240);
+      else if (k === 'group') groupRaw = cleanStr(val, 80);
+      else if (k === 'studio') studioRaw = cleanStr(val, 40).toLowerCase();
+      else if (k === 'words') wordsRaw = cleanStr(val, 240);
+      else if (k === 'domain') domainRaw = cleanStr(val, 20).toLowerCase();
     });
+    if (isTriage) return null;
     var groups = rowsRaw ? parseWeekRows(rowsRaw) : [];
+    if (!groups.length && learnersRaw) {
+      var codes = parseLearners(learnersRaw);
+      var isMath = domainRaw === 'math' || /^(?:math|place_value|number_line|area_model|time|word_problem|fractions|balance|math_pathway|manipulatives|visual_math|math_studio|math_secondary)$/.test(studioRaw);
+      var primary = (studioRaw && Object.prototype.hasOwnProperty.call(STUDIO_MAP, studioRaw))
+        ? studioRaw
+        : (isMath ? 'math' : 'chain');
+      var pathwayKey = isMath ? 'math_pathway' : 'reading_pathway';
+      var checkKey = isMath ? 'math_check' : 'orf';
+      var lbl = groupRaw || (isMath ? '5-Min Math DI Group' : '5-Min Reading DI Group');
+      groups = [{
+        label: lbl,
+        time: '',
+        learners: codes,
+        words: parseWords(wordsRaw),
+        days: [primary, pathwayKey, primary, pathwayKey, checkKey]
+      }];
+      return buildWeekPlanObject(title || (lbl + ' — Mon–Fri Rotation'), groups);
+    }
     if (!groups.length) return null;
     return buildWeekPlanObject(title || 'Weekly Small-Group Rotation', groups);
   }

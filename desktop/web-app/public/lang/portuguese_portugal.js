@@ -11624,7 +11624,8 @@
     "remediation_recent_cleared": "Resultados recentes limpos. As caches de auditoria, o progresso de lotes e páginas e os ficheiros exportados são separados.",
     "remediation_recent_clear_failed": "Não foi possível remover alguns resultados recentes. Verifique o acesso ao armazenamento e tente novamente.",
     "remediation_recent_deleted": "Este resultado foi removido de Trabalhos recentes.",
-    "remediation_no_recovery_download": "O modo «Apenas este separador» está ativo. Nenhum ficheiro de recuperação foi descarregado. Mantenha o separador aberto para tentar novamente."
+    "remediation_no_recovery_download": "O modo «Apenas este separador» está ativo. Nenhum ficheiro de recuperação foi descarregado. Mantenha o separador aberto para tentar novamente.",
+    "pop_up_blocked_downloaded": "Pop-up bloqueado — foi transferido batch-remediation-dashboard.html para o poder abrir e imprimir."
   },
   "settings": {
     "immersive_options": "Opções Imersivas",
@@ -35001,6 +35002,9 @@
       "finish": "Entendi!",
       "replay": "Dicas",
       "replay_aria": "Mostrar tutorial"
+    },
+    "timeline": {
+      "blurb": "Cole uma leitura — um material de história, uma biografia, a história de uma descoberta científica — e a IA encontra os acontecimentos datados e apresenta-os como uma linha cronológica interativa que pode percorrer passo a passo. Ideal para transformar um texto denso numa sequência clara."
     }
   },
   "behavior_lens": {
@@ -47187,7 +47191,9 @@
     "results": "Resultados",
     "run": "Executar verificação da plataforma",
     "storage_probe": "Testar armazenamento do dispositivo",
-    "storage_probe_hint": "Testar armazenamento do dispositivo apenas verifica se este navegador consegue manter dados. Para ver, restaurar ou apagar seus pacotes de recursos guardados, use Armazenamento local e transferências acima."
+    "storage_probe_hint": "Testar armazenamento do dispositivo apenas verifica se este navegador consegue manter dados. Para ver, restaurar ou apagar seus pacotes de recursos guardados, use Armazenamento local e transferências acima.",
+    "copied": "Copiado",
+    "copy_failed": "Falha ao copiar"
   },
   "ptour": {
     "altformats_text": "O mesmo conteúdo acessível como texto pronto para braille, ePub para leitores digitais, texto simples e Markdown.\n**Por que isso importa:** acessibilidade não é um único formato — um aluno com baixa visão pode preferir o texto adaptável do ePub, enquanto o transcritor de braille do seu distrito precisa do ficheiro pronto para braille como ponto de partida. Esse é a visita guiada — o botão ? oferece ajuda botão a botão em qualquer lugar.",

@@ -564,9 +564,163 @@
     label();
   }
 
+  var MATH_DIAG_COACHING = {
+    diag_order_ops_ltr: {
+      code: 'diag_order_ops_ltr',
+      label: 'Left-to-right order of operations',
+      summary: 'Evaluated the expression strictly left to right instead of honoring grouping symbols and multiplication or division priority.',
+      concrete: 'Build equal groups with counters for the multiplication or division chunk first, then combine or remove the remaining single counters.',
+      representational: 'Draw a box around the grouping symbols or the multiplication/division chunk before computing any addition or subtraction.',
+      abstract: 'Rewrite the expression line by line replacing only one boxed chunk at a time, then compare with the left-to-right attempt.',
+      studioHref: 'packets-math-secondary.html#strand=rational_ops',
+      studioLabel: 'Secondary Math · Rational Operations',
+      altStudioHref: 'packets-math-studio.html#from=results',
+      altStudioLabel: 'Math Intervention Studio'
+    },
+    diag_one_side_only: {
+      code: 'diag_one_side_only',
+      label: 'Changed one side only',
+      summary: 'Applied an operation to one side of the equation without keeping both sides balanced.',
+      concrete: 'Place equal counter sets on both pans of a balance model and remove or add the same amount on both pans to keep them level.',
+      representational: 'Draw a vertical line through the equals sign and write the matching inverse step directly underneath both sides.',
+      abstract: 'Complete both sides before simplifying, then substitute the solution back into the original equation to verify equality.',
+      studioHref: 'packets-balance-teach.html#from=results',
+      studioLabel: 'Teach Balance-Scale Equations',
+      altStudioHref: 'packets-math-secondary.html#strand=proportions_algebra',
+      altStudioLabel: 'Secondary Math · Proportions & Algebra'
+    },
+    diag_wrong_inverse: {
+      code: 'diag_wrong_inverse',
+      label: 'Used same operation instead of inverse',
+      summary: 'Repeated the operation shown in the equation instead of applying its inverse to isolate the variable.',
+      concrete: 'Model the equation with algebra tiles or cups and counters; show that adding more counters grows the side instead of creating zero pairs.',
+      representational: 'Label the operation attached to the variable and draw an arrow to its opposite pair (add/subtract or multiply/divide) before solving.',
+      abstract: 'Apply the inverse operation to both sides, confirm the constant cancels to zero or one, and substitute to check.',
+      studioHref: 'packets-balance-teach.html#from=results',
+      studioLabel: 'Teach Balance-Scale Equations',
+      altStudioHref: 'packets-math-secondary.html#strand=proportions_algebra',
+      altStudioLabel: 'Secondary Math · Proportions & Algebra'
+    },
+    diag_distribute_second_term: {
+      code: 'diag_distribute_second_term',
+      label: 'Forgot to distribute to second term',
+      summary: 'Multiplied the outside factor by only the first term inside parentheses and left the second term unchanged.',
+      concrete: 'Build repeated groups of the entire binomial (such as 3 groups of x and 4) with tiles so both parts scale together.',
+      representational: 'Sketch a 1-by-2 area-model rectangle with the outside factor on the left and both inside terms across the top, filling both boxes.',
+      abstract: 'Draw distribution arcs from the outside factor to every term inside the parentheses, record both partial products, and simplify.',
+      studioHref: 'packets-math-secondary.html#strand=proportions_algebra',
+      studioLabel: 'Secondary Math · Proportions & Algebra',
+      altStudioHref: 'packets-area-model-teach.html#from=results',
+      altStudioLabel: 'Teach Multiplication Area Models'
+    },
+    diag_inequality_flip_sign: {
+      code: 'diag_inequality_flip_sign',
+      label: 'Did not reverse inequality sign',
+      summary: 'Multiplied or divided both sides of an inequality by a negative number without reversing the inequality direction.',
+      concrete: 'Mark two numbers such as 2 and 5 on a floor or desk number line (2 < 5), then reflect both across zero to -2 and -5 to see the order reverse.',
+      representational: 'Highlight the negative coefficient before dividing, circle the inequality symbol as a reversal reminder, and shade the solution ray.',
+      abstract: 'Solve the inequality, reverse the symbol when multiplying or dividing by a negative, and test a value from the shaded region in the original statement.',
+      studioHref: 'packets-math-secondary.html#strand=proportions_algebra',
+      studioLabel: 'Secondary Math · Proportions & Algebra',
+      altStudioHref: 'packets-number-line-teach.html#from=results',
+      altStudioLabel: 'Teach Open Number Lines & Integers'
+    },
+    diag_slope_inverted_run_rise: {
+      code: 'diag_slope_inverted_run_rise',
+      label: 'Inverted slope as run over rise',
+      summary: 'Computed horizontal change over vertical change instead of vertical rise over horizontal run.',
+      concrete: 'Walk up and over on a stair or pegboard grid, naming vertical height first and horizontal step second.',
+      representational: 'Draw a right-angled rise/run triangle between two plotted grid points, labeling the vertical leg "rise (change in y)" first.',
+      abstract: 'Write m = (y2 - y1) / (x2 - x1) before substituting coordinates, keeping y-values in the numerator and x-values in the denominator.',
+      studioHref: 'packets-math-secondary.html#strand=geometry_data',
+      studioLabel: 'Secondary Math · Geometry & Data',
+      altStudioHref: 'packets-math-studio.html#from=results',
+      altStudioLabel: 'Math Intervention Studio'
+    },
+    diag_area_perimeter_swap: {
+      code: 'diag_area_perimeter_swap',
+      label: 'Swapped area and perimeter',
+      summary: 'Used the perimeter sum when area was asked, or multiplied side lengths when outer boundary perimeter was asked.',
+      concrete: 'Cover the inside of a rectangle with square tiles for area, then trace the outer border with string or unit strips for perimeter.',
+      representational: 'Label the grid with square units inside ("cover = area") and linear edge lengths around the outside ("fence = perimeter").',
+      abstract: 'Write the matching formula with explicit units (square units for area, single linear units for perimeter) before calculating.',
+      studioHref: 'packets-area-model-teach.html#from=results',
+      studioLabel: 'Teach Multiplication Area Models',
+      altStudioHref: 'packets-math-secondary.html#strand=geometry_data',
+      altStudioLabel: 'Secondary Math · Geometry & Data'
+    },
+    diag_median_unsorted: {
+      code: 'diag_median_unsorted',
+      label: 'Found median without sorting data',
+      summary: 'Selected the middle number in the given list without ordering the values from least to greatest first.',
+      concrete: 'Write each data value on a separate slip of paper and physically line the slips up from smallest to largest before finding the middle.',
+      representational: 'Plot every value on a number-line dot plot and cross off pairs from the lowest and highest ends inward toward the center.',
+      abstract: 'Rewrite the ordered dataset, verify the count matches the original list, and take the middle value (or average of the two middle values).',
+      studioHref: 'packets-math-secondary.html#strand=geometry_data',
+      studioLabel: 'Secondary Math · Geometry & Data',
+      altStudioHref: 'packets-math-studio.html#from=results',
+      altStudioLabel: 'Math Intervention Studio'
+    },
+    diag_sign_error: {
+      code: 'diag_sign_error',
+      label: 'Signed-number direction or sign error',
+      summary: 'Dropped a negative sign, flipped the final sign, or moved the wrong direction across zero.',
+      concrete: 'Use two-color zero-pair chips (+1 yellow, -1 red) to pair and cancel opposites, then count the color that remains.',
+      representational: 'Mark zero on an open number line, place a starting dot on the first number, and draw a labeled arrow left for subtracting or adding negatives and right for adding positives.',
+      abstract: 'Predict the sign of the answer before computing magnitude, then verify whether the move crosses zero.',
+      studioHref: 'packets-number-line-teach.html#from=results',
+      studioLabel: 'Teach Open Number Lines & Integers',
+      altStudioHref: 'packets-math-secondary.html#strand=rational_ops',
+      altStudioLabel: 'Secondary Math · Rational Operations'
+    },
+    diag_frac_add_den: {
+      code: 'diag_frac_add_den',
+      label: 'Added fraction denominators directly',
+      summary: 'Added or subtracted both numerators and denominators straight across instead of finding a common unit size.',
+      concrete: 'Align fraction strips of the same whole and trade pieces until both fractions use equal-size parts before joining them.',
+      representational: 'Draw two equal-length fraction bars partitioned into a common denominator so the student sees the piece size stays the same when counting shaded parts.',
+      abstract: 'Rename both fractions with a common denominator, add or subtract only the numerators, keep the common denominator, and simplify.',
+      studioHref: 'packets-fraction-teach.html#from=results',
+      studioLabel: 'Teach Fraction Comparison',
+      altStudioHref: 'packets-math-studio.html#from=results',
+      altStudioLabel: 'Math Intervention Studio'
+    },
+    diag_decimal_place: {
+      code: 'diag_decimal_place',
+      label: 'Misaligned decimal place value',
+      summary: 'Shifted the decimal point or lined up digits on the right instead of aligning tenths, hundredths, and decimal points.',
+      concrete: 'Model tenths with base-ten rods and hundredths with unit cubes so the student trades 10 hundredths for 1 tenth before combining.',
+      representational: 'Write each number in a place-value grid (Tens | Ones | . | Tenths | Hundredths) with decimal points stacked vertically and trailing zeros filled in.',
+      abstract: 'Estimate the answer with whole numbers first, align the decimal points vertically, compute, and check reasonableness against the estimate.',
+      studioHref: 'packets-place-value-teach.html#from=results',
+      studioLabel: 'Teach Place Value & Regrouping',
+      altStudioHref: 'packets-math-studio.html#from=results',
+      altStudioLabel: 'Math Intervention Studio'
+    },
+    diag_eq_inverse: {
+      code: 'diag_eq_inverse',
+      label: 'Applied same operation in equation',
+      summary: 'Applied the same arithmetic operation shown in the equation instead of its inverse to solve for the unknown.',
+      concrete: 'Build the equation with balance counters and show how removing the known part reveals the unknown weight on the other pan.',
+      representational: 'Draw a two-pan balance sketch, name the inverse operation underneath both sides, and cross out the canceled constant.',
+      abstract: 'Isolate the variable step by step using inverse operations on both sides, then plug the answer back into the original equation to verify.',
+      studioHref: 'packets-balance-teach.html#from=results',
+      studioLabel: 'Teach Balance-Scale Equations',
+      altStudioHref: 'packets-math-secondary.html#strand=proportions_algebra',
+      altStudioLabel: 'Secondary Math · Proportions & Algebra'
+    }
+  };
+
+  function getDiagCoaching(code) {
+    var clean = typeof code === 'string' ? code.trim().toLowerCase() : '';
+    if (!clean || !Object.prototype.hasOwnProperty.call(MATH_DIAG_COACHING, clean)) return null;
+    return Object.assign({}, MATH_DIAG_COACHING[clean]);
+  }
+
   var api = {
     balanceAnswers: balanceAnswers, createModelSession: createModelSession,
     coachingChoices: coachingChoices,
+    MATH_DIAG_COACHING: MATH_DIAG_COACHING, getDiagCoaching: getDiagCoaching,
     evidence: evidence, supports: supports, renderEvidence: renderEvidence, laterReview: laterReview,
     groupButton: groupButton, renderSupport: renderSupport
   };

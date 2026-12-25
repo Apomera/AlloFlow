@@ -12513,7 +12513,8 @@
     "remediation_recent_cleared": "Biyano ya sika elongolami. Ba-cache ya bososoli, bokoli ya bituluku mpe nkasa, mpe bafisye oyo ebimisami ezali na esika mosusu.",
     "remediation_recent_clear_failed": "Biyano mosusu ya sika ekokaki kolongolama te. Tala ndingisa ya kobomba mpe meka lisusu.",
     "remediation_recent_deleted": "Eyano oyo elongolami na Misala ya sika.",
-    "remediation_no_recovery_download": "Lolenge « Kaka tab oyo » ezali kopela. Fisyé moko te ya kozongisa ekitisami. Tika tab efungwama mpo na komeka lisusu."
+    "remediation_no_recovery_download": "Lolenge « Kaka tab oyo » ezali kopela. Fisyé moko te ya kozongisa ekitisami. Tika tab efungwama mpo na komeka lisusu.",
+    "pop_up_blocked_downloaded": "Pop-up ekangami — batch-remediation-dashboard.html ekitisami mpo ofungola yango mpe obimisa na papye."
   },
   "large_file": {
     "modal_title": "Kotisá Large mongongo fichier",
@@ -32267,6 +32268,9 @@
       "next": "oyo elandi",
       "finish": "Nasosoli!",
       "replay_aria": "Lakisa tutorial"
+    },
+    "timeline": {
+      "blurb": "Kangisa botangi moko — lokasa ya lisolo, bomoi ya moto, to lisolo ya bokundoli ya siansi — mpe AI ekoluka makambo oyo ezali na badati mpe ekotia yango lokola molongo ya ntango oyo okoki kotambola na yango eteni na eteni. Malamu mingi mpo na kobongola makomi ya makasi na molongo ya polele."
     }
   },
   "glossary_health": {
@@ -47300,7 +47304,9 @@
     "results": "Mbano",
     "run": "Salá botaleli ya plateforme",
     "storage_probe": "Meká esika ya bobombi ya apareyi",
-    "storage_probe_hint": "Meká esika ya bobombi ya apareyi etalaka kaka soki navigateur oyo ekoki kobomba bapekisi. Mpo na komona, kozongisa, to kolongola maboke na yo ya biloko oyo ebombami, salelá Esika ya bobombi ya apareyi mpe bozwi ba-fisye awa na likolo."
+    "storage_probe_hint": "Meká esika ya bobombi ya apareyi etalaka kaka soki navigateur oyo ekoki kobomba bapekisi. Mpo na komona, kozongisa, to kolongola maboke na yo ya biloko oyo ebombami, salelá Esika ya bobombi ya apareyi mpe bozwi ba-fisye awa na likolo.",
+    "copied": "Esalami kopi",
+    "copy_failed": "Kopi elongi te"
   },
   "ptour": {
     "altformats_text": "Makambo wana kaka oyo ekoki kozwama na bato nyonso lokola makomi oyo ebongami mpo na braille, ePub mpo na batangi ya mikanda ya nimero, makomi ya pete, mpe Markdown.\n**Mpo na nini ezali na ntina:** bozwi ya bato nyonso ezali format moko kaka te — moyekoli oyo amonaka moke akoki kolinga makomi ya ePub oyo ebongwanaka, ntango mobongoli ya braille ya distrike na yo alingi fisye oyo ebongami mpo na braille lokola esika ya kobanda. Wana nde botamboli — buto ? epesaka lisungi mpo na buto moko na moko bisika nyonso.",

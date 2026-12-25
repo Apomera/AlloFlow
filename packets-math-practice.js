@@ -57,6 +57,26 @@
     if (op === 'div' && b !== 0 && a % b === 0) return String(a / b);
     return '';
   }
+  function classifyExtendedWorksheetFact(expr, answer, isExt) {
+    var e = String(expr || '').trim();
+    var a = String(answer == null ? '' : answer).trim();
+    if (/=|__|[a-zA-Z]/.test(e)) return 'equation';
+    if (/\d+\s*\/\s*\d+/.test(e) || /\d+\s*\/\s*\d+/.test(a)) return 'fraction';
+    if (/\d\.\d|\.\d/.test(e) || /\d\.\d|\.\d/.test(a)) return 'decimal';
+    if (/^\s*[-\u2212]|\(\s*[-\u2212]/.test(e) || /^\s*[-\u2212]/.test(a)) return 'signed';
+    if (isExt || /\^|[\u00B2\u00B3]/.test(e)) return 'multi';
+    return '';
+  }
+  function parseBinarySignedOrDecimal(expr) {
+    var s = String(expr || '').trim();
+    var m = /^([-\u2212]?\d+(?:\.\d+)?)\s*([-+xX*/:\u2212\u2013\u2014\u00D7\u00F7])\s*\(?([-\u2212]?\d+(?:\.\d+)?)\)?$/.exec(s);
+    if (!m) return null;
+    var pa = Number(m[1].replace(/\u2212/g, '-'));
+    var pb = Number(m[3].replace(/\u2212/g, '-'));
+    var pop = normalizeOp(m[2]);
+    if (!Number.isFinite(pa) || !Number.isFinite(pb) || !pop) return null;
+    return { a: pa, b: pb, op: pop };
+  }
   function normalizeWorksheetFact(raw) {
     if (raw == null) return null;
     if (typeof raw === 'string') {
@@ -65,27 +85,89 @@
       var m = /^(\d+)\s*([-+xX*/:\u2212\u2013\u2014\u00D7\u00F7])\s*(\d+)$/.exec(trimmed);
       if (m) {
         var pa = Number(m[1]), pb = Number(m[3]), pop = normalizeOp(m[2]);
-        return { a: pa, b: pb, op: pop, expr: pa + ' ' + opSymbol(pop) + ' ' + pb, hasEquals: false, answer: computeAnswer(pa, pb, pop) };
+        var ans0 = computeAnswer(pa, pb, pop);
+        var ext0 = classifyExtendedWorksheetFact(pa + ' ' + opSymbol(pop) + ' ' + pb, ans0, false);
+        return { a: pa, b: pb, op: pop, expr: pa + ' ' + opSymbol(pop) + ' ' + pb, hasEquals: false, answer: ans0, allowExtended: !!ext0, extKind: ext0 };
       }
-      return { a: null, b: null, op: '', expr: trimmed, hasEquals: trimmed.indexOf('=') >= 0, answer: '' };
+      var sd = parseBinarySignedOrDecimal(trimmed);
+      var extStr = classifyExtendedWorksheetFact(trimmed, '', false);
+      if (sd && extStr !== 'fraction' && extStr !== 'equation') {
+        var sdAns = sd.op === 'add' ? sd.a + sd.b : sd.op === 'sub' ? sd.a - sd.b : sd.op === 'mul' ? sd.a * sd.b : (sd.b !== 0 ? sd.a / sd.b : NaN);
+        var sdAnsStr = Number.isFinite(sdAns) ? String(Math.round(sdAns * 1e6) / 1e6) : '';
+        var sdKind = classifyExtendedWorksheetFact(trimmed, sdAnsStr, true);
+        return { a: sd.a, b: sd.b, op: sd.op, expr: trimmed, hasEquals: false, answer: sdAnsStr, allowExtended: true, extKind: sdKind };
+      }
+      return { a: null, b: null, op: '', expr: trimmed, hasEquals: trimmed.indexOf('=') >= 0, answer: '', allowExtended: !!extStr, extKind: extStr };
     }
     var src = raw.fact && typeof raw.fact === 'object' ? raw.fact : raw;
     var op = normalizeOp(src.op);
     var a = src.a != null && src.a !== '' && Number.isFinite(Number(src.a)) ? Number(src.a) : null;
     var b = src.b != null && src.b !== '' && Number.isFinite(Number(src.b)) ? Number(src.b) : null;
-    var customWord = raw.word != null ? String(raw.word).trim() : (raw.prompt != null ? String(raw.prompt).trim() : '');
+    var customWord = raw.word != null ? String(raw.word).trim() : (raw.prompt != null ? String(raw.prompt).trim() : (raw.expr != null ? String(raw.expr).trim() : ''));
     if (customWord && (a === null || b === null || !op)) {
       var m2 = /^(\d+)\s*([-+xX*/:\u2212\u2013\u2014\u00D7\u00F7])\s*(\d+)$/.exec(customWord);
       if (m2) {
         a = Number(m2[1]);
         b = Number(m2[3]);
         op = normalizeOp(m2[2]);
+      } else {
+        var sd2 = parseBinarySignedOrDecimal(customWord);
+        if (sd2 && !/\d+\s*\/\s*\d+/.test(customWord) && customWord.indexOf('=') < 0) {
+          a = sd2.a;
+          b = sd2.b;
+          op = sd2.op;
+        }
       }
     }
     var expr = customWord || (a !== null && b !== null && op ? (a + ' ' + opSymbol(op) + ' ' + b) : '');
     if (!expr) return null;
     var ans = raw.answer != null && raw.answer !== '' ? String(raw.answer).trim() : (a !== null && b !== null && op ? computeAnswer(a, b, op) : '');
-    return { a: a, b: b, op: op, expr: expr, hasEquals: expr.indexOf('=') >= 0, answer: ans };
+    var isExtFlag = !!(raw.allowExtended || src.allowExtended);
+    var extKind = raw.extKind || classifyExtendedWorksheetFact(expr, ans, isExtFlag);
+    return { a: a, b: b, op: op, expr: expr, hasEquals: expr.indexOf('=') >= 0, answer: ans, allowExtended: isExtFlag || !!extKind, extKind: extKind };
+  }
+  function formatMathExprHtml(raw) {
+    var s = String(raw == null ? '' : raw);
+    var re = /((?:[-\u2212])?)(\d+)\/([1-9]\d*)|([A-Za-z0-9)])\^([-\u2212]?\d+)|([\u00B2\u00B3])|(_{2,})/g;
+    var out = [], last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) out.push(escHtml(s.slice(last, m.index)));
+      if (m[2] != null && m[3] != null) {
+        var sign = m[1] ? escHtml(m[1] === '-' ? MINUS : m[1]) : '';
+        out.push(sign + '<span class="ws-frac" aria-label="' + escHtml((m[1] ? 'negative ' : '') + m[2] + ' over ' + m[3]) + '"><span class="ws-frac-num">' + escHtml(m[2]) + '</span><span class="ws-frac-den">' + escHtml(m[3]) + '</span></span>');
+      } else if (m[4] != null && m[5] != null) {
+        out.push(escHtml(m[4]) + '<sup>' + escHtml(m[5].replace('-', MINUS)) + '</sup>');
+      } else if (m[6] != null) {
+        out.push('<sup>' + (m[6] === '\u00B2' ? '2' : '3') + '</sup>');
+      } else if (m[7] != null) {
+        out.push('<span class="ws-blank" aria-label="blank"></span>');
+      }
+      last = re.lastIndex;
+    }
+    if (last < s.length) out.push(escHtml(s.slice(last)));
+    return out.join('');
+  }
+  function appendFormattedMathDom(parent, raw) {
+    var s = String(raw == null ? '' : raw);
+    var re = /((?:[-\u2212])?)(\d+)\/([1-9]\d*)|([A-Za-z0-9)])\^([-\u2212]?\d+)|([\u00B2\u00B3])/g;
+    var last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > last) parent.appendChild(doc.createTextNode(s.slice(last, m.index)));
+      if (m[2] != null && m[3] != null) {
+        if (m[1]) parent.appendChild(doc.createTextNode(m[1] === '-' ? MINUS : m[1]));
+        var frac = el('span', 'ws-frac');
+        frac.appendChild(el('span', 'ws-frac-num', m[2]));
+        frac.appendChild(el('span', 'ws-frac-den', m[3]));
+        parent.appendChild(frac);
+      } else if (m[4] != null && m[5] != null) {
+        parent.appendChild(doc.createTextNode(m[4]));
+        parent.appendChild(el('sup', '', m[5].replace('-', MINUS)));
+      } else if (m[6] != null) {
+        parent.appendChild(el('sup', '', m[6] === '\u00B2' ? '2' : '3'));
+      }
+      last = re.lastIndex;
+    }
+    if (last < s.length) parent.appendChild(doc.createTextNode(s.slice(last)));
   }
   function svgTenFrame(a, b) {
     var total = a + b;
@@ -188,6 +270,125 @@
     out.push('</svg>');
     return out.join('');
   }
+  function svgSignedNumberLine(a, b, op, expr) {
+    var w = 228, h = 50, x0 = 14, x1 = w - 14, yLine = 32;
+    var hasNums = Number.isFinite(a) && Number.isFinite(b) && (op === 'add' || op === 'sub');
+    var maxSpan = hasNums ? Math.max(10, Math.ceil((Math.max(Math.abs(a), Math.abs(b)) + 2) / 5) * 5) : 10;
+    if (maxSpan > 20) maxSpan = 20;
+    var tickStep = maxSpan <= 10 ? 2 : 5;
+    var cue = hasNums
+      ? ('Start at ' + String(a).replace('-', MINUS) + ', move ' + (op === 'sub' ? (b >= 0 ? 'left ' + b : 'right ' + Math.abs(b)) : (b >= 0 ? 'right ' + b : 'left ' + Math.abs(b))))
+      : (op === 'mul' || op === 'div' ? 'Same signs -> +, different signs -> ' + MINUS : 'Use 0 as your landmark');
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Signed integer number line: ' + escHtml(cue) + '">'];
+    out.push('<text x="' + (w / 2).toFixed(1) + '" y="10" text-anchor="middle" font-size="8.2" fill="#000000">' + escHtml(cue) + '</text>');
+    out.push('<line x1="' + x0 + '" y1="' + yLine + '" x2="' + x1 + '" y2="' + yLine + '" stroke="#000000" stroke-width="1.4"/>');
+    out.push('<path d="M ' + (x0 + 4) + ' ' + (yLine - 3) + ' L ' + x0 + ' ' + yLine + ' L ' + (x0 + 4) + ' ' + (yLine + 3) + '" fill="none" stroke="#000000" stroke-width="1.2"/>');
+    out.push('<path d="M ' + (x1 - 4) + ' ' + (yLine - 3) + ' L ' + x1 + ' ' + yLine + ' L ' + (x1 - 4) + ' ' + (yLine + 3) + '" fill="none" stroke="#000000" stroke-width="1.2"/>');
+    var xOf = function (v) { return x0 + 8 + ((v + maxSpan) / (2 * maxSpan)) * (x1 - x0 - 16); };
+    for (var n = -maxSpan; n <= maxSpan; n += tickStep) {
+      var tx = xOf(n).toFixed(1);
+      var isZero = n === 0;
+      var tall = isZero ? 7 : 4;
+      out.push('<line x1="' + tx + '" y1="' + (yLine - tall) + '" x2="' + tx + '" y2="' + (yLine + tall) + '" stroke="#000000" stroke-width="' + (isZero ? '1.8' : '0.9') + '"/>');
+      out.push('<text x="' + tx + '" y="' + (h - 2) + '" text-anchor="middle" font-size="' + (isZero ? '8.5' : '7.5') + '" font-weight="' + (isZero ? '700' : '400') + '" fill="#000000">' + (n < 0 ? MINUS + Math.abs(n) : String(n)) + '</text>');
+    }
+    if (hasNums && Math.abs(a) <= maxSpan) {
+      var sx = xOf(a);
+      out.push('<circle cx="' + sx.toFixed(1) + '" cy="' + yLine + '" r="3.4" fill="#000000"/>');
+      var delta = op === 'sub' ? -b : b;
+      if (delta !== 0) {
+        var dir = delta > 0 ? 1 : -1;
+        var ax1 = Math.max(x0 + 10, Math.min(x1 - 10, sx + dir * 22));
+        out.push('<line x1="' + sx.toFixed(1) + '" y1="' + (yLine - 11) + '" x2="' + ax1.toFixed(1) + '" y2="' + (yLine - 11) + '" stroke="#808080" stroke-width="1.3"/>');
+        out.push('<path d="M ' + (ax1 - dir * 3.8).toFixed(1) + ' ' + (yLine - 14) + ' L ' + ax1.toFixed(1) + ' ' + (yLine - 11) + ' L ' + (ax1 - dir * 3.8).toFixed(1) + ' ' + (yLine - 8) + '" fill="none" stroke="#808080" stroke-width="1.3"/>');
+      }
+    }
+    out.push('</svg>');
+    return out.join('');
+  }
+  function svgFractionBars(expr) {
+    var w = 228, h = 66, bx = 34, bw = 182, bh = 14;
+    var fracs = [];
+    var re = /([-\u2212]?\d+)\/([1-9]\d*)/g, m;
+    while ((m = re.exec(String(expr || ''))) !== null && fracs.length < 2) {
+      fracs.push({ n: Number(m[1].replace(/\u2212/g, '-')), d: Number(m[2]), raw: m[1].replace('-', MINUS) + '/' + m[2] });
+    }
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Monochrome fraction bar model for ' + escHtml(expr) + '">'];
+    out.push('<text x="' + (bx + bw / 2).toFixed(1) + '" y="9" text-anchor="middle" font-size="7.8" fill="#000000">1 whole (align equal-size parts)</text>');
+    var drawBar = function (y, f) {
+      var parts = Math.max(1, Math.min(f.d, 12));
+      var shaded = Math.max(0, Math.min(Math.abs(f.n), parts));
+      out.push('<text x="' + (bx - 4) + '" y="' + (y + 10) + '" text-anchor="end" font-size="8.2" font-weight="700" fill="#000000">' + escHtml(f.raw) + '</text>');
+      out.push('<rect x="' + bx + '" y="' + y + '" width="' + bw + '" height="' + bh + '" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>');
+      var cw = bw / parts;
+      for (var i = 0; i < parts; i++) {
+        var cx = bx + i * cw;
+        if (i < shaded) {
+          out.push('<rect x="' + (cx + 0.6).toFixed(1) + '" y="' + (y + 0.6) + '" width="' + Math.max(1, cw - 1.2).toFixed(1) + '" height="' + (bh - 1.2) + '" fill="#808080"/>');
+        }
+        if (i > 0) {
+          out.push('<line x1="' + cx.toFixed(1) + '" y1="' + y + '" x2="' + cx.toFixed(1) + '" y2="' + (y + bh) + '" stroke="#000000" stroke-width="0.9"/>');
+        }
+      }
+    };
+    if (fracs[0]) drawBar(14, fracs[0]);
+    if (fracs[1]) drawBar(32, fracs[1]);
+    var blankY = fracs.length >= 2 ? 50 : 32;
+    out.push('<text x="' + (bx - 4) + '" y="' + (blankY + 9) + '" text-anchor="end" font-size="7.5" fill="#000000">Work</text>');
+    out.push('<rect x="' + bx + '" y="' + blankY + '" width="' + bw + '" height="12" fill="#ffffff" stroke="#808080" stroke-width="1" stroke-dasharray="3 2"/>');
+    out.push('</svg>');
+    return out.join('');
+  }
+  function svgDecimalPlaceGrid(expr) {
+    var w = 228, h = 68;
+    var cols = [
+      { label: 'Tens', w: 38 },
+      { label: 'Ones', w: 38 },
+      { label: '.', w: 18, dot: true },
+      { label: 'Tenths', w: 46 },
+      { label: 'Hund.', w: 46 }
+    ];
+    var ox = 22, oy = 16, rowH = 15;
+    var totalW = cols.reduce(function (s, c) { return s + c.w; }, 0);
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Decimal place-value alignment grid for ' + escHtml(expr) + '">'];
+    out.push('<text x="' + (w / 2).toFixed(1) + '" y="10" text-anchor="middle" font-size="8" fill="#000000">Line up decimal points by place value</text>');
+    var x = ox;
+    for (var ci = 0; ci < cols.length; ci++) {
+      var col = cols[ci];
+      out.push('<rect x="' + x + '" y="' + oy + '" width="' + col.w + '" height="13" fill="#ffffff" stroke="#000000" stroke-width="1"/>');
+      out.push('<text x="' + (x + col.w / 2).toFixed(1) + '" y="' + (oy + 9.5) + '" text-anchor="middle" font-size="' + (col.dot ? '10' : '7.5') + '" font-weight="700" fill="#000000">' + escHtml(col.label) + '</text>');
+      for (var r = 0; r < 3; r++) {
+        var ry = oy + 13 + r * rowH;
+        out.push('<rect x="' + x + '" y="' + ry + '" width="' + col.w + '" height="' + rowH + '" fill="#ffffff" stroke="' + (r === 2 ? '#000000' : '#808080') + '" stroke-width="' + (r === 2 ? '1.1' : '0.8') + '"/>');
+        if (col.dot) {
+          out.push('<circle cx="' + (x + col.w / 2).toFixed(1) + '" cy="' + (ry + rowH / 2 + 2).toFixed(1) + '" r="1.6" fill="#000000"/>');
+        }
+      }
+      x += col.w;
+    }
+    var lineY = oy + 13 + 2 * rowH;
+    out.push('<line x1="' + (ox - 10) + '" y1="' + lineY + '" x2="' + (ox + totalW) + '" y2="' + lineY + '" stroke="#000000" stroke-width="1.6"/>');
+    out.push('</svg>');
+    return out.join('');
+  }
+  function svgEquationBalance(expr) {
+    var w = 228, h = 62;
+    var parts = String(expr || '').split('=');
+    var lhs = parts[0] ? parts[0].trim().slice(0, 18) : String(expr || '').trim().slice(0, 18);
+    var rhs = parts[1] ? parts[1].trim().slice(0, 18) : '?';
+    var out = ['<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Equation balance scale: ' + escHtml(lhs) + ' equals ' + escHtml(rhs) + '">'];
+    out.push('<text x="' + (w / 2).toFixed(1) + '" y="10" text-anchor="middle" font-size="7.8" fill="#000000">Keep both sides equal to isolate the unknown</text>');
+    out.push('<rect x="16" y="16" width="76" height="20" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>');
+    out.push('<text x="54" y="29" text-anchor="middle" font-size="9.5" font-weight="700" fill="#000000">' + escHtml(lhs) + '</text>');
+    out.push('<rect x="136" y="16" width="76" height="20" rx="2" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>');
+    out.push('<text x="174" y="29" text-anchor="middle" font-size="9.5" font-weight="700" fill="#000000">' + escHtml(rhs) + '</text>');
+    out.push('<text x="114" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">=</text>');
+    out.push('<line x1="28" y1="40" x2="200" y2="40" stroke="#000000" stroke-width="2"/>');
+    out.push('<polygon points="114,41 102,57 126,57" fill="#ffffff" stroke="#000000" stroke-width="1.4"/>');
+    out.push('<line x1="88" y1="57" x2="140" y2="57" stroke="#000000" stroke-width="1.4"/>');
+    out.push('</svg>');
+    return out.join('');
+  }
   function svgPartWhole(label) {
     var w = 150, h = 38;
     return '<svg class="aid-svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Strategy workspace">' +
@@ -198,6 +399,11 @@
       '</svg>';
   }
   function strategyAidFor(item) {
+    if (!item) return svgPartWhole('Show your thinking');
+    if (item.extKind === 'equation') return svgEquationBalance(item.expr);
+    if (item.extKind === 'fraction') return svgFractionBars(item.expr);
+    if (item.extKind === 'decimal') return svgDecimalPlaceGrid(item.expr);
+    if (item.extKind === 'signed') return svgSignedNumberLine(item.a, item.b, item.op, item.expr);
     if (item.hasEquals || item.a === null || item.b === null || !item.op) {
       return svgPartWhole('Show your thinking');
     }
@@ -399,7 +605,9 @@
       '</div>';
   }
   function isStackableFact(item) {
-    return !!(item && !item.hasEquals && item.a !== null && item.b !== null && item.op);
+    if (!item || item.hasEquals || item.a === null || item.b === null || !item.op) return false;
+    if (item.extKind === 'equation' || item.extKind === 'fraction' || item.extKind === 'decimal' || item.extKind === 'signed') return false;
+    return true;
   }
   function wsSelfReflectionHtml(enabled) {
     if (!enabled) return '';
@@ -419,10 +627,14 @@
     var out = [];
     var seen = Object.create(null);
     var blocked = Object.create(null);
+    var blockedExprs = Object.create(null);
+    var normExprKey = function (s) { return String(s || '').replace(/\u2212/g, '-').replace(/\u00D7/g, '*').replace(/\u00F7/g, '/').replace(/\s+/g, '').toLowerCase(); };
     var blockKey = function (op, a, b) { blocked[op + ':' + a + ':' + b] = true; };
     for (var bi = 0; bi < list.length; bi++) {
       var bt = normalizeWorksheetFact(list[bi]);
-      if (!bt || bt.a === null || bt.b === null || !bt.op) continue;
+      if (!bt) continue;
+      if (bt.expr) blockedExprs[normExprKey(bt.expr)] = true;
+      if (bt.a === null || bt.b === null || !bt.op) continue;
       var ba = bt.a, bb = bt.b, bop = bt.op;
       blockKey(bop, ba, bb);
       if (bop === 'add') {
@@ -459,6 +671,11 @@
     };
     var add = function (key, label, text) {
       if (seen[key] || out.length >= 3) return;
+      var flatText = normExprKey(text);
+      var bKeys = Object.keys(blockedExprs);
+      for (var bk = 0; bk < bKeys.length; bk++) {
+        if (bKeys[bk].length >= 3 && flatText.indexOf(bKeys[bk]) >= 0) return;
+      }
       // A custom set can exhaust the candidates or contain an intermediate step.
       var expressions = /(\d+)\s*([+\u2212\u00D7\u00F7])\s*(\d+)/g, part;
       while ((part = expressions.exec(text))) {
@@ -467,9 +684,50 @@
       seen[key] = true;
       out.push({ label: label, text: text });
     };
+    var addFirstSafeExt = function (key, label, candidates) {
+      if (seen[key] || out.length >= 3) return;
+      for (var ci = 0; ci < candidates.length; ci++) {
+        var before = out.length;
+        add(key, label, candidates[ci]);
+        if (out.length > before) return;
+      }
+    };
     for (var i = 0; i < list.length && out.length < 3; i++) {
       var it = normalizeWorksheetFact(list[i]);
-      if (!it || it.a === null || it.b === null || !it.op) continue;
+      if (!it) continue;
+      if (it.extKind === 'signed') {
+        addFirstSafeExt('ext-signed', 'Signed integers', [
+          '\u22124 + 7 = 3 (start at \u22124, move 4 right to 0, then 3 more right to 3).',
+          '\u22125 + 8 = 3 (start at \u22125, move 5 right to 0, then 3 more right to 3).',
+          '\u22123 + 9 = 6 (start at \u22123, move 3 right to 0, then 6 more right to 6).'
+        ]);
+        continue;
+      }
+      if (it.extKind === 'fraction') {
+        addFirstSafeExt('ext-frac', 'Fractions (common denominator)', [
+          '1/3 + 1/6 -> rewrite 1/3 as 2/6, then 2/6 + 1/6 = 3/6 = 1/2.',
+          '1/5 + 3/10 -> rewrite 1/5 as 2/10, then 2/10 + 3/10 = 5/10 = 1/2.',
+          '2/3 \u2212 1/6 -> rewrite 2/3 as 4/6, then 4/6 \u2212 1/6 = 3/6 = 1/2.'
+        ]);
+        continue;
+      }
+      if (it.extKind === 'decimal') {
+        addFirstSafeExt('ext-dec', 'Decimals (align place value)', [
+          '1.4 + 2.35 -> line up decimal points: 1.40 + 2.35 = 3.75.',
+          '2.6 + 1.15 -> line up decimal points: 2.60 + 1.15 = 3.75.',
+          '4.5 \u2212 1.25 -> line up decimal points: 4.50 \u2212 1.25 = 3.25.'
+        ]);
+        continue;
+      }
+      if (it.extKind === 'equation') {
+        addFirstSafeExt('ext-eq', '1-step equation (inverse operation)', [
+          '4n = 28 -> divide both sides by 4 -> n = 7 (check: 4 \u00D7 7 = 28).',
+          '5k = 35 -> divide both sides by 5 -> k = 7 (check: 5 \u00D7 7 = 35).',
+          'n + 6 = 14 -> subtract 6 from both sides -> n = 8 (check: 8 + 6 = 14).'
+        ]);
+        continue;
+      }
+      if (it.a === null || it.b === null || !it.op) continue;
       var a = it.a, b = it.b, op = it.op;
       if (op === 'add') {
         if (a === 0 || b === 0 || a === 1 || b === 1) {
@@ -639,6 +897,10 @@
       '.ws-div-in { padding: 3px 4px 0 8px; border-top: 2px solid #000000; border-left: 2px solid #000000; border-top-left-radius: 6px; }',
       '.ws-num { font-weight: 700; min-width: 24px; color: #000000; }',
       '.ws-expr { font-weight: 600; color: #000000; }',
+      '.ws-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 2px; font-size: 0.88em; }',
+      '.ws-frac-num { display: block; padding: 0 3px 1px; border-bottom: 1.4px solid #000000; }',
+      '.ws-frac-den { display: block; padding: 1px 3px 0; }',
+      '.ws-expr sup, .ak-grid sup { font-size: 0.7em; line-height: 0; vertical-align: super; }',
       '.ws-blank { display: inline-block; min-width: 44px; border-bottom: 1.5px solid #000000; margin-left: 4px; }',
       '.ws-scaffold-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: ' + den.scaffoldGap + '; margin-top: 12px; }',
       '.ws-card { border: 1.5px solid #000000; padding: ' + den.cardPad + '; background: #ffffff; break-inside: avoid; }',
@@ -714,7 +976,7 @@
           if (stackCard) {
             body.push('<div class="ws-card-top ws-card-top-vertical"><span class="ws-num">' + (s + 1) + '.</span>' + renderVerticalStackHtml(it) + '</div>');
           } else {
-            var promptHtml = it.hasEquals ? escHtml(it.expr) : (escHtml(it.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
+            var promptHtml = it.hasEquals ? formatMathExprHtml(it.expr) : (formatMathExprHtml(it.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
             body.push('<div class="ws-card-top"><span class="ws-num">' + (s + 1) + '.</span><span class="ws-expr">' + promptHtml + '</span></div>');
           }
           body.push('<div class="ws-aid">' + strategyAidFor(it) + '</div>');
@@ -729,7 +991,7 @@
           if (layout === 'vertical' && isStackableFact(item)) {
             body.push('<div class="ws-item ws-item-vertical"><span class="ws-num">' + (k + 1) + '.</span>' + renderVerticalStackHtml(item) + '</div>');
           } else {
-            var lineHtml = item.hasEquals ? escHtml(item.expr) : (escHtml(item.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
+            var lineHtml = item.hasEquals ? formatMathExprHtml(item.expr) : (formatMathExprHtml(item.expr) + ' = <span class="ws-blank" aria-label="blank"></span>');
             body.push('<div class="ws-item"><span class="ws-num">' + (k + 1) + '.</span><span class="ws-expr">' + lineHtml + '</span></div>');
           }
         }
@@ -747,8 +1009,8 @@
       for (var j = 0; j < items.length; j++) {
         var ak = items[j];
         var akText = ak.hasEquals
-          ? (escHtml(ak.expr) + (ak.answer !== '' ? ' <span class="ak-a">(Answer: ' + escHtml(ak.answer) + ')</span>' : ''))
-          : (escHtml(ak.expr) + ' = <span class="ak-a">' + escHtml(ak.answer) + '</span>');
+          ? (formatMathExprHtml(ak.expr) + (ak.answer !== '' ? ' <span class="ak-a">(Answer: ' + formatMathExprHtml(ak.answer) + ')</span>' : ''))
+          : (formatMathExprHtml(ak.expr) + ' = <span class="ak-a">' + formatMathExprHtml(ak.answer) + '</span>');
         body.push('<li><span class="ak-n">' + (j + 1) + '.</span>' + akText + '</li>');
       }
       body.push('</ol>');
@@ -1099,10 +1361,13 @@
     if (saved.repeatMissed === true) fresh.repeatMissed = true;
     if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
     if (saved.bilingualGlossary && typeof saved.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(saved.bilingualGlossary);
+  function isValidKnownKey(k) {
+    return typeof k === 'string' && (/^(add|sub|mul|div):\d{1,3}:\d{1,3}$/.test(k) || /^ext:.{1,45}=.{1,24}$/.test(k));
+  }
     if (saved.known && typeof saved.known === 'object' && !Array.isArray(saved.known)) {
       Object.keys(saved.known).forEach(function (source) {
         var keys = saved.known[source];
-        if ((source === OWN || setRow(source)) && Array.isArray(keys)) fresh.known[source] = keys.filter(function (k) { return typeof k === 'string' && /^(add|sub|mul|div):\d{1,3}:\d{1,3}$/.test(k); }).slice(0, 60);
+        if ((source === OWN || setRow(source)) && Array.isArray(keys)) fresh.known[source] = keys.filter(isValidKnownKey).slice(0, 60);
       });
     }
     return fresh;
@@ -1199,10 +1464,11 @@
   function inspectQuickFact(raw) {
     var text = String(raw || '').trim();
     if (!text) return null;
-    if (/\d\.\d|(?:^|[^\d])\.\d/.test(text)) return { ok: false, says: 'Whole numbers only.' };
+    var allowExt = !!(state && state.allowExtended);
+    if (!allowExt && /\d\.\d|(?:^|[^\d])\.\d/.test(text)) return { ok: false, says: 'Whole numbers only.' };
     var parsed;
-    try { parsed = builder.parseFacts(text); } catch (error) { return { ok: false, says: reason(error) }; }
-    if (!parsed || !parsed.length) return { ok: false, says: 'Type a fact like 7 x 8 or 9 + 6.' };
+    try { parsed = builder.parseFacts(text, { allowExtended: allowExt }); } catch (error) { return { ok: false, says: reason(error) }; }
+    if (!parsed || !parsed.length) return { ok: false, says: allowExt ? 'Type a fact like 7 x 8, -6 + 9, 1/2 + 1/4, or 3x = 24.' : 'Type a fact like 7 x 8 or 9 + 6.' };
     if (parsed.length > 1) return { ok: true, multi: true, rawList: text, count: parsed.length };
     var f = parsed[0], key = builder.factKey(f), written;
     try { written = builder.factWord(f, loader); } catch (error) { return { ok: false, says: reason(error) }; }
@@ -1218,6 +1484,13 @@
       turnFact: hasTurn ? turn : null,
       turnWord: hasTurn ? word(turn) : '',
     };
+  }
+  function syncQuickFactPlaceholder() {
+    var inp = $('mp-quick-fact');
+    if (!inp) return;
+    inp.placeholder = state && state.allowExtended
+      ? 'Quick add a fact, e.g. -6 + 9, 1/2 + 1/4, or 3x = 24 (press Enter)'
+      : 'Quick add a fact, e.g. 7 x 8 (press Enter)';
   }
   function appendQuickFacts(rawText, includeTurnaround) {
     var incomingParts = String(rawText || '').replace(/^\uFEFF/, '').split(/[,;\n]+/).map(function (p) { return p.trim(); }).filter(Boolean);
@@ -1365,6 +1638,7 @@
         $('f-allow-extended').checked = !!state.allowExtended;
         if ($('f-allow-extended').parentNode) $('f-allow-extended').parentNode.classList.toggle('is-on', !!state.allowExtended);
       }
+      syncQuickFactPlaceholder();
       drawOwn();
     }
   }
@@ -1465,6 +1739,9 @@
       + (state.repeatMissed ? ' · Repeat missed at end' : '')
       + (state.factFamily ? ' · Fact families' : '')
       + (state.readAloud ? ' · Hear problem' : ''));
+    setText('size-note', state.readAloud
+      ? 'About 260 KB. The file works offline and reads each problem aloud using the device voice.'
+      : 'About 260 KB. The file works offline and has no sound.');
   }
   function drawStep2() {
     var pick = chosen();
@@ -1957,9 +2234,31 @@
         : 'packets-math-teach.html';
       show('teach-facts-live', true);
       var hasMulDiv = activeFacts.some(function (f) { return f && (f.op === 'mul' || f.op === 'div'); });
-      var compHref = (hasMulDiv ? 'packets-area-model-teach.html' : 'packets-number-line-teach.html')
-        + (state.learner ? ('#learners=' + encodeURIComponent(state.learner)) : '');
+      var extKinds = activeFacts.map(function (f) {
+        return f && f.allowExtended ? classifyExtendedWorksheetFact(f.word, f.answer, true) : '';
+      }).filter(Boolean);
+      var compPage = hasMulDiv ? 'packets-area-model-teach.html' : 'packets-number-line-teach.html';
       var compLabel = hasMulDiv ? 'Model arrays live' : 'Model on number line live';
+      var lbVisKey = hasMulDiv ? 'area_model' : 'number_line';
+      if (extKinds.indexOf('equation') >= 0) {
+        compPage = 'packets-balance-teach.html';
+        compLabel = 'Model equations on balance scale live';
+        lbVisKey = 'balance_scale';
+      } else if (extKinds.indexOf('fraction') >= 0) {
+        compPage = 'packets-fraction-teach.html';
+        compLabel = 'Model fractions live';
+        lbVisKey = 'fraction_compare';
+      } else if (extKinds.indexOf('signed') >= 0) {
+        compPage = 'packets-number-line-teach.html';
+        compLabel = 'Model integers on number line live';
+        lbVisKey = 'number_line';
+      } else if (extKinds.indexOf('decimal') >= 0) {
+        compPage = 'packets-place-value-teach.html';
+        compLabel = 'Model place value live';
+        lbVisKey = 'place_value';
+      }
+      var compHref = compPage
+        + (state.learner ? ('#learners=' + encodeURIComponent(state.learner)) : '');
       var compLink = $('teach-visual-companion');
       if (!compLink && $('teach-facts-live').parentNode) {
         compLink = doc.createElement('a');
@@ -1988,7 +2287,6 @@
         lbAfter.parentNode.insertBefore(lbLink, lbAfter.nextSibling);
       }
       if (lbLink) {
-        var lbVisKey = hasMulDiv ? 'area_model' : 'number_line';
         var lbTitle = String(state.title || 'Math Facts Live Block').replace(/\|/g, '-').slice(0, 90);
         var lbSteps = [
           '5 | Concrete Visual Model | ' + lbVisKey + ' | Model strategy visually before fluency',
@@ -2104,10 +2402,15 @@
     var tbody = el('tbody');
     items.forEach(function (it, idx) {
       var tr = el('tr');
+      var hasEq = String(it.word || '').indexOf('=') >= 0;
       tr.appendChild(el('td', 'pc-n', String(idx + 1) + '.'));
-      if (!recallSheet) tr.appendChild(el('td', 'pc-look', it.word + ' = ' + it.answer));
+      if (!recallSheet) {
+        var lookCell = el('td', 'pc-look');
+        appendFormattedMathDom(lookCell, hasEq ? (it.word + ' (' + it.answer + ')') : (it.word + ' = ' + it.answer));
+        tr.appendChild(lookCell);
+      }
       var tryCell = el('td', 'pc-try');
-      tryCell.appendChild(doc.createTextNode(it.word + ' ='));
+      appendFormattedMathDom(tryCell, hasEq ? (it.word + '  Answer:') : (it.word + ' ='));
       tryCell.appendChild(el('span', 'paper-blank'));
       tr.appendChild(tryCell);
       var fixCell = el('td', 'pc-fix');
@@ -2152,9 +2455,14 @@
       var keyList = el('ol', items.length > 20 ? 'paper-key key-cols-3' : 'paper-key');
       items.forEach(function (it, idx) {
         var li = el('li');
+        var hasEqKey = String(it.word || '').indexOf('=') >= 0;
         li.appendChild(el('span', 'kn', String(idx + 1) + '.'));
-        li.appendChild(el('span', 'kw', it.word));
-        li.appendChild(el('span', 'ka', '= ' + it.answer));
+        var kw = el('span', 'kw');
+        appendFormattedMathDom(kw, it.word);
+        li.appendChild(kw);
+        var ka = el('span', 'ka');
+        appendFormattedMathDom(ka, hasEqKey ? ('(Answer: ' + it.answer + ')') : ('= ' + it.answer));
+        li.appendChild(ka);
         keyList.appendChild(li);
       });
       teacher.appendChild(keyList);
@@ -2183,7 +2491,9 @@
     if (!built || !built.plan || !Array.isArray(built.plan.cards)) return [];
     return built.plan.cards.map(function (c) {
       var fw = builder.factWord(c.fact, loader);
-      return { a: c.fact.a, b: c.fact.b, op: c.fact.op, word: fw.word, answer: fw.answer };
+      var out = { a: c.fact.a, b: c.fact.b, op: c.fact.op, word: fw.word, answer: fw.answer };
+      if (c.fact && c.fact.allowExtended) out.allowExtended = true;
+      return out;
     });
   }
   function downloadBlobWithRevoke(blob, filename) {
@@ -2479,11 +2789,51 @@
     }
     return '';
   }
+  function routineExtendedCopy(expr, ans, extKind) {
+    if (extKind === 'equation') {
+      return {
+        line: 'Keep both sides of ' + expr + ' balanced. Use the inverse operation to find the unknown: ' + ans + '.',
+        strategy: 'Undo the operation on the unknown on both sides, then substitute ' + ans + ' back in to check.'
+      };
+    }
+    if (extKind === 'fraction') {
+      return {
+        line: 'Model ' + expr + ' with equal-size fraction parts to get ' + ans + '.',
+        strategy: 'Match denominators before adding or subtracting, multiply across for \u00D7, or multiply by the reciprocal for \u00F7, then simplify.'
+      };
+    }
+    if (extKind === 'decimal') {
+      return {
+        line: 'Align place values (ones, tenths, hundredths) for ' + expr + ' to get ' + ans + '.',
+        strategy: 'Estimate the whole-number answer first, line up decimal points for + and \u2212, and check reasonableness.'
+      };
+    }
+    if (extKind === 'signed') {
+      return {
+        line: 'Locate the starting value on a number line around 0 and move for ' + expr + ' to land on ' + ans + '.',
+        strategy: 'Use 0 as a landmark: adding moves right, subtracting moves left, and opposite signs cancel in zero pairs.'
+      };
+    }
+    return {
+      line: 'Break ' + expr + ' by place value to find ' + ans + '.',
+      strategy: 'Estimate first, compute by place value or partial products, and check each column.'
+    };
+  }
   function routineFacts(cards) {
     var seen = Object.create(null), out = [];
     (Array.isArray(cards) ? cards : []).forEach(function (card) {
       var f = card && card.fact, key = f ? builder.factKey(f) : '';
       if (!key || seen[key]) return;
+      if (f.allowExtended) {
+        var extWord = word(f);
+        var extAns = String(f.answer != null ? f.answer : '');
+        if (!extWord || !extAns) return;
+        seen[key] = true;
+        var extKind = classifyExtendedWorksheetFact(extWord, extAns, true);
+        var copy = routineExtendedCopy(extWord, extAns, extKind);
+        out.push({ word: extWord, answer: extAns, line: copy.line, strategy: copy.strategy, goesWith: '', a: null, b: null, op: '', allowExtended: true, extKind: extKind, role: card.role });
+        return;
+      }
       var answer = builder.answerOf(f);
       if (!Number.isSafeInteger(answer) || answer < 0) return;
       seen[key] = true;
@@ -2503,12 +2853,27 @@
     var title = String(o.title || 'Math Fact Practice').trim() || 'Math Fact Practice';
     var facts = (Array.isArray(o.facts) ? o.facts : []).filter(function (f) { return f && f.word; });
     var first = facts[0] || null;
-    var said = first ? escHtml(first.word + ' = ' + first.answer) : '';
-    var asked = first ? escHtml(first.word) : '';
+    var firstHasEq = !!(first && String(first.word).indexOf('=') >= 0);
+    var said = first ? (firstHasEq ? (formatMathExprHtml(first.word) + ' (Answer: ' + formatMathExprHtml(first.answer) + ')') : (formatMathExprHtml(first.word) + ' = ' + formatMathExprHtml(first.answer))) : '';
+    var asked = first ? formatMathExprHtml(first.word) : '';
     var many = facts.length > 5;
-    var split = first && first.op === 'mul' && first.a >= 6 && first.a <= 8 && first.b >= 6 && first.b <= 8;
-    var picture = split ? '<div class="model">' + svgArrayGrid(first.a, first.b, true) + '</div>' : '';
-    var guide = first && (split ? 'How many dots are below the first five rows? How do we put the two parts together?'
+    var hasExt = facts.some(function (f) { return !!(f && f.allowExtended); });
+    var split = first && !first.allowExtended && first.op === 'mul' && first.a >= 6 && first.a <= 8 && first.b >= 6 && first.b <= 8;
+    var picture = '';
+    if (split) {
+      picture = '<div class="model">' + svgArrayGrid(first.a, first.b, true) + '</div>';
+    } else if (first && first.allowExtended) {
+      var firstNorm = normalizeWorksheetFact(first);
+      if (firstNorm && firstNorm.extKind && firstNorm.extKind !== 'multi') {
+        picture = '<div class="model">' + strategyAidFor(firstNorm) + '</div>';
+      }
+    }
+    var guide = first && (first.extKind === 'equation' ? 'Which inverse operation keeps both sides balanced and isolates the unknown?'
+      : first.extKind === 'fraction' ? 'How do we make equal-size parts so we can combine or compare the numerators?'
+      : first.extKind === 'decimal' ? 'Where does the decimal point line up, and does our estimate match?'
+      : first.extKind === 'signed' ? 'Where do we start on the number line, and which direction do we move past 0?'
+      : first.allowExtended ? 'How can we break this problem apart by place value and check our estimate?'
+      : split ? 'How many dots are below the first five rows? How do we put the two parts together?'
       : first.op === 'mul' ? 'How many groups do we need? How many go in each group?'
       : first.op === 'div' ? 'How many rows of ' + first.b + ' can we make with ' + first.a + '?'
       : first.op === 'add' ? 'What happens to the ones when we combine both groups?'
@@ -2528,6 +2893,10 @@
       '.facts li{break-inside:avoid;border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}' +
       '.fact-main{flex:1 1 auto;min-width:0}' +
       '.fact{font-weight:700;font-variant-numeric:tabular-nums}.how{display:block;font-size:.94em}' +
+      '.ws-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px;font-size:.88em}' +
+      '.ws-frac-num{display:block;padding:0 3px 1px;border-bottom:1.2px solid #000000}' +
+      '.ws-frac-den{display:block;padding:1px 3px 0}' +
+      'sup{font-size:.7em;line-height:0;vertical-align:super}' +
       '.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.9em;padding-top:1px}' +
       '.note{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:8px;break-inside:avoid}' +
       '.model{float:right;margin:0 0 6px 10px}.model svg{display:block}.box{clear:both}' +
@@ -2547,12 +2916,19 @@
         examples.map(function (ex) { return '<p><strong>' + escHtml(ex.label) + ':</strong> ' + escHtml(ex.text) + '</p>'; }).join('') +
         '</div>\n'
       : '';
+    var extFixRows = hasExt ? (
+      '<tr><td>Drops or flips a negative sign</td><td>Mark 0 on the number line, name the starting side, and ask whether the move heads left or right.</td></tr>' +
+      '<tr><td>Adds or subtracts denominators straight across</td><td>Draw two fraction bars of the same whole and rename both fractions into equal-size pieces first.</td></tr>' +
+      '<tr><td>Misaligns decimal place values</td><td>Write the numbers in a place-value grid with decimal points stacked before computing, and check against a whole-number estimate.</td></tr>' +
+      '<tr><td>Applies the inverse step to only one side of an equation</td><td>Sketch a balance scale, record the same operation under both sides, and substitute the answer back to verify.</td></tr>'
+    ) : '';
     var fixTable = '<div class="box" data-routine-fixes><strong>Quick fixes by error pattern</strong>' +
       '<table class="fix-tbl"><thead><tr><th>If the student...</th><th>What to say and do</th></tr></thead><tbody>' +
       '<tr><td>Mixes up the sign (adds instead of multiplies, or adds instead of subtracts)</td><td>Point to the sign, name it aloud (&ldquo;times means equal groups&rdquo;), and draw the first group together.</td></tr>' +
       '<tr><td>Is off by 1 while counting</td><td>Slow down; touch each dot or hop once and group dots by 5s before recounting.</td></tr>' +
       '<tr><td>Drifts while skip-counting</td><td>Anchor on a friendly landmark (5 groups or 10 groups) and adjust up or down from there.</td></tr>' +
       '<tr><td>Answers right, but slowly (over 3 seconds)</td><td>Name the strategy shortcut out loud once, then ask the fact again after 2 known facts.</td></tr>' +
+      extFixRows +
       '</tbody></table></div>\n';
     var rehearsalBox = '';
     if (plan && plan.mode === 'rehearsal') {
@@ -2566,7 +2942,11 @@
         '</div>\n';
     }
     var rows = facts.map(function (f) {
-      return '<li><div class="fact-main"><span class="fact">' + escHtml(f.word + ' = ' + f.answer) + '</span>' +
+      var hasEqRow = String(f.word || '').indexOf('=') >= 0;
+      var headHtml = hasEqRow
+        ? (formatMathExprHtml(f.word) + ' (Answer: ' + formatMathExprHtml(f.answer) + ')')
+        : (formatMathExprHtml(f.word) + ' = ' + formatMathExprHtml(f.answer));
+      return '<li><div class="fact-main"><span class="fact">' + headHtml + '</span>' +
         (f.line ? '<span class="how">Say and show: ' + escHtml(f.line) + '</span>' : '') +
         (f.strategy ? '<span class="how">Strategy: ' + escHtml(f.strategy) + '</span>' : '') +
         (f.goesWith ? '<span class="how">Goes with it: ' + escHtml(f.goesWith) + '.</span>' : '') + '</div>' +
@@ -2686,13 +3066,21 @@
         bilingualGlossary: Object.keys(docxGloss).length ? docxGloss : undefined,
         workedExamples: opts.scaffolded ? workedExamplesForMathFacts(orderedFacts) : undefined,
       };
-      var prep = opts.scaffolded
-        ? (typeof docxMod.prepareImagesAsync === 'function'
-          ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(model, window, doc); }).then(function (p) { return p || model; }, function () { return prepareMathAidsFallback(model); })
-          : prepareMathAidsFallback(model))
-        : Promise.resolve(model);
-      return prep.then(function (prepared) {
-        var result = docxMod.buildMathWorksheetDocx(prepared, { zip: zipMod, filename: slug + '-math-worksheet.docx', selfReflection: opts.selfReflection });
+      var buildDocx = function () {
+        var docxOpts = { zip: zipMod, filename: slug + '-math-worksheet.docx', selfReflection: opts.selfReflection, mathTypography: true, win: window, doc: doc };
+        if (typeof docxMod.buildMathWorksheetDocxAsync === 'function') {
+          return Promise.resolve().then(function () { return docxMod.buildMathWorksheetDocxAsync(model, docxOpts); });
+        }
+        var prep = opts.scaffolded
+          ? (typeof docxMod.prepareImagesAsync === 'function'
+            ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(model, window, doc); }).then(function (p) { return p || model; }, function () { return prepareMathAidsFallback(model); })
+            : prepareMathAidsFallback(model))
+          : Promise.resolve(model);
+        return prep.then(function (prepared) {
+          return docxMod.buildMathWorksheetDocx(prepared, docxOpts);
+        });
+      };
+      return buildDocx().then(function (result) {
         var ok = docxMod.downloadDocx(result, window, doc);
         restore();
         if (!ok) {
@@ -2827,12 +3215,27 @@
         bilingualGlossary: Object.keys(bundleGloss).length ? bundleGloss : undefined,
         workedExamples: undefined,
       };
-      var prep = typeof docxMod.prepareImagesAsync === 'function'
-        ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(scaffModel, window, doc); }).then(function (p) { return p || scaffModel; }, function () { return prepareMathAidsFallback(scaffModel); })
-        : prepareMathAidsFallback(scaffModel);
-      return prep.then(function (preparedScaff) {
-        var d1 = docxMod.buildMathWorksheetDocx(preparedScaff, { zip: window.AlloPacketZip, filename: '05-Worksheet-Scaffolded.docx', selfReflection: opts.selfReflection });
-        var d2 = docxMod.buildMathWorksheetDocx(indepModel, { zip: window.AlloPacketZip, filename: '06-Worksheet-Independent.docx', selfReflection: opts.selfReflection });
+      var buildPair = function () {
+        var scaffOpts = { zip: window.AlloPacketZip, filename: '05-Worksheet-Scaffolded.docx', selfReflection: opts.selfReflection, mathTypography: true, win: window, doc: doc };
+        var indepOpts = { zip: window.AlloPacketZip, filename: '06-Worksheet-Independent.docx', selfReflection: opts.selfReflection, mathTypography: true, win: window, doc: doc };
+        if (typeof docxMod.buildMathWorksheetDocxAsync === 'function') {
+          return Promise.all([
+            Promise.resolve().then(function () { return docxMod.buildMathWorksheetDocxAsync(scaffModel, scaffOpts); }),
+            Promise.resolve().then(function () { return docxMod.buildMathWorksheetDocxAsync(indepModel, indepOpts); })
+          ]);
+        }
+        var prep = typeof docxMod.prepareImagesAsync === 'function'
+          ? Promise.resolve().then(function () { return docxMod.prepareImagesAsync(scaffModel, window, doc); }).then(function (p) { return p || scaffModel; }, function () { return prepareMathAidsFallback(scaffModel); })
+          : prepareMathAidsFallback(scaffModel);
+        return prep.then(function (preparedScaff) {
+          return [
+            docxMod.buildMathWorksheetDocx(preparedScaff, scaffOpts),
+            docxMod.buildMathWorksheetDocx(indepModel, indepOpts)
+          ];
+        });
+      };
+      return buildPair().then(function (pair) {
+        var d1 = pair[0], d2 = pair[1];
         finishZip([
           { name: '05-Worksheet-Scaffolded.docx', bytes: d1.bytes },
           { name: '06-Worksheet-Independent.docx', bytes: d2.bytes },
@@ -2893,7 +3296,7 @@
       Object.keys(raw.known).forEach(function (source) {
         var keys = raw.known[source];
         if ((source === OWN || setRow(source)) && Array.isArray(keys)) {
-          out.known[source] = keys.filter(function (k) { return typeof k === 'string' && /^(add|sub|mul|div):\d{1,3}:\d{1,3}$/.test(k); }).slice(0, 60);
+          out.known[source] = keys.filter(isValidKnownKey).slice(0, 60);
         }
       });
     }
@@ -3200,6 +3603,17 @@
     if ((fresh.stationMode || fresh.homeLanguages.length || Object.keys(fresh.bilingualGlossary).length) && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
     if (got.kind === OWN) {
       fresh.facts = got.facts;
+      if (got.facts) {
+        var reopenExt = false;
+        String(got.facts).split(/\r?\n/).forEach(function (line) {
+          var t = line.trim();
+          if (!t || reopenExt) return;
+          try { builder.parseFacts(t); } catch (_) {
+            try { if (builder.parseFacts(t, { allowExtended: true }).length) reopenExt = true; } catch (_2) {}
+          }
+        });
+        if (reopenExt) fresh.allowExtended = true;
+      }
       if (got.method === 'rehearsal') fresh.known[OWN] = got.known.slice();
       items.push(capital(count(got.facts ? got.facts.split('\n').length : 0, 'fact')) + '. They are in step 1, under My own facts.');
     } else {
@@ -3312,6 +3726,26 @@
       });
     }
   }
+  function parseFactWithExtendedFallback(part) {
+    try {
+      var whole = builder.parseFacts(part);
+      if (whole && whole.length) return whole;
+    } catch (_) {}
+    try {
+      var ext = builder.parseFacts(part, { allowExtended: true });
+      if (ext && ext.length) return ext;
+    } catch (_) {}
+    return [];
+  }
+  function serializableFactText(f) {
+    var w = word(f);
+    if (!f || !f.allowExtended) return w;
+    try {
+      var reparsed = builder.parseFacts(w, { allowExtended: true });
+      if (reparsed && reparsed.length === 1 && String(reparsed[0].answer) === String(f.answer)) return w;
+    } catch (_) {}
+    return w + ' | ' + String(f.answer);
+  }
   function applyRehearseHash() {
     var hash = window.location ? String(window.location.hash || '') : '';
     if (!/^#(?:rehearse=|family=|script=|teach=)/i.test(hash)) return false;
@@ -3365,8 +3799,7 @@
     decode(rehearsePart).split(/[,;\n]+/).forEach(function (tok) {
       var part = String(tok || '').trim();
       if (!part || missedFacts.length >= builder.MAX_FACTS) return;
-      var parsed = [];
-      try { parsed = builder.parseFacts(part); } catch (_) { parsed = []; }
+      var parsed = parseFactWithExtendedFallback(part);
       parsed.forEach(function (f) {
         var key = builder.factKey(f);
         if (seen[key] || missedFacts.length >= builder.MAX_FACTS) return;
@@ -3382,8 +3815,7 @@
       decode(knownPart).split(/[,;\n]+/).forEach(function (tok) {
         var part = String(tok || '').trim();
         if (!part || missedFacts.length + knownFacts.length >= builder.MAX_FACTS) return;
-        var parsed = [];
-        try { parsed = builder.parseFacts(part); } catch (_) { parsed = []; }
+        var parsed = parseFactWithExtendedFallback(part);
         parsed.forEach(function (f) {
           var key = builder.factKey(f);
           if (seen[key] || blockedKnown[key] || missedFacts.length + knownFacts.length >= builder.MAX_FACTS) return;
@@ -3394,7 +3826,9 @@
     }
     state.kind = OWN;
     resetPreview(true);
-    state.facts = missedFacts.concat(knownFacts).map(word).join('\n');
+    var hasExtHash = missedFacts.concat(knownFacts).some(function (f) { return !!(f && f.allowExtended); });
+    if (hasExtHash) state.allowExtended = true;
+    state.facts = missedFacts.concat(knownFacts).map(serializableFactText).join('\n');
     state.title = 'Practice missed math facts';
     state.teachMissed = true;
     state.repeatMissed = true;
@@ -3434,8 +3868,7 @@
     rawMissed.forEach(function (tok) {
       var part = String(tok || '').trim();
       if (!part || missedFacts.length >= builder.MAX_FACTS) return;
-      var parsed = [];
-      try { parsed = builder.parseFacts(part); } catch (_) { parsed = []; }
+      var parsed = parseFactWithExtendedFallback(part);
       parsed.forEach(function (f) {
         var key = builder.factKey(f);
         if (seen[key] || missedFacts.length >= builder.MAX_FACTS) return;
@@ -3454,8 +3887,7 @@
     rawKnown.forEach(function (tok) {
       var part = String(tok || '').trim();
       if (!part || missedFacts.length + knownFacts.length >= builder.MAX_FACTS) return;
-      var parsed = [];
-      try { parsed = builder.parseFacts(part); } catch (_) { parsed = []; }
+      var parsed = parseFactWithExtendedFallback(part);
       parsed.forEach(function (f) {
         var key = builder.factKey(f);
         if (seen[key] || blockedKnown[key] || missedFacts.length + knownFacts.length >= builder.MAX_FACTS) return;
@@ -3465,7 +3897,9 @@
     });
     state.kind = OWN;
     resetPreview(true);
-    state.facts = missedFacts.concat(knownFacts).map(word).join('\n');
+    var hasExtDraft = draft.allowExtended === true || missedFacts.concat(knownFacts).some(function (f) { return !!(f && f.allowExtended); });
+    if (hasExtDraft) state.allowExtended = true;
+    state.facts = missedFacts.concat(knownFacts).map(serializableFactText).join('\n');
     var draftTitle = typeof draft.title === 'string' ? draft.title.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
     state.title = draftTitle || 'Follow-up math fact practice';
     state.teachMissed = draft.teachMissed === false ? false : true;
@@ -3623,6 +4057,11 @@
     if ($('f-allow-extended')) $('f-allow-extended').addEventListener('change', function () {
       state.allowExtended = this.checked;
       if (this.parentNode) this.parentNode.classList.toggle('is-on', this.checked);
+      syncQuickFactPlaceholder();
+      var qf = $('mp-quick-fact');
+      if (qf && qf.value && typeof qf.dispatchEvent === 'function' && typeof Event === 'function') {
+        try { qf.dispatchEvent(new Event('input', { bubbles: true })); } catch (_) {}
+      }
       resetPreview(false);
       remember();
       drawOwn();

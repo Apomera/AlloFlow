@@ -21,15 +21,30 @@
     try {
       var st = document.createElement('style');
       st.id = 'alloflow-teaching-workspace-theme-css';
+      var TW = '[data-teaching-workspace="true"]';
+      var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+      var DK = ':is(.theme-dark, html.dark, [data-reading-theme="dark"])';
+      var HC = ':is(.theme-contrast, [data-reading-theme="highContrast"])';
       st.textContent =
-        '.theme-dark [data-teaching-workspace="true"]{background:#0f172a!important;color:#f1f5f9!important;border-color:#334155!important}' +
-        '.theme-dark [data-teaching-workspace="true"] header,.theme-dark [data-teaching-workspace="true"] section,.theme-dark [data-teaching-workspace="true"] aside{background:#1e293b!important;color:#f1f5f9!important;border-color:#334155!important}' +
-        '.theme-dark [data-teaching-workspace="true"] :where(input,textarea,select){background:#0f172a!important;color:#f8fafc!important;border-color:#475569!important}' +
-        '.theme-dark [data-teaching-workspace="true"] button{border-color:#475569!important}' +
-        '.theme-dark [data-teaching-workspace="true"] :where(button,input,textarea,select,summary):focus-visible{outline:3px solid #a5b4fc!important;outline-offset:2px!important}' +
-        '.theme-contrast [data-teaching-workspace="true"],.theme-contrast [data-teaching-workspace="true"] header,.theme-contrast [data-teaching-workspace="true"] section,.theme-contrast [data-teaching-workspace="true"] aside{background:#000000!important;color:#ffffff!important;border:2px solid #ffff00!important}' +
-        '.theme-contrast [data-teaching-workspace="true"] :where(button,input,textarea,select){background:#000000!important;color:#ffff00!important;border:2px solid #ffff00!important}' +
-        '.theme-contrast [data-teaching-workspace="true"] :where(button,input,textarea,select,summary):focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}';
+        TW + ' :where(button, a, input, select, textarea, summary, [role="tab"], [role="button"]){touch-action:manipulation}' +
+        TW + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible{outline:3px solid #4f46e5 !important;outline-offset:2px !important}' +
+        '@media (prefers-reduced-motion: reduce){' + TW + ',' + TW + ' *{' + 'animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}' +
+        '@media (forced-colors: active){' + TW + ',' + TW + ' :where(header, section, aside){background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important}' + TW + ' :where(button, input, textarea, select){background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important}' + TW + ' :is(button[aria-pressed="true"], [role="tab"][aria-selected="true"]){forced-color-adjust:none;background:Highlight !important;color:HighlightText !important;border:2px solid Highlight !important}' + TW + ' :focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important}}' +
+        '@media screen{' +
+        RT + ' ' + TW + '{background:var(--allo-rt-bg, #faf5eb) !important;color:var(--allo-rt-fg, #1f2937) !important;border-color:var(--allo-rt-border, #cbd5e1) !important}' +
+        RT + ' ' + TW + ' :where(header, section, aside){background:var(--allo-rt-surface, #fffdf8) !important;color:var(--allo-rt-fg, #1f2937) !important;border-color:var(--allo-rt-border, #cbd5e1) !important}' +
+        RT + ' ' + TW + ' :where(h1, h2, h3, h4, p, span, label, li, strong, summary, div):not(button):not(button *){color:var(--allo-rt-fg, #1f2937) !important}' +
+        RT + ' ' + TW + ' :where(input:not([type="checkbox"]):not([type="radio"]), textarea, select){background:var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important;color:var(--allo-rt-fg, #1f2937) !important;border-color:var(--allo-rt-border, #94a3b8) !important}' +
+        DK + ' ' + TW + '{background:#0f172a !important;color:#f1f5f9 !important;border-color:#334155 !important;color-scheme:dark}' +
+        DK + ' ' + TW + ' header,' + DK + ' ' + TW + ' section,' + DK + ' ' + TW + ' aside{background:#1e293b !important;color:#f1f5f9 !important;border-color:#334155 !important}' +
+        DK + ' ' + TW + ' :where(input, textarea, select){background:#0f172a !important;color:#f8fafc !important;border-color:#475569 !important}' +
+        DK + ' ' + TW + ' button{border-color:#475569 !important}' +
+        DK + ' ' + TW + ' :where(button, input, textarea, select, summary):focus-visible{outline:3px solid #a5b4fc !important;outline-offset:2px !important}' +
+        HC + ' ' + TW + ',' + HC + ' ' + TW + ' header,' + HC + ' ' + TW + ' section,' + HC + ' ' + TW + ' aside{background:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important;color-scheme:dark}' +
+        HC + ' ' + TW + ' :where(button, input, textarea, select){background:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important}' +
+        HC + ' ' + TW + ' :is(button[aria-pressed="true"], [role="tab"][aria-selected="true"]){background:#ffff00 !important;color:#000000 !important}' +
+        HC + ' ' + TW + ' :where(button, input, textarea, select, summary):focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}' +
+        '}';
       (document.head || document.documentElement).appendChild(st);
     } catch (_) {}
   }

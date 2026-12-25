@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "Mai da hankali kan sashen karshe -{rime} — kalmomin iyali suna da sautin karshe iri daya.",
     "take_home_player_word_families_di_sound_cue": "Saurari sautin karshe na kowace kalma kafin ka zaba.",
     "take_home_player_word_scramble_slow": "Ji shi a hankali",
-    "take_home_player_word_scramble_di_retry": "Koren akwatuna suna wurin da ya dace. Fadi kalmar a hankali don sanya sauran haruffan."
+    "take_home_player_word_scramble_di_retry": "Koren akwatuna suna wurin da ya dace. Fadi kalmar a hankali don sanya sauran haruffan.",
+    "live_pace_region_aria": "Gudun abin zama na kai tsaye",
+    "live_pace_on": "Gudu na Malami: A KUNNE",
+    "live_pace_start": "Tafiya tare da aji",
+    "live_pace_hint": "Ajiye kowane ɗalibi mai haɗe akan abu ɗaya na Sautunan Kalmomi.",
+    "live_pace_prev_aria": "Abin da ya gabata mai tsari",
+    "live_pace_select_aria": "Tsallake aji zuwa kalmar",
+    "live_pace_next_aria": "Abu na gaba mai tsari",
+    "live_pace_answered": "an amsa",
+    "live_pace_synced": "An daidaita da aji",
+    "live_pace_release": "Saki zuwa gudu da kai",
+    "live_pace_released": "An saki aji zuwa aikin gudu da kai.",
+    "live_pace_announced": "An saita aji zuwa abu {n} daga cikin {total}",
+    "live_pace_reveal": "Bayyana tare",
+    "live_pace_revealed": "An bayyana wa aji",
+    "live_pace_revealed_short": "An bayyana",
+    "live_pace_revealed_announced": "An bayyana amsa ga aji: {word}",
+    "live_pace_hidden_announced": "An ɓoye amsa akan allon ɗalibai.",
+    "present_pace_on": "Gudun aji: A KUNNE",
+    "present_pace_start": "Daidaita gudun aji da allo",
+    "student_paced_waiting": "Madalla! Ana jiran malaminka ya nuna abu na gaba…",
+    "student_paced_following": "Kana bin malaminka · Abu {n} daga cikin {total}",
+    "student_paced_following_short": "Kana bin malaminka",
+    "student_paced_moved": "Malami ya koma abu {n} daga cikin {total} a {activity}",
+    "student_paced_moved_short": "Malami ya koma abu na gaba",
+    "student_paced_check_together": "Duba tare",
+    "student_paced_check_together_aria": "Duba amsa tare da malaminka",
+    "student_paced_revealed_sr": "Malami ya bayyana amsa: {word}",
+    "student_paced_revealed_sr_short": "Malami ya bayyana amsa don dubawa tare."
   },
   "common": {
     "audio_device_voice_no_file": "Muryar naʼurar tana karatu da ƙarfi amma ba za a iya adana ta a matsayin fayil ba. Zaɓi muryar girgije ko ta kan naʼura a saitunan mai karatu don zazzage sauti.",
@@ -11264,7 +11292,9 @@
     "simplified_reader_load_failed": "Ba a iya loda mai karanta rubutun da aka sauƙaƙa ba.",
     "video_transcript": "Rubutun Bidiyo",
     "home": "Gida",
-    "more": "Ƙari"
+    "more": "Ƙari",
+    "focus_mode": "Yanayin mai da hankali",
+    "focus": "Mai da hankali"
   },
   "meta": {
     "engagement_ideas": "Tunani na Shiga",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "An share sakamakon kwanan nan. Ma’ajiyar bincike, ci gaban rukuni da shafuka, da fayilolin da aka fitar daban suke.",
     "remediation_recent_clear_failed": "Ba a iya cire wasu sakamakon kwanan nan ba. Duba izinin ajiya sannan ka sake gwadawa.",
     "remediation_recent_deleted": "An cire wannan sakamakon daga Ayyukan kwanan nan.",
-    "remediation_no_recovery_download": "Yanayin «Wannan shafin kawai» yana kunne. Ba a sauke fayil ɗin dawo da bayanai ba. Bar shafin a buɗe don sake gwadawa."
+    "remediation_no_recovery_download": "Yanayin «Wannan shafin kawai» yana kunne. Ba a sauke fayil ɗin dawo da bayanai ba. Bar shafin a buɗe don sake gwadawa.",
+    "pop_up_blocked_downloaded": "An toshe pop-up — an sauke batch-remediation-dashboard.html don ka buɗe shi ka buga."
   },
   "large_file": {
     "modal_title": "Shigo Large sauti fayil",
@@ -12920,7 +12951,23 @@
     "voice_diagnostics_copy_failed": "Ba a iya kwafi binciken ba.",
     "voice_diagnostics_copy": "Kwafi bincike",
     "personal_ai_available": "AI na kai tsaye yana samuwa",
-    "ai_tools_off": "An kashe kayan aikin AI"
+    "ai_tools_off": "An kashe kayan aikin AI",
+    "quick_jump": "Tsalle mai sauri",
+    "audio_cache_cleared": "An share ma'ajin sauti na wucin gadi. An kiyaye faifan darasi da aka adana da muryoyin da aka sauke.",
+    "audio_cache_already_clear": "Babu ma'ajin sauti na wucin gadi da ke aiki yanzu.",
+    "audio_cache_ready": "A shirye",
+    "audio_cache_saved": "An adana a na'ura",
+    "audio_cache_not_downloaded": "Ba a sauke ba",
+    "audio_cache_title": "Muryoyin waje da yanar gizo & sauti da aka adana",
+    "audio_cache_lesson_clips": "Faifan darasi da aka adana",
+    "audio_cache_none": "Babu tukunna",
+    "audio_cache_fast_voice": "Murya mai sauri",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Muryoyin Piper",
+    "audio_cache_saved_short": "an adana",
+    "audio_cache_whisper": "Shigarwar Whisper",
+    "audio_cache_storage": "Ma'ajin mai bincike",
+    "audio_cache_clear_buffer": "Share ma'ajin kunna sauti na wucin gadi"
   },
   "translate": {
     "target_label": "Fassara zuwa",
@@ -19065,7 +19112,12 @@
     "live_need_two_sections_four_cards": "Ƙara katuna zuwa aƙalla sassa biyu, tare da jimlar katunan aiki huɗu, kafin fara aikin ɗalibai.",
     "live_open_and_save": "Buɗe kuma ajiye mai tsara gani kafin fara aikin ɗalibansa.",
     "live_open_diagram_reflection": "Buɗe cikakken zane kafin fara tunaninsa.",
-    "live_unsupported": "Aikin mai tsara gani da ba a goyon baya ba."
+    "live_unsupported": "Aikin mai tsara gani da ba a goyon baya ba.",
+    "add_step": "Ƙara mataki",
+    "flow_empty_hint": "Fara gina zane-zanen gudun aiki ta ƙara mataki na farko.",
+    "remove_step": "Cire mataki",
+    "remove_detail": "Cire bayani",
+    "add_detail": "Ƙara bayani"
   },
   "visuals": {
     "title": "gani tallafi",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "Cire rubutu/labels daga wannan hoto",
       "refine_placeholder": "e.g., make it cuter",
       "remove_image_aria": "Cire hoto don",
-      "upload_image_title": "Loda hoto daga na'ura"
+      "upload_image_title": "Loda hoto daga na'ura",
+      "read_error": "Ba a iya karanta fayil ɗin hoto ba."
     },
     "progression_label_default": "Tsari Mai Bin Jeri",
     "order_by": "Tsara da:",
@@ -27895,7 +27948,8 @@
     "resource_default": "Kayan aiki",
     "assign_student_group_aria": "Zaɓi ƙungiya ga",
     "student_offline": "Ya yanke haɗi:",
-    "student_online": "An haɗa:"
+    "student_online": "An haɗa:",
+    "group_fallback": "Rukuni"
   },
   "roster": {
     "title": "aji Roster Key",
@@ -31431,7 +31485,8 @@
     "offline_note_placeholder": "Rubuta babban abin da ka koya kuma ka kawo bayanin [¶1]...",
     "source_passage_aria": "Sashen tushen darasi",
     "teachback_panel_aria": "Binciken ƙwarewa ta hanyar sake bayyanawa",
-    "teachback_placeholder": "Da kalmomina na kaina, wannan yana aiki saboda..."
+    "teachback_placeholder": "Da kalmomina na kaina, wannan yana aiki saboda...",
+    "teachback_input_label": "Bayyana babban ra'ayin da kalamanka"
   },
   "hints": {
     "title": "Taimakoful shawara & Ideas",
@@ -32492,6 +32547,9 @@
       "hint": "Saurara: danna ko taɓa rubutu a cikin kayan aiki don jin shi. Alt+R yana karanta abin da aka zaɓa ko abin da aka fi maida hankali a kai. Danna Alt+R kuma ko Esc don tsayawa.",
       "no_voice": "Babu murya don wannan yaren a wannan na'urar",
       "sr_note": "Kuna amfani da mai karanta allo? Bar Saurara a kashe."
+    },
+    "timeline": {
+      "blurb": "Ka liƙa wani rubutu — takardar tarihi, tarihin rayuwa, labarin wani gano na kimiyya — sai AI ta nemo abubuwan da suke da kwanan wata ta shirya su a matsayin layin lokaci mai hulɗa wanda za ka iya gungurawa ka bi mataki-mataki. Yana da kyau sosai don mai da rubutu mai yawa ya zama jerin abubuwa a bayyane."
     }
   },
   "glossary_health": {
@@ -45753,7 +45811,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Gargaɗi, isarwa, da sabuntawa",
     "weight_in_final_evaluation_1uba7pk": "Nauyi a kimantawar ƙarshe: ",
     "weight_in_final_evaluation_c37rky": "Nauyi a kimantawar ƙarshe",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "Abin da nake alfahari da shi a wannan shekara… bayanin da nake so tare da ƙimata…",
     "what_the_documentation_shows_5puljg": "Abin da takardun ke nunawa",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "Me ya yi aiki, wace shaida ce ke tallafa wa hakan, kuma me za ka canza?",
@@ -47254,7 +47312,27 @@
     "clear_student_signal": "Goge siginar {name}",
     "session_count": "Ɗalibai a zaman: {count}",
     "synced_seconds": "Daidaitawa ta ƙarshe: daƙiƙa {count} da suka wuce",
-    "synced_minutes": "Daidaitawa ta ƙarshe: minti {count} da suka wuce"
+    "synced_minutes": "Daidaitawa ta ƙarshe: minti {count} da suka wuce",
+    "code_copied": "An kwafi lambar zama:",
+    "copy_code_aria": "Kwafi lambar zama",
+    "copy_code_title": "Kwafi lambar zama ba tare da rufe Dashboard na Kai Tsaye ba",
+    "connection_qr": "Haɗi & QR",
+    "resume_screens_title": "Ci gaba da allon ɗalibai",
+    "eyes_up_title": "Dakatar da allon ɗalibai da sanarwar Idanu Sama",
+    "unlock_room_title": "Bari sabbin ɗalibai su shiga",
+    "lock_room_title": "Kulle ɗaki don kada sabbin ɗalibai su shiga",
+    "room_locked": "An kulle",
+    "lock_room": "Kulle ɗaki",
+    "hand_chime_on_title": "Sauti mai laushi zai buga lokacin da ɗalibi ya ɗaga hannu",
+    "hand_chime_off_title": "Kunna sauti mai laushi lokacin da ɗalibi ya ɗaga hannu",
+    "hand_chime": "Sautin hannu",
+    "forget_student_title": "Manta da ɗalibin da ya yanke haɗi daga jerin sunaye",
+    "remove_student_title": "Cire ɗalibi daga wannan zama na kai tsaye",
+    "forget_student": "Manta",
+    "remove_student": "Cire",
+    "ws_paced_active": "Sautunan Kalmomi na Gudu na Malami",
+    "item_label": "Abu",
+    "open_word_sounds": "Buɗe Sautunan Kalmomi"
   },
   "live_lesson": {
     "activity_pulse": "Yanayin ayyuka",
@@ -47407,7 +47485,16 @@
       "send_needs_time": "Aika wa ɗaliban da ke buƙatar lokaci ({count})",
       "groups_active_summary": "Ƙungiyoyi {count} suna aiki",
       "saved_presets_count": "Tsare-tsare {count} da aka ajiye"
-    }
+    },
+    "debrief_saved_html": "An adana taƙaitaccen aji na HTML mai kiyaye sirri.",
+    "debrief_save_failed": "Ba a iya adana taƙaitaccen aji na HTML mai kiyaye sirri ba.",
+    "debrief_copied": "An kwafi taƙaitaccen aji mai kiyaye sirri.",
+    "debrief_copy_failed": "Ba a iya kwafi taƙaitaccen aji mai kiyaye sirri ba.",
+    "spoken_walkthrough": "Samfotin Jagorar Magana (Na Sirri)",
+    "save_debrief_html_aria": "Adana taƙaitaccen aji na HTML mai kiyaye sirri",
+    "save_debrief_html": "📄 Adana Taƙaitawa HTML",
+    "copy_debrief_aria": "Kwafi taƙaitaccen aji mai kiyaye sirri",
+    "copy_debrief": "📋 Kwafi Taƙaitawa"
   },
   "live_signals": {
     "button": "✋ Alama",
@@ -47550,7 +47637,9 @@
     "results": "Sakamako",
     "run": "Gudanar da duban dandali",
     "storage_probe": "Gwada maʼajiyar naʼura",
-    "storage_probe_hint": "Gwada maʼajiyar naʼura yana duba ne kawai ko wannan burauza tana iya riƙe bayanai. Domin ganin, dawo da, ko share kunshin albarkatunka da aka ajiye, yi amfani da Maʼajiyar gida da saukarwa a sama."
+    "storage_probe_hint": "Gwada maʼajiyar naʼura yana duba ne kawai ko wannan burauza tana iya riƙe bayanai. Domin ganin, dawo da, ko share kunshin albarkatunka da aka ajiye, yi amfani da Maʼajiyar gida da saukarwa a sama.",
+    "copied": "An kwafa",
+    "copy_failed": "Kwafi ya gaza"
   },
   "ptour": {
     "altformats_text": "Wannan abun ciki mai sauƙin samu a matsayin rubutu mai shirye don braille, ePub don masu karanta littafin lantarki, rubutu na yau da kullum, da Markdown.\n**Dalilin da ya sa yake da muhimmanci:** samun dama ba tsari ɗaya ba ne — ɗalibi mai ƙarancin gani na iya son rubutun ePub mai sauƙin daidaitawa, yayin da mai rubuta braille na gundumarka yana son fayil ɗin braille a matsayin mafari. Wannan ita ce ziyarar — maɓallin ? yana ba da taimakon kowane maɓalli a koʼina.",
@@ -48983,7 +49072,11 @@
     "owner_admin_token_placeholder": "Alamar shugaba daga kaddarorin Apps Script",
     "owner_token_setup": "Kwafe \"admin\" daga Saitunan Aiki > Kaddarorin rubutu zuwa filin alamar shugaba a ƙasa. Ajiye shi a sirri. Buƙatun yanar gizo na jama'a ba za su iya ƙirƙirar alama ba.",
     "update_v30_fixes": "Sabunta zuwa v33 don gyare-gyaren tsaro da sirri: tsauraran binciken shiga, goge rajista da kuri'un samuwa a ranar gogewarsu, da mai karanta shafi da ke ƙin adiresoshin hanyar sadarwa ta sirri. Alamomi na yanzu, fayilolin Drive da bayanan aji suna nan. Riƙe irin wannan URL na turawa:",
-    "pack_shared": "Malaminka ya raba kayan aiki {count} — bincika su a fakitin ka."
+    "pack_shared": "Malaminka ya raba kayan aiki {count} — bincika su a fakitin ka.",
+    "forget_student_title": "Manta daga jerin sunaye",
+    "remove_student_title": "Cire daga zama na kai tsaye",
+    "forget_student": "Manta",
+    "remove_student": "Cire"
   },
   "standards_finder": {
     "ambiguous_framework": "Akwai daidaito masu yawa. Zaɓi tsarin da aka nufa.",

@@ -1220,6 +1220,15 @@
       }
     }
 
+    function mountMath(el, expr) {
+      if (!el) return;
+      if (CORE && typeof CORE.mountStudioMath === 'function') {
+        CORE.mountStudioMath(doc, el, expr, langSel ? langSel.value : '');
+      } else {
+        el.textContent = String(expr == null ? '' : expr);
+      }
+    }
+
     function renderLive() {
       if (!session) return;
       if (session.done()) { finishSession(); return; }
@@ -1234,10 +1243,11 @@
       $('nl-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
       $('nl-tag').textContent = item.isTransfer && ph === 'check' ? 'Near-transfer check'
         : (independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.tag));
-      $('nl-expr-text').textContent = prob.expr;
+      mountMath($('nl-expr-text'), prob.expr);
 
       var ansBox = $('nl-ans-box');
-      ansBox.textContent = rev ? prob.answerText : '?';
+      if (rev) mountMath(ansBox, prob.answerText);
+      else ansBox.textContent = '?';
       ansBox.classList.toggle('nl-ans-revealed', rev);
 
       $('nl-cue-box').hidden = independent;
@@ -1296,7 +1306,7 @@
         $('nl-step-label').textContent = 'Correction · Fix a direction or jump error right away';
         $('nl-prompt').textContent = 'Point to the start dot, confirm direction, and step through each landmark jump together.';
         $('nl-fix-jumps').textContent = prob.jumpsText;
-        $('nl-fix-equation').textContent = prob.equation;
+        mountMath($('nl-fix-equation'), prob.equation);
         $('nl-next-phase').hidden = true; $('nl-reveal').hidden = true;
         $('nl-got-it').hidden = true; $('nl-not-yet').hidden = true;
         $('nl-save-group-turn').hidden = true;
@@ -1340,6 +1350,9 @@
       }
       if ($('nl-done-lesson-block')) {
         $('nl-done-lesson-block').setAttribute('href', buildLessonBlockHandoffHref(lastSummary && lastSummary.learners));
+      }
+      if ($('nl-done-secondary')) {
+        $('nl-done-secondary').setAttribute('href', buildSecondaryMathHandoffHref(lastSummary && lastSummary.learners));
       }
       if ($('nl-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
         win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('nl-group-breakdown'), lastSummary, {
@@ -1388,6 +1401,41 @@
     }
     $('nl-print-sheet').addEventListener('click', function () { downloadSheet(null, $('nl-setup-status')); });
     $('nl-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('nl-done-status')); });
+    function downloadDocx(list, statusEl) {
+      var entries = list && list.length ? list : parseNumberLineLines($('nl-problems').value, currentParseOpts());
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioVisualDocx !== 'function') {
+        if (statusEl) statusEl.textContent = 'Word (.docx) export is unavailable on this page.';
+        return;
+      }
+      CORE.downloadStudioVisualDocx({
+        doc: doc,
+        win: win,
+        studioKey: 'nl',
+        studioLabel: 'Open Number Lines, Integers & Decimals',
+        title: activeTitle,
+        learners: $('nl-learner') ? $('nl-learner').value : '',
+        homeLang: langSel ? String(langSel.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        workspaceType: 'number_line',
+        directions: 'Mark the start value, sketch landmark jumps (tens, wholes, or zero), and label the landing point.',
+        bigIdea: 'Bridging to friendly landmarks makes whole-number, decimal, fraction, and signed-integer jumps transparent.',
+        items: entries.map(function (p) {
+          return {
+            prompt: 'Use the open number line to solve: ' + p.expr,
+            expression: p.expr,
+            answer: p.answerText,
+            note: p.jumpsText + ' → ' + p.equation,
+            svgEl: buildNumberLineSvg(doc, p, 'benchmarks', { revealAnswer: false }),
+            imageAlt: 'Open number line for ' + p.expr,
+            workspaceType: 'number_line'
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('nl-download-docx')) $('nl-download-docx').addEventListener('click', function () { downloadDocx(null, $('nl-setup-status')); });
+    if ($('nl-done-docx')) $('nl-done-docx').addEventListener('click', function () { downloadDocx(lastSummary && lastSummary.taughtEntries, $('nl-done-status')); });
     function downloadVisualPractice(list, statusEl) {
       var entries = list && list.length ? list : parseNumberLineLines($('nl-problems').value, currentParseOpts());
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
@@ -1430,6 +1478,46 @@
       var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
         ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
       downloadVisualPractice(missed || (lastSummary && lastSummary.taughtEntries), $('nl-done-status'));
+    });
+    function downloadQuickCheck(list, statusEl) {
+      var entries = list && list.length ? list : parseNumberLineLines($('nl-problems').value, currentParseOpts());
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioQuickCheck !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline Student Exit Check builder is unavailable on this page.';
+        return;
+      }
+      var langCode = langSel ? String(langSel.value || '') : '';
+      return CORE.downloadStudioQuickCheck({
+        doc: doc,
+        win: win,
+        prefix: 'nl',
+        studioTitle: 'Open Number Lines, Integers & Decimals',
+        title: activeTitle + ' — Student Exit Check',
+        maxItems: 5,
+        learners: parseLearnerCodes($('nl-learner') ? $('nl-learner').value : ''),
+        homeLang: langCode,
+        stationBilingual: win.AlloPacketStationBilingual,
+        mathRender: win.AlloPacketMathRender,
+        items: entries.slice(0, 5).map(function (p, i) {
+          return {
+            id: 'nl-chk-' + (i + 1),
+            prompt: 'Use the open number line to solve: ' + p.expr,
+            word: p.expr,
+            target: p.answerAscii,
+            acceptedAnswers: p.answerText !== p.answerAscii ? [p.answerText, p.answerAscii] : [p.answerAscii],
+            answerKind: p.isFraction ? 'fraction' : 'number',
+            svgEl: buildNumberLineSvg(doc, p, 'benchmarks', { revealAnswer: false }),
+            tag: p.tag
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('nl-exit-check')) $('nl-exit-check').addEventListener('click', function () { downloadQuickCheck(null, $('nl-setup-status')); });
+    if ($('nl-done-exit-check')) $('nl-done-exit-check').addEventListener('click', function () {
+      var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
+        ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
+      downloadQuickCheck(missed || (lastSummary && lastSummary.taughtEntries), $('nl-done-status'));
     });
     if ($('nl-done-family-note')) {
       $('nl-done-family-note').addEventListener('click', function () {
@@ -1612,6 +1700,12 @@
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref("number_line_20", learners); }
 
+  function buildSecondaryMathHandoffHref(learners) {
+    return CORE && typeof CORE.buildSecondaryMathHandoffHref === 'function'
+      ? CORE.buildSecondaryMathHandoffHref('rational', 'ms_rat_u1', learners)
+      : 'packets-math-secondary.html#strand=rational&unit=ms_rat_u1';
+  }
+
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
@@ -1626,6 +1720,7 @@
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
     buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
+    buildSecondaryMathHandoffHref: buildSecondaryMathHandoffHref,
     normalizeFirmUpStore: normalizeFirmUpStore,
     mergeFirmUpStores: mergeFirmUpStores,
     exportFirmUpStoreJson: exportFirmUpStoreJson,

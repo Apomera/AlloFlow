@@ -158,6 +158,36 @@
     diag_inverse_sign: 'Misconception cue: inverse operation sign',
     diag_clock_ampm: 'Misconception cue: AM/PM rollover',
     diag_clock_numeral_min: 'Misconception cue: 5-minute clock numerals',
+    step_down_rescue: 'Step-down worked rescue model',
+    guided_rescue_pass: 'Guided rescue micro-check pass',
+    rescue_transfer_pass: 'Fresh isomorphic transfer pass',
+    diag_order_ops_ltr: 'Misconception cue: left-to-right order of operations',
+    diag_one_side_only: 'Misconception cue: changed only one side of equation',
+    diag_wrong_inverse: 'Misconception cue: used same operation instead of inverse',
+    diag_distribute_second_term: 'Misconception cue: missed second term when distributing',
+    diag_inequality_flip_sign: 'Misconception cue: forgot to flip inequality sign on negative multiply/divide',
+    diag_slope_inverted_run_rise: 'Misconception cue: inverted slope (run/rise instead of rise/run)',
+    diag_area_perimeter_swap: 'Misconception cue: swapped area and perimeter formulas',
+    diag_median_unsorted: 'Misconception cue: found median without sorting values first',
+    diag_sign_error: 'Misconception cue: sign error on negative integers',
+    diag_frac_add_den: 'Misconception cue: added fraction denominators instead of common denominator',
+    diag_decimal_place: 'Misconception cue: decimal place-value alignment',
+    diag_eq_inverse: 'Misconception cue: used same operation instead of inverse in equation',
+    diag_regroup_carry: 'Misconception cue: missed carrying 10 ones into tens column',
+    diag_regroup_borrow: 'Misconception cue: missed borrowing 1 ten into 10 ones',
+    diag_ratio_scale: 'Misconception cue: added instead of scaling multiplicatively in ratio',
+    diag_remainder_drop: 'Misconception cue: dropped or misread remainder in division',
+    diag_area_partial: 'Misconception cue: missed partial-product box in area model',
+    diag_studio_path_0: 'Math Intervention Studio: guided strategy-model step needed',
+    diag_studio_path_1: 'Math Intervention Studio: alternative concrete model needed',
+    error_analysis_pass: 'Spotted the mistake in worked-example error analysis',
+    hint_step_1: 'Hint Ladder Step 1 (conceptual cue)',
+    hint_step_2: 'Hint Ladder Step 2 (visual model focus)',
+    hint_step_3: 'Hint Ladder Step 3 (parallel worked example)',
+    visual_check: 'Visual Math Exit Check (no hints)',
+    math_sec_rational: 'Grades 6\u201312 Rational Numbers & Operations',
+    math_sec_algebra: 'Grades 6\u201312 Proportional Reasoning & Linear Algebra',
+    math_sec_geometry: 'Grades 6\u201312 Linear Relationships, Geometry & Data',
     diag_clock_drift: 'Misconception cue: hour-hand drift',
     diag_clock_hand_swap: 'Misconception cue: hour vs. minute hand',
     diag_tens_zero: 'Misconception cue: tens-place zero in partial products',
@@ -355,15 +385,11 @@
     // 2. Binary operation with fractions, mixed numbers, decimals, or signed integers.
     // Operand token supports: optional parens, optional '-', mixed "1 1/2", fraction "3/4", decimal "3.25", integer "1248".
     var opd = '(?:\\(\\s*-?(?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:\\.\\d+)?)\\s*\\)|-?(?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:\\.\\d+)?))';
-    // Match +, -, x, X, *, : first (safe with fractions that contain '/')
-    var m1 = new RegExp('^(' + opd + ')\\s*([+xX*:]|(?<=\\S)\\s*-\\s*)(?![=])\\s*(' + opd + ')$').exec(cleanExpr);
-    // Fallback without lookbehind for older engines
-    if (!m1) {
-      m1 = new RegExp('^(' + opd + ')\\s*([+xX*:])\\s*(' + opd + ')$').exec(cleanExpr);
-    }
+    // Match +, -, x, X, *, : first (safe with fractions that contain '/', no regex lookbehind for Safari/P33 parity)
+    var m1 = new RegExp('^(' + opd + ')\\s*([+xX*:])\\s*(' + opd + ')$').exec(cleanExpr);
     if (!m1) {
       // Subtraction: match binary '-' after a complete operand
-      m1 = new RegExp('^(' + opd + ')\\s*-\\s*(' + opd + ')$').exec(cleanExpr);
+      m1 = new RegExp('^(' + opd + ')\\s*-(?![=])\\s*(' + opd + ')$').exec(cleanExpr);
       if (m1) m1 = [m1[0], m1[1], '-', m1[2]];
     }
     if (!m1) {
@@ -837,6 +863,12 @@
     var mathMasteredMap = Object.create(null);
     var mathMasteredList = [];
     var mathBlocked = Object.create(null);
+    var mathFactDiags = Object.create(null);
+    var mathStudioCheckAcc = {
+      students: [], seenStu: Object.create(null), total: 0, correct: 0, helped: 0,
+      items: [], seenItem: Object.create(null), skills: Object.create(null),
+      tiers: Object.create(null), diags: Object.create(null), strands: Object.create(null),
+    };
 
     var nwfAcc = { students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [], latestCls: null, latestAcc: null, latestChron: null };
     var lnfAcc = { students: [], seenStu: Object.create(null), sessions: 0, errors: 0, values: [], accs: [], latestLpm: null, latestAcc: null, latestChron: null };
@@ -877,6 +909,20 @@
       algTotal: 0, algRight: 0, algZ1Total: 0, algZ1Right: 0,
       geoTotal: 0, geoRight: 0, geoZ1Total: 0, geoZ1Right: 0,
       missed: [], seenMissed: Object.create(null),
+    };
+    var makeSecMathAcc = function (strandKey, studioHref, studioName, label) {
+      return {
+        strandKey: strandKey, studioHref: studioHref, studioName: studioName, label: label,
+        students: [], seenStu: Object.create(null), total: 0, firstTry: 0, errors: 0,
+        rescues: 0, guidedPasses: 0, transferPasses: 0, scaffolds: 0,
+        units: Object.create(null), diags: Object.create(null),
+        items: [], seenItem: Object.create(null),
+      };
+    };
+    var secMathAcc = {
+      math_sec_rational: makeSecMathAcc('rational_ops', 'packets-number-line-teach.html', 'Open Number-Line Studio', 'Grades 6\u201312 Rational Numbers & Operations'),
+      math_sec_algebra: makeSecMathAcc('proportions_algebra', 'packets-balance-teach.html', 'Balance-Scale Equations Studio', 'Grades 6\u201312 Proportional Reasoning & Linear Algebra'),
+      math_sec_geometry: makeSecMathAcc('geometry_data', 'packets-math-routines.html', 'Visual Math Lessons', 'Grades 6\u201312 Linear Relationships, Geometry & Data'),
     };
 
     function addStudentCode(bucket, label) {
@@ -1095,6 +1141,12 @@
           }
 
           if (/^math_(?:computation|ccc|rehearsal)$/i.test(act)) {
+            var mfSup = parseRawSupportsMap(it.supports);
+            Object.keys(mfSup).forEach(function (dk) {
+              if (dk === 'diag_sign_error' || dk === 'diag_frac_add_den' || dk === 'diag_decimal_place' || dk === 'diag_eq_inverse') {
+                mathFactDiags[dk] = (mathFactDiags[dk] || 0) + Number(mfSup[dk] || 1);
+              }
+            });
             var mf = parseMathFact(it.word);
             if (!mf) return;
             if (!masteredOnItem) {
@@ -1107,6 +1159,38 @@
             } else {
               var mok = bumpEntry(mathMasteredMap, mathMasteredList, mf.key, mf.text, mathOkSeen, studentKey);
               mok.successes += 1;
+            }
+            return;
+          }
+
+          if (act === 'math_studio_check') {
+            addStudentCode(mathStudioCheckAcc, studentLabel);
+            mathStudioCheckAcc.total += 1;
+            var mscSupStr = String(it.supports || '');
+            var mscSup = parseRawSupportsMap(mscSupStr);
+            Object.keys(mscSup).forEach(function (dk) {
+              if (dk.indexOf('diag_') === 0) {
+                mathStudioCheckAcc.diags[dk] = (mathStudioCheckAcc.diags[dk] || 0) + Number(mscSup[dk] || 1);
+              }
+            });
+            var mscSkillMatch = /(?:^|;)\s*skill:([A-Za-z0-9_-]{1,50})(?:;|$)/i.exec(mscSupStr);
+            var mscTierMatch = /(?:^|;)\s*tier:([a-z]{1,24})(?:;|$)/i.exec(mscSupStr);
+            var mscSkill = String(it.skillId || s.skillId || (mscSkillMatch ? mscSkillMatch[1] : '')).trim();
+            var mscTier = String(s.masteryTier || (mscTierMatch ? mscTierMatch[1] : '')).trim().toLowerCase();
+            var mscStrand = String(s.studioStrand || '').trim();
+            if (mscSkill) mathStudioCheckAcc.skills[mscSkill] = (mathStudioCheckAcc.skills[mscSkill] || 0) + 1;
+            if (mscTier) mathStudioCheckAcc.tiers[mscTier] = (mathStudioCheckAcc.tiers[mscTier] || 0) + 1;
+            if (mscStrand) mathStudioCheckAcc.strands[mscStrand] = (mathStudioCheckAcc.strands[mscStrand] || 0) + 1;
+            var mscHelped = !it.correct || it.flag === 'prompted' || /(?:^|;)\s*prompted(?:;|$)/i.test(mscSupStr);
+            if (it.correct && !mscHelped) mathStudioCheckAcc.correct += 1;
+            if (mscHelped) {
+              mathStudioCheckAcc.helped += 1;
+              var mscLbl = String(it.word || it.target || 'Studio check item').trim().slice(0, 80);
+              var mscKey = mscLbl.toLowerCase();
+              if (mscLbl && !mathStudioCheckAcc.seenItem[mscKey] && mathStudioCheckAcc.items.length < maxMissed) {
+                mathStudioCheckAcc.seenItem[mscKey] = true;
+                mathStudioCheckAcc.items.push(mscLbl);
+              }
             }
             return;
           }
@@ -1300,6 +1384,37 @@
           if (act === 'math_placement_summary') {
             addStudentCode(hsMathPlaceAcc, studentLabel);
             hsMathPlaceAcc.sessions += 1;
+            return;
+          }
+
+          if (act === 'math_sec_rational' || act === 'math_sec_algebra' || act === 'math_sec_geometry') {
+            var smA = secMathAcc[act];
+            addStudentCode(smA, studentLabel);
+            var smSup = parseRawSupportsMap(it.supports);
+            if (Number(smSup.step_down_rescue) > 0) smA.rescues += Number(smSup.step_down_rescue);
+            if (Number(smSup.guided_rescue_pass) > 0) smA.guidedPasses += Number(smSup.guided_rescue_pass);
+            if (Number(smSup.rescue_transfer_pass) > 0) smA.transferPasses += Number(smSup.rescue_transfer_pass);
+            if (Number(smSup.math_hint) > 0 || Number(smSup.hint) > 0 || Number(smSup.workedexample) > 0) smA.scaffolds += 1;
+            Object.keys(smSup).forEach(function (dk) {
+              if (dk.indexOf('diag_') === 0) smA.diags[dk] = (smA.diags[dk] || 0) + Number(smSup[dk] || 1);
+            });
+            var unitMatch = /\b(ms_(?:rat|alg|geo)_u[1-8])\b/i.exec(String(it.itemId || s.packetId || it.word || ''));
+            if (unitMatch) {
+              var uKey = unitMatch[1].toLowerCase();
+              smA.units[uKey] = (smA.units[uKey] || 0) + 1;
+            }
+            if (it.part === 'teaching') return;
+            smA.total += 1;
+            if (masteredOnItem) smA.firstTry += 1;
+            else {
+              smA.errors += 1;
+              var smLbl = String(it.word || it.target || act).trim().slice(0, 80);
+              var smKey = smLbl.toLowerCase();
+              if (smLbl && !smA.seenItem[smKey] && smA.items.length < maxMissed) {
+                smA.seenItem[smKey] = true;
+                smA.items.push(smLbl);
+              }
+            }
             return;
           }
 
@@ -1602,6 +1717,36 @@
       };
     }
 
+    function resolveMathDiagStudio(diagCode, skillId, strand) {
+      var d = String(diagCode || '').toLowerCase();
+      var sk = String(skillId || '').toLowerCase();
+      var st = String(strand || '').toLowerCase();
+      if (d === 'diag_sign_error' || d === 'diag_wrong_direction' || d === 'diag_tick_count') {
+        return ['packets-number-line-teach.html', 'Open Number-Line Studio'];
+      }
+      if (d === 'diag_frac_add_den' || d === 'diag_added_denoms' || d === 'diag_whole_num_bias') {
+        return ['packets-fraction-teach.html', 'Fraction Comparison Studio'];
+      }
+      if (d === 'diag_decimal_place' || d === 'diag_regroup_carry' || d === 'diag_regroup_borrow' || d === 'diag_regroup_trade') {
+        return ['packets-place-value-teach.html', 'Place Value Teaching Studio'];
+      }
+      if (d === 'diag_eq_inverse' || d === 'diag_inverse_sign' || d === 'diag_forgot_divide') {
+        return ['packets-balance-teach.html', 'Balance-Scale Equations Studio'];
+      }
+      if (d === 'diag_area_partial' || d === 'diag_tens_zero' || d === 'diag_remainder_drop') {
+        return ['packets-area-model-teach.html', 'Area-Model Teaching Studio'];
+      }
+      if (d === 'diag_ratio_scale' || /ratio|rate|proport|percent/.test(sk) || /ratio|proport/.test(st)) {
+        return ['packets-math-secondary.html#strand=proportions_algebra', 'Grades 6\u201312 Interactive Math Studio'];
+      }
+      if (/fraction|frac/.test(sk) || /fraction/.test(st)) return ['packets-fraction-teach.html', 'Fraction Comparison Studio'];
+      if (/decimal|place|regroup|carry|borrow/.test(sk)) return ['packets-place-value-teach.html', 'Place Value Teaching Studio'];
+      if (/eq|algebra|balance|missing/.test(sk) || /algebra/.test(st)) return ['packets-balance-teach.html', 'Balance-Scale Equations Studio'];
+      if (/signed|integer|negat|number.?line/.test(sk)) return ['packets-number-line-teach.html', 'Open Number-Line Studio'];
+      if (/area|partial|remainder|divis/.test(sk)) return ['packets-area-model-teach.html', 'Area-Model Teaching Studio'];
+      return ['packets-math-studio.html', 'Math Intervention Studio'];
+    }
+
     if (mathMissedList.length) {
       var mathMissedFacts = mathMissedList.slice(0, maxMissed).map(function (r) { return r.display; });
       var mathReviewCap = Math.min(6, Math.max(3, Math.ceil(mathMissedFacts.length / 2)));
@@ -1609,6 +1754,13 @@
       var mathMixed = interleaveItems(mathMissedFacts, mathReviewFacts, 16);
       var mathMethod = mathReviewFacts.length >= 3 ? 'rehearsal' : 'ccc';
       var mathTitle = clipTitle((scope === 'group' ? 'Follow-up Math Facts: ' : 'Follow-up Math Facts - ') + who);
+      var topMathFactDiag = Object.keys(mathFactDiags).sort(function (a, b) {
+        return (mathFactDiags[b] - mathFactDiags[a]) || (a < b ? -1 : 1);
+      })[0] || '';
+      var mathDiagTarget = topMathFactDiag ? resolveMathDiagStudio(topMathFactDiag, '', '') : null;
+      var mathDiagHref = mathDiagTarget
+        ? (mathDiagTarget[0] + (mathDiagTarget[0].indexOf('#') >= 0 ? '&' : '#') + 'problems=' + encodeURIComponent(mathMissedFacts.slice(0, 8).join('\n')))
+        : '';
       targets.math_practice = {
         target: 'math_practice',
         name: 'Math Facts',
@@ -1620,6 +1772,10 @@
         missedCount: mathMissedFacts.length,
         reviewCount: mathReviewFacts.length,
         method: mathMethod,
+        topDiagnostic: topMathFactDiag || undefined,
+        diagnosticStudioHref: mathDiagHref || undefined,
+        diagnosticStudioLabel: mathDiagTarget ? ('Reteach live in ' + mathDiagTarget[1]) : undefined,
+        diagnosticNote: topMathFactDiag ? humanSupportLabel(topMathFactDiag) : undefined,
         draft: {
           kind: 'math_practice',
           title: mathTitle,
@@ -1629,6 +1785,8 @@
           method: mathMethod,
           teachMissed: true,
           repeatMissed: true,
+          topDiagnostic: topMathFactDiag || undefined,
+          diagnosticStudioHref: mathDiagHref || undefined,
         },
       };
     }
@@ -2203,6 +2361,65 @@
       };
     }
 
+    if (mathStudioCheckAcc.total > 0) {
+      var mscPct = Math.round((mathStudioCheckAcc.correct / mathStudioCheckAcc.total) * 100);
+      var topMscSkill = topKey(mathStudioCheckAcc.skills);
+      var topMscTier = topKey(mathStudioCheckAcc.tiers);
+      var topMscDiag = topKey(mathStudioCheckAcc.diags);
+      var topMscStrand = topKey(mathStudioCheckAcc.strands);
+      var mscBand = (topMscTier === 'ready' || (mscPct >= 80 && mathStudioCheckAcc.helped === 0)) ? 'advance'
+        : ((topMscTier === 'reteach' || topMscTier === 'access' || mscPct < 60) ? 'reteach' : 'parallel');
+      var mscStudioPair = resolveMathDiagStudio(topMscDiag, topMscSkill, topMscStrand);
+      var mscBase = mscBand === 'reteach' ? mscStudioPair[0] : 'packets-math-studio.html';
+      var mscParts = [];
+      if (mscBase === 'packets-math-studio.html') {
+        mscParts.push('from=results');
+        if (topMscSkill) mscParts.push('skill=' + encodeURIComponent(topMscSkill));
+        if (mathStudioCheckAcc.students.length) mscParts.push('learners=' + encodeURIComponent(mathStudioCheckAcc.students.slice(0, 6).join(',')));
+      } else {
+        if (mathStudioCheckAcc.students.length) mscParts.push('learners=' + encodeURIComponent(mathStudioCheckAcc.students.slice(0, 6).join(',')));
+        if (mathStudioCheckAcc.items.length) mscParts.push('problems=' + encodeURIComponent(mathStudioCheckAcc.items.slice(0, 8).join('\n')));
+      }
+      var mscSep = mscBase.indexOf('#') >= 0 ? '&' : '#';
+      var mscHref = mscParts.length ? (mscBase + mscSep + mscParts.join('&')) : mscBase;
+      var mscAction = mscBand === 'advance'
+        ? 'Advance to the next Math Intervention Studio skill or mixed transfer'
+        : (mscBand === 'reteach'
+          ? ('Reteach live with concrete models in ' + mscStudioPair[1])
+          : 'Assign a parallel Series B review check in Math Intervention Studio');
+      var mscDiagText = topMscDiag ? (' \u00b7 Top cue: ' + humanSupportLabel(topMscDiag)) : '';
+      targets.math_studio_check = {
+        target: 'math_studio_check',
+        name: 'Math Intervention Studio Check',
+        href: mscHref,
+        buttonLabel: mscBand === 'reteach' ? ('Reteach in ' + mscStudioPair[1]) : (mscBand === 'advance' ? 'Advance in Math Intervention Studio' : 'Open Parallel Studio Series B'),
+        recommendationBand: mscBand,
+        masteryTier: topMscTier || '',
+        firstTryPct: mscPct,
+        skillId: topMscSkill,
+        topDiagnostic: topMscDiag || '',
+        missedItems: mathStudioCheckAcc.items.slice(),
+        reviewItems: [],
+        items: mathStudioCheckAcc.items.length ? mathStudioCheckAcc.items.slice() : [mscPct + '% independent'],
+        missedCount: mathStudioCheckAcc.helped,
+        reviewCount: 0,
+        studentCodes: mathStudioCheckAcc.students.slice(),
+        focusSummary: mscAction + ' (' + mscPct + '% independent' + mscDiagText + ')',
+        summaryLine: 'Math Intervention Studio Check (' + mscPct + '% independent): ' + mscAction + '.',
+        launchDetail: mscAction,
+        draft: {
+          kind: 'math_studio_check',
+          title: clipTitle('Follow-up Math Studio Check - ' + who),
+          recommendationBand: mscBand,
+          masteryTier: topMscTier || '',
+          skillId: topMscSkill,
+          topDiagnostic: topMscDiag || '',
+          missedItems: mathStudioCheckAcc.items.slice(),
+          studentCodes: mathStudioCheckAcc.students.slice(),
+        },
+      };
+    }
+
     if (visualPracticeAcc.total > 0) {
       var vpPct = Math.round((visualPracticeAcc.firstTry / visualPracticeAcc.total) * 100);
       var vpHeavy = visualPracticeAcc.hints >= Math.max(2, Math.ceil(visualPracticeAcc.total * 0.35));
@@ -2280,14 +2497,16 @@
       var mpHref = mpZ1Low
         ? ('packets-math-routines.html' + mpLearnersHash)
         : (algTrack === 'Foundational Bridge' ? ('packets-balance-teach.html' + mpLearnersHash)
-          : (ratTrack === 'Foundational Bridge' ? ('packets-number-line-teach.html' + mpLearnersHash) : 'packets-packs.html'));
+          : (ratTrack === 'Foundational Bridge' ? ('packets-number-line-teach.html' + mpLearnersHash)
+            : ('packets-math-secondary.html' + mpLearnersHash)));
       targets.hs_math_placement = {
         target: 'hs_math_placement',
-        name: 'Grades 6–12 3-Strand Math Placement',
+        name: 'Grades 6\u201312 3-Strand Math Placement',
         href: mpHref,
-        buttonLabel: mpZ1Low ? 'Open Foundational Visual Math Bridge' : 'Open Grades 6–12 Math Starter Packs & Studios',
+        buttonLabel: mpZ1Low ? 'Open Foundational Visual Math Bridge' : 'Open Grades 6\u201312 Interactive Math Studio',
         recommendationBand: mpTier,
         bridgeNudge: mpZ1Low,
+        k5BridgeNudge: mpZ1Low,
         tracks: { rationalOps: ratTrack, proportionsAlgebra: algTrack, geometryData: geoTrack },
         missedItems: hsMathPlaceAcc.missed.length ? hsMathPlaceAcc.missed.slice() : [mpSummary],
         reviewItems: [],
@@ -2307,6 +2526,68 @@
         },
       };
     }
+
+    ['math_sec_rational', 'math_sec_algebra', 'math_sec_geometry'].forEach(function (secAct) {
+      var smA = secMathAcc[secAct];
+      if (!smA || smA.total <= 0) return;
+      var smPct = Math.round((smA.firstTry / smA.total) * 100);
+      var smTier = (smPct >= 85 && smA.rescues === 0) ? 'advance'
+        : (smPct < 65 || smA.rescues >= 2 ? 'reteach' : 'parallel');
+      var smTrack = smTier === 'reteach' ? 'bridge' : (smTier === 'advance' ? 'stretch' : 'builder');
+      var smUnit = topKey(smA.units);
+      var smTopDiag = topKey(smA.diags);
+      var smPracticeParts = ['strand=' + encodeURIComponent(smA.strandKey), 'track=' + encodeURIComponent(smTrack)];
+      if (smUnit) smPracticeParts.push('unit=' + encodeURIComponent(smUnit));
+      if (smA.students.length) smPracticeParts.push('learners=' + encodeURIComponent(smA.students.slice(0, 6).join(',')));
+      var smPracticeHref = 'packets-math-secondary.html#' + smPracticeParts.join('&');
+      var smReteachParts = [];
+      if (smA.students.length) smReteachParts.push('learners=' + encodeURIComponent(smA.students.slice(0, 6).join(',')));
+      if (smA.items.length) smReteachParts.push('problems=' + encodeURIComponent(smA.items.slice(0, 6).join('\n')));
+      var smStudioHref = smReteachParts.length ? (smA.studioHref + '#' + smReteachParts.join('&')) : smA.studioHref;
+      var smHref = smTier === 'reteach' ? smStudioHref : smPracticeHref;
+      var smAction = smTier === 'advance'
+        ? 'Advance to the next Secondary Math unit or Stretch track'
+        : (smTier === 'reteach'
+          ? ('Reteach foundational concept live in ' + smA.studioName + ', then assign Bridge practice')
+          : 'Assign parallel Core Builder practice before advancing');
+      var smDiagNote = smTopDiag ? (' · Top cue: ' + humanSupportLabel(smTopDiag)) : '';
+      var smRescueNote = smA.rescues > 0 ? ('; ' + smA.rescues + ' rescue / ' + smA.transferPasses + ' transfer') : '';
+      targets[secAct] = {
+        target: secAct,
+        name: smA.label,
+        href: smHref,
+        practiceHref: smPracticeHref,
+        studioHref: smStudioHref,
+        buttonLabel: smTier === 'reteach' ? ('Open ' + smA.studioName) : ('Open Grades 6\u201312 Interactive Math (' + smTrack + ')'),
+        recommendationBand: smTier,
+        recommendedTrack: smTrack,
+        unit: smUnit,
+        firstTryPct: smPct,
+        rescues: smA.rescues,
+        guidedRescuePasses: smA.guidedPasses,
+        rescueTransferPasses: smA.transferPasses,
+        missedItems: smA.items.slice(),
+        reviewItems: [],
+        items: smA.items.length ? smA.items.slice() : [smPct + '% first-try accuracy'],
+        missedCount: smA.errors,
+        reviewCount: 0,
+        studentCodes: smA.students.slice(),
+        focusSummary: smAction + ' (' + smPct + '% first-try' + smRescueNote + smDiagNote + ')',
+        summaryLine: smA.label + ' (' + smPct + '% first-try' + smRescueNote + '): ' + smAction + '.',
+        launchDetail: smAction,
+        draft: {
+          kind: secAct,
+          strand: smA.strandKey,
+          unit: smUnit,
+          track: smTrack,
+          recommendationBand: smTier,
+          practiceHref: smPracticeHref,
+          title: clipTitle('Follow-up ' + smA.label + ' - ' + who),
+          missedItems: smA.items.slice(),
+          studentCodes: smA.students.slice(),
+        },
+      };
+    });
 
     if (morphAcc.total > 0) {
       var mPct = Math.round((morphAcc.firstTry / morphAcc.total) * 100);
@@ -2472,8 +2753,12 @@
       targets.grammar_syntax,
       targets.hs_reading_placement,
       targets.hs_math_placement,
+      targets.math_sec_rational,
+      targets.math_sec_algebra,
+      targets.math_sec_geometry,
       targets.math_visual_routine,
       targets.math_studio_worksheet,
+      targets.math_studio_check,
       targets.math_visual_practice,
       targets.manipulatives,
       targets.stem_lab,

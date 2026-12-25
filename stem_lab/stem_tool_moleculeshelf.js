@@ -136,28 +136,109 @@
     return lines.join('\n');
   }
 
+  var NATIVE_MOLECULE_TOOLS = [
+    { id: 'molecule', alias: 'molecule', label: 'Molecule Builder', icon: '\u269B\uFE0F', desc: 'Build 3D small molecules, VSEPR geometry, polarity & bonds offline inside AlloFlow.' },
+    { id: 'alphaFoldExplorer', alias: 'alphafold', label: 'AlphaFold Explorer', icon: '\u03B1', desc: 'Inspect 3D protein folds, secondary structure & pLDDT confidence natively.' },
+    { id: 'chemBalance', alias: 'chem', label: 'ChemLab: Reactions & Elements', icon: '\u2696\uFE0F', desc: 'Balance equations, inspect periodic trends & explore reaction stoichiometry offline.' }
+  ];
+
   var MOLECULE_STARTERS = [
-    { pdb: '', label: 'Browse All 13', family: 'PDB Gallery', shape: 'gallery',
+    { pdb: '', label: 'Browse All 13', family: 'PDB Gallery', shape: 'gallery', grades: 'Gr 6–12', gradeMin: 6, gradeMax: 12, nativeToolId: 'molecule', nativeAlias: 'molecule', nativeToolLabel: 'Molecule Builder', keywords: ['pdb', 'protein', 'dna', 'macromolecule', '3d'],
       cue: 'Explore 13 real X-ray and cryo-EM macromolecules from the Protein Data Bank with Notice → Wonder prompts.' },
-    { pdb: '1CRN', label: 'Crambin', family: 'Plant Protein', shape: 'helix',
+    { pdb: '1CRN', label: 'Crambin', family: 'Plant Protein', shape: 'helix', grades: 'Gr 7–12', gradeMin: 7, gradeMax: 12, nativeToolId: 'alphaFoldExplorer', nativeAlias: 'alphafold', nativeToolLabel: 'AlphaFold Explorer', keywords: ['crambin', 'helix', 'sheet', 'fold', 'protein', 'alphafold'],
       cue: 'Compact starter fold — spot alpha-helices and flat beta-sheets packed into a tiny crystal structure.' },
-    { pdb: '1BNA', label: 'B-DNA Helix', family: 'Nucleic Acid', shape: 'dna',
+    { pdb: '1BNA', label: 'B-DNA Helix', family: 'Nucleic Acid', shape: 'dna', grades: 'Gr 6–12', gradeMin: 6, gradeMax: 12, nativeToolId: 'molecule', nativeAlias: 'molecule', nativeToolLabel: 'Molecule Builder', keywords: ['dna', 'double helix', 'base pair', 'nucleic acid', 'grooves'],
       cue: 'Inspect the classic double helix — trace the twin backbones, base-pair rungs, and major vs. minor grooves.' },
-    { pdb: '4HHB', label: 'Hemoglobin', family: 'Tetramer', shape: 'tetramer',
+    { pdb: '4HHB', label: 'Hemoglobin', family: 'Tetramer', shape: 'tetramer', grades: 'Gr 7–12', gradeMin: 7, gradeMax: 12, nativeToolId: 'alphaFoldExplorer', nativeAlias: 'alphafold', nativeToolLabel: 'AlphaFold Explorer', keywords: ['hemoglobin', 'heme', 'oxygen', 'tetramer', 'iron', 'chem'],
       cue: 'Count the four repeating protein subunits and locate the small flat heme groups tucked inside.' },
-    { pdb: '2LYZ', label: 'Lysozyme', family: 'Enzyme', shape: 'pocket',
+    { pdb: '2LYZ', label: 'Lysozyme', family: 'Enzyme', shape: 'pocket', grades: 'Gr 8–12', gradeMin: 8, gradeMax: 12, nativeToolId: 'chemBalance', nativeAlias: 'chem', nativeToolLabel: 'ChemLab: Reactions & Elements', keywords: ['lysozyme', 'enzyme', 'catalyst', 'cleft', 'reaction', 'chem'],
       cue: 'Rotate the surface and cartoon views to trace the deep catalytic cleft running across the protein.' },
-    { pdb: '1IGY', label: 'Antibody', family: 'Immune Complex', shape: 'antibody',
+    { pdb: '1IGY', label: 'Antibody', family: 'Immune Complex', shape: 'antibody', grades: 'Gr 7–12', gradeMin: 7, gradeMax: 12, nativeToolId: 'alphaFoldExplorer', nativeAlias: 'alphafold', nativeToolLabel: 'AlphaFold Explorer', keywords: ['antibody', 'immune', 'symmetry', 'protein', 'alphafold'],
       cue: 'Observe the symmetric Y-shaped architecture and compare its identical outer arms.' },
-    { pdb: '6VXX', label: 'Spike Trimer', family: 'Viral Glycoprotein', shape: 'trimer',
+    { pdb: '6VXX', label: 'Spike Trimer', family: 'Viral Glycoprotein', shape: 'trimer', grades: 'Gr 8–12', gradeMin: 8, gradeMax: 12, nativeToolId: 'alphaFoldExplorer', nativeAlias: 'alphafold', nativeToolLabel: 'AlphaFold Explorer', keywords: ['spike', 'trimer', 'virus', 'glycoprotein', 'symmetry'],
       cue: 'Inspect three-fold rotational symmetry across the closed-state trimeric crown assembly.' },
-    { pdb: '1EMA', label: 'GFP Barrel', family: 'Fluorescent Protein', shape: 'barrel',
+    { pdb: '1EMA', label: 'GFP Barrel', family: 'Fluorescent Protein', shape: 'barrel', grades: 'Gr 7–12', gradeMin: 7, gradeMax: 12, nativeToolId: 'molecule', nativeAlias: 'molecule', nativeToolLabel: 'Molecule Builder', keywords: ['gfp', 'fluorescent', 'chromophore', 'barrel', 'optics'],
       cue: 'Look straight down the hollow beta-barrel cylinder to spot the central chromophore.' },
-    { pdb: '1BL8', label: 'K+ Channel', family: 'Membrane Pore', shape: 'pore',
+    { pdb: '1BL8', label: 'K+ Channel', family: 'Membrane Pore', shape: 'pore', grades: 'Gr 9–12', gradeMin: 9, gradeMax: 12, nativeToolId: 'chemBalance', nativeAlias: 'chem', nativeToolLabel: 'ChemLab: Reactions & Elements', keywords: ['potassium', 'ion', 'channel', 'membrane', 'pore', 'chem'],
       cue: 'Examine the narrow central selectivity tunnel formed by symmetric transmembrane helices.' }
   ];
 
+  function _normalizeMoleculeNativeId(raw) {
+    var s = String(raw || '').trim().toLowerCase();
+    if (!s || s === 'all') return '';
+    if (s === 'alphafold' || s === 'alphafoldexplorer') return 'alphaFoldExplorer';
+    if (s === 'chem' || s === 'chembalance' || s === 'chemlab') return 'chemBalance';
+    if (s === 'molecule' || s === 'moleculebuilder') return 'molecule';
+    return String(raw || '').trim();
+  }
+
+  function filterMoleculeCatalog(opts) {
+    opts = (opts && typeof opts === 'object') ? opts : {};
+    var src = Array.isArray(opts.catalog) ? opts.catalog : MOLECULE_STARTERS;
+    var query = String(opts.query || '').trim().toLowerCase();
+    var family = String(opts.family || '').trim().toLowerCase();
+    var gradeNum = (opts.grade !== undefined && opts.grade !== null && opts.grade !== '') ? Number(opts.grade) : null;
+    if (gradeNum !== null && !isFinite(gradeNum)) gradeNum = null;
+    var nativeFilter = _normalizeMoleculeNativeId(opts.nativeToolId || opts.nativeTool || '');
+    var includeAllEntry = opts.includeAllEntry === true;
+
+    var families = [];
+    var famSeen = Object.create(null);
+    for (var fi = 0; fi < src.length; fi++) {
+      var fm = src[fi] && src[fi].family;
+      if (fm && src[fi].pdb && !famSeen[fm]) { famSeen[fm] = true; families.push(fm); }
+    }
+
+    var matched = src.filter(function (item) {
+      if (!item || typeof item !== 'object') return false;
+      if (!includeAllEntry && !item.pdb) return false;
+      if (family && family !== 'all' && String(item.family || '').toLowerCase() !== family) return false;
+      if (gradeNum !== null) {
+        var gMin = typeof item.gradeMin === 'number' ? item.gradeMin : 6;
+        var gMax = typeof item.gradeMax === 'number' ? item.gradeMax : 12;
+        if (gradeNum < gMin || gradeNum > gMax) return false;
+      }
+      if (nativeFilter) {
+        var itemNative = _normalizeMoleculeNativeId(item.nativeToolId || item.nativeAlias || '');
+        if (itemNative !== nativeFilter) return false;
+      }
+      if (query) {
+        var hay = [
+          item.pdb || '', item.label || '', item.family || '', item.shape || '',
+          item.cue || '', item.nativeToolId || '', item.nativeAlias || '', item.nativeToolLabel || '',
+          Array.isArray(item.keywords) ? item.keywords.join(' ') : ''
+        ].join(' ').toLowerCase();
+        if (hay.indexOf(query) === -1) return false;
+      }
+      return true;
+    });
+
+    var recId = nativeFilter || (matched[0] && matched[0].nativeToolId) || 'molecule';
+    var recTool = NATIVE_MOLECULE_TOOLS[0];
+    for (var ti = 0; ti < NATIVE_MOLECULE_TOOLS.length; ti++) {
+      if (NATIVE_MOLECULE_TOOLS[ti].id === recId) { recTool = NATIVE_MOLECULE_TOOLS[ti]; break; }
+    }
+
+    return {
+      items: matched,
+      totalCount: src.filter(function (x) { return x && (includeAllEntry || x.pdb); }).length,
+      filteredCount: matched.length,
+      recommendedNativeTool: recTool,
+      families: families,
+      nativeAlternatives: NATIVE_MOLECULE_TOOLS.slice()
+    };
+  }
+
+  var _MOLECULE_SHELF_PURE = Object.freeze({
+    MOLECULE_CATALOG: MOLECULE_STARTERS,
+    NATIVE_MOLECULE_TOOLS: NATIVE_MOLECULE_TOOLS,
+    filterMoleculeCatalog: filterMoleculeCatalog
+  });
+  try { window.__alloMoleculeShelfPure = _MOLECULE_SHELF_PURE; } catch (_) {}
+
   window.StemLab.registerTool('moleculeShelf', {
+    themeMode: 'native',
+    _engine: _MOLECULE_SHELF_PURE,
     icon: '\uD83D\uDD17',
     label: 'Molecule Shelf',
     desc: 'Explore real 3D molecular structures in Mol* — the viewer used by the world’s Protein Data Bank — from crambin and B-DNA to hemoglobin, an antibody, and the coronavirus spike. Rotate, zoom, and switch representations, with a Notice → Wonder observation coach beside it.',
@@ -204,6 +285,8 @@
       }, [ctx.theme]);
       var _st = React.useState('idle'); var popupState = _st[0], setPopupState = _st[1];
       var _sel = React.useState(''); var selectedPdb = _sel[0], setSelectedPdb = _sel[1];
+      var _q = React.useState(''); var catalogQuery = _q[0], setCatalogQuery = _q[1];
+      var _fam = React.useState('all'); var catalogFamily = _fam[0], setCatalogFamily = _fam[1];
 
       var moleculeStarters = [
         { pdb: '', label: __alloT('stem.moleculeShelf.starter_all_label', 'Browse All 13'), family: __alloT('stem.moleculeShelf.starter_all_family', 'PDB Gallery'), shape: 'gallery',
@@ -336,40 +419,65 @@
         if (announceToSR) announceToSR(returnTool ? __alloT('stem.moleculeShelf.returned_sr', 'Returned to Molecule Lab.') : __alloT('stem.moleculeShelf.returned_catalog_sr', 'Returned to the STEAM Lab tools.'));
       }
 
+      function openNativeTool(targetId, label) {
+        if (typeof ctx.onOpenTool === 'function') {
+          ctx.onOpenTool(targetId);
+        } else if (typeof ctx.openStemTool === 'function') {
+          ctx.openStemTool(targetId);
+        } else if (window.StemLab && typeof window.StemLab.openTool === 'function') {
+          window.StemLab.openTool(targetId);
+        } else if (typeof setStemLabTool === 'function') {
+          if (typeof ctx.setStemLabTab === 'function') ctx.setStemLabTab('explore');
+          setStemLabTool(targetId);
+        } else if (typeof ctx.addToast === 'function') {
+          ctx.addToast('Open ' + (label || targetId) + ' from the STEAM Lab tools grid.', 'info');
+        }
+        if (announceToSR) announceToSR(__alloT('stem.moleculeShelf.returned_sr', 'Returned to Molecule Lab.'));
+      }
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(theme) : null;
+
       var pal = isContrast ? {
-        shellBg: '#000000', shellBorder: '#ffff00',
+        shellBg: (astPal && astPal.surface) || '#000000', shellBorder: (astPal && astPal.border) || '#ffff00',
         heroBg: '#000000', heroBorder: '#ffff00',
-        cardBg: '#000000', cardBorder: '#ffffff',
+        cardBg: (astPal && astPal.panel) || '#000000', cardBorder: '#ffffff',
         subBg: '#000000', subBorder: '#ffff00',
-        ink: '#ffffff', muted: '#e5e7eb', accentText: '#ffff00',
+        ink: (astPal && astPal.ink) || '#ffffff', muted: (astPal && astPal.muted) || '#e5e7eb', accentText: '#ffff00',
         pillBg: '#000000', pillText: '#ffff00', pillBorder: '#ffff00',
         ctaBg: '#000000', ctaText: '#ffff00', ctaBorder: '#ffff00',
-        chipBg: '#000000', chipText: '#ffffff', chipBorder: '#ffffff',
+        chipBg: (astPal && astPal.buttonBg) || '#000000', chipText: '#ffffff', chipBorder: '#ffffff',
         chipActiveBg: '#000000', chipActiveText: '#00ff00', chipActiveBorder: '#ffff00',
         stageBg: '#000000', ribbonA: '#00ffff', ribbonB: '#ffff00', accent: '#66ff66', grid: '#333333'
       } : isLight ? {
-        shellBg: '#ffffff', shellBorder: '#cbd5e1',
+        shellBg: (astPal && astPal.surface) || '#ffffff', shellBorder: (astPal && astPal.border) || '#cbd5e1',
         heroBg: 'linear-gradient(128deg, #1e1b4b 0%, #3730a3 55%, #5b21b6 100%)', heroBorder: '#818cf8',
-        cardBg: '#f8fafc', cardBorder: '#cbd5e1',
+        cardBg: (astPal && astPal.panel) || '#f8fafc', cardBorder: (astPal && astPal.border) || '#cbd5e1',
         subBg: '#eef2ff', subBorder: '#a5b4fc',
-        ink: '#0f172a', muted: '#334155', accentText: '#3730a3',
+        ink: (astPal && astPal.ink) || '#0f172a', muted: (astPal && astPal.muted) || '#334155', accentText: '#3730a3',
         pillBg: 'rgba(15,23,42,0.72)', pillText: '#e0e7ff', pillBorder: 'rgba(199,210,254,0.45)',
         ctaBg: '#4338ca', ctaText: '#ffffff', ctaBorder: '#312e81',
-        chipBg: '#ffffff', chipText: '#0f172a', chipBorder: '#94a3b8',
+        chipBg: (astPal && astPal.buttonBg) || '#ffffff', chipText: (astPal && astPal.buttonText) || '#0f172a', chipBorder: '#94a3b8',
         chipActiveBg: '#4338ca', chipActiveText: '#ffffff', chipActiveBorder: '#312e81',
         stageBg: '#0c1026', ribbonA: '#38bdf8', ribbonB: '#a78bfa', accent: '#34d399', grid: 'rgba(165,180,252,0.16)'
       } : {
-        shellBg: '#0f172a', shellBorder: '#334155',
+        shellBg: (astPal && astPal.surface) || '#0f172a', shellBorder: (astPal && astPal.border) || '#334155',
         heroBg: 'linear-gradient(128deg, #0f172a 0%, #312e81 55%, #4c1d95 100%)', heroBorder: 'rgba(165,180,252,0.38)',
-        cardBg: '#1e293b', cardBorder: '#334155',
+        cardBg: (astPal && astPal.panel) || '#1e293b', cardBorder: (astPal && astPal.border) || '#334155',
         subBg: '#171d36', subBorder: '#475569',
-        ink: '#f8fafc', muted: '#cbd5e1', accentText: '#c4b5fd',
+        ink: (astPal && astPal.ink) || '#f8fafc', muted: (astPal && astPal.muted) || '#cbd5e1', accentText: '#c4b5fd',
         pillBg: 'rgba(15,23,42,0.78)', pillText: '#e0e7ff', pillBorder: 'rgba(165,180,252,0.38)',
         ctaBg: '#4f46e5', ctaText: '#ffffff', ctaBorder: '#818cf8',
-        chipBg: '#0f172a', chipText: '#e2e8f0', chipBorder: '#475569',
+        chipBg: (astPal && astPal.buttonBg) || '#0f172a', chipText: (astPal && astPal.buttonText) || '#e2e8f0', chipBorder: '#475569',
         chipActiveBg: '#4f46e5', chipActiveText: '#ffffff', chipActiveBorder: '#c7d2fe',
         stageBg: '#090d1f', ribbonA: '#38bdf8', ribbonB: '#c084fc', accent: '#34d399', grid: 'rgba(165,180,252,0.16)'
       };
+
+      var catalogResult = filterMoleculeCatalog({
+        query: catalogQuery,
+        family: catalogFamily,
+        includeAllEntry: false
+      });
 
       var statusMeta = popupState === 'open'
         ? { color: isContrast ? '#66ff66' : (isLight ? '#047857' : '#6ee7b7'), dot: '#10b981', text: __alloT('stem.moleculeShelf.open_note', 'Molecule Shelf is open. Keep this AlloFlow window open too — it powers the AI coach.') }
@@ -586,6 +694,56 @@
         // ── Body Workbench Content ──
         h('div', { className: 'px-4 pb-5 sm:px-5 flex flex-col gap-4', style: { minWidth: 0 } },
 
+          // Built-in AlloFlow Native Chemistry & Structural Biology Banner
+          h('section', {
+            'data-moleculeshelf-native-banner': 'true',
+            'aria-labelledby': 'moleculeshelf-native-banner-title',
+            className: 'rounded-xl p-3.5 sm:p-4 flex flex-col gap-3',
+            style: {
+              backgroundColor: isContrast ? '#000000' : (isLight ? '#eef2ff' : '#141a35'),
+              border: (isContrast ? '2px' : '1px') + ' solid ' + (isContrast ? '#ffff00' : (isLight ? '#4f46e5' : '#818cf8'))
+            }
+          },
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+              h('div', { className: 'flex-1', style: { minWidth: 210 } },
+                h('span', {
+                  className: 'inline-block rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider',
+                  style: {
+                    backgroundColor: isContrast ? '#000000' : (isLight ? '#e0e7ff' : 'rgba(129,140,248,0.2)'),
+                    color: isContrast ? '#ffff00' : (isLight ? '#3730a3' : '#c7d2fe'),
+                    border: '1px solid ' + (isContrast ? '#ffff00' : (isLight ? '#a5b4fc' : 'rgba(165,180,252,0.45)'))
+                  }
+                }, 'Built into AlloFlow · Offline Ready'),
+                h('h3', {
+                  id: 'moleculeshelf-native-banner-title',
+                  className: 'mt-1.5 text-sm font-extrabold',
+                  style: { color: isContrast ? '#ffff00' : pal.ink }
+                }, 'Native Chemistry & 3D Fold Studios — Zero Pop-Up Needed'),
+                h('p', {
+                  className: 'mt-1 text-xs leading-relaxed',
+                  style: { color: isContrast ? '#ffffff' : pal.muted }
+                }, 'Jump directly into AlloFlow’s built-in 3D small-molecule builder, AlphaFold protein confidence viewer, or ChemLab stoichiometry workbench — or launch Mol* below for live RCSB PDB structures.')
+              )
+            ),
+            h('div', { className: 'flex flex-wrap gap-2' },
+              NATIVE_MOLECULE_TOOLS.map(function (nt) {
+                return h('button', {
+                  key: nt.id,
+                  type: 'button',
+                  'data-moleculeshelf-open-native': nt.id,
+                  onClick: function () { openNativeTool(nt.id, nt.label); },
+                  className: 'min-h-11 inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 active:scale-[0.98]',
+                  style: {
+                    minHeight: 44,
+                    backgroundColor: isContrast ? '#000000' : '#4338ca',
+                    color: isContrast ? '#ffff00' : '#ffffff',
+                    border: (isContrast ? '2px' : '1px') + ' solid ' + (isContrast ? '#ffff00' : '#818cf8')
+                  }
+                }, nt.icon + ' Open ' + nt.label + ' \u2192');
+              })
+            )
+          ),
+
           // Visual Stage: Structural Motif & Notice → Wonder Observatory SVG
           h('div', {
             className: 'rounded-xl p-3 sm:p-4',
@@ -665,12 +823,47 @@
                   (selectedPdb ? ('PDB ' + selectedPdb + ' · ') : '') + selectedStarter.family)
               ),
               h('div', { className: 'flex flex-col gap-2 mt-2', style: { minWidth: 0 } },
+                h('div', { className: 'flex flex-wrap items-end gap-2' },
+                  h('div', { className: 'flex-1', style: { minWidth: 160 } },
+                    h('label', { htmlFor: 'moleculeshelf-filter-query', className: 'block text-[0.6875rem] font-bold mb-1', style: { color: pal.ink } }, 'Filter PDB specimens'),
+                    h('input', {
+                      id: 'moleculeshelf-filter-query',
+                      type: 'text',
+                      value: catalogQuery,
+                      onChange: function (e) { setCatalogQuery(e.target.value); },
+                      placeholder: 'DNA, enzyme, 1CRN, alphafold…',
+                      className: 'w-full rounded-xl px-3 py-2 text-xs',
+                      style: { minHeight: 44, backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
+                    })
+                  ),
+                  h('div', { className: 'flex flex-wrap gap-1.5' },
+                    ['all'].concat(catalogResult.families).map(function (fam) {
+                      var famActive = catalogFamily === fam;
+                      return h('button', {
+                        key: fam,
+                        type: 'button',
+                        'aria-pressed': famActive ? 'true' : 'false',
+                        onClick: function () { setCatalogFamily(fam); },
+                        className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold',
+                        style: {
+                          minHeight: 44,
+                          backgroundColor: famActive ? pal.chipActiveBg : pal.chipBg,
+                          color: famActive ? pal.chipActiveText : pal.chipText,
+                          border: '1px solid ' + (famActive ? pal.chipActiveBorder : pal.chipBorder)
+                        }
+                      }, fam === 'all' ? 'All Families' : fam);
+                    })
+                  )
+                ),
                 h('div', {
                   role: 'group',
                   'aria-label': __alloT('stem.moleculeShelf.starters_group_aria', 'Featured Protein Data Bank structure presets'),
                   className: 'flex flex-wrap gap-2'
                 },
-                  moleculeStarters.map(function (item) {
+                  moleculeStarters.filter(function (item) {
+                    if (!item.pdb) return !catalogQuery && catalogFamily === 'all';
+                    return catalogResult.items.some(function (m) { return m.pdb === item.pdb; });
+                  }).map(function (item) {
                     var active = item.pdb === selectedPdb;
                     return h('button', {
                       key: item.pdb || 'all',
@@ -679,6 +872,7 @@
                       onClick: function () { setSelectedPdb(item.pdb); },
                       className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400',
                       style: {
+                        minHeight: 44,
                         backgroundColor: active ? pal.chipActiveBg : pal.chipBg,
                         color: active ? pal.chipActiveText : pal.chipText,
                         border: (active && isContrast ? '2px solid ' : '1px solid ') + (active ? pal.chipActiveBorder : pal.chipBorder),

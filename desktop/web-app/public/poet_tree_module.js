@@ -64,21 +64,37 @@ if (typeof window === 'undefined') return;
     if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || document.getElementById('pt-a11y-css')) return;
     var st = document.createElement('style');
     st.id = 'pt-a11y-css';
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DK = ':is(.theme-dark, html.dark, [data-reading-theme="dark"])';
+    var HC = ':is(.theme-contrast, [data-reading-theme="highContrast"])';
     st.textContent = [
       '@media (prefers-reduced-motion: reduce) { .pt-tool *, .pt-tool *::before, .pt-tool *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
       '.pt-tool button, .pt-tool input, .pt-tool select, .pt-tool textarea, .pt-tool [role="tab"], .pt-tool [role="button"], .pt-erasure-word { touch-action: manipulation; }',
       '.pt-tool button:focus-visible, .pt-tool input:focus-visible, .pt-tool textarea:focus-visible, .pt-tool select:focus-visible, .pt-tool [tabindex]:focus-visible { outline: 3px solid #0f766e !important; outline-offset: 2px !important; }',
-      '@media (forced-colors: active) { .pt-tool button:focus-visible, .pt-tool input:focus-visible, .pt-tool textarea:focus-visible, .pt-tool select:focus-visible, .pt-tool [tabindex]:focus-visible { outline-color: CanvasText !important; } }',
+      '@media (forced-colors: active) { .pt-tool [role="dialog"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } .pt-tool :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } .pt-tool :is([role="tab"][aria-selected="true"], button[aria-pressed="true"]) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; } .pt-tool button:focus-visible, .pt-tool input:focus-visible, .pt-tool textarea:focus-visible, .pt-tool select:focus-visible, .pt-tool [tabindex]:focus-visible { outline-color: CanvasText !important; } }',
+      '@media print { .pt-tool { display: none !important; } }',
       '.pt-erasure-word { display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px; text-align: center; }',
-      '.theme-dark .pt-tool [role="dialog"] { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }',
-      '.theme-dark .pt-tool [data-pt-header="true"] { background-image: none !important; background-color: #1e293b !important; border-bottom-color: #334155 !important; }',
-      '.theme-dark .pt-tool #pt-poettree-title { color: #5eead4 !important; }',
-      '.theme-dark .pt-tool #pt-poettree-title + p { color: #cbd5e1 !important; }',
-      '.theme-dark .pt-tool [data-pt-header="true"] button { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }',
-      '.theme-contrast .pt-tool [role="dialog"] { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
-      '.theme-contrast .pt-tool [data-pt-header="true"], .theme-contrast .pt-tool [style*="gradient"] { background-image: none !important; background-color: #000000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }',
-      '.theme-contrast .pt-tool [data-pt-header="true"] button { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
-      '.theme-contrast .pt-tool #pt-poettree-title, .theme-contrast .pt-tool #pt-poettree-title + p { color: #ffff00 !important; }',
+      '@media screen {',
+      RT + ' .pt-tool [role="dialog"] { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border: 1px solid var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' .pt-tool [data-pt-header="true"], ' + RT + ' .pt-tool [role="dialog"] :where(div, section, article, aside)[style*="background"]:not([role="dialog"]) { background-image: none !important; background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' .pt-tool [role="dialog"] :where(h1, h2, h3, h4, p, span, label, li, strong, div):not(button):not(button *) { color: var(--allo-rt-fg, #1f2937) !important; }',
+      RT + ' .pt-tool :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+      DK + ' .pt-tool [role="dialog"] { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; color-scheme: dark; }',
+      DK + ' .pt-tool [data-pt-header="true"] { background-image: none !important; background-color: #1e293b !important; border-bottom-color: #334155 !important; }',
+      DK + ' .pt-tool [role="dialog"] :where(div, section, article, aside)[style*="background"]:not([data-pt-header="true"]):not([role="dialog"]) { background-image: none !important; background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+      DK + ' .pt-tool [role="dialog"] :where(h2, h3, h4, p, span, label, li, strong):not(#pt-poettree-title):not(button):not(button *) { color: #f1f5f9 !important; }',
+      DK + ' .pt-tool #pt-poettree-title { color: #5eead4 !important; }',
+      DK + ' .pt-tool #pt-poettree-title + p { color: #cbd5e1 !important; }',
+      DK + ' .pt-tool :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      DK + ' .pt-tool [data-pt-header="true"] button { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      HC + ' .pt-tool [role="dialog"] { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; color-scheme: dark; }',
+      HC + ' .pt-tool [data-pt-header="true"], ' + HC + ' .pt-tool [style*="gradient"], ' + HC + ' .pt-tool [role="dialog"] :where(div, section, article, aside)[style*="background"] { background-image: none !important; background-color: #000000 !important; color: #ffff00 !important; border-color: #ffff00 !important; }',
+      HC + ' .pt-tool :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+      HC + ' .pt-tool button { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      HC + ' .pt-tool :is([role="tab"][aria-selected="true"], button[aria-pressed="true"]) { background-color: #ffff00 !important; color: #000000 !important; }',
+      HC + ' .pt-tool #pt-poettree-title, ' + HC + ' .pt-tool #pt-poettree-title + p { color: #ffff00 !important; }',
+      HC + ' .pt-tool :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '}',
       '.pt-erasure-word:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }'
     ].join('\n');
     document.head.appendChild(st);
@@ -3822,8 +3838,8 @@ if (typeof window === 'undefined') return;
         var leftNumber = diff.leftIndex >= 0 ? (diff.leftIndex + 1) + '.' : '—';
         var rightNumber = diff.rightIndex >= 0 ? (diff.rightIndex + 1) + '.' : '—';
         return e('div', { key: diffIndex, 'data-pt-diff-type': diff.type, style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', borderTop: '1px solid #e2e8f0', background: rowBackground } },
-          e('div', { style: { padding: '5px 6px', minWidth: 0 } }, e('span', { style: { color: '#94a3b8', marginRight: '5px', fontSize: '0.75rem' } }, leftNumber), e('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: leftColor } }, diff.left === '' ? ' ' : diff.left)),
-          e('div', { style: { padding: '5px 6px', minWidth: 0 } }, e('span', { style: { color: '#94a3b8', marginRight: '5px', fontSize: '0.75rem' } }, rightNumber), e('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: rightColor } }, diff.right === '' ? ' ' : diff.right))
+          e('div', { style: { padding: '5px 6px', minWidth: 0 } }, e('span', { style: { color: '#94a3b8', marginInlineEnd: '5px', fontSize: '0.75rem' } }, leftNumber), e('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: leftColor } }, diff.left === '' ? ' ' : diff.left)),
+          e('div', { style: { padding: '5px 6px', minWidth: 0 } }, e('span', { style: { color: '#94a3b8', marginInlineEnd: '5px', fontSize: '0.75rem' } }, rightNumber), e('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: rightColor } }, diff.right === '' ? ' ' : diff.right))
         );
       });
       return e('div', { role: 'region', 'aria-label': 'Revision comparison', style: { background: '#fff', border: '1px solid #99f6e4', borderRadius: '9px', padding: '10px', marginBottom: '8px' } },
@@ -4064,7 +4080,7 @@ if (typeof window === 'undefined') return;
               e('h4', { style: { fontSize: '13px', fontWeight: 800, color: TEAL_DARK, margin: '0 0 6px' } }, '📖 Example: ' + form.name),
               e('pre', { style: { whiteSpace: 'pre-wrap', fontFamily: 'Georgia, serif', fontSize: '13px', color: '#1e293b', margin: '0 0 10px', lineHeight: 1.6 } }, form.example),
               e('h4', { style: { fontSize: '13px', fontWeight: 800, color: TEAL_DARK, margin: '0 0 4px' } }, '💡 Tips'),
-              e('ul', { style: { margin: 0, paddingLeft: '20px', fontSize: '12px', color: '#374151', lineHeight: 1.6 } },
+              e('ul', { style: { margin: 0, paddingInlineStart: '20px', fontSize: '0.75rem', color: '#374151', lineHeight: 1.6 } },
                 form.tips.map(function (tip, i) { return e('li', { key: i }, tip); })
               ),
               // Inspiration Gallery: additional public-domain examples per form
@@ -4072,7 +4088,7 @@ if (typeof window === 'undefined') return;
                 e('summary', { style: { cursor: 'pointer', fontSize: '13px', fontWeight: 800, color: TEAL_DARK, listStyle: 'none', display: 'flex', alignItems: 'center', gap: '6px' }, 'aria-label': tr('Show more example poems in this form') },
                   e('span', { 'aria-hidden': 'true' }, '📚'),
                   e('span', null, tr('Inspiration gallery (') + form.moreExamples.length + ' more example' + (form.moreExamples.length === 1 ? '' : 's') + ')'),
-                  e('span', { 'aria-hidden': 'true', style: { marginLeft: 'auto', color: '#475569', fontSize: '0.75rem', fontWeight: 500 } }, 'click to expand')
+                  e('span', { 'aria-hidden': 'true', style: { marginInlineStart: 'auto', color: '#475569', fontSize: '0.75rem', fontWeight: 500 } }, 'click to expand')
                 ),
                 e('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '10px' } },
                   form.moreExamples.map(function (ex, ei) {
@@ -4082,7 +4098,7 @@ if (typeof window === 'undefined') return;
                         e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: '2px 0 0', fontStyle: 'italic' } }, '— ' + ex.author + (ex.year ? ', ' + ex.year : '') + ' (public domain)')
                       ),
                       e('pre', { style: { whiteSpace: 'pre-wrap', fontFamily: 'Georgia, serif', fontSize: '13px', color: '#1e293b', margin: '0 0 8px', lineHeight: 1.6 } }, ex.text),
-                      ex.note && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0, padding: '6px 8px', background: '#f0fdfa', borderRadius: '6px', borderLeft: '3px solid #99f6e4', fontStyle: 'italic' } }, '✏️ ' + ex.note)
+                      ex.note && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0, padding: '6px 8px', background: '#f0fdfa', borderRadius: '6px', borderInlineStart: '3px solid #99f6e4', fontStyle: 'italic' } }, '✏️ ' + ex.note)
                     );
                   })
                 )
@@ -4135,7 +4151,7 @@ if (typeof window === 'undefined') return;
               form
                 ? e('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 10px', background: TEAL_LIGHT, borderRadius: '14px', border: '1px solid #99f6e4', fontSize: '12px', fontWeight: 700, color: TEAL_DARK } },
                     e('span', { 'aria-hidden': 'true' }, form.icon), form.name,
-                    e('button', { type: 'button', onClick: function () { setForm(null); }, 'aria-label': tr('Switch form'), style: { background: 'transparent', border: 'none', color: TEAL_DARK, cursor: 'pointer', fontSize: '0.75rem', textDecoration: 'underline', marginLeft: '4px' } }, 'switch'))
+                    e('button', { type: 'button', onClick: function () { setForm(null); }, 'aria-label': tr('Switch form'), style: { background: 'transparent', border: 'none', color: TEAL_DARK, cursor: 'pointer', fontSize: '0.75rem', textDecoration: 'underline', marginInlineStart: '4px' } }, 'switch'))
                 : e('span', { style: { fontSize: '12px', color: '#6b7280', fontStyle: 'italic' } }, tr('No form chosen — free verse')),
               e('button', { type: 'button', onClick: function () { var next = !largeText; setLargeText(next); var prefs = loadJson(STORAGE_PREFS, {}); prefs.largeText = next; savePrefs(prefs); announcePT(next ? tr('Reading-friendly text on.') : tr('Reading-friendly text off.')); },
                 'aria-pressed': largeText ? 'true' : 'false',
@@ -4461,7 +4477,7 @@ if (typeof window === 'undefined') return;
                 }, rewriteLoading ? '⏳ Rewriting…' : '🔁 Rewrite'),
                 rewriteResult && e('button', { type: 'button', onClick: function () { setRewriteResult(null); setRewriteTargetId(''); },
                   'aria-label': 'Dismiss rewrite preview',
-                  style: { marginLeft: 'auto', padding: '4px 10px', background: 'transparent', border: '1px solid #94a3b8', color: '#475569', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
+                  style: { marginInlineStart: 'auto', padding: '4px 10px', background: 'transparent', border: '1px solid #94a3b8', color: '#475569', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                 }, '✕ Dismiss')
               ),
               !rewriteResult && !rewriteLoading && e('p', { style: { fontSize: '0.75rem', color: '#581c87', margin: '6px 0 0', fontStyle: 'italic' } }, 'See how your image holds up in a different form. Original stays intact unless you replace it.'),
@@ -4591,7 +4607,7 @@ if (typeof window === 'undefined') return;
                     '"' + dailyPrompt + '"',
                     e('button', { type: 'button', onClick: function () { if (typeof window !== 'undefined' && typeof window.alloCopyText === 'function') { Promise.resolve(window.alloCopyText(dailyPrompt)).then(function (ok) { if (ok !== false) addToast && addToast(tr('Prompt copied.'), 'success'); }, function () {}); } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { Promise.resolve(navigator.clipboard.writeText(dailyPrompt)).then(function () { addToast && addToast(tr('Prompt copied.'), 'success'); }, function () {}); } },
                       'aria-label': tr('Copy prompt to clipboard'),
-                      style: { marginLeft: '8px', padding: '2px 8px', background: 'transparent', border: '1px solid #fcd34d', color: '#78350f', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', verticalAlign: 'middle' }
+                      style: { marginInlineStart: '8px', padding: '2px 8px', background: 'transparent', border: '1px solid #fcd34d', color: '#78350f', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', verticalAlign: 'middle' }
                     }, '📋 copy')
                   ),
                   !dailyPrompt && e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: 0, fontStyle: 'italic' } }, tr('Stuck? Get a fresh idea to start from.'))
@@ -5021,7 +5037,7 @@ if (typeof window === 'undefined') return;
                     e('p', { style: { fontSize: '0.75rem', color: '#475569', margin: '2px 0 0', fontStyle: 'italic' } }, '— ' + (mentorMatch.mentor.author || 'Unknown') + (mentorMatch.mentor.year ? ', ' + mentorMatch.mentor.year : '') + ' (public domain)')
                   ),
                   mentorMatch.mentor.uncertain
-                    ? e('p', { style: { fontSize: '12px', color: '#475569', fontStyle: 'italic', margin: 0, padding: '8px 10px', background: '#fefce8', borderRadius: '6px', borderLeft: '3px solid #facc15' } }, 'The mentor recommends this poem but couldn\'t verify the exact text — use the link below to read the original.')
+                    ? e('p', { style: { fontSize: '0.75rem', color: '#475569', fontStyle: 'italic', margin: 0, padding: '8px 10px', background: '#fefce8', borderRadius: '6px', borderInlineStart: '3px solid #facc15' } }, 'The mentor recommends this poem but couldn\'t verify the exact text — use the link below to read the original.')
                     : e('pre', { style: { whiteSpace: 'pre-wrap', fontFamily: 'Georgia, serif', fontSize: largeText ? '15px' : '14px', color: '#1e293b', margin: 0, lineHeight: largeText ? 1.85 : 1.7 } }, mentorMatch.mentor.text || ''),
                   // Source URL (when search grounded the recommendation) — student can click to verify / read full poem
                   mentorMatch.mentor.sourceUrl && e('p', { style: { fontSize: '0.75rem', margin: '10px 0 0' } },
@@ -5300,7 +5316,7 @@ if (typeof window === 'undefined') return;
                         }, '🖨️ Print ' + chapbookPrintCount + ' poem' + (chapbookPrintCount === 1 ? '' : 's'))
                       ),
                       chapbookCurating && e('div', { role: 'group', 'aria-label': 'Chapbook selection controls', style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', marginTop: '9px', paddingTop: '8px', borderTop: '1px solid #99f6e4' } },
-                        e('span', { role: 'status', 'aria-live': 'polite', style: { fontSize: '0.75rem', color: TEAL_DARK, fontWeight: 800, marginRight: '2px' } }, chapbookSelectedCount + ' of ' + saved.length + ' selected'),
+                        e('span', { role: 'status', 'aria-live': 'polite', style: { fontSize: '0.75rem', color: TEAL_DARK, fontWeight: 800, marginInlineEnd: '2px' } }, chapbookSelectedCount + ' of ' + saved.length + ' selected'),
                         e('button', { type: 'button', onClick: selectAllChapbookPoems, 'aria-label': 'Select all saved poems for chapbook', style: { padding: '5px 8px', background: '#fff', color: TEAL_DARK, border: '1px solid #99f6e4', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } }, 'Select all'),
                         e('button', { type: 'button', onClick: clearChapbookSelection, 'aria-label': 'Clear chapbook selection', style: { padding: '5px 8px', background: '#fff', color: '#9f1239', border: '1px solid #fda4af', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } }, 'Clear selection'),
                         e('span', { style: { fontSize: '0.75rem', color: '#475569' } }, 'Check or uncheck poems below to shape the collection.')
@@ -5342,7 +5358,7 @@ if (typeof window === 'undefined') return;
                         ),
                         themeReport.recurringSounds && themeReport.recurringSounds.length > 0 && e('div', { style: { background: '#fff', border: '1px solid #ddd6fe', borderRadius: '8px', padding: '10px 12px' } },
                           e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#581c87', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' } }, '🔊 Sound habits'),
-                          e('ul', { style: { margin: 0, paddingLeft: '18px', fontSize: '12px', color: '#374151', lineHeight: 1.6 } },
+                          e('ul', { style: { margin: 0, paddingInlineStart: '18px', fontSize: '0.75rem', color: '#374151', lineHeight: 1.6 } },
                             themeReport.recurringSounds.map(function (s, si) { return e('li', { key: si }, s); })
                           )
                         ),

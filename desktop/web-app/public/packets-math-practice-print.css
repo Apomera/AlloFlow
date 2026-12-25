@@ -21,33 +21,52 @@
   .paper-fill { display: inline-block; flex: 1 1 auto; min-width: 22mm; height: 6mm; border-bottom: 0.35mm solid var(--ink); }
 
   .paper-how { margin: 0 0 4mm; font-size: 10.5pt; line-height: 1.4; color: var(--ink); }
-  .paper-bilingual-box { margin: 2mm 0 4mm; padding: 2mm 3mm; border: 0.4mm solid var(--ink); break-inside: avoid; page-break-inside: avoid; }
-  .paper-bilingual-head { margin: 0 0 1mm; font-weight: 700; font-size: 10pt; }
-  .paper-bilingual-text { margin: 0; font-size: 10pt; line-height: 1.35; }
+  .paper-bilingual-box { margin: 2mm 0 4mm; padding: 2mm 3mm; border: 0.45mm solid #000000; border-left: 1.1mm solid #000000; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }
+  .paper-bilingual-box[dir="rtl"] { direction: rtl; text-align: right; border-left: 0.45mm solid #000000; border-right: 1.1mm solid #000000; }
+  .paper-bilingual-head { margin: 0 0 1mm; font-weight: 700; font-size: 10pt; color: #000000; }
+  .paper-bilingual-text { margin: 0; font-size: 10pt; line-height: 1.35; color: #000000; }
+  .paper-glossary, .paper-examples { margin: 2.5mm 0 4mm; padding: 2.5mm 3.5mm; border: 0.45mm solid #000000; background: #ffffff; color: #000000; break-inside: avoid; page-break-inside: avoid; }
+  .paper-examples { border-left: 1.1mm solid #000000; }
+  .paper-glossary-head, .paper-examples-head { margin: 0 0 1.2mm; font-weight: 700; font-size: 10pt; color: #000000; }
+  .paper-glossary-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5mm 5mm; font-size: 9.5pt; }
+  .paper-glossary-item, .paper-examples-item { margin: 0; break-inside: avoid; page-break-inside: avoid; }
+  .paper-examples-list { margin: 0; padding-left: 5mm; font-size: 9.5pt; line-height: 1.35; }
   .paper[data-density="primary"] .paper-ccc td { font-size: 15.5pt; padding: 4mm 3mm; }
   .paper[data-density="compact"] .paper-ccc td { font-size: 11pt; padding: 2mm 2mm; }
-  .ws-div { display: inline-flex; align-items: flex-start; font-weight: 700; line-height: 1.15; }
+  .ws-div { display: inline-flex; align-items: flex-start; font-weight: 700; line-height: 1.15; break-inside: avoid; page-break-inside: avoid; }
   .ws-div-by { padding: 1mm 1.5mm 0 0; }
-  .ws-div-in { padding: 1mm 1mm 0 2mm; border-top: 0.5mm solid var(--ink); border-left: 0.5mm solid var(--ink); border-top-left-radius: 2mm; }
-  .paper-keep { margin: 0 0 3mm; font-weight: 700; color: var(--ink); }
-  .paper-meta { margin: 0 0 4mm; font-size: 10.5pt; color: var(--muted); }
+  .ws-div-in { padding: 1mm 1mm 0 2mm; border-top: 0.5mm solid #000000; border-left: 0.5mm solid #000000; border-top-left-radius: 2mm; }
+  .ws-frac, .am-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 0.6mm; font-size: 0.88em; break-inside: avoid; page-break-inside: avoid; }
+  .ws-frac-num, .am-frac-num { display: block; padding: 0 1mm 0.35mm; text-align: center; border-bottom: 0.4mm solid #000000; }
+  .ws-frac-den, .am-frac-den { display: block; padding: 0.35mm 1mm 0; text-align: center; }
+  .am-abs { display: inline-flex; align-items: stretch; vertical-align: baseline; margin: 0 0.4mm; }
+  .am-abs-bar { display: inline-block; padding: 0 0.4mm; font-weight: 400; }
+  .paper sup, .paper-ccc sup, .paper-key sup, .ws-expr sup, .ak-grid sup { font-size: 0.72em; line-height: 0; vertical-align: super; }
+  .paper sub, .paper-ccc sub, .paper-key sub, .ws-expr sub, .ak-grid sub { font-size: 0.72em; line-height: 0; vertical-align: sub; }
+  .ws-item, .ws-card, .ws-aid, .ws-self-reflect { break-inside: avoid; page-break-inside: avoid; }
+  .ws-card { border: 0.45mm solid #000000; background: #ffffff; color: #000000; padding: 2.5mm; }
+  .ws-work { border: 0.35mm dashed #000000; background: #ffffff; color: #000000; }
+  .ws-aid, .paper-aid { margin: 1.8mm 0 2mm; break-inside: avoid; page-break-inside: avoid; }
+  .paper svg, .aid-svg, .ws-aid svg, .model svg { display: block; max-width: 100%; height: auto; color: #000000; background: #ffffff; shape-rendering: geometricPrecision; break-inside: avoid; page-break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .paper-keep { margin: 0 0 3mm; font-weight: 700; color: #000000; }
+  .paper-meta { margin: 0 0 4mm; font-size: 10.5pt; color: #222222; }
 
   .paper-ccc { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums lining-nums; }
   .paper-ccc thead { display: table-header-group; }
-  .paper-ccc th { text-align: left; font-size: 10pt; font-weight: 700; padding: 2mm 2.5mm; border-bottom: 0.5mm solid var(--ink); color: var(--ink); }
-  .paper-ccc td { padding: 3mm 2.5mm; border-bottom: 0.25mm solid var(--line-strong); vertical-align: middle; font-size: 13pt; }
+  .paper-ccc th { text-align: left; font-size: 10pt; font-weight: 700; padding: 2mm 2.5mm; border-bottom: 0.55mm solid #000000; color: #000000; }
+  .paper-ccc td { padding: 3mm 2.5mm; border-bottom: 0.3mm solid #000000; vertical-align: middle; font-size: 13pt; color: #000000; }
   .paper-ccc tr { break-inside: avoid; page-break-inside: avoid; }
-  .paper-ccc .pc-n { width: 9mm; font-size: 10pt; font-weight: 700; color: var(--muted); }
-  .paper-ccc .pc-look { width: 28%; font-weight: 700; border-right: 0.4mm dashed var(--ink); white-space: nowrap; }
+  .paper-ccc .pc-n { width: 9mm; font-size: 10pt; font-weight: 700; color: #222222; }
+  .paper-ccc .pc-look { width: 28%; font-weight: 700; border-right: 0.45mm dashed #000000; white-space: nowrap; }
   .paper-ccc .pc-try { width: 37%; white-space: nowrap; }
   .paper-ccc .pc-fix { width: 29%; }
-  .paper-blank { display: inline-block; width: 15mm; height: 0.9em; margin-left: 1.5mm; border-bottom: 0.45mm solid var(--ink); vertical-align: baseline; }
+  .paper-blank { display: inline-block; width: 15mm; height: 0.9em; margin-left: 1.5mm; border-bottom: 0.45mm solid #000000; vertical-align: baseline; }
   .paper-blank-wide { width: 100%; max-width: 44mm; margin-left: 0; }
 
   .paper-key { margin: 0; padding: 0; list-style: none; column-gap: 8mm; columns: 2; font-variant-numeric: tabular-nums lining-nums; }
   .paper-key.key-cols-3 { columns: 3; }
-  .paper-key li { display: flex; gap: 2mm; padding: 1mm 0; border-bottom: 0.2mm solid var(--line-strong); break-inside: avoid; page-break-inside: avoid; }
-  .kn { flex: 0 0 10mm; font-weight: 700; color: var(--muted); }
+  .paper-key li { display: flex; gap: 2mm; padding: 1mm 0; border-bottom: 0.25mm solid #000000; break-inside: avoid; page-break-inside: avoid; }
+  .kn { flex: 0 0 10mm; font-weight: 700; color: #222222; }
   .kw { flex: 1 1 auto; }
   .ka { flex: 0 0 auto; font-weight: 700; }
 
@@ -55,10 +74,18 @@
   html[data-reading-theme] body.paper-on,
   html[class~="theme-dark"] body.paper-on,
   html[class~="theme-contrast"] body.paper-on {
-    background: var(--surface);
-    color: var(--ink);
+    background: #ffffff;
+    color: #000000;
   }
 }
+
+/* Stacked fractions, exponents, and inline SVG aids in screen preview */
+#paper .ws-frac, #paper .am-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 2px; font-size: 0.88em; }
+#paper .ws-frac-num, #paper .am-frac-num { display: block; padding: 0 3px 1px; border-bottom: 1.4px solid currentColor; text-align: center; }
+#paper .ws-frac-den, #paper .am-frac-den { display: block; padding: 1px 3px 0; text-align: center; }
+#paper sup { font-size: 0.72em; line-height: 0; vertical-align: super; }
+#paper sub { font-size: 0.72em; line-height: 0; vertical-align: sub; }
+#paper .aid-svg, #paper svg { display: block; max-width: 100%; height: auto; }
 
 /* Screen-preview reading-theme, dark, and high-contrast parity (tokens inherited from packets.css) */
 :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html[class~="theme-dark"]) #paper:not([hidden]) {
@@ -89,7 +116,15 @@
 
 @media (forced-colors: active) {
   .paper-blank,
-  .paper-key li {
+  .paper-key li,
+  .ws-frac-num,
+  .am-frac-num,
+  .ws-div-in,
+  .ws-card,
+  .ws-work,
+  .paper-bilingual-box,
+  .paper-glossary,
+  .paper-examples {
     border-color: CanvasText;
     color: CanvasText;
   }

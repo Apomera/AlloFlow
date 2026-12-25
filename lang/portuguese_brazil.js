@@ -7610,7 +7610,9 @@
       "move_right": "Mover para a direita"
     },
     "home": "Início",
-    "more": "Mais"
+    "more": "Mais",
+    "focus_mode": "Modo foco",
+    "focus": "Foco"
   },
   "header": {
     "accessible": "Acessível",
@@ -7897,7 +7899,23 @@
     "voice_fast_model_preparing": "A voz rápida no dispositivo está sendo preparada. Leva apenas um momento.",
     "voice_fast_model_saved": "A voz rápida no dispositivo está salva neste dispositivo. Ela é iniciada quando a leitura começa.",
     "voice_fast_model_missing": "As vozes rápidas no dispositivo (~2.3–6.5 MB cada) funcionam localmente e economizam cota do Gemini para outros idiomas.",
-    "voice_fast_model_get": "Preparar voz rápida"
+    "voice_fast_model_get": "Preparar voz rápida",
+    "quick_jump": "Acesso rápido",
+    "audio_cache_cleared": "Cache temporário de reprodução de áudio limpo. Clipes de aula salvos e vozes baixadas foram mantidos.",
+    "audio_cache_already_clear": "Nenhum cache temporário de reprodução de áudio está ativo no momento.",
+    "audio_cache_ready": "Pronto",
+    "audio_cache_saved": "Salvo no dispositivo",
+    "audio_cache_not_downloaded": "Não baixado",
+    "audio_cache_title": "Vozes offline e áudio salvo",
+    "audio_cache_lesson_clips": "Clipes de aula salvos",
+    "audio_cache_none": "Nenhum ainda",
+    "audio_cache_fast_voice": "Voz rápida",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Vozes Piper",
+    "audio_cache_saved_short": "salvo",
+    "audio_cache_whisper": "Entrada Whisper",
+    "audio_cache_storage": "Armazenamento do navegador",
+    "audio_cache_clear_buffer": "Limpar cache temporário de reprodução"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Olá! Sou o AlloBot. Vou compartilhar dicas enquanto você trabalha.",
@@ -11624,7 +11642,8 @@
     "remediation_recent_cleared": "Resultados recentes limpos. Os caches de auditoria, o progresso de lotes e páginas e os arquivos exportados são separados.",
     "remediation_recent_clear_failed": "Não foi possível remover alguns resultados recentes. Verifique o acesso ao armazenamento e tente novamente.",
     "remediation_recent_deleted": "Este resultado foi removido de Trabalhos recentes.",
-    "remediation_no_recovery_download": "O modo «Apenas esta guia» está ativado. Nenhum arquivo de recuperação foi baixado. Mantenha a guia aberta para tentar novamente."
+    "remediation_no_recovery_download": "O modo «Apenas esta guia» está ativado. Nenhum arquivo de recuperação foi baixado. Mantenha a guia aberta para tentar novamente.",
+    "pop_up_blocked_downloaded": "Pop-up bloqueado — batch-remediation-dashboard.html foi baixado para você abrir e imprimir."
   },
   "settings": {
     "immersive_options": "Opções Imersivas",
@@ -14463,7 +14482,12 @@
     "zoom_in": "Aproximar",
     "zoom_out": "Afastar",
     "blank_empty_hint": "Adicione um título de tema acima e depois escolha Adicionar seção para montar seu organizador.",
-    "placeholder_main_title": "Título do tema ou organizador..."
+    "placeholder_main_title": "Título do tema ou organizador...",
+    "add_step": "Adicionar etapa",
+    "flow_empty_hint": "Comece a montar seu fluxograma adicionando a primeira etapa.",
+    "remove_step": "Remover etapa",
+    "remove_detail": "Remover detalhe",
+    "add_detail": "Adicionar detalhe"
   },
   "scaffolds": {
     "title": "Suportes de Escrita",
@@ -20765,7 +20789,8 @@
       "remove_text_tooltip": "Remover texto/rótulos desta imagem",
       "refine_placeholder": "ex.: deixar mais fofo",
       "remove_image_aria": "Remover imagem de",
-      "upload_image_title": "Enviar imagem do dispositivo"
+      "upload_image_title": "Enviar imagem do dispositivo",
+      "read_error": "Não foi possível ler o arquivo de imagem."
     },
     "progression_label_default": "Ordem Sequencial",
     "order_by": "Ordenar por:",
@@ -21229,7 +21254,8 @@
     "student_online": "Conectado:",
     "moved_earlier": " movido para antes",
     "moved_later": " movido para depois",
-    "resource_default": "Recurso"
+    "resource_default": "Recurso",
+    "group_fallback": "Grupo"
   },
   "roster": {
     "title": "Chave da Turma",
@@ -23910,7 +23936,35 @@
     "take_home_player_word_families_di_rime_cue": "Foque no final -{rime} — palavras da mesma família compartilham esse som final.",
     "take_home_player_word_families_di_sound_cue": "Ouça o som final de cada palavra antes de escolher.",
     "take_home_player_word_scramble_slow": "Ouvir devagar",
-    "take_home_player_word_scramble_di_retry": "As caixas verdes estão no lugar certo. Diga a palavra devagar para colocar as letras restantes."
+    "take_home_player_word_scramble_di_retry": "As caixas verdes estão no lugar certo. Diga a palavra devagar para colocar as letras restantes.",
+    "live_pace_region_aria": "Ritmo dos itens da sessão ao vivo",
+    "live_pace_on": "Ritmo do professor: ATIVO",
+    "live_pace_start": "Guiar a turma no mesmo ritmo",
+    "live_pace_hint": "Manter todos os alunos conectados no mesmo item de Sons das Palavras.",
+    "live_pace_prev_aria": "Item anterior do ritmo",
+    "live_pace_select_aria": "Levar a turma para um item de palavra",
+    "live_pace_next_aria": "Próximo item do ritmo",
+    "live_pace_answered": "responderam",
+    "live_pace_synced": "Sincronizado com a turma",
+    "live_pace_release": "Liberar ritmo próprio",
+    "live_pace_released": "Turma liberada para praticar no próprio ritmo.",
+    "live_pace_announced": "Turma no item {n} de {total}",
+    "live_pace_reveal": "Revelar juntos",
+    "live_pace_revealed": "Revelado para a turma",
+    "live_pace_revealed_short": "Revelado",
+    "live_pace_revealed_announced": "Resposta revelada para a turma: {word}",
+    "live_pace_hidden_announced": "Resposta ocultada nas telas dos alunos.",
+    "present_pace_on": "Ritmo da turma: ATIVO",
+    "present_pace_start": "Guiar a turma pela lousa",
+    "student_paced_waiting": "Muito bem! Aguarde o seu professor mostrar o próximo item…",
+    "student_paced_following": "Seguindo o seu professor · Item {n} de {total}",
+    "student_paced_following_short": "Seguindo o seu professor",
+    "student_paced_moved": "O professor avançou para o item {n} de {total} em {activity}",
+    "student_paced_moved_short": "O professor avançou para o próximo item",
+    "student_paced_check_together": "Conferir juntos",
+    "student_paced_check_together_aria": "Conferir a resposta junto com o seu professor",
+    "student_paced_revealed_sr": "O professor revelou a resposta: {word}",
+    "student_paced_revealed_sr_short": "O professor revelou a resposta para conferirem juntos."
   },
   "escape_room": {
     "save_config": "Salvar Configuração",
@@ -27786,7 +27840,8 @@
     "offline_note_placeholder": "Escreva sua conclusão principal e cite um detalhe de [¶1]...",
     "source_passage_aria": "Trecho fonte da aula",
     "teachback_panel_aria": "Verificação de domínio explicando com suas palavras",
-    "teachback_placeholder": "Com minhas próprias palavras, isso funciona porque..."
+    "teachback_placeholder": "Com minhas próprias palavras, isso funciona porque...",
+    "teachback_input_label": "Explique a ideia principal com suas próprias palavras"
   },
   "blueprint": {
     "header": "Plano de Aula",
@@ -35041,6 +35096,9 @@
     },
     "narration": {
       "tool_voice_title": "Esta ferramenta lê em voz alta por padrão — clique para desativar a narração"
+    },
+    "timeline": {
+      "blurb": "Cole uma leitura — um material de história, uma biografia, a história de uma descoberta científica — e a IA encontra os eventos com data e os organiza como uma linha do tempo interativa que você pode percorrer passo a passo. Ótimo para transformar um texto denso em uma sequência clara."
     }
   },
   "behavior_lens": {
@@ -45430,7 +45488,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Avisos, entrega e atualizações",
     "weight_in_final_evaluation_1uba7pk": "Peso na avaliação final: ",
     "weight_in_final_evaluation_c37rky": "Peso na avaliação final",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "Do que tenho orgulho neste ano… contexto que quero junto às minhas classificações…",
     "what_the_documentation_shows_5puljg": "O que a documentação mostra",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "O que funcionou, que evidências sustentam isso e o que você mudaria?",
@@ -46931,7 +46989,27 @@
     "clear_student_signal": "Apagar o sinal de {name}",
     "session_count": "Alunos na sessão: {count}",
     "synced_seconds": "Última sincronização há {count} s",
-    "synced_minutes": "Última sincronização há {count} min"
+    "synced_minutes": "Última sincronização há {count} min",
+    "code_copied": "Código da sessão copiado:",
+    "copy_code_aria": "Copiar código da sessão",
+    "copy_code_title": "Copiar código da sessão sem fechar o Painel ao Vivo",
+    "connection_qr": "Conexão e QR",
+    "resume_screens_title": "Retomar telas dos alunos",
+    "eyes_up_title": "Pausar telas dos alunos com o aviso Olhos à frente",
+    "unlock_room_title": "Permitir que novos alunos entrem",
+    "lock_room_title": "Trancar a sala para impedir a entrada de novos alunos",
+    "room_locked": "Trancada",
+    "lock_room": "Trancar sala",
+    "hand_chime_on_title": "Um sino suave toca quando um aluno levanta a mão",
+    "hand_chime_off_title": "Ativar um sino suave quando um aluno levantar a mão",
+    "hand_chime": "Sino de mão",
+    "forget_student_title": "Esquecer aluno desconectado da lista da turma",
+    "remove_student_title": "Remover aluno desta sessão ao vivo",
+    "forget_student": "Esquecer",
+    "remove_student": "Remover",
+    "ws_paced_active": "Sons das Palavras ritmado",
+    "item_label": "Item",
+    "open_word_sounds": "Abrir Sons das Palavras"
   },
   "live_lesson": {
     "activity_pulse": "Pulso da atividade",
@@ -47084,7 +47162,16 @@
       "send_needs_time": "Enviar para estudantes que precisam de tempo ({count})",
       "groups_active_summary": "{count} grupos ativos",
       "saved_presets_count": "{count} predefinições salvas"
-    }
+    },
+    "debrief_saved_html": "Resumo da aula em HTML com privacidade protegida salvo.",
+    "debrief_save_failed": "Não foi possível salvar o resumo da aula em HTML.",
+    "debrief_copied": "Resumo da aula com privacidade protegida copiado.",
+    "debrief_copy_failed": "Não foi possível copiar o resumo da aula.",
+    "spoken_walkthrough": "Prévia do roteiro falado (privado)",
+    "save_debrief_html_aria": "Salvar resumo da aula em HTML com privacidade protegida",
+    "save_debrief_html": "📄 Salvar resumo HTML",
+    "copy_debrief_aria": "Copiar resumo da aula com privacidade protegida",
+    "copy_debrief": "📋 Copiar resumo"
   },
   "live_signals": {
     "button": "✋ Sinal",
@@ -47227,7 +47314,9 @@
     "results": "Resultados",
     "run": "Executar verificação da plataforma",
     "storage_probe": "Testar armazenamento do dispositivo",
-    "storage_probe_hint": "Testar armazenamento do dispositivo apenas verifica se este navegador consegue manter dados. Para ver, restaurar ou apagar seus pacotes de recursos salvos, use Armazenamento local e downloads acima."
+    "storage_probe_hint": "Testar armazenamento do dispositivo apenas verifica se este navegador consegue manter dados. Para ver, restaurar ou apagar seus pacotes de recursos salvos, use Armazenamento local e downloads acima.",
+    "copied": "Copiado",
+    "copy_failed": "Falha ao copiar"
   },
   "ptour": {
     "altformats_text": "O mesmo conteúdo acessível como texto pronto para braille, ePub para leitores digitais, texto simples e Markdown.\n**Por que isso importa:** acessibilidade não é um único formato — um estudante com baixa visão pode preferir o texto adaptável do ePub, enquanto o transcritor de braille do seu distrito precisa do arquivo pronto para braille como ponto de partida. Esse é o tour — o botão ? oferece ajuda botão a botão em qualquer lugar.",
@@ -48660,7 +48749,11 @@
     "admin_autofill": "Token de administrador (preenchido ao copiar o script ou ao colar um token existente)",
     "update_setup_notice": "Atualize para a versão v{version} para simplificar a configuração do administrador e corrigir problemas de segurança e privacidade. Os tokens, arquivos do Drive e dados da turma existentes são preservados. Mantenha o mesmo URL de implementação.",
     "live_retry": "Não foi possível carregar a Caixa de Entrada ao vivo. Tentando novamente automaticamente.",
-    "pack_shared": "Seu professor compartilhou {count} recursos — explore-os no seu pacote."
+    "pack_shared": "Seu professor compartilhou {count} recursos — explore-os no seu pacote.",
+    "forget_student_title": "Esquecer da lista da turma",
+    "remove_student_title": "Remover da sessão ao vivo",
+    "forget_student": "Esquecer",
+    "remove_student": "Remover"
   },
   "standards_finder": {
     "ambiguous_framework": "Múltiplas correspondências exatas. Escolha o referencial desejado.",

@@ -178,3 +178,6 @@
 @media (prefers-contrast: more) {
     .tool-noscript-note, .mobile-nav .mobile-nav-group a.mobile-nav-cta { border-width: 2px; }
 }
+@media print {
+    .mobile-nav, .mobile-nav-group, .footer-link-groups, .tool-noscript-note { display: none !important; }
+}

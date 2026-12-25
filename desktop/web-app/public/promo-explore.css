@@ -1,0 +1,44 @@
+.explore-links { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 22px; margin-bottom:12px }
+.explore-links a, .role-story li a { display:inline-block; color:var(--site-accent,#3730a3); font-weight:700; text-decoration:underline; text-underline-offset:4px; padding:9px 0 }
+.cycle-scene { display:block; width:100%; height:auto; border-radius:14px; margin-top:16px }
+.cycle-audio { display:block; width:100%; max-width:100%; margin-bottom:14px }
+.home-example-glossary { counter-reset:stage }
+.home-example-glossary dt::before { counter-increment:stage; content:counter(stage); display:inline-grid; place-items:center; width:1.65em; height:1.65em; border-radius:50%; color:white; background:#242960; margin-inline-end:8px }
+#bilingual-reading, .role-picker, #tutorials { scroll-margin-top:96px }
+.cycle-pairs p[lang] { border-inline-start:3px solid #0f766e; padding-inline-start:12px; font-weight:650; margin:4px 0 16px }
+.cycle-check { border:0; min-width:0; margin-bottom:18px }
+.cycle-check legend { font-weight:750; margin-bottom:6px }
+.cycle-check button { display:block; width:100%; text-align:start; font:inherit; padding:10px; margin-top:6px; color:inherit; background:transparent; border:1px solid currentColor; border-radius:9px; cursor:pointer }
+.cycle-check button[aria-pressed=true] { background:#312e81; color:white; font-weight:700 }
+.cycle-check p { margin-top:12px; font-weight:650 }
+.role-picker { padding:48px 24px; background:var(--site-surface-alt,#f2f6fd); color:var(--site-ink,#162440) }
+.role-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:26px }
+.role-heading h2 { font-size:clamp(1.7rem,3.2vw,2.3rem); font-weight:750 }
+.role-heading label { font-size:.92rem; font-weight:700; max-width:100% }
+.role-heading select { display:block; max-width:100%; margin-top:6px; background:var(--site-surface,white); color:inherit; border:1px solid currentColor; border-radius:10px; padding:12px; font:inherit; font-size:1rem }
+.role-story:not([hidden]) { display:grid; gap:clamp(20px,5vw,72px); grid-template-columns:1.15fr 1fr; align-items:center; line-height:1.6; margin:20px 0 }
+.role-story h3 { font-size:clamp(1.4rem,2.3vw,1.9rem); line-height:1.25; margin:8px 0 12px }
+.role-story ul { display:flex; gap:2px 18px; flex-wrap:wrap; list-style:none; margin-top:12px; padding:0 }
+.role-preview { display:block; background:#152345; border-radius:18px; padding:9px; box-shadow:0 14px 32px #17255421; color:white; font-weight:650; text-align:center }
+.role-preview img { display:block; width:100%; height:auto; border-radius:10px }
+.role-preview span { display:block; padding:10px 4px 2px }
+.role-picker :focus-visible, .cycle-check button:focus-visible { outline:3px solid currentColor; outline-offset:3px }
+.role-picker .role-preview:focus-visible, .cycle-check button:focus-visible { outline-color:var(--site-ink,#162440) }
+@media(max-width:760px){ .role-story:not([hidden]) { grid-template-columns:minmax(0,1fr) } .role-picker { padding:30px 20px } }
+@media(prefers-reduced-motion:no-preference){
+    .role-story:not([hidden]) { animation:role-in .22s ease-out }
+    @keyframes role-in { from { opacity:.45; transform:translateY(5px) } }
+}
+@media(forced-colors:active){
+    .role-picker, .role-preview { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important; box-shadow:none !important }
+    .cycle-check button[aria-pressed=true] { background:Highlight !important; color:HighlightText !important; border-color:Highlight !important }
+    .role-picker :focus-visible, .cycle-check button:focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media print {
+    .cycle-audio, .role-heading label, .explore-links { display:none !important }
+    .role-picker { background:#ffffff !important; color:#0f172a !important; padding:16px 0 !important }
+    .role-preview { background:#ffffff !important; color:#0f172a !important; border:1px solid #94a3b8 !important; box-shadow:none !important }
+}

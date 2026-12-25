@@ -38,6 +38,12 @@ const _GLOBAL_LEVEL_UP_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-global-level-up="true"],
+  div.fixed:has(> [data-global-level-up="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-global-level-up="true"] .allo-docsuite,
   [data-global-level-up="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -277,7 +283,7 @@ function GlobalLevelUpModal({
     {
       "data-global-level-up": "true",
       role: "presentation",
-      className: "fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-500 motion-reduce:animate-none",
+      className: "no-print print:hidden fixed inset-0 z-[200] flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-500 motion-reduce:animate-none",
       onMouseDown: (event) => {
         pointerStartedInsideRef.current = event.target !== event.currentTarget;
       },
@@ -307,7 +313,7 @@ function GlobalLevelUpModal({
         onClick: (event) => event.stopPropagation()
       },
       /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "absolute inset-0 opacity-20 bg-[radial-gradient(circle,rgba(250,204,21,1)0%,rgba(255,255,255,0)70%)] animate-pulse motion-reduce:animate-none" }),
-      /* @__PURE__ */ React.createElement("div", { className: "relative z-10" }, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "w-24 h-24 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg border-4 border-white relative" }, /* @__PURE__ */ React.createElement(Trophy, { size: 48, className: "text-indigo-900 fill-current animate-bounce motion-reduce:animate-none" }), /* @__PURE__ */ React.createElement("div", { className: "absolute -top-2 -right-2 bg-indigo-900 text-yellow-300 text-xs font-black px-2 py-1 rounded-full border-2 border-white transform rotate-12 motion-reduce:transform-none" }, t("common.new_badge"))), /* @__PURE__ */ React.createElement("h2", { id: "global-level-up-title", className: "text-3xl sm:text-4xl font-black text-indigo-900 mb-2 uppercase tracking-tight drop-shadow-sm" }, t("feedback.level_up_title")), /* @__PURE__ */ React.createElement("p", { id: "global-level-up-description", className: "text-indigo-800 font-bold text-lg mb-6" }, t("feedback.level_reached", { level: safeLevel })), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-50 rounded-xl p-4 mb-8 border border-indigo-200 shadow-inner" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs text-indigo-800 font-bold uppercase tracking-wider mb-1 flex justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", null, t("feedback.next_milestone")), /* @__PURE__ */ React.createElement("span", null, xpPercent, "%")), /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { className: "relative z-10" }, /* @__PURE__ */ React.createElement("div", { "aria-hidden": "true", className: "w-24 h-24 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg border-4 border-white relative" }, /* @__PURE__ */ React.createElement(Trophy, { size: 48, className: "text-indigo-900 fill-current animate-bounce motion-reduce:animate-none" }), /* @__PURE__ */ React.createElement("div", { className: "absolute -top-2 -end-2 bg-indigo-900 text-yellow-300 text-xs font-black px-2 py-1 rounded-full border-2 border-white transform rotate-12 motion-reduce:transform-none" }, t("common.new_badge"))), /* @__PURE__ */ React.createElement("h2", { id: "global-level-up-title", className: "text-3xl sm:text-4xl font-black text-indigo-900 mb-2 uppercase tracking-tight drop-shadow-sm" }, t("feedback.level_up_title")), /* @__PURE__ */ React.createElement("p", { id: "global-level-up-description", className: "text-indigo-800 font-bold text-lg mb-6" }, t("feedback.level_reached", { level: safeLevel })), /* @__PURE__ */ React.createElement("div", { className: "bg-indigo-50 rounded-xl p-4 mb-8 border border-indigo-200 shadow-inner" }, /* @__PURE__ */ React.createElement("div", { className: "text-xs text-indigo-800 font-bold uppercase tracking-wider mb-1 flex justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", null, t("feedback.next_milestone")), /* @__PURE__ */ React.createElement("span", null, xpPercent, "%")), /* @__PURE__ */ React.createElement(
         "div",
         {
           className: "w-full bg-indigo-200 rounded-full h-3 overflow-hidden border border-indigo-300",

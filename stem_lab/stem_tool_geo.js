@@ -2249,17 +2249,857 @@ window.StemLab = window.StemLab || {
       diagnoseAngleSortMisconception: diagnoseAngleSortMisconception,
       detectTheoremsPure: detectTheoremsPure,
       evaluateGeometryProofStep: evaluateGeometryProofStep,
-      evaluateMeasurementPrediction: evaluateMeasurementPrediction
+      evaluateMeasurementPrediction: evaluateMeasurementPrediction,
+      analyzeAffineTransform2D: analyzeAffineTransform2D,
+      classifyConicSection: classifyConicSection
     });
+
+    function _geoFinite(v, fb) {
+      var n = Number(v);
+      return (typeof n === 'number' && isFinite(n)) ? n : fb;
+    }
+
+    function _geoParseMatrix2D(matrix) {
+      if (Array.isArray(matrix)) {
+        if (Array.isArray(matrix[0]) && Array.isArray(matrix[1])) {
+          return [
+            [_geoFinite(matrix[0][0], 1), _geoFinite(matrix[0][1], 0)],
+            [_geoFinite(matrix[1][0], 0), _geoFinite(matrix[1][1], 1)]
+          ];
+        }
+        if (matrix.length >= 4) {
+          return [
+            [_geoFinite(matrix[0], 1), _geoFinite(matrix[1], 0)],
+            [_geoFinite(matrix[2], 0), _geoFinite(matrix[3], 1)]
+          ];
+        }
+      } else if (matrix && typeof matrix === 'object') {
+        return [
+          [_geoFinite(matrix.a, 1), _geoFinite(matrix.b, 0)],
+          [_geoFinite(matrix.c, 0), _geoFinite(matrix.d, 1)]
+        ];
+      }
+      return [[1, 0], [0, 1]];
+    }
+
+    function _geoSignedPolygonArea(pts) {
+      if (!Array.isArray(pts) || pts.length < 3) return 0;
+      var sum = 0;
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        var q = pts[(i + 1) % pts.length];
+        sum += p.x * q.y - q.x * p.y;
+      }
+      return 0.5 * sum;
+    }
+
+    function analyzeAffineTransform2D(opts) {
+      var cfg = (opts && typeof opts === 'object') ? opts : {};
+      var M = _geoParseMatrix2D(cfg.matrix);
+      var a = M[0][0], b = M[0][1], c = M[1][0], d = M[1][1];
+      var tx = 0, ty = 0;
+      if (Array.isArray(cfg.translation) && cfg.translation.length >= 2) {
+        tx = _geoFinite(cfg.translation[0], 0);
+        ty = _geoFinite(cfg.translation[1], 0);
+      } else if (cfg.translation && typeof cfg.translation === 'object') {
+        tx = _geoFinite(cfg.translation.x, 0);
+        ty = _geoFinite(cfg.translation.y, 0);
+      }
+
+      var rawPoly = Array.isArray(cfg.polygon) && cfg.polygon.length >= 3
+        ? cfg.polygon
+        : [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }];
+      var inputPolygon = rawPoly.map(function(pt) {
+        if (Array.isArray(pt)) return { x: _geoFinite(pt[0], 0), y: _geoFinite(pt[1], 0) };
+        return { x: _geoFinite(pt && pt.x, 0), y: _geoFinite(pt && pt.y, 0) };
+      });
+      var transformedPolygon = inputPolygon.map(function(pt) {
+        return { x: a * pt.x + b * pt.y + tx, y: c * pt.x + d * pt.y + ty };
+      });
+
+      var determinant = a * d - b * c;
+      var absDeterminant = Math.abs(determinant);
+      var trace = a + d;
+      var eps = 1e-9;
+      var isSingular = absDeterminant < eps;
+      var orientationPreserved = determinant > eps;
+      var reflectionFlip = determinant < -eps;
+      var orientation = isSingular ? 'degenerate' : (reflectionFlip ? 'reversed' : 'preserved');
+
+      // Gram matrix G = M^T * M for rigid isometry check (M^T M = I)
+      var g11 = a * a + c * c;
+      var g12 = a * b + c * d;
+      var g22 = b * b + d * d;
+      var isometryResidual = Math.max(Math.abs(g11 - 1), Math.abs(g12), Math.abs(g22 - 1));
+      var isIsometry = isometryResidual < 1e-6;
+      var isProperRotation = isIsometry && orientationPreserved;
+      var isReflectionIsometry = isIsometry && reflectionFlip;
+      var isAreaPreserving = Math.abs(absDeterminant - 1) < 1e-6;
+
+      // QR / Shear-Scale decomposition: M = R(theta) * [[sx, sx*k], [0, signedSy]]
+      var r11 = Math.sqrt(g11);
+      var rotationRad = r11 > 1e-12 ? Math.atan2(c, a) : 0;
+      var rotationDeg = rotationRad * 180 / Math.PI;
+      var scaleX = r11;
+      var r12 = r11 > 1e-12 ? (a * b + c * d) / r11 : 0;
+      var signedScaleY = r11 > 1e-12 ? determinant / r11 : Math.sqrt(g22);
+      var scaleY = Math.abs(signedScaleY);
+      var shearFactor = r11 > 1e-12 ? r12 / r11 : 0;
+
+      // Exact singular values sigma_1 >= sigma_2 >= 0 of M (sigma_1 * sigma_2 = |det(M)|)
+      var frobSq = g11 + g22;
+      var disc = Math.sqrt(Math.max(0, frobSq * frobSq - 4 * determinant * determinant));
+      var sigma1 = Math.sqrt(Math.max(0, 0.5 * (frobSq + disc)));
+      var sigma2 = Math.sqrt(Math.max(0, 0.5 * (frobSq - disc)));
+
+      var originalSignedArea = _geoSignedPolygonArea(inputPolygon);
+      var transformedSignedArea = _geoSignedPolygonArea(transformedPolygon);
+      var originalArea = Math.abs(originalSignedArea);
+      var transformedArea = Math.abs(transformedSignedArea);
+      var areaResidual = Math.abs(transformedSignedArea - determinant * originalSignedArea);
+
+      var transformKind = 'general-affine';
+      if (isSingular) {
+        transformKind = 'singular-collapse';
+      } else if (Math.abs(a - 1) < 1e-6 && Math.abs(b) < 1e-6 && Math.abs(c) < 1e-6 && Math.abs(d - 1) < 1e-6) {
+        transformKind = 'identity';
+      } else if (isProperRotation) {
+        transformKind = 'rotation';
+      } else if (isReflectionIsometry) {
+        transformKind = 'reflection';
+      } else if (Math.abs(b) < 1e-6 && Math.abs(c) < 1e-6) {
+        transformKind = Math.abs(Math.abs(a) - Math.abs(d)) < 1e-6 ? 'uniform-scale' : 'anisotropic-scale';
+      } else if (Math.abs(shearFactor) > 1e-6 && Math.abs(scaleX - 1) < 1e-6 && Math.abs(scaleY - 1) < 1e-6 && Math.abs(rotationDeg) < 1e-4) {
+        transformKind = 'shear';
+      }
+
+      return {
+        matrix: [[a, b], [c, d]],
+        translation: [tx, ty],
+        basisI: { x: a, y: c },
+        basisJ: { x: b, y: d },
+        determinant: determinant,
+        absDeterminant: absDeterminant,
+        areaScaleFactor: absDeterminant,
+        trace: trace,
+        orientation: orientation,
+        orientationPreserved: orientationPreserved,
+        reflectionFlip: reflectionFlip,
+        isSingular: isSingular,
+        rank: isSingular ? ((Math.abs(a) + Math.abs(b) + Math.abs(c) + Math.abs(d)) < eps ? 0 : 1) : 2,
+        isIsometry: isIsometry,
+        isOrthogonal: isIsometry,
+        isProperRotation: isProperRotation,
+        isReflectionIsometry: isReflectionIsometry,
+        isAreaPreserving: isAreaPreserving,
+        isometryResidual: isometryResidual,
+        gramMatrix: [[g11, g12], [g12, g22]],
+        decomposition: {
+          rotationRad: rotationRad,
+          rotationDeg: rotationDeg,
+          scaleX: scaleX,
+          scaleY: scaleY,
+          signedScaleY: signedScaleY,
+          shearFactor: shearFactor,
+          reflectedInY: signedScaleY < -eps,
+          singularValues: [sigma1, sigma2]
+        },
+        inputPolygon: inputPolygon,
+        transformedPolygon: transformedPolygon,
+        originalSignedArea: originalSignedArea,
+        transformedSignedArea: transformedSignedArea,
+        originalArea: originalArea,
+        transformedArea: transformedArea,
+        areaResidual: areaResidual,
+        transformKind: transformKind
+      };
+    }
+
+    function classifyConicSection(opts) {
+      var cfg = (opts && typeof opts === 'object') ? opts : {};
+      var eRaw = _geoFinite(cfg.eccentricity != null ? cfg.eccentricity : cfg.e, 0);
+      var e = Math.max(0, eRaw);
+      var a = Math.max(0.05, _geoFinite(cfg.semiMajor != null ? cfg.semiMajor : cfg.a, 2));
+      var eps = 1e-9;
+
+      var type, semiMinor, focalDistance, semiLatusRectum, directrixDistance, foci, vertices, directrices;
+      var area = Infinity, asymptoteSlope = null, bounded = false, closed = false, equationText = '';
+      var samplePoints = [];
+      var maxFocusDirectrixError = 0;
+
+      if (e < eps) {
+        type = 'circle';
+        e = 0;
+        semiMinor = a;
+        focalDistance = 0;
+        semiLatusRectum = a;
+        directrixDistance = Infinity;
+        foci = [{ x: 0, y: 0 }];
+        vertices = [{ x: -a, y: 0 }, { x: a, y: 0 }];
+        directrices = [];
+        area = Math.PI * a * a;
+        bounded = true;
+        closed = true;
+        equationText = 'x\u00B2 + y\u00B2 = ' + (a * a).toFixed(2);
+        for (var ci = 0; ci < 36; ci++) {
+          var th = (ci / 36) * 2 * Math.PI;
+          var cx = a * Math.cos(th), cy = a * Math.sin(th);
+          samplePoints.push({ x: cx, y: cy });
+          maxFocusDirectrixError = Math.max(maxFocusDirectrixError, Math.abs(Math.hypot(cx, cy) - a));
+        }
+      } else if (e < 1 - eps) {
+        type = 'ellipse';
+        focalDistance = e * a;
+        semiMinor = a * Math.sqrt(Math.max(0, 1 - e * e));
+        semiLatusRectum = a * (1 - e * e);
+        directrixDistance = a / e;
+        foci = [{ x: -focalDistance, y: 0 }, { x: focalDistance, y: 0 }];
+        vertices = [{ x: -a, y: 0 }, { x: a, y: 0 }];
+        directrices = [-directrixDistance, directrixDistance];
+        area = Math.PI * a * semiMinor;
+        bounded = true;
+        closed = true;
+        equationText = 'x\u00B2/' + (a * a).toFixed(2) + ' + y\u00B2/' + (semiMinor * semiMinor).toFixed(2) + ' = 1';
+        for (var ei = 0; ei < 36; ei++) {
+          var eth = (ei / 36) * 2 * Math.PI;
+          var ex = a * Math.cos(eth), ey = semiMinor * Math.sin(eth);
+          samplePoints.push({ x: ex, y: ey });
+          var dF = Math.hypot(ex - focalDistance, ey);
+          var dD = Math.abs(directrixDistance - ex);
+          if (dD > 1e-9) maxFocusDirectrixError = Math.max(maxFocusDirectrixError, Math.abs(dF / dD - e));
+        }
+      } else if (Math.abs(e - 1) <= eps) {
+        type = 'parabola';
+        e = 1;
+        var p = a / 2;
+        semiMinor = null;
+        focalDistance = p;
+        semiLatusRectum = 2 * p;
+        directrixDistance = p;
+        foci = [{ x: p, y: 0 }];
+        vertices = [{ x: 0, y: 0 }];
+        directrices = [-p];
+        equationText = 'y\u00B2 = ' + (4 * p).toFixed(2) + 'x';
+        for (var pi = -12; pi <= 12; pi++) {
+          var py = (pi / 12) * (2.2 * a);
+          var px = (py * py) / (4 * p);
+          samplePoints.push({ x: px, y: py });
+          var pF = Math.hypot(px - p, py);
+          var pD = Math.abs(px + p);
+          if (pD > 1e-9) maxFocusDirectrixError = Math.max(maxFocusDirectrixError, Math.abs(pF / pD - 1));
+        }
+      } else {
+        type = 'hyperbola';
+        focalDistance = e * a;
+        semiMinor = a * Math.sqrt(Math.max(0, e * e - 1));
+        semiLatusRectum = a * (e * e - 1);
+        directrixDistance = a / e;
+        asymptoteSlope = semiMinor / a;
+        foci = [{ x: -focalDistance, y: 0 }, { x: focalDistance, y: 0 }];
+        vertices = [{ x: -a, y: 0 }, { x: a, y: 0 }];
+        directrices = [-directrixDistance, directrixDistance];
+        equationText = 'x\u00B2/' + (a * a).toFixed(2) + ' \u2212 y\u00B2/' + (semiMinor * semiMinor).toFixed(2) + ' = 1';
+        for (var hi = -10; hi <= 10; hi++) {
+          var tParam = (hi / 10) * 1.35;
+          var hx = a * Math.cosh(tParam);
+          var hy = semiMinor * Math.sinh(tParam);
+          samplePoints.push({ x: hx, y: hy });
+          var hF = Math.hypot(hx - focalDistance, hy);
+          var hD = Math.abs(hx - directrixDistance);
+          if (hD > 1e-9) maxFocusDirectrixError = Math.max(maxFocusDirectrixError, Math.abs(hF / hD - e));
+        }
+      }
+
+      return {
+        type: type,
+        eccentricity: e,
+        semiMajor: a,
+        semiMinor: semiMinor,
+        focalDistance: focalDistance,
+        focalLength: type === 'parabola' ? focalDistance : null,
+        semiLatusRectum: semiLatusRectum,
+        directrixDistance: directrixDistance,
+        focusToDirectrix: isFinite(directrixDistance)
+          ? (type === 'parabola' ? 2 * focalDistance : Math.abs(directrixDistance - focalDistance))
+          : Infinity,
+        foci: foci,
+        vertices: vertices,
+        directrices: directrices,
+        asymptoteSlope: asymptoteSlope,
+        area: area,
+        bounded: bounded,
+        closed: closed,
+        equationText: equationText,
+        focusDirectrixRatio: e,
+        maxFocusDirectrixError: maxFocusDirectrixError,
+        samplePoints: samplePoints
+      };
+    }
   })();
+
+  function _geoClampedDpr() {
+    var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio))
+      ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _geoIsReducedMotion(propRM) {
+    if (propRM === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+        if (typeof document.querySelector === 'function' && document.querySelector('.reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq && mq.matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _geoStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000',
+        canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff',
+        muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00',
+        buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#00ff00',
+        grid: '#475569',
+        axis: '#ffffff',
+        posFill: 'rgba(0,255,0,0.22)',
+        posStroke: '#00ff00',
+        negFill: 'rgba(255,0,255,0.24)',
+        negStroke: '#ff66ff',
+        singStroke: '#ffff00',
+        basisI: '#00ffff',
+        basisJ: '#ffff00',
+        conic: '#00ff00'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#0f172a',
+        canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc',
+        muted: (p && p.muted) || '#94a3b8',
+        border: (p && p.border) || '#334155',
+        buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        grid: '#1e293b',
+        axis: '#94a3b8',
+        posFill: 'rgba(45,212,191,0.24)',
+        posStroke: '#2dd4bf',
+        negFill: 'rgba(244,114,182,0.26)',
+        negStroke: '#f472b6',
+        singStroke: '#fbbf24',
+        basisI: '#38bdf8',
+        basisJ: '#fbbf24',
+        conic: '#a78bfa'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#f8fafc',
+      canvas: (p && p.canvas) || '#ffffff',
+      ink: (p && p.ink) || '#0f172a',
+      muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1',
+      buttonBg: (p && p.buttonBg) || '#f1f5f9',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      grid: '#e2e8f0',
+      axis: '#475569',
+      posFill: 'rgba(13,148,136,0.18)',
+      posStroke: '#0f766e',
+      negFill: 'rgba(190,24,93,0.20)',
+      negStroke: '#be185d',
+      singStroke: '#b45309',
+      basisI: '#0284c7',
+      basisJ: '#b45309',
+      conic: '#6d28d9'
+    };
+  }
+
+  var GEO_AFFINE_PRESETS = [
+    { id: 'identity', label: 'Identity', m: [1, 0, 0, 1], e: 0 },
+    { id: 'rot45', label: 'Rotate 45\u00B0', m: [0.71, -0.71, 0.71, 0.71], e: 0.6 },
+    { id: 'shear', label: 'Shear k=1', m: [1, 1, 0, 1], e: 1.0 },
+    { id: 'reflect', label: 'Reflect y=x', m: [0, 1, 1, 0], e: 1.4 },
+    { id: 'scale', label: 'Scale 2\u00D71.5', m: [2, 0, 0, 1.5], e: 0.8 },
+    { id: 'singular', label: 'Singular det=0', m: [1.5, 1.5, 0.5, 0.5], e: 1.8 }
+  ];
+
+  function GeoAffineDeterminantCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var propRM = !!(props && props.reduceMotion);
+    var pal = _geoStemPalette(isDark, isContrast);
+
+    var stM = React.useState([1.4, 0.6, 0.2, 1.2]), mat = stM[0], setMat = stM[1];
+    var stMode = React.useState('affine'), mode = stMode[0], setMode = stMode[1];
+    var stEcc = React.useState(0.6), ecc = stEcc[0], setEcc = stEcc[1];
+    var stSemi = React.useState(2.0), semiMajor = stSemi[0], setSemiMajor = stSemi[1];
+    var stPreset = React.useState('custom'), activePreset = stPreset[0], setActivePreset = stPreset[1];
+    var stWidth = React.useState(520), boxW = stWidth[0], setBoxW = stWidth[1];
+    var stDesc = React.useState(''), gaDesc = stDesc[0], setGaDesc = stDesc[1];
+    var stStep = React.useState(0), stepIdx = stStep[0], setStepIdx = stStep[1];
+    var stPlay = React.useState(false), isSonifying = stPlay[0], setIsSonifying = stPlay[1];
+    var stMorph = React.useState(1), morphT = stMorph[0], setMorphT = stMorph[1];
+    var stAnim = React.useState(false), animating = stAnim[0], setAnimating = stAnim[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var analysis = GEO_ENGINE.analyzeAffineTransform2D({ matrix: mat });
+    var conic = GEO_ENGINE.classifyConicSection({ eccentricity: ecc, semiMajor: semiMajor });
+
+    var gaSamples = mode === 'affine'
+      ? analysis.transformedPolygon.map(function(pt, idx) { return { x: pt.x, y: pt.y, label: 'V' + idx }; })
+      : conic.samplePoints.slice(0, 24).map(function(pt, idx) { return { x: pt.x, y: pt.y, label: 'P' + idx }; });
+
+    React.useEffect(function() {
+      var el = wrapRef.current;
+      if (!el) return;
+      var measure = function() {
+        var w = el.clientWidth || 520;
+        setBoxW(Math.max(260, Math.min(820, Math.round(w))));
+      };
+      measure();
+      var ro = (typeof ResizeObserver === 'function')
+        ? new ResizeObserver(measure)
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? new window.ResizeObserver(measure) : null);
+      if (ro) {
+        ro.observe(el);
+        return function() { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function() { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function() {
+      if (!animating) return undefined;
+      if (_geoIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+        setMorphT(1);
+        setAnimating(false);
+        return undefined;
+      }
+      var rafId = null;
+      var t0 = null;
+      var step = function(now) {
+        if (_geoIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+          setMorphT(1);
+          setAnimating(false);
+          return;
+        }
+        if (t0 === null) t0 = now;
+        var prog = Math.min(1, (now - t0) / 1400);
+        setMorphT(prog);
+        if (prog < 1) {
+          rafId = window.requestAnimationFrame(step);
+        } else {
+          setAnimating(false);
+        }
+      };
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        setMorphT(1);
+        setAnimating(false);
+      }
+      return function() {
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+      };
+    }, [animating, propRM]);
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, boxW);
+      var cssH = 260;
+      var dpr = _geoClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      canvas.setAttribute('data-geo-affine-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var cx = cssW * 0.5;
+      var cy = cssH * 0.52;
+      var scale = Math.min(cssW, cssH) * 0.14;
+      var toX = function(x) { return cx + x * scale; };
+      var toY = function(y) { return cy - y * scale; };
+
+      // Grid
+      ctx2.strokeStyle = pal.grid;
+      ctx2.lineWidth = 1;
+      for (var gx = -6; gx <= 6; gx++) {
+        ctx2.beginPath(); ctx2.moveTo(toX(gx), 8); ctx2.lineTo(toX(gx), cssH - 8); ctx2.stroke();
+      }
+      for (var gy = -4; gy <= 4; gy++) {
+        ctx2.beginPath(); ctx2.moveTo(8, toY(gy)); ctx2.lineTo(cssW - 8, toY(gy)); ctx2.stroke();
+      }
+      // Axes
+      ctx2.strokeStyle = pal.axis;
+      ctx2.lineWidth = 1.5;
+      ctx2.beginPath(); ctx2.moveTo(8, cy); ctx2.lineTo(cssW - 8, cy); ctx2.stroke();
+      ctx2.beginPath(); ctx2.moveTo(cx, 8); ctx2.lineTo(cx, cssH - 8); ctx2.stroke();
+
+      if (mode === 'affine') {
+        var tMix = Math.max(0, Math.min(1, morphT));
+        var curM = [
+          1 + (mat[0] - 1) * tMix,
+          mat[1] * tMix,
+          mat[2] * tMix,
+          1 + (mat[3] - 1) * tMix
+        ];
+        var curA = GEO_ENGINE.analyzeAffineTransform2D({ matrix: curM });
+
+        // Original unit square dashed
+        ctx2.save();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 4]);
+        ctx2.strokeStyle = pal.muted;
+        ctx2.lineWidth = 1.5;
+        ctx2.beginPath();
+        curA.inputPolygon.forEach(function(pt, i) {
+          if (i === 0) ctx2.moveTo(toX(pt.x), toY(pt.y));
+          else ctx2.lineTo(toX(pt.x), toY(pt.y));
+        });
+        ctx2.closePath();
+        ctx2.stroke();
+        ctx2.restore();
+
+        // Transformed unit parallelogram shaded by determinant sign
+        ctx2.fillStyle = curA.isSingular ? 'rgba(251,191,36,0.22)' : (curA.reflectionFlip ? pal.negFill : pal.posFill);
+        ctx2.strokeStyle = curA.isSingular ? pal.singStroke : (curA.reflectionFlip ? pal.negStroke : pal.posStroke);
+        ctx2.lineWidth = 2.5;
+        ctx2.beginPath();
+        curA.transformedPolygon.forEach(function(pt, i) {
+          if (i === 0) ctx2.moveTo(toX(pt.x), toY(pt.y));
+          else ctx2.lineTo(toX(pt.x), toY(pt.y));
+        });
+        ctx2.closePath();
+        ctx2.fill();
+        ctx2.stroke();
+
+        // Basis vectors e1' and e2'
+        var drawVec = function(vx, vy, col, lbl) {
+          ctx2.strokeStyle = col;
+          ctx2.fillStyle = col;
+          ctx2.lineWidth = 2.5;
+          ctx2.beginPath(); ctx2.moveTo(toX(0), toY(0)); ctx2.lineTo(toX(vx), toY(vy)); ctx2.stroke();
+          ctx2.beginPath(); ctx2.arc(toX(vx), toY(vy), 4.5, 0, Math.PI * 2); ctx2.fill();
+          if (typeof ctx2.fillText === 'function') {
+            ctx2.font = 'bold 11px system-ui, sans-serif';
+            ctx2.fillText(lbl, toX(vx) + 6, toY(vy) - 4);
+          }
+        };
+        drawVec(curA.basisI.x, curA.basisI.y, pal.basisI, 'e\u2081\u2032');
+        drawVec(curA.basisJ.x, curA.basisJ.y, pal.basisJ, 'e\u2082\u2032');
+      } else {
+        // Conic section focus-directrix visualizer
+        ctx2.strokeStyle = pal.conic;
+        ctx2.lineWidth = 2.5;
+        ctx2.beginPath();
+        conic.samplePoints.forEach(function(pt, i) {
+          if (i === 0) ctx2.moveTo(toX(pt.x), toY(pt.y));
+          else ctx2.lineTo(toX(pt.x), toY(pt.y));
+        });
+        if (conic.closed) ctx2.closePath();
+        ctx2.stroke();
+        if (conic.type === 'hyperbola') {
+          ctx2.beginPath();
+          conic.samplePoints.forEach(function(pt, i) {
+            if (i === 0) ctx2.moveTo(toX(-pt.x), toY(pt.y));
+            else ctx2.lineTo(toX(-pt.x), toY(pt.y));
+          });
+          ctx2.stroke();
+        }
+        // Directrices
+        ctx2.save();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([6, 4]);
+        ctx2.strokeStyle = pal.basisJ;
+        ctx2.lineWidth = 1.6;
+        conic.directrices.forEach(function(dx) {
+          var px = toX(dx);
+          if (px > 4 && px < cssW - 4) {
+            ctx2.beginPath(); ctx2.moveTo(px, 10); ctx2.lineTo(px, cssH - 10); ctx2.stroke();
+          }
+        });
+        ctx2.restore();
+        // Foci
+        ctx2.fillStyle = pal.basisI;
+        conic.foci.forEach(function(f) {
+          ctx2.beginPath(); ctx2.arc(toX(f.x), toY(f.y), 5, 0, Math.PI * 2); ctx2.fill();
+        });
+      }
+
+      // Active stepped point indicator
+      if (gaSamples.length > 0) {
+        var sp = gaSamples[stepIdx % gaSamples.length];
+        ctx2.strokeStyle = pal.ink;
+        ctx2.lineWidth = 2;
+        ctx2.beginPath(); ctx2.arc(toX(sp.x), toY(sp.y), 7, 0, Math.PI * 2); ctx2.stroke();
+      }
+    }, [boxW, mat, mode, ecc, semiMajor, morphT, stepIdx, isDark, isContrast]);
+
+    var getGA = function() {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    };
+
+    var handleDescribe = function() {
+      var ga = getGA();
+      var summary = mode === 'affine'
+        ? ('2\u00D72 matrix det(M) = ' + analysis.determinant.toFixed(2) + ', area scale = ' + analysis.absDeterminant.toFixed(2) + '\u00D7, orientation ' + analysis.orientation + ', isometry: ' + (analysis.isIsometry ? 'yes' : 'no') + '.')
+        : ('Conic section: ' + conic.type + ', eccentricity e = ' + conic.eccentricity.toFixed(2) + ', equation ' + conic.equationText + '.');
+      if (ga && typeof ga.describeGraph === 'function') {
+        var dRes = ga.describeGraph(gaSamples, {
+          name: mode === 'affine' ? 'Affine 2\u00D72 unit-square image' : ('Conic section (' + conic.type + ')'),
+          xLabel: 'x', yLabel: 'y'
+        });
+        if (dRes && dRes.text) summary = dRes.text + ' ' + summary;
+      }
+      setGaDesc(summary);
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
+      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
+    };
+
+    var handleSonify = function() {
+      var ga = getGA();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaDesc('Audio sonification helper unavailable in this environment.');
+        return;
+      }
+      if (isSonifying && typeof ga.stop === 'function') {
+        ga.stop();
+        setIsSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaSamples, { name: mode === 'affine' ? 'Affine determinant' : 'Conic curve' });
+      ga.playPlan(plan, { key: 'geo-affine-det' });
+      setIsSonifying(true);
+    };
+
+    var handleStepKeyDown = function(e) {
+      var ga = getGA();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaSamples,
+          index: stepIdx,
+          onMove: function(nextIdx) {
+            setStepIdx(nextIdx);
+            var pt = gaSamples[nextIdx];
+            var msg = pt && typeof ga.pointText === 'function' ? ga.pointText(pt) : ('Point ' + (nextIdx + 1));
+            setGaDesc(msg);
+            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
+          }
+        });
+      }
+    };
+
+    var btnStyle = function(active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        border: '1px solid ' + (active ? pal.posStroke : pal.border),
+        background: active ? pal.posFill : pal.buttonBg,
+        color: pal.buttonText,
+        fontWeight: 700,
+        fontSize: 12,
+        cursor: 'pointer'
+      };
+    };
+
+    var applyPreset = function(p) {
+      setMat(p.m.slice());
+      setEcc(p.e);
+      setActivePreset(p.id);
+      setMorphT(1);
+      setAnimating(false);
+    };
+
+    return h('section', {
+      'data-geo-affine-lab': 'true',
+      'aria-labelledby': 'geo-affine-lab-heading',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 12,
+        padding: 14,
+        marginTop: 12
+      }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+        h('div', null,
+          h('h3', { id: 'geo-affine-lab-heading', style: { margin: 0, fontSize: 15, fontWeight: 800, color: pal.ink } },
+            '2D Matrix Transform, Determinant & Conic Section Lab'),
+          h('p', { id: 'geo-affine-lab-caption', style: { margin: '2px 0 0', fontSize: 12, color: pal.muted } },
+            mode === 'affine'
+              ? ('det(M) = ' + analysis.determinant.toFixed(2) + ' \u00B7 Area = ' + analysis.absDeterminant.toFixed(2) + '\u00D7 \u00B7 Orientation: ' + analysis.orientation + ' \u00B7 Isometry: ' + (analysis.isIsometry ? 'Yes (M\u1D40M = I)' : 'No'))
+              : ('Conic: ' + conic.type + ' (e = ' + conic.eccentricity.toFixed(2) + ') \u00B7 ' + conic.equationText))
+        ),
+        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+          h('button', { type: 'button', 'data-geo-affine-mode': 'affine', 'aria-pressed': mode === 'affine' ? 'true' : 'false', style: btnStyle(mode === 'affine'), onClick: function() { setMode('affine'); } }, '2\u00D72 Matrix'),
+          h('button', { type: 'button', 'data-geo-affine-mode': 'conic', 'aria-pressed': mode === 'conic' ? 'true' : 'false', style: btnStyle(mode === 'conic'), onClick: function() { setMode('conic'); } }, 'Conic Sections'),
+          h('button', { type: 'button', 'data-geo-affine-animate': 'true', style: btnStyle(animating), onClick: function() { setMorphT(0); setAnimating(true); } }, 'Morph I \u2192 M')
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': 'geo-affine-lab-heading',
+          'aria-describedby': 'geo-affine-lab-caption',
+          'data-geo-affine-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 260 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        GEO_AFFINE_PRESETS.map(function(p) {
+          return h('button', {
+            key: p.id,
+            type: 'button',
+            'data-geo-affine-preset': p.id,
+            'aria-pressed': activePreset === p.id ? 'true' : 'false',
+            style: btnStyle(activePreset === p.id),
+            onClick: function() { applyPreset(p); }
+          }, p.label);
+        })
+      ),
+      mode === 'affine'
+        ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10, marginTop: 10 } },
+            [['a', 0], ['b', 1], ['c', 2], ['d', 3]].map(function(entry) {
+              var keyName = entry[0], idx = entry[1], sid = 'geo-mat-' + keyName;
+              return h('div', { key: sid },
+                h('label', { htmlFor: sid, style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+                  'Entry ' + keyName + ' = ' + mat[idx].toFixed(2)),
+                h('input', {
+                  id: sid, type: 'range', min: -2.5, max: 2.5, step: 0.1, value: mat[idx],
+                  style: { width: '100%' },
+                  onChange: function(e) {
+                    var next = mat.slice();
+                    next[idx] = Number(e.target.value);
+                    setMat(next);
+                    setActivePreset('custom');
+                    setMorphT(1);
+                  }
+                })
+              );
+            })
+          )
+        : h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 } },
+            h('div', null,
+              h('label', { htmlFor: 'geo-conic-e', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+                'Eccentricity e = ' + ecc.toFixed(2) + ' (' + conic.type + ')'),
+              h('input', { id: 'geo-conic-e', type: 'range', min: 0, max: 2.2, step: 0.05, value: ecc, style: { width: '100%' }, onChange: function(e) { setEcc(Number(e.target.value)); } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'geo-conic-a', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+                'Semi-major a = ' + semiMajor.toFixed(2)),
+              h('input', { id: 'geo-conic-a', type: 'range', min: 0.5, max: 3.0, step: 0.1, value: semiMajor, style: { width: '100%' }, onChange: function(e) { setSemiMajor(Number(e.target.value)); } })
+            )
+          ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, marginTop: 10, fontSize: 12 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + pal.border } },
+          h('strong', null, 'det(M) = ' + analysis.determinant.toFixed(3)),
+          h('div', { style: { color: pal.muted } }, 'Shear k = ' + analysis.decomposition.shearFactor.toFixed(2) + ' \u00B7 Rot ' + analysis.decomposition.rotationDeg.toFixed(1) + '\u00B0')
+        ),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + pal.border } },
+          h('strong', null, 'Scale (' + analysis.decomposition.scaleX.toFixed(2) + ', ' + analysis.decomposition.scaleY.toFixed(2) + ')'),
+          h('div', { style: { color: pal.muted } }, '\u03C3\u2081=' + analysis.decomposition.singularValues[0].toFixed(2) + ', \u03C3\u2082=' + analysis.decomposition.singularValues[1].toFixed(2))
+        ),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + pal.border } },
+          h('strong', null, 'Conic: ' + conic.type),
+          h('div', { style: { color: pal.muted } }, 'Latus rectum \u2113 = ' + conic.semiLatusRectum.toFixed(2))
+        )
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-geo-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Graph'),
+        h('button', { type: 'button', 'data-geo-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Curve'),
+        h('button', {
+          type: 'button',
+          'data-geo-ga-step': 'true',
+          style: btnStyle(false),
+          onKeyDown: handleStepKeyDown,
+          onClick: function() {
+            var next = (stepIdx + 1) % Math.max(1, gaSamples.length);
+            setStepIdx(next);
+            var pt = gaSamples[next];
+            if (pt) setGaDesc('Stepped to ' + pt.label + ': (' + pt.x.toFixed(2) + ', ' + pt.y.toFixed(2) + ')');
+          }
+        }, 'Step Points (Arrows)')
+      ),
+      gaDesc ? h('p', { 'data-geo-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
+    );
+  }
+
+  var _GEO_PURE_EXPORT = Object.freeze({
+    pointInFeature: GEO_ENGINE.pointInFeature,
+    countryAtLatLng: GEO_ENGINE.countryAtLatLng,
+    featIso: GEO_ENGINE.featIso,
+    featName: GEO_ENGINE.featName,
+    resolveCountry: GEO_ENGINE.resolveCountry,
+    isoFromName: GEO_ENGINE.isoFromName,
+    normalizeAnswer: GEO_ENGINE.normalizeAnswer,
+    capitalMatches: GEO_ENGINE.capitalMatches,
+    capitalLatLng: GEO_ENGINE.capitalLatLng,
+    haversineKm: GEO_ENGINE.haversineKm,
+    greatCircleLatLngs: GEO_ENGINE.greatCircleLatLngs,
+    buildPracticePack: GEO_ENGINE.buildPracticePack,
+    buildOfflineGeoQuiz: GEO_ENGINE.buildOfflineGeoQuiz,
+    diagnoseGeoMisconception: GEO_ENGINE.diagnoseGeoMisconception,
+    evaluateMeasurementPrediction: GEO_ENGINE.evaluateMeasurementPrediction,
+    evaluateGeometryProofStep: GEO_ENGINE.evaluateGeometryProofStep,
+    evaluateTwoColumnStep: GEO_ENGINE.evaluateTwoColumnStep,
+    mercatorAreaScale: GEO_ENGINE.mercatorAreaScale,
+    analyzeMercatorPair: GEO_ENGINE.analyzeMercatorPair,
+    evaluateMercatorForecast: GEO_ENGINE.evaluateMercatorForecast,
+    buildOfflineGeoCoach: GEO_ENGINE.buildOfflineGeoCoach,
+    buildOfflineProofCoach: GEO_ENGINE.buildOfflineProofCoach,
+    screenGeoSafetyInput: GEO_ENGINE.screenGeoSafetyInput,
+    sanitizeFencedPromptInput: GEO_ENGINE.sanitizeFencedPromptInput,
+    buildFencedQuizPrompt: GEO_ENGINE.buildFencedQuizPrompt,
+    classifyAnglePure: GEO_ENGINE.classifyAnglePure,
+    segmentIntersectionPure: GEO_ENGINE.segmentIntersectionPure,
+    isGeoMuted: GEO_ENGINE.isGeoMuted,
+    analyzeAffineTransform2D: GEO_ENGINE.analyzeAffineTransform2D,
+    classifyConicSection: GEO_ENGINE.classifyConicSection,
+    GeoAffineDeterminantCanvas: GeoAffineDeterminantCanvas,
+    AFFINE_PRESETS: GEO_AFFINE_PRESETS
+  });
 
   if (typeof window !== 'undefined') {
     window.GeoPure = GEO_ENGINE;
+    window.__alloGeoPure = _GEO_PURE_EXPORT;
   }
 
 
   // ═══ 🔬 geoQuiz (geoQuiz) ═══
   window.StemLab.registerTool('geoQuiz', {
+    themeMode: 'native',
     _engine: GEO_ENGINE,
     icon: '\uD83C\uDF10',
     label: "Geography Explorer",
@@ -2527,36 +3367,7 @@ function creditGeoXP(bucketKey, pts, reason) {
 
           // Test seam, mirroring __alloGeologyPure: Leaflet and globe.gl cannot run
           // under jsdom, so the unit tests drive these directly.
-          window.__alloGeoPure = Object.freeze({
-            pointInFeature: pointInFeature,
-            countryAtLatLng: countryAtLatLng,
-            featIso: featIso,
-            featName: featName,
-            resolveCountry: resolveCountry,
-            isoFromName: isoFromName,
-            normalizeAnswer: normalizeAnswer,
-            capitalMatches: capitalMatches,
-            capitalLatLng: capitalLatLng,
-            haversineKm: haversineKm,
-            greatCircleLatLngs: greatCircleLatLngs,
-            buildPracticePack: buildPracticePack,
-            buildOfflineGeoQuiz: GEO_ENGINE.buildOfflineGeoQuiz,
-            diagnoseGeoMisconception: GEO_ENGINE.diagnoseGeoMisconception,
-            evaluateMeasurementPrediction: GEO_ENGINE.evaluateMeasurementPrediction,
-            evaluateGeometryProofStep: GEO_ENGINE.evaluateGeometryProofStep,
-            evaluateTwoColumnStep: GEO_ENGINE.evaluateTwoColumnStep,
-            mercatorAreaScale: GEO_ENGINE.mercatorAreaScale,
-            analyzeMercatorPair: GEO_ENGINE.analyzeMercatorPair,
-            evaluateMercatorForecast: GEO_ENGINE.evaluateMercatorForecast,
-            buildOfflineGeoCoach: GEO_ENGINE.buildOfflineGeoCoach,
-            buildOfflineProofCoach: GEO_ENGINE.buildOfflineProofCoach,
-            screenGeoSafetyInput: GEO_ENGINE.screenGeoSafetyInput,
-            sanitizeFencedPromptInput: GEO_ENGINE.sanitizeFencedPromptInput,
-            buildFencedQuizPrompt: GEO_ENGINE.buildFencedQuizPrompt,
-            classifyAnglePure: GEO_ENGINE.classifyAnglePure,
-            segmentIntersectionPure: GEO_ENGINE.segmentIntersectionPure,
-            isGeoMuted: GEO_ENGINE.isGeoMuted
-          });
+          window.__alloGeoPure = _GEO_PURE_EXPORT;
 
 
 
@@ -3384,6 +4195,13 @@ function creditGeoXP(bucketKey, pts, reason) {
 
               .height(globeH); // was a fixed 400 inside a 450px box: a 50px dead band
 
+            try {
+              var gRend = typeof globe.renderer === 'function' ? globe.renderer() : null;
+              if (gRend && typeof gRend.setPixelRatio === 'function') {
+                gRend.setPixelRatio(_geoClampedDpr());
+              }
+            } catch(e) {}
+
             // Keep the canvas the width of its box (window resize, sidebar toggles).
             try {
               if (typeof ResizeObserver === 'function') {
@@ -3492,10 +4310,12 @@ function creditGeoXP(bucketKey, pts, reason) {
                       new T.MeshLambertMaterial({ map: cloudTex, transparent: true, opacity: 0.45, depthWrite: false })
                     );
                     globe.scene().add(cloudMesh);
-                    if (!geoPrefersRM) {
+                    if (!_geoIsReducedMotion(geoPrefersRM)) {
                       (function spinClouds() {
-                        if (!container.isConnected || geoPrefersRM) return;
-                        cloudMesh.rotation.y += 0.00032;
+                        if (!container.isConnected || _geoIsReducedMotion(geoPrefersRM)) return;
+                        if (typeof document === 'undefined' || !document.hidden) {
+                          cloudMesh.rotation.y += 0.00032;
+                        }
                         requestAnimationFrame(spinClouds);
                       })();
                     }
@@ -6298,6 +7118,7 @@ type: 'button',
 
   // ═══ 📐 geometryProver ═══
   window.StemLab.registerTool('geometryProver', {
+    themeMode: 'native',
     _engine: GEO_ENGINE,
     icon: '\uD83D\uDD3A',
     label: 'Geometry',
@@ -7851,6 +8672,14 @@ type: 'button',
             ),
             gp.proofCoachOpen && renderOfflineProofCoach('sss_congruence', 0)
           ),
+          // 2D Matrix Transform, Determinant & Conic Section Visualizer
+          React.createElement(GeoAffineDeterminantCanvas, {
+            React: React,
+            isDark: isDark,
+            isContrast: isContrast,
+            reduceMotion: reduceMotion,
+            announceToSR: ctx && ctx.announceToSR
+          }),
           // Footer
           React.createElement('div',{className:'bg-gradient-to-r from-violet-50 to-indigo-50 rounded-xl p-3 border border-violet-200 text-center'},
             React.createElement('p',{className:'text-[0.6875rem] text-violet-600'},React.createElement('strong',null,'📐 Euclidean Geometry'),' — drag points to explore how angles change.'),

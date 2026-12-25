@@ -89,10 +89,10 @@ describe('Round 13: Studio micro-fonts, Quiz & Document Builder touch targets, L
     // At most 1 guarded SVG/chart line; zero HTML micro-fonts remaining
     expect(ahMicro.length).toBeLessThanOrEqual(1);
 
-    const blLines = read('behavior_lens_module.js').split(/\r?\n/);
-    for (const ln of [8796, 8804, 8812]) {
-      expect(blLines[ln - 1]).toContain("fontSize: '0.75rem'");
-    }
+    const blSrc = read('behavior_lens_module.js');
+    expect(blSrc).toContain("fontSize: '0.75rem', padding: '2px 6px'");
+    expect(blSrc).toContain("fontSize: '0.75rem', padding: '3px 10px'");
+    expect(blSrc).toContain("fontSize: '0.75rem', padding: '2px 10px'");
 
     expect(read('word_sounds_module.js')).not.toContain('fontSize: "0.625rem"');
     expect(read('concept_pictionary_source.jsx')).toContain("fontSize: '0.75rem', color: '#334155'");

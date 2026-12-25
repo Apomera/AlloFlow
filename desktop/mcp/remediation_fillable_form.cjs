@@ -13,6 +13,8 @@
 
 const { injectLowVisionToolbar } = require('./remediation_bundle_export.cjs');
 const { isRtlLanguage } = require('./remediation_pdf_core.cjs');
+let UdlReaderBar = null;
+try { UdlReaderBar = require('./remediation_udl_reader_bar.cjs'); } catch (_) { UdlReaderBar = null; }
 
 const RESERVED_FORM_IDS = new Set([
   'main-content',
@@ -230,6 +232,8 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>${escHtml(title)} — ${escHtml(orgName)}</title>
 <style>
   :root{--brand:${accentColor};--ink:#0f172a;--muted:#334155;--border:#cbd5e1;--input-border:#64748b;--bg:#f8fafc;--err:#991b1b;--err-bg:#fef2f2;--ok:#166534;--ok-bg:#f0fdf4;}
@@ -240,7 +244,7 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
   .skip-link:focus{left:0.5rem;top:0.5rem}
   header{background:var(--brand);color:#fff;padding:1.6rem 1.25rem}
   .wrap{max-width:880px;margin:0 auto}
-  .back{color:#ffffff;font-size:0.88rem;font-weight:700;text-decoration:underline;display:inline-block;margin-bottom:0.4rem}
+  .back{color:#ffffff;font-size:0.88rem;font-weight:700;text-decoration:underline;display:inline-flex;align-items:center;min-height:28px;margin-bottom:0.4rem}
   header h1{margin:0 0 0.3rem;font-size:1.65rem;line-height:1.25}
   header p{margin:0;color:#ffffff;font-size:0.95rem}
   .header-brand{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
@@ -250,7 +254,7 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
   .notice.source{background:#eff6ff;border-color:#93c5fd;border-inline-start-color:#1e3a8a;color:#1e3a8a}
   .error-summary{background:var(--err-bg);border:2px solid var(--err);border-radius:8px;padding:0.95rem 1.15rem;margin-bottom:1.25rem;color:var(--err)}
   .error-summary h2{margin:0 0 0.45rem;font-size:1.08rem;color:var(--err)}
-  .error-summary ul{margin:0;padding-left:1.25rem}
+  .error-summary ul{margin:0;padding-inline-start:1.25rem}
   .error-summary a{color:var(--err);font-weight:700}
   .status-banner{background:var(--ok-bg);border:2px solid var(--ok);border-radius:8px;padding:0.9rem 1.1rem;margin-top:1rem;color:#14532d;font-weight:600}
   fieldset.form-section{background:#fff;border:1px solid var(--border);border-radius:10px;padding:1.25rem 1.35rem;margin:0 0 1.25rem}
@@ -260,16 +264,16 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
   .field-label{display:block;font-weight:700;margin-bottom:0.25rem;color:var(--ink)}
   .req{color:#b91c1c;font-weight:800}
   .hint{margin:0 0 0.3rem;font-size:0.86rem;color:var(--muted)}
-  input[type="text"],input[type="email"],input[type="tel"],input[type="date"],input[type="number"],input[type="url"],select,textarea{width:100%;padding:0.58rem 0.7rem;border:1.5px solid var(--input-border);border-radius:7px;font-size:1rem;font-family:inherit;background:#fff;color:var(--ink)}
+  input[type="text"],input[type="email"],input[type="tel"],input[type="date"],input[type="number"],input[type="url"],select,textarea{width:100%;min-height:40px;padding:0.58rem 0.7rem;border:1.5px solid var(--input-border);border-radius:7px;font-size:1rem;font-family:inherit;background:#fff;color:var(--ink)}
   input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
   header a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
   fieldset.choice-group{border:1px solid var(--border);border-radius:8px;padding:0.8rem 1rem;margin:0 0 1rem;background:#f8fafc}
   fieldset.choice-group > legend{font-weight:700;padding:0 0.3rem;color:var(--ink)}
   .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.45rem 0.9rem;margin-top:0.35rem}
-  label.choice{display:flex;align-items:flex-start;gap:0.45rem;font-size:0.95rem;color:var(--ink);cursor:pointer}
-  label.choice input{width:1.1rem;height:1.1rem;margin-top:0.18rem;accent-color:var(--brand);flex-shrink:0}
+  label.choice{display:flex;align-items:flex-start;gap:0.5rem;min-height:28px;padding:0.15rem 0;font-size:0.95rem;color:var(--ink);cursor:pointer}
+  label.choice input{width:24px;height:24px;margin:0;accent-color:var(--brand);flex-shrink:0}
   .actions{display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.15rem}
-  .btn{padding:0.65rem 1.2rem;border-radius:8px;font-weight:700;font-size:0.95rem;cursor:pointer;border:2px solid var(--brand)}
+  .btn{min-height:40px;padding:0.65rem 1.2rem;border-radius:8px;font-weight:700;font-size:0.95rem;cursor:pointer;border:2px solid var(--brand)}
   .btn.primary{background:var(--brand);color:#fff}
   .btn.secondary{background:#fff;color:var(--brand)}
   footer{max-width:880px;margin:0 auto;padding:1rem 1.25rem 2.5rem;border-top:1px solid var(--border);font-size:0.86rem;color:var(--muted)}
@@ -287,7 +291,7 @@ ${fields.map((f, fIdx) => renderField(f, sIdx + 1, fIdx + 1, usedIds)).join('\n'
   body.allo-theme-wob .error-summary,body.allo-theme-wob .error-summary h2,body.allo-theme-wob .error-summary a,body.allo-theme-wob .status-banner{background:#0b0f19!important;color:#fff!important;border-color:#cbd5e1!important}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
   @media (forced-colors:active){fieldset.form-section,fieldset.choice-group,.btn{border:1px solid CanvasText}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid Highlight}}
-  @media print{.skip-link,.actions,.error-summary,.status-banner,.allo-lv-bar{display:none!important}body{background:#fff!important}fieldset.form-section{break-inside:auto;page-break-inside:auto;border-color:#94a3b8}.field,fieldset.choice-group{break-inside:avoid;page-break-inside:avoid}}
+  @media print{.skip-link,.actions,.error-summary,.status-banner,.allo-lv-bar,.allo-udl-bar,.allo-udl-mask{display:none!important}body{background:#fff!important}fieldset.form-section{break-inside:auto;page-break-inside:auto;border-color:#94a3b8}.field,fieldset.choice-group{break-inside:avoid;page-break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -447,11 +451,14 @@ ${sectionsHtml}
   document.getElementById('downloadTxtBtn').addEventListener('click', function(){
     if (!validateForm()) return;
     const blob = new Blob([buildSummaryText()], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = FORM_TITLE.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') + '_summary.txt';
+    document.body.appendChild(a);
     a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
     statusBanner.textContent = 'Downloaded local summary (.txt). Nothing was transmitted over the network.';
     statusBanner.hidden = false;
   });
@@ -471,7 +478,9 @@ ${sectionsHtml}
 </body>
 </html>`;
 
-  if (opts.includeLowVisionToolbar) {
+  if (opts.includeUdlReaderBar && UdlReaderBar && typeof UdlReaderBar.injectUdlReaderToolbar === 'function') {
+    html = UdlReaderBar.injectUdlReaderToolbar(html);
+  } else if (opts.includeLowVisionToolbar) {
     html = injectLowVisionToolbar(html);
   }
   return html;

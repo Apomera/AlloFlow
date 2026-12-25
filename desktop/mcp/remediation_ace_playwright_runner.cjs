@@ -234,6 +234,9 @@ function createRunner(initialConfig = {}) {
             reject(exc);
           }
         }));
+        // Attach a passive handler so if timeoutPromise wins and finally closes the page,
+        // the abandoned page.evaluate rejection never surfaces as an UnhandledPromiseRejection.
+        runPromise.catch(() => {});
         const timeoutPromise = new Promise((_resolve, reject) => {
           timeoutHandle = setTimeout(() => reject(new Error(`Timeout :( ${execTimeout}ms`)), execTimeout);
           if (typeof timeoutHandle.unref === 'function') timeoutHandle.unref();

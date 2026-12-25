@@ -331,13 +331,63 @@ function buildManifest() {
   };
 }
 
+function sha256FileStreaming(filePath) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile()) {
+    throw new Error('Expected regular file to hash: ' + filePath);
+  }
+  const hash = crypto.createHash('sha256');
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) throw new Error('Expected regular file to hash: ' + filePath);
+    const chunk = Buffer.allocUnsafe(1024 * 1024);
+    let n = 0;
+    while ((n = fs.readSync(fd, chunk, 0, chunk.length, null)) > 0) {
+      hash.update(n === chunk.length ? chunk : chunk.subarray(0, n));
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
+  return hash.digest('hex');
+}
+
+function writeFileAtomicNoFollow(destPath, content) {
+  try {
+    const existing = fs.lstatSync(destPath);
+    if (existing.isSymbolicLink() || existing.isDirectory()) {
+      throw new Error('Refusing to overwrite symlink or directory: ' + destPath);
+    }
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') throw err;
+  }
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+  const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content), 'utf8');
+  const tmpPath = destPath + '.tmp-' + process.pid + '-' + crypto.randomBytes(6).toString('hex');
+  let fd = null;
+  let renamed = false;
+  try {
+    fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    let written = 0;
+    while (written < buf.length) written += fs.writeSync(fd, buf, written, buf.length - written);
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = null;
+    fs.renameSync(tmpPath, destPath);
+    renamed = true;
+  } finally {
+    if (fd !== null) { try { fs.closeSync(fd); } catch (_) {} }
+    if (!renamed) { try { fs.unlinkSync(tmpPath); } catch (_) {} }
+  }
+}
+
 // SHA256SUMS.txt beside the bundle, in the `sha256sum -c` format the release notes and pilot guide
 // tell people to verify against. The GitHub release workflow publishes its own copy; this one lets a
 // locally built bundle be shared with the same verification step.
 function writeSha256Sums(bundlePath) {
-  const digest = crypto.createHash('sha256').update(fs.readFileSync(bundlePath)).digest('hex');
+  const digest = sha256FileStreaming(bundlePath);
   const sums = path.join(path.dirname(bundlePath), 'SHA256SUMS.txt');
-  fs.writeFileSync(sums, digest + '  ' + path.basename(bundlePath) + '\n', 'utf8');
+  writeFileAtomicNoFollow(sums, digest + '  ' + path.basename(bundlePath) + '\n');
   return { path: sums, sha256: digest };
 }
 
@@ -701,8 +751,7 @@ function generateCycloneDxSbom(opts = {}) {
 
 function writeCycloneDxSbom(outPath = SBOM_PATH, opts = {}) {
   const sbom = generateCycloneDxSbom(opts);
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, JSON.stringify(sbom, null, 2) + '\n', 'utf8');
+  writeFileAtomicNoFollow(outPath, JSON.stringify(sbom, null, 2) + '\n');
   return { path: outPath, components: sbom.components.length, sbom };
 }
 

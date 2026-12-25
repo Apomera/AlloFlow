@@ -122,6 +122,9 @@ function _ensureWordSoundsPreviewA11yCss() {
     '@media (prefers-reduced-motion: reduce) {',
     '  [data-word-sounds-preview="true"], [data-word-sounds-preview="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
     '}',
+    '@media print {',
+    '  [data-word-sounds-preview="true"], div.fixed:has(> [data-word-sounds-preview="true"]) { display: none !important; }',
+    '}',
     /* Generic Reading Themes (warm, sepia, blue, green, rose, dyslexia, dim) */
     '@media screen {',
     ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-word-sounds-preview="true"] [data-ws-preview-hero="true"] { background-image: none !important; background-color: var(--allo-rt-surface, #fff3e8) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',

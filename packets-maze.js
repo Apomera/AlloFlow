@@ -2637,20 +2637,41 @@
     // A specific choice on the home page takes precedence over the last mode.
     // Direct visits, files and follow-up drafts keep their own settings.
     var rawStartHash = String(window.location.hash || '');
-    var startKind = '', hasScriptFlag = false;
+    var startKind = '', hasScriptFlag = false, startTitle = '', startPassage = '', startFrom = '';
     if (rawStartHash && rawStartHash.charAt(0) === '#') {
       rawStartHash.slice(1).split('&').forEach(function (seg) {
-        var low = String(seg || '').trim().toLowerCase();
-        if (low === 'check-mode') startKind = 'check';
-        else if ((low === 'practice-mode' || low === 'mode=practice') && startKind !== 'check') startKind = 'practice';
-        else if (low === 'script=1') hasScriptFlag = true;
+        var trimmed = String(seg || '').trim();
+        if (!trimmed) return;
+        var low = trimmed.toLowerCase();
+        if (low === 'check-mode' || low === 'mode=check' || low === 'mode=probe') { startKind = 'check'; return; }
+        if ((low === 'practice-mode' || low === 'mode=practice') && startKind !== 'check') { startKind = 'practice'; return; }
+        if (low === 'script=1') { hasScriptFlag = true; return; }
+        var eq = trimmed.indexOf('=');
+        if (eq <= 0) return;
+        var k = trimmed.slice(0, eq).trim().toLowerCase();
+        var decV = trimmed.slice(eq + 1);
+        try { decV = decodeURIComponent(decV.replace(/\+/g, ' ')); } catch (_) {}
+        if (k === 'title') startTitle = decV.replace(/\s+/g, ' ').trim().slice(0, 80);
+        else if (k === 'passage' || k === 'text') startPassage = decV.trim().slice(0, 4500);
+        else if (k === 'from') startFrom = decV.trim().toLowerCase().slice(0, 40);
       });
     }
+    var loadedCustomPassage = false;
+    if (startPassage) {
+      state.passageId = '';
+      state.passage = startPassage;
+      if (startTitle) state.title = startTitle;
+      state.overrides = {};
+      activeBlankIdx = -1;
+      loadedCustomPassage = true;
+    }
     var startWithScript = false;
-    if (startKind || hasScriptFlag) {
-      state.mode = startKind === 'check' ? 'probe' : 'practice';
-      if (state.mode === 'practice' && hasScriptFlag) startWithScript = true;
-      remember(); // Keep the chosen mode on reload after removing the fragment.
+    if (startKind || hasScriptFlag || loadedCustomPassage) {
+      if (startKind || hasScriptFlag) {
+        state.mode = startKind === 'check' ? 'probe' : 'practice';
+        if (state.mode === 'practice' && hasScriptFlag) startWithScript = true;
+      }
+      remember(); // Keep the chosen mode/passage on reload after removing the fragment.
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     }
     wireEvents();
@@ -2665,6 +2686,13 @@
         drawStep1();
         gotoStep(3, false);
       }
+    } else if (loadedCustomPassage) {
+      drawStep1();
+      if (!validateStep1()) gotoStep(2, false);
+      else gotoStep(1, false);
+      var msgM = 'Loaded passage' + (startFrom === 'alloflow' ? ' from AlloFlow' : '') + ' — review auto-generated Maze blanks and build your offline student file.';
+      showReopenNote(msgM, [], null);
+      announce(msgM);
     } else {
       gotoStep(1, false);
     }

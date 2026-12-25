@@ -265,8 +265,9 @@ const _ensureImmersiveReaderA11yCss = () => {
         'html body :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]){background-color:#ffff00!important;color:#000000!important;border-color:#ffff00!important}' +
         'html body :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-immersive-reader="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"]) *{color:#000000!important}' +
         '}' +
-        '@media (forced-colors: active){[data-immersive-reader="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
-        '@media (prefers-reduced-motion: reduce){[data-immersive-reader="true"],[data-immersive-reader="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}';
+        '@media (forced-colors: active){[data-immersive-reader="true"],[data-immersive-reader="true"] [data-immersive-menu]{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important}[data-immersive-reader="true"] :where(button,input,select,textarea){background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important}[data-immersive-reader="true"] button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight !important;color:HighlightText !important;border:2px solid Highlight !important}[data-immersive-reader="true"] :focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important}}' +
+        '@media (prefers-reduced-motion: reduce){[data-immersive-reader="true"],[data-immersive-reader="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
+        '@media print{[data-immersive-reader="true"]{display:none !important}}';
     document.head.appendChild(style);
 };
 try { _ensureImmersiveReaderA11yCss(); } catch (_) {}

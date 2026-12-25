@@ -63,6 +63,7 @@ function _ensureVideoLibraryA11yCss() {
     '[data-video-library="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
     '@media (forced-colors: active) { [data-video-library="true"] [role="dialog"] { border: 1px solid CanvasText !important; } [data-video-library="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-video-library="true"], [data-video-library="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media print { [data-video-library="true"], div.fixed:has(> [data-video-library="true"]) { display: none !important; } }',
     '@media screen {',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-video-library="true"] .allo-docsuite, [data-video-library="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-video-library="true"] :where(div,section,article,aside,header,footer,details,p,code,a,label,span,li)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-amber-700"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -521,7 +522,7 @@ function VideoLibraryOverlay({ onClose, t }) {
   return (
     <div
       data-video-library="true"
-      className="fixed inset-0 z-[210] flex items-center justify-center p-4"
+      className="no-print print:hidden fixed inset-0 z-[210] flex items-center justify-center p-4"
       style={{ background: 'rgba(15,23,42,0.72)' }}
       role="presentation"
     >

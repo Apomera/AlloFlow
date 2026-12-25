@@ -28,6 +28,7 @@
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', supportsWords: false, supportsLearners: false },
     visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
     math_studio: { label: 'Math Intervention Studio', href: 'packets-math-studio.html', supportsWords: false, supportsLearners: true, supportsProblems: false },
+    math_secondary: { label: 'Grades 6\u201312 Interactive Math Studio', href: 'packets-math-secondary.html', supportsWords: false, supportsLearners: true, supportsProblems: true },
     math_check: { label: '1-Minute Math Quick Check', href: 'packets-check.html', supportsWords: false, supportsLearners: false },
     read_along: { label: 'Read-Along Practice Maker', href: 'packets-read-along.html', supportsWords: false, supportsLearners: false },
     vocab_practice: { label: 'Vocabulary Practice Maker', href: 'packets-vocab.html#practice-mode', supportsWords: false, supportsLearners: false },
@@ -36,6 +37,8 @@
     cat: { label: 'Word Reading Check', href: 'packets-cat.html', supportsWords: false, supportsLearners: false },
     maze: { label: 'Maze Reading', href: 'packets-maze.html', supportsWords: false, supportsLearners: false },
     choice: { label: 'Choice, Sort & Write', href: 'packets-choice.html', supportsWords: false, supportsLearners: false },
+    reading_pathway: { label: 'Guided Reading Pathway', href: 'packets-pathway.html', rosterKiosk: true, supportsWords: false, supportsLearners: false },
+    math_pathway: { label: 'Guided Math Pathway', href: 'packets-math-pathway.html', rosterKiosk: true, supportsWords: false, supportsLearners: false },
     story_trail: { label: "Wordwright's Cottage (Story Trail)", href: 'packets-story-trail.html', supportsWords: true, supportsLearners: false }
   };
 
@@ -357,6 +360,10 @@
     var base = entry.href;
     var hashParts = [];
     var hasHash = base.indexOf('#') >= 0;
+    if (entry.rosterKiosk && Array.isArray(learners) && learners.length && !(learners.length === 1 && learners[0] === 'SmallGroup')) {
+      hashParts.push('roster=' + encodeURIComponent(learners.join(',')));
+      hashParts.push('zen=1');
+    }
     if (entry.supportsLearners && Array.isArray(learners) && learners.length && !(learners.length === 1 && learners[0] === 'SmallGroup')) {
       hashParts.push('learners=' + encodeURIComponent(learners.join(',')));
     }
@@ -601,7 +608,7 @@
       items.push({ primary: 'Focus words', secondary: words.join(', ') });
     }
     var hasMath = steps.some(function (s) {
-      return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|manipulatives|visual_math|math_studio/.test(String(s && s.studio || ''));
+      return /math|place_value|number_line|area_model|time|word_problem|fractions|balance|manipulatives|visual_math|math_studio|math_secondary/.test(String(s && s.studio || ''));
     });
     var tip = hasMath
       ? 'Ask your child to explain one math strategy or draw a quick visual model (number line, area box, fraction strip, or balance scale) from today’s small group!'

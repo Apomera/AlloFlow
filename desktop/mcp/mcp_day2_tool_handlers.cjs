@@ -404,8 +404,10 @@ function createDay2ToolHandlers(deps) {
       }
       const inputHtmlPath = enforceAllowedRoot(path.resolve(args.html_path), 'arguments.html_path');
       if (!/\.html?$/i.test(inputHtmlPath)) throw invalidParams('arguments.html_path must end in .html or .htm');
-      if (!fs.existsSync(inputHtmlPath) || !fs.statSync(inputHtmlPath).isFile()) {
-        throw invalidParams('arguments.html_path does not exist or is not a file');
+      let hsStat;
+      try { hsStat = fs.lstatSync(inputHtmlPath); } catch (_) { hsStat = null; }
+      if (!hsStat || hsStat.isSymbolicLink() || !hsStat.isFile()) {
+        throw invalidParams('arguments.html_path does not exist or is not a regular file');
       }
       let outputHtmlPath = null;
       if (args.output_html_path !== undefined && args.output_html_path !== null && String(args.output_html_path).trim() !== '') {
@@ -446,8 +448,10 @@ function createDay2ToolHandlers(deps) {
       }
       const inputHtmlPath = enforceAllowedRoot(path.resolve(args.html_path), 'arguments.html_path');
       if (!/\.html?$/i.test(inputHtmlPath)) throw invalidParams('arguments.html_path must end in .html or .htm');
-      if (!fs.existsSync(inputHtmlPath) || !fs.statSync(inputHtmlPath).isFile()) {
-        throw invalidParams('arguments.html_path does not exist or is not a file');
+      let hsStat;
+      try { hsStat = fs.lstatSync(inputHtmlPath); } catch (_) { hsStat = null; }
+      if (!hsStat || hsStat.isSymbolicLink() || !hsStat.isFile()) {
+        throw invalidParams('arguments.html_path does not exist or is not a regular file');
       }
       let outputHtmlPath = null;
       if (args.output_html_path !== undefined && args.output_html_path !== null && String(args.output_html_path).trim() !== '') {
@@ -514,6 +518,9 @@ function createDay2ToolHandlers(deps) {
         }
         html = authorizedReadBoundedFileSync(inputHtmlPath, 25 * 1024 * 1024, 'utf8');
       } else if (typeof args.html === 'string') {
+        if (Buffer.byteLength(args.html, 'utf8') > 25 * 1024 * 1024) {
+          throw invalidParams('arguments.html exceeds 25 MiB limit');
+        }
         html = args.html;
       }
       const rubricMap = {
@@ -674,8 +681,20 @@ function createDay2ToolHandlers(deps) {
       }
       const w = Math.floor(Number(args.width));
       const h = Math.floor(Number(args.height));
-      const origBuf = Buffer.from(String(args.original_rgba_base64), 'base64');
-      const tagBuf = Buffer.from(String(args.tagged_rgba_base64), 'base64');
+      if (!Number.isSafeInteger(w) || !Number.isSafeInteger(h) || w < 1 || h < 1 || w > 4096 || h > 4096 || (w * h) > 4194304) {
+        throw invalidParams('width and height must be positive integers up to 4096 (max 4,194,304 pixels)');
+      }
+      const origB64 = String(args.original_rgba_base64);
+      const tagB64 = String(args.tagged_rgba_base64);
+      if (origB64.length > 24 * 1024 * 1024 || tagB64.length > 24 * 1024 * 1024) {
+        throw invalidParams('RGBA base64 payloads exceed 24 MiB limit');
+      }
+      const origBuf = Buffer.from(origB64, 'base64');
+      const tagBuf = Buffer.from(tagB64, 'base64');
+      const expectedBytes = w * h * 4;
+      if (origBuf.length !== expectedBytes || tagBuf.length !== expectedBytes) {
+        throw invalidParams(`RGBA buffer length mismatch: expected ${expectedBytes} bytes for ${w}x${h}`);
+      }
       const evaluation = VisualFidelity.evaluateDualOutputFidelity({
         originalPages: [{ rgba: origBuf, width: w, height: h }],
         taggedPages: [{ rgba: tagBuf, width: w, height: h }],

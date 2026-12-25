@@ -2143,7 +2143,7 @@ window.StemLab = window.StemLab || {
             var x = PAD + (log10(sn) + (offset || 0)) * RULER_W;
             if (x < PAD || x > PAD + RULER_W) continue;
             ticks.push(h('line', { key: label + sn, x1: x, y1: yBase - 12, x2: x, y2: yBase + 12, stroke: color, strokeWidth: sn === 1 || sn === 10 ? 2 : 1 }));
-            ticks.push(h('text', { key: label + 't' + sn, x: x, y: yBase + 24, textAnchor: 'middle', fill: color, style: { fontSize: '10px', fontWeight: 'bold' } }, sn));
+            ticks.push(h('text', { key: label + 't' + sn, x: x, y: yBase + 24, textAnchor: 'middle', fill: color, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, sn));
           }
           for (var sm = 1; sm < 10; sm++) {
             for (var ss = 1; ss <= 9; ss++) {

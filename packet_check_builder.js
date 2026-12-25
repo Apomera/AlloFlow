@@ -444,6 +444,91 @@
   // its own first line (dev-tools/build_packets_check_directions.cjs); until then it gets none, never half a screen.
   var SPOKEN = Object.freeze(Object.assign(Object.create(null), { quantity_discrimination: true, missing_number: true, math_computation: true }));
   var TIME_LABELS = Object.freeze(['check_ready_timed', 'check_ready_untimed', 'check_one_minute', 'check_minutes', 'check_seconds']);
+  // 2026-12-25 (Wave 4): 14-language + English localized spoken-directions manifest for offline localService===true
+  // playback when pre-recorded clips for a language or 5-minute (300s) duration are not present.
+  var CHECK_DIRECTIONS_14_LANGS = Object.freeze({
+    en: Object.freeze({ voiceLang: 'en-US', dir: 'ltr', qd: 'Tap the bigger number.', mn: 'Type the missing number.', mc: 'Type the answer to each one.', maze: 'Read the passage. At each blank, choose the one word out of three that makes the best sense in the sentence.', timed: 'You have {time}. Do as many as you can.', untimed: 'There is no clock. Take your time.', one_min: '1 minute', mins: '{n} minutes', secs: '{n} seconds', one_try: 'You get one try for each one. You cannot go back.', hear: 'Hear the directions', stop: 'Stop audio' }),
+    es: Object.freeze({ voiceLang: 'es-ES', dir: 'ltr', qd: 'Toca el número más grande.', mn: 'Escribe el número que falta.', mc: 'Escribe la respuesta de cada problema.', maze: 'Lee el pasaje. En cada espacio, elige la palabra que tiene más sentido.', timed: 'Tienes {time}. Haz tantos como puedas.', untimed: 'No hay reloj. Tómate tu tiempo.', one_min: '1 minuto', mins: '{n} minutos', secs: '{n} segundos', one_try: 'Tienes un intento para cada pregunta. No puedes volver atrás.', hear: 'Escuchar las instrucciones', stop: 'Detener audio' }),
+    pt: Object.freeze({ voiceLang: 'pt-BR', dir: 'ltr', qd: 'Toque no número maior.', mn: 'Digite o número que falta.', mc: 'Digite a resposta de cada conta.', maze: 'Leia o texto. Em cada espaço, escolha a palavra que faz mais sentido.', timed: 'Você tem {time}. Faça quantos puder.', untimed: 'Não há relógio. Leve o tempo que precisar.', one_min: '1 minuto', mins: '{n} minutos', secs: '{n} segundos', one_try: 'Você tem uma tentativa para cada item. Não é possível voltar.', hear: 'Ouvir as instruções', stop: 'Parar áudio' }),
+    fr: Object.freeze({ voiceLang: 'fr-FR', dir: 'ltr', qd: 'Touche le plus grand nombre.', mn: 'Écris le nombre manquant.', mc: 'Écris la réponse de chaque calcul.', maze: 'Lis le passage. Pour chaque blanc, choisis le mot qui a le plus de sens.', timed: 'Tu as {time}. Fais-en autant que possible.', untimed: 'Il n’y a pas de chronomètre. Prends ton temps.', one_min: '1 minute', mins: '{n} minutes', secs: '{n} secondes', one_try: 'Tu as un seul essai par question. Tu ne peux pas revenir en arrière.', hear: 'Écouter les consignes', stop: 'Arrêter l’audio' }),
+    ar: Object.freeze({ voiceLang: 'ar-SA', dir: 'rtl', qd: 'اضغط على العدد الأكبر.', mn: 'اكتب العدد الناقص.', mc: 'اكتب الإجابة لكل مسألة.', maze: 'اقرأ الفقرة. في كل فراغ، اختر الكلمة الأنسب للمعنى.', timed: 'لديك {time}. أجب عن أكبر عدد ممكن.', untimed: 'لا يوجد مؤقت. خذ وقتك.', one_min: 'دقيقة واحدة', mins: '{n} دقائق', secs: '{n} ثانية', one_try: 'لديك محاولة واحدة لكل سؤال. لا يمكنك الرجوع.', hear: 'استمع إلى التعليمات', stop: 'إيقاف الصوت' }),
+    vi: Object.freeze({ voiceLang: 'vi-VN', dir: 'ltr', qd: 'Chạm vào số lớn hơn.', mn: 'Nhập số còn thiếu.', mc: 'Nhập đáp án cho từng phép tính.', maze: 'Đọc đoạn văn. Ở mỗi chỗ trống, chọn từ phù hợp nhất.', timed: 'Em có {time}. Hãy làm nhiều nhất có thể.', untimed: 'Không có đồng hồ bấm giờ. Em cứ làm từ từ.', one_min: '1 phút', mins: '{n} phút', secs: '{n} giây', one_try: 'Em có một lần trả lời cho mỗi câu. Không thể quay lại.', hear: 'Nghe hướng dẫn', stop: 'Dừng âm thanh' }),
+    zh: Object.freeze({ voiceLang: 'zh-CN', dir: 'ltr', qd: '点击较大的数字。', mn: '输入缺少的数字。', mc: '输入每道题的答案。', maze: '阅读短文。在每个空格处，选择最通顺的词语。', timed: '你有{time}。尽量多做几题。', untimed: '没有计时器。请慢慢作答。', one_min: '1分钟', mins: '{n}分钟', secs: '{n}秒', one_try: '每道题有一次机会，不能返回修改。', hear: '收听说明', stop: '停止音频' }),
+    so: Object.freeze({ voiceLang: 'so-SO', dir: 'ltr', qd: 'Taabo lambarka weyn.', mn: 'Qor lambarka maqan.', mc: 'Qor jawaabta xisaab kasta.', maze: 'Akhri qoraalka. Meel kasta oo bannaan ka dooro ereyga ugu habboon.', timed: 'Waxaad haysataa {time}. Samee intii aad karto.', untimed: 'Saacad ma jirto. Waqtigaaga qaado.', one_min: '1 daqiiqo', mins: '{n} daqiiqo', secs: '{n} ilbiriqsi', one_try: 'Su’aal kasta hal isku day ayaad leedahay. Dib uma noqon kartid.', hear: 'Dhageyso tilmaamaha', stop: 'Jooji codka' }),
+    ht: Object.freeze({ voiceLang: 'ht-HT', dir: 'ltr', qd: 'Tape sou nimewo ki pi gran an.', mn: 'Ekri nimewo ki manke a.', mc: 'Ekri repons pou chak pwoblèm.', maze: 'Li pasaj la. Pou chak espas vid, chwazi mo ki pi byen ale a.', timed: 'Ou gen {time}. Fè otan ou kapab.', untimed: 'Pa gen revèy. Pran tan ou.', one_min: '1 minit', mins: '{n} minit', secs: '{n} segonn', one_try: 'Ou gen yon sèl esè pou chak kesyon. Ou pa ka tounen dèyè.', hear: 'Koute enstriksyon yo', stop: 'Kanpe odyo a' }),
+    sw: Object.freeze({ voiceLang: 'sw-KE', dir: 'ltr', qd: 'Gusa nambari kubwa zaidi.', mn: 'Andika nambari inayokosekana.', mc: 'Andika jibu la kila swali.', maze: 'Soma kifungu. Katika kila nafasi, chagua neno linalofaa zaidi.', timed: 'Una {time}. Fanya maswali mengi uwezavyo.', untimed: 'Hakuna kipima muda. Chukua muda wako.', one_min: 'dakika 1', mins: 'dakika {n}', secs: 'sekunde {n}', one_try: 'Una jaribio moja kwa kila swali. Huwezi kurudi nyuma.', hear: 'Sikiliza maelekezo', stop: 'Simamisha sauti' }),
+    fa: Object.freeze({ voiceLang: 'fa-IR', dir: 'rtl', qd: 'روی عدد بزرگ‌تر بزنید.', mn: 'عدد جاافتاده را بنویسید.', mc: 'پاسخ هر مسئله را بنویسید.', maze: 'متن را بخوانید. در هر جای خالی، مناسب‌ترین واژه را انتخاب کنید.', timed: 'شما {time} فرصت دارید. تا جایی که می‌توانید پاسخ دهید.', untimed: 'زمان‌بندی وجود ندارد. با آرامش پاسخ دهید.', one_min: '۱ دقیقه', mins: '{n} دقیقه', secs: '{n} ثانیه', one_try: 'برای هر پرسش یک بار فرصت دارید و نمی‌توانید به عقب برگردید.', hear: 'شنیدن راهنما', stop: 'توقف صدا' }),
+    ln: Object.freeze({ voiceLang: 'ln-CD', dir: 'ltr', qd: 'Finá motángo ya monene.', mn: 'Komá motángo oyo ezángí.', mc: 'Komá eyano mpo na motuna moko na moko.', maze: 'Tángá lisolo. Na esika nyonso ya mpamba, poná liloba oyo ebongi.', timed: 'Ozali na {time}. Salá mingi ndenge okoki.', untimed: 'Ngonga ezali te. Zwa ntango na yo.', one_min: 'miniti 1', mins: 'miniti {n}', secs: 'sɛgɔ́ndɛ {n}', one_try: 'Ozali na komeka moko mpo na motuna moko. Okoki kozonga sima te.', hear: 'Yoká malako', stop: 'Tika mongongo' }),
+    rw: Object.freeze({ voiceLang: 'rw-RW', dir: 'ltr', qd: 'Kanda ku mubare munini.', mn: 'Andika umubare uburamo.', mc: 'Andika igisubizo kuri buri kibazo.', maze: 'Soma umwandiko. Mu mwanya urimo ubusa, hitamo ijambo rikwiye.', timed: 'Ufite {time}. Kora ibishoboka byinshi.', untimed: 'Nta saha ibara. Fata igihe cyawe.', one_min: 'umunota 1', mins: 'iminota {n}', secs: 'amasegonda {n}', one_try: 'Ufite igerageza rimwe kuri buri kibazo. Ntushobora gusubira inyuma.', hear: 'Umva amabwiriza', stop: 'Hagarika amajwi' }),
+    rn: Object.freeze({ voiceLang: 'rn-BI', dir: 'ltr', qd: 'Fyonda ku gitigiri kinini.', mn: 'Andika igitigiri kibura.', mc: 'Andika inyishu ku kibazo kimwe kimwe.', maze: 'Soma igisomwa. Mu kibanza kigaragara, hitamwo ijambo ribereye.', timed: 'Ufise {time}. Kora vyinshi bishoboka.', untimed: 'Nta saha ihari. Fata umwanya wawe.', one_min: 'umunota 1', mins: 'iminota {n}', secs: 'amasegonda {n}', one_try: 'Ufise igerageza rimwe kuri buri kibazo. Ntushobora gusubira inyuma.', hear: 'Umviriza amabwiriza', stop: 'Hagarika ijwi' }),
+    ps: Object.freeze({ voiceLang: 'ps-AF', dir: 'rtl', qd: 'په لوی عدد کلیک وکړئ.', mn: 'ورک شوی عدد ولیکئ.', mc: 'د هرې پوښتنې ځواب ولیکئ.', maze: 'متن ولولئ. په هر تش ځای کې تر ټولو مناسبه کلمه وټاکئ.', timed: 'تاسو {time} وخت لرئ. څومره چې کولی شئ ځواب ورکړئ.', untimed: 'وخت نه دی ټاکل شوی. په آرامۍ سره کار وکړئ.', one_min: '۱ دقیقه', mins: '{n} دقیقې', secs: '{n} ثانیې', one_try: 'د هرې پوښتنې لپاره یوازې یوه هڅه لرئ. بېرته نشئ تلای.', hear: 'لارښوونې واورئ', stop: 'غږ ودروئ' }),
+  });
+  function normalizeDirLang(code) {
+    var base = text(code).toLowerCase().split(/[-_]/)[0];
+    return own(CHECK_DIRECTIONS_14_LANGS, base) ? base : '';
+  }
+  function localizedTimeLine(pack, seconds) {
+    var n = (typeof seconds === 'number' || (typeof seconds === 'string' && seconds.trim() !== '')) ? Math.round(Number(seconds)) : NaN;
+    if (!Number.isFinite(n) || !(n > 0)) return pack.untimed;
+    var tStr = n % 60 === 0 ? (n === 60 ? pack.one_min : pack.mins.replace('{n}', String(n / 60))) : pack.secs.replace('{n}', String(n));
+    return pack.timed.replace('{time}', tStr);
+  }
+  function localizedDirectionsFor(lesson, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var block = lesson && Array.isArray(lesson.blocks) ? lesson.blocks[0] : null;
+    var activity = block && typeof block === 'object' ? text(block.activity) : text(o.activity);
+    var taskKey = activity === 'quantity_discrimination' ? 'qd'
+      : (activity === 'missing_number' ? 'mn'
+        : (activity === 'math_computation' ? 'mc'
+          : (activity === 'maze_reading' ? 'maze' : 'mc')));
+    var sb = o.stationBilingual || (root && root.AlloPacketStationBilingual) || null;
+    var raw = o.homeLanguages != null ? o.homeLanguages : (lesson && lesson.homeLanguages);
+    var requested = Array.isArray(raw) ? raw : (typeof raw === 'string' ? raw.split(/[,\s]+/) : []);
+    var langs = [];
+    if (o.includeAll === true) {
+      langs = Object.keys(CHECK_DIRECTIONS_14_LANGS);
+    } else {
+      requested.forEach(function (c) {
+        var norm = normalizeDirLang(c);
+        if (norm && langs.indexOf(norm) < 0) langs.push(norm);
+      });
+      if (o.includeEnglish !== false && langs.indexOf('en') < 0) langs.unshift('en');
+    }
+    var seconds = lesson && lesson.timeLimitS != null ? lesson.timeLimitS : o.timeLimitS;
+    var nSec = (typeof seconds === 'number' || (typeof seconds === 'string' && seconds.trim() !== '')) ? Math.round(Number(seconds)) : null;
+    if (nSec !== null && (!Number.isFinite(nSec) || !(nSec > 0))) nSec = null;
+    var bank = o.bank && typeof o.bank === 'object' && o.bank.clips ? o.bank : null;
+    var byLang = {};
+    langs.forEach(function (code) {
+      var p = CHECK_DIRECTIONS_14_LANGS[code] || CHECK_DIRECTIONS_14_LANGS.en;
+      var sbPack = sb && sb.LANGUAGES && own(sb.LANGUAGES, code) ? sb.LANGUAGES[code] : null;
+      var lines = [p[taskKey], localizedTimeLine(p, nSec), p.one_try];
+      var hasClips = !!(code === 'en' && bank && lines.every(function (ln) {
+        return own(bank.clips, ln) && /^data:audio\/(?:mpeg|wav);base64,[A-Za-z0-9+/]+=*$/.test(text(bank.clips[ln]));
+      }));
+      byLang[code] = {
+        lang: code,
+        voiceLang: p.voiceLang,
+        dir: (sbPack && sbPack.dir) || p.dir,
+        name: (sbPack && sbPack.name) || (code === 'en' ? 'English' : code),
+        nativeName: (sbPack && sbPack.nativeName) || (code === 'en' ? 'English' : code),
+        lines: lines,
+        text: lines.join(' '),
+        hearLabel: p.hear,
+        stopLabel: p.stop,
+        hasRecordedClips: hasClips,
+        requiresLocalSpeech: !hasClips,
+      };
+    });
+    var nonEn = langs.filter(function (c) { return c !== 'en'; });
+    return {
+      activity: activity || 'math_computation',
+      timeLimitS: nSec,
+      defaultLang: nonEn.length ? nonEn[0] : 'en',
+      languages: langs,
+      byLang: byLang,
+    };
+  }
   function safeLabelCopy(src) {
     var out = {};
     if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
@@ -465,21 +550,31 @@
     var isAudioUri = function (uri) { return /^data:audio\/(?:mpeg|wav);base64,[A-Za-z0-9+/]+=*$/.test(uri); };
     var clipFor = function (line) { return line && own(bank.clips, line) ? text(bank.clips[line]) : ''; };
     var lines = [howLine, timeLine, tryLine];
+    var fullLines = lines.slice();
     var clips = lines.map(clipFor);
     var timeLineOmitted = false;
+    var omittedLine = '';
     if (clips.some(function (uri) { return !isAudioUri(uri); })) {
       var n = Math.round(Number(lesson.timeLimitS));
-      var customTime = n > 0 && n !== 60 && n !== 120;
+      var customTime = n > 0 && n !== 60 && n !== 120 && n !== 180 && n !== 300;
       var timeLabelsDefault = TIME_LABELS.every(function (k) { return text(L[k]) === text(baseL[k]); });
       if (customTime && timeLabelsDefault && !own(bank.clips, timeLine) && isAudioUri(clips[0]) && isAudioUri(clips[2])) {
         lines = [howLine, tryLine];
         clips = [clips[0], clips[2]];
         timeLineOmitted = true;
+        omittedLine = timeLine;
       } else {
         return null;
       }
     }
-    return { lines: lines, clips: clips, voice: text(bank.voice).slice(0, 120) || 'a machine voice', timeLineOmitted: timeLineOmitted };
+    var out = { lines: lines, clips: clips, voice: text(bank.voice).slice(0, 120) || 'a machine voice', timeLineOmitted: timeLineOmitted };
+    if (timeLineOmitted) {
+      out.fullLines = fullLines;
+      out.omittedLine = omittedLine;
+      out.spokenText = fullLines.join(' ');
+      out.timeLimitS = Math.round(Number(lesson.timeLimitS));
+    }
+    return out;
   }
   function safeParseManifest(raw) {
     return JSON.parse(raw, function (key, value) {
@@ -537,8 +632,13 @@
       options.homeLanguages = rawLangs;
       if (sb) options.stationBilingual = sb;
     }
-    if (o.readAloud === true || (lesson.check && lesson.check.readAloudAccommodation === true)) {
+    if (o.readAloud === true || o.localizedDirections === true || (lesson.check && lesson.check.readAloudAccommodation === true)) {
       options.readAloud = true;
+    }
+    var directionsText = null;
+    if (hasLangs || o.localizedDirections === true || (spoken && spoken.timeLineOmitted)) {
+      directionsText = localizedDirectionsFor(lesson, { homeLanguages: rawLangs, stationBilingual: sb, bank: o.directions, includeEnglish: true });
+      lesson.directionsText = directionsText;
     }
     if (spoken) {
       lesson.audio = lesson.audio && typeof lesson.audio === 'object' && !Array.isArray(lesson.audio) ? lesson.audio : {};
@@ -546,7 +646,9 @@
       if (spoken.timeLineOmitted) lesson.directionsTimeOmitted = true;
       labels = Object.assign({ about_never: options.readAloud
         ? 'It never uses the microphone or the camera. It has no cookies and runs no AI. Directions play from recorded clips; opt-in Read aloud uses only a local voice on this device when pressed.'
-        : 'It never uses the microphone or the camera. It has no cookies and runs no AI. The voice that reads the directions is a set of recordings made ahead of time with a computer voice; this file makes no speech itself.' }, labels || {});
+        : directionsText
+          ? 'It never uses the microphone or the camera. It has no cookies and runs no AI. English directions play from recorded clips; home-language directions use only a local voice on this device when pressed.'
+          : 'It never uses the microphone or the camera. It has no cookies and runs no AI. The voice that reads the directions is a set of recordings made ahead of time with a computer voice; this file makes no speech itself.' }, labels || {});
       options.attributions = ['Recordings of the directions: made ahead of time with ' + spoken.voice + '. No person has listened to each one.'];
     }
     options.labels = labels;
@@ -555,12 +657,14 @@
       var spokenRec = { directions: spoken.clips.length, made: 'ahead of time, with ' + spoken.voice, humanReviewed: false };
       html = withManifest(html, options.readAloud
         ? { speech: { engine: 'speechSynthesis', localOnly: true, when: 'only when the student presses Read aloud or Hear this problem (directions play from recorded clips)', recordings: spokenRec } }
-        : { speech: { engine: 'none', note: 'The file plays recordings of its directions, only when Hear the directions is pressed. It does not use the voice of the device and makes no speech.', recordings: spokenRec } });
+        : directionsText
+          ? { speech: { engine: 'speechSynthesis', localOnly: true, when: 'only when the student presses Hear the directions in a home language (English directions play from recorded clips)', recordings: spokenRec } }
+          : { speech: { engine: 'none', note: 'The file plays recordings of its directions, only when Hear the directions is pressed. It does not use the voice of the device and makes no speech.', recordings: spokenRec } });
     }
     // learner (2026-11-13): a student's code name, put in last, exactly as withCodeName adds it to a finished file.
     if (o.learner) html = withCodeName(html, o.learner);
     var block = /<script type="application\/json" id="packet-manifest">([\s\S]*?)<\/script>/.exec(html);
-    return { html: html, manifest: block ? safeParseManifest(block[1]) : null, sha256: loader.sha256(html).hex, spoken: spoken ? spoken.lines : null, spokenTimeOmitted: !!(spoken && spoken.timeLineOmitted) };
+    return { html: html, manifest: block ? safeParseManifest(block[1]) : null, sha256: loader.sha256(html).hex, spoken: spoken ? spoken.lines : null, spokenTimeOmitted: !!(spoken && spoken.timeLineOmitted), directionsText: directionsText };
   }
 
   // A student's code name, as a file may carry it: the rule of word_sounds_packet_builder.js codeName (letters of any
@@ -1615,7 +1719,7 @@
   }
 
   var api = Object.freeze({ VERSION: VERSION, MEASURES: MEASURES, formTitle: formTitle, sampleFor: sampleFor, lessonFromMathForm: lessonFromMathForm, lessonFromMathProblems: lessonFromMathProblems, parseProblems: parseProblems, buildCheckPacket: buildCheckPacket,
-    readyTimeLine: readyTimeLine, directionsFor: directionsFor, withManifest: withManifest,
+    readyTimeLine: readyTimeLine, directionsFor: directionsFor, CHECK_DIRECTIONS_14_LANGS: CHECK_DIRECTIONS_14_LANGS, localizedDirectionsFor: localizedDirectionsFor, withManifest: withManifest,
     codeName: codeName, withCodeName: withCodeName,
     LITERACY_CBM_KINDS: LITERACY_CBM_KINDS, RAN_TYPE_FOR_GRADE: RAN_TYPE_FOR_GRADE, listLiteracyCbmForms: listLiteracyCbmForms, resolveLiteracyCbmForm: resolveLiteracyCbmForm,
     getLiteracyCbmFormData: getLiteracyCbmFormData, scoreLiteracyCbmTapState: scoreLiteracyCbmTapState,

@@ -6,6 +6,24 @@
   var TRY_PAGE = 'packets-try.html';
   var PAPER_CSP = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";
   var MAX_BATCH = 40;
+  var MAX_LANGS = 4;
+
+  var HOME_LANGUAGES = [
+    { code: 'es', label: 'Spanish (Espa\u00f1ol)' },
+    { code: 'pt', label: 'Portuguese (Portugu\u00eas)' },
+    { code: 'fr', label: 'French (Fran\u00e7ais)' },
+    { code: 'ar', label: 'Arabic (\u0627\u0644\u0639\u0631\u0628\u064a\u0629 \u00b7 RTL)' },
+    { code: 'vi', label: 'Vietnamese (Ti\u1ebfng Vi\u1ec7t)' },
+    { code: 'zh', label: 'Chinese (\u4e2d\u6587)' },
+    { code: 'so', label: 'Somali (Soomaali)' },
+    { code: 'ht', label: 'Haitian Creole (Krey\u00f2l Ayisyen)' },
+    { code: 'sw', label: 'Swahili (Kiswahili)' },
+    { code: 'fa', label: 'Farsi / Dari (\u0641\u0627\u0631\u0633\u06cc \u00b7 RTL)' },
+    { code: 'ln', label: 'Lingala (Ling\u00e1la)' },
+    { code: 'rw', label: 'Kinyarwanda (Ikinyarwanda)' },
+    { code: 'rn', label: 'Kirundi (Ikirundi)' },
+    { code: 'ps', label: 'Pashto (\u067e\u069a\u062a\u0648 \u00b7 RTL)' },
+  ];
 
   function escHtml(v) {
     return String(v == null ? '' : v)
@@ -16,7 +34,11 @@
       .replace(/'/g, '&#39;');
   }
 
-  function formatMathSpeech(raw) {
+  function formatMathSpeech(raw, langCode, stationBilingual) {
+    var mr = root && root.AlloPacketMathRender;
+    if (mr && typeof mr.toSpokenMath === 'function') {
+      try { return mr.toSpokenMath(raw, langCode || 'en', stationBilingual); } catch (_) {}
+    }
     return String(raw || '')
       .replace(/(\d+)\s*\/\s*(\d+)/g, '$1 over $2')
       .replace(/\u2212(\d)/g, 'negative $1')
@@ -38,6 +60,13 @@
 
   function buildPaperPlacementHtml(builder, opts) {
     var o = opts && typeof opts === 'object' ? opts : {};
+    var mr = o.mathRender || (root && root.AlloPacketMathRender) || null;
+    var fmtHtml = function (txt) {
+      if (mr && typeof mr.renderMathHtml === 'function') {
+        try { return mr.renderMathHtml(txt || ''); } catch (_) {}
+      }
+      return escHtml(txt || '');
+    };
     var items = Array.isArray(builder && builder.PLACEMENT_ITEMS) ? builder.PLACEMENT_ITEMS : [];
     var letters = 'ABCD';
     var title = '3-Strand Math Practice-Track Check (Paper Copy)';
@@ -65,10 +94,17 @@
         var arranged = typeof builder.arrangeChoices === 'function' ? builder.arrangeChoices(it) : it.choices.slice();
         var correctIdx = arranged.indexOf(it.target);
         var correctLetter = correctIdx >= 0 ? letters.charAt(correctIdx) : 'A';
-        keyRows.push('<tr><td>' + qNum + '</td><td>' + escHtml(it.id) + '</td><td>Zone ' + escHtml(String(it.zone)) + '</td><td><strong>' + escHtml(correctLetter) + '. ' + escHtml(it.target) + '</strong></td></tr>');
-        qHtml.push('<li class="q"><p class="qp">' + escHtml(it.prompt) + '</p><ul class="ch">'
+        var rt = (builder.SKILL_ROUTING && builder.SKILL_ROUTING[it.skill]) || null;
+        var routeCell = rt
+          ? ('<code>' + escHtml(rt.unit) + '</code> (' + escHtml(rt.unitTitle) + ') &middot; Studio: <code>' + escHtml(rt.studioSkill) + '</code>')
+          : '&mdash;';
+        var svgHtml = typeof builder.buildPlacementItemSvg === 'function' ? builder.buildPlacementItemSvg(it) : '';
+        keyRows.push('<tr><td>' + qNum + '</td><td>' + escHtml(it.id) + '</td><td>Zone ' + escHtml(String(it.zone)) + '</td><td><strong>' + escHtml(correctLetter) + '. ' + fmtHtml(it.target) + '</strong></td><td>' + routeCell + '</td></tr>');
+        qHtml.push('<li class="q"><p class="qp">' + fmtHtml(it.prompt) + '</p>'
+          + (svgHtml ? ('<div class="q-svg" aria-hidden="true">' + svgHtml + '</div>') : '')
+          + '<ul class="ch">'
           + arranged.map(function (c, ci) {
-            return '<li><span class="ltr">' + letters.charAt(ci) + '.</span> ' + escHtml(c) + '</li>';
+            return '<li><span class="ltr">' + letters.charAt(ci) + '.</span> ' + fmtHtml(c) + '</li>';
           }).join('')
           + '</ul></li>');
       });
@@ -81,9 +117,11 @@
       '.wrap{max-width:760px;margin:0 auto}h1{margin:0 0 6px;font-size:20px}h2{margin:18px 0 8px;font-size:15px;border-bottom:1.5px solid #111;padding-bottom:3px}',
       '.fields{margin:0 0 10px;font-size:13px}.note,.bi{padding:8px 10px;border:1px solid #444;border-radius:6px;margin:8px 0;font-size:13px}',
       '.q{margin-bottom:10px;break-inside:avoid}.qp{margin:0 0 4px;font-weight:700;font-size:13.5px}',
+      '.q-svg{margin:4px 0 6px}.q-svg svg{max-width:300px;height:auto;display:block}',
       '.ch{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:13px}',
       '.ltr{font-weight:700}.key-page{page-break-before:always;margin-top:24px}',
-      'table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #444;padding:4px 7px;text-align:left}th{background:#f1f5f9}',
+      'table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #444;padding:4px 6px;text-align:left}th{background:#f1f5f9}',
+      (mr && typeof mr.MATH_RENDER_CSS === 'string') ? mr.MATH_RENDER_CSS : '',
       '@media print{body{padding:0}}',
     ].join('');
 
@@ -101,9 +139,67 @@
       + '&bull; <strong>Bridge Track:</strong> Total &lt; 60% (0\u20134 of 8) OR Zone 1 &lt; 60% (0\u20131 of 3). If Zone 1 &lt; 60%, pair with Visual Math Lessons or foundational Math Checks.<br>'
       + '&bull; <strong>Builder Track:</strong> Total 60%\u201379% (5\u20136 of 8) with Zone 1 &ge; 60%.<br>'
       + '&bull; <strong>Stretch Track:</strong> Total &ge; 80% (7\u20138 of 8) AND Zone 3 &ge; 50% (1\u20132 of 2).</p>'
-      + '<table><thead><tr><th>#</th><th>Item ID</th><th>Zone</th><th>Answer</th></tr></thead><tbody>'
+      + '<table><thead><tr><th>#</th><th>Item ID</th><th>Zone</th><th>Answer</th><th>Recommended Secondary Unit &amp; Math Studio Skill</th></tr></thead><tbody>'
       + keyRows.join('')
       + '</tbody></table></section></div></body></html>';
+  }
+
+  function buildPlacementDocxBytes(builder, docxApi, zipApi, opts, win, doc) {
+    if (!builder || typeof builder.buildPlacementDocxModel !== 'function') {
+      return Promise.reject(new Error('Math Placement builder is not loaded.'));
+    }
+    if (!docxApi || !zipApi) {
+      return Promise.reject(new Error('Editable Word document helper is not loaded.'));
+    }
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var model = builder.buildPlacementDocxModel(o);
+    var dOpts = {
+      zip: zipApi,
+      mode: 'check',
+      answerKeyOn: o.answerKeyOn !== false,
+      filename: o.filename || 'math-placement-check-and-scoring-guide.docx',
+      win: win || root,
+      doc: doc || (win && win.document) || null,
+    };
+    var p = typeof docxApi.buildVisualMathDocxAsync === 'function'
+      ? Promise.resolve(docxApi.buildVisualMathDocxAsync(model, dOpts))
+      : (typeof docxApi.buildVisualMathDocx === 'function'
+        ? Promise.resolve(docxApi.buildVisualMathDocx(model, dOpts))
+        : Promise.reject(new Error('Word handout builder is not loaded.')));
+    return p.then(function (out) {
+      var bytes = out instanceof Uint8Array ? out : (out && out.bytes ? out.bytes : null);
+      if (!bytes) throw new Error('Could not package Word document.');
+      return { bytes: bytes, filename: (out && out.filename) || dOpts.filename, model: model };
+    });
+  }
+
+  function buildPlacementScoringGuideDocxBytes(builder, docxApi, zipApi, opts, win, doc) {
+    if (!builder || typeof builder.buildPlacementScoringGuideDocxModel !== 'function') {
+      return Promise.reject(new Error('Math Placement builder is not loaded.'));
+    }
+    if (!docxApi || !zipApi) {
+      return Promise.reject(new Error('Editable Word document helper is not loaded.'));
+    }
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var model = builder.buildPlacementScoringGuideDocxModel(o);
+    var dOpts = {
+      zip: zipApi,
+      mode: 'practice',
+      answerKeyOn: false,
+      filename: o.filename || 'math-placement-teacher-scoring-guide.docx',
+      win: win || root,
+      doc: doc || (win && win.document) || null,
+    };
+    var p = typeof docxApi.buildVisualMathDocxAsync === 'function'
+      ? Promise.resolve(docxApi.buildVisualMathDocxAsync(model, dOpts))
+      : (typeof docxApi.buildVisualMathDocx === 'function'
+        ? Promise.resolve(docxApi.buildVisualMathDocx(model, dOpts))
+        : Promise.reject(new Error('Word handout builder is not loaded.')));
+    return p.then(function (out) {
+      var bytes = out instanceof Uint8Array ? out : (out && out.bytes ? out.bytes : null);
+      if (!bytes) throw new Error('Could not package Teacher Scoring Guide.');
+      return { bytes: bytes, filename: (out && out.filename) || dOpts.filename, model: model };
+    });
   }
 
   function initPage(doc, win) {
@@ -133,6 +229,121 @@
     var previewSession = null;
     var previewUrl = '';
     var liveState = null;
+    var activeAudio = null;
+    var extraLangCodes = [];
+
+    function loadOptionalScript(src) {
+      if (!doc || !doc.head) return Promise.resolve(false);
+      var existing = doc.querySelector('script[src="' + src + '"]');
+      if (existing) {
+        if (existing.getAttribute('data-loaded') === '1') return Promise.resolve(true);
+        return new Promise(function (resolve) {
+          existing.addEventListener('load', function () { resolve(true); }, { once: true });
+          existing.addEventListener('error', function () { resolve(false); }, { once: true });
+          win.setTimeout(function () { resolve(true); }, 1200);
+        });
+      }
+      return new Promise(function (resolve) {
+        try {
+          var s = doc.createElement('script');
+          s.src = src;
+          s.defer = true;
+          s.addEventListener('load', function () { s.setAttribute('data-loaded', '1'); resolve(true); }, { once: true });
+          s.addEventListener('error', function () { resolve(false); }, { once: true });
+          doc.head.appendChild(s);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    function ensureDocxReady() {
+      var zipP = (win.AlloPacketZip && typeof win.AlloPacketZip.create === 'function')
+        ? Promise.resolve(true)
+        : loadOptionalScript('packets_zip.js');
+      var docxP = (win.AlloPacketDocx && (typeof win.AlloPacketDocx.buildVisualMathDocxAsync === 'function' || typeof win.AlloPacketDocx.buildVisualMathDocx === 'function'))
+        ? Promise.resolve(true)
+        : loadOptionalScript('packets_docx.js');
+      return Promise.all([zipP, docxP]).then(function () {
+        var zipApi = win.AlloPacketZip || (root && root.AlloPacketZip) || null;
+        var docxApi = win.AlloPacketDocx || (root && root.AlloPacketDocx) || null;
+        return { zipApi: zipApi, docxApi: docxApi };
+      });
+    }
+
+    if (!win.AlloPacketMathRender) loadOptionalScript('packets_math_render.js');
+    if (!(win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary)) {
+      loadOptionalScript('packets_read_aloud_math_secondary.js');
+    }
+
+    function selectedHomeLanguages() {
+      var out = [];
+      var primary = (($('mp-lang') && $('mp-lang').value) || '').trim().toLowerCase();
+      if (primary) out.push(primary);
+      extraLangCodes.forEach(function (c) {
+        if (c && out.indexOf(c) < 0 && out.length < MAX_LANGS) out.push(c);
+      });
+      return out;
+    }
+
+    function includeGlossaryOn() {
+      var cb = $('mp-include-glossary');
+      return cb ? !!cb.checked : true;
+    }
+
+    function buildExtraLangCheckboxes() {
+      var host = $('mp-lang-extra');
+      if (!host) return;
+      host.textContent = '';
+      HOME_LANGUAGES.forEach(function (item) {
+        var lbl = el('label', 'radio');
+        var cb = el('input');
+        cb.type = 'checkbox';
+        cb.value = item.code;
+        cb.setAttribute('data-mp-extra-lang', item.code);
+        cb.addEventListener('change', function () {
+          if (cb.checked) {
+            if (extraLangCodes.indexOf(item.code) < 0) extraLangCodes.push(item.code);
+            while (selectedHomeLanguages().length > MAX_LANGS && extraLangCodes.length) {
+              var dropped = extraLangCodes.shift();
+              var prevCb = host.querySelector('input[data-mp-extra-lang="' + dropped + '"]');
+              if (prevCb && prevCb !== cb) prevCb.checked = false;
+            }
+          } else {
+            extraLangCodes = extraLangCodes.filter(function (c) { return c !== item.code; });
+          }
+          refreshGlossaryPreview();
+        });
+        lbl.appendChild(cb);
+        lbl.appendChild(el('span', '', item.label));
+        host.appendChild(lbl);
+      });
+    }
+
+    function appendMathNode(parent, txt) {
+      var mr = win.AlloPacketMathRender || (root && root.AlloPacketMathRender) || null;
+      if (mr && typeof mr.renderMathNodes === 'function') {
+        try {
+          parent.appendChild(mr.renderMathNodes(doc, txt));
+          return;
+        } catch (_) {}
+      }
+      parent.appendChild(doc.createTextNode(String(txt || '')));
+    }
+
+    function spokenForPrompt(raw) {
+      var lang = ($('mp-lang') && $('mp-lang').value) || 'en';
+      var store = win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary;
+      if (lang === 'en' && store && store.spoken && loader && typeof loader.readAloudClipKey === 'function') {
+        var k = loader.readAloudClipKey(raw);
+        if (k && store.spoken[k]) return store.spoken[k];
+      }
+      var mr = win.AlloPacketMathRender || (root && root.AlloPacketMathRender) || null;
+      if (mr && typeof mr.toSpokenMath === 'function') {
+        try { return mr.toSpokenMath(raw, lang, sb); } catch (_) {}
+      }
+      return formatMathSpeech(raw, lang, sb);
+    }
 
     function clearPreview() {
       if (previewSession && typeof previewSession.stop === 'function') {
@@ -147,6 +358,13 @@
 
     function cancelSpeech() {
       try {
+        if (activeAudio && typeof activeAudio.pause === 'function') {
+          activeAudio.pause();
+          activeAudio.currentTime = 0;
+        }
+      } catch (_) {}
+      activeAudio = null;
+      try {
         if (win.speechSynthesis && typeof win.speechSynthesis.cancel === 'function') {
           win.speechSynthesis.cancel();
         }
@@ -154,21 +372,43 @@
     }
 
     function speakLocal(textVal) {
+      cancelSpeech();
+      var lang = (($('mp-lang') && $('mp-lang').value) || 'en').trim().toLowerCase() || 'en';
+      // When in English, prefer the embedded Vertex AI Kore MP3 clip if loaded.
+      if (lang === 'en') {
+        try {
+          var store = win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary;
+          if (store && store.clips && loader && typeof loader.readAloudClipKey === 'function' && typeof win.Audio === 'function') {
+            var k = loader.readAloudClipKey(textVal);
+            var uri = k && store.clips[k];
+            if (typeof uri === 'string' && /^data:audio\/[a-z0-9.+-]+;base64,/i.test(uri)) {
+              var audio = new win.Audio(uri);
+              activeAudio = audio;
+              var p = audio.play();
+              if (p && typeof p.catch === 'function') p.catch(function () {});
+              return 'recorded';
+            }
+          }
+        } catch (_) {}
+      }
       try {
         var synth = win.speechSynthesis;
         var Utt = win.SpeechSynthesisUtterance;
         if (!synth || !Utt || typeof synth.speak !== 'function') return false;
         var voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
         var locals = (voices || []).filter(function (v) { return v && v.localService === true; });
-        var pick = locals.filter(function (v) { return /^en\b/i.test(String(v.lang || '')); })[0] || locals[0] || null;
+        var langRe = lang !== 'en' ? new RegExp('^' + lang + '\\b', 'i') : null;
+        var pick = (langRe && locals.filter(function (v) { return langRe.test(String(v.lang || '')); })[0])
+          || locals.filter(function (v) { return /^en\b/i.test(String(v.lang || '')); })[0]
+          || locals[0] || null;
         if (!pick) return false;
         if (typeof synth.cancel === 'function') synth.cancel();
-        var u = new Utt(formatMathSpeech(textVal));
+        var u = new Utt(spokenForPrompt(textVal));
         u.voice = pick;
         u.lang = pick.lang || 'en-US';
         u.rate = 0.94;
         synth.speak(u);
-        return true;
+        return 'device';
       } catch (_) {
         return false;
       }
@@ -197,14 +437,17 @@
 
     function currentOpts(learnerOverride) {
       var learner = learnerOverride != null ? String(learnerOverride) : (($('mp-learner') && $('mp-learner').value) || '');
-      var lang = ($('mp-lang') && $('mp-lang').value) || '';
+      var langs = selectedHomeLanguages();
       var stationMode = !!($('mp-station-mode') && $('mp-station-mode').checked);
       var qrKey = (($('mp-qr-key') && $('mp-qr-key').value) || '').trim();
       return {
         loader: loader,
         learner: learner.trim().slice(0, 40),
-        homeLanguages: lang ? [lang] : undefined,
+        homeLanguages: langs.length ? langs : undefined,
+        includeGlossary: includeGlossaryOn(),
         stationBilingual: sb,
+        mathRender: win.AlloPacketMathRender || (root && root.AlloPacketMathRender) || undefined,
+        readAloudClips: (win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary) || undefined,
         stationMode: stationMode,
         qrPublicKey: qrKey,
         qrCrypto: win.AlloPacketQrCrypto || undefined,
@@ -213,14 +456,23 @@
 
     function refreshGlossaryPreview() {
       var box = $('mp-glossary-preview');
-      var lang = ($('mp-lang') && $('mp-lang').value) || '';
+      var langs = selectedHomeLanguages();
+      var lang = langs[0] || '';
       if (!box) return;
       box.textContent = '';
-      if (!lang || !sb || typeof sb.getMathGlossary !== 'function') {
+      if (!lang || !includeGlossaryOn() || !sb || typeof sb.getMathGlossary !== 'function') {
         box.hidden = true;
+        box.removeAttribute('dir');
         return;
       }
-      var gl = sb.getMathGlossary('secondary', lang);
+      if (typeof sb.renderMathGlossaryPanel === 'function') {
+        var count = sb.renderMathGlossaryPanel(doc, box, 'placement', lang, { max: 10 });
+        if (count > 0 && langs.length > 1) {
+          box.appendChild(el('p', 'hint', 'Selected home languages (' + langs.length + ' of 4): ' + langs.join(', ') + '. All selected languages include directions, glossary terms, and local spoken math fallback.'));
+        }
+        return;
+      }
+      var gl = sb.getMathGlossary('placement', lang);
       if (!gl || !Array.isArray(gl.terms) || !gl.terms.length) {
         box.hidden = true;
         return;
@@ -228,7 +480,7 @@
       if (gl.dir === 'rtl') box.setAttribute('dir', 'rtl');
       else box.removeAttribute('dir');
       box.appendChild(el('strong', '', 'Bilingual math terms preview (' + (gl.name || lang) + '): '));
-      box.appendChild(el('span', '', gl.terms.slice(0, 6).map(function (t) { return t.term + ' = ' + t.translation; }).join(' \u00b7 ')));
+      box.appendChild(el('span', '', gl.terms.slice(0, 10).map(function (t) { return t.term + ' = ' + t.translation; }).join(' \u00b7 ')));
       box.hidden = false;
     }
 
@@ -302,12 +554,14 @@
       liveState.itemStartedMs = Date.now();
       $('mp-run-kicker').textContent = 'Question ' + (idx + 1) + ' of ' + items.length;
       $('mp-run-heading').textContent = it.strandLabel || '3-Strand Math Check';
-      $('mp-run-prompt').textContent = it.prompt;
+      var promptHost = $('mp-run-prompt');
+      promptHost.textContent = '';
+      appendMathNode(promptHost, it.prompt);
       $('mp-run-status').textContent = '';
 
       var biEl = $('mp-run-bi');
+      var lang = selectedHomeLanguages()[0] || '';
       if (biEl) {
-        var lang = ($('mp-lang') && $('mp-lang').value) || '';
         var lp = (lang && sb && typeof sb.getLanguagePack === 'function') ? sb.getLanguagePack(lang) : null;
         if (lp && lp.strings && lp.strings.intro) {
           biEl.textContent = (lp.strings.directions_heading ? (lp.strings.directions_heading + ': ') : '') + lp.strings.intro;
@@ -319,12 +573,32 @@
         }
       }
 
+      var glossFold = $('mp-run-glossary');
+      var glossBody = $('mp-run-glossary-body');
+      var glossSum = $('mp-run-glossary-summary');
+      if (glossFold && glossBody) {
+        if (lang && includeGlossaryOn() && sb && typeof sb.renderMathGlossaryPanel === 'function') {
+          var glCount = sb.renderMathGlossaryPanel(doc, glossBody, 'placement', lang, { max: 15 });
+          var lpMeta = typeof sb.getLanguagePack === 'function' ? sb.getLanguagePack(lang) : null;
+          if (glossSum) {
+            glossSum.textContent = (lpMeta && lpMeta.strings && lpMeta.strings.glossary_heading ? lpMeta.strings.glossary_heading : 'Math vocabulary glossary')
+              + (lpMeta && lpMeta.nativeName ? (' (' + lpMeta.nativeName + ')') : '');
+          }
+          glossFold.hidden = !(glCount > 0);
+        } else {
+          glossBody.textContent = '';
+          glossFold.hidden = true;
+        }
+      }
+
       var host = $('mp-run-choices');
       host.textContent = '';
       var letters = 'ABCD';
       var choices = builder.arrangeChoices(it);
       choices.forEach(function (ch, ci) {
-        var btn = el('button', 'btn', letters.charAt(ci) + '. ' + ch);
+        var btn = el('button', 'btn');
+        btn.appendChild(doc.createTextNode(letters.charAt(ci) + '. '));
+        appendMathNode(btn, ch);
         btn.type = 'button';
         btn.setAttribute('data-live-choice', String(ci));
         btn.addEventListener('click', function () {
@@ -332,7 +606,7 @@
           var isRight = String(ch).trim().toLowerCase() === String(it.target).trim().toLowerCase();
           var ms = Math.max(100, Date.now() - liveState.itemStartedMs);
           var prefix = (builder.STRAND_META[it.strand] && builder.STRAND_META[it.strand].prefix) || 'ms_rat_';
-          liveState.scores.push({ id: it.id, strand: it.strand, zone: it.zone, correct: isRight });
+          liveState.scores.push({ id: it.id, skill: it.skill || '', strand: it.strand, zone: it.zone, correct: isRight });
           liveState.itemLogs.push({
             n: idx + 1,
             itemId: it.id,
@@ -376,14 +650,61 @@
       });
       cardsHost.appendChild(dl);
 
+      var routesHost = $('mp-done-routes');
+      if (routesHost) {
+        routesHost.textContent = '';
+        routesHost.appendChild(el('h3', '', 'Precision Next-Step Routing (Secondary Math & Math Intervention Studio)'));
+        var rList = el('dl', '');
+        ['rational_ops', 'proportions_algebra', 'geometry_data'].forEach(function (st) {
+          var s = profile.strands[st];
+          var ns = s.nextStep || null;
+          if (!ns) return;
+          rList.appendChild(el('dt', '', s.shortLabel + ' (' + s.trackLabel + ' Track)'));
+          var dd = el('dd', '');
+          dd.appendChild(el('p', 'hint', 'Recommended Secondary unit: ' + ns.unitTitle + ' (' + ns.unitId + ') \u00b7 Math Studio focus: ' + ns.studioTitle + '.'));
+          var row = el('div', 'actions');
+          var secLink = el('a', 'btn btn-small', 'Open Secondary Unit (' + ns.unitId + ')');
+          secLink.setAttribute('href', ns.secondaryHref);
+          secLink.setAttribute('data-mp-route-secondary', st);
+          var stuLink = el('a', 'btn btn-small', 'Open Math Studio (' + ns.studioSkill + ')');
+          stuLink.setAttribute('href', ns.studioHref);
+          stuLink.setAttribute('data-mp-route-studio', st);
+          row.appendChild(secLink);
+          row.appendChild(stuLink);
+          dd.appendChild(row);
+          rList.appendChild(dd);
+        });
+        routesHost.appendChild(rList);
+        routesHost.hidden = false;
+      }
+
       var bridgeBox = $('mp-done-bridge');
       if (profile.recommendFoundationalBridge) {
-        bridgeBox.textContent = 'Foundational Math Bridge Recommended: Zone 1 items were below 60% in at least one strand. Pair your track with Visual Math Lessons (packets-math-routines.html), Math Fact Practice (packets-math-practice.html), or a short Math Check (packets-check.html).';
+        bridgeBox.textContent = '';
+        bridgeBox.appendChild(el('strong', '', 'Foundational Math Bridge Recommended: '));
+        bridgeBox.appendChild(doc.createTextNode('Zone 1 items were below 60% in at least one strand. Pair your track with '));
+        var l1 = el('a', '', 'Visual Math Lessons');
+        l1.setAttribute('href', 'packets-math-routines.html');
+        var l2 = el('a', '', 'Math Fact Practice');
+        l2.setAttribute('href', 'packets-math-practice.html');
+        var l3 = el('a', '', 'Math Checks');
+        l3.setAttribute('href', 'packets-check.html');
+        var firstBridge = profile.foundationalStrands && profile.foundationalStrands[0] && profile.strands[profile.foundationalStrands[0]];
+        var l4 = el('a', '', 'Math Intervention Studio');
+        l4.setAttribute('href', (firstBridge && firstBridge.studioHref) || 'packets-math-studio.html#from=placement&skill=signedOps');
+        bridgeBox.appendChild(l1);
+        bridgeBox.appendChild(doc.createTextNode(', '));
+        bridgeBox.appendChild(l2);
+        bridgeBox.appendChild(doc.createTextNode(', '));
+        bridgeBox.appendChild(l3);
+        bridgeBox.appendChild(doc.createTextNode(', or '));
+        bridgeBox.appendChild(l4);
+        bridgeBox.appendChild(doc.createTextNode('.'));
         bridgeBox.hidden = false;
       } else {
         bridgeBox.hidden = true;
       }
-      announce('Math check complete. Per-strand track profile is ready.');
+      announce('Math check complete. Per-strand track profile and next-step links are ready.');
       if ($('mp-done-heading') && typeof $('mp-done-heading').focus === 'function') {
         try { $('mp-done-heading').focus(); } catch (_) {}
       }
@@ -392,6 +713,10 @@
     if ($('mp-lang')) {
       $('mp-lang').addEventListener('change', refreshGlossaryPreview);
     }
+    if ($('mp-include-glossary')) {
+      $('mp-include-glossary').addEventListener('change', refreshGlossaryPreview);
+    }
+    buildExtraLangCheckboxes();
 
     if ($('mp-start-live')) {
       $('mp-start-live').addEventListener('click', function () {
@@ -419,8 +744,10 @@
     if ($('mp-run-speak')) {
       $('mp-run-speak').addEventListener('click', function () {
         if (!liveState || liveState.index >= liveState.items.length) return;
-        var ok = speakLocal(liveState.items[liveState.index].prompt);
-        $('mp-run-status').textContent = ok ? 'Reading aloud using an on-device voice.' : 'No on-device voice is available in this browser.';
+        var mode = speakLocal(liveState.items[liveState.index].prompt);
+        $('mp-run-status').textContent = mode === 'recorded'
+          ? 'Playing pre-recorded spoken math voice.'
+          : (mode ? 'Reading aloud using an on-device voice.' : 'No on-device voice is available in this browser.');
       });
     }
 
@@ -478,10 +805,57 @@
       });
     }
 
+    if ($('mp-download-docx')) {
+      $('mp-download-docx').addEventListener('click', function () {
+        if (!builder) return;
+        var btn = $('mp-download-docx');
+        btn.disabled = true;
+        $('mp-setup-status').textContent = 'Building editable Word paper check and detached Teacher Placement Scoring Guide (.docx)...';
+        ensureDocxReady().then(function (libs) {
+          return buildPlacementDocxBytes(builder, libs.docxApi, libs.zipApi, {
+            homeLanguages: selectedHomeLanguages(),
+            stationBilingual: sb,
+            answerKeyOn: true,
+          }, win, doc);
+        }).then(function (res) {
+          downloadBlob(new win.Blob([res.bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), res.filename);
+          $('mp-setup-status').textContent = 'Saved ' + res.filename + ' (editable Word check with OMML equations, embedded SVGs, and detached Teacher Placement Scoring Guide).';
+          announce('Saved editable Word Math Placement Check and Teacher Scoring Guide.');
+        }).catch(function (err) {
+          $('mp-setup-status').textContent = (err && err.message) || 'Could not build the editable Word check.';
+        }).finally(function () {
+          btn.disabled = false;
+        });
+      });
+    }
+
+    if ($('mp-download-guide-docx')) {
+      $('mp-download-guide-docx').addEventListener('click', function () {
+        if (!builder) return;
+        var btn = $('mp-download-guide-docx');
+        btn.disabled = true;
+        $('mp-setup-status').textContent = 'Building standalone Detached Teacher Placement Scoring Guide (.docx)...';
+        ensureDocxReady().then(function (libs) {
+          return buildPlacementScoringGuideDocxBytes(builder, libs.docxApi, libs.zipApi, {
+            homeLanguages: selectedHomeLanguages(),
+            stationBilingual: sb,
+          }, win, doc);
+        }).then(function (res) {
+          downloadBlob(new win.Blob([res.bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), res.filename);
+          $('mp-setup-status').textContent = 'Saved ' + res.filename + ' (detached Teacher Placement Scoring Guide with cutoffs and next-step routing).';
+          announce('Saved Detached Teacher Placement Scoring Guide.');
+        }).catch(function (err) {
+          $('mp-setup-status').textContent = (err && err.message) || 'Could not build the Teacher Scoring Guide.';
+        }).finally(function () {
+          btn.disabled = false;
+        });
+      });
+    }
+
     if ($('mp-download-paper')) {
       $('mp-download-paper').addEventListener('click', function () {
         if (!builder) return;
-        var lang = ($('mp-lang') && $('mp-lang').value) || '';
+        var lang = selectedHomeLanguages()[0] || '';
         var paperHtml = buildPaperPlacementHtml(builder, { langCode: lang, stationBilingual: sb });
         downloadBlob(new win.Blob([paperHtml], { type: 'text/html;charset=utf-8' }), 'math-placement-check-paper-and-key.html');
         $('mp-setup-status').textContent = 'Saved printable paper check and Teacher Answer Key (.html).';
@@ -552,6 +926,10 @@
         ['rational_ops', 'proportions_algebra', 'geometry_data'].forEach(function (st) {
           var s = p.strands[st];
           lines.push('- ' + s.label + ': ' + s.trackFullLabel + ' (' + s.correct + '/' + s.total + ', ' + s.pct + '%)');
+          if (s.nextStep) {
+            lines.push('  Secondary Math Unit: ' + s.nextStep.unitId + ' (' + s.nextStep.unitTitle + ') -> ' + s.nextStep.secondaryHref);
+            lines.push('  Math Intervention Studio: ' + s.nextStep.studioSkill + ' (' + s.nextStep.studioTitle + ') -> ' + s.nextStep.studioHref);
+          }
         });
         if (p.recommendFoundationalBridge) {
           lines.push('Foundational Bridge Note: Pair with Visual Math Lessons (packets-math-routines.html) or foundational Math Checks (packets-check.html).');
@@ -600,7 +978,10 @@
 
   var api = {
     buildPaperPlacementHtml: buildPaperPlacementHtml,
+    buildPlacementDocxBytes: buildPlacementDocxBytes,
+    buildPlacementScoringGuideDocxBytes: buildPlacementScoringGuideDocxBytes,
     formatMathSpeech: formatMathSpeech,
+    HOME_LANGUAGES: HOME_LANGUAGES,
     initPage: initPage,
   };
 

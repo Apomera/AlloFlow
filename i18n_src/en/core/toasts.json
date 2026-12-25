@@ -1169,6 +1169,7 @@
     "remediation_recent_cleared": "Recent results cleared. Audit caches, batch and page progress, and exported files are separate.",
     "remediation_recent_clear_failed": "Some recent results could not be removed. Check storage access and try again.",
     "remediation_recent_deleted": "Removed this result from Recent work.",
-    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry."
+    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry.",
+    "pop_up_blocked_downloaded": "Pop-up blocked — downloaded batch-remediation-dashboard.html so you can open and print it."
   }
 }

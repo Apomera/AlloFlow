@@ -1403,7 +1403,7 @@ function BrainstormView(props) {
                         </div>
                       )}
                       {isTeacherMode && (textAiDoor?.disabled || imageAiDoor?.disabled) && typeof window !== 'undefined' && window.AlloAiSetupNotice ? React.createElement(window.AlloAiSetupNotice, { t, kind: textAiDoor?.disabled ? 'text' : 'images' }) : null}
-                      {isTeacherMode && <div className="bg-yellow-50 p-4 rounded-lg border border-yellow-100 mb-6 flex flex-wrap justify-between items-center gap-4">
+                      {isTeacherMode && <div className="no-print print:hidden bg-yellow-50 p-4 rounded-lg border border-yellow-100 mb-6 flex flex-wrap justify-between items-center gap-4">
                         <p className="text-sm text-yellow-900 flex-grow"><strong>{t('brainstorm.udl_goal_label') || 'UDL Goal:'}</strong> {t('brainstorm.udl_goal_body') || 'Providing options for engagement. Connecting concepts to student lives and physical activities increases relevance and motivation.'}</p>
                         <div className="flex flex-wrap items-center gap-2">
                             {ideaCountPill}

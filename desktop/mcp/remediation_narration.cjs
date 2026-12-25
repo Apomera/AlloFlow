@@ -322,9 +322,26 @@ function mergeWavs(files, target) {
 
 // Completed packages survive restarts. Reuse requires the same source, options,
 // implementation and output directory, plus every artifact's current file hash.
+function hashFileWithSize(file) {
+  const ls = fs.lstatSync(file);
+  if (ls.isSymbolicLink() || !ls.isFile()) throw Error('Refusing non-regular or symlinked narration file');
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  const digest = crypto.createHash('sha256');
+  const buffer = Buffer.alloc(1024 * 1024);
+  let totalBytes = 0;
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) throw Error('Refusing non-regular narration file');
+    let size;
+    while ((size = fs.readSync(fd, buffer, 0, buffer.length, null)) > 0) {
+      totalBytes += size;
+      digest.update(buffer.subarray(0, size));
+    }
+    return { sha256: digest.digest('hex'), sizeBytes: totalBytes };
+  } finally { fs.closeSync(fd); }
+}
 function hashFile(file) {
-  const fd=fs.openSync(file,'r'),digest=crypto.createHash('sha256'),buffer=Buffer.alloc(1024*1024);
-  try{let size;while((size=fs.readSync(fd,buffer,0,buffer.length,null))>0)digest.update(buffer.subarray(0,size));return digest.digest('hex');}finally{fs.closeSync(fd);}
+  return hashFileWithSize(file).sha256;
 }
 function mp3DurationFromBytes(buf) {
   if (!Buffer.isBuffer(buf) || buf.length < 4) return 0;
@@ -377,15 +394,28 @@ function mp3DurationFromBytes(buf) {
   return frames > 0 && Number.isFinite(totalSec) ? totalSec : 0;
 }
 
+function canonicalLexiconKey(lexiconOpt) {
+  if (lexiconOpt === false || lexiconOpt === 'none') return 'none';
+  if (lexiconOpt === undefined || lexiconOpt === null || lexiconOpt === 'maine-k12-ada') return 'maine-k12-ada';
+  if (typeof lexiconOpt === 'string') return lexiconOpt;
+  if (typeof lexiconOpt === 'object') {
+    const normalized = Array.isArray(lexiconOpt)
+      ? lexiconOpt
+      : Object.keys(lexiconOpt).sort().map((k) => [k, lexiconOpt[k]]);
+    return 'custom:' + hash(JSON.stringify(normalized));
+  }
+  return 'none';
+}
+
 function completionFingerprint(o, sourceHash, runtimeHash) {
   return hash(JSON.stringify({sourceHash,runtimeHash,implementationHash:IMPLEMENTATION_HASH,planHash:PLAN_HASH,geminiTtsHash:GEMINI_TTS_HASH,epubValidationHash:o.epub!==false?EpubValidation.fingerprint():null,
     sourceCoverage:o.sourceCoverage||null,sourcePath:path.resolve(o.filePath),outputDir:path.resolve(o.outputDir),mode:o.mode||'accessible',
-    language:Planner.normalizeLanguage(o.language),provider:o.provider||'auto',voice:o.voice||'auto',epub:o.epub!==false,repeatTableHeaders:Boolean(o.repeatTableHeaders||o.announceTableHeaders)}));
+    language:Planner.normalizeLanguage(o.language),provider:o.provider||'auto',voice:o.voice||'auto',epub:o.epub!==false,repeatTableHeaders:Boolean(o.repeatTableHeaders||o.announceTableHeaders),lexicon:canonicalLexiconKey(o.lexicon)}));
 }
 function loadCompletion(file, fingerprint, outputDir, epub) {
   try {
-    if(fs.statSync(file).size>16*1024*1024)return null;
-    const record=JSON.parse(fs.readFileSync(file,'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const raw = readRegularBounded(file, 16 * 1024 * 1024).toString('utf8');
+    const record=JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if(record.version!==1||record.fingerprint!==fingerprint||record.result?.status!=='completed')return null;
     const required=['audioWav','audioMp3','narratedHtml','narrationReport',...(epub?['readalongEpub']:[])];
     const validatorRoles=['epubcheckReport','epubAccessibilityReport'];
@@ -400,13 +430,13 @@ function loadCompletion(file, fingerprint, outputDir, epub) {
       if(roles.has(artifact.role)||!required.includes(artifact.role)||artifact.path!==record.result.files[artifact.role])return null;
       roles.add(artifact.role);
       if(!samePathDir(path.dirname(path.resolve(artifact.path)),path.resolve(outputDir))||!samePathDir(path.dirname(fs.realpathSync(artifact.path)),root)||fs.lstatSync(artifact.path).isSymbolicLink())return null;
-      const stat=fs.statSync(artifact.path);if(!stat.isFile()||stat.size!==artifact.sizeBytes||hashFile(artifact.path)!==artifact.sha256)return null;
+      const info=hashFileWithSize(artifact.path);if(info.sizeBytes!==artifact.sizeBytes||info.sha256!==artifact.sha256)return null;
     }
     return {...record.result,reused:true};
   }catch(_){return null;}
 }
 function saveCompletion(file, fingerprint, result) {
-  const artifacts=Object.entries(result.files).map(([role,artifactPath])=>({role,path:artifactPath,sizeBytes:fs.statSync(artifactPath).size,sha256:hashFile(artifactPath)}));
+  const artifacts=Object.entries(result.files).map(([role,artifactPath])=>{const info=hashFileWithSize(artifactPath);return {role,path:artifactPath,sizeBytes:info.sizeBytes,sha256:info.sha256};});
   fs.mkdirSync(path.dirname(file),{recursive:true});atomic(file,JSON.stringify({version:1,fingerprint,result,artifacts}));
 }
 
@@ -432,6 +462,12 @@ function prepareSegmentSpeechText(text, { language = 'en', lexicon } = {}) {
       caseSensitive: /^[A-Z0-9/]+$/.test(term),
     }));
   return Planner.applyPronunciationLexicon(raw, entries, { mode: 'plain' });
+}
+
+function applySegmentLexicon(rawSeg, route, lexiconOpt) {
+  if (!rawSeg || typeof rawSeg.text !== 'string') return rawSeg;
+  const lexRes = prepareSegmentSpeechText(rawSeg.text, { language: route && route.language, lexicon: lexiconOpt });
+  return lexRes.replacements > 0 ? { ...rawSeg, text: lexRes.text } : rawSeg;
 }
 
 function buildNarrationSsml(segments, { lang = 'en-US', lexicon, pauseMs = 350 } = {}) {
@@ -498,14 +534,14 @@ function readClipCache(stem) {
     return info;
   }catch(_){return null;}
 }
-function narrationRuntimeHash(assetsRoot){const { assets } = resolveNarrationAssets(assetsRoot); return hash(assets.map(f=>hash(fs.readFileSync(path.join(assetsRoot,f)))).join(':'));}
+function narrationRuntimeHash(assetsRoot){const { assets } = resolveNarrationAssets(assetsRoot); return hash(assets.map(f=>hashFile(path.join(assetsRoot,f))).join(':'));}
 
 // Planning uses only bundled scripts, with all network requests blocked.
 // Fast path: run Planner.planDocument in-process via the cached React-free jsdom runtime
 // (zero Chromium launch, zero 5.5 MB script reload). Falls back transparently to Chromium
 // when preferChromium/disableNodeFastPath is set or jsdom is unavailable.
 async function preflight(o) {
-  if(hash(fs.readFileSync(__filename))!==IMPLEMENTATION_HASH || hash(fs.readFileSync(require.resolve('./remediation_narration_plan.cjs')))!==PLAN_HASH || hash(fs.readFileSync(require.resolve('./remediation_gemini_tts.cjs')))!==GEMINI_TTS_HASH)throw Error('Narration adapter changed; restart the MCP server');
+  if(hashFile(__filename)!==IMPLEMENTATION_HASH || hashFile(require.resolve('./remediation_narration_plan.cjs'))!==PLAN_HASH || hashFile(require.resolve('./remediation_gemini_tts.cjs'))!==GEMINI_TTS_HASH)throw Error('Narration adapter changed; restart the MCP server');
   if(o.signal?.aborted)throw Error('Narration cancelled');
   const catalog=Planner.voiceCatalog(o.assetsRoot),voices=Planner.kokoroVoiceIds(o.assetsRoot),runtimeHash=o.stateDir?narrationRuntimeHash(o.assetsRoot):null;
   const rows=[];
@@ -537,9 +573,13 @@ async function preflight(o) {
         }
         const routing = Planner.routePlan(plan, o, catalog, voices);
         const usesGemini = routing.voices.some(v => v.provider === 'gemini');
+        if (usesGemini && o.containsStudentRecords === true) {
+          rows.push({ file, ready: false, sourceSha256, contentCoverage: plan.contentCoverage, language: plan.lang, languages: plan.languages, sections: plan.segments.length, characters: routing.characters, voices: routing.voices, cloudEgressRequired: true, error: 'Gemini cloud TTS is blocked when containsStudentRecords === true. Use offline local Piper TTS for student records (FERPA fail-closed).', modelsTested: false });
+          continue;
+        }
         const allGemini = usesGemini && routing.voices.every(v => v.provider === 'gemini');
         const hasGeminiKey = Boolean(String(o.geminiApiKey || process.env.GEMINI_API_KEY || '').trim() || typeof o.synthesizeGeminiTts === 'function');
-        const cachedSections = o.stateDir ? plan.segments.filter((segment, index) => resolveClipCacheHit(o.stateDir, runtimeHash, o.mode || 'accessible', segment, routing.routes[index])).length : null;
+        const cachedSections = o.stateDir ? plan.segments.filter((segment, index) => resolveClipCacheHit(o.stateDir, runtimeHash, o.mode || 'accessible', applySegmentLexicon(segment, routing.routes[index], o.lexicon), routing.routes[index])).length : null;
         if (usesGemini && !hasGeminiKey && (cachedSections === null || cachedSections < plan.segments.length)) {
           rows.push({ file, ready: false, sourceSha256, contentCoverage: plan.contentCoverage, cachedSections, sectionsToSynthesize: cachedSections === null ? null : plan.segments.length - cachedSections, language: plan.lang, languages: plan.languages, sections: plan.segments.length, characters: routing.characters, voices: routing.voices, cloudEgressRequired: true, error: 'GEMINI_API_KEY is required when narration_provider is "gemini". Configure GEMINI_API_KEY or switch narration_provider to "auto" for local Kokoro/Piper narration.', modelsTested: false });
           continue;
@@ -581,9 +621,10 @@ async function preflight(o) {
         if(plan.contentCoverage.status==='blocked'){rows.push({file,ready:false,sourceSha256,contentCoverage:plan.contentCoverage,error:'Narration coverage is incomplete: '+plan.contentCoverage.missingUnits+' text units omitted; '+plan.contentCoverage.unresolvedVisuals+' visuals need spoken descriptions. Check contentCoverage.issues.',modelsTested:false});continue;}
         const routing=Planner.routePlan(plan,o,catalog,voices);
         const usesGemini=routing.voices.some(v=>v.provider==='gemini');
+        if(usesGemini&&o.containsStudentRecords===true){rows.push({file,ready:false,sourceSha256,contentCoverage:plan.contentCoverage,language:plan.lang,languages:plan.languages,sections:plan.segments.length,characters:routing.characters,voices:routing.voices,cloudEgressRequired:true,error:'Gemini cloud TTS is blocked when containsStudentRecords === true. Use offline local Piper TTS for student records (FERPA fail-closed).',modelsTested:false});continue;}
         const allGemini=usesGemini&&routing.voices.every(v=>v.provider==='gemini');
         const hasGeminiKey=Boolean(String(o.geminiApiKey||process.env.GEMINI_API_KEY||'').trim()||typeof o.synthesizeGeminiTts==='function');
-        const cachedSections=o.stateDir?plan.segments.filter((segment,index)=>resolveClipCacheHit(o.stateDir,runtimeHash,o.mode||'accessible',segment,routing.routes[index])).length:null;
+        const cachedSections=o.stateDir?plan.segments.filter((segment,index)=>resolveClipCacheHit(o.stateDir,runtimeHash,o.mode||'accessible',applySegmentLexicon(segment,routing.routes[index],o.lexicon),routing.routes[index])).length:null;
         if(usesGemini&&!hasGeminiKey&&(cachedSections===null||cachedSections<plan.segments.length)){rows.push({file,ready:false,sourceSha256,contentCoverage:plan.contentCoverage,cachedSections,sectionsToSynthesize:cachedSections===null?null:plan.segments.length-cachedSections,language:plan.lang,languages:plan.languages,sections:plan.segments.length,characters:routing.characters,voices:routing.voices,cloudEgressRequired:true,error:'GEMINI_API_KEY is required when narration_provider is "gemini". Configure GEMINI_API_KEY or switch narration_provider to "auto" for local Kokoro/Piper narration.',modelsTested:false});continue;}
         const rowWarnings=usesGemini?[...plan.warnings,'Opt-in Gemini TTS sends narration segment text to Google\'s Gemini API under your configured GEMINI_API_KEY.']:plan.warnings;
         rows.push({file,ready:true,sourceSha256,contentCoverage:plan.contentCoverage,cachedSections,sectionsToSynthesize:cachedSections===null?null:plan.segments.length-cachedSections,language:plan.lang,languages:plan.languages,sections:plan.segments.length,characters:routing.characters,voices:routing.voices,estimatedSpokenMinutes:routing.estimatedSpokenMinutes,warnings:rowWarnings,modelsTested:false,downloadsMayBeRequired:!allGemini,...(usesGemini?{cloudEgressRequired:true}:{}),...(o.includePlan?{plan,routing}:{})});
@@ -618,7 +659,7 @@ async function normalizeClip(base64) {
 }
 
 async function narrate(o) {
-  if(hash(fs.readFileSync(__filename))!==IMPLEMENTATION_HASH || hash(fs.readFileSync(require.resolve('./remediation_narration_plan.cjs')))!==PLAN_HASH || hash(fs.readFileSync(require.resolve('./remediation_gemini_tts.cjs')))!==GEMINI_TTS_HASH)throw Error('Narration adapter changed; restart the MCP server');
+  if(hashFile(__filename)!==IMPLEMENTATION_HASH || hashFile(require.resolve('./remediation_narration_plan.cjs'))!==PLAN_HASH || hashFile(require.resolve('./remediation_gemini_tts.cjs'))!==GEMINI_TTS_HASH)throw Error('Narration adapter changed; restart the MCP server');
   const log=o.onLog || (()=>{}); const mode=o.mode || 'accessible';
   if(!['accessible','natural'].includes(mode)) throw Error('Narration mode must be accessible or natural');
   if(o.signal?.aborted)throw Error('Narration cancelled');
@@ -632,8 +673,8 @@ async function narrate(o) {
   if(!checked.files[0].ready)throw Error(checked.files[0].error);
   const {plan,routing}=checked.files[0];
   if(sourceHash!==checked.files[0].sourceSha256)throw Error('Source changed during narration preflight; retry');
-  const needsSynthesis=plan.segments.some((seg,idx)=>!resolveClipCacheHit(o.stateDir,runtimeHash,mode,seg,routing.routes[idx]));
-  const needsLocalSynthesis=plan.segments.some((seg,idx)=>routing.routes[idx].provider!=='gemini'&&!resolveClipCacheHit(o.stateDir,runtimeHash,mode,seg,routing.routes[idx]));
+  const needsSynthesis=plan.segments.some((seg,idx)=>!resolveClipCacheHit(o.stateDir,runtimeHash,mode,applySegmentLexicon(seg,routing.routes[idx],o.lexicon),routing.routes[idx]));
+  const needsLocalSynthesis=plan.segments.some((seg,idx)=>routing.routes[idx].provider!=='gemini'&&!resolveClipCacheHit(o.stateDir,runtimeHash,mode,applySegmentLexicon(seg,routing.routes[idx],o.lexicon),routing.routes[idx]));
   const useNodeCacheFast = !needsSynthesis
     && o.preferChromium !== true
     && o.disableNodeFastPath !== true
@@ -652,13 +693,14 @@ async function narrate(o) {
     log('narration: ' + plan.segments.length + ' sections; ' + mode + ' narration using ' + voice + ' (node-fast cached assembly)');
     for (let i = 0; i < plan.segments.length; i++) {
       if (o.signal?.aborted) throw Error('Narration cancelled');
-      const seg = plan.segments[i]; const route = routing.routes[i];
+      const rawSeg = plan.segments[i]; const route = routing.routes[i];
+      const seg = applySegmentLexicon(rawSeg, route, o.lexicon);
       const hit = resolveClipCacheHit(o.stateDir, runtimeHash, mode, seg, route);
       if (!hit) throw Error('Cached narration clip disappeared during assembly; retry');
       const stem = hit.stem;
       const wav = stem + '.wav', mp3 = stem + '.mp3';
       const info = hit.info;
-      const clipMp3Bytes = fs.readFileSync(mp3);
+      const clipMp3Bytes = readRegularBounded(mp3, MAX_CLIP_AUDIO_BYTES);
       const mp3Dur = mp3DurationFromBytes(clipMp3Bytes) || info.duration;
       completed.push(wav); mp3s.push(mp3); durations.push(mp3Dur);
       coverage.push({ segmentId: seg.segmentId, targetId: seg.id, startSeconds: elapsedSeconds, language: route.language, provider: route.provider, voice: route.voice, durationSeconds: mp3Dur, wavDurationSeconds: info.duration, mp3DurationSeconds: mp3Dur, reused: true });
@@ -675,7 +717,7 @@ async function narrate(o) {
     try { duration = mergeWavs(completed, temp); fs.renameSync(temp, wavOut); } catch (err) { try { fs.unlinkSync(temp); } catch (_) {} throw err; }
     const mp3Out = o.claimPath(title + '-' + mode + '-audio.mp3');
     const mp3Temp = mp3Out + '.' + crypto.randomUUID() + '.tmp';
-    try { const fd = fs.openSync(mp3Temp, 'wx', 0o600); try { for (const f of mp3s) writeAllSync(fd, fs.readFileSync(f)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } fs.renameSync(mp3Temp, mp3Out); } catch (err) { try { fs.unlinkSync(mp3Temp); } catch (_) {} throw err; }
+    try { const fd = fs.openSync(mp3Temp, 'wx', 0o600); try { for (const f of mp3s) writeAllSync(fd, readRegularBounded(f, MAX_CLIP_AUDIO_BYTES)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } fs.renameSync(mp3Temp, mp3Out); } catch (err) { try { fs.unlinkSync(mp3Temp); } catch (_) {} throw err; }
     const htmlOut = o.claimPath(title + '-' + mode + '-readalong.html');
     const langKey = String(plan.lang || '').split('-')[0];
     const safeLabels = Object.prototype.hasOwnProperty.call(Planner.LABELS, langKey) ? Planner.LABELS[langKey] : undefined;
@@ -687,7 +729,7 @@ async function narrate(o) {
       const epubRes = NodeExporters.assembleReadAlongEpubFilesNode({ plan, durations, assetsRoot: o.assetsRoot });
       if (!epubRes || !epubRes.supported) throw Error('Node fast-path read-along EPUB assembly unavailable');
       const pkg = { ...epubRes.files };
-      for (let i = 0; i < mp3s.length; i++) pkg['OEBPS/audio/seg' + (i + 1) + '.mp3'] = fs.readFileSync(mp3s[i]);
+      for (let i = 0; i < mp3s.length; i++) pkg['OEBPS/audio/seg' + (i + 1) + '.mp3'] = readRegularBounded(mp3s[i], MAX_CLIP_AUDIO_BYTES);
       files.readalongEpub = o.claimPath(title + '-' + mode + '-readalong.epub');
       atomic(files.readalongEpub, zipFileMap(pkg, 'mimetype'));
     }
@@ -695,7 +737,7 @@ async function narrate(o) {
     if (epubValidation) Object.assign(files, epubValidation.files);
     const result = { status: 'completed', executionEngine: 'node-fast', deliveryStatus: epubValidation?.status || 'complete-for-tested-scope', reviewRequired: epubValidation?.reviewRequired || false, audioAuditVerified: false, sourceCoverage: o.sourceCoverage || null, contentCoverage: plan.contentCoverage, reusedSections: coverage.length, generatedSections: 0, provider: provider === 'gemini' ? 'gemini-api' : (provider === 'mixed-local' ? (providers.includes('gemini') ? 'mixed-local-and-gemini' : provider) : provider + '-browser'), mode, voice, language: plan.lang, languages: plan.languages, voices: selected, sampleRate: 24000, coverage, warnings: plan.warnings, sourceSha256: sourceHash, totalSections: plan.segments.length, completedSections: completed.length, durationSeconds: duration, files, epubValidation };
     files.narrationReport = o.claimPath(title + '-' + mode + '-narration.json');
-    result.artifacts = Object.entries(files).filter(([role]) => role !== 'narrationReport').map(([role, file]) => ({ role, path: file, sizeBytes: fs.statSync(file).size, sha256: hashFile(file) }));
+    result.artifacts = Object.entries(files).filter(([role]) => role !== 'narrationReport').map(([role, file]) => { const info = hashFileWithSize(file); return { role, path: file, sizeBytes: info.sizeBytes, sha256: info.sha256 }; });
     atomic(files.narrationReport, JSON.stringify(result, null, 2));
     if (completionFile) saveCompletion(completionFile, fingerprint, result);
     if (o.stateDir) { try { pruneClipCache(o.stateDir); } catch (_) {} }
@@ -734,19 +776,21 @@ async function narrate(o) {
     if(needsLocalSynthesis){
       const manifestPath=path.join(o.assetsRoot,'engine_runtime_integrity.json');
       if(fs.existsSync(manifestPath)){
-        engineManifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'),(k,v)=>(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v);
+        engineManifest=JSON.parse(readRegularBounded(manifestPath,4*1024*1024).toString('utf8'),(k,v)=>(k==='__proto__'||k==='constructor'||k==='prototype')?undefined:v);
         if(engineManifest&&engineManifest.assets&&!Array.isArray(engineManifest.assets)){
+          const resolvedAssetsRoot = path.resolve(o.assetsRoot);
           for(const record of Object.values(engineManifest.assets)){
-            if(!record||typeof record.path!=='string'||!record.path.startsWith('runtime_assets/engine/'))continue;
-            const localPath=path.join(o.assetsRoot,...record.path.split('/'));
-            if(fs.existsSync(localPath)&&fs.statSync(localPath).isFile()){
-              const bytes=fs.readFileSync(localPath);
+            if(!record||typeof record.path!=='string'||!record.path.startsWith('runtime_assets/engine/')||record.path.includes('..')||record.path.includes('\\'))continue;
+            const localPath=path.resolve(resolvedAssetsRoot,...record.path.split('/'));
+            if(!localPath.startsWith(resolvedAssetsRoot+path.sep))continue;
+            try{
+              const bytes=readRegularBounded(localPath,64*1024*1024);
               const digest=crypto.createHash('sha384').update(bytes).digest('hex');
               if(bytes.length===record.bytes&&digest===record.sha384){
                 const ct=record.kind==='wasm'?'application/wasm':(record.kind==='module'||record.kind==='script'||record.kind==='worker')?'application/javascript; charset=utf-8':'application/octet-stream';
                 engineAssetFiles.set('/'+record.path,{body:bytes,contentType:ct});
               }
-            }
+            }catch(_){}
           }
         }
       }
@@ -804,8 +848,7 @@ async function narrate(o) {
       if(o.signal?.aborted)throw Error('Narration cancelled');
       if(wallController?.signal?.aborted)throw Error('Narration timed out');
       const rawSeg=plan.segments[i];const route=routing.routes[i];
-      const lexRes=prepareSegmentSpeechText(rawSeg.text,{language:route.language,lexicon:o.lexicon});
-      const seg=lexRes.replacements>0?{...rawSeg,text:lexRes.text}:rawSeg;
+      const seg=applySegmentLexicon(rawSeg,route,o.lexicon);
       const hit=resolveClipCacheHit(o.stateDir,runtimeHash,mode,seg,route);
       const stem=hit?hit.stem:clipCachePath(o.stateDir,runtimeHash,mode,seg,route);fs.mkdirSync(path.dirname(stem),{recursive:true});const wav=stem+'.wav', mp3=stem+'.mp3',meta=stem+'.json';
       let info=hit?hit.info:readClipCache(stem);const reused=!!info;
@@ -816,12 +859,17 @@ async function narrate(o) {
             let clip;
             if(route.provider==='gemini'){
               const synthFn=typeof o.synthesizeGeminiTts==='function'?o.synthesizeGeminiTts:GeminiTts.synthesizeGeminiTtsWav;
+              const combinedSignal=(o.signal&&wallController&&typeof AbortSignal!=='undefined'&&typeof AbortSignal.any==='function')
+                ?AbortSignal.any([o.signal,wallController.signal])
+                :(o.signal||(wallController?wallController.signal:undefined));
               const gemAudio=await synthFn({
                 text:seg.text,
                 voice:route.voice,
                 apiKey:o.geminiApiKey,
                 model:o.geminiTtsModel,
-                signal:o.signal,
+                languageHint:route.language,
+                containsStudentRecords:o.containsStudentRecords===true,
+                signal:combinedSignal,
               });
               const rawAudioB64=Buffer.isBuffer(gemAudio&&gemAudio.bytes)?gemAudio.bytes.toString('base64'):String(gemAudio&&gemAudio.base64||'');
               if(!rawAudioB64)throw Error('Gemini TTS did not return audio bytes');
@@ -857,7 +905,7 @@ async function narrate(o) {
         }
         if(last)throw Error('Narration incomplete at section '+(i+1)+'/'+plan.segments.length+'. Completed sections are saved; resume to retry. '+last.message);
       }
-      const clipMp3Dur = mp3DurationFromBytes(fs.readFileSync(mp3)) || info.duration;
+      const clipMp3Dur = mp3DurationFromBytes(readRegularBounded(mp3, MAX_CLIP_AUDIO_BYTES)) || info.duration;
       completed.push(wav);mp3s.push(mp3);durations.push(clipMp3Dur);coverage.push({segmentId:seg.segmentId,targetId:seg.id,startSeconds:elapsedSeconds,language:route.language,provider:route.provider,voice:route.voice,durationSeconds:info.duration,wavDurationSeconds:info.duration,mp3DurationSeconds:clipMp3Dur,reused});elapsedSeconds+=info.duration;
       o.onProgress?.({total:plan.segments.length,completed:completed.length,mode,language:route.language,provider:route.provider});
       log('narration: '+completed.length+'/'+plan.segments.length+(reused?' (reused)':''));
@@ -877,9 +925,9 @@ async function narrate(o) {
     // encode ONE contiguous MP3 from the merged WAV to eliminate cumulative per-clip LAME encoder delay.
     let singlePassMp3 = false;
     try {
-      const wavStat = fs.statSync(wavOut);
-      if (needsSynthesis && wavStat.size > 44 && wavStat.size <= 48 * 1024 * 1024) {
-        const mergedWavB64 = fs.readFileSync(wavOut).toString('base64');
+      const wavStat = fs.lstatSync(wavOut);
+      if (needsSynthesis && !wavStat.isSymbolicLink() && wavStat.isFile() && wavStat.size > 44 && wavStat.size <= 48 * 1024 * 1024) {
+        const mergedWavB64 = readRegularBounded(wavOut, 48 * 1024 * 1024).toString('base64');
         const encodedB64 = await page.evaluate(async (b64) => {
           const A = window.AlloModules;
           if (!A || !A.DocumentNarrationExports || typeof A.DocumentNarrationExports.epubAudio !== 'function') return null;
@@ -913,7 +961,7 @@ async function narrate(o) {
         coverage[idx].durationSeconds = d;
         mp3Cursor += d;
       }
-      try{const fd=fs.openSync(mp3Temp,'wx',0o600);try{for(const f of mp3s)writeAllSync(fd,fs.readFileSync(f));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}fs.renameSync(mp3Temp,mp3Out);}catch(err){try{fs.unlinkSync(mp3Temp);}catch(_){}throw err;}
+      try{const fd=fs.openSync(mp3Temp,'wx',0o600);try{for(const f of mp3s)writeAllSync(fd,readRegularBounded(f,MAX_CLIP_AUDIO_BYTES));fs.fsyncSync(fd);}finally{fs.closeSync(fd);}fs.renameSync(mp3Temp,mp3Out);}catch(err){try{fs.unlinkSync(mp3Temp);}catch(_){}throw err;}
     }
     const htmlOut=o.claimPath(title+'-'+mode+'-readalong.html');
     await page.route('**/*',r=>(/^(?:about|blob|data):/i.test(r.request().url())?r.continue():r.abort()));
@@ -1052,7 +1100,7 @@ async function narrate(o) {
         const errors=A.AltFormatExports.validateEpub(check).issues.filter(x=>x.severity==='error');if(errors.length)throw Error('Read-along EPUB structural check failed: '+JSON.stringify(errors));
         return pkg.files;
       },{plan,durations});
-      for(let i=0;i<mp3s.length;i++)pkg['OEBPS/audio/seg'+(i+1)+'.mp3']=fs.readFileSync(mp3s[i]);
+      for(let i=0;i<mp3s.length;i++)pkg['OEBPS/audio/seg'+(i+1)+'.mp3']=readRegularBounded(mp3s[i],MAX_CLIP_AUDIO_BYTES);
       files.readalongEpub=o.claimPath(title+'-'+mode+'-readalong.epub');atomic(files.readalongEpub,zipFileMap(pkg,'mimetype'));
     }
     // Release synthesis models before starting another browser/JVM for verification.
@@ -1062,7 +1110,7 @@ async function narrate(o) {
     if(epubValidation)Object.assign(files,epubValidation.files);
     const result={status:'completed',deliveryStatus:epubValidation?.status||'complete-for-tested-scope',reviewRequired:epubValidation?.reviewRequired||false,audioAuditVerified:false,sourceCoverage:o.sourceCoverage||null,contentCoverage:plan.contentCoverage,reusedSections:coverage.filter(section=>section.reused).length,generatedSections:coverage.filter(section=>!section.reused).length,provider:provider==='gemini'?'gemini-api':(provider==='mixed-local'?(providers.includes('gemini')?'mixed-local-and-gemini':provider):provider+'-browser'),mode,voice,language:plan.lang,languages:plan.languages,voices:selected,sampleRate:24000,coverage,warnings:plan.warnings,sourceSha256:sourceHash,totalSections:plan.segments.length,completedSections:completed.length,durationSeconds:duration,files,epubValidation};
     files.narrationReport=o.claimPath(title+'-'+mode+'-narration.json');
-    result.artifacts=Object.entries(files).filter(([role])=>role!=='narrationReport').map(([role,file])=>({role,path:file,sizeBytes:fs.statSync(file).size,sha256:hashFile(file)}));
+    result.artifacts=Object.entries(files).filter(([role])=>role!=='narrationReport').map(([role,file])=>{const info=hashFileWithSize(file);return {role,path:file,sizeBytes:info.sizeBytes,sha256:info.sha256};});
     atomic(files.narrationReport,JSON.stringify(result,null,2));if(completionFile)saveCompletion(completionFile,fingerprint,result);
     if(o.stateDir){try{pruneClipCache(o.stateDir);}catch(_){}}
     return result;

@@ -2318,6 +2318,138 @@ window.StemLab = window.StemLab || {
   });
   try { window.__DnaLabPure = DnaLabPure; } catch (e) {}
 
+  function getDnaGraphAccess() {
+    if (typeof window === 'undefined') return null;
+    return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+  }
+
+  function describeWave12Graph(input, opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var mode = (cfg.mode || (input && typeof input === 'object' && input.mode)) === 'replication' ? 'replication' : 'helix';
+    var rawSeq = typeof input === 'string'
+      ? input
+      : ((input && typeof input === 'object' && typeof input.sequence === 'string') ? input.sequence : 'ATGGCCTACGTTAGC');
+    var cleanSeq = String(rawSeq || 'ATGGCCTACGTTAGC').toUpperCase().replace(/[^ATGC]/g, '');
+    if (cleanSeq.length < 2) cleanSeq = 'ATGGCCTACGTTAGC';
+    var samples = [];
+    var gcCount = 0;
+    var hbTotal = 0;
+    var replStep = (input && typeof input === 'object' && typeof input.replStep === 'number' && isFinite(input.replStep))
+      ? Math.max(0, Math.min(cleanSeq.length, Math.round(input.replStep)))
+      : Math.floor(cleanSeq.length / 2);
+    for (var i = 0; i < cleanSeq.length; i++) {
+      var b = cleanSeq.charAt(i);
+      var hb = (b === 'G' || b === 'C') ? 3 : 2;
+      if (b === 'G' || b === 'C') gcCount++;
+      hbTotal += hb;
+      if (mode === 'replication') {
+        var copiedPct = i < replStep ? Math.round(((i + 1) / cleanSeq.length) * 100) : Math.round((replStep / cleanSeq.length) * 100);
+        samples.push({ x: i + 1, y: copiedPct });
+      } else {
+        var winStart = Math.max(0, i - 2);
+        var winEnd = Math.min(cleanSeq.length, i + 3);
+        var winGc = 0;
+        for (var w = winStart; w < winEnd; w++) {
+          var wb = cleanSeq.charAt(w);
+          if (wb === 'G' || wb === 'C') winGc++;
+        }
+        samples.push({ x: i + 1, y: Math.round((winGc / Math.max(1, winEnd - winStart)) * 100) });
+      }
+    }
+    var gcPct = Math.round((gcCount / cleanSeq.length) * 100);
+    var meanHBonds = Number((hbTotal / cleanSeq.length).toFixed(2));
+    var name = cfg.name || (mode === 'replication' ? 'DNA replication fork progress telemetry' : 'DNA helix local GC stability profile');
+    var ga = getDnaGraphAccess();
+    var summary = '';
+    var plan = null;
+    var usedGraphAccess = false;
+    if (ga && typeof ga.describeGraph === 'function') {
+      try {
+        var out = ga.describeGraph(samples, { name: name, xLabel: 'base pair', yLabel: mode === 'replication' ? 'copied %' : 'local GC %' });
+        if (out && out.text) { summary = String(out.text); usedGraphAccess = true; }
+      } catch (_) {}
+    }
+    if (ga && typeof ga.sonifyPlan === 'function' && samples.length >= 2) {
+      try { plan = ga.sonifyPlan(samples, { seconds: 2.2 }); usedGraphAccess = true; } catch (_) {}
+    }
+    if (!summary) {
+      summary = mode === 'replication'
+        ? (name + ': ' + replStep + ' of ' + cleanSeq.length + ' base pairs copied (' + Math.round((replStep / cleanSeq.length) * 100) + '%).')
+        : (name + ': ' + cleanSeq.length + ' base pairs, ' + gcPct + '% GC content, mean ' + meanHBonds + ' hydrogen bonds per base pair.');
+    }
+    return { name: name, mode: mode, sequence: cleanSeq, samples: samples, gcPct: gcPct, meanHBonds: meanHBonds, summary: summary, plan: plan, usedGraphAccess: usedGraphAccess };
+  }
+
+  function DnaWave12GraphBar(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var descState = React.useState('');
+    var descText = descState[0];
+    var setDescText = descState[1];
+    var sonifyState = React.useState(false);
+    var sonifying = sonifyState[0];
+    var setSonifying = sonifyState[1];
+    var isContrast = !!props.isContrast;
+    var isDark = !isContrast && !!props.isDark;
+    var mode = props.mode === 'replication' ? 'replication' : 'helix';
+    var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
+
+    function handleDescribe() {
+      var res = describeWave12Graph({ sequence: props.sequence, replStep: props.replStep, mode: mode });
+      var ga = getDnaGraphAccess();
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(res.summary, props.announce);
+      else if (typeof props.announce === 'function') props.announce(res.summary);
+      setDescText(res.summary);
+    }
+
+    function handleSonify() {
+      var ga = getDnaGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'dna-telemetry-' + mode;
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var res = describeWave12Graph({ sequence: props.sequence, replStep: props.replStep, mode: mode });
+      if (res.plan && typeof ga.playPlan === 'function') {
+        ga.playPlan(res.plan, { key: key, onEnd: function() { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    var btnStyle = {
+      minHeight: 44,
+      padding: '8px 12px',
+      borderRadius: 10,
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? ((astPal && astPal.panel) || '#1e293b') : '#f5f3ff'),
+      color: isContrast ? '#ffff00' : (isDark ? '#e9d5ff' : '#4c1d95'),
+      border: '2px solid ' + (isContrast ? '#ffff00' : (isDark ? '#a78bfa' : '#7c3aed'))
+    };
+    return h('div', { 'data-dna-graph-access': mode, className: 'rounded-xl border border-violet-200 bg-white p-3 space-y-2' },
+      h('div', { className: 'flex flex-wrap items-center gap-2' },
+        h('button', { type: 'button', 'data-dna-graph-describe': 'true', onClick: handleDescribe, style: btnStyle }, mode === 'replication' ? 'Describe replication telemetry' : 'Describe helix telemetry'),
+        h('button', { type: 'button', 'data-dna-graph-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, sonifying ? 'Stop telemetry audio' : 'Hear telemetry curve')
+      ),
+      descText ? h('p', { 'data-dna-graph-description': 'true', role: 'status', 'aria-live': 'polite', className: 'm-0 text-xs leading-relaxed text-slate-700' }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloDnaPure = Object.assign(window.__alloDnaPure || {}, DnaLabPure, {
+      describeWave12Graph: describeWave12Graph,
+      DnaWave12GraphBar: DnaWave12GraphBar
+    });
+  } catch (e) {}
+
   window.StemLab.registerTool('dnaLab', {
     icon: '\uD83E\uDDEC',
     label: 'DNA Lab',
@@ -2429,7 +2561,10 @@ window.StemLab = window.StemLab || {
       var dnaTranscriptionRef = React.useRef({ busy: false, running: false, active: false, legacyAttempt: null, latest: null, reward: null });
       var dnaReplicationRef = React.useRef({ busy: false, running: false, active: false, legacySequence: null, latest: null, reward: null });
       var dnaForensicRef = React.useRef({ alive: true, serial: 0, attempt: 0, request: null, submitted: false, focus: null });
-      var prefersReducedMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var prefersReducedMotion = !!ctx.reduceMotion || (typeof document !== 'undefined' && (
+        (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) ||
+        (document.body && document.body.classList && document.body.classList.contains('reduce-motion'))
+      )) || (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       var reducedMotion = prefersReducedMotion;
       var _dnaRmTick = React.useState(0);
       React.useEffect(function() {
@@ -2496,11 +2631,15 @@ window.StemLab = window.StemLab || {
         ctx.closePath();
       }
 
+      function isDnaCanvas2dReady(ctx2d) {
+        return !!(ctx2d && typeof ctx2d.fillRect === 'function' && typeof ctx2d.beginPath === 'function' && typeof ctx2d.stroke === 'function' && typeof ctx2d.arc === 'function' && typeof ctx2d.save === 'function' && typeof ctx2d.restore === 'function');
+      }
+
       function sizeDnaCanvas(cv, ctx2d) {
         var rect = typeof cv.getBoundingClientRect === 'function' ? cv.getBoundingClientRect() : { width: 0, height: 0 };
         var cssWidth = Math.max(1, Math.round(cv.offsetWidth || rect.width || 1));
         var cssHeight = Math.max(1, Math.round(cv.offsetHeight || rect.height || 1));
-        var dpr = Math.max(1, Math.min(3, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
         var pixelWidth = Math.round(cssWidth * dpr);
         var pixelHeight = Math.round(cssHeight * dpr);
         var resized = cv.width !== pixelWidth || cv.height !== pixelHeight;
@@ -2508,6 +2647,7 @@ window.StemLab = window.StemLab || {
           cv.width = pixelWidth;
           cv.height = pixelHeight;
         }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
         if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
         else if (resized && typeof ctx2d.scale === 'function') ctx2d.scale(dpr, dpr);
         return { width: cssWidth, height: cssHeight };
@@ -3387,6 +3527,7 @@ window.StemLab = window.StemLab || {
         // Only resize when the size actually changed, and persist the animation tick on
         // the node — otherwise the helix wobble snaps back to 0 on every render (stutter).
         var canvasSize = sizeDnaCanvas(cv, ctx2d);
+        if (!isDnaCanvas2dReady(ctx2d)) return;
         var w = canvasSize.width, hh = canvasSize.height;
         var _tick = cv._dnaTick || 0;
         var loop = null;
@@ -3873,6 +4014,7 @@ window.StemLab = window.StemLab || {
         var ctx2d = cv.getContext('2d');
         if (!ctx2d) return;
         var canvasSize = sizeDnaCanvas(cv, ctx2d);
+        if (!isDnaCanvas2dReady(ctx2d)) return;
         var w = canvasSize.width, h2 = canvasSize.height;
         var _tick = cv._dnaReplTick || 0;
         var loop = null;
@@ -4142,6 +4284,7 @@ window.StemLab = window.StemLab || {
         var ctx2d = cv.getContext('2d');
         if (!ctx2d) return;
         var canvasSize = sizeDnaCanvas(cv, ctx2d);
+        if (!isDnaCanvas2dReady(ctx2d)) return;
         var w = canvasSize.width, hh = canvasSize.height;
         var _tick = cv._dnaTransTick || 0;
         var loop = null;
@@ -5218,6 +5361,7 @@ window.StemLab = window.StemLab || {
         var ctx2d = cv.getContext('2d');
         if (!ctx2d) return;
         var canvasSize = sizeDnaCanvas(cv, ctx2d);
+        if (!isDnaCanvas2dReady(ctx2d)) return;
         var w = canvasSize.width, h2 = canvasSize.height;
         var _tick = cv._dnaCrisprTick || 0;
         var loop = null;
@@ -5679,6 +5823,7 @@ window.StemLab = window.StemLab || {
         var ctx2d = cv.getContext('2d');
         if (!ctx2d) return;
         var canvasSize = sizeDnaCanvas(cv, ctx2d);
+        if (!isDnaCanvas2dReady(ctx2d)) return;
         var w = canvasSize.width, h2 = canvasSize.height;
         var runKey = forensicCase + ':' + (forensicGelRun ? 'run' : 'idle');
         var _tick = cv._dnaForensicTick || 0;
@@ -7048,7 +7193,10 @@ window.StemLab = window.StemLab || {
               );
             })(),
           h("span", { className: "dna-live-status" }, h("i", { "aria-hidden": "true" }), "Sequence ready"),
-            h("span", { className: "dna-xp-chip", 'aria-label': __alloAriaFill(__alloT('stem.dna.a11y_of_100_experience_points', '{value} of 100 experience points'), { value: getStemXP('dnaLab') }) }, "\u2B50 " + getStemXP('dnaLab') + "/100")
+            (function() {
+              var dnaXpVal = getStemXP('dnaLab');
+              return h("span", { className: "dna-xp-chip", 'aria-label': __alloAriaFill(__alloT('stem.dna.a11y_of_100_experience_points', '{value} of 100 experience points'), { value: dnaXpVal }) }, "\u2B50 " + dnaXpVal + "/100");
+            })()
           ),
           h("div", { className: "dna-command-actions" },
               h("button", { type: "button", onClick: exportDnaEvidence, className: "min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-[0.6875rem] font-black text-slate-700 hover:bg-slate-50", 'aria-label': t('stem.dna.export_evidence', 'Export DNA evidence summary') }, '\uD83D\uDCC4 Evidence'),
@@ -7443,6 +7591,7 @@ window.StemLab = window.StemLab || {
               dnaViewButton(false, t('stem.dna.flat_ladder','Flat ladder')),
               dnaViewButton(true, t('stem.dna.helix_3d','3D helix')))
           ),
+          h(DnaWave12GraphBar, { React: React, sequence: dnaSeq, mode: 'helix', isDark: !!ctx.isDark || ctx.theme === 'dark', isContrast: !!ctx.isContrast || ctx.theme === 'contrast', announce: announceToSR }),
           h("div", { className: "bg-white rounded-xl border border-slate-400 p-4 space-y-3" },
             h("div", { className: "flex items-center justify-between flex-wrap gap-2" },
               h("div", { className: "flex flex-wrap items-center gap-2" },
@@ -7526,7 +7675,8 @@ window.StemLab = window.StemLab || {
               h("span", { className: "text-xs text-slate-700" }, 'Speed:'),
               [0.5, 1, 2, 4].map(function(rate) { return h("button", { type: "button", key: rate, "data-dna-repl-speed": rate, "aria-pressed": replSpeed === rate, "aria-label": __alloAriaFill(__alloT('stem.dna.a11y_x_replication_speed', '{rate}x replication speed'), { rate: rate }), onClick: function() { controlDnaReplication('speed', rate); }, className: "px-2 py-1 text-xs font-bold rounded-lg " + (replSpeed === rate ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-700') }, rate + 'x'); })
             ),
-            h("div", { className: "flex items-center gap-1.5 flex-wrap", role: "group", "aria-label": "Replication fork view mode" },
+            h("div", { className: "flex items-center gap-1.5 flex-wrap", role: "group", "aria-labelledby": "dna-repl-view-mode-label" },
+              h("span", { id: "dna-repl-view-mode-label", className: "text-xs text-slate-700" }, "Fork view:"),
               h("button", {
                 type: "button",
                 id: "dna-repl-mode-simple",
@@ -7545,6 +7695,7 @@ window.StemLab = window.StemLab || {
               }, "Leading vs. Lagging (Okazaki 5\u2032\u21923\u2032)")
             )
           ),
+          h(DnaWave12GraphBar, { React: React, sequence: replSequence, replStep: replStep, mode: 'replication', isDark: !!ctx.isDark || ctx.theme === 'dark', isContrast: !!ctx.isContrast || ctx.theme === 'contrast', announce: announceToSR }),
           d.replForkMode === 'okazaki' && (function() {
             var fragSize = 4;
             var fragCount = Math.ceil(replStep / fragSize);
@@ -9139,8 +9290,8 @@ window.StemLab = window.StemLab || {
                 return h("div", { className: "space-y-3" },
                   h("div", { "data-dna-protein-fold": "true", className: "rounded-xl border border-indigo-200 bg-slate-950 p-3 space-y-2" },
                     h("div", { className: "flex flex-wrap items-center justify-between gap-2" },
-                      h("span", { className: "text-xs font-black text-indigo-200" }, "2D Hydrophobic-Core Folding Preview"),
-                      h("span", { className: "text-[0.6875rem] text-slate-300" },
+                      h("span", { id: "dna-protein-fold-title", className: "text-xs font-black text-indigo-200" }, "2D Hydrophobic-Core Folding Preview (" + fullProtein.length + " aa)"),
+                      h("span", { id: "dna-protein-fold-caption", className: "text-[0.6875rem] text-slate-300" },
                         "Nonpolar core inward · Polar & charged shell outward" +
                         (fold.saltBridges.length ? (" · " + fold.saltBridges.length + " salt bridge" + (fold.saltBridges.length === 1 ? "" : "s")) : "") +
                         (fold.disulfideBonds.length ? (" · " + fold.disulfideBonds.length + " S\u2013S bond" + (fold.disulfideBonds.length === 1 ? "" : "s")) : "")
@@ -9149,7 +9300,8 @@ window.StemLab = window.StemLab || {
                     h("svg", {
                       viewBox: "0 0 280 184",
                       role: "img",
-                      "aria-label": "2D hydrophobic-core folding preview for " + fullProtein.length + " amino acids showing nonpolar residues clustered near the core and polar or charged residues facing the aqueous exterior.",
+                      "aria-labelledby": "dna-protein-fold-title",
+                      "aria-describedby": "dna-protein-fold-caption",
                       className: "w-full rounded-lg bg-slate-900/90 border border-slate-800",
                       style: { maxHeight: 200, display: 'block' }
                     },

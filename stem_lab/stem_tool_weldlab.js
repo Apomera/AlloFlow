@@ -18223,7 +18223,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('h3', { style: { margin: '0 0 6px', fontSize: '16px', fontWeight: 900, color: isContrast ? '#ffff00' : '#14532d' } }, __alloT('stem.weldlab.safe3_title', 'Explore how the shade bands change')),
             h('p', { style: { fontSize: '12px', lineHeight: 1.5, margin: '0 0 12px' } },
               __alloT('stem.weldlab.safe3_intro', 'Move between bands, then inspect either side of a table boundary. The solid line is the minimum; the dashed line is the suggested starting shade. A gap means no suggested shade is listed.')),
-            h('p', { style: { margin: '0 0 7px', fontSize: '11px', lineHeight: 1.5 } }, __alloT('stem.weldlab.safe3_chart_scroll_hint', 'On a narrow screen, scroll the chart sideways to keep the band labels readable.')),
+            h('p', { style: { margin: '0 0 7px', fontSize: '0.75rem', lineHeight: 1.5 } }, __alloT('stem.weldlab.safe3_chart_scroll_hint', 'On a narrow screen, scroll the chart sideways to keep the band labels readable.')),
             h('div', { role: 'region', tabIndex: 0, 'data-ppe-shade-scroll': true,
               'aria-label': __alloT('stem.weldlab.safe3_chart_scroll_region', 'Shade-band chart; scroll horizontally'),
               className: 'focus:outline-none focus:ring-4 focus:ring-green-400',
@@ -18257,7 +18257,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               res.sug != null && h('circle', { cx: px(val), cy: py(res.sug), r: 5, fill: sugInk, stroke: '#000000', strokeWidth: 1, 'data-ppe-shade-probe-suggested': res.sug }),
               h('text', { x: 336, y: 240, textAnchor: 'middle', fill: ink, fontSize: 12 }, gas ? __alloT('stem.weldlab.safe3_thickness_axis', 'Plate thickness (in.)') : __alloT('stem.weldlab.safe3_current_axis', 'Current (A)')))),
             h('p', { 'data-ppe-shade-reading': true, style: { margin: '9px 0', fontWeight: 900, fontSize: '13px', color: isContrast ? '#ffff00' : '#14532d' } }, reading),
-            h('p', { style: { margin: '0 0 10px', fontSize: '11px', lineHeight: 1.5 } },
+            h('p', { style: { margin: '0 0 10px', fontSize: '0.75rem', lineHeight: 1.5 } },
               __alloT('stem.weldlab.safe3_chart_note', 'This chart shows table values within the slider range. It does not simulate filter tint or establish eye protection. The full ranges remain in the table below.')),
             h('div', { role: 'group', 'aria-label': __alloT('stem.weldlab.safe3_band_group', 'Move the probe to a band'),
               style: { display: 'flex', flexWrap: 'wrap', gap: '7px' } }, bands.map(function (band, k) {
@@ -18282,7 +18282,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                   'aria-pressed': active ? 'true' : 'false', onClick: function () { moveProbe(value); }, className: 'focus:outline-none focus:ring-4 focus:ring-green-400',
                   style: Object.assign({}, shadeWorkbenchButton(active), { flex: '1 1 150px' }) },
                   h('span', { style: { display: 'block' } }, (active ? '● ' : '○ ') + label + ' · ' + shadeValueText(value, shProc)),
-                  h('span', { style: { display: 'block', fontWeight: 500, marginTop: '4px', fontSize: '11px' } },
+                  h('span', { style: { display: 'block', fontWeight: 500, marginTop: '4px', fontSize: '0.75rem' } },
                     __alloFill(__alloT('stem.weldlab.safe3_step_result', 'Min {value1} · suggested {value2}'), { value1: result.min, value2: result.sug == null ? '—' : result.sug })));
               })));
         }
@@ -28081,7 +28081,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('text', { x: 31, y: 26, textAnchor: 'middle', fill: '#000000', fontSize: 14, fontWeight: 900 }, pos),
               h('path', { d: 'M216 23H160V47', fill: 'none', stroke: weld, strokeWidth: 2, strokeDasharray: '4 3' }),
               h('text', { x: 220, y: 27, fill: ink, fontSize: 12 }, __alloT('stem.weldlab.qp3_weld', 'Weld'))),
-            h('figcaption', { style: { fontSize: '11px', marginTop: '5px', lineHeight: 1.45, color: isContrast ? '#ffffff' : '#475569' } },
+            h('figcaption', { style: { fontSize: '0.75rem', marginTop: '5px', lineHeight: 1.45, color: isContrast ? '#ffffff' : '#475569' } },
               __alloT('stem.weldlab.qp3_specimen_note', 'Joint family sketch, not an orientation or test setup. Read the named production position beside it.')));
         }
         function renderCoverageInspector(ids, scope, cell, pickCell, need, heldCount) {

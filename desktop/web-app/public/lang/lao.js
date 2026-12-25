@@ -12342,7 +12342,8 @@
     "remediation_recent_cleared": "ລ້າງຜົນລັບຫຼ້າສຸດແລ້ວ. ແຄຊການກວດສອບ, ຄວາມຄືບໜ້າກຸ່ມ ແລະ ໜ້າ, ແລະ ໄຟລ໌ທີ່ສົ່ງອອກແມ່ນແຍກຕ່າງຫາກ.",
     "remediation_recent_clear_failed": "ບໍ່ສາມາດລຶບຜົນລັບຫຼ້າສຸດບາງອັນໄດ້. ກວດສອບສິດການເຂົ້າເຖິງບ່ອນເກັບຂໍ້ມູນແລ້ວລອງໃໝ່.",
     "remediation_recent_deleted": "ລຶບຜົນລັບນີ້ອອກຈາກວຽກຫຼ້າສຸດແລ້ວ.",
-    "remediation_no_recovery_download": "ໂໝດ \"ສະເພາະແຖບນີ້\" ເປີດຢູ່. ບໍ່ໄດ້ດາວໂຫຼດໄຟລ໌ກູ້ຄືນ. ເປີດແຖບນີ້ໄວ້ເພື່ອລອງໃໝ່."
+    "remediation_no_recovery_download": "ໂໝດ \"ສະເພາະແຖບນີ້\" ເປີດຢູ່. ບໍ່ໄດ້ດາວໂຫຼດໄຟລ໌ກູ້ຄືນ. ເປີດແຖບນີ້ໄວ້ເພື່ອລອງໃໝ່.",
+    "pop_up_blocked_downloaded": "ປ໊ອບອັບຖືກບລັອກ — ດາວໂຫຼດ batch-remediation-dashboard.html ແລ້ວ ເພື່ອໃຫ້ທ່ານເປີດ ແລະ ພິມໄດ້."
   },
   "wizard": {
     "title": "ເລີ່ມຕົ້ນດ່ວນ",
@@ -25668,6 +25669,9 @@
       "finish": "ເຂົ້າໃຈແລ້ວ!",
       "replay": "ເຄັດ​ລັບ",
       "replay_aria": "ສະແດງບົດຮຽນ"
+    },
+    "timeline": {
+      "blurb": "ວາງບົດອ່ານ — ໃບຄວາມຮູ້ປະຫວັດສາດ ຊີວະປະຫວັດ ຫຼື ເລື່ອງການຄົ້ນພົບທາງວິທະຍາສາດ — ແລ້ວ AI ຈະຊອກຫາເຫດການທີ່ມີວັນທີ ແລະ ຈັດວາງເປັນເສັ້ນເວລາແບບໂຕ້ຕອບທີ່ເລື່ອນເບິ່ງ ແລະ ໄລ່ເທື່ອລະຂັ້ນໄດ້. ດີຫຼາຍສຳລັບປ່ຽນຂໍ້ຄວາມແໜ້ນໆ ໃຫ້ເປັນລຳດັບທີ່ຊັດເຈນ."
     }
   },
   "glossary_health": {
@@ -34745,7 +34749,9 @@
     "results": "ຜົນໄດ້ຮັບ",
     "run": "ດຳເນີນການກວດສອບແພລດຟອມ",
     "storage_probe": "ທົດສອບບ່ອນເກັບຂໍ້ມູນອຸປະກອນ",
-    "storage_probe_hint": "ການທົດສອບບ່ອນເກັບຂໍ້ມູນອຸປະກອນຈະກວດສອບພຽງແຕ່ວ່າບຣາວເຊີນີ້ສາມາດເກັບຂໍ້ມູນໄດ້ຫຼືບໍ່. ເພື່ອເບິ່ງ, ກູ້ຄືນ ຫຼື ລຶບຊຸດຊັບພະຍາກອນທີ່ບັນທຶກໄວ້, ໃຫ້ໃຊ້ ບ່ອນເກັບຂໍ້ມູນໃນເຄື່ອງ ແລະ ການດາວໂຫຼດ ດ້ານເທິງ."
+    "storage_probe_hint": "ການທົດສອບບ່ອນເກັບຂໍ້ມູນອຸປະກອນຈະກວດສອບພຽງແຕ່ວ່າບຣາວເຊີນີ້ສາມາດເກັບຂໍ້ມູນໄດ້ຫຼືບໍ່. ເພື່ອເບິ່ງ, ກູ້ຄືນ ຫຼື ລຶບຊຸດຊັບພະຍາກອນທີ່ບັນທຶກໄວ້, ໃຫ້ໃຊ້ ບ່ອນເກັບຂໍ້ມູນໃນເຄື່ອງ ແລະ ການດາວໂຫຼດ ດ້ານເທິງ.",
+    "copied": "ສຳເນົາແລ້ວ",
+    "copy_failed": "ສຳເນົາບໍ່ສຳເລັດ"
   },
   "ptour": {
     "altformats_text": "The same accessible content as braille-ready text, ePub for e-readers, plain text, and Markdown.\n**Why it matters:** accessibility isn't one format — a student with low vision may want ePub's reflowing text, while your district's braille transcriber wants the braille-ready file as a starting point. That's the tour — the ? button gives per-button help anywhere.",

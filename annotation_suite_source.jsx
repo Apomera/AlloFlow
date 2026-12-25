@@ -228,7 +228,8 @@ function isSafeVoiceAudio(a) {
     '}\n' +
     '[data-as-end="3"]{inset-inline-end:0.75rem;}\n' +
     '@media (forced-colors: active){[data-annotation-suite] button:focus-visible,[data-annotation-suite] a:focus-visible,[data-annotation-suite] input:focus-visible,[data-annotation-suite] select:focus-visible,[data-annotation-suite] textarea:focus-visible,[data-annotation-suite] summary:focus-visible,[data-annotation-suite] [role="button"]:focus-visible{outline:2px solid Highlight !important;outline-offset:2px;}[data-annotation-suite] button[aria-pressed="true"]{background:Highlight !important;color:HighlightText !important;border:2px solid Highlight !important;forced-color-adjust:none;}[data-allo-highlight-rect="true"]{border-bottom:3px solid Mark !important;outline:1px solid Mark !important;}}\n' +
-    '@media (prefers-reduced-motion: reduce) { .alloflow-undo-flash { animation: none !important; } [data-annotation-suite],[data-annotation-suite] *,[data-annotation-suite] *::before,[data-annotation-suite] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;} }';
+    '@media (prefers-reduced-motion: reduce) { .alloflow-undo-flash { animation: none !important; } [data-annotation-suite],[data-annotation-suite] *,[data-annotation-suite] *::before,[data-annotation-suite] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;} }\n' +
+    '@media print { [data-anno-sidebar="true"], [data-anno-sub-bar="true"], [data-anno-search-bar="true"], [data-allo-recording="true"], [data-anno-toolbar-btn="true"] { display: none !important; } }';
   document.head.appendChild(s);
 })();
 

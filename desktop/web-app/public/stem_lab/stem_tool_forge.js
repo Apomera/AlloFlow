@@ -1329,10 +1329,536 @@
     };
   }
 
+  function _forgeClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _forgeIsReducedMotion(propReduced) {
+    if (propReduced === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function analyzePluginContractMetrics(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var src = typeof p.source === 'string' ? p.source : SKELETON;
+    var spec = _forgeEstimateSpecComplexity({
+      interactions: p.interactions,
+      stateFields: p.stateFields,
+      mediaMode: p.mediaMode,
+      udlSupports: p.udlSupports,
+      targetHub: p.targetHub
+    });
+
+    // 1. Contract & registration static inspection
+    var hasStrict = /['"]use strict['"]/.test(src);
+    var regMatches = src.match(/\bregisterTool\s*\(/g) || [];
+    var registerCount = regMatches.length;
+    var detectedHub = /SelHub\s*\.\s*registerTool/.test(src) ? 'sel' : (/StemLab\s*\.\s*registerTool/.test(src) ? 'stem' : spec.targetHub);
+    var hasRenderFn = /\brender\s*:\s*function\b|\brender\s*:\s*\([^)]*\)\s*=>/.test(src);
+    var reqFields = ['label', 'desc', 'color', 'category', 'icon', 'render'];
+    var requiredPresentCount = reqFields.filter(function (f) {
+      return new RegExp('\\b' + f + '\\s*:').test(src);
+    }).length;
+    var hasHooks = /\buse(State|Effect|Ref|Memo|Callback)\b/.test(src);
+    var hasComponentFn = /function\s+[A-Z][A-Za-z0-9_]*\s*\(/.test(src) || /createElement\s*\(\s*[A-Z][A-Za-z0-9_]*/.test(src);
+    var hookDisciplineOk = !hasHooks || hasComponentFn;
+
+    var contractScore = 0;
+    if (hasStrict) contractScore += 15;
+    if (registerCount === 1) contractScore += 25;
+    if (hasRenderFn) contractScore += 15;
+    contractScore += Math.round((requiredPresentCount / reqFields.length) * 30);
+    if (hookDisciplineOk) contractScore += 15;
+    contractScore = Math.max(0, Math.min(100, contractScore));
+
+    // 2. Sandbox safety audit (reuses deterministic safety engine)
+    var safety = _forgeAuditPluginSafety(src);
+    var safetyRiskCount = (safety && Array.isArray(safety.findings)) ? safety.findings.length : 0;
+    var safetyScore = (safety && typeof safety.score === 'number' && isFinite(safety.score))
+      ? Math.max(0, Math.min(100, safety.score))
+      : Math.max(0, 100 - safetyRiskCount * 25);
+
+    // 3. UDL & A11y readiness telemetry
+    var hasI18n = /\b(?:ctx\.t|__alloT|t)\s*\(\s*['"]/.test(src);
+    var hasThemeBranch = /\bisDark\b|\bisContrast\b|AlloStemTheme/.test(src);
+    var hasReduceMotion = /\breduceMotion\b|prefers-reduced-motion|\.reduce-motion/.test(src);
+    var hasAriaOrRole = /\baria-[a-z]+\b|\brole\s*:/.test(src);
+    var hasTypedButtons = /type\s*:\s*['"]button['"]|type=["']button["']/.test(src);
+    var hasLabels = /\bhtmlFor\b|\baria-labelledby\b/.test(src);
+    var sourceA11yHits = [hasI18n, hasThemeBranch, hasReduceMotion, hasAriaOrRole, hasTypedButtons, hasLabels].filter(Boolean).length;
+    var sourceUdlScore = Math.round((sourceA11yHits / 6) * 100);
+    var udlScore = Math.round(sourceUdlScore * 0.65 + spec.udlReadiness * 0.35);
+
+    // 4. Bundle & complexity budget
+    var sourceLines = src ? src.split(/\r?\n/).length : 0;
+    var sourceBytes = src ? src.length : 0;
+    var estimatedGzipBytes = Math.round(sourceBytes * 0.34);
+    var budgetLimitBytes = 65536; // 64 KiB recommended single-plugin ceiling
+    var budgetUtilizationPct = Math.min(150, (sourceBytes / budgetLimitBytes) * 100);
+    var budgetScore = Math.max(0, Math.min(100, Math.round(100 - Math.max(0, budgetUtilizationPct - 25) * 1.1)));
+    var branchMatches = src.match(/\b(if|else\s+if|for|while|case|catch)\b|&&|\|\||\?/g) || [];
+    var cyclomaticEstimate = 1 + branchMatches.length;
+    var complexityHeadroom = Math.max(0, Math.min(100, Math.round(100 - Math.max(0, spec.complexityScore - 30) * 0.9 - Math.max(0, cyclomaticEstimate - 15) * 1.2)));
+
+    // 5. Overall readiness score & band
+    var overallScore = Math.round(contractScore * 0.30 + safetyScore * 0.30 + udlScore * 0.20 + budgetScore * 0.10 + complexityHeadroom * 0.10);
+    var readinessBand = (registerCount !== 1 || !hasRenderFn || safetyRiskCount > 0)
+      ? 'blocked'
+      : (overallScore >= 80 ? 'ready' : 'needs-polish');
+
+    var axes = [
+      { id: 'contract', label: 'Contract', score: contractScore },
+      { id: 'safety', label: 'Safety', score: safetyScore },
+      { id: 'udl', label: 'UDL/A11y', score: udlScore },
+      { id: 'budget', label: 'Budget', score: budgetScore },
+      { id: 'simplicity', label: 'Headroom', score: complexityHeadroom }
+    ];
+
+    var complexityCurve = [];
+    for (var n = 1; n <= 8; n++) {
+      var est = _forgeEstimateSpecComplexity({
+        interactions: n,
+        stateFields: spec.stateFields,
+        mediaMode: spec.mediaMode,
+        udlSupports: spec.udlSupports,
+        targetHub: detectedHub
+      });
+      complexityCurve.push({
+        interactions: n,
+        complexityScore: est.complexityScore,
+        estimatedLines: est.estimatedLines
+      });
+    }
+
+    return {
+      contract: {
+        hasStrict: hasStrict,
+        registerCount: registerCount,
+        detectedHub: detectedHub,
+        hasRenderFn: hasRenderFn,
+        requiredPresentCount: requiredPresentCount,
+        requiredTotal: reqFields.length,
+        hookDisciplineOk: hookDisciplineOk,
+        score: contractScore
+      },
+      safety: {
+        score: safetyScore,
+        riskCount: safetyRiskCount,
+        findings: (safety && safety.findings) || []
+      },
+      udl: {
+        hasI18n: hasI18n,
+        hasThemeBranch: hasThemeBranch,
+        hasReduceMotion: hasReduceMotion,
+        hasAriaOrRole: hasAriaOrRole,
+        hasTypedButtons: hasTypedButtons,
+        hasLabels: hasLabels,
+        sourceUdlScore: sourceUdlScore,
+        score: udlScore
+      },
+      budget: {
+        sourceLines: sourceLines,
+        sourceBytes: sourceBytes,
+        estimatedGzipBytes: estimatedGzipBytes,
+        budgetLimitBytes: budgetLimitBytes,
+        budgetUtilizationPct: budgetUtilizationPct,
+        cyclomaticEstimate: cyclomaticEstimate,
+        score: budgetScore,
+        complexityHeadroom: complexityHeadroom
+      },
+      spec: spec,
+      axes: axes,
+      complexityCurve: complexityCurve,
+      overallScore: overallScore,
+      readinessBand: readinessBand,
+      contractScore: contractScore,
+      safetyScore: safetyScore,
+      udlScore: udlScore,
+      budgetScore: budgetScore
+    };
+  }
+
+  var _FORGE_TELEMETRY_PRESETS = {
+    skeleton: SKELETON,
+    richCanvas: [
+      "(function () {",
+      "  'use strict';",
+      "  if (!window.StemLab || !window.StemLab.registerTool) return;",
+      "  function RichCanvasApp(props) {",
+      "    var ctx = props.ctx, h = ctx.React.createElement;",
+      "    var isDark = !!ctx.isDark, isContrast = !!ctx.isContrast;",
+      "    var reduced = !!ctx.reduceMotion;",
+      "    var s = ctx.React.useState(50);",
+      "    return h('section', { 'aria-labelledby': 'rc-h' },",
+      "      h('h2', { id: 'rc-h' }, ctx.t('stem.demo.title', 'Demo Lab')),",
+      "      h('label', { htmlFor: 'rc-rng' }, 'Level'),",
+      "      h('input', { id: 'rc-rng', type: 'range', value: s[0], onChange: function (e) { s[1](Number(e.target.value)); } }),",
+      "      h('button', { type: 'button', onClick: function () { s[1](50); } }, 'Reset'),",
+      "      h('canvas', { role: 'img', 'aria-labelledby': 'rc-h' })",
+      "    );",
+      "  }",
+      "  window.StemLab.registerTool('richCanvasDemo', {",
+      "    icon: '🧪', label: 'Rich Canvas Lab', desc: 'Accessible interactive canvas plugin',",
+      "    color: 'indigo', category: 'science',",
+      "    render: function (ctx) { return ctx.React.createElement(RichCanvasApp, { ctx: ctx }); }",
+      "  });",
+      "})();"
+    ].join('\n'),
+    unsafeAnti: [
+      "window.StemLab.registerTool('badTool', {",
+      "  label: 'Bad', desc: 'Unsafe anti-pattern', color: 'red', category: 'coding', icon: '!',",
+      "  render: function (ctx) {",
+      "    var x = eval('1+1');",
+      "    document.body.innerHTML = '<b>' + x + '</b>';",
+      "    return ctx.React.createElement('div', null, x);",
+      "  }",
+      "});"
+    ].join('\n')
+  };
+
+  function ForgeContractTelemetryCanvas(props) {
+    var ReactObj = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!ReactObj) return null;
+    var el = ReactObj.createElement;
+    var useState = ReactObj.useState;
+    var useEffect = ReactObj.useEffect;
+    var useMemo = ReactObj.useMemo;
+    var useRef = ReactObj.useRef;
+
+    var isContrast = !!(props && (props.hc || props.isContrast));
+    var isDark = !isContrast && !!(props && (props.dark || props.isDark));
+    var propReduced = !!(props && props.reduceMotion);
+    var liveSource = (props && typeof props.source === 'string' && props.source.trim()) ? props.source : SKELETON;
+
+    var modeState = useState('live'); var sourceMode = modeState[0], setSourceMode = modeState[1];
+    var intState = useState(3); var interactions = intState[0], setInteractions = intState[1];
+    var sfState = useState(4); var stateFields = sfState[0], setStateFields = sfState[1];
+    var udlState = useState(4); var udlSupports = udlState[0], setUdlSupports = udlState[1];
+    var playState = useState(false); var playing = playState[0], setPlaying = playState[1];
+    var descState = useState(false); var descOpen = descState[0], setDescOpen = descState[1];
+    var sonState = useState(false); var sonifying = sonState[0], setSonifying = sonState[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+    var uidRef = useRef('fg-tel-' + Math.random().toString(36).slice(2, 7));
+    var uid = uidRef.current;
+    var headingId = uid + '-heading';
+    var summaryId = uid + '-summary';
+    var intId = uid + '-int';
+    var sfId = uid + '-sf';
+    var udlId = uid + '-udl';
+
+    var activeSource = sourceMode === 'live' ? liveSource : (_FORGE_TELEMETRY_PRESETS[sourceMode] || SKELETON);
+
+    var metrics = useMemo(function () {
+      return analyzePluginContractMetrics({
+        source: activeSource,
+        interactions: interactions,
+        stateFields: stateFields,
+        mediaMode: 'canvas',
+        udlSupports: udlSupports,
+        targetHub: 'stem'
+      });
+    }, [activeSource, interactions, stateFields, udlSupports]);
+
+    var graphSeries = useMemo(function () {
+      return metrics.axes.map(function (ax, idx) { return { x: idx + 1, y: ax.score }; });
+    }, [metrics]);
+
+    var graphDesc = useMemo(function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (ga && typeof ga.describeGraph === 'function') {
+        try {
+          var dObj = ga.describeGraph(graphSeries, { name: 'Tool Forge Contract & UDL Telemetry', xLabel: 'Quality Axis', yLabel: 'Score (0-100)' });
+          if (dObj && typeof dObj.text === 'string' && dObj.text) return dObj.text;
+        } catch (_) {}
+      }
+      return 'Overall score ' + metrics.overallScore + '/100 (' + metrics.readinessBand + '): Contract ' +
+        metrics.contractScore + ', Safety ' + metrics.safetyScore + ', UDL ' + metrics.udlScore + '.';
+    }, [graphSeries, metrics]);
+
+    useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+      var disposed = false;
+      var rafId = 0;
+      var scanFrac = 0.25;
+      var lastTs = 0;
+      var reduced = _forgeIsReducedMotion(propReduced);
+
+      function draw(phase) {
+        if (disposed || !cv) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 720);
+        var W = Math.max(320, Math.min(960, Math.round(rectW)));
+        var H = Math.round(Math.max(230, Math.min(300, W * 0.35)));
+        var dpr = _forgeClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        if (cv.setAttribute) cv.setAttribute('data-hidpi-dpr', String(dpr));
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#0b1220') : ((ast && ast.canvas) || '#f8fafc'));
+        var cvPanelBg = isContrast ? '#000000' : (isDark ? '#111b2e' : '#ffffff');
+        var ink = isContrast ? '#ffff00' : (isDark ? '#f1f5f9' : '#0f172a');
+        var muted = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#475569');
+        var gridCol = isContrast ? '#ffff00' : (isDark ? 'rgba(148,163,184,0.22)' : 'rgba(100,116,139,0.22)');
+        var accentCol = isContrast ? '#00ffff' : (isDark ? '#818cf8' : '#4f46e5');
+        var goodCol = isContrast ? '#00ff00' : (isDark ? '#4ade80' : '#15803d');
+        var warnCol = isContrast ? '#ffff00' : (isDark ? '#fbbf24' : '#b45309');
+        var badCol = isContrast ? '#ff6b6b' : (isDark ? '#f87171' : '#b91c1c');
+
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.54);
+        // Left panel: 5-Axis Contract, Safety & UDL Telemetry Bars
+        ctx2.fillStyle = cvPanelBg;
+        ctx2.fillRect(10, 10, splitX - 18, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        ctx2.strokeRect(10, 10, splitX - 18, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Plugin Contract, Safety & UDL Telemetry (' + metrics.overallScore + '/100)', 18, 25);
+
+        var barLeft = 86;
+        var barW = Math.max(80, splitX - barLeft - 52);
+        // 80% target line
+        var targetX = barLeft + barW * 0.80;
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 3]);
+        ctx2.strokeStyle = muted;
+        ctx2.beginPath(); ctx2.moveTo(targetX, 34); ctx2.lineTo(targetX, H - 34); ctx2.stroke();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+        metrics.axes.forEach(function (ax, idx) {
+          var by = 40 + idx * 32;
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 10.5px system-ui, sans-serif';
+          ctx2.fillText(ax.label, 18, by + 13);
+          ctx2.fillStyle = isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0');
+          ctx2.fillRect(barLeft, by + 2, barW, 16);
+          ctx2.strokeStyle = gridCol;
+          ctx2.strokeRect(barLeft, by + 2, barW, 16);
+          var fillW = Math.max(2, (ax.score / 100) * barW);
+          ctx2.fillStyle = ax.score >= 80 ? goodCol : (ax.score >= 55 ? warnCol : badCol);
+          ctx2.fillRect(barLeft, by + 2, fillW, 16);
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 10.5px monospace';
+          ctx2.fillText(String(ax.score), barLeft + barW + 8, by + 14);
+        });
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '9.5px monospace';
+        ctx2.fillText('Gate: ' + metrics.readinessBand.toUpperCase() + ' · Reg ' + metrics.contract.registerCount + ' · Risks ' + metrics.safety.riskCount, 18, H - 17);
+
+        // Right panel: Complexity & Bundle Scaling Curve
+        var rx = splitX + 4;
+        var rW = W - rx - 10;
+        ctx2.fillStyle = cvPanelBg;
+        ctx2.fillRect(rx, 10, rW, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(rx, 10, rW, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Complexity & Bundle Budget Curve', rx + 10, 25);
+
+        var plotX = rx + 34, plotY = 38, plotW = Math.max(70, rW - 48), plotH = Math.max(70, H - 94);
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(plotX, plotY, plotW, plotH);
+
+        // Plot complexity curve over 1..8 interactions
+        ctx2.strokeStyle = accentCol;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        metrics.complexityCurve.forEach(function (pt, idx) {
+          var px = plotX + ((pt.interactions - 1) / 7) * plotW;
+          var py = plotY + plotH - (pt.complexityScore / 100) * plotH;
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+
+        // Active interaction marker
+        var curX = plotX + ((interactions - 1) / 7) * plotW;
+        var curY = plotY + plotH - (metrics.spec.complexityScore / 100) * plotH;
+        ctx2.beginPath(); ctx2.arc(curX, curY, 5.5, 0, Math.PI * 2);
+        ctx2.fillStyle = metrics.spec.complexityScore <= 75 ? goodCol : badCol;
+        ctx2.fill();
+
+        // Animated scan line if playing & motion allowed
+        if (playing && !reduced) {
+          var sx = plotX + (phase % 1) * plotW;
+          ctx2.strokeStyle = warnCol;
+          ctx2.lineWidth = 1.4;
+          ctx2.beginPath(); ctx2.moveTo(sx, plotY); ctx2.lineTo(sx, plotY + plotH); ctx2.stroke();
+        }
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '9.5px monospace';
+        ctx2.fillText('Lines: ' + metrics.budget.sourceLines + ' · Gzip ~' + (metrics.budget.estimatedGzipBytes / 1024).toFixed(1) + ' KiB', rx + 10, H - 30);
+        ctx2.fillText('Cyclomatic ≈ ' + metrics.budget.cyclomaticEstimate + ' · Est. ' + metrics.spec.estimatedLines + ' ln', rx + 10, H - 16);
+      }
+
+      draw(scanFrac);
+
+      function tick(ts) {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = 0;
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        scanFrac = (scanFrac + dt * 0.4) % 1;
+        draw(scanFrac);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      if (playing && !reduced && typeof requestAnimationFrame === 'function') {
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVis() {
+        if (typeof document !== 'undefined' && document.hidden) lastTs = 0;
+      }
+      var visTarget = typeof document !== 'undefined' ? document : null;
+      if (visTarget && typeof visTarget.addEventListener === 'function') {
+        visTarget.addEventListener('visibilitychange', onVis);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function () { draw(scanFrac); });
+        ro.observe(wrap || cv);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (visTarget && typeof visTarget.removeEventListener === 'function') {
+          visTarget.removeEventListener('visibilitychange', onVis);
+        }
+        if (ro) ro.disconnect();
+      };
+    }, [metrics, playing, interactions, isContrast, isDark, propReduced]);
+
+    var toggleSonify = function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setDescOpen(true);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying('forge-contract-telemetry')) {
+        if (ga.stop) ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(graphSeries, {});
+      if (plan) {
+        setSonifying(true);
+        var hd = ga.playPlan(plan, { key: 'forge-contract-telemetry', onEnd: function () { setSonifying(false); } });
+        if (!hd) setSonifying(false);
+      }
+    };
+
+    var astCard = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+    var cardBg = isContrast ? '#000000' : (isDark ? ((astCard && astCard.card) || '#111827') : ((astCard && astCard.card) || '#ffffff'));
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+    var textCol = isContrast ? '#ffff00' : (isDark ? '#f1f5f9' : '#0f172a');
+    var subCol = isContrast ? '#ffffff' : (isDark ? '#cbd5e1' : '#334155');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? (active ? '#00ff00' : '#ffff00') : (active ? '#4f46e5' : '#64748b')),
+        background: isContrast ? (active ? '#00ff00' : '#000000') : (active ? '#4f46e5' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#ffff00') : (active ? '#ffffff' : textCol)
+      };
+    };
+
+    return el('section', {
+      'data-forge-telemetry-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 12, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, background: cardBg, color: textCol, padding: 14 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h3', { id: headingId, style: { margin: 0, fontSize: 14.5, fontWeight: 800, color: textCol } }, 'Contract, Safety, UDL & Bundle Budget Telemetry'),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          'Score ' + metrics.overallScore + '/100 → ' + metrics.readinessBand.toUpperCase() + ' · ' + metrics.budget.sourceLines + ' ln')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        [
+          { id: 'live', label: 'Live Editor Source' },
+          { id: 'skeleton', label: 'Starter Skeleton' },
+          { id: 'richCanvas', label: 'Full UDL Canvas Lab' },
+          { id: 'unsafeAnti', label: 'Unsafe Anti-Pattern' }
+        ].map(function (pr) {
+          var on = sourceMode === pr.id;
+          return el('button', {
+            key: pr.id, type: 'button', 'data-forge-telemetry-preset': pr.id, 'aria-pressed': on ? 'true' : 'false',
+            style: btnStyle(on), onClick: function () { setSourceMode(pr.id); }
+          }, pr.label);
+        }),
+        el('button', { type: 'button', style: btnStyle(playing), onClick: function () { setPlaying(function (p) { return !p; }); } }, playing ? 'Pause Scan' : 'Play Scan'),
+        el('button', { type: 'button', 'data-forge-telemetry-describe': 'true', 'aria-pressed': descOpen ? 'true' : 'false', style: btnStyle(descOpen), onClick: function () { setDescOpen(function (o) { return !o; }); } }, descOpen ? 'Hide Graph Summary' : 'Describe Graph'),
+        el('button', { type: 'button', 'data-forge-telemetry-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', style: btnStyle(sonifying), onClick: toggleSonify }, sonifying ? 'Stop Audio Curve' : 'Sonify Telemetry')
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-forge-telemetry-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: intId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Planned Interactions: ' + interactions),
+          el('input', { id: intId, type: 'range', min: 1, max: 8, step: 1, value: interactions, onChange: function (e) { setInteractions(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: sfId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Persisted State Fields: ' + stateFields),
+          el('input', { id: sfId, type: 'range', min: 1, max: 12, step: 1, value: stateFields, onChange: function (e) { setStateFields(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: udlId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'UDL Supports Planned: ' + udlSupports + ' / 5'),
+          el('input', { id: udlId, type: 'range', min: 1, max: 5, step: 1, value: udlSupports, onChange: function (e) { setUdlSupports(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, 'data-forge-telemetry-description': 'true', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        'Author → AST Gate → Sandbox → Submit: Contract ' + metrics.contractScore + '/100, Safety ' + metrics.safetyScore + '/100 (' + metrics.safety.riskCount + ' risks), UDL ' + metrics.udlScore + '/100, Budget ' + metrics.budget.budgetUtilizationPct.toFixed(1) + '% of 64 KiB. ' +
+        (descOpen ? ('Graph summary: ' + graphDesc) : '')
+      )
+    );
+  }
+
   var _forgeEngine = _forgeDeepFreeze({
     version: 'wave52',
     estimateSpecComplexity: _forgeEstimateSpecComplexity,
     auditPluginSafety: _forgeAuditPluginSafety,
+    analyzePluginContractMetrics: analyzePluginContractMetrics,
+    clampedDpr: _forgeClampedDpr,
+    dprRange: [1, 2.5],
     buildOfflineForgeCoach: _forgeBuildOfflineForgeCoach,
     fenceStudentInput: _forgeFenceUntrusted,
     screenCrisisText: _forgeScreenCrisis,
@@ -1346,8 +1872,17 @@
     COACH_TOPICS: _forgeCloneData(_FORGE_COACH_TOPICS)
   });
 
+  var __alloForgePure = Object.freeze({
+    analyzePluginContractMetrics: analyzePluginContractMetrics,
+    ForgeContractTelemetryCanvas: ForgeContractTelemetryCanvas,
+    clampedDpr: _forgeClampedDpr,
+    estimateSpecComplexity: _forgeEstimateSpecComplexity,
+    auditPluginSafety: _forgeAuditPluginSafety
+  });
+
   if (typeof window !== 'undefined') {
     try { window.__forgePure = _forgeEngine; } catch (_) {}
+    try { window.__alloForgePure = __alloForgePure; } catch (_) {}
   }
 
   // ── Module-Scope Bench A: Rubric & Spec Complexity Estimator ──
@@ -1723,6 +2258,7 @@
   // ═══════════════════════════════════════════════════════════════════════
   var FORGE_PIPE_STUDY_CFG = {
     attr: 'data-forge-3d', rot: { x: 24, y: -16 }, fov: 33, fitSlack: 1.2,
+    dprRange: [1, 2.5], clampedDpr: _forgeClampedDpr,
     lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
     build: function (T, S, m) {
       var hc = !!m.hc;
@@ -1763,6 +2299,7 @@
   };
 
   window.StemLab.registerTool('forge', {
+    themeMode: 'native',
     icon: '🛠️',
     label: 'Tool Forge',
     desc: 'Author, validate, and preview new STEAM Lab / SEL Hub plugins — describe one in plain language (AI builds a conforming plugin) or hand-code against the contract, with a live in-sandbox render-smoke and the same contract gate the deploy pipeline runs. Teacher / developer tool.',
@@ -2918,6 +3455,14 @@
           )
         )
       ),
+
+      h(ForgeContractTelemetryCanvas, {
+        React: React,
+        source: src,
+        dark: dark,
+        hc: hc,
+        reduceMotion: !!(ctx && ctx.reduceMotion)
+      }),
 
       // Collapsible deterministic authoring benches & offline blueprint coach (Teacher Mode only)
       h('details', {

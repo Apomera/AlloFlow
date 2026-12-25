@@ -2128,7 +2128,11 @@
     "admin_autofill": "Admin token (filled when you copy the script, or paste an existing token)",
     "update_setup_notice": "Update to v{version} for simpler admin setup and security and privacy fixes. Existing tokens, Drive files and classroom data are preserved. Keep the same deployment URL.",
     "live_retry": "Live Mailbox could not load. Retrying automatically.",
-    "pack_shared": "Your teacher shared {count} resources — explore them in your pack."
+    "pack_shared": "Your teacher shared {count} resources — explore them in your pack.",
+    "forget_student_title": "Forget from roster",
+    "remove_student_title": "Remove from live session",
+    "forget_student": "Forget",
+    "remove_student": "Remove"
   },
   "allohaven": {
     "token_cap_aria": "AlloHaven per-student session token cap",
@@ -4849,7 +4853,35 @@
     "take_home_player_word_families_di_rime_cue": "Focus on the ending chunk -{rime} — family words share that same ending sound.",
     "take_home_player_word_families_di_sound_cue": "Listen to the ending sound of each word before choosing.",
     "take_home_player_word_scramble_slow": "Hear it slowly",
-    "take_home_player_word_scramble_di_retry": "Green boxes are in the right spot. Say the word slowly to place the remaining letters."
+    "take_home_player_word_scramble_di_retry": "Green boxes are in the right spot. Say the word slowly to place the remaining letters.",
+    "live_pace_region_aria": "Live session item pacing",
+    "live_pace_on": "Teacher-Paced: ON",
+    "live_pace_start": "Pace class together",
+    "live_pace_hint": "Keep every connected student on the same Word Sounds item.",
+    "live_pace_prev_aria": "Previous paced item",
+    "live_pace_select_aria": "Jump class to word item",
+    "live_pace_next_aria": "Next paced item",
+    "live_pace_answered": "answered",
+    "live_pace_synced": "Synced with class",
+    "live_pace_release": "Release to self-paced",
+    "live_pace_released": "Released class to self-paced practice.",
+    "live_pace_announced": "Class paced to item {n} of {total}",
+    "live_pace_reveal": "Reveal together",
+    "live_pace_revealed": "Revealed to class",
+    "live_pace_revealed_short": "Revealed",
+    "live_pace_revealed_announced": "Revealed answer to class: {word}",
+    "live_pace_hidden_announced": "Hid answer on student screens.",
+    "present_pace_on": "Pacing class: ON",
+    "present_pace_start": "Pace class with board",
+    "student_paced_waiting": "Great job! Waiting for your teacher to show the next item…",
+    "student_paced_following": "Following your teacher · Item {n} of {total}",
+    "student_paced_following_short": "Following your teacher",
+    "student_paced_moved": "Teacher moved to item {n} of {total} in {activity}",
+    "student_paced_moved_short": "Teacher moved to the next item",
+    "student_paced_check_together": "Check together",
+    "student_paced_check_together_aria": "Check answer together with your teacher",
+    "student_paced_revealed_sr": "Teacher revealed the answer: {word}",
+    "student_paced_revealed_sr_short": "Teacher revealed the answer to check together."
   },
   "vr": {
     "enter": "VR",
@@ -5639,7 +5671,9 @@
       "move_right": "Move right"
     },
     "home": "Home",
-    "more": "More"
+    "more": "More",
+    "focus_mode": "Focus mode",
+    "focus": "Focus"
   },
   "meta": {
     "engagement_ideas": "Engagement Ideas",
@@ -6950,7 +6984,8 @@
     "remediation_recent_cleared": "Recent results cleared. Audit caches, batch and page progress, and exported files are separate.",
     "remediation_recent_clear_failed": "Some recent results could not be removed. Check storage access and try again.",
     "remediation_recent_deleted": "Removed this result from Recent work.",
-    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry."
+    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry.",
+    "pop_up_blocked_downloaded": "Pop-up blocked — downloaded batch-remediation-dashboard.html so you can open and print it."
   },
   "large_file": {
     "modal_title": "Import Large Audio File",
@@ -7331,7 +7366,23 @@
     "voice_fast_model_preparing": "Fast on-device voice is preparing. It takes just a moment.",
     "voice_fast_model_saved": "Fast on-device voice is saved on this device. It starts when reading begins.",
     "voice_fast_model_missing": "Fast on-device voices (~2.3–6.5 MB each) run locally and save Gemini quota for other languages.",
-    "voice_fast_model_get": "Prepare Fast Voice"
+    "voice_fast_model_get": "Prepare Fast Voice",
+    "quick_jump": "Quick jump",
+    "audio_cache_cleared": "Cleared temporary audio playback cache. Saved lesson clips and downloaded voices were kept.",
+    "audio_cache_already_clear": "No temporary audio playback cache is active right now.",
+    "audio_cache_ready": "Ready",
+    "audio_cache_saved": "Saved on device",
+    "audio_cache_not_downloaded": "Not downloaded",
+    "audio_cache_title": "Offline voices & saved audio",
+    "audio_cache_lesson_clips": "Saved lesson clips",
+    "audio_cache_none": "None yet",
+    "audio_cache_fast_voice": "Fast voice",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper voices",
+    "audio_cache_saved_short": "saved",
+    "audio_cache_whisper": "Whisper input",
+    "audio_cache_storage": "Browser storage",
+    "audio_cache_clear_buffer": "Clear temporary playback cache"
   },
   "translate": {
     "target_label": "Translate into",
@@ -13679,7 +13730,12 @@
     "live_need_two_sections_four_cards": "Add cards to at least two sections, with four activity cards total, before starting the student activity.",
     "live_open_and_save": "Open and save the visual organizer before starting its student activity.",
     "live_open_diagram_reflection": "Open a complete diagram before starting its reflection.",
-    "live_unsupported": "Unsupported visual-organizer activity."
+    "live_unsupported": "Unsupported visual-organizer activity.",
+    "add_step": "Add step",
+    "flow_empty_hint": "Start building your flow chart by adding the first step.",
+    "remove_step": "Remove step",
+    "remove_detail": "Remove detail",
+    "add_detail": "Add detail"
   },
   "visuals": {
     "title": "Lesson Images",
@@ -14732,7 +14788,8 @@
       "remove_text_tooltip": "Remove text/labels from this image",
       "refine_placeholder": "e.g., make it cuter",
       "remove_image_aria": "Remove image for",
-      "upload_image_title": "Upload image from device"
+      "upload_image_title": "Upload image from device",
+      "read_error": "Could not read image file."
     },
     "progression_label_default": "Sequential Order",
     "order_by": "Order by:",
@@ -23164,7 +23221,8 @@
     "student_online": "Connected:",
     "moved_earlier": " moved earlier",
     "moved_later": " moved later",
-    "resource_default": "Resource"
+    "resource_default": "Resource",
+    "group_fallback": "Group"
   },
   "roster": {
     "quick_add": "Add group",
@@ -26773,7 +26831,8 @@
     "offline_note_placeholder": "Write your main takeaway and cite a [¶1] detail...",
     "source_passage_aria": "Lesson source passage",
     "teachback_panel_aria": "Explain it back mastery check",
-    "teachback_placeholder": "In my own words, this works because..."
+    "teachback_placeholder": "In my own words, this works because...",
+    "teachback_input_label": "Explain the main idea in your own words"
   },
   "hints": {
     "title": "Helpful Hints & Ideas",
@@ -27807,6 +27866,9 @@
     },
     "alphaFold": {
       "title": "AlphaFold Explorer"
+    },
+    "timeline": {
+      "blurb": "Paste a reading — a history handout, a biography, the story of a scientific discovery — and the AI finds the dated events and lays them out as an interactive timeline you can scroll and step through. Great for turning dense text into a clear sequence."
     },
     "freeforms": {
       "title": "Free Forms"
@@ -33557,7 +33619,9 @@
     "dialog_question": "Dialog test: click OK.",
     "header": "Platform & Browser Diagnostics",
     "results": "Results",
-    "run": "Run platform check"
+    "run": "Run platform check",
+    "copied": "Copied",
+    "copy_failed": "Copy failed"
   },
   "alignment_graph": {
     "open_btn": "Open graph",
@@ -41082,7 +41146,27 @@
     "clear_student_signal": "Clear the signal from {name}",
     "session_count": "Students in session: {count}",
     "synced_seconds": "Last sync: {count} s ago",
-    "synced_minutes": "Last sync: {count} min ago"
+    "synced_minutes": "Last sync: {count} min ago",
+    "code_copied": "Session code copied:",
+    "copy_code_aria": "Copy session code",
+    "copy_code_title": "Copy session code without closing Live Dashboard",
+    "connection_qr": "Connection & QR",
+    "resume_screens_title": "Resume student screens",
+    "eyes_up_title": "Pause student screens with an Eyes Up notice",
+    "unlock_room_title": "Allow new students to join",
+    "lock_room_title": "Lock room so no new students can join",
+    "room_locked": "Locked",
+    "lock_room": "Lock room",
+    "hand_chime_on_title": "Soft chime plays when a student raises a hand",
+    "hand_chime_off_title": "Turn on a soft chime when a student raises a hand",
+    "hand_chime": "Hand chime",
+    "forget_student_title": "Forget disconnected student from roster",
+    "remove_student_title": "Remove student from this live session",
+    "forget_student": "Forget",
+    "remove_student": "Remove",
+    "ws_paced_active": "Word Sounds Teacher-Paced",
+    "item_label": "Item",
+    "open_word_sounds": "Open Word Sounds"
   },
   "live_lesson": {
     "activity_pulse": "Activity pulse",
@@ -41235,7 +41319,16 @@
       "send_needs_time": "Send to students needing time ({count})",
       "groups_active_summary": "{count} groups active",
       "saved_presets_count": "{count} saved presets"
-    }
+    },
+    "debrief_saved_html": "Saved privacy-safe class debrief HTML.",
+    "debrief_save_failed": "Could not save the class debrief HTML.",
+    "debrief_copied": "Copied privacy-safe class debrief summary.",
+    "debrief_copy_failed": "Could not copy the class debrief summary.",
+    "spoken_walkthrough": "Spoken Walkthrough Preview (Private)",
+    "save_debrief_html_aria": "Save privacy-safe class debrief HTML",
+    "save_debrief_html": "📄 Save Debrief HTML",
+    "copy_debrief_aria": "Copy privacy-safe class debrief summary",
+    "copy_debrief": "📋 Copy Debrief"
   },
   "live_signals": {
     "button": "✋ Signal",

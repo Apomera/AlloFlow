@@ -10837,6 +10837,12 @@
                 desc: t('stem.tools_menu.literary_rpg_explore_worlds_craft_items') || 'Literary RPG — explore worlds, craft items, build structures, and battle through the strength of your prose. Your eloquence IS your superpower.',
                 color: 'violet', ready: true
               },
+              {
+                id: 'timelineStudio', icon: '\uD83D\uDD70\uFE0F', label: t('learning_hub.timeline_studio_title') || 'Timeline Studio',
+                desc: t('stem.timeline.blurb') || 'Paste a reading \u2014 a history handout, a biography, the story of a scientific discovery \u2014 and the AI finds the dated events and lays them out as an interactive timeline you can scroll and step through. Great for turning dense text into a clear sequence.',
+                aliases: ['timeline', 'TimelineJS', 'history', 'chronology', 'dated events'],
+                color: 'rose', ready: true
+              },
               { id: '_cat_LearningBehavioral', icon: '', label: t('stem.tools_menu.learning_behavioral_science') || '\uD83E\uDDE0 Learning & Behavioral Science', desc: '', color: 'slate', chip: 'applied', palette: ['indigo', 'violet', 'rose'], category: true },
               {
                 id: 'perceptionLab', icon: '\uD83D\uDC41\uFE0F', label: t('stem.tools_menu.perception_lab', 'Perception Lab'),

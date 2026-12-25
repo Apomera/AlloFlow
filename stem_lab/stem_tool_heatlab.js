@@ -3236,6 +3236,671 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   };
   try { window.StemLab._heat = HEAT_MODELS; } catch (e) {}
 
+  // ═══════════════════════════════════════════════════════════════════════
+  // Wave 7 Deep Physics: 2D Boussinesq Buoyancy-Driven Convection Plume
+  // Simulator + Ironbow False-Color HiDPI Visualizer
+  // ═══════════════════════════════════════════════════════════════════════
+  function _htClamp(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) return fb;
+    return n < lo ? lo : (n > hi ? hi : n);
+  }
+
+  function _htClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  // Perceptually smooth ironbow false-color LUT (0 = cold dark indigo, 1 = white-hot)
+  function _htIronbowRGB(norm) {
+    var f = _htClamp(norm, 0, 1, 0);
+    var stops = [
+      [0.00, 10, 12, 46],
+      [0.20, 62, 16, 118],
+      [0.42, 158, 30, 110],
+      [0.64, 228, 86, 36],
+      [0.84, 252, 198, 42],
+      [1.00, 255, 252, 232]
+    ];
+    for (var i = 1; i < stops.length; i++) {
+      if (f <= stops[i][0]) {
+        var a = stops[i - 1], b = stops[i];
+        var t = (f - a[0]) / Math.max(1e-6, b[0] - a[0]);
+        return [
+          Math.round(a[1] + (b[1] - a[1]) * t),
+          Math.round(a[2] + (b[2] - a[2]) * t),
+          Math.round(a[3] + (b[3] - a[3]) * t)
+        ];
+      }
+    }
+    return [255, 252, 232];
+  }
+
+  function createBoussinesqPlume(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var nx = Math.round(_htClamp(cfg.nx, 16, 64, 32));
+    var ny = Math.round(_htClamp(cfg.ny, 12, 48, 22));
+    var tAmbC = _htClamp(cfg.tAmbC, 5, 35, 20);
+    var heatPosRaw = String(cfg.heatPos || 'bottom').toLowerCase();
+    var heatPos = (heatPosRaw === 'top' || heatPosRaw === 'side') ? heatPosRaw : 'bottom';
+    var powerW = _htClamp(cfg.powerW, 0, 200, 65);
+    var viscosity = _htClamp(cfg.viscosity, 0.1, 10, 1.0);
+    var count = nx * ny;
+    var temp = new Float64Array(count);
+    var vx = new Float64Array(count);
+    var vy = new Float64Array(count);
+    for (var i = 0; i < count; i++) temp[i] = tAmbC;
+
+    // Deterministic tracer particles covering the tank in a stratified grid
+    var particles = [];
+    var pCols = 12, pRows = 8;
+    for (var pr = 0; pr < pRows; pr++) {
+      for (var pc = 0; pc < pCols; pc++) {
+        var px = (pc + 0.5 + ((pr % 2) ? 0.18 : -0.18)) / pCols;
+        var py = (pr + 0.5) / pRows;
+        particles.push({
+          x: Math.max(0.04, Math.min(0.96, px)),
+          y: Math.max(0.04, Math.min(0.96, py)),
+          vx: 0,
+          vy: 0,
+          tempC: tAmbC
+        });
+      }
+    }
+
+    return {
+      nx: nx,
+      ny: ny,
+      tAmbC: tAmbC,
+      heatPos: heatPos,
+      powerW: powerW,
+      viscosity: viscosity,
+      timeS: 0,
+      temp: temp,
+      vx: vx,
+      vy: vy,
+      particles: particles,
+      meanTopTempC: tAmbC,
+      meanBottomTempC: tAmbC,
+      maxTempC: tAmbC,
+      minTempC: tAmbC,
+      rmsVelocity: 0,
+      maxBuoyancyAccel: 0,
+      stratified: heatPos === 'top',
+      regime: 'quiescent'
+    };
+  }
+
+  // Advances the 2D Boussinesq buoyancy-driven convection plume by dt seconds:
+  //   a_y = g * beta * (T - T_amb)
+  // Bottom heating creates buoyant unstable plumes & twin Rayleigh-Benard rolls;
+  // Top heating traps buoyant warm fluid against the ceiling -> stable thermal stratification.
+  function stepBoussinesqPlume(state, opts) {
+    var base = (state && state.temp && state.nx && state.ny) ? state : createBoussinesqPlume(opts);
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var nx = base.nx;
+    var ny = base.ny;
+    var tAmbC = base.tAmbC;
+    var heatPosRaw = String(cfg.heatPos != null ? cfg.heatPos : base.heatPos).toLowerCase();
+    var heatPos = (heatPosRaw === 'top' || heatPosRaw === 'side') ? heatPosRaw : 'bottom';
+    var powerW = _htClamp(cfg.powerW != null ? cfg.powerW : base.powerW, 0, 200, 65);
+    var viscosity = _htClamp(cfg.viscosity != null ? cfg.viscosity : base.viscosity, 0.1, 10, 1.0);
+    var dt = _htClamp(cfg.dt, 0.005, 0.25, 0.06);
+
+    var n = nx * ny;
+    var prevT = base.temp;
+    var prevVx = base.vx;
+    var prevVy = base.vy;
+    var nextT = new Float64Array(n);
+    var nextVx = new Float64Array(n);
+    var nextVy = new Float64Array(n);
+    var idx = function (ix, iy) { return iy * nx + ix; };
+
+    var g = 9.81;
+    var beta = 0.0014; // thermal expansion coefficient (scaled for teaching fluid tank)
+    var diffAlpha = 0.0042;
+    var damp = 1 / (1 + (1.35 * viscosity) * dt);
+
+    // 1. Apply thermal boundary forcing (heater source + ceiling/ambient cooling)
+    //    and diffusion on temperature field.
+    var heatRate = (powerW / 65) * 14.0; // deg C / s inside heater pad
+    var coolRate = 1.6;                  // Newton relaxation toward T_amb at cool boundary
+
+    for (var iy = 0; iy < ny; iy++) {
+      var yNorm = iy / (ny - 1); // 0 = floor, 1 = ceiling
+      for (var ix = 0; ix < nx; ix++) {
+        var xNorm = ix / (nx - 1);
+        var k = idx(ix, iy);
+        var tc = prevT[k];
+        var tL = prevT[idx(Math.max(0, ix - 1), iy)];
+        var tR = prevT[idx(Math.min(nx - 1, ix + 1), iy)];
+        var tD = prevT[idx(ix, Math.max(0, iy - 1))];
+        var tU = prevT[idx(ix, Math.min(ny - 1, iy + 1))];
+        var lap = (tL + tR + tD + tU - 4 * tc);
+        var tNew = tc + diffAlpha * lap * dt * 24;
+
+        // Heater injection
+        if (heatPos === 'bottom' && iy <= 1 && xNorm >= 0.28 && xNorm <= 0.72) {
+          var padProfile = Math.cos(((xNorm - 0.5) / 0.22) * (Math.PI * 0.5));
+          tNew += heatRate * Math.max(0.25, padProfile) * dt * (iy === 0 ? 1.0 : 0.42);
+        } else if (heatPos === 'top' && iy >= ny - 2 && xNorm >= 0.22 && xNorm <= 0.78) {
+          var topProfile = Math.cos(((xNorm - 0.5) / 0.28) * (Math.PI * 0.5));
+          tNew += heatRate * Math.max(0.3, topProfile) * dt * (iy === ny - 1 ? 1.0 : 0.42);
+        } else if (heatPos === 'side' && ix <= 1 && yNorm >= 0.08 && yNorm <= 0.42) {
+          tNew += heatRate * 1.15 * dt * (ix === 0 ? 1.0 : 0.45);
+        }
+
+        // Cooling sink: ceiling cools in bottom-heated tank; floor stays ambient in top-heated tank;
+        // right wall cools in side-heated room.
+        if (heatPos === 'bottom' && iy >= ny - 1) {
+          tNew += (tAmbC - tNew) * Math.min(0.85, coolRate * dt);
+        } else if (heatPos === 'top' && iy === 0) {
+          tNew += (tAmbC - tNew) * Math.min(0.85, coolRate * dt);
+        } else if (heatPos === 'side' && ix >= nx - 1) {
+          tNew += (tAmbC - tNew) * Math.min(0.85, coolRate * dt);
+        }
+        // Gentle side-wall radiative/conductive heat loss so tank reaches realistic steady state
+        tNew += (tAmbC - tNew) * 0.06 * dt;
+
+        nextT[k] = _htClamp(tNew, tAmbC - 5, tAmbC + 75, tAmbC);
+      }
+    }
+
+    // 2. Compute Boussinesq buoyancy acceleration a_y = g * beta * (T - T_amb)
+    //    and horizontal density-gradient pressure circulation (incompressible return roll).
+    //    Key physics: in top-heated mode, warm fluid sits at the top lid (y -> 1) where
+    //    upward buoyancy is blocked by the ceiling (no unstable stratification dT/dy < 0).
+    var rowMeanT = new Float64Array(ny);
+    for (var ry = 0; ry < ny; ry++) {
+      var sumR = 0;
+      for (var rx = 0; rx < nx; rx++) sumR += nextT[idx(rx, ry)];
+      rowMeanT[ry] = sumR / nx;
+    }
+
+    var sumTop = 0, cntTop = 0, sumBot = 0, cntBot = 0;
+    for (var sy = 0; sy < ny; sy++) {
+      for (var sx = 0; sx < nx; sx++) {
+        var tv = nextT[idx(sx, sy)];
+        if (sy >= ny - 4) { sumTop += tv; cntTop++; }
+        if (sy <= 3) { sumBot += tv; cntBot++; }
+      }
+    }
+    var meanTop = cntTop ? sumTop / cntTop : tAmbC;
+    var meanBot = cntBot ? sumBot / cntBot : tAmbC;
+
+    // Unstable vertical stratification drives convective overturning (bottom warmer than top).
+    // When top is warmer than bottom (top-heated), vertical stability suppresses overturning!
+    var verticalUnstable = Math.max(0, meanBot - meanTop);
+    var stabilitySuppression = (heatPos === 'top')
+      ? Math.max(0.015, 0.06 / (1 + Math.max(0, meanTop - meanBot) * 0.65))
+      : 1.0;
+
+    var maxBuoy = 0;
+    for (var vyi = 0; vyi < ny; vyi++) {
+      var yn = vyi / (ny - 1);
+      // Impermeable floor & ceiling taper vertical velocity smoothly to 0 at y = 0 and y = 1
+      var wallMaskY = Math.sin(Math.PI * yn);
+      for (var vxi = 0; vxi < nx; vxi++) {
+        var xn = vxi / (nx - 1);
+        var wallMaskX = Math.sin(Math.PI * xn);
+        var ki = idx(vxi, vyi);
+        var dT = nextT[ki] - tAmbC;
+        var buoyAccel = g * beta * dT; // true Boussinesq a_y = g * beta * (T - T_amb)
+        if (Math.abs(buoyAccel) > maxBuoy) maxBuoy = Math.abs(buoyAccel);
+
+        // Local anomaly relative to horizontal layer mean creates rising plume & sinking sides
+        var lateralAnomaly = nextT[ki] - rowMeanT[vyi];
+        var driveVy = g * beta * lateralAnomaly * 5.2 * wallMaskY * stabilitySuppression;
+        if (heatPos === 'bottom') {
+          // Coupled buoyant plume lift in center + cool downwelling along side walls
+          var centerWave = Math.cos(Math.PI * 2 * (xn - 0.5)); // +1 center, -1 edges
+          driveVy += g * beta * (verticalUnstable * 0.65) * centerWave * wallMaskY;
+        } else if (heatPos === 'side') {
+          var sideWave = Math.cos(Math.PI * xn); // +1 left heater wall, -1 right cool wall
+          driveVy += g * beta * Math.max(0, dT * 0.8 + Math.abs(meanBot - meanTop) * 0.35) * sideWave * wallMaskY;
+        }
+
+        // Continuity return flow u_x: warm rising air diverges at ceiling (y > 0.5) & converges at floor (y < 0.5)
+        var driveVx = 0;
+        if (heatPos === 'bottom') {
+          var spreadDir = Math.sin(Math.PI * 2 * (xn - 0.5)); // negative left of center, positive right
+          var topVsBot = Math.cos(Math.PI * yn); // +1 bottom, -1 top
+          driveVx = -spreadDir * topVsBot * g * beta * (verticalUnstable * 0.9 + Math.max(0, dT) * 0.35) * wallMaskX;
+        } else if (heatPos === 'side') {
+          var topReturn = -Math.cos(Math.PI * yn); // +1 near top (flows right), -1 near bottom (flows left)
+          driveVx = topReturn * g * beta * (Math.max(0.5, nextT[idx(0, Math.floor(ny * 0.25))] - tAmbC) * 0.72) * wallMaskX;
+        } else {
+          // Top-heated: tiny horizontal thermal creep only
+          var tGradX = (nextT[idx(Math.min(nx - 1, vxi + 1), vyi)] - nextT[idx(Math.max(0, vxi - 1), vyi)]);
+          driveVx = -tGradX * 0.0012 * wallMaskX * stabilitySuppression;
+        }
+
+        nextVx[ki] = _htClamp((prevVx[ki] + driveVx * dt) * damp, -1.6, 1.6, 0);
+        nextVy[ki] = _htClamp((prevVy[ki] + driveVy * dt) * damp, -1.6, 1.6, 0);
+      }
+    }
+
+    // 3. Semi-Lagrangian thermal advection: move temperature along the velocity field
+    var advT = new Float64Array(n);
+    for (var ay = 0; ay < ny; ay++) {
+      for (var ax = 0; ax < nx; ax++) {
+        var ak = idx(ax, ay);
+        var srcX = _htClamp(ax - nextVx[ak] * dt * (nx - 1) * 0.55, 0, nx - 1, ax);
+        var srcY = _htClamp(ay - nextVy[ak] * dt * (ny - 1) * 0.55, 0, ny - 1, ay);
+        var x0 = Math.floor(srcX), y0 = Math.floor(srcY);
+        var x1 = Math.min(nx - 1, x0 + 1), y1 = Math.min(ny - 1, y0 + 1);
+        var fx = srcX - x0, fy = srcY - y0;
+        var b00 = nextT[idx(x0, y0)], b10 = nextT[idx(x1, y0)];
+        var b01 = nextT[idx(x0, y1)], b11 = nextT[idx(x1, y1)];
+        var interp = (b00 * (1 - fx) + b10 * fx) * (1 - fy) + (b01 * (1 - fx) + b11 * fx) * fy;
+        advT[ak] = _htClamp(interp, tAmbC - 5, tAmbC + 75, tAmbC);
+      }
+    }
+
+    // 4. Advect tracer particles smoothly along the 2D velocity field
+    function sampleField(arr, xN, yN) {
+      var gx = _htClamp(xN * (nx - 1), 0, nx - 1, 0);
+      var gy = _htClamp(yN * (ny - 1), 0, ny - 1, 0);
+      var ix0 = Math.floor(gx), iy0 = Math.floor(gy);
+      var ix1 = Math.min(nx - 1, ix0 + 1), iy1 = Math.min(ny - 1, iy0 + 1);
+      var tx = gx - ix0, ty = gy - iy0;
+      var v00 = arr[idx(ix0, iy0)], v10 = arr[idx(ix1, iy0)];
+      var v01 = arr[idx(ix0, iy1)], v11 = arr[idx(ix1, iy1)];
+      return (v00 * (1 - tx) + v10 * tx) * (1 - ty) + (v01 * (1 - tx) + v11 * tx) * ty;
+    }
+
+    var nextParticles = (base.particles || []).map(function (pt) {
+      var pvx = sampleField(nextVx, pt.x, pt.y);
+      var pvy = sampleField(nextVy, pt.x, pt.y);
+      var nxP = pt.x + pvx * dt * 0.85;
+      var nyP = pt.y + pvy * dt * 0.85;
+      if (nxP < 0.03) { nxP = 0.03; pvx = Math.abs(pvx) * 0.4; }
+      else if (nxP > 0.97) { nxP = 0.97; pvx = -Math.abs(pvx) * 0.4; }
+      if (nyP < 0.03) { nyP = 0.03; pvy = Math.abs(pvy) * 0.4; }
+      else if (nyP > 0.97) { nyP = 0.97; pvy = -Math.abs(pvy) * 0.4; }
+      var ptT = sampleField(advT, nxP, nyP);
+      return { x: nxP, y: nyP, vx: pvx, vy: pvy, tempC: ptT };
+    });
+
+    // 5. Compute field summary diagnostics
+    var vSqSum = 0, maxT = -Infinity, minT = Infinity;
+    var fTop = 0, fTopCnt = 0, fBot = 0, fBotCnt = 0;
+    for (var dy = 0; dy < ny; dy++) {
+      for (var dx = 0; dx < nx; dx++) {
+        var dk = idx(dx, dy);
+        var tv2 = advT[dk];
+        if (tv2 > maxT) maxT = tv2;
+        if (tv2 < minT) minT = tv2;
+        if (dy >= ny - 4) { fTop += tv2; fTopCnt++; }
+        if (dy <= 3) { fBot += tv2; fBotCnt++; }
+        vSqSum += nextVx[dk] * nextVx[dk] + nextVy[dk] * nextVy[dk];
+      }
+    }
+    var rmsV = Math.sqrt(vSqSum / Math.max(1, n));
+    var outTop = fTopCnt ? fTop / fTopCnt : tAmbC;
+    var outBot = fBotCnt ? fBot / fBotCnt : tAmbC;
+    var stratified = heatPos === 'top' && outTop >= outBot;
+    var regime = powerW < 2
+      ? 'quiescent'
+      : (stratified ? 'stratified-conduction' : (heatPos === 'side' ? 'side-roll' : 'buoyant-plume'));
+
+    return {
+      nx: nx,
+      ny: ny,
+      tAmbC: tAmbC,
+      heatPos: heatPos,
+      powerW: powerW,
+      viscosity: viscosity,
+      timeS: Math.round((base.timeS + dt) * 1000) / 1000,
+      temp: advT,
+      vx: nextVx,
+      vy: nextVy,
+      particles: nextParticles,
+      meanTopTempC: Math.round(outTop * 100) / 100,
+      meanBottomTempC: Math.round(outBot * 100) / 100,
+      maxTempC: Math.round(maxT * 100) / 100,
+      minTempC: Math.round(minT * 100) / 100,
+      rmsVelocity: Math.round(rmsV * 10000) / 10000,
+      maxBuoyancyAccel: Math.round(maxBuoy * 10000) / 10000,
+      stratified: stratified,
+      regime: regime
+    };
+  }
+
+  // Live HiDPI Canvas2D + ResizeObserver Boussinesq Thermal-Plume & Ironbow Visualizer
+  function HeatConvectionPlumeCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isDark = !!(props && props.isDark);
+    var isContrast = !!(props && props.isContrast);
+
+    var posState = React.useState((props && props.initialHeatPos) || 'bottom');
+    var heatPos = posState[0], setHeatPos = posState[1];
+    var powState = React.useState((props && props.initialPowerW != null) ? props.initialPowerW : 80);
+    var powerW = powState[0], setPowerW = powState[1];
+    var viscState = React.useState((props && props.initialViscosity != null) ? props.initialViscosity : 1.0);
+    var viscosity = viscState[0], setViscosity = viscState[1];
+    var runState = React.useState(true);
+    var running = runState[0], setRunning = runState[1];
+    var resetSeqState = React.useState(0);
+    var resetSeq = resetSeqState[0], setResetSeq = resetSeqState[1];
+    var statsState = React.useState({
+      meanBottomTempC: 20, meanTopTempC: 20, rmsVelocity: 0, regime: 'buoyant-plume', stratified: false
+    });
+    var stats = statsState[0], setStats = statsState[1];
+
+    var canvasRef = React.useRef(null);
+    var wrapRef = React.useRef(null);
+    var simRef = React.useRef(null);
+    var paramsRef = React.useRef({ heatPos: heatPos, powerW: powerW, viscosity: viscosity, running: running });
+    paramsRef.current = { heatPos: heatPos, powerW: powerW, viscosity: viscosity, running: running };
+
+    var headingId = (props && props.headingId) || 'ht-boussinesq-plume-heading';
+
+    React.useEffect(function () {
+      var st = createBoussinesqPlume({ heatPos: heatPos, powerW: powerW, viscosity: viscosity });
+      // Pre-warm a few frames so the initial thermal plume / stratification is immediately legible
+      for (var w = 0; w < 18; w++) {
+        st = stepBoussinesqPlume(st, { heatPos: heatPos, powerW: powerW, viscosity: viscosity, dt: 0.08 });
+      }
+      simRef.current = st;
+      setStats({
+        meanBottomTempC: st.meanBottomTempC,
+        meanTopTempC: st.meanTopTempC,
+        rmsVelocity: st.rmsVelocity,
+        regime: st.regime,
+        stratified: st.stratified
+      });
+    }, [heatPos, resetSeq]);
+
+    React.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return;
+      var rafId = null;
+      var disposed = false;
+      var frameCount = 0;
+      var reducedMotion = false;
+      try {
+        reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {}
+
+      function renderPlume() {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var st = simRef.current || createBoussinesqPlume(paramsRef.current);
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 540);
+        var W = Math.max(260, Math.min(820, Math.round(rectW)));
+        var H = Math.round(Math.max(220, Math.min(310, W * 0.48)));
+        var dpr = _htClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var padL = 14, padR = 14, padT = 26, padB = 26;
+        var tankW = W - padL - padR;
+        var tankH = H - padT - padB;
+        var cellW = tankW / st.nx;
+        var cellH = tankH / st.ny;
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = isContrast ? '#000000' : (isDark ? '#090f1d' : '#0f172a');
+        ctx2.fillRect(0, 0, W, H);
+
+        // False-color ironbow thermal grid
+        var tSpan = Math.max(18, st.maxTempC - st.tAmbC);
+        for (var iy = 0; iy < st.ny; iy++) {
+          var py = padT + tankH - (iy + 1) * cellH;
+          for (var ix = 0; ix < st.nx; ix++) {
+            var tv = st.temp[iy * st.nx + ix];
+            var norm = Math.max(0, Math.min(1, (tv - st.tAmbC) / tSpan));
+            if (isContrast) {
+              var lum = Math.round(norm * 255);
+              ctx2.fillStyle = 'rgb(' + lum + ',' + Math.round(lum * 0.85) + ',0)';
+            } else {
+              var rgb = _htIronbowRGB(norm);
+              ctx2.fillStyle = 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
+            }
+            ctx2.fillRect(padL + ix * cellW, py, cellW + 0.7, cellH + 0.7);
+          }
+        }
+
+        // Tracer particles with velocity trails
+        var pts = st.particles || [];
+        for (var pi = 0; pi < pts.length; pi++) {
+          var pt = pts[pi];
+          var cx = padL + pt.x * tankW;
+          var cy = padT + (1 - pt.y) * tankH;
+          var pNorm = Math.max(0, Math.min(1, (pt.tempC - st.tAmbC) / tSpan));
+          var vxPx = pt.vx * 26;
+          var vyPx = -pt.vy * 26;
+          ctx2.strokeStyle = isContrast ? '#00ffff' : (pNorm > 0.45 ? 'rgba(255,250,210,0.85)' : 'rgba(125,211,252,0.78)');
+          ctx2.lineWidth = 1.6;
+          ctx2.beginPath();
+          ctx2.moveTo(cx - vxPx, cy - vyPx);
+          ctx2.lineTo(cx, cy);
+          ctx2.stroke();
+          ctx2.beginPath();
+          ctx2.arc(cx, cy, 2.7, 0, Math.PI * 2);
+          ctx2.fillStyle = isContrast ? '#ffffff' : (pNorm > 0.45 ? '#fef08a' : '#bae6fd');
+          ctx2.fill();
+        }
+
+        // Heater element & cool boundary bars
+        ctx2.lineWidth = 4;
+        if (st.heatPos === 'bottom') {
+          ctx2.strokeStyle = isContrast ? '#ffff00' : '#f97316';
+          ctx2.beginPath();
+          ctx2.moveTo(padL + tankW * 0.28, padT + tankH + 2);
+          ctx2.lineTo(padL + tankW * 0.72, padT + tankH + 2);
+          ctx2.stroke();
+          ctx2.strokeStyle = isContrast ? '#00ffff' : '#38bdf8';
+          ctx2.beginPath();
+          ctx2.moveTo(padL, padT - 2);
+          ctx2.lineTo(padL + tankW, padT - 2);
+          ctx2.stroke();
+        } else if (st.heatPos === 'top') {
+          ctx2.strokeStyle = isContrast ? '#ffff00' : '#f97316';
+          ctx2.beginPath();
+          ctx2.moveTo(padL + tankW * 0.22, padT - 2);
+          ctx2.lineTo(padL + tankW * 0.78, padT - 2);
+          ctx2.stroke();
+          ctx2.strokeStyle = isContrast ? '#00ffff' : '#38bdf8';
+          ctx2.beginPath();
+          ctx2.moveTo(padL, padT + tankH + 2);
+          ctx2.lineTo(padL + tankW, padT + tankH + 2);
+          ctx2.stroke();
+        } else {
+          ctx2.strokeStyle = isContrast ? '#ffff00' : '#f97316';
+          ctx2.beginPath();
+          ctx2.moveTo(padL - 2, padT + tankH * 0.58);
+          ctx2.lineTo(padL - 2, padT + tankH * 0.92);
+          ctx2.stroke();
+          ctx2.strokeStyle = isContrast ? '#00ffff' : '#38bdf8';
+          ctx2.beginPath();
+          ctx2.moveTo(padL + tankW + 2, padT);
+          ctx2.lineTo(padL + tankW + 2, padT + tankH);
+          ctx2.stroke();
+        }
+
+        // Tank outline + top/bottom telemetry banners
+        ctx2.strokeStyle = isContrast ? '#ffffff' : 'rgba(226,232,240,0.45)';
+        ctx2.lineWidth = 1.5;
+        ctx2.strokeRect(padL, padT, tankW, tankH);
+
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillStyle = isContrast ? '#ffff00' : '#e2e8f0';
+        var topTxt = st.heatPos === 'top'
+          ? ('TOP HEATER · Stable Stratification (Top ' + st.meanTopTempC.toFixed(1) + ' °C)')
+          : ('Cool Ceiling (' + st.meanTopTempC.toFixed(1) + ' °C) · Ironbow False Color');
+        ctx2.fillText(topTxt, padL + 4, 16);
+        var botTxt = st.heatPos === 'bottom'
+          ? ('Floor Heater (' + st.powerW + ' W) · Buoyant Plume Rises (Floor ' + st.meanBottomTempC.toFixed(1) + ' °C)')
+          : (st.heatPos === 'side'
+            ? ('Left Wall Heater (' + st.powerW + ' W) · Clockwise Room Roll')
+            : ('Cool Floor (' + st.meanBottomTempC.toFixed(1) + ' °C) · Warm fluid pinned at ceiling'));
+        ctx2.fillText(botTxt, padL + 4, H - 8);
+      }
+
+      renderPlume();
+
+      function tick() {
+        var pr = paramsRef.current;
+        if (disposed || !cv.isConnected || !pr.running || reducedMotion) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          rafId = window.requestAnimationFrame(tick);
+          return;
+        }
+        var cur = simRef.current || createBoussinesqPlume(pr);
+        var next = stepBoussinesqPlume(cur, {
+          heatPos: pr.heatPos,
+          powerW: pr.powerW,
+          viscosity: pr.viscosity,
+          dt: 0.06
+        });
+        simRef.current = next;
+        renderPlume();
+        frameCount++;
+        if (frameCount % 8 === 0) {
+          setStats({
+            meanBottomTempC: next.meanBottomTempC,
+            meanTopTempC: next.meanTopTempC,
+            rmsVelocity: next.rmsVelocity,
+            regime: next.regime,
+            stratified: next.stratified
+          });
+        }
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      if (running && !reducedMotion && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && (wrap || cv)) {
+        ro = new ResizeObserver(renderPlume);
+        ro.observe(wrap || cv);
+      }
+      function onVis() {
+        if (typeof document !== 'undefined' && !document.hidden) renderPlume();
+      }
+      if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('visibilitychange', onVis);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+        if (ro) { try { ro.disconnect(); } catch (_) {} }
+        if (typeof document !== 'undefined' && document.removeEventListener) {
+          document.removeEventListener('visibilitychange', onVis);
+        }
+      };
+    }, [running, heatPos, powerW, viscosity, resetSeq, isDark, isContrast]);
+
+    var panelBg = isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.88)' : '#fff7ed');
+    var borderCol = isContrast ? '#fbbf24' : 'rgba(251,146,60,0.45)';
+    var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer', fontSize: 12.5, fontWeight: 700,
+        border: active ? ('2px solid ' + (isContrast ? '#ffff00' : '#f97316')) : ('1px solid ' + borderCol),
+        background: active ? (isContrast ? '#000000' : (isDark ? 'rgba(251,146,60,0.22)' : '#ffedd5')) : (isContrast ? '#000000' : (isDark ? 'rgba(30,41,59,0.85)' : '#ffffff')),
+        color: active ? (isContrast ? '#ffff00' : ink) : ink
+      };
+    };
+
+    return h('section', {
+      'data-heat-plume-widget': 'true',
+      'aria-labelledby': headingId,
+      style: {
+        marginTop: 12, padding: 12, borderRadius: 12, background: panelBg,
+        border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink
+      }
+    },
+      h('h4', { id: headingId, style: { margin: '0 0 4px', fontSize: 14, fontWeight: 800, color: isContrast ? '#ffff00' : (isDark ? '#fdba74' : '#c2410c') } },
+        '2D Boussinesq Buoyancy-Driven Convection Plume Simulator'),
+      h('p', { style: { margin: '0 0 10px', fontSize: 12, color: muted, lineHeight: 1.5 } },
+        'Buoyancy acceleration a = gβ(T − T_amb) drives hot plumes upward when heated from below. Move the heater to the top to watch stable thermal stratification suppress circulation — why room heaters sit low and AC vents sit high.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        [
+          { id: 'bottom', label: 'Bottom heater (rises)' },
+          { id: 'top', label: 'Top heater (stratified)' },
+          { id: 'side', label: 'Side wall radiator' }
+        ].map(function (opt) {
+          return h('button', {
+            key: opt.id, type: 'button', 'aria-pressed': heatPos === opt.id ? 'true' : 'false',
+            'data-heat-plume-pos': opt.id,
+            onClick: function () { setHeatPos(opt.id); },
+            style: btnStyle(heatPos === opt.id)
+          }, opt.label);
+        }),
+        h('button', {
+          type: 'button', 'aria-pressed': running ? 'true' : 'false',
+          onClick: function () { setRunning(function (r) { return !r; }); },
+          style: btnStyle(false)
+        }, running ? 'Pause plume' : 'Run plume'),
+        h('button', {
+          type: 'button',
+          onClick: function () { setResetSeq(function (n) { return n + 1; }); },
+          style: btnStyle(false)
+        }, 'Reset tank')
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 10 } },
+        h('label', { style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 700, color: ink } },
+          'Heater power: ' + powerW + ' W',
+          h('input', {
+            type: 'range', min: 10, max: 160, step: 5, value: powerW,
+            onChange: function (e) { setPowerW(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 36 }
+          })
+        ),
+        h('label', { style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 700, color: ink } },
+          'Fluid viscosity scale: ' + viscosity.toFixed(1) + '×',
+          h('input', {
+            type: 'range', min: 0.3, max: 4.0, step: 0.1, value: viscosity,
+            onChange: function (e) { setViscosity(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 36 }
+          })
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', borderRadius: 10, overflow: 'hidden', border: '1px solid ' + borderCol } },
+        h('canvas', {
+          ref: canvasRef, role: 'img', 'aria-labelledby': headingId,
+          'data-heat-plume-canvas': 'true',
+          style: { width: '100%', display: 'block' }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 8, marginTop: 8, fontSize: 12 } },
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Regime: '), stats.stratified ? 'Stratified (pinned)' : (stats.regime === 'side-roll' ? 'Side roll' : 'Buoyant plume')
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'RMS flow speed: '), (stats.rmsVelocity * 100).toFixed(1) + ' cm/s'
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Bottom / Top: '), stats.meanBottomTempC.toFixed(1) + ' / ' + stats.meanTopTempC.toFixed(1) + ' °C'
+        )
+      )
+    );
+  }
+
+  var __alloHeatLabPure = Object.freeze({
+    createBoussinesqPlume: createBoussinesqPlume,
+    stepBoussinesqPlume: stepBoussinesqPlume,
+    ironbowRGB: _htIronbowRGB,
+    HeatConvectionPlumeCanvas: HeatConvectionPlumeCanvas
+  });
+  try {
+    if (typeof window !== 'undefined') window.__alloHeatLabPure = __alloHeatLabPure;
+  } catch (e) {}
+
   // Contrast theme: hovered buttons, owned by this tool (allo-heatlab-hc-extra-css).
   (function() {
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-heatlab-hc-extra-css')) return;
@@ -8327,6 +8992,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             t('stem.heatlab.vis_particles_note', 'Each dot is a particle of the bar. Hotter particles jiggle harder and bump their neighbors, and that is how heat moves along. No particle travels down the bar.')) : null,
           mode === 'convection' ? h('p', { 'data-ht-vis-note': 'sketch', className: 'text-[0.6875rem] mt-1.5 leading-relaxed', style: { color: bodyInk } },
             t('stem.heatlab.vis_convection_sketch', 'This is a sketch of the loop, not a model. Topic 10 runs the real convection model: pick a fluid and a heater power and see when the fluid starts to move.')) : null,
+          mode === 'convection' ? h(HeatConvectionPlumeCanvas, {
+            React: React, isDark: isDark, isContrast: isContrast,
+            headingId: 'ht-boussinesq-stage-heading',
+            initialHeatPos: cvFrom === 'above' ? 'top' : 'bottom'
+          }) : null,
           // Keyboard hint, shown while the bar has focus (the aria-label says
           // the same to a screen reader).
           mode === 'conduction' && canvasFocus ? h('p', { 'data-ht-key-hint': 'true', className: 'text-[0.6875rem] mt-1.5 font-bold', style: { color: bodyInk } },
@@ -9763,6 +10433,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               };
             })
           ),
+
+          h(HeatConvectionPlumeCanvas, {
+            React: React, isDark: isDark, isContrast: isContrast,
+            headingId: 'ht-boussinesq-tank-heading',
+            initialHeatPos: cvFrom === 'above' ? 'top' : 'bottom'
+          }),
 
           h('div', {
             className: 'mt-2 rounded-lg p-2.5',

@@ -12576,7 +12576,8 @@
     "remediation_recent_cleared": "A ti pa àwọn àbájáde lọ́wọ́lọ́wọ́ rẹ́. Àwọn àpamọ́ àyẹ̀wò, ìlọsíwájú ìdìpọ̀ àti ojú-ìwé, àti àwọn fáìlì tí a kó jáde yàtọ̀ síra.",
     "remediation_recent_clear_failed": "A kò lè yọ àwọn àbájáde lọ́wọ́lọ́wọ́ kan kúrò. Ṣàyẹ̀wò ìwọ̀lé ibi-ìpamọ́ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.",
     "remediation_recent_deleted": "A ti yọ àbájáde yìí kúrò nínú Iṣẹ́ lọ́wọ́lọ́wọ́.",
-    "remediation_no_recovery_download": "\"Táàbù yìí nìkan\" wà ní títàn. Kò sí fáìlì ìgbàpadà tí a gbà sílẹ̀. Jẹ́ kí táàbù náà wà ní ṣíṣí láti gbìyànjú lẹ́ẹ̀kan sí i."
+    "remediation_no_recovery_download": "\"Táàbù yìí nìkan\" wà ní títàn. Kò sí fáìlì ìgbàpadà tí a gbà sílẹ̀. Jẹ́ kí táàbù náà wà ní ṣíṣí láti gbìyànjú lẹ́ẹ̀kan sí i.",
+    "pop_up_blocked_downloaded": "A dínà pop-up — a ti gba batch-remediation-dashboard.html sílẹ̀ kí o lè ṣí i kí o sì tẹ̀ ẹ́."
   },
   "large_file": {
     "modal_title": "Mu wa Large ohun faili",
@@ -32444,6 +32445,9 @@
       "next": "Tó tẹ̀lé",
       "finish": "Mo ti gbà á!",
       "replay_aria": "Fi ìtọ́ni hàn"
+    },
+    "timeline": {
+      "blurb": "Lẹ̀ ìwé kíkà kan — ìwé ìtàn, ìtàn ìgbésí ayé, tàbí ìtàn ìwádìí sáyẹ́ǹsì — AI yóò wá àwọn ìṣẹ̀lẹ̀ tí ó ní ọjọ́, yóò sì tò wọ́n gẹ́gẹ́ bí ìlà àkókò tí o lè yí lọ tí o sì lè tọ̀ ọ́ ní ìṣísẹ̀-ń-tẹ̀lé. Ó dára gan-an fún sísọ ọ̀rọ̀ tí ó pọ̀ di ìtẹ̀léra tí ó ṣe kedere."
     }
   },
   "glossary_health": {
@@ -47502,7 +47506,9 @@
     "results": "Àwọn èsì",
     "run": "Ṣe àyẹ̀wò pẹpẹ",
     "storage_probe": "Dán ìpamọ́ ẹ̀rọ wò",
-    "storage_probe_hint": "Dán ìpamọ́ ẹ̀rọ wò ń ṣàyẹ̀wò bóyá aṣàwákiri yìí lè pa dátà mọ́ nìkan. Láti rí, dápadà, tàbí pa àwọn àpò ohun àmúlò ìpamọ́ rẹ rẹ́, lo Ìpamọ́ àdúgbò àti ìgbasílẹ̀ lókè."
+    "storage_probe_hint": "Dán ìpamọ́ ẹ̀rọ wò ń ṣàyẹ̀wò bóyá aṣàwákiri yìí lè pa dátà mọ́ nìkan. Láti rí, dápadà, tàbí pa àwọn àpò ohun àmúlò ìpamọ́ rẹ rẹ́, lo Ìpamọ́ àdúgbò àti ìgbasílẹ̀ lókè.",
+    "copied": "Ti daakọ",
+    "copy_failed": "Didaakọ kùnà"
   },
   "ptour": {
     "altformats_text": "Àkóónú tó rọrùn láti wọlé kan náà gẹ́gẹ́ bí ọ̀rọ̀ tó ṣetán fún braille, ePub fún àwọn olùka ìwé-ẹ̀rọ, ọ̀rọ̀ lásán, àti Markdown.\n**Ìdí tí ó fi ṣe pàtàkì:** ìwọlé kì í ṣe ọ̀nà kan ṣoṣo — akẹ́kọ̀ọ́ tí ojú rẹ̀ kò ríran dáadáa lè fẹ́ ọ̀rọ̀ ePub tó ń tún ṣàn, nígbà tí olùtúmọ̀ braille agbègbè rẹ fẹ́ fáìlì tó ṣetán fún braille gẹ́gẹ́ bí ibi ìbẹ̀rẹ̀. Ìyẹn ni ìrìn-àjò náà — bọ́tìnì ? ń fúnni ní ìrànlọ́wọ́ bọ́tìnì-kọ̀ọ̀kan níbikíbi.",

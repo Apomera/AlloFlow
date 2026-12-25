@@ -3378,9 +3378,11 @@
     $('reopen').hidden = false;
     state = recall();
     // 2026-12-13 (Wave 19): Order-independent hash support (#script=1, #practice-mode, #check-mode, #activity=...)
+    // plus AlloFlow Main App handoffs for Concept Sort, Sequence Order (Timeline), and Tiered Writing (Sentence Frames)
     // with strict Check-mode protection (Check mode never auto-opens the Teacher DI script).
     var rawStartHash = String(window.location && window.location.hash ? window.location.hash : '');
     var startKind = '', startAct = '', startScript = false;
+    var startTopic = '', startCats = '', startCards = '', startSteps = '', startFrames = '', startStarters = '', startBank = '', startPrompt = '', startFrom = '';
     if (rawStartHash && rawStartHash.charAt(0) === '#') {
       rawStartHash.slice(1).split('&').forEach(function (seg) {
         var trimmed = String(seg || '').trim();
@@ -3391,17 +3393,73 @@
         var eq = trimmed.indexOf('=');
         if (eq <= 0) return;
         var k = trimmed.slice(0, eq).trim().toLowerCase();
-        var v = trimmed.slice(eq + 1).trim().toLowerCase();
+        var rawV = trimmed.slice(eq + 1);
+        var decV = rawV;
+        try { decV = decodeURIComponent(rawV.replace(/\+/g, ' ')); } catch (_) {}
+        var v = decV.trim().toLowerCase();
         if (k === 'script' && v === '1') startScript = true;
         else if (k === 'activity' && /^(?:concept_sort|sequence_order|tiered_writing|choice_board)$/.test(v)) startAct = v;
+        else if (k === 'topic') startTopic = decV.trim().slice(0, 80);
+        else if (k === 'prompt') startPrompt = decV.trim().slice(0, 220);
+        else if (k === 'cats') startCats = decV.trim().slice(0, 1200);
+        else if (k === 'cards') startCards = decV.trim().slice(0, 3600);
+        else if (k === 'steps') startSteps = decV.trim().slice(0, 2400);
+        else if (k === 'frames') startFrames = decV.trim().slice(0, 2400);
+        else if (k === 'starters') startStarters = decV.trim().slice(0, 1600);
+        else if (k === 'bank') startBank = decV.trim().slice(0, 1200);
+        else if (k === 'from') startFrom = v.slice(0, 40);
       });
     }
+    var loadedCustomSort = false;
+    var loadedCustomLabel = '';
     if (startAct) {
       state.activity = startAct;
       state.templateId = '';
     }
+    if ((startCats || startCards) && (!startAct || startAct === 'concept_sort')) {
+      state.activity = 'concept_sort';
+      state.templateId = '';
+      if (startTopic) {
+        state.title = startTopic;
+        state.sort.topic = startTopic;
+      }
+      if (startPrompt) state.sort.prompt = startPrompt;
+      else if (startTopic) state.sort.prompt = 'Sort each card into the best category for ' + startTopic + '.';
+      if (startCats) state.sort.catsText = startCats;
+      if (startCards) state.sort.cardsText = startCards;
+      state.sort.catIcons = {};
+      state.sort.cardIcons = {};
+      loadedCustomSort = true;
+      loadedCustomLabel = 'Concept Sort';
+    } else if (startSteps && (!startAct || startAct === 'sequence_order')) {
+      state.activity = 'sequence_order';
+      state.templateId = '';
+      if (startTopic) {
+        state.title = startTopic;
+        state.seq.topic = startTopic;
+      }
+      if (startPrompt) state.seq.prompt = startPrompt;
+      else if (startTopic) state.seq.prompt = 'Put the steps of ' + startTopic + ' in order from first to last.';
+      state.seq.stepsText = startSteps;
+      loadedCustomSort = true;
+      loadedCustomLabel = 'Sequence Order';
+    } else if ((startFrames || startStarters || startBank) && (!startAct || startAct === 'tiered_writing')) {
+      state.activity = 'tiered_writing';
+      state.templateId = '';
+      if (startTopic) {
+        state.title = startTopic;
+        state.write.topic = startTopic;
+      }
+      if (startPrompt) state.write.prompt = startPrompt;
+      else if (startTopic) state.write.prompt = 'Write your response about ' + startTopic + ' using the sentence frames and word bank.';
+      if (startFrames) state.write.framesText = startFrames;
+      if (startStarters) state.write.startersText = startStarters;
+      if (startBank) state.write.bankText = startBank;
+      loadedCustomSort = true;
+      loadedCustomLabel = 'Tiered Writing';
+    }
     var wantStartScript = false;
-    if (startKind || startScript || startAct) {
+    if (startKind || startScript || startAct || loadedCustomSort) {
       if (startKind === 'check') {
         if (!startAct && !(builder.CHECK_CAPABLE && builder.CHECK_CAPABLE[state.activity])) {
           state.activity = 'concept_sort';
@@ -3433,6 +3491,10 @@
           if (pc && typeof pc.openChoiceDiScript === 'function') pc.openChoiceDiScript(choiceDiScriptState(startCfg));
         }).catch(function () {});
       }
+    } else if (loadedCustomSort) {
+      drawStep1();
+      gotoStep(2, false);
+      announce('Loaded ' + (loadedCustomLabel || 'Concept Sort') + (startFrom === 'alloflow' ? ' from AlloFlow' : '') + ' — review details, then build your offline student file.');
     } else {
       gotoStep(1, false);
     }

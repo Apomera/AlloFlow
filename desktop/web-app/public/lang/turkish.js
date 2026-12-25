@@ -10477,7 +10477,35 @@
     "take_home_player_word_families_di_rime_cue": "Son bölüm -{rime}’e odaklan — aynı ailedeki sözcükler bu son sesi paylaşır.",
     "take_home_player_word_families_di_sound_cue": "Seçmeden önce her sözcüğün son sesini dinle.",
     "take_home_player_word_scramble_slow": "Yavaş dinle",
-    "take_home_player_word_scramble_di_retry": "Yeşil kutular doğru yerde. Kalan harfleri yerleştirmek için sözcüğü yavaşça söyle."
+    "take_home_player_word_scramble_di_retry": "Yeşil kutular doğru yerde. Kalan harfleri yerleştirmek için sözcüğü yavaşça söyle.",
+    "live_pace_region_aria": "Canlı oturum madde hızı",
+    "live_pace_on": "Öğretmen Hızlı: AÇIK",
+    "live_pace_start": "Sınıfı birlikte ilerlet",
+    "live_pace_hint": "Bağlı tüm öğrencileri aynı Sözcük Sesleri maddesinde tutun.",
+    "live_pace_prev_aria": "Önceki madde",
+    "live_pace_select_aria": "Sınıfı sözcük maddesine atlat",
+    "live_pace_next_aria": "Sonraki madde",
+    "live_pace_answered": "yanıtlandı",
+    "live_pace_synced": "Sınıfla eşitlendi",
+    "live_pace_release": "Kendi hızına bırak",
+    "live_pace_released": "Sınıf kendi hızında alıştırmaya bırakıldı.",
+    "live_pace_announced": "Sınıf {total} maddeden {n}. maddeye alındı",
+    "live_pace_reveal": "Birlikte göster",
+    "live_pace_revealed": "Sınıfa gösterildi",
+    "live_pace_revealed_short": "Gösterildi",
+    "live_pace_revealed_announced": "Yanıt sınıfa gösterildi: {word}",
+    "live_pace_hidden_announced": "Yanıt öğrenci ekranlarında gizlendi.",
+    "present_pace_on": "Sınıf hızı: AÇIK",
+    "present_pace_start": "Sınıfı tahtayla ilerlet",
+    "student_paced_waiting": "Harika iş! Öğretmeninizin bir sonraki maddeyi göstermesi bekleniyor…",
+    "student_paced_following": "Öğretmeninizi izliyorsunuz · Madde {n} / {total}",
+    "student_paced_following_short": "Öğretmeninizi izliyorsunuz",
+    "student_paced_moved": "Öğretmen {activity} etkinliğinde {total} maddeden {n}. maddeye geçti",
+    "student_paced_moved_short": "Öğretmen sonraki maddeye geçti",
+    "student_paced_check_together": "Birlikte kontrol et",
+    "student_paced_check_together_aria": "Yanıtı öğretmeninizle birlikte kontrol edin",
+    "student_paced_revealed_sr": "Öğretmen yanıtı gösterdi: {word}",
+    "student_paced_revealed_sr_short": "Öğretmen birlikte kontrol etmek için yanıtı gösterdi."
   },
   "common": {
     "audio_device_voice_no_file": "Cihaz sesi metni sesli okur ama dosya olarak kaydedilemez. Ses indirmek için anlatıcı ayarlarından bir bulut sesi veya yerel bir ses seçin.",
@@ -11263,7 +11291,9 @@
     "simplified_reader_load_failed": "Düzeye uyarlanmış metin okuyucu yüklenemedi.",
     "video_transcript": "Video Dökümü",
     "home": "Ana Sayfa",
-    "more": "Daha fazla"
+    "more": "Daha fazla",
+    "focus_mode": "Odak modu",
+    "focus": "Odak"
   },
   "meta": {
     "engagement_ideas": "Katılım Fikirleri",
@@ -12575,7 +12605,8 @@
     "remediation_recent_cleared": "Son sonuçlar temizlendi. Denetim önbellekleri, toplu işlem ve sayfa ilerlemesi ile dışa aktarılan dosyalar ayrıdır.",
     "remediation_recent_clear_failed": "Bazı son sonuçlar kaldırılamadı. Depolama erişimini kontrol edip tekrar deneyin.",
     "remediation_recent_deleted": "Bu sonuç Son çalışmalardan kaldırıldı.",
-    "remediation_no_recovery_download": "Yalnızca bu sekme modu açık. Kurtarma dosyası indirilmedi. Yeniden denemek için sekmeyi açık tutun."
+    "remediation_no_recovery_download": "Yalnızca bu sekme modu açık. Kurtarma dosyası indirilmedi. Yeniden denemek için sekmeyi açık tutun.",
+    "pop_up_blocked_downloaded": "Açılır pencere engellendi — açıp yazdırabilmeniz için batch-remediation-dashboard.html indirildi."
   },
   "large_file": {
     "modal_title": "Büyük Ses Dosyası İçe Aktar",
@@ -12945,7 +12976,23 @@
     "voice_fast_model_preparing": "Cihaz üzerindeki hızlı ses hazırlanıyor. Sadece bir dakika sürer.",
     "voice_fast_model_saved": "Cihaz üzerindeki hızlı ses bu cihaza kaydedildi. Okuma başladığında devreye girer.",
     "voice_fast_model_missing": "Cihaz üzerindeki hızlı sesler (her biri ~2.3–6.5 MB) yerel olarak çalışır ve diğer diller için Gemini kotasından tasarruf sağlar.",
-    "voice_fast_model_get": "Hızlı Sesi Hazırla"
+    "voice_fast_model_get": "Hızlı Sesi Hazırla",
+    "quick_jump": "Hızlı geçiş",
+    "audio_cache_cleared": "Geçici ses oynatma önbelleği temizlendi. Kayıtlı ders klipleri ve indirilen sesler korundu.",
+    "audio_cache_already_clear": "Şu anda etkin geçici ses oynatma önbelleği yok.",
+    "audio_cache_ready": "Hazır",
+    "audio_cache_saved": "Cihazda kayıtlı",
+    "audio_cache_not_downloaded": "İndirilmedi",
+    "audio_cache_title": "Çevrimdışı sesler ve kayıtlı ses dosyaları",
+    "audio_cache_lesson_clips": "Kayıtlı ders klipleri",
+    "audio_cache_none": "Henüz yok",
+    "audio_cache_fast_voice": "Hızlı ses",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper sesleri",
+    "audio_cache_saved_short": "kayıtlı",
+    "audio_cache_whisper": "Whisper girişi",
+    "audio_cache_storage": "Tarayıcı depolama",
+    "audio_cache_clear_buffer": "Geçici oynatma önbelleğini temizle"
   },
   "translate": {
     "target_label": "Şu dile çevir",
@@ -19254,7 +19301,12 @@
     "live_need_two_sections_four_cards": "Öğrenci etkinliğini başlatmadan önce toplam dört etkinlik kartıyla en az iki bölüme kart ekleyin.",
     "live_open_and_save": "Öğrenci etkinliğini başlatmadan önce görsel düzenleyiciyi açın ve kaydedin.",
     "live_open_diagram_reflection": "Yansıtmasını başlatmadan önce eksiksiz bir şema açın.",
-    "live_unsupported": "Desteklenmeyen görsel düzenleyici etkinliği."
+    "live_unsupported": "Desteklenmeyen görsel düzenleyici etkinliği.",
+    "add_step": "Adım ekle",
+    "flow_empty_hint": "İlk adımı ekleyerek akış şemanızı oluşturmaya başlayın.",
+    "remove_step": "Adımı kaldır",
+    "remove_detail": "Ayrıntıyı kaldır",
+    "add_detail": "Ayrıntı ekle"
   },
   "visuals": {
     "title": "Görsel Destek",
@@ -20307,7 +20359,8 @@
       "remove_text_tooltip": "Bu görseldeki metni/etiketleri kaldır",
       "refine_placeholder": "örn., daha sevimli yap",
       "remove_image_aria": "Şunun görselini kaldır:",
-      "upload_image_title": "Cihazdan görsel yükle"
+      "upload_image_title": "Cihazdan görsel yükle",
+      "read_error": "Görsel dosyası okunamadı."
     },
     "progression_label_default": "Ardışık Sıra",
     "order_by": "Şuna göre sırala:",
@@ -29475,7 +29528,8 @@
     "resource_default": "Kaynak",
     "assign_student_group_aria": "Şunun için grup ata:",
     "student_offline": "Bağlantı kesildi:",
-    "student_online": "Bağlı:"
+    "student_online": "Bağlı:",
+    "group_fallback": "Grup"
   },
   "roster": {
     "title": "Sınıf Listesi Anahtarı",
@@ -33011,7 +33065,8 @@
     "offline_note_placeholder": "Ana çıkarımını yaz ve [¶1] bölümünden bir ayrıntıyı alıntıla...",
     "source_passage_aria": "Ders kaynak parçası",
     "teachback_panel_aria": "Kendi sözlerinle anlatarak ustalık kontrolü",
-    "teachback_placeholder": "Kendi sözlerimle, bu şöyle işliyor çünkü..."
+    "teachback_placeholder": "Kendi sözlerimle, bu şöyle işliyor çünkü...",
+    "teachback_input_label": "Ana fikri kendi sözcüklerinizle açıklayın"
   },
   "hints": {
     "title": "Faydalı İpuçları ve Fikirler",
@@ -33892,7 +33947,15 @@
       "mixed_recovery": "Karışık toparlanma",
       "some_wins_some_gaps_real_watershed_wor": "Bazı kazanımlar, bazı boşluklar. Gerçek havza çalışması nadiren tek tiptir; bazı parçalar iyileşirken diğerleri takıldı.",
       "slipping_watershed": "Geriye giden havza",
-      "average_quality_is_low_and_few_compone": "Ortalama kalite düşük ve az sayıda bileşen toparlanma eşiklerine ulaştı. Yönetim baskılara ayak uyduramadığında havzalar böyle sessizce bozulur."
+      "average_quality_is_low_and_few_compone": "Ortalama kalite düşük ve az sayıda bileşen toparlanma eşiklerine ulaştı. Yönetim baskılara ayak uyduramadığında havzalar böyle sessizce bozulur.",
+      "steward_decision_begin_year": "Bu eylemi kullanmak için bir kampanya yılı başlatın.",
+      "steward_decision_insufficient": "Yeterli koruma saati kalmadı.",
+      "steward_decision_choose_component": "Uygun bir havza bileşeni seçin.",
+      "steward_decision_after_actions": "Eylemlerinizden sonra",
+      "steward_decision_routine": "Rutin yıllık değişim",
+      "steward_decision_event": "Yıllık olay",
+      "steward_decision_difficulty": "Zorluk ayarı",
+      "steward_decision_connected": "Bağlantılı havza etkileri"
     },
     "optics": {
       "optics_lab": "Optik Laboratuvarı"
@@ -34025,6 +34088,9 @@
       "finish": "Anladım!",
       "replay": "İpuçları",
       "replay_aria": "Öğreticiyi göster"
+    },
+    "timeline": {
+      "blurb": "Bir metin yapıştırın — tarih notu, bir biyografi, bilimsel bir keşfin öyküsü — yapay zekâ tarihli olayları bulup adım adım gezebileceğiniz etkileşimli bir zaman çizelgesine dizsin. Yoğun bir metni net bir sıraya dönüştürmek için birebir."
     }
   },
   "glossary_health": {
@@ -46892,7 +46958,27 @@
     "clear_student_signal": "{name} adlı öğrencinin işaretini temizle",
     "session_count": "Oturumdaki öğrenciler: {count}",
     "synced_seconds": "Son eşitleme: {count} saniye önce",
-    "synced_minutes": "Son eşitleme: {count} dakika önce"
+    "synced_minutes": "Son eşitleme: {count} dakika önce",
+    "code_copied": "Oturum kodu kopyalandı:",
+    "copy_code_aria": "Oturum kodunu kopyala",
+    "copy_code_title": "Canlı Panoyu kapatmadan oturum kodunu kopyala",
+    "connection_qr": "Bağlantı ve QR",
+    "resume_screens_title": "Öğrenci ekranlarını sürdür",
+    "eyes_up_title": "Öğrenci ekranlarını Gözler Yukarı bildirimiyle duraklat",
+    "unlock_room_title": "Yeni öğrencilerin katılmasına izin ver",
+    "lock_room_title": "Yeni öğrencilerin katılamaması için odayı kilitle",
+    "room_locked": "Kilitli",
+    "lock_room": "Odayı kilitle",
+    "hand_chime_on_title": "Bir öğrenci el kaldırdığında yumuşak bir zil çalar",
+    "hand_chime_off_title": "Bir öğrenci el kaldırdığında yumuşak bir zil çalmayı aç",
+    "hand_chime": "El zili",
+    "forget_student_title": "Bağlantısı kesilen öğrenciyi listeden unut",
+    "remove_student_title": "Öğrenciyi bu canlı oturumdan çıkar",
+    "forget_student": "Unut",
+    "remove_student": "Çıkar",
+    "ws_paced_active": "Sözcük Sesleri Öğretmen Hızlı",
+    "item_label": "Madde",
+    "open_word_sounds": "Sözcük Seslerini Aç"
   },
   "live_lesson": {
     "activity_pulse": "Etkinlik Nabzı",
@@ -47045,7 +47131,16 @@
       "send_needs_time": "Süre isteyen öğrencilere gönder ({count})",
       "groups_active_summary": "{count} etkin grup",
       "saved_presets_count": "{count} kayıtlı ön ayar"
-    }
+    },
+    "debrief_saved_html": "Gizlilik güvenli sınıf özeti HTML dosyası kaydedildi.",
+    "debrief_save_failed": "Sınıf özeti HTML dosyası kaydedilemedi.",
+    "debrief_copied": "Gizlilik güvenli sınıf özeti kopyalandı.",
+    "debrief_copy_failed": "Sınıf özeti kopyalanamadı.",
+    "spoken_walkthrough": "Sesli Anlatım Önizlemesi (Gizli)",
+    "save_debrief_html_aria": "Gizlilik güvenli sınıf özeti HTML kaydet",
+    "save_debrief_html": "📄 Özeti HTML Kaydet",
+    "copy_debrief_aria": "Gizlilik güvenli sınıf özetini kopyala",
+    "copy_debrief": "📋 Özeti Kopyala"
   },
   "live_signals": {
     "button": "✋ Sinyal",
@@ -47188,7 +47283,9 @@
     "results": "Sonuçlar",
     "run": "Platform denetimini çalıştır",
     "storage_probe": "Cihaz depolamasını test et",
-    "storage_probe_hint": "Cihaz depolamasını test et yalnızca bu tarayıcının veri tutup tutamadığını kontrol eder. Kayıtlı kaynak paketlerinizi görmek, geri yüklemek veya silmek için yukarıdaki Yerel depolama ve indirmeler bölümünü kullanın."
+    "storage_probe_hint": "Cihaz depolamasını test et yalnızca bu tarayıcının veri tutup tutamadığını kontrol eder. Kayıtlı kaynak paketlerinizi görmek, geri yüklemek veya silmek için yukarıdaki Yerel depolama ve indirmeler bölümünü kullanın.",
+    "copied": "Kopyalandı",
+    "copy_failed": "Kopyalanamadı"
   },
   "ptour": {
     "altformats_text": "Aynı erişilebilir içerik braille uyumlu metin, e-okuyucular için ePub, düz metin ve Markdown olarak.\n**Neden önemli:** erişilebilirlik tek bir biçim değildir — az gören bir öğrenci ePub’ın yeniden akan metnini tercih ederken kurumunuzun braille çevirmeni başlangıç noktası olarak braille uyumlu dosyayı ister. Tur bu kadar — ? düğmesi her yerde her düğme için yardım sunar.",
@@ -48621,7 +48718,11 @@
     "owner_admin_token_placeholder": "Apps Script özelliklerinden yönetici belirteci",
     "owner_token_setup": "Proje Ayarları > Komut Dosyası Özellikleri bölümünden admin değerini aşağıdaki Yönetici belirteci alanına kopyalayın. Bunu gizli tutun. Herkese açık web istekleri belirteç oluşturamaz.",
     "update_v30_fixes": "Güvenlik ve gizlilik düzeltmeleri için v33 sürümüne güncelleyin: daha sıkı oturum açma kontrolleri, silme tarihinde temizlenen kayıt ve uygunluk anketleri ile özel ağ adreslerini reddeden sayfa okuyucu. Mevcut belirteçler, Drive dosyaları ve sınıf verileri korunur. Aynı dağıtım URL'sini koruyun:",
-    "pack_shared": "Öğretmenin {count} kaynak paylaştı — bunları paketinde keşfet."
+    "pack_shared": "Öğretmenin {count} kaynak paylaştı — bunları paketinde keşfet.",
+    "forget_student_title": "Sınıf listesinden unut",
+    "remove_student_title": "Canlı oturumdan çıkar",
+    "forget_student": "Unut",
+    "remove_student": "Çıkar"
   },
   "standards_finder": {
     "ambiguous_framework": "Birden fazla tam eşleşme. Hedeflenen çerçeveyi seç.",

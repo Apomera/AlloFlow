@@ -42,6 +42,7 @@ function _ensureInfoModalA11yCss() {
     + R + ' :where(button,a,summary,[role="tab"],input,select,textarea,[tabindex]):focus-visible{outline:2px solid #4f46e5;outline-offset:2px}'
     + '@media (forced-colors:active){' + R + ' :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}' + R + '{border:1px solid CanvasText!important}}'
     + '@media (prefers-reduced-motion:reduce){' + R + ',' + R + ' *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}'
+    + '@media print{' + R + ',div.fixed:has(>' + R + '){display:none!important}}'
     + '@media screen{'
     /* Reading themes (warm, cream, sage, sky, dim) */
     + RT + ' ' + R + '{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border:1px solid var(--allo-rt-border,#d6cbb3)!important}'
@@ -3287,7 +3288,7 @@ function InfoModal({
   ].filter((item) => item.value > 0);
 
   return (
-    <div role="presentation" className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[300] flex items-stretch sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:duration-200" onClick={handleSetShowInfoModalToFalse}>
+    <div role="presentation" className="no-print print:hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[300] flex items-stretch sm:items-center justify-center p-0 sm:p-4 motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:duration-200" onClick={handleSetShowInfoModalToFalse}>
       <div ref={dialogRef} data-info-modal="true" tabIndex={-1} className="allo-docsuite bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-4xl w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-hidden flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:outline-offset-2" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" aria-describedby="info-modal-description" onClick={e => e.stopPropagation()}>
         <p id="info-modal-description" className="sr-only">{t('about.modal_description') || 'About AlloFlow, a map of its tools, guides to major features, privacy information, and open-source credits.'}</p>
         <div className="bg-indigo-700 px-4 py-3 sm:p-4 text-white flex justify-between items-center gap-3 shrink-0">

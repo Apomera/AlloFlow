@@ -438,8 +438,544 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     };
   }
 
+  function _ppClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _ppIsReducedMotion(propReduced) {
+    if (propReduced === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function _ppClamp(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) n = fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function computePressMechanicsAndHalftone(opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var leverForceN = _ppClamp(o.leverForceN, 5, 1000, 120);
+    var mechAdvantage = _ppClamp(o.mechAdvantage, 1, 500, 125.66);
+    var platenAreaCm2 = _ppClamp(o.platenAreaCm2, 10, 5000, 600);
+    var nominalDotPct = _ppClamp(o.nominalDotPct, 0, 100, 40);
+    var dotGainPct = _ppClamp(o.dotGainPct, 0, 45, 12);
+    var screenLpi = _ppClamp(o.screenLpi, 20, 300, 85);
+    var viewingDistCm = _ppClamp(o.viewingDistCm, 5, 300, 35);
+
+    // 1. Platen impression pressure: P = F_platen / A
+    var platenForceN = leverForceN * mechAdvantage;
+    var platenAreaM2 = platenAreaCm2 * 1e-4;
+    var pressurePa = platenForceN / platenAreaM2;
+    var pressureKpa = pressurePa / 1000;
+    var pressurePsi = pressurePa / 6894.757293168;
+    var impressionBand = pressureKpa < 150 ? 'light' : (pressureKpa <= 600 ? 'optimal' : 'heavy-bite');
+
+    // 2. Murray-Davies tone reflectance & optical dot-gain darkening
+    var paperReflectance = 0.88;
+    var solidInkReflectance = 0.04;
+    var aNom = nominalDotPct / 100;
+    // ISO 12647 parabolic midtone TVI bell: peaks at nominal 50% (= dotGainPct), vanishes at 0% & 100%
+    var gainAtDot = (dotGainPct / 100) * 4 * aNom * (1 - aNom);
+    var aEff = Math.max(0, Math.min(1, aNom + gainAtDot));
+    var effectiveDotPct = aEff * 100;
+    var nominalReflectance = (1 - aNom) * paperReflectance + aNom * solidInkReflectance;
+    var effectiveReflectance = (1 - aEff) * paperReflectance + aEff * solidInkReflectance;
+    var opticalDarkening = nominalReflectance - effectiveReflectance;
+    var opticalDensity = -Math.log(Math.max(1e-4, effectiveReflectance / paperReflectance)) / Math.LN10;
+
+    var toneCurve = [];
+    for (var pct = 0; pct <= 100; pct += 5) {
+      var a0 = pct / 100;
+      var ae = Math.max(0, Math.min(1, a0 + (dotGainPct / 100) * 4 * a0 * (1 - a0)));
+      toneCurve.push({
+        nominalPct: pct,
+        effectivePct: ae * 100,
+        nominalReflectance: (1 - a0) * paperReflectance + a0 * solidInkReflectance,
+        effectiveReflectance: (1 - ae) * paperReflectance + ae * solidInkReflectance
+      });
+    }
+
+    // 3. Halftone screen angular visibility threshold
+    var dotPitchMm = 25.4 / screenLpi;
+    var dotPitchCm = dotPitchMm / 10;
+    var angularPitchRad = 2 * Math.atan(dotPitchCm / (2 * viewingDistCm));
+    var angularPitchDeg = angularPitchRad * 180 / Math.PI;
+    var angularPitchArcmin = angularPitchDeg * 60;
+    var spatialFreqCpd = angularPitchDeg > 1e-9 ? (1 / angularPitchDeg) : 9999;
+    // Human 20/20 acuity threshold ~2.0 arcmin per grating cycle (~30 cycles/deg)
+    var blendThresholdArcmin = 2.0;
+    var minBlendDistCm = dotPitchCm / (2 * Math.tan((blendThresholdArcmin / 120) * Math.PI / 180));
+    var dotsResolved = angularPitchArcmin > blendThresholdArcmin;
+    var visibilityClass = angularPitchArcmin <= blendThresholdArcmin ? 'continuous-tone' : (angularPitchArcmin <= 4.0 ? 'threshold' : 'dots-visible');
+
+    return {
+      inputs: {
+        leverForceN: leverForceN, mechAdvantage: mechAdvantage, platenAreaCm2: platenAreaCm2,
+        nominalDotPct: nominalDotPct, dotGainPct: dotGainPct, screenLpi: screenLpi, viewingDistCm: viewingDistCm
+      },
+      mechanics: {
+        platenForceN: platenForceN,
+        platenAreaM2: platenAreaM2,
+        pressurePa: pressurePa,
+        pressureKpa: pressureKpa,
+        pressurePsi: pressurePsi,
+        impressionBand: impressionBand
+      },
+      halftone: {
+        paperReflectance: paperReflectance,
+        solidInkReflectance: solidInkReflectance,
+        nominalDotPct: nominalDotPct,
+        effectiveDotPct: effectiveDotPct,
+        dotGainAppliedPct: effectiveDotPct - nominalDotPct,
+        nominalReflectance: nominalReflectance,
+        effectiveReflectance: effectiveReflectance,
+        opticalDarkening: opticalDarkening,
+        opticalDensity: opticalDensity,
+        toneCurve: toneCurve
+      },
+      visibility: {
+        dotPitchMm: dotPitchMm,
+        angularPitchArcmin: angularPitchArcmin,
+        spatialFreqCpd: spatialFreqCpd,
+        blendThresholdArcmin: blendThresholdArcmin,
+        minBlendDistCm: minBlendDistCm,
+        dotsResolved: dotsResolved,
+        toneBlendsSmoothly: !dotsResolved,
+        visibilityClass: visibilityClass
+      },
+      platenForceN: platenForceN,
+      pressurePa: pressurePa,
+      pressureKpa: pressureKpa,
+      pressurePsi: pressurePsi,
+      effectiveDotPct: effectiveDotPct,
+      nominalReflectance: nominalReflectance,
+      effectiveReflectance: effectiveReflectance,
+      opticalDarkening: opticalDarkening,
+      dotPitchMm: dotPitchMm,
+      angularPitchArcmin: angularPitchArcmin,
+      spatialFreqCpd: spatialFreqCpd,
+      minBlendDistCm: minBlendDistCm,
+      dotsResolved: dotsResolved,
+      visibilityClass: visibilityClass
+    };
+  }
+
+  function PrintingPressHalftoneCanvas(props) {
+    var ReactObj = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!ReactObj) return null;
+    var el = ReactObj.createElement;
+    var useState = ReactObj.useState;
+    var useEffect = ReactObj.useEffect;
+    var useMemo = ReactObj.useMemo;
+    var useRef = ReactObj.useRef;
+
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && (props && props.isDark !== undefined ? !!props.isDark : true);
+    var propReduced = !!(props && props.reduceMotion);
+    var tFn = function (key, fb) {
+      if (props && typeof props.t === 'function') {
+        try {
+          var v = props.t(key, fb);
+          if (v != null) return v;
+        } catch (_) {}
+      }
+      return fb != null ? fb : key;
+    };
+
+    var lfState = useState(120); var leverForceN = lfState[0], setLeverForceN = lfState[1];
+    var maState = useState(125.7); var mechAdvantage = maState[0], setMechAdvantage = maState[1];
+    var areaState = useState(600); var platenAreaCm2 = areaState[0], setPlatenAreaCm2 = areaState[1];
+    var dotState = useState(40); var nominalDotPct = dotState[0], setNominalDotPct = dotState[1];
+    var gainState = useState(12); var dotGainPct = gainState[0], setDotGainPct = gainState[1];
+    var lpiState = useState(85); var screenLpi = lpiState[0], setScreenLpi = lpiState[1];
+    var distState = useState(35); var viewingDistCm = distState[0], setViewingDistCm = distState[1];
+    var playState = useState(false); var playing = playState[0], setPlaying = playState[1];
+    var descState = useState(false); var descOpen = descState[0], setDescOpen = descState[1];
+    var sonState = useState(false); var sonifying = sonState[0], setSonifying = sonState[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+    var uidRef = useRef('pp-ht-' + Math.random().toString(36).slice(2, 7));
+    var uid = uidRef.current;
+    var headingId = uid + '-heading';
+    var summaryId = uid + '-summary';
+    var forceId = uid + '-force';
+    var dotId = uid + '-dot';
+    var gainId = uid + '-gain';
+    var lpiId = uid + '-lpi';
+
+    var res = useMemo(function () {
+      return computePressMechanicsAndHalftone({
+        leverForceN: leverForceN,
+        mechAdvantage: mechAdvantage,
+        platenAreaCm2: platenAreaCm2,
+        nominalDotPct: nominalDotPct,
+        dotGainPct: dotGainPct,
+        screenLpi: screenLpi,
+        viewingDistCm: viewingDistCm
+      });
+    }, [leverForceN, mechAdvantage, platenAreaCm2, nominalDotPct, dotGainPct, screenLpi, viewingDistCm]);
+
+    var toneSeries = useMemo(function () {
+      return res.halftone.toneCurve.map(function (pt) {
+        return { x: pt.nominalPct, y: Number((pt.effectiveReflectance * 100).toFixed(2)) };
+      });
+    }, [res]);
+
+    var graphDesc = useMemo(function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (ga && typeof ga.describeGraph === 'function') {
+        try {
+          var dObj = ga.describeGraph(toneSeries, { name: 'Murray-Davies Tone Reflectance', xLabel: 'Nominal dot (%)', yLabel: 'Reflectance (%)' });
+          if (dObj && typeof dObj.text === 'string' && dObj.text) return dObj.text;
+        } catch (_) {}
+      }
+      return '';
+    }, [toneSeries]);
+
+    useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+      var disposed = false;
+      var rafId = 0;
+      var sweep = 0.35;
+      var lastTs = 0;
+      var reduced = _ppIsReducedMotion(propReduced);
+
+      function draw(phase) {
+        if (disposed || !cv) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 720);
+        var W = Math.max(320, Math.min(960, Math.round(rectW)));
+        var H = Math.round(Math.max(240, Math.min(310, W * 0.36)));
+        var dpr = _ppClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        if (cv.setAttribute) cv.setAttribute('data-hidpi-dpr', String(dpr));
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#1a1410') : ((ast && ast.canvas) || '#fdf8ee'));
+        var panelBg = isContrast ? '#000000' : (isDark ? '#241b12' : '#ffffff');
+        var ink = isContrast ? '#ffff00' : (isDark ? '#f5ecd9' : '#1a1410');
+        var muted = isContrast ? '#ffffff' : (isDark ? '#d9c8a6' : '#5c4630');
+        var gridCol = isContrast ? '#ffff00' : (isDark ? 'rgba(232,189,112,0.25)' : 'rgba(92,70,48,0.22)');
+        var brass = isContrast ? '#00ff00' : (isDark ? '#f5d77e' : '#92400e');
+        var accent = isContrast ? '#00ffff' : (isDark ? '#38bdf8' : '#0369a1');
+        var paperFill = isContrast ? '#000000' : '#f3e7ce';
+        var dotFill = isContrast ? '#ffff00' : '#1c1917';
+        var gainHalo = isContrast ? '#00ff00' : 'rgba(180,83,9,0.55)';
+
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.48);
+        // Left panel: Halftone Screen Loupe (45-deg dot lattice showing nominal vs dot-gain radius)
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(10, 10, splitX - 18, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        ctx2.strokeRect(10, 10, splitX - 18, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px Georgia, serif';
+        ctx2.fillText('Halftone Loupe (' + screenLpi + ' LPI · ' + res.angularPitchArcmin.toFixed(2) + '\' @ ' + viewingDistCm + ' cm)', 18, 25);
+
+        var loupeCx = Math.round(splitX * 0.5);
+        var loupeCy = Math.round(H * 0.54);
+        var loupeR = Math.max(54, Math.min(82, Math.round(Math.min(splitX - 48, H - 72) * 0.5)));
+
+        // Circular loupe field
+        ctx2.save();
+        ctx2.beginPath();
+        ctx2.arc(loupeCx, loupeCy, loupeR, 0, Math.PI * 2);
+        ctx2.fillStyle = paperFill;
+        ctx2.fill();
+        if (typeof ctx2.clip === 'function') ctx2.clip();
+
+        var spacing = Math.max(10, Math.min(26, Math.round(2100 / Math.max(30, screenLpi))));
+        var maxDotR = spacing * 0.56;
+        var nomR = maxDotR * Math.sqrt(nominalDotPct / 100);
+        var effR = maxDotR * Math.sqrt(res.effectiveDotPct / 100);
+        var angleOffset = (playing && !reduced) ? (phase * Math.PI * 0.5) : (Math.PI / 4);
+        var cosA = Math.cos(angleOffset), sinA = Math.sin(angleOffset);
+        var count = Math.ceil((loupeR * 2.2) / spacing);
+        for (var gx = -count; gx <= count; gx++) {
+          for (var gy = -count; gy <= count; gy++) {
+            var ox = gx * spacing;
+            var oy = gy * spacing;
+            var px = loupeCx + ox * cosA - oy * sinA;
+            var py = loupeCy + ox * sinA + oy * cosA;
+            if ((px - loupeCx) * (px - loupeCx) + (py - loupeCy) * (py - loupeCy) > (loupeR + maxDotR) * (loupeR + maxDotR)) continue;
+            if (effR > nomR + 0.25) {
+              ctx2.beginPath(); ctx2.arc(px, py, effR, 0, Math.PI * 2);
+              ctx2.fillStyle = gainHalo; ctx2.fill();
+            }
+            if (nomR > 0.25) {
+              ctx2.beginPath(); ctx2.arc(px, py, nomR, 0, Math.PI * 2);
+              ctx2.fillStyle = dotFill; ctx2.fill();
+            }
+          }
+        }
+        ctx2.restore();
+
+        ctx2.beginPath();
+        ctx2.arc(loupeCx, loupeCy, loupeR, 0, Math.PI * 2);
+        ctx2.strokeStyle = brass;
+        ctx2.lineWidth = 2.5;
+        ctx2.stroke();
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px monospace';
+        ctx2.fillText('Nom ' + nominalDotPct + '% → Eff ' + res.effectiveDotPct.toFixed(1) + '% | ' + res.visibilityClass, 18, H - 17);
+
+        // Right panel: Murray-Davies Reflectance Curve + Platen Pressure Bar
+        var rx = splitX + 4;
+        var rW = W - rx - 10;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(rx, 10, rW, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(rx, 10, rW, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px Georgia, serif';
+        ctx2.fillText('Murray-Davies Tone Curve & Platen Pressure', rx + 10, 25);
+
+        var plotX = rx + 34, plotY = 36, plotW = Math.max(80, rW - 48), plotH = Math.max(70, Math.round(H * 0.44));
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(plotX, plotY, plotW, plotH);
+
+        // Nominal linear Murray-Davies line (dashed)
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
+        ctx2.strokeStyle = muted;
+        ctx2.lineWidth = 1.5;
+        ctx2.beginPath();
+        res.halftone.toneCurve.forEach(function (pt, idx) {
+          var px = plotX + (pt.nominalPct / 100) * plotW;
+          var py = plotY + plotH - pt.nominalReflectance * plotH;
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+        // Effective dot-gain darkened curve
+        ctx2.strokeStyle = brass;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        res.halftone.toneCurve.forEach(function (pt, idx) {
+          var px = plotX + (pt.nominalPct / 100) * plotW;
+          var py = plotY + plotH - pt.effectiveReflectance * plotH;
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+
+        // Active dot marker
+        var mx = plotX + (nominalDotPct / 100) * plotW;
+        var my = plotY + plotH - res.effectiveReflectance * plotH;
+        ctx2.beginPath(); ctx2.arc(mx, my, 5, 0, Math.PI * 2);
+        ctx2.fillStyle = accent; ctx2.fill();
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '9.5px monospace';
+        ctx2.fillText('R_nom ' + (res.nominalReflectance * 100).toFixed(1) + '% → R_eff ' + (res.effectiveReflectance * 100).toFixed(1) + '%', plotX, plotY + plotH + 14);
+
+        // Platen Pressure gauge bar
+        var pBarY = plotY + plotH + 28;
+        var pBarW = Math.max(60, rW - 24);
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 10.5px monospace';
+        ctx2.fillText('P = ' + res.pressureKpa.toFixed(1) + ' kPa (' + res.pressurePsi.toFixed(1) + ' psi) · F = ' + Math.round(res.platenForceN) + ' N', rx + 10, pBarY);
+        ctx2.fillStyle = isContrast ? '#000000' : (isDark ? '#13100c' : '#e7e0d2');
+        ctx2.fillRect(rx + 10, pBarY + 6, pBarW, 14);
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(rx + 10, pBarY + 6, pBarW, 14);
+        var pFrac = Math.max(0.03, Math.min(1, res.pressureKpa / 800));
+        ctx2.fillStyle = brass;
+        ctx2.fillRect(rx + 10, pBarY + 6, pBarW * pFrac, 14);
+      }
+
+      draw(sweep);
+
+      function tick(ts) {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = 0;
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        sweep = (sweep + dt * 0.25) % 1;
+        draw(sweep);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      if (playing && !reduced && typeof requestAnimationFrame === 'function') {
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVis() {
+        if (typeof document !== 'undefined' && document.hidden) lastTs = 0;
+      }
+      var visTarget = typeof document !== 'undefined' ? document : null;
+      if (visTarget && typeof visTarget.addEventListener === 'function') {
+        visTarget.addEventListener('visibilitychange', onVis);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function () { draw(sweep); });
+        ro.observe(wrap || cv);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (visTarget && typeof visTarget.removeEventListener === 'function') {
+          visTarget.removeEventListener('visibilitychange', onVis);
+        }
+        if (ro) ro.disconnect();
+      };
+    }, [res, playing, screenLpi, viewingDistCm, nominalDotPct, isContrast, isDark, propReduced]);
+
+    var toggleSonify = function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setDescOpen(true);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying('pp-halftone-tone')) {
+        if (ga.stop) ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(toneSeries, {});
+      if (plan) {
+        setSonifying(true);
+        var hd = ga.playPlan(plan, { key: 'pp-halftone-tone', onEnd: function () { setSonifying(false); } });
+        if (!hd) setSonifying(false);
+      }
+    };
+
+    var astCard = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+    var cardBg = isContrast ? '#000000' : (isDark ? '#241b12' : ((astCard && astCard.card) || '#ffffff'));
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#856537' : '#94a3b8');
+    var textCol = isContrast ? '#ffff00' : (isDark ? '#f5ecd9' : '#1a1410');
+    var subCol = isContrast ? '#ffffff' : (isDark ? '#d9c8a6' : '#5c4630');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? (active ? '#ffff00' : '#00ff00') : (active ? '#f5d77e' : '#856537')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#856537' : (isDark ? '#1a1410' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#00ff00') : (active ? '#ffffff' : textCol)
+      };
+    };
+
+    var headingLabel = tFn('stem.printingpress.photogravure_halftone', 'Photogravure + halftone') + ' · ' + tFn('stem.printingpress.study_leg_force', 'Platen force zone');
+    var summaryText = tFn('stem.printingpress.honest_summary', 'Honest summary:') + ' ' +
+      tFn('stem.printingpress.platen', 'Platen') + ' ' + res.pressureKpa.toFixed(1) + ' kPa (' + res.pressurePsi.toFixed(1) + ' psi) · ' +
+      tFn('stem.printingpress.halftone', 'Halftone') + ' ' + nominalDotPct + '% → ' + res.effectiveDotPct.toFixed(1) + '% (' +
+      (res.nominalReflectance * 100).toFixed(1) + '% → ' + (res.effectiveReflectance * 100).toFixed(1) + '%) · ' +
+      screenLpi + ' LPI (' + res.angularPitchArcmin.toFixed(2) + '\' @ ' + viewingDistCm + ' cm). ' +
+      tFn('stem.printingpress.lab_ht_seen', 'From reading distance the dots blur together into roughly this colour.') +
+      (descOpen && graphDesc ? (' ' + graphDesc) : '');
+
+    return el('section', {
+      'data-printingpress-halftone-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 14, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 16, margin: '18px 0' }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h3', { id: headingId, style: { margin: 0, fontSize: 16, fontWeight: 700, fontFamily: 'Georgia, serif', color: textCol } }, headingLabel),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          tFn('stem.printingpress.force', 'Force') + ': ' + res.pressureKpa.toFixed(1) + ' kPa · ' + res.effectiveDotPct.toFixed(1) + '%')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        [
+          { id: 'news', label: tFn('stem.printingpress.newsprint', 'Newsprint'), lf: 100, ma: 120, area: 750, dot: 45, gain: 22, lpi: 65, dist: 35 },
+          { id: 'wood', label: tFn('stem.printingpress.gutenberg_wooden_screw_press', 'Gutenberg wooden screw press'), lf: 120, ma: 125.7, area: 600, dot: 40, gain: 14, lpi: 85, dist: 35 },
+          { id: 'iron', label: tFn('stem.printingpress.stanhope_iron_press', 'Stanhope iron press'), lf: 160, ma: 180, area: 650, dot: 50, gain: 10, lpi: 133, dist: 35 },
+          { id: 'fine', label: tFn('stem.printingpress.modern_fine_press', 'Modern fine press'), lf: 140, ma: 160, area: 500, dot: 35, gain: 7, lpi: 175, dist: 35 }
+        ].map(function (pr) {
+          return el('button', {
+            key: pr.id, type: 'button', 'data-printingpress-halftone-preset': pr.id, style: btnStyle(false),
+            onClick: function () {
+              setLeverForceN(pr.lf); setMechAdvantage(pr.ma); setPlatenAreaCm2(pr.area);
+              setNominalDotPct(pr.dot); setDotGainPct(pr.gain); setScreenLpi(pr.lpi); setViewingDistCm(pr.dist);
+            }
+          }, pr.label);
+        }),
+        el('button', { type: 'button', style: btnStyle(playing), onClick: function () { setPlaying(function (p) { return !p; }); } },
+          playing ? tFn('stem.printingpress.pause', '⏸ Pause') : tFn('stem.printingpress.screen_angles', 'Screen angles')),
+        el('button', { type: 'button', 'data-printingpress-halftone-describe': 'true', 'aria-pressed': descOpen ? 'true' : 'false', style: btnStyle(descOpen), onClick: function () { setDescOpen(function (o) { return !o; }); } },
+          tFn('stem.printingpress.lab_al_d_sr', 'Screen reader')),
+        el('button', { type: 'button', 'data-printingpress-halftone-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', style: btnStyle(sonifying), onClick: toggleSonify },
+          sonifying ? tFn('stem.printingpress.stop', '⏸ Stop') : tFn('stem.printingpress.print_sound', 'Print + Sound'))
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-printingpress-halftone-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: forceId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } },
+            tFn('stem.printingpress.bar_lever', 'Bar (lever)') + ': ' + leverForceN + ' N'),
+          el('input', { id: forceId, type: 'range', min: 20, max: 300, step: 10, value: leverForceN, onChange: function (e) { setLeverForceN(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: dotId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } },
+            tFn('stem.printingpress.step_ink', 'Ink') + ': ' + nominalDotPct + '%'),
+          el('input', { id: dotId, type: 'range', min: 5, max: 95, step: 5, value: nominalDotPct, onChange: function (e) { setNominalDotPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: gainId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } },
+            tFn('stem.printingpress.paper_contrast', 'Paper contrast') + ' (+' + dotGainPct + '%)'),
+          el('input', { id: gainId, type: 'range', min: 0, max: 30, step: 2, value: dotGainPct, onChange: function (e) { setDotGainPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: lpiId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } },
+            tFn('stem.printingpress.lab_ht_zoom', 'Magnify') + ': ' + screenLpi + ' LPI'),
+          el('input', { id: lpiId, type: 'range', min: 45, max: 200, step: 5, value: screenLpi, onChange: function (e) { setScreenLpi(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, 'data-printingpress-halftone-description': 'true', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } }, summaryText)
+    );
+  }
+
+  var __alloPrintingPressPure = Object.freeze({
+    computePressMechanicsAndHalftone: computePressMechanicsAndHalftone,
+    PrintingPressHalftoneCanvas: PrintingPressHalftoneCanvas,
+    clampedDpr: _ppClampedDpr
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloPrintingPressPure = __alloPrintingPressPure;
+  }
+
   var ppScrewStudy = {
       attr: 'data-pp-screw-3d', rot: { x: 20, y: -26 }, fov: 33, fitSlack: 1.18,
+      dprRange: [1, 2.5], clampedDpr: _ppClampedDpr,
       lights: function (T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
       build: function (T, S, m) {
         var hc = !!m.hc;
@@ -517,6 +1053,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
       }
     };
   window.StemLab.registerTool('printingPress', {
+    themeMode: 'native',
     name: 'PrintingPress',
     label: 'PrintingPress',
     icon: '📜',
@@ -6465,6 +7002,14 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('a', { href: 'https://openstax.org/books/physics/pages/9-3-simple-machines', target: '_blank', rel: 'noopener noreferrer', style: { color: T.accentHi } }, __alloT('stem.printingpress.screw_source', 'Explore simple machines · OpenStax'))
             )
           ),
+
+          h(PrintingPressHalftoneCanvas, {
+            React: React,
+            t: __alloT,
+            isDark: !(ctx.isContrast || ctx.theme === 'contrast'),
+            isContrast: !!(ctx.isContrast || ctx.theme === 'contrast'),
+            reduceMotion: !!(ctx && ctx.reduceMotion)
+          }),
 
           sectionHeader('🎭', __alloT('stem.printingpress.scenarios_10', 'Scenarios')),
           scenarioCard('pressMechanism', 0, {

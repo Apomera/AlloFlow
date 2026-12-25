@@ -45,6 +45,12 @@ const _XP_MODAL_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-xp-modal="true"],
+  div.fixed:has(> [data-xp-modal="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-xp-modal="true"] [role="dialog"],
   [data-xp-modal="true"] [role="dialog"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -426,13 +432,13 @@ function XPModal({
   return (
     <div
       data-xp-modal="true"
-      className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
+      className="no-print print:hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[200] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
       onMouseDown={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; backdropMouseDownRef.current = e.target === e.currentTarget; }}
       onClick={(e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; const shouldClose = backdropMouseDownRef.current && e.target === e.currentTarget; backdropMouseDownRef.current = false; if (shouldClose) safeClose(); }}
       role="presentation"
     >
       <div ref={dialogRef} tabIndex={-1} data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto relative border-4 border-yellow-400 transition-all animate-in zoom-in-95 motion-reduce:animate-none motion-reduce:transition-none" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="xp-modal-title" aria-describedby="xp-modal-subtitle">
-        <button type="button" onClick={safeClose} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 bg-slate-100 rounded-full p-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600" aria-label={t?.('common.close') || 'Close'}><X size={16} aria-hidden="true"/></button>
+        <button type="button" onClick={safeClose} className="absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center text-slate-600 hover:text-slate-900 hover:bg-slate-200 bg-slate-100 rounded-full p-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-600" aria-label={t?.('common.close') || 'Close'}><X size={16} aria-hidden="true"/></button>
         <div className="text-center mb-4 relative">
           <div className="w-20 h-20 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-3 border-4 border-indigo-900 shadow-lg relative">
             <Trophy size={40} className="xp-trophy-icon text-indigo-900 fill-current" style={{ color: '#1e1b4b' }} aria-hidden="true" />

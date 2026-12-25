@@ -7896,7 +7896,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         background: palette.surface2,
                         border: '1px solid ' + palette.border,
                         color: palette.accent,
-                        fontSize: '11px',
+                        fontSize: '0.75rem',
                         fontWeight: 800,
                         letterSpacing: '0.03em'
                       }
@@ -7987,7 +7987,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     background: palette.surface2,
                     border: '1px solid ' + palette.border,
                     color: palette.text,
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     fontWeight: 700,
                     fontVariantNumeric: 'tabular-nums'
                   };
@@ -8130,7 +8130,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'aria-label': __alloT('stem.typingpractice.quick_start_group', 'Quick-start studio drills'),
                     style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }
                   },
-                    h('span', { style: { fontSize: '11px', fontWeight: 800, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' } },
+                    h('span', { style: { fontSize: '0.75rem', fontWeight: 800, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' } },
                       __alloT('stem.typingpractice.quick_launch', 'Quick start')),
                     h('button', {
                       type: 'button',
@@ -8184,7 +8184,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             },
               h('div', {
                 style: {
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   color: palette.textMute,
                   textTransform: 'uppercase',
                   letterSpacing: '0.08em',
@@ -8220,7 +8220,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       gap: '7px',
                       cursor: 'pointer',
                       padding: '6px 10px',
-                      fontSize: '11px',
+                      fontSize: '0.75rem',
                       fontWeight: isActive ? 800 : 600,
                       fontFamily: 'inherit',
                       transition: 'border-color 140ms ease, box-shadow 140ms ease',
@@ -8269,7 +8269,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // critical for color-vision differences + high-contrast users.
               h('div', {
                 style: {
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   color: palette.textDim,
                   fontStyle: 'italic',
                   marginLeft: 'auto'
@@ -8664,7 +8664,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }, 120);
                   },
                   style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     padding: '6px 12px',
                     borderColor: palette.warn,
                     color: palette.warn
@@ -8771,7 +8771,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       border: '1px solid ' + palette.border,
                       background: 'transparent',
                       color: palette.textDim,
-                      fontSize: '11px',
+                      fontSize: '0.75rem',
                       cursor: 'pointer',
                       fontFamily: 'inherit'
                     }
@@ -8785,7 +8785,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     border: '1px solid ' + palette.border,
                     background: 'transparent',
                     color: palette.textDim,
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     cursor: 'pointer',
                     fontFamily: 'inherit'
                   }
@@ -8951,7 +8951,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       letterSpacing: '-0.01em'
                     }
                   }, value),
-                  h('span', { style: { fontSize: '11px', color: palette.textMute } }, label)
+                  h('span', { style: { fontSize: '0.75rem', color: palette.textMute } }, label)
                 );
               }
               return h('div', {
@@ -8971,7 +8971,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('span', {
                   style: {
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     color: palette.textMute,
                     textTransform: 'uppercase',
                     letterSpacing: '0.06em',
@@ -9023,7 +9023,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               },
                 h('div', { style: statCardStyle(palette, state.theme) },
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.typingpractice.sessions', 'Sessions')),
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.typingpractice.sessions', 'Sessions')),
                   h('div', {
                     key: sessionsChanged ? ('msc-s-' + sessionCount) : 'msc-s-static',
                     className: sessionsChanged ? 'tp-live-tick' : undefined,
@@ -9031,7 +9031,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }, sessionCount)
                 ),
                 h('div', { style: statCardStyle(palette, state.theme) },
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.typingpractice.mastery_tier', 'Mastery Tier')),
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.typingpractice.mastery_tier', 'Mastery Tier')),
                   h('div', {
                     key: masteryChanged ? ('msc-m-' + state.masteryLevel) : 'msc-m-static',
                     className: masteryChanged ? 'tp-live-tick' : undefined,
@@ -9040,7 +9040,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 // Positive-framing practice-days counter — "days you showed up"
                 practiceDays > 0 ? h('div', { style: statCardStyle(palette, state.theme), title: __alloT('stem.typingpractice.unique_calendar_days_with_at_least_one', 'Unique calendar days with at least one session in the last 30 days. No guilt for days off.') },
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.typingpractice.practice_days_30d', 'Practice days · 30d')),
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.typingpractice.practice_days_30d', 'Practice days · 30d')),
                   h('div', {
                     key: practiceChanged ? ('msc-p-' + practiceDays) : 'msc-p-static',
                     className: practiceChanged ? 'tp-live-tick' : undefined,
@@ -9048,7 +9048,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }, '🗓 ' + practiceDays)
                 ) : null,
                 badgeCount > 0 ? h('div', { style: statCardStyle(palette, state.theme) },
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.typingpractice.badges', 'Badges')),
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.typingpractice.badges', 'Badges')),
                   h('div', {
                     key: badgesChanged ? ('msc-b-' + badgeCount) : 'msc-b-static',
                     className: badgesChanged ? 'tp-live-tick' : undefined,
@@ -9117,7 +9117,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }
                 }, drill.icon),
                 h('div', { style: { flex: '1 1 220px', minWidth: 0 } },
-                  h('div', { style: { fontSize: '11px', color: palette.warn, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: '2px' } },
+                  h('div', { style: { fontSize: '0.75rem', color: palette.warn, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: '2px' } },
                     (function() {
                       var tm = state.theme || 'default';
                       if (tm === 'steampunk') return done ? '⚙ Today\'s bench · done' : '⚙ Today\'s bench';
@@ -9128,7 +9128,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       return done ? '🌟 Today\'s drill · done!' : '🌟 Drill of the day';
                     })()),
                   h('div', { style: { fontSize: '14px', fontWeight: 600, color: palette.text, lineHeight: '1.3' } }, drill.name),
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, marginTop: '2px', lineHeight: '1.4' } },
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '2px', lineHeight: '1.4' } },
                     done ? 'You already did this drill today. Try it again or pick another from the menu.' : __alloT('stem.typingpractice.' + (pick) + '_description', drill.description))
                 ),
                 h('button', { type: 'button',
@@ -9168,13 +9168,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('div', { 'aria-hidden': 'true', style: { width: '44px', height: '44px', borderRadius: '50%', background: palette.accent + '22', border: '1.5px solid ' + palette.accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0, lineHeight: 1 } }, draftDrill.icon),
                 h('div', { style: { flex: '1 1 220px', minWidth: 0 } },
-                  h('div', { style: { fontSize: '11px', color: palette.accent, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: '2px' } }, 'Saved practice · ' + ageLabel),
+                  h('div', { style: { fontSize: '0.75rem', color: palette.accent, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: '2px' } }, 'Saved practice · ' + ageLabel),
                   h('div', { style: { fontSize: '14px', fontWeight: 600, color: palette.text, lineHeight: '1.3' } }, draftDrill.name),
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, marginTop: '2px', fontVariantNumeric: 'tabular-nums' } }, draftPct + '% complete · ' + draftTypedLength + ' of ' + draftTargetLength + ' characters · not counted yet')
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '2px', fontVariantNumeric: 'tabular-nums' } }, draftPct + '% complete · ' + draftTypedLength + ' of ' + draftTargetLength + ' characters · not counted yet')
                 ),
                 h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                   h('button', { type: 'button', onClick: resumeDraft, style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '12px', padding: '8px 16px' }) }, '▶ Resume'),
-                  h('button', { type: 'button', onClick: discardDraft, style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '11px', padding: '7px 10px' }) }, 'Discard')
+                  h('button', { type: 'button', onClick: discardDraft, style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '7px 10px' }) }, 'Discard')
                 )
               );
             })(),
@@ -9235,9 +9235,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }
                 }, lastDrill.icon),
                 h('div', { style: { flex: '1 1 220px', minWidth: 0 } },
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: '2px' } }, 'Last session · ' + ageLabel),
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700, marginBottom: '2px' } }, 'Last session · ' + ageLabel),
                   h('div', { style: { fontSize: '14px', fontWeight: 600, color: palette.text, lineHeight: '1.3' } }, resumeLabel),
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, marginTop: '2px', fontVariantNumeric: 'tabular-nums' } },
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '2px', fontVariantNumeric: 'tabular-nums' } },
                     typingPracticeMetricDisplay(last).value + ' ' + typingPracticeMetricDisplay(last).unit + ' · ' + last.accuracy + '% acc')
                 ),
                 h('button', { type: 'button',
@@ -9315,15 +9315,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       style: { display: 'flex', gap: '7px', flexWrap: 'wrap', marginTop: '12px' }
                     },
                       estimate ? h('span', {
-                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textDim, fontSize: '11px', border: '1px solid ' + palette.border }
+                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textDim, fontSize: '0.75rem', border: '1px solid ' + palette.border }
                       }, estimate.label + (estimate.personalized ? ' for you' : ' estimated')) : null,
                       recText ? h('span', {
-                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textDim, fontSize: '11px', border: '1px solid ' + palette.border }
+                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textDim, fontSize: '0.75rem', border: '1px solid ' + palette.border }
                       }, recText.length + ' characters') : null,
                       pb ? h('span', {
-                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.success, fontSize: '11px', border: '1px solid ' + palette.border, fontWeight: 700 }
+                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.success, fontSize: '0.75rem', border: '1px solid ' + palette.border, fontWeight: 700 }
                       }, 'Best: ' + pb.wpm + ' WPM at ' + pb.accuracy + '%') : h('span', {
-                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textMute, fontSize: '11px', border: '1px solid ' + palette.border }
+                        style: { padding: '4px 9px', borderRadius: '999px', background: palette.surface2, color: palette.textMute, fontSize: '0.75rem', border: '1px solid ' + palette.border }
                       }, 'No score yet')
                     ) : null
                   ),
@@ -9354,7 +9354,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // Theme-flavored section header with ornamental divider.
                 var tm = state.theme || 'default';
                 var baseStyle = {
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   color: palette.textMute,
                   textTransform: 'uppercase',
                   letterSpacing: '0.08em',
@@ -9436,7 +9436,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         border: '1px solid ' + (active ? palette.accent : palette.border),
                         background: active ? palette.accent : 'transparent',
                         color: active ? palette.onAccent : palette.textDim,
-                        fontSize: '11px', fontWeight: active ? 800 : 600,
+                        fontSize: '0.75rem', fontWeight: active ? 800 : 600,
                         cursor: 'pointer', fontFamily: 'inherit'
                       }
                     }, item.label);
@@ -9480,7 +9480,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('div', {
                   id: 'tp-drill-results-status',
-                  style: { fontSize: '11px', color: palette.textMute, fontVariantNumeric: 'tabular-nums' }
+                  style: { fontSize: '0.75rem', color: palette.textMute, fontVariantNumeric: 'tabular-nums' }
                 }, drillResultSummary),
                 h(TypingPracticeDebouncedStatus, {
                   react: React,
@@ -9489,7 +9489,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delay: 400
                 }),
                 h('label', {
-                  style: { display: 'flex', alignItems: 'center', gap: '7px', fontSize: '11px', color: palette.textMute }
+                  style: { display: 'flex', alignItems: 'center', gap: '7px', fontSize: '0.75rem', color: palette.textMute }
                 },
                   h('span', null, 'Sort'),
                   h('select', {
@@ -9501,7 +9501,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     style: {
                       minHeight: '44px', padding: '8px 28px 8px 9px', borderRadius: '8px',
                       border: '1px solid ' + palette.border, background: palette.bg,
-                      color: palette.text, fontFamily: 'inherit', fontSize: '11px'
+                      color: palette.text, fontFamily: 'inherit', fontSize: '0.75rem'
                     }
                   },
                     h('option', { value: 'recommended' }, 'Recommended first'),
@@ -9647,7 +9647,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               state.iepGoal ? h('div', {
                 style: {
                   marginLeft: 'auto',
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   color: palette.textMute,
                   alignSelf: 'center',
                   fontStyle: 'italic'
@@ -9737,7 +9737,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { flex: 1, minWidth: 0 } },
                     h('div', { dir: 'auto', style: { fontSize: '12px', fontWeight: 700, color: palette.text, marginBottom: '4px' } },
                       entry.label || '(untitled)'),
-                    h('div', { dir: 'auto', style: { fontSize: '11px', color: palette.textDim, fontStyle: 'italic', lineHeight: '1.5' } },
+                    h('div', { dir: 'auto', style: { fontSize: '0.75rem', color: palette.textDim, fontStyle: 'italic', lineHeight: '1.5' } },
                       '"' + preview + '"'),
                     h('div', { style: { fontSize: '12px', color: palette.textMute, marginTop: '4px' } },
                       'saved ' + new Date(entry.savedAt).toLocaleDateString() + ' · ' + entry.text.length + ' chars')
@@ -9754,7 +9754,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           drillRunId: (state.drillRunId || 0) + 1
                         });
                       },
-                      style: Object.assign({}, primaryBtnStyle(palette), { minHeight: '44px', fontSize: '11px', padding: '8px 12px' })
+                      style: Object.assign({}, primaryBtnStyle(palette), { minHeight: '44px', fontSize: '0.75rem', padding: '8px 12px' })
                     }, __alloT('stem.typingpractice.drill', 'Drill')),
                     h('button', {
                       type: 'button',
@@ -9772,7 +9772,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           if (el && el.focus) el.focus();
                         }, 50);
                       },
-                      style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '11px', padding: '8px 12px' })
+                      style: Object.assign({}, secondaryBtnStyle(palette), { minHeight: '44px', fontSize: '0.75rem', padding: '8px 12px' })
                     }, __alloT('stem.typingpractice.edit', 'Edit')),
                     h('button', {
                       type: 'button',
@@ -9795,7 +9795,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast(removedLabel + ' removed.');
                       },
                       'aria-label': 'Delete ' + (entry.label || 'untitled custom drill'),
-                      style: Object.assign({}, secondaryBtnStyle(palette), { minWidth: '44px', minHeight: '44px', fontSize: '11px', padding: '8px 10px', color: palette.danger, borderColor: palette.border })
+                      style: Object.assign({}, secondaryBtnStyle(palette), { minWidth: '44px', minHeight: '44px', fontSize: '0.75rem', padding: '8px 10px', color: palette.danger, borderColor: palette.border })
                     }, '🗑')
                   )
                 );
@@ -9813,7 +9813,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 borderRadius: '10px'
               }
             },
-              h('h3', { id: 'tp-custom-form-title', style: { margin: '0 0 10px', fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+              h('h3', { id: 'tp-custom-form-title', style: { margin: '0 0 10px', fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
                 editingEntry ? 'Edit saved drill' : (customTextDraft || customLabelDraft ? 'New drill draft' : 'Add a custom drill')),
 
               h('div', { style: { marginBottom: '12px' } },
@@ -9885,7 +9885,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'aria-live': showDraftError || atCapacity ? 'polite' : 'off',
                 'aria-atomic': 'true',
                 style: {
-                  marginBottom: '10px', fontSize: '11px', lineHeight: '1.45',
+                  marginBottom: '10px', fontSize: '0.75rem', lineHeight: '1.45',
                   color: atCapacity ? palette.warn : (showDraftError ? palette.danger : (isValidDraft ? palette.success : palette.textMute)),
                   fontWeight: (atCapacity || showDraftError) ? 700 : 500
                 }
@@ -10193,7 +10193,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
               h('h3', {
                 id: 'tp-session-preview-title',
-                style: { margin: '0 0 8px', color: palette.textMute, fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', textAlign: 'left' }
+                style: { margin: '0 0 8px', color: palette.textMute, fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', textAlign: 'left' }
               }, 'Session preview'),
               h('dl', {
                 'aria-labelledby': 'tp-session-preview-title',
@@ -10342,7 +10342,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         newHints[hintKey] = true;
                         updMulti({ accommodations: newAcc, aiHintDismissed: newHints });
                       },
-                      style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '11px', padding: '6px 12px' })
+                      style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '0.75rem', padding: '6px 12px' })
                     }, enableLabel),
                     h('button', { type: 'button',
                       onClick: function() {
@@ -10350,7 +10350,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         newHints[hintKey] = true;
                         upd('aiHintDismissed', newHints);
                       },
-                      style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '11px', padding: '6px 12px' })
+                      style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '6px 12px' })
                     }, dismissLabel)
                   )
                 );
@@ -10379,8 +10379,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'aria-describedby': 'tp-mistake-mode-help',
                 style: { marginBottom: '14px', padding: '12px', background: palette.bg, border: '1px solid ' + palette.border, borderRadius: '8px', textAlign: 'left' }
               },
-                h('div', { id: 'tp-mistake-mode-title', style: { fontSize: '11px', color: palette.text, marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 800 } }, 'When a key is wrong'),
-                h('div', { id: 'tp-mistake-mode-help', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.45', marginBottom: '8px' } }, acc.errorTolerant ? 'Keep going maintains rhythm and reviews every difference at the end.' : 'Correct as you go holds your place until the expected key is entered.'),
+                h('div', { id: 'tp-mistake-mode-title', style: { fontSize: '0.75rem', color: palette.text, marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 800 } }, 'When a key is wrong'),
+                h('div', { id: 'tp-mistake-mode-help', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.45', marginBottom: '8px' } }, acc.errorTolerant ? 'Keep going maintains rhythm and reviews every difference at the end.' : 'Correct as you go holds your place until the expected key is entered.'),
                 h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                   [
                     { keepGoing: false, label: '↩ Correct as you go' },
@@ -10395,7 +10395,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         upd('accommodations', Object.assign({}, acc, { errorTolerant: mode.keepGoing }));
                         setAnnounceText(mode.keepGoing ? 'Keep going selected. Mistakes will advance and appear in the end review.' : 'Correct as you go selected. A mistake will hold the current position for another try.');
                       },
-                      style: { minHeight: '44px', padding: '8px 12px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '11px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                      style: { minHeight: '44px', padding: '8px 12px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '0.75rem', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
                     }, mode.label);
                   })
                 )
@@ -10456,7 +10456,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         border: '1px solid ' + (isOn ? palette.accent : palette.border),
                         background: isOn ? palette.accent : 'transparent',
                         color: isOn ? (palette.onAccent || '#0f172a') : palette.textDim,
-                        fontSize: '11px',
+                        fontSize: '0.75rem',
                         fontWeight: isOn ? 700 : 500,
                         cursor: 'pointer',
                         fontFamily: 'inherit'
@@ -10538,7 +10538,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Active accommodations chip row (readonly summary) — theme-voiced
               activeAccLabels.length > 0 ? h('div', {
                 style: {
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   color: palette.textMute,
                   marginBottom: '18px',
                   lineHeight: '1.6'
@@ -10553,7 +10553,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return '🏅 On: ' + activeAccLabels.join(' · ');
               })()) : h('div', {
                 style: {
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   color: palette.textMute,
                   marginBottom: '18px',
                   fontStyle: 'italic'
@@ -10618,7 +10618,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
 
               h('div', {
-                style: { fontSize: '11px', color: palette.textMute, marginTop: '14px' }
+                style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '14px' }
               }, 'Start is focused automatically; press Enter or Space to begin. Press Esc to return to the menu.')
             )
           );
@@ -10999,7 +10999,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   border: '1px solid ' + palette.border,
                   borderLeft: '3px solid ' + palette.accent,
                   borderRadius: '6px',
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   color: palette.textDim,
                   lineHeight: '1.5'
                 }
@@ -11122,7 +11122,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               }),
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap', marginTop: '6px' } },
-                h('div', { id: 'tp-passage-topic-help', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.45' } },
+                h('div', { id: 'tp-passage-topic-help', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.45' } },
                   'Leave blank and the AI will pick something kind and age-appropriate.'),
                 h('div', { id: 'tp-passage-topic-count', style: { fontSize: '12px', color: palette.textMute, fontVariantNumeric: 'tabular-nums' } },
                   draftTopic.length + ' of 80 characters')
@@ -11206,7 +11206,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 borderRadius: '10px'
               }
             },
-              h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '6px' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '6px' } },
                 'Last passage: grade ' + cached.gradeLevel + (cached.topic ? ' · ' + cached.topic : '')),
               h('div', {
                 lang: typingPracticeNormalizeLanguageTag(cached.language, 'en'),
@@ -11242,7 +11242,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   CURATED_PACKS.reduce(function(s, p) { return s + p.passages.length; }, 0) + ' passages'
                 )
               ),
-              h('p', { style: { fontSize: '11px', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' } },
+              h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' } },
                 __alloT('stem.typingpractice.hand_written_passage_sets_that_work_wi', 'Hand-written passage sets that work without AI. Imported passages join your saved library; same passage week-after-week is a fairer baseline for IEP trend than re-generated text.')),
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,280px), 1fr))', gap: '10px' } },
                 CURATED_PACKS.map(function(pack, packIdx) {
@@ -11341,14 +11341,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       )
                     ),
                     // Description
-                    h('div', { style: { fontSize: '11px', color: palette.textDim, lineHeight: '1.55' } }, __alloT('stem.typingpractice.' + (pack.id) + '_description', pack.description)),
+                    h('div', { style: { fontSize: '0.75rem', color: palette.textDim, lineHeight: '1.55' } }, __alloT('stem.typingpractice.' + (pack.id) + '_description', pack.description)),
                     // Snippet preview — italic, accent-bordered quote block
                     h('div', {
                       style: {
                         padding: '8px 10px', borderRadius: '6px',
                         background: accentSoft,
                         borderLeft: '2px solid ' + accent,
-                        fontSize: '11px', lineHeight: '1.55',
+                        fontSize: '0.75rem', lineHeight: '1.55',
                         color: palette.text, fontStyle: 'italic'
                       }
                     },
@@ -11398,7 +11398,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         'aria-label': allPresent ? __alloT('stem.typingpractice.a11y_pack_imported_aria', '{label} already imported').replace('{label}', function () { return pack.label; }) : (libraryFull ? __alloT('stem.typingpractice.a11y_pack_full_aria', 'Saved passage library full. Cannot import {label}').replace('{label}', function () { return pack.label; }) : (importableCount === 1 ? __alloT('stem.typingpractice.a11y_pack_import_one_aria', 'Import {count} passage from {label}') : __alloT('stem.typingpractice.a11y_pack_import_many_aria', 'Import {count} passages from {label}')).replace('{count}', importableCount).replace('{label}', function () { return pack.label; })),
                         style: Object.assign({}, primaryBtnStyle(palette), {
                           minHeight: '44px',
-                          fontSize: '11px',
+                          fontSize: '0.75rem',
                           padding: '8px 12px',
                           flexShrink: 0,
                           background: allPresent || libraryFull ? palette.surface : accent,
@@ -11430,9 +11430,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 borderRadius: '10px'
               }
             },
-              h('h3', { id: 'tp-saved-passages-title', style: { margin: '0 0 10px', fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+              h('h3', { id: 'tp-saved-passages-title', style: { margin: '0 0 10px', fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
                 '📚 Saved passages · ' + state.aiPassageLibrary.length + '/' + MAX_PASSAGE_LIBRARY),
-              h('p', { style: { fontSize: '11px', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
+              h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
                 __alloT('stem.typingpractice.recently_generated_passages_drill_any_', 'Recently generated passages. Drill any of them to reuse. Oldest drops when you generate a 9th.')),
               h('div', {
                 role: 'list',
@@ -11466,7 +11466,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }
                   },
                     h('div', { style: { flex: 1, minWidth: 0 } },
-                      h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '4px' } },
+                      h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '4px' } },
                         'grade ' + p.gradeLevel + (p.topic ? ' · ' + p.topic : ''),
                         langLabel ? h('span', { lang: passageLanguage, dir: 'auto' }, langLabel) : null,
                         isActive ? ' · current' : ''),
@@ -11488,7 +11488,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                             drillRunId: (state.drillRunId || 0) + 1
                           });
                         },
-                        style: Object.assign({}, primaryBtnStyle(palette), { minHeight: '44px', fontSize: '11px', padding: '8px 12px' })
+                        style: Object.assign({}, primaryBtnStyle(palette), { minHeight: '44px', fontSize: '0.75rem', padding: '8px 12px' })
                       }, __alloT('stem.typingpractice.drill_2', 'Drill')),
                       h('button', {
                         type: 'button',
@@ -11505,7 +11505,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           addToast('Passage removed.');
                         },
                         'aria-label': __alloT('stem.typingpractice.delete_this_passage', 'Delete this passage'),
-                        style: Object.assign({}, secondaryBtnStyle(palette), { minWidth: '44px', minHeight: '44px', fontSize: '11px', padding: '8px 10px', color: palette.danger, borderColor: palette.border })
+                        style: Object.assign({}, secondaryBtnStyle(palette), { minWidth: '44px', minHeight: '44px', fontSize: '0.75rem', padding: '8px 10px', color: palette.danger, borderColor: palette.border })
                       }, '🗑')
                     )
                   );
@@ -12010,7 +12010,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('span', {
                   'aria-label': __alloT('stem.typingpractice.a11y_word_of_aria', 'Word {cur} of {total}').replace('{cur}', current).replace('{total}', totalWords),
                   style: {
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     color: palette.textMute,
                     padding: '2px 8px',
                     borderRadius: '999px',
@@ -12082,7 +12082,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               assessmentDisplay ? h('div', {
                 style: {
                   marginLeft: 'auto',
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   color: palette.warn,
                   fontWeight: 600,
                   textTransform: 'uppercase',
@@ -12132,7 +12132,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     background: palette.surface2,
                     border: '1px solid ' + palette.accent,
                     color: palette.accent,
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     fontWeight: 700
                   }
                 }, (function() {
@@ -12168,7 +12168,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     'aria-label': __alloT('stem.typingpractice.a11y_eta_sec_aria', 'Estimated {sec} seconds remaining').replace('{sec}', etaSec),
                     style: {
                       color: palette.textMute,
-                      fontSize: '11px',
+                      fontSize: '0.75rem',
                       padding: '1px 7px',
                       borderRadius: '999px',
                       border: '1px solid ' + palette.border,
@@ -12203,13 +12203,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 sightReadLeft),
               h('div', null,
                 h('div', { id: 'tp-reading-time-title', style: { fontSize: '13px', fontWeight: 600, color: palette.text } }, __alloT('stem.typingpractice.reading_time', '📖 Reading time')),
-                h('div', { id: 'tp-reading-time-copy', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4' } },
+                h('div', { id: 'tp-reading-time-copy', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4' } },
                   'Take a moment to read through. Typing starts in ' + sightReadLeft + ' second' + (sightReadLeft === 1 ? '' : 's') + '.')
               ),
               h('button', { type: 'button',
                 onClick: function() { setSightReadLeft(0); },
                 style: Object.assign({}, secondaryBtnStyle(palette), {
-                  marginLeft: 'auto', fontSize: '11px', padding: '6px 12px'
+                  marginLeft: 'auto', fontSize: '0.75rem', padding: '6px 12px'
                 })
               }, __alloT('stem.typingpractice.skip', 'Skip'))
             ) : null,
@@ -12280,7 +12280,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('span', { style: { color: palette.success, fontWeight: 700 } }, __alloT('stem.typingpractice.working_toward_2', '🎯 Working toward: ')),
               state.iepGoal.targetWpm + ' WPM at ' + state.iepGoal.targetAccuracy + '% accuracy',
               state.iepGoal.notes ? h('div', {
-                style: { fontSize: '11px', color: palette.textMute, marginTop: '4px', fontStyle: 'italic' }
+                style: { fontSize: '0.75rem', color: palette.textMute, marginTop: '4px', fontStyle: 'italic' }
               }, state.iepGoal.notes) : null
             ) : null,
 
@@ -12397,7 +12397,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               })
             ),
 
-            h('p', { id: 'tp-input-method-help', style: { margin: '10px 0 0', fontSize: '11px', lineHeight: '1.5', color: palette.textMute } }, 'Use a physical keyboard or tap the typing area for your on-screen keyboard. Switch controls, dictation, paste, and language input methods are supported. Tap outside to dismiss the on-screen keyboard; use the button below to continue.'),
+            h('p', { id: 'tp-input-method-help', style: { margin: '10px 0 0', fontSize: '0.75rem', lineHeight: '1.5', color: palette.textMute } }, 'Use a physical keyboard or tap the typing area for your on-screen keyboard. Switch controls, dictation, paste, and language input methods are supported. Tap outside to dismiss the on-screen keyboard; use the button below to continue.'),
             h('button', {
               type: 'button',
               className: 'tp-touch-keyboard-action',
@@ -12420,7 +12420,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 color: palette.textMute,
                 flexWrap: 'wrap',
                 gap: '8px'
@@ -13081,9 +13081,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         setAnnounceText(copied ? 'Mistake review copied to the clipboard.' : 'Mistake review copy failed.');
                       });
                     },
-                    style: Object.assign({}, secondaryBtnStyle(palette), { marginTop: '10px', minHeight: '44px', fontSize: '11px', padding: '7px 12px' })
+                    style: Object.assign({}, secondaryBtnStyle(palette), { marginTop: '10px', minHeight: '44px', fontSize: '0.75rem', padding: '7px 12px' })
                   }, '📋 Copy mistake review'),
-                  omitted > 0 ? h('p', { style: { margin: '10px 0 0', color: palette.textMute, fontSize: '11px' } }, omitted + ' more attempt' + (omitted === 1 ? '' : 's') + ' recorded in the total error count.') : null
+                  omitted > 0 ? h('p', { style: { margin: '10px 0 0', color: palette.textMute, fontSize: '0.75rem' } }, omitted + ' more attempt' + (omitted === 1 ? '' : 's') + ' recorded in the total error count.') : null
                 );
               })() : null,
 
@@ -13216,7 +13216,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
               (s.accommodationsUsed && s.accommodationsUsed.length > 0) ? h('div', {
                 style: {
-                  fontSize: '11px',
+                  fontSize: '0.75rem',
                   color: palette.textMute,
                   marginBottom: '16px',
                   lineHeight: '1.5'
@@ -13254,7 +13254,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     color: palette.textDim
                   }
                 },
-                  h('div', { style: { fontSize: '11px', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
                     (function() {
                       var tm = state.theme || 'default';
                       if (tm === 'steampunk') return '⚙ Gearwork snags — keys that gave you pause';
@@ -13317,7 +13317,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 },
                   h('figcaption', {
                     id: 'tp-pace-title',
-                    style: { fontSize: '11px', fontWeight: 700, color: palette.textMute, marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }
+                    style: { fontSize: '0.75rem', fontWeight: 700, color: palette.textMute, marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.06em' }
                   }, 'Pace over time - 10-second windows'),
                   h('div', {
                     role: 'img',
@@ -13350,7 +13350,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       style: { minHeight: '44px', display: 'flex', alignItems: 'center', color: palette.accent, fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
                     }, 'View pace details'),
                     h('ol', {
-                      style: { margin: '4px 0 0', paddingLeft: '22px', color: palette.textDim, fontSize: '11px', lineHeight: '1.6' }
+                      style: { margin: '4px 0 0', paddingLeft: '22px', color: palette.textDim, fontSize: '0.75rem', lineHeight: '1.6' }
                     }, paceDetails.map(function(item, i) {
                       return h('li', { key: 'pace-detail-' + i },
                         'Seconds ' + item.start + '-' + item.end + ': ' + item.characters +
@@ -13372,7 +13372,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('h3', {
                   id: 'tp-summary-session-tag-title',
-                  style: { margin: '0 0 8px', fontSize: '11px', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' }
+                  style: { margin: '0 0 8px', fontSize: '0.75rem', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' }
                 }, 'Session tag (for clinicians)'),
                 h('div', {
                   role: 'group', 'aria-labelledby': 'tp-summary-session-tag-title',
@@ -13405,7 +13405,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       border: '1px solid ' + (isActive ? palette.accent : palette.border),
                       background: isActive ? palette.accent : 'transparent',
                       color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
-                      fontSize: '11px', fontWeight: isActive ? 700 : 500,
+                      fontSize: '0.75rem', fontWeight: isActive ? 700 : 500,
                       cursor: 'pointer', fontFamily: 'inherit'
                     }
                   }, opt.label);
@@ -13421,7 +13421,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('h3', {
                   id: 'tp-summary-reflection-title',
-                  style: { margin: '0 0 8px', fontSize: '11px', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' }
+                  style: { margin: '0 0 8px', fontSize: '0.75rem', fontWeight: 700, color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em' }
                 }, 'How did that feel?'),
                 h('div', {
                   role: 'group', 'aria-labelledby': 'tp-summary-reflection-title',
@@ -13474,7 +13474,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('label', {
                   id: 'tp-summary-note-label', htmlFor: 'tp-summary-session-note',
-                  style: { display: 'block', fontSize: '11px', fontWeight: 700, color: palette.textMute, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.06em' }
+                  style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: palette.textMute, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '0.06em' }
                 }, 'Session note (optional)'),
                 h('p', {
                   id: 'tp-summary-note-help',
@@ -13524,13 +13524,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     disabled: !(noteDraft || '').trim(),
                     'aria-describedby': 'tp-summary-note-help',
                     style: Object.assign({}, primaryBtnStyle(palette), {
-                      minHeight: '44px', fontSize: '11px', padding: '8px 14px',
+                      minHeight: '44px', fontSize: '0.75rem', padding: '8px 14px',
                       opacity: (noteDraft || '').trim() ? 1 : 0.5,
                       cursor: (noteDraft || '').trim() ? 'pointer' : 'not-allowed'
                     })
                   }, 'Save note') : h('span', {
                     role: noteSaved ? 'status' : undefined,
-                    style: { fontSize: '11px', color: palette.success, fontWeight: 700 }
+                    style: { fontSize: '0.75rem', color: palette.success, fontWeight: 700 }
                   }, noteSaved ? 'Saved just now' : 'Saved')
                 )
               ) : null,
@@ -13570,7 +13570,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }
                 },
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' } },
-                    h('div', { style: { fontSize: '11px', fontWeight: 700, color: palette.accent, textTransform: 'uppercase', letterSpacing: '0.06em' } },
+                    h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.accent, textTransform: 'uppercase', letterSpacing: '0.06em' } },
                       mode === 'story' ? '🎨 Story mode · illustrate this passage' : '🎨 Prompt mode · generate from your text'),
                     existingMatchesSession && existing.refinedCount ? h('span', {
                       style: { fontSize: '12px', color: palette.textMute }
@@ -13607,7 +13607,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
                   imgError ? h('div', {
                     role: 'alert',
-                    style: { color: palette.danger, fontSize: '11px', marginTop: '8px' }
+                    style: { color: palette.danger, fontSize: '0.75rem', marginTop: '8px' }
                   }, '⚠️ ' + imgError) : null,
 
                   // Actions
@@ -13616,13 +13616,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   },
                     h('button', { type: 'button',
                       onClick: function() { generateVisualForSession(drillText, mode, false); },
-                      style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '11px', padding: '6px 12px' })
+                      style: Object.assign({}, primaryBtnStyle(palette), { fontSize: '0.75rem', padding: '6px 12px' })
                     }, existing && existingMatchesSession ? '↻ New image' : '✨ Generate image'),
 
                     // Refine only available when we have a prior image AND the hub offers the edit API
                     (ctx.callGeminiImageEdit && existing && existing.base64) ? h('button', { type: 'button',
                       onClick: function() { generateVisualForSession(drillText, mode, true); },
-                      style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '11px', padding: '6px 12px' }),
+                      style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '6px 12px' }),
                       title: __alloT('stem.typingpractice.refine_the_last_image_using_image_to_i', 'Refine the last image using image-to-image instead of starting from scratch')
                     }, __alloT('stem.typingpractice.refine', '🎨 Refine')) : null,
 
@@ -13646,7 +13646,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           addToast('⚠️ Download failed — try right-click → Save image instead.');
                         }
                       },
-                      style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '11px', padding: '6px 12px' }),
+                      style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '6px 12px' }),
                       title: __alloT('stem.typingpractice.download_this_image_as_a_png_file', 'Download this image as a PNG file')
                     }, __alloT('stem.typingpractice.save', '📥 Save')) : null
                   ) : null,
@@ -13886,7 +13886,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   style: Object.assign({}, secondaryBtnStyle(palette), {
                     borderColor: palette.danger,
                     color: palette.danger,
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     padding: '10px 14px'
                   }),
                   title: __alloT('stem.typingpractice.undo_this_session_entirely', 'Undo this session entirely')
@@ -14320,7 +14320,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 border: '1px solid ' + palette.border,
                 background: palette.surface,
                 color: palette.textDim,
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 lineHeight: '1.45'
               }
             }, '? Changes save automatically on this device. Number fields save after you leave the field or press Enter.'),
@@ -14347,7 +14347,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 gap: '8px',
                 flexWrap: 'wrap',
                 alignItems: 'center',
-                fontSize: '11px',
+                fontSize: '0.75rem',
                 // Subtle drop-shadow only appears when the bar is
                 // 'floating' over scrolled content beneath it.
                 boxShadow: '0 2px 8px rgba(0,0,0,0.08)'
@@ -14406,7 +14406,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
             },
               h('details', { 'data-tp-quick-acc-presets': 'true' },
-                h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+                h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
                   h('span', { id: 'tp-s-presets-heading', role: 'heading', 'aria-level': 4 },
                     (function() {
                       var tm = state.theme || 'default';
@@ -14420,7 +14420,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ' (' + ACC_PRESETS.length + ')'
                 ),
                 h('div', { style: { marginTop: '8px' } },
-              h('p', { style: { fontSize: '11px', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
+              h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
                 (function() {
                   var tm = state.theme || 'default';
                   if (tm === 'steampunk') return 'Pre-assembled instrument sets for common profiles. Adjust any lever after fitting.';
@@ -14485,7 +14485,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               acc.keyboardFade === true, function() { toggle('keyboardFade', __alloT('stem.typingpractice.keyboard_fade_label', 'Fade keys I know')); }, palette) : null,
             h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
               h('div', { id: 'tp-keyboard-layout-label', style: { fontSize: '12px', color: palette.textMute, marginBottom: '4px' } }, 'Keyboard layout profile'),
-              h('div', { id: 'tp-keyboard-layout-description', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4', marginBottom: '8px' } }, 'Matches the on-screen key positions, finger cues, and progress heatmap to the layout you use. This setting stays available even when the visual keyboard is hidden.'),
+              h('div', { id: 'tp-keyboard-layout-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '8px' } }, 'Matches the on-screen key positions, finger cues, and progress heatmap to the layout you use. This setting stays available even when the visual keyboard is hidden.'),
               h('div', { role: 'group', 'aria-labelledby': 'tp-keyboard-layout-label', 'aria-describedby': 'tp-keyboard-layout-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                 KEYBOARD_LAYOUT_OPTIONS.map(function(opt) {
                   var active = (state.keyboardLayout || 'qwerty-us') === opt.id;
@@ -14494,7 +14494,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     type: 'button',
                     'aria-pressed': active ? 'true' : 'false',
                     onClick: function() { upd('keyboardLayout', opt.id); layoutSamplesRef.current = []; setLayoutSuggestion(null); setAnnounceText('Keyboard layout set to ' + opt.label + '.'); },
-                    style: { padding: '6px 10px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '11px', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
+                    style: { padding: '6px 10px', borderRadius: '999px', border: '1px solid ' + (active ? palette.accent : palette.border), background: active ? palette.accent : 'transparent', color: active ? (palette.onAccent || '#0f172a') : palette.textDim, fontSize: '0.75rem', fontWeight: active ? 700 : 500, cursor: 'pointer', fontFamily: 'inherit' }
                   }, opt.label);
                 })
               )
@@ -14503,7 +14503,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             renderToggleRow('Reduce motion', 'Stops decorative animation, moving particles, screen shake, and smooth scrolling inside Typing Lab. Festival Mode stays colorful but still. This works independently of the device setting.', acc.reducedMotion, function() { toggle('reducedMotion', 'Reduce motion'); }, palette),
             h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
               h('div', { id: 'tp-celebration-style-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, 'Celebration style'),
-              h('div', { id: 'tp-celebration-style-description', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Themed is harmonious and follows the active visual theme. Maximum preserves the original rainbow, full-cast, high-stimulation Festival experience. Sounds play only when Audio cues are on.'),
+              h('div', { id: 'tp-celebration-style-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Themed is harmonious and follows the active visual theme. Maximum preserves the original rainbow, full-cast, high-stimulation Festival experience. Sounds play only when Audio cues are on.'),
               h('div', { role: 'group', 'aria-labelledby': 'tp-celebration-style-label', 'aria-describedby': 'tp-celebration-style-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                 [
                   { id: 'off', label: 'Off' },
@@ -14527,7 +14527,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             state.festivalMode && (state.festivalIntensity || 'themed') === 'themed' ? h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
               h('div', { id: 'tp-celebration-sound-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, 'Themed celebration sounds'),
-              h('div', { id: 'tp-celebration-sound-description', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Events only is the quieter default: words, milestones, and mistakes. Every key adds a soft correct-key cue. Audio cues must also be on.'),
+              h('div', { id: 'tp-celebration-sound-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Events only is the quieter default: words, milestones, and mistakes. Every key adds a soft correct-key cue. Audio cues must also be on.'),
               h('div', { role: 'group', 'aria-labelledby': 'tp-celebration-sound-label', 'aria-describedby': 'tp-celebration-sound-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                 [
                   { id: 'events', label: '🎵 Events only' },
@@ -14549,7 +14549,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ) : null,
             state.festivalMode && (state.festivalIntensity || 'themed') === 'themed' ? h('div', { style: { padding: '12px 0', borderBottom: '1px solid ' + palette.border } },
               h('div', { id: 'tp-celebration-visual-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, 'Themed celebration visuals'),
-              h('div', { id: 'tp-celebration-visual-description', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Events adds a small word-completion burst and occasional cheer. Milestones only keeps the mascot still until a streak or completion milestone.'),
+              h('div', { id: 'tp-celebration-visual-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '9px' } }, 'Events adds a small word-completion burst and occasional cheer. Milestones only keeps the mascot still until a streak or completion milestone.'),
               h('div', { role: 'group', 'aria-labelledby': 'tp-celebration-visual-label', 'aria-describedby': 'tp-celebration-visual-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                 [
                   { id: 'events', label: '✨ Words + milestones' },
@@ -14575,7 +14575,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
             acc.audioCues && state.audioTheme !== 'mute' && state.festivalMode && (state.festivalIntensity || 'themed') === 'themed' ? h('div', {
               role: 'note',
-              style: { padding: '10px 12px', margin: '8px 0', border: '1px solid ' + palette.border, borderLeft: '3px solid ' + palette.accent, borderRadius: '7px', color: palette.textDim, fontSize: '11px', lineHeight: '1.45' }
+              style: { padding: '10px 12px', margin: '8px 0', border: '1px solid ' + palette.border, borderLeft: '3px solid ' + palette.accent, borderRadius: '7px', color: palette.textDim, fontSize: '0.75rem', lineHeight: '1.45' }
             }, 'Sound family is matched to the visual theme: ' + typingPracticeFestivalAudioTheme(state.theme || 'default') + '. Choose a different visual theme to change the celebration sound family.') : null,
 
             // Audio theme picker — only visible when audio cues are on.
@@ -14654,7 +14654,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
             },
               h('div', { id: 'tp-sight-read-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.sight_read_count_in', 'Sight-read count-in')),
-              h('div', { id: 'tp-sight-read-description', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
+              h('div', { id: 'tp-sight-read-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
                 __alloT('stem.typingpractice.shows_the_full_passage_for_this_many_s', 'Shows the full passage for this many seconds before typing starts. Helps students who benefit from reading first, then producing. The student can skip the countdown at any time.')),
               h('div', { role: 'group', 'aria-labelledby': 'tp-sight-read-label', 'aria-describedby': 'tp-sight-read-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
                 [null, 3, 5, 8, 12].map(function(opt) {
@@ -14691,7 +14691,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
             },
               h('div', { id: 'tp-rest-break-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.rest_break_nudge', 'Rest-break nudge')),
-              h('div', { id: 'tp-rest-break-description', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
+              h('div', { id: 'tp-rest-break-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
                 __alloT('stem.typingpractice.after_this_many_minutes_of_active_typi', 'After this many minutes of active typing (paused time not counted), show a gentle reminder to take a break. Fires once per drill. Off by default.')),
               h('div', { role: 'group', 'aria-labelledby': 'tp-rest-break-label', 'aria-describedby': 'tp-rest-break-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
                 [null, 5, 10, 15, 20].map(function(opt) {
@@ -14731,7 +14731,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
             },
               h('div', { id: 'tp-visual-theme-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.visual_theme', 'Visual theme')),
-              h('div', { id: 'tp-visual-theme-description', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
+              h('div', { id: 'tp-visual-theme-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
                 __alloT('stem.typingpractice.swap_the_whole_look_of_the_tool_high_c', 'Swap the whole look of the tool. High-contrast mode overrides themes. Kawaii is a light theme; the others are dark variants.')),
               h('div', { role: 'group', 'aria-labelledby': 'tp-visual-theme-label', 'aria-describedby': 'tp-visual-theme-description', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
                 THEME_OPTIONS.map(function(opt) {
@@ -14798,7 +14798,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
             },
               h('div', { id: 'tp-accent-color-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.accent_color', 'Accent color')),
-              h('div', { id: 'tp-accent-color-description', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
+              h('div', { id: 'tp-accent-color-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
                 __alloT('stem.typingpractice.swap_the_highlight_color_used_for_the_', 'Swap the highlight color used for the current character, buttons, and milestones. For students who find blue too cold or want warmer tones for focus. High-contrast mode overrides this.')),
               h('div', { role: 'group', 'aria-labelledby': 'tp-accent-color-label', 'aria-describedby': 'tp-accent-color-description', style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
                 [
@@ -14903,7 +14903,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { padding: '14px 0', borderBottom: '1px solid ' + palette.border }
             },
               h('div', { id: 'tp-pace-target-label', style: { fontSize: '14px', fontWeight: 600, color: palette.text, marginBottom: '2px' } }, __alloT('stem.typingpractice.pace_target_optional_rhythm_reference', 'Pace target (optional rhythm reference)')),
-              h('div', { id: 'tp-pace-target-description', style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
+              h('div', { id: 'tp-pace-target-description', style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4', marginBottom: '10px' } },
                 __alloT('stem.typingpractice.a_soft_pulsing_dot_on_the_drill_screen', 'A soft pulsing dot on the drill screen marks a steady rhythm. There is NO penalty for going slower — this is a reference, not a deadline. Helpful for motor-planning. Off by default.')),
               h('div', { role: 'group', 'aria-labelledby': 'tp-pace-target-label', 'aria-describedby': 'tp-pace-target-description', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
                 [null, 10, 15, 20, 25, 30, 40].map(function(opt) {
@@ -14948,10 +14948,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
             },
               h('div', {
-                style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 }
+                style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 }
               }, __alloT('stem.typingpractice.your_goals_student', 'Your goals (student)')),
               h('p', {
-                style: { fontSize: '11px', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' }
+                style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' }
               }, __alloT('stem.typingpractice.this_is_your_space_why_are_you_practic', 'This is your space. Why are you practicing? What\'s your target for today? Separate from the clinician\'s IEP goal.')),
 
               // Motivation statement
@@ -15070,7 +15070,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       upd('dailyGoal', null);
                       clearGoalDraft('dailySessions');
                       clearGoalDraft('dailyWpm'); setAnnounceText(__alloTPT('stem.typingpractice.sr_today_s_goal_cleared', 'Today\'s goal cleared.')); },
-                    style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '11px', padding: '8px 12px' })
+                    style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '8px 12px' })
                   }, __alloT('stem.typingpractice.clear', 'Clear today\'s goal')) : null
                 ),
                 h('div', { id: 'tp-daily-goal-help', style: { fontSize: '12px', color: palette.textMute, marginTop: '6px', fontStyle: 'italic' } },
@@ -15090,11 +15090,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
             },
               h('div', {
-                style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 }
+                style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 }
               }, __alloT('stem.typingpractice.clinician_teacher', 'Clinician / teacher')),
               h('p', {
                 id: 'tp-clinician-help',
-                style: { fontSize: '11px', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' }
+                style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' }
               }, __alloT('stem.typingpractice.set_an_iep_style_goal_here_it_shows_up', 'Set an IEP-style goal here. It shows up on the drill screen and pre-fills the progress report. Only needed if you\'re generating formal progress notes.')),
 
               // Student name
@@ -15311,7 +15311,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   setAnnounceText(__alloTPT('stem.typingpractice.sr_iep_goal_and_notes_cleared', 'IEP goal and notes cleared.'));
                 },
                 style: Object.assign({}, secondaryBtnStyle(palette), {
-                  marginTop: '10px', fontSize: '11px', padding: '6px 10px'
+                  marginTop: '10px', fontSize: '0.75rem', padding: '6px 10px'
                 })
               }, __alloT('stem.typingpractice.clear_iep_goal', 'Clear IEP goal')) : null
             ),
@@ -15332,10 +15332,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
             },
               h('div', {
-                style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 }
+                style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 }
               }, __alloT('stem.typingpractice.profile_import_export', 'Profile import / export')),
               h('p', {
-                style: { fontSize: '11px', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' }
+                style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' }
               }, __alloT('stem.typingpractice.save_the_accommodations_iep_goal_audio', 'Save the accommodations + IEP goal + audio theme + keyboard layout to JSON, or load a profile from another device. Does NOT copy session history — that stays per student.')),
 
               h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' } },
@@ -15383,7 +15383,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       });
                     }
                   },
-                  style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '11px', padding: '7px 12px' })
+                  style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '7px 12px' })
                 }, __alloT('stem.typingpractice.export_profile', '📤 Export profile')),
 
                 h('button', {
@@ -15452,7 +15452,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     };
                     inp.click();
                   },
-                  style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '11px', padding: '7px 12px' })
+                  style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '7px 12px' })
                 }, __alloT('stem.typingpractice.import_profile', '📥 Import profile'))
               ),
 
@@ -15467,7 +15467,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   borderTop: '1px solid ' + palette.border
                 }
               },
-                h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '8px', fontStyle: 'italic', lineHeight: '1.5' } },
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '8px', fontStyle: 'italic', lineHeight: '1.5' } },
                   __alloT('stem.typingpractice.full_backup_includes_sessions_personal', 'Full backup includes sessions, personal best, mastery, error heatmap, keyboard layout, both libraries, and any unfinished private resume draft — the whole student record. Use this before clearing browser data or switching devices.')),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
                   h('button', {
@@ -15510,7 +15510,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         setAnnounceText('Full backup export failed. ' + (e.message || 'Unknown error.'));
                       }
                     },
-                    style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '11px', padding: '7px 12px' })
+                    style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '7px 12px' })
                   }, __alloT('stem.typingpractice.full_backup', '💾 Full backup')),
 
                   h('button', {
@@ -15576,7 +15576,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       };
                       inp.click();
                     },
-                    style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '11px', padding: '7px 12px' })
+                    style: Object.assign({}, secondaryBtnStyle(palette), { fontSize: '0.75rem', padding: '7px 12px' })
                   }, __alloT('stem.typingpractice.restore_backup', '♻ Restore backup')),
 
                   // Clear all — last option, guarded.
@@ -15596,7 +15596,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       setAnnounceText(__alloTPT('stem.typingpractice.sr_all_typing_practice_data_permanently_cleared', 'All Typing Practice data permanently cleared.'));
                     },
                     style: Object.assign({}, secondaryBtnStyle(palette), {
-                      fontSize: '11px', padding: '7px 12px',
+                      fontSize: '0.75rem', padding: '7px 12px',
                       borderColor: palette.danger, color: palette.danger
                     })
                   }, __alloT('stem.typingpractice.clear_all_data', '🗑 Clear all data'))
@@ -15722,7 +15722,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 border: '1px solid ' + palette.border
               }
             },
-              h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px', fontWeight: 700 } }, __alloT('stem.typingpractice.mastery_tree', 'Mastery tree')),
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px', fontWeight: 700 } }, __alloT('stem.typingpractice.mastery_tree', 'Mastery tree')),
               h('div', {
                 style: {
                   display: 'flex',
@@ -15893,7 +15893,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // this-week activity to compare against.
                 thisWk.length > 0 ? h('div', {
                   style: {
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     color: palette.textDim,
                     paddingTop: '12px',
                     borderTop: '1px solid ' + palette.border,
@@ -16012,7 +16012,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   borderLeft: '3px solid ' + palette.success
                 }
               },
-                h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
                   header),
                 h('ul', {
                   style: {
@@ -16069,7 +16069,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' } },
                   h('h3', {
                     id: 'tp-iep-hit-rate-title',
-                    style: { margin: 0, fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }
+                    style: { margin: 0, fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }
                   }, 'IEP goal hit rate - last ' + recent.length + ' benchmark checks'),
                   h('p', {
                     style: { margin: 0, fontSize: '14px', color: palette.text, fontVariantNumeric: 'tabular-nums' }
@@ -16086,7 +16086,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 h('p', {
                   id: 'tp-iep-hit-rate-help',
-                  style: { fontSize: '11px', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' }
+                  style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' }
                 }, 'Target: ' + state.iepGoal.targetWpm + ' net WPM' + (state.iepGoal.targetAccuracy ? ' at ' + state.iepGoal.targetAccuracy + ' percent accuracy' : '') + ' on benchmark checks. Circle = met; square = not met. Oldest is on the left.'),
                 h('div', {
                   'aria-hidden': 'true',
@@ -16115,7 +16115,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }, 'View goal session details'),
                   h('div', { className: 'tp-table-scroll', style: { marginTop: '4px' } },
                     h('table', {
-                      style: { width: '100%', minWidth: '520px', borderCollapse: 'collapse', color: palette.textDim, fontSize: '11px', fontVariantNumeric: 'tabular-nums' }
+                      style: { width: '100%', minWidth: '520px', borderCollapse: 'collapse', color: palette.textDim, fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums' }
                     },
                       h('caption', { className: 'tp-sr-only' }, 'IEP goal results for the last ' + recent.length + ' benchmark checks'),
                       h('thead', null,
@@ -16160,13 +16160,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             },
               h('h3', {
                 id: 'tp-report-filters-title',
-                style: { margin: '0 0 8px', fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }
+                style: { margin: '0 0 8px', fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 }
               }, 'Report filters ' + (filterRangeInvalid ? '(date range needs correction)' : (filterActive ? ('(' + sessions.length + ' of ' + allSessions.length + ' sessions)') : '(all sessions)'))),
 
               // Quick-date preset chips — one-click ranges for common IEP windows
               h('div', { role: 'group', 'aria-label': __alloTPT('stem.typingpractice.a11y_quick_date_ranges', 'Quick date ranges'), style: { marginBottom: '10px' } },
                 h('details', { 'data-tp-quick-date-ranges': 'true' },
-                  h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: '11px', fontWeight: 700, color: palette.textMute } }, __alloTPT('stem.typingpractice.a11y_quick_date_ranges', 'Quick date ranges') + ' (6)'),
+                  h('summary', { style: { cursor: 'pointer', listStylePosition: 'inside', fontSize: '0.75rem', fontWeight: 700, color: palette.textMute } }, __alloTPT('stem.typingpractice.a11y_quick_date_ranges', 'Quick date ranges') + ' (6)'),
                   h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px' } },
                 [
                   { id: 'all',   label: 'All', compute: function() { return { s: '', e: '' }; } },
@@ -16209,7 +16209,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       border: '1px solid ' + (isActive ? palette.accent : palette.border),
                       background: isActive ? palette.accent : 'transparent',
                       color: isActive ? (palette.onAccent || '#0f172a') : palette.textDim,
-                      fontSize: '11px',
+                      fontSize: '0.75rem',
                       fontWeight: isActive ? 700 : 500,
                       cursor: 'pointer',
                       fontFamily: 'inherit'
@@ -16290,7 +16290,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   type: 'button',
                   onClick: clearProgressFilters,
                   style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '11px', padding: '6px 12px'
+                    fontSize: '0.75rem', padding: '6px 12px'
                   })
                 }, __alloT('stem.typingpractice.clear_2', '✕ Clear')) : null,
                 h('div', { style: { fontSize: '12px', color: palette.textMute, marginLeft: 'auto', fontStyle: 'italic' } },
@@ -16299,7 +16299,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               filterRangeInvalid ? h('div', {
                 id: 'tp-filter-range-error',
                 role: 'alert',
-                style: { marginTop: '10px', color: palette.danger, fontSize: '11px', lineHeight: '1.45', fontWeight: 600 }
+                style: { marginTop: '10px', color: palette.danger, fontSize: '0.75rem', lineHeight: '1.45', fontWeight: 600 }
               }, 'The From date must be on or before the To date. Adjust either date to continue.') : null
             ) : null,
 
@@ -16329,7 +16329,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }
             },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '10px', flexWrap: 'wrap' } },
-                h('h3', { id: 'tp-session-trend-title', style: { margin: 0, fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 } },
+                h('h3', { id: 'tp-session-trend-title', style: { margin: 0, fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 } },
                   (function() {
                     var tm = state.theme || 'default';
                     var tail = compareMode ? '. Select 2 sessions to compare' : '. Select a session for details';
@@ -16544,7 +16544,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       minWidth: '480px',
                       borderCollapse: 'collapse',
                       color: palette.text,
-                      fontSize: '11px',
+                      fontSize: '0.75rem',
                       lineHeight: '1.45'
                     }
                   },
@@ -16672,7 +16672,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       }
                     }, '✕')
                   ),
-                  h('div', { style: { color: palette.textMute, fontSize: '11px', marginBottom: '8px' } },
+                  h('div', { style: { color: palette.textMute, fontSize: '0.75rem', marginBottom: '8px' } },
                     new Date(d.date).toLocaleString()
                   ),
                   h('dl', { 'aria-label': __alloTPT('stem.typingpractice.a11y_session_metrics', 'Session metrics'), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '8px', margin: '0 0 8px' } },
@@ -16688,16 +16688,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       );
                     })
                   ),
-                  d.pausedSec ? h('div', { style: { color: palette.textMute, fontSize: '11px', marginBottom: '4px' } },
+                  d.pausedSec ? h('div', { style: { color: palette.textMute, fontSize: '0.75rem', marginBottom: '4px' } },
                     'Paused breaks: ' + formatDuration(d.pausedSec) + ' (excluded from the pace metric)'
                   ) : null,
-                  accs.length > 0 ? h('div', { style: { color: palette.textMute, fontSize: '11px', marginBottom: '4px' } },
+                  accs.length > 0 ? h('div', { style: { color: palette.textMute, fontSize: '0.75rem', marginBottom: '4px' } },
                     '🏅 Accommodations: ' + accs.join(', ')
                   ) : null,
-                  d.inputMethods && d.inputMethods.length ? h('div', { style: { color: palette.textMute, fontSize: '11px', marginBottom: '4px' } },
+                  d.inputMethods && d.inputMethods.length ? h('div', { style: { color: palette.textMute, fontSize: '0.75rem', marginBottom: '4px' } },
                     'Input: ' + d.inputMethods.join(', ')
                   ) : null,
-                  d.practiceMode ? h('div', { style: { color: palette.textMute, fontSize: '11px', marginBottom: '4px' } },
+                  d.practiceMode ? h('div', { style: { color: palette.textMute, fontSize: '0.75rem', marginBottom: '4px' } },
                     'Mistake response: ' + (d.practiceMode === 'keep-going' ? 'Keep going' : 'Correct as you go')
                   ) : null,
                   d.mistakeEvents && d.mistakeEvents.length ? (function() {
@@ -16709,17 +16709,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       );
                     };
                     return h('details', { style: { margin: '8px 0', padding: '8px 10px', border: '1px solid ' + palette.border, borderRadius: '7px' } },
-                      h('summary', { style: { minHeight: '44px', display: 'flex', alignItems: 'center', color: palette.accent, fontSize: '11px', fontWeight: 700, cursor: 'pointer' } },
+                      h('summary', { style: { minHeight: '44px', display: 'flex', alignItems: 'center', color: palette.accent, fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' } },
                         'Review ' + detailGroups.length + ' mistake position' + (detailGroups.length === 1 ? '' : 's')
                       ),
-                      h('ol', { style: { margin: '4px 0 0', paddingLeft: '20px', color: palette.textDim, fontSize: '11px' } },
+                      h('ol', { style: { margin: '4px 0 0', paddingLeft: '20px', color: palette.textDim, fontSize: '0.75rem' } },
                         visibleDetailGroups.map(function(group, index) { return renderDetailMistake(group, index, 'detail-mistake-'); })
                       ),
                       detailGroups.length > visibleDetailGroups.length ? h('details', { style: { marginTop: '7px', borderTop: '1px solid ' + palette.border, paddingTop: '4px' } },
                         h('summary', { style: { minHeight: '44px', display: 'flex', alignItems: 'center', color: palette.accent, fontSize: '12px', fontWeight: 700, cursor: 'pointer' } },
                           'Show remaining ' + (detailGroups.length - visibleDetailGroups.length) + ' position' + (detailGroups.length - visibleDetailGroups.length === 1 ? '' : 's')
                         ),
-                        h('ol', { start: visibleDetailGroups.length + 1, style: { margin: '4px 0 0', paddingLeft: '20px', color: palette.textDim, fontSize: '11px' } },
+                        h('ol', { start: visibleDetailGroups.length + 1, style: { margin: '4px 0 0', paddingLeft: '20px', color: palette.textDim, fontSize: '0.75rem' } },
                           detailGroups.slice(visibleDetailGroups.length).map(function(group, index) { return renderDetailMistake(group, index, 'detail-extra-mistake-'); })
                         )
                       ) : null,
@@ -16734,15 +16734,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       }, '📋 Copy mistake review')
                     );
                   })() : null,
-                  d.measurementComparable === false ? h('div', { role: 'note', style: { color: palette.warn, fontSize: '11px', fontWeight: 600, marginBottom: '4px' } },
+                  d.measurementComparable === false ? h('div', { role: 'note', style: { color: palette.warn, fontSize: '0.75rem', fontWeight: 600, marginBottom: '4px' } },
                     'Assisted practice - excluded from comparative performance metrics'
                   ) : null,
-                  d.measurementComparable !== false && d.metricComparable === false ? h('div', { role: 'note', style: { color: palette.accent, fontSize: '11px', fontWeight: 600, marginBottom: '4px' } },
+                  d.measurementComparable !== false && d.metricComparable === false ? h('div', { role: 'note', style: { color: palette.accent, fontSize: '0.75rem', fontWeight: 600, marginBottom: '4px' } },
                     'Character-rate result - CPM shown for context; excluded from WPM comparisons'
                   ) : null,
-                  d.isNewBest ? h('div', { style: { color: palette.success, fontSize: '11px', fontWeight: 600 } }, __alloT('stem.typingpractice.personal_best', '⭐ Personal best')) : null,
-                  d.masteryAdvanced ? h('div', { style: { color: palette.success, fontSize: '11px', fontWeight: 600 } }, '🌟 Mastery tier advanced to ' + d.newMasteryLevel) : null,
-                  d.goalMet ? h('div', { style: { color: palette.success, fontSize: '11px', fontWeight: 600 } }, '🎯 IEP goal met' + (d.firstGoalMet ? ' (first time)' : '')) : null,
+                  d.isNewBest ? h('div', { style: { color: palette.success, fontSize: '0.75rem', fontWeight: 600 } }, __alloT('stem.typingpractice.personal_best', '⭐ Personal best')) : null,
+                  d.masteryAdvanced ? h('div', { style: { color: palette.success, fontSize: '0.75rem', fontWeight: 600 } }, '🌟 Mastery tier advanced to ' + d.newMasteryLevel) : null,
+                  d.goalMet ? h('div', { style: { color: palette.success, fontSize: '0.75rem', fontWeight: 600 } }, '🎯 IEP goal met' + (d.firstGoalMet ? ' (first time)' : '')) : null,
 
                   // Retrospective editing — a clinician or student can edit
                   // note / tag / reflection after the session ends. Useful when
@@ -16858,7 +16858,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           background: palette.surface,
                           border: '1px solid ' + palette.border,
                           color: palette.text,
-                          fontSize: '11px',
+                          fontSize: '0.75rem',
                           fontFamily: fontFamily,
                           lineHeight: '1.5',
                           boxSizing: 'border-box',
@@ -16890,7 +16890,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   }
                   var deltaStr = delta === null ? '—' : (delta > 0 ? '+' : '') + delta + (isPercent ? '%' : '');
                   return h('tr', { key: 'cmp-' + label },
-                    h('th', { scope: 'row', style: { padding: '4px 8px', color: palette.textMute, fontSize: '11px', fontWeight: 600, textAlign: 'left' } }, label),
+                    h('th', { scope: 'row', style: { padding: '4px 8px', color: palette.textMute, fontSize: '0.75rem', fontWeight: 600, textAlign: 'left' } }, label),
                     h('td', { style: { padding: '4px 8px', color: palette.text, fontVariantNumeric: 'tabular-nums', textAlign: 'right' } }, valueA),
                     h('td', { style: { padding: '4px 8px', color: palette.text, fontVariantNumeric: 'tabular-nums', textAlign: 'right' } }, valueB),
                     h('td', { style: { padding: '4px 8px', color: deltaColor, fontVariantNumeric: 'tabular-nums', textAlign: 'right', fontWeight: 700 } }, deltaStr)
@@ -16911,7 +16911,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     borderRadius: '10px'
                   }
                 },
-                  h('h4', { id: 'tp-session-comparison-title', style: { margin: '0 0 10px', fontSize: '11px', color: palette.success, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
+                  h('h4', { id: 'tp-session-comparison-title', style: { margin: '0 0 10px', fontSize: '0.75rem', color: palette.success, textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700 } },
                     __alloT('stem.typingpractice.session_comparison_older_newer', '⇆ Session comparison (older → newer)')),
                   h('table', { style: { width: '100%', minWidth: '520px', borderCollapse: 'collapse', fontSize: '12px' } },
                     h('caption', { className: 'sr-only' }, 'Comparison of two Typing Practice sessions'),
@@ -16936,7 +16936,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     )
                   ),
                   (a.note || b.note) ? h('div', {
-                    style: { marginTop: '10px', paddingTop: '8px', borderTop: '1px solid ' + palette.border, fontSize: '11px', color: palette.textDim }
+                    style: { marginTop: '10px', paddingTop: '8px', borderTop: '1px solid ' + palette.border, fontSize: '0.75rem', color: palette.textDim }
                   },
                     a.note ? h('div', { style: { marginBottom: '4px' } },
                       h('span', { style: { color: palette.textMute, fontWeight: 600 } }, __alloT('stem.typingpractice.a_note', 'A note: ')),
@@ -16969,10 +16969,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             },
               h('h3', {
                 id: 'tp-cpm-trend-title',
-                style: { margin: '0 0 6px', fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }
+                style: { margin: '0 0 6px', fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }
               }, 'Character-rate progress · CPM'),
               h('p', {
-                style: { margin: '0 0 12px', color: palette.textMute, fontSize: '11px', lineHeight: '1.5' }
+                style: { margin: '0 0 12px', color: palette.textMute, fontSize: '0.75rem', lineHeight: '1.5' }
               }, 'These sessions measure characters per minute. They remain separate from WPM baselines and comparisons, but your practice progress still counts.'),
               h('div', {
                 role: 'img',
@@ -17002,7 +17002,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'aria-label': __alloTPT('stem.typingpractice.a11y_character_rate_session_data', 'Character-rate session data'),
                   style: { overflowX: 'auto', paddingTop: '6px' }
                 },
-                  h('table', { style: { width: '100%', minWidth: '420px', borderCollapse: 'collapse', color: palette.text, fontSize: '11px', lineHeight: '1.45' } },
+                  h('table', { style: { width: '100%', minWidth: '420px', borderCollapse: 'collapse', color: palette.text, fontSize: '0.75rem', lineHeight: '1.45' } },
                     h('caption', { className: 'sr-only' }, 'Last ' + cpmTrend.length + ' character-rate typing sessions. These values are CPM and are not WPM comparable.'),
                     h('thead', null,
                       h('tr', null,
@@ -17046,7 +17046,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   border: '1px solid ' + palette.border
                 }
               },
-                h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
                   (function() {
                     var tm = state.theme || 'default';
                     if (tm === 'steampunk') return '⚙ Grand gear-snag atlas · all-time · ' + analysis.totalErrors + ' total';
@@ -17056,7 +17056,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     if (tm === 'neutral')   return 'Error heatmap · all-time · ' + analysis.totalErrors;
                     return 'Error heatmap · all-time · ' + analysis.totalErrors + ' total errors';
                   })()),
-                h('p', { style: { fontSize: '11px', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
+                h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
                   (function() {
                     var tm = state.theme || 'default';
                     if (tm === 'steampunk') return 'Deeper shades mark the snags. This is no reproach — it is the workshop map that shows where effort earns its return.';
@@ -17072,7 +17072,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 analysis.totalErrors > 0 ? h('div', {
                   style: { marginTop: '16px' }
                 },
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, marginBottom: '6px', fontWeight: 600 } }, (function() {
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '6px', fontWeight: 600 } }, (function() {
                     var tm = state.theme || 'default';
                     if (tm === 'steampunk') return 'Snags by finger';
                     if (tm === 'cyberpunk') return '[ERR-BY-FINGER]';
@@ -17095,7 +17095,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     borderRadius: '8px'
                   }
                 },
-                  h('div', { style: { fontSize: '11px', color: palette.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } }, __alloT('stem.typingpractice.coaching', '🧭 Coaching')),
+                  h('div', { style: { fontSize: '0.75rem', color: palette.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '8px' } }, __alloT('stem.typingpractice.coaching', '🧭 Coaching')),
                   h('ul', { style: { margin: 0, padding: '0 0 0 18px', fontSize: '12px', color: palette.textDim, lineHeight: '1.6' } },
                     analysis.hints.map(function(hint, idx) {
                       return h('li', { key: 'hint-' + idx, style: { marginBottom: '4px' } }, hint);
@@ -17113,7 +17113,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       flexWrap: 'wrap'
                     }
                   },
-                    h('div', { style: { fontSize: '11px', color: palette.textDim, flex: '1 1 200px' } },
+                    h('div', { style: { fontSize: '0.75rem', color: palette.textDim, flex: '1 1 200px' } },
                       h('strong', { style: { color: palette.text } }, __alloT('stem.typingpractice.recommended_drill', '🎯 Recommended drill: ')),
                       DRILLS[analysis.recommendedDrill.id].name + ' — ' + analysis.recommendedDrill.reason
                     ),
@@ -17125,7 +17125,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         disabled: !recUnlocked,
                         onClick: function() { if (recUnlocked) startDrill(analysis.recommendedDrill.id); },
                         style: Object.assign({}, primaryBtnStyle(palette), {
-                          fontSize: '11px', padding: '6px 12px',
+                          fontSize: '0.75rem', padding: '6px 12px',
                           opacity: recUnlocked ? 1 : 0.5,
                           cursor: recUnlocked ? 'pointer' : 'not-allowed'
                         }),
@@ -17149,7 +17149,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 border: '1px solid ' + palette.border
               }
             },
-              h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
                 __alloT('stem.typingpractice.practice_calendar_last_30_days', 'Practice calendar · last 30 days')),
               renderPracticeCalendar(allSessions, palette)
             ) : null,
@@ -17201,7 +17201,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     id: 'tp-history-title',
                     style: {
                       margin: 0,
-                      fontSize: '11px',
+                      fontSize: '0.75rem',
                       color: palette.textMute,
                       textTransform: 'uppercase',
                       letterSpacing: '0.08em',
@@ -17243,7 +17243,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       background: palette.bg,
                       border: '1px solid ' + palette.border,
                       color: palette.text,
-                      fontSize: '11px',
+                      fontSize: '0.75rem',
                       fontFamily: fontFamily,
                       flex: '1 1 180px'
                     }
@@ -17255,7 +17255,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     style: Object.assign({}, secondaryBtnStyle(palette), {
                       minHeight: '44px',
                       padding: '8px 12px',
-                      fontSize: '11px',
+                      fontSize: '0.75rem',
                       flex: '0 0 auto'
                     })
                   }, 'Clear') : null
@@ -17286,14 +17286,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 },
                   h('strong', { id: 'tp-history-empty-title', style: { color: palette.text } },
                     'No note matches'),
-                  h('p', { style: { margin: '4px 0 10px', fontSize: '11px' } },
+                  h('p', { style: { margin: '4px 0 10px', fontSize: '0.75rem' } },
                     'Try another phrase or clear the note search. Progress filters remain unchanged.'),
                   h('button', {
                     type: 'button',
                     onClick: clearHistoryNoteSearch,
                     style: Object.assign({}, secondaryBtnStyle(palette), {
                       minHeight: '44px',
-                      fontSize: '11px'
+                      fontSize: '0.75rem'
                     })
                   }, 'Clear note search')
                 ) : historySessions.slice().reverse().map(function(s, idx) {
@@ -17383,9 +17383,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   border: '1px solid ' + palette.border
                 }
               },
-                h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
                   __alloT('stem.typingpractice.top_error_keys_by_drill_all_time', 'Top error keys by drill · all-time')),
-                h('p', { style: { fontSize: '11px', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
+                h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
                   __alloT('stem.typingpractice.different_drills_surface_different_wea', 'Different drills surface different weaknesses. Use this to pick drills that target specific problem keys.')),
                 h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
                   drillIds.map(function(drillId) {
@@ -17423,7 +17423,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                               background: palette.surface,
                               border: '1px solid ' + palette.border,
                               fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                              fontSize: '11px',
+                              fontSize: '0.75rem',
                               color: palette.text
                             }
                           },
@@ -17449,15 +17449,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 border: '1px solid ' + palette.border
               }
             },
-              h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } }, __alloT('stem.typingpractice.accommodation_badges', 'Accommodation badges')),
-              h('p', { style: { fontSize: '11px', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
+              h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } }, __alloT('stem.typingpractice.accommodation_badges', 'Accommodation badges')),
+              h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 10px 0', lineHeight: '1.5' } },
                 __alloT('stem.typingpractice.these_celebrate_trying_accommodations_', 'These celebrate trying accommodations — not hiding them. Using what helps is strength, not weakness.')),
               h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                 state.accommodationBadges.map(function(b) {
                   return h('span', {
                     key: 'badge-' + b,
                     style: {
-                      fontSize: '11px',
+                      fontSize: '0.75rem',
                       padding: '4px 10px',
                       borderRadius: '999px',
                       background: palette.warn,
@@ -17505,8 +17505,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 role: 'region',
                 'aria-label': (efficacy.length === 1 ? __alloT('stem.typingpractice.a11y_acc_efficacy_one', 'Accommodation efficacy chart, {count} accommodation compared') : __alloT('stem.typingpractice.a11y_acc_efficacy_many', 'Accommodation efficacy chart, {count} accommodations compared')).replace('{count}', efficacy.length)
               },
-                h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px', fontWeight: 700 } }, __alloT('stem.typingpractice.accommodation_efficacy', 'Accommodation efficacy')),
-                h('p', { style: { fontSize: '11px', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' } },
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px', fontWeight: 700 } }, __alloT('stem.typingpractice.accommodation_efficacy', 'Accommodation efficacy')),
+                h('p', { style: { fontSize: '0.75rem', color: palette.textMute, margin: '0 0 14px 0', lineHeight: '1.5' } },
                   __alloT('stem.typingpractice.average_wpm_with_each_accommodation_on', 'Actual average WPM with each accommodation on vs off, using comparable sessions only. Pasted practice is excluded. Drill mix can still confound, so use the per-drill report breakdown for high-stakes decisions.')),
                 efficacy.map(function(row, idx) {
                   var withBarPct = Math.min(100, Math.round((row.avgWpmWith / maxBarWpm) * 100));
@@ -17524,7 +17524,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '6px', flexWrap: 'wrap', gap: '6px' }
                     },
                       h('span', { style: { fontSize: '13px', fontWeight: 600, color: palette.text } }, row.label),
-                      h('span', { style: { fontSize: '11px', color: palette.textMute } },
+                      h('span', { style: { fontSize: '0.75rem', color: palette.textMute } },
                         row.sessionsWith + ' with / ' + row.sessionsWithout + ' without')
                     ),
                     // "With" bar
@@ -17537,7 +17537,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       },
                         h('div', { style: { width: withBarPct + '%', height: '100%', background: palette.accent, transition: 'width 240ms ease', borderRadius: '4px' } })
                       ),
-                      h('span', { style: { fontSize: '11px', color: palette.text, width: '58px', fontFamily: 'ui-monospace, Menlo, Consolas, monospace' } },
+                      h('span', { style: { fontSize: '0.75rem', color: palette.text, width: '58px', fontFamily: 'ui-monospace, Menlo, Consolas, monospace' } },
                         row.avgWpmWith + ' WPM')
                     ),
                     // "Without" bar uses the actual average from comparable sessions.
@@ -17550,11 +17550,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       },
                         h('div', { style: { width: withoutBarPct + '%', height: '100%', background: palette.textMute, opacity: 0.65, borderRadius: '4px' } })
                       ),
-                      h('span', { style: { fontSize: '11px', color: palette.text, width: '58px', fontFamily: 'ui-monospace, Menlo, Consolas, monospace' } }, row.avgWpmWithout + ' WPM')
+                      h('span', { style: { fontSize: '0.75rem', color: palette.text, width: '58px', fontFamily: 'ui-monospace, Menlo, Consolas, monospace' } }, row.avgWpmWithout + ' WPM')
                     ),
                     // Delta + interpretation line
                     h('div', {
-                      style: { fontSize: '11px', color: dC, marginTop: '6px', fontStyle: 'italic' }
+                      style: { fontSize: '0.75rem', color: dC, marginTop: '6px', fontStyle: 'italic' }
                     },
                       'WPM difference ' + (row.wpmDelta >= 0 ? '+' : '') + row.wpmDelta +
                       ' · accuracy ' + row.avgAccWith + '% with vs ' + row.avgAccWithout + '% without (' +
@@ -17576,7 +17576,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 border: '1px solid ' + palette.border
               }
             },
-              h('h3', { id: 'tp-progress-report-title', style: { margin: '0 0 10px', fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 } }, __alloT('stem.typingpractice.progress_report_iep_ready', 'Progress report (IEP-ready)')),
+              h('h3', { id: 'tp-progress-report-title', style: { margin: '0 0 10px', fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 } }, __alloT('stem.typingpractice.progress_report_iep_ready', 'Progress report (IEP-ready)')),
               h('textarea', {
                 id: 'tp-generated-progress-report',
                 readOnly: true,
@@ -17627,7 +17627,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     });
                   },
                   style: Object.assign({}, primaryBtnStyle(palette), {
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     padding: '7px 12px'
                   })
                 }, __alloT('stem.typingpractice.copy_report', '📋 Copy report')),
@@ -17641,7 +17641,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     printIEPReport(report, state.studentName || '', addToast);
                   },
                   style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     padding: '7px 12px'
                   })
                 }, __alloT('stem.typingpractice.print_report', '🖨 Print report')),
@@ -17654,7 +17654,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       : 'Progress CSV download could not start. Please try again.');
                   },
                   style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     padding: '7px 12px'
                   })
                 }, __alloT('stem.typingpractice.download_csv', '📥 Download CSV')),
@@ -17669,7 +17669,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     });
                   },
                   style: Object.assign({}, secondaryBtnStyle(palette), {
-                    fontSize: '11px',
+                    fontSize: '0.75rem',
                     padding: '7px 12px'
                   }),
                   title: __alloT('stem.typingpractice.copy_a_2_4_sentence_plain_language_sum', 'Copy a 2-4 sentence plain-language summary for a parent email')
@@ -17696,7 +17696,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('button', {
                 type: 'button',
                 onClick: function() { go('menu'); },
-                style: Object.assign({}, primaryBtnStyle(palette), { marginTop: '12px', fontSize: '11px', padding: '8px 14px' })
+                style: Object.assign({}, primaryBtnStyle(palette), { marginTop: '12px', fontSize: '0.75rem', padding: '8px 14px' })
               }, 'Choose a drill')
             ) : null,
 
@@ -17719,7 +17719,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('button', {
                 type: 'button',
                 onClick: clearProgressFilters,
-                style: Object.assign({}, secondaryBtnStyle(palette), { marginTop: '10px', fontSize: '11px', padding: '6px 12px' })
+                style: Object.assign({}, secondaryBtnStyle(palette), { marginTop: '10px', fontSize: '0.75rem', padding: '6px 12px' })
               }, __alloT('stem.typingpractice.clear_filters', '✕ Clear filters'))
             ) : null
           );
@@ -17893,7 +17893,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       }
                     }, 'NEW') : null
                   ),
-                  h('div', { style: { fontSize: '11px', color: palette.textMute, fontVariantNumeric: 'tabular-nums', flexShrink: 0 } },
+                  h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontVariantNumeric: 'tabular-nums', flexShrink: 0 } },
                     entry.date ? new Date(entry.date).toLocaleDateString() : 'earned'
                   )
                 );
@@ -17929,7 +17929,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 background: 'transparent',
                 border: '1px dashed ' + palette.border,
                 color: palette.textMute,
-                fontSize: '11px'
+                fontSize: '0.75rem'
               };
               if (tm === 'cyberpunk') { chipBase.borderRadius = '2px'; chipBase.fontFamily = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'; }
               else if (tm === 'kawaii') { chipBase.borderStyle = 'solid'; chipBase.borderRadius = '999px'; }
@@ -17943,7 +17943,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   borderTop: '1px solid ' + palette.border
                 }
               },
-                h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '10px', fontWeight: 700 } },
                   headerText),
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
                   // Each chip now carries a 'X / Y' progress suffix so
@@ -18134,7 +18134,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   border: '1px solid ' + palette.border
                 }
               },
-                h('div', { style: { fontSize: '11px', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px', fontWeight: 700 } },
+                h('div', { style: { fontSize: '0.75rem', color: palette.textMute, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '10px', fontWeight: 700 } },
                   section.heading),
                 h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
                   section.items.map(function(item, i) {
@@ -18153,7 +18153,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                               border: '1px solid ' + palette.border,
                               borderRadius: '4px',
                               fontFamily: 'ui-monospace, monospace',
-                              fontSize: '11px',
+                              fontSize: '0.75rem',
                               color: palette.text
                             }
                           }, k);
@@ -18167,7 +18167,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }),
 
             h('p', {
-              style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.5', marginTop: '20px', fontStyle: 'italic' }
+              style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.5', marginTop: '20px', fontStyle: 'italic' }
             }, __alloT('stem.typingpractice.accommodation_toggles_on_the_drill_int', 'Accommodation toggles on the drill-intro screen are fully keyboard-reachable via Tab — no mouse required for any part of this tool.'))
           );
         }
@@ -19934,7 +19934,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return h('div', {
       id: id,
       className: 'tp-field-error',
-      style: { marginTop: '5px', color: palette.danger || '#dc2626', fontSize: '11px', lineHeight: '1.4' }
+      style: { marginTop: '5px', color: palette.danger || '#dc2626', fontSize: '0.75rem', lineHeight: '1.4' }
     }, message);
   }
 
@@ -23392,7 +23392,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       (unlocked && preview) ? h('div', {
         className: 'tp-drill-preview',
         style: {
-          fontSize: '11px',
+          fontSize: '0.75rem',
           color: palette.textMute,
           fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
           padding: '4px 8px',
@@ -23420,7 +23420,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           else                         label = '🌱 never tried';
           return h('div', {
             style: {
-              fontSize: '11px',
+              fontSize: '0.75rem',
               color: palette.accent,
               marginTop: 'auto',
               fontWeight: 600,
@@ -23430,7 +23430,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }, label);
         }
         return h('div', {
-          style: { fontSize: '11px', color: palette.textDim, marginTop: 'auto', fontVariantNumeric: 'tabular-nums', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }
+          style: { fontSize: '0.75rem', color: palette.textDim, marginTop: 'auto', fontVariantNumeric: 'tabular-nums', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }
         },
           stats.bestWpm !== null ? h('span', null,
             h('span', {
@@ -23466,7 +23466,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       })() : null,
       // On locked cards: surface the specific threshold needed to unlock.
       (!unlocked && unlockHint) ? h('div', {
-        style: { fontSize: '11px', color: palette.warn, marginTop: 'auto', fontStyle: 'italic' }
+        style: { fontSize: '0.75rem', color: palette.warn, marginTop: 'auto', fontStyle: 'italic' }
       }, '→ ' + unlockHint) : null
       ), // close the inner <button>
       // ★ Favorite toggle — overlaid in the top-right of the card, outside
@@ -23580,7 +23580,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }, title),
         h('div', {
           id: idBase + '-description',
-          style: { fontSize: '11px', color: palette.textMute, lineHeight: '1.4' }
+          style: { fontSize: '0.75rem', color: palette.textMute, lineHeight: '1.4' }
         }, descr)
       ),
       h('button', {

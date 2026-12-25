@@ -82,7 +82,7 @@ function normalizeLocalizedDigits(str) {
   return out;
 }
 
-const CHROME_STRIP_ATTR_RE = /\bdata-allo-(?:lang-switcher|translation-note|audio-bar|bilingual-review|bi-en-pane|low-vision-bar|retranslate-flag)(?=[\s=/>]|$)|\bid\s*=\s*(?:"(?:allo-reader-bar|allo-lv-bar)"|'(?:allo-reader-bar|allo-lv-bar)'|(?:allo-reader-bar|allo-lv-bar)(?=[\s/>]|$))/i;
+const CHROME_STRIP_ATTR_RE = /\bdata-allo-(?:lang-switcher|translation-note|audio-bar|bilingual-review|bi-en-pane|low-vision-bar|udl-bar|udl-mask|karaoke|nocost-qa|advisory-banner|review-chrome|review-banner|framing-banner|retranslate-flag)(?=[\s=/>]|$)|\bid\s*=\s*(?:"(?:allo-reader-bar|allo-lv-bar|allo-udl-mask)"|'(?:allo-reader-bar|allo-lv-bar|allo-udl-mask)'|(?:allo-reader-bar|allo-lv-bar|allo-udl-mask)(?=[\s/>]|$))|\bclass\s*=\s*(?:"[^"]*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^"]*"|'[^']*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^']*')/i;
 const VOID_HTML_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const RTL_PHYSICAL_CSS_RE = /(?:^|[\s;{])(?:(?:border-(?:left|right)(?:-(?:width|color|style))?|padding-(?:left|right)|margin-(?:left|right))\s*:|text-align\s*:\s*(?:left|right)\b)/i;
 
@@ -678,7 +678,7 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
       : '';
 
   if (/<\/head>/i.test(out)) {
-    out = out.replace(/<\/head>/i, switcherCss + '\n</head>');
+    out = out.replace(/<\/head>/i, () => switcherCss + '\n</head>');
   } else {
     out = switcherCss + '\n' + out;
   }
@@ -687,11 +687,11 @@ function injectLanguageSwitcherBar(html, { currentLang = 'en', availableLangs = 
   // Place right after <nav class="skip-nav">...</nav> if present (avoid nested <nav>),
   // else after a legacy bare .skip-link, else right after <body>.
   if (/(<nav\b[^>]*class="[^"]*\bskip-nav\b[^"]*"[^>]*>[\s\S]*?<\/nav>)/i.test(out)) {
-    out = out.replace(/(<nav\b[^>]*class="[^"]*\bskip-nav\b[^"]*"[^>]*>[\s\S]*?<\/nav>)/i, '$1\n' + block);
+    out = out.replace(/(<nav\b[^>]*class="[^"]*\bskip-nav\b[^"]*"[^>]*>[\s\S]*?<\/nav>)/i, (_m, g1) => g1 + '\n' + block);
   } else if (/(<a\b[^>]*class="[^"]*skip-link[^"]*"[^>]*>[\s\S]*?<\/a>)/i.test(out)) {
-    out = out.replace(/(<a\b[^>]*class="[^"]*skip-link[^"]*"[^>]*>[\s\S]*?<\/a>)/i, '$1\n' + block);
+    out = out.replace(/(<a\b[^>]*class="[^"]*skip-link[^"]*"[^>]*>[\s\S]*?<\/a>)/i, (_m, g1) => g1 + '\n' + block);
   } else if (/<body\b[^>]*>/i.test(out)) {
-    out = out.replace(/(<body\b[^>]*>)/i, '$1\n' + block);
+    out = out.replace(/(<body\b[^>]*>)/i, (_m, g1) => g1 + '\n' + block);
   } else {
     out = block + '\n' + out;
   }
@@ -728,7 +728,7 @@ function injectBilingualReviewEditor(html, { currentLang = 'es', sourceEnglishHr
 
   const biCss = [
     '<style data-allo-bi-css="1">',
-    '.allo-bi-wrap{max-width:960px;margin:0 auto 1rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;direction:ltr;text-align:left;color:#0f172a;}',
+    '.allo-bi-wrap{max-width:960px;margin:0 auto 1rem;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;direction:ltr;text-align:start;color:#0f172a;}',
     '.allo-bi-bar{display:flex;flex-wrap:wrap;align-items:center;gap:0.55rem 0.75rem;padding:0.65rem 0.9rem;background:#f0fdfa;border:1.5px solid #0f766e;border-radius:8px;}',
     '.allo-bi-title{font-weight:800;color:#115e59;font-size:0.9rem;margin-right:auto;}',
     '.allo-bi-btn{display:inline-flex;align-items:center;gap:0.35rem;padding:0.42rem 0.85rem;border-radius:6px;border:1.5px solid #0f766e;background:#ffffff;color:#115e59;font-weight:700;font-size:0.86rem;cursor:pointer;min-height:36px;}',
@@ -749,7 +749,7 @@ function injectBilingualReviewEditor(html, { currentLang = 'es', sourceEnglishHr
     'body.allo-bi-editing [data-allo-bi-editable="1"]{outline:1.5px dashed #0f766e;outline-offset:3px;border-radius:3px;background:#f0fdfa;}',
     'body.allo-bi-editing [data-allo-bi-editable="1"]:focus{outline:2.5px solid #1d4ed8;background:#fefce8;}',
     'body.allo-bi-split main{max-width:none!important;}',
-    '.allo-bi-en-pane{box-sizing:border-box;max-width:960px;margin:0 auto 1rem;padding:0 1.05rem 0.9rem;background:#f8fafc;border:1.5px solid #475569;border-radius:8px;direction:ltr;text-align:left;max-height:420px;overflow-y:auto;}',
+    '.allo-bi-en-pane{box-sizing:border-box;max-width:960px;margin:0 auto 1rem;padding:0 1.05rem 0.9rem;background:#f8fafc;border:1.5px solid #475569;border-radius:8px;direction:ltr;text-align:start;max-height:420px;overflow-y:auto;}',
     '.allo-bi-en-pane-head{position:sticky;top:0;z-index:2;background:#f8fafc;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.45rem 0.75rem;border-bottom:1px solid #cbd5e1;padding:0.65rem 0 0.5rem;margin-bottom:0.65rem;}',
     '.allo-bi-en-pane-head strong{font-size:0.92rem;color:#0f172a;}',
     '.allo-bi-en-pane-actions{display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem 0.7rem;}',
@@ -897,7 +897,7 @@ var rBtn=$('allo-bi-reset-btn');if(rBtn)rBtn.addEventListener('click',function()
   baselines.forEach(function(orig,el){el.textContent=orig;});updateStatus();
 });
 var enBtn=$('allo-bi-en-btn'),enPane=$('allo-bi-en-pane'),enBody=$('allo-bi-en-body'),syncBtn=$('allo-bi-sync-btn'),syncNote=$('allo-bi-sync-note');
-var EN_STRIP_SEL='script,style,iframe,object,embed,base,noscript,template,[data-allo-lang-switcher],[data-allo-audio-bar],[data-allo-brf-link],[data-allo-epub-link],[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-low-vision-bar],[data-allo-translation-note],[data-allo-plain-note],[data-allo-review-chrome],#allo-reader-bar,#allo-reader-ruler,#allo-reader-style,#allo-reader-script,#allo-ka-style,#allo-ka-script,.allo-ka-bar,.allo-ka-audios,.alloflow-audio-downloads,.alloflow-reading-tools-shell,.alloflow-anno-colors,#alloflow-reader-line,#alloflow-reader-mask,.alloflow-export-save-tools,#allo-lv-bar,.allo-lv-bar,.allo-img-controls,.allo-audio-bar,.allo-alt-bar,.allo-download-bar,.allo-skip-link,a.skip-link,audio,video';
+var EN_STRIP_SEL='script,style,iframe,object,embed,base,noscript,template,meta[http-equiv="refresh" i],meta[http-equiv="content-security-policy" i],link[href^="http" i],link[href^="//"],[data-allo-lang-switcher],[data-allo-audio-bar],[data-allo-brf-link],[data-allo-epub-link],[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-low-vision-bar],[data-allo-translation-note],[data-allo-plain-note],[data-allo-review-chrome],#allo-reader-bar,#allo-reader-ruler,#allo-reader-style,#allo-reader-script,#allo-ka-style,#allo-ka-script,.allo-ka-bar,.allo-ka-audios,.alloflow-audio-downloads,.alloflow-reading-tools-shell,.alloflow-anno-colors,#alloflow-reader-line,#alloflow-reader-mask,.alloflow-export-save-tools,#allo-lv-bar,.allo-lv-bar,.allo-img-controls,.allo-audio-bar,.allo-alt-bar,.allo-download-bar,.allo-skip-link,a.skip-link,audio,video';
 var CHROME_SKIP='[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-lang-switcher],[data-allo-translation-note],[data-allo-plain-note],[data-allo-low-vision-bar],[data-allo-review-chrome],#allo-reader-bar,#allo-reader-ruler,#allo-lv-bar,.allo-lv-bar';
 function topLevelMatches(root,sel){
   var nodes=root?root.querySelectorAll(sel):[],out=[];
@@ -1005,7 +1005,7 @@ if(enBtn&&enPane){
     document.body.classList.toggle('allo-bi-split',show);
     if(show&&!enLoaded){
       enLoaded=true;
-      fetch(EN_HREF).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(html){
+      fetch(EN_HREF,{credentials:'same-origin'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(html){
         var doc=new DOMParser().parseFromString(html,'text/html');
         var m=doc.querySelector('main')||doc.body;
         if(m){
@@ -1015,8 +1015,11 @@ if(enBtn&&enPane){
           for(var j=0;j<allEls.length;j++){
             var attrs=allEls[j].attributes;
             for(var k=attrs.length-1;k>=0;k--){
-              var an=attrs[k].name.toLowerCase(),av=String(attrs[k].value||'').trim();
-              if(/^on/.test(an)||((an==='href'||an==='src'||an==='xlink:href'||an==='action'||an==='formaction')&&/^(?:javascript|vbscript|data:text\\/html):/i.test(av))){
+              var an=attrs[k].name.toLowerCase(),av=String(attrs[k].value||'').trim(),norm=av.replace(/[\\u0000-\\u0020]+/g,'');
+              if(/^on/.test(an)||an==='srcdoc'||an==='ping'){allEls[j].removeAttribute(attrs[k].name);continue;}
+              if(an==='style'&&(/(?:expression\\s*\\(|javascript:|vbscript:|-moz-binding|@import)/i.test(av)||/url\\s*\\(\\s*["']?\\s*(?:https?:|\\/\\/|file:|javascript:|data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);))/i.test(av))){allEls[j].removeAttribute(attrs[k].name);continue;}
+              if(an==='srcset'&&/(?:javascript|vbscript|file):|^\\s*(?:https?:)?\\/\\//i.test(av)){allEls[j].removeAttribute(attrs[k].name);continue;}
+              if((an==='href'||an==='src'||an==='poster'||an==='xlink:href'||an==='action'||an==='formaction')&&(/^(?:javascript|vbscript|file):/i.test(norm)||/^data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm))){
                 allEls[j].removeAttribute(attrs[k].name);
               }
             }
@@ -1036,7 +1039,8 @@ if(enBtn&&enPane){
         var fbP=document.createElement('p');
         fbP.appendChild(document.createTextNode('Inline English preview requires HTTP/HTTPS hosting. '));
         var fbA=document.createElement('a');
-        if(!/^(?:javascript|vbscript|data:text\\/html):/i.test(String(EN_HREF||'').trim())){fbA.setAttribute('href',EN_HREF);}
+        var cleanEnHref=String(EN_HREF||'').trim().replace(/[\\u0000-\\u0020]+/g,'');
+        if(cleanEnHref&&!/^(?:javascript|vbscript|data|file):/i.test(cleanEnHref)){fbA.setAttribute('href',EN_HREF);}
         fbA.setAttribute('target','_blank');fbA.setAttribute('rel','noopener noreferrer');
         fbA.textContent='Open English source in a new tab';
         fbP.appendChild(fbA);fbP.appendChild(document.createTextNode('.'));
@@ -1101,7 +1105,7 @@ if(dlHtml)dlHtml.addEventListener('click',function(){
     var thead=document.createElement('thead'),hrow=document.createElement('tr');
     ['Block','Before','After'].forEach(function(lbl){
       var th=document.createElement('th');th.setAttribute('scope','col');
-      th.style.cssText='text-align:left;border-bottom:1px solid #94a3b8;padding:4px;';
+      th.style.cssText='text-align:start;border-bottom:1px solid #94a3b8;padding:4px;';
       th.textContent=lbl;hrow.appendChild(th);
     });
     thead.appendChild(hrow);tbl.appendChild(thead);
@@ -1148,17 +1152,17 @@ if(dlDiff)dlDiff.addEventListener('click',function(){
 
   // Insert directly after the unsigned translation draft banner if present, else after switcher nav or <body>
   if (/(<div\b[^>]*data-allo-translation-note="true"[^>]*>[\s\S]*?<\/div>)/i.test(out)) {
-    out = out.replace(/(<div\b[^>]*data-allo-translation-note="true"[^>]*>[\s\S]*?<\/div>)/i, '$1\n' + biSection);
+    out = out.replace(/(<div\b[^>]*data-allo-translation-note="true"[^>]*>[\s\S]*?<\/div>)/i, (_m, g1) => g1 + '\n' + biSection);
   } else if (/(<nav\b[^>]*data-allo-lang-switcher="1"[^>]*>[\s\S]*?<\/nav>)/i.test(out)) {
-    out = out.replace(/(<nav\b[^>]*data-allo-lang-switcher="1"[^>]*>[\s\S]*?<\/nav>)/i, '$1\n' + biSection);
+    out = out.replace(/(<nav\b[^>]*data-allo-lang-switcher="1"[^>]*>[\s\S]*?<\/nav>)/i, (_m, g1) => g1 + '\n' + biSection);
   } else if (/<body\b[^>]*>/i.test(out)) {
-    out = out.replace(/(<body\b[^>]*>)/i, '$1\n' + biSection);
+    out = out.replace(/(<body\b[^>]*>)/i, (_m, g1) => g1 + '\n' + biSection);
   } else {
     out = biSection + '\n' + out;
   }
 
   if (/<\/body>/i.test(out)) {
-    out = out.replace(/<\/body>/i, biScript + '\n</body>');
+    out = out.replace(/<\/body>/i, () => biScript + '\n</body>');
   } else {
     out = out + '\n' + biScript;
   }

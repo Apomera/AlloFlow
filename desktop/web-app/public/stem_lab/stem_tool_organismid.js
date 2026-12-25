@@ -391,6 +391,685 @@
     })).join('\n\n');
   }
 
+  // ── Quantitative Dichotomous Entropy & UPGMA Morphological Clade Engine ───
+  var ORGANISM_MORPHOLOGY_TAXA = [
+    { id: 'amanita', name: 'Amanita', group: 'Fungi', traits: { bilateralSymmetry: 0, chitinWall: 1, chlorophyll: 0, jointedLegs: 0, trueGills: 1, volvaCup: 1, vascularTissue: 0, wings: 0, calcifiedShell: 0 } },
+    { id: 'agaricus', name: 'Agaricus', group: 'Fungi', traits: { bilateralSymmetry: 0, chitinWall: 1, chlorophyll: 0, jointedLegs: 0, trueGills: 1, volvaCup: 0, vascularTissue: 0, wings: 0, calcifiedShell: 0 } },
+    { id: 'daucus', name: 'Daucus', group: 'Plantae', traits: { bilateralSymmetry: 0, chitinWall: 0, chlorophyll: 1, jointedLegs: 0, trueGills: 0, volvaCup: 0, vascularTissue: 1, wings: 0, calcifiedShell: 0 } },
+    { id: 'moss', name: 'Bryophyta', group: 'Plantae', traits: { bilateralSymmetry: 0, chitinWall: 0, chlorophyll: 1, jointedLegs: 0, trueGills: 0, volvaCup: 0, vascularTissue: 0, wings: 0, calcifiedShell: 0 } },
+    { id: 'danaus', name: 'Danaus', group: 'Animalia', traits: { bilateralSymmetry: 1, chitinWall: 1, chlorophyll: 0, jointedLegs: 1, trueGills: 0, volvaCup: 0, vascularTissue: 0, wings: 1, calcifiedShell: 0 } },
+    { id: 'latrodectus', name: 'Latrodectus', group: 'Animalia', traits: { bilateralSymmetry: 1, chitinWall: 1, chlorophyll: 0, jointedLegs: 1, trueGills: 0, volvaCup: 0, vascularTissue: 0, wings: 0, calcifiedShell: 0 } },
+    { id: 'micrurus', name: 'Micrurus', group: 'Animalia', traits: { bilateralSymmetry: 1, chitinWall: 0, chlorophyll: 0, jointedLegs: 0, trueGills: 0, volvaCup: 0, vascularTissue: 0, wings: 0, calcifiedShell: 0 } },
+    { id: 'conus', name: 'Conus', group: 'Animalia', traits: { bilateralSymmetry: 1, chitinWall: 0, chlorophyll: 0, jointedLegs: 0, trueGills: 0, volvaCup: 0, vascularTissue: 0, wings: 0, calcifiedShell: 1 } }
+  ];
+
+  var ORGANISM_TRAIT_LABELS = {
+    bilateralSymmetry: 'Bilateral symmetry',
+    chitinWall: 'Chitin structure',
+    chlorophyll: 'Chlorophyll plastids',
+    jointedLegs: 'Jointed appendages',
+    trueGills: 'Blade-like true gills',
+    volvaCup: 'Basal volva cup',
+    vascularTissue: 'Vascular vessels',
+    wings: 'Paired wings',
+    calcifiedShell: 'Calcified shell'
+  };
+
+  var ORGANISM_TAXA_PRESETS = [
+    { id: 'all8', label: 'All 8 Field Taxa', ids: ['amanita', 'agaricus', 'daucus', 'moss', 'danaus', 'latrodectus', 'micrurus', 'conus'] },
+    { id: 'fungi_plants', label: 'Fungi & Plants (4)', ids: ['amanita', 'agaricus', 'daucus', 'moss'] },
+    { id: 'animals', label: 'Animals (4)', ids: ['danaus', 'latrodectus', 'micrurus', 'conus'] }
+  ];
+
+  function _oidLog2(x) { return x > 0 ? Math.log(x) / Math.LN2 : 0; }
+
+  function _oidShannonEntropy(counts) {
+    var total = 0;
+    for (var i = 0; i < counts.length; i++) if (counts[i] > 0) total += counts[i];
+    if (total <= 0) return 0;
+    var H = 0;
+    for (var j = 0; j < counts.length; j++) {
+      if (counts[j] > 0) {
+        var p = counts[j] / total;
+        H -= p * _oidLog2(p);
+      }
+    }
+    return Math.abs(H) < 1e-12 ? 0 : H;
+  }
+
+  function _oidExtractTraits(taxon) {
+    if (!taxon || typeof taxon !== 'object') return {};
+    if (taxon.traits && typeof taxon.traits === 'object') return taxon.traits;
+    var out = {};
+    var skip = { id: 1, name: 1, label: 1, group: 1, class: 1, rank: 1, tier: 1 };
+    var ks = Object.keys(taxon);
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i];
+      if (!skip[k] && (typeof taxon[k] === 'number' || typeof taxon[k] === 'boolean' || typeof taxon[k] === 'string')) {
+        out[k] = taxon[k];
+      }
+    }
+    return out;
+  }
+
+  function _oidTruthyTrait(v) {
+    if (typeof v === 'boolean') return v;
+    if (typeof v === 'number') return v > 0;
+    if (typeof v === 'string') {
+      var lo = v.toLowerCase();
+      return lo !== '' && lo !== '0' && lo !== 'false' && lo !== 'no' && lo !== 'absent';
+    }
+    return false;
+  }
+
+  function _oidBuildUpgma(names, distMatrix) {
+    var n = names.length;
+    if (n === 0) return { root: null, merges: [], leafOrder: [] };
+    if (n === 1) {
+      var single = { id: 'leaf-0', name: names[0], members: [names[0]], height: 0, left: null, right: null, leaf: true };
+      return { root: single, merges: [], leafOrder: [names[0]] };
+    }
+    var clusters = [];
+    for (var i = 0; i < n; i++) {
+      clusters.push({
+        id: 'leaf-' + i,
+        name: names[i],
+        members: [names[i]],
+        indices: [i],
+        height: 0,
+        left: null,
+        right: null,
+        leaf: true
+      });
+    }
+    var dMat = [];
+    for (var r = 0; r < n; r++) {
+      dMat[r] = [];
+      for (var c = 0; c < n; c++) dMat[r][c] = distMatrix[r][c];
+    }
+    var merges = [];
+    var step = 0;
+    while (clusters.length > 1) {
+      var bestA = 0, bestB = 1, bestD = Infinity;
+      for (var a = 0; a < clusters.length; a++) {
+        for (var b = a + 1; b < clusters.length; b++) {
+          var d = dMat[a][b];
+          if (d < bestD - 1e-12) {
+            bestD = d;
+            bestA = a;
+            bestB = b;
+          }
+        }
+      }
+      step += 1;
+      var ca = clusters[bestA], cb = clusters[bestB];
+      var height = bestD / 2;
+      var merged = {
+        id: 'clade-' + step,
+        name: ca.members.concat(cb.members).join(' + '),
+        members: ca.members.concat(cb.members),
+        indices: ca.indices.concat(cb.indices),
+        height: height,
+        left: ca,
+        right: cb,
+        leaf: false
+      };
+      merges.push({
+        step: step,
+        left: ca.members.slice(),
+        right: cb.members.slice(),
+        distance: bestD,
+        height: height,
+        members: merged.members.slice()
+      });
+
+      // Compute UPGMA size-weighted distances to all other clusters
+      var sizeA = ca.members.length, sizeB = cb.members.length;
+      var nextClusters = [];
+      var keepIdx = [];
+      for (var k = 0; k < clusters.length; k++) {
+        if (k !== bestA && k !== bestB) {
+          nextClusters.push(clusters[k]);
+          keepIdx.push(k);
+        }
+      }
+      var nextM = nextClusters.length;
+      var nextD = [];
+      for (var ri = 0; ri < nextM + 1; ri++) nextD[ri] = new Array(nextM + 1).fill(0);
+      for (var r1 = 0; r1 < nextM; r1++) {
+        for (var c1 = 0; c1 < nextM; c1++) {
+          nextD[r1][c1] = dMat[keepIdx[r1]][keepIdx[c1]];
+        }
+        var dNew = (sizeA * dMat[bestA][keepIdx[r1]] + sizeB * dMat[bestB][keepIdx[r1]]) / (sizeA + sizeB);
+        nextD[r1][nextM] = dNew;
+        nextD[nextM][r1] = dNew;
+      }
+      nextClusters.push(merged);
+      clusters = nextClusters;
+      dMat = nextD;
+    }
+
+    var leafOrder = [];
+    (function collectLeaves(node) {
+      if (!node) return;
+      if (node.leaf) { leafOrder.push(node.name); return; }
+      collectLeaves(node.left);
+      collectLeaves(node.right);
+    })(clusters[0]);
+
+    return { root: clusters[0], merges: merges, leafOrder: leafOrder };
+  }
+
+  function computeDichotomousEntropy(opts) {
+    opts = opts && typeof opts === 'object' ? opts : {};
+    var rawTaxa = Array.isArray(opts.taxa) && opts.taxa.length > 0 ? opts.taxa : ORGANISM_MORPHOLOGY_TAXA;
+    var classKey = typeof opts.classKey === 'string' && opts.classKey ? opts.classKey : null;
+    var taxa = rawTaxa.filter(function (tx) { return tx && typeof tx === 'object'; }).map(function (tx, idx) {
+      return {
+        id: String(tx.id || tx.name || ('taxon-' + idx)),
+        name: String(tx.name || tx.id || ('Taxon ' + (idx + 1))),
+        label: classKey ? String(tx[classKey] != null ? tx[classKey] : 'unknown') : String(tx.id || tx.name || ('taxon-' + idx)),
+        traits: _oidExtractTraits(tx)
+      };
+    });
+    var n = taxa.length;
+    if (n === 0) {
+      return {
+        taxaCount: 0,
+        taxaNames: [],
+        entropyBeforeBits: 0,
+        conditionalEntropyBits: 0,
+        informationGainBits: 0,
+        selectedTraitKey: null,
+        bestTraitKey: null,
+        maxInformationGainBits: 0,
+        traitRankings: [],
+        jaccardSimilarityMatrix: [],
+        jaccardDistanceMatrix: [],
+        hammingDistanceMatrix: [],
+        dendrogram: { root: null, merges: [], leafOrder: [] }
+      };
+    }
+
+    var traitKeySet = Object.create(null);
+    for (var ti = 0; ti < n; ti++) {
+      var ks = Object.keys(taxa[ti].traits);
+      for (var ki = 0; ki < ks.length; ki++) traitKeySet[ks[ki]] = true;
+    }
+    var traitKeys = Object.keys(traitKeySet).sort();
+
+    // Base Shannon entropy H(Y) over class labels (unique taxon ids by default -> log2(N))
+    function labelEntropy(subset) {
+      var freq = Object.create(null);
+      for (var s = 0; s < subset.length; s++) {
+        var lb = subset[s].label;
+        freq[lb] = (freq[lb] || 0) + 1;
+      }
+      var cts = Object.keys(freq).map(function (k) { return freq[k]; });
+      return _oidShannonEntropy(cts);
+    }
+
+    var entropyBeforeBits = labelEntropy(taxa);
+    var traitRankings = traitKeys.map(function (tk) {
+      var buckets = Object.create(null);
+      for (var i = 0; i < n; i++) {
+        var rawVal = Object.prototype.hasOwnProperty.call(taxa[i].traits, tk) ? taxa[i].traits[tk] : 0;
+        var valKey = typeof rawVal === 'boolean' ? (rawVal ? '1' : '0') : String(rawVal);
+        if (!buckets[valKey]) buckets[valKey] = [];
+        buckets[valKey].push(taxa[i]);
+      }
+      var bucketKeys = Object.keys(buckets).sort();
+      var condH = 0;
+      var partitions = bucketKeys.map(function (vk) {
+        var grp = buckets[vk];
+        var frac = grp.length / n;
+        var hBranch = labelEntropy(grp);
+        condH += frac * hBranch;
+        return {
+          value: vk,
+          count: grp.length,
+          fraction: frac,
+          branchEntropyBits: hBranch,
+          taxaNames: grp.map(function (g) { return g.name; })
+        };
+      });
+      var ig = Math.max(0, entropyBeforeBits - condH);
+      return {
+        traitKey: tk,
+        label: ORGANISM_TRAIT_LABELS[tk] || tk,
+        entropyBeforeBits: entropyBeforeBits,
+        conditionalEntropyBits: condH,
+        informationGainBits: ig,
+        partitions: partitions
+      };
+    });
+
+    traitRankings.sort(function (a, b) {
+      if (Math.abs(b.informationGainBits - a.informationGainBits) > 1e-12) {
+        return b.informationGainBits - a.informationGainBits;
+      }
+      return a.traitKey < b.traitKey ? -1 : (a.traitKey > b.traitKey ? 1 : 0);
+    });
+
+    var best = traitRankings[0] || null;
+    var requestedKey = typeof opts.traitKey === 'string' && opts.traitKey ? opts.traitKey : null;
+    var selected = requestedKey
+      ? (traitRankings.filter(function (r) { return r.traitKey === requestedKey; })[0] || best)
+      : best;
+
+    // Pairwise Jaccard similarity & Hamming / Jaccard morphological distance matrices
+    var jaccardSim = [];
+    var jaccardDist = [];
+    var hammingDist = [];
+    var numTraits = Math.max(1, traitKeys.length);
+    for (var r = 0; r < n; r++) {
+      jaccardSim[r] = [];
+      jaccardDist[r] = [];
+      hammingDist[r] = [];
+      for (var c = 0; c < n; c++) {
+        if (r === c) {
+          jaccardSim[r][c] = 1;
+          jaccardDist[r][c] = 0;
+          hammingDist[r][c] = 0;
+        } else {
+          var inter = 0, uni = 0, mismatches = 0;
+          for (var tIdx = 0; tIdx < traitKeys.length; tIdx++) {
+            var key = traitKeys[tIdx];
+            var vr = taxa[r].traits[key];
+            var vc = taxa[c].traits[key];
+            var br = _oidTruthyTrait(vr);
+            var bc = _oidTruthyTrait(vc);
+            if (br && bc) inter += 1;
+            if (br || bc) uni += 1;
+            if (String(vr == null ? 0 : (typeof vr === 'boolean' ? (vr ? 1 : 0) : vr)) !== String(vc == null ? 0 : (typeof vc === 'boolean' ? (vc ? 1 : 0) : vc))) {
+              mismatches += 1;
+            }
+          }
+          var js = uni === 0 ? 1 : inter / uni;
+          jaccardSim[r][c] = js;
+          jaccardDist[r][c] = 1 - js;
+          hammingDist[r][c] = mismatches / numTraits;
+        }
+      }
+    }
+
+    var taxaNames = taxa.map(function (tx) { return tx.name; });
+    var dendrogram = _oidBuildUpgma(taxaNames, hammingDist);
+
+    return {
+      taxaCount: n,
+      taxaNames: taxaNames,
+      traitKeys: traitKeys,
+      entropyBeforeBits: entropyBeforeBits,
+      conditionalEntropyBits: selected ? selected.conditionalEntropyBits : entropyBeforeBits,
+      informationGainBits: selected ? selected.informationGainBits : 0,
+      selectedTraitKey: selected ? selected.traitKey : null,
+      selectedTrait: selected,
+      bestTraitKey: best ? best.traitKey : null,
+      maxInformationGainBits: best ? best.informationGainBits : 0,
+      traitRankings: traitRankings,
+      jaccardSimilarityMatrix: jaccardSim,
+      jaccardDistanceMatrix: jaccardDist,
+      hammingDistanceMatrix: hammingDist,
+      dendrogram: dendrogram
+    };
+  }
+
+  function OrganismIdEntropyCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'oident';
+
+    var themeName = (props && props.isContrast) || (props && props.theme === 'contrast')
+      ? 'contrast'
+      : (((props && props.isDark) || (props && props.theme === 'dark')) ? 'dark' : 'light');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+
+    var stPreset = useState('all8'), presetId = stPreset[0], setPresetId = stPreset[1];
+    var stTrait = useState('bilateralSymmetry'), traitKey = stTrait[0], setTraitKey = stTrait[1];
+    var stMode = useState('ig'), viewMode = stMode[0], setViewMode = stMode[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var presetObj = ORGANISM_TAXA_PRESETS.filter(function (p) { return p.id === presetId; })[0] || ORGANISM_TAXA_PRESETS[0];
+    var activeTaxa = ORGANISM_MORPHOLOGY_TAXA.filter(function (tx) { return presetObj.ids.indexOf(tx.id) !== -1; });
+    var analysis = computeDichotomousEntropy({ taxa: activeTaxa, traitKey: traitKey });
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function graphSamples() {
+      if (viewMode === 'dendrogram') {
+        var merges = analysis.dendrogram.merges || [];
+        return merges.map(function (m, idx) {
+          return { x: idx + 1, y: Number(m.distance.toFixed(3)) };
+        });
+      }
+      return analysis.traitRankings.map(function (r, idx) {
+        return { x: idx + 1, y: Number(r.informationGainBits.toFixed(3)) };
+      });
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var samples = graphSamples();
+      var label = viewMode === 'dendrogram'
+        ? 'UPGMA morphological clade merge distances'
+        : 'Dichotomous key Shannon information gain by trait (bits)';
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: label, xLabel: 'Rank', yLabel: viewMode === 'dendrogram' ? 'Hamming distance' : 'Information Gain (bits)' });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = 'Candidate set has ' + analysis.taxaCount + ' taxa (H = ' + analysis.entropyBeforeBits.toFixed(2) +
+          ' bits). Top dichotomous splitter is ' + (ORGANISM_TRAIT_LABELS[analysis.bestTraitKey] || analysis.bestTraitKey) +
+          ' with Information Gain = ' + analysis.maxInformationGainBits.toFixed(3) + ' bits.';
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification is unavailable in this environment.');
+        return;
+      }
+      var key = 'organism-entropy-ig';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(graphSamples(), { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(920, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, cssWidth);
+      var cssH = 260;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f130e') : ((astPal && astPal.canvas) || '#ffffff'));
+      var plotBg = isContrast ? '#000000' : (isDark ? '#161b14' : '#f4f7f1');
+      var borderCol = isContrast ? '#facc15' : (isDark ? '#3b4530' : '#bfc8b5');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#e6eadf' : '#16201a');
+      var muted = isContrast ? '#facc15' : (isDark ? '#aeb6a6' : '#48544a');
+      var accent = isContrast ? '#00ff00' : (isDark ? '#66bb9d' : '#2f6b57');
+      var highlight = isContrast ? '#00ffff' : '#38bdf8';
+
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padL = viewMode === 'ig' ? 136 : 30;
+      var padR = viewMode === 'ig' ? 54 : 112;
+      var padT = 28, padB = 30;
+      var plotW = Math.max(100, cssW - padL - padR);
+      var plotH = Math.max(110, cssH - padT - padB);
+      ctx2.fillStyle = plotBg;
+      ctx2.fillRect(padL, padT, plotW, plotH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.strokeRect(padL, padT, plotW, plotH);
+
+      if (viewMode === 'ig') {
+        var rows = analysis.traitRankings.slice(0, 8);
+        var maxBits = Math.max(1.0, analysis.maxInformationGainBits);
+        var x1Bit = padL + (1.0 / maxBits) * plotW;
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
+        ctx2.strokeStyle = highlight;
+        ctx2.lineWidth = 1.3;
+        ctx2.beginPath(); ctx2.moveTo(x1Bit, padT); ctx2.lineTo(x1Bit, padT + plotH); ctx2.stroke();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+        var rowH = plotH / Math.max(1, rows.length);
+        for (var i = 0; i < rows.length; i++) {
+          var rr = rows[i];
+          var by = padT + i * rowH + 4;
+          var bh = Math.max(8, rowH - 8);
+          var bw = (rr.informationGainBits / maxBits) * plotW;
+          var isSel = rr.traitKey === analysis.selectedTraitKey;
+          ctx2.fillStyle = isSel ? highlight : accent;
+          ctx2.fillRect(padL, by, Math.max(2, bw), bh);
+          if (typeof ctx2.fillText === 'function') {
+            ctx2.fillStyle = ink;
+            ctx2.font = (isSel ? 'bold ' : '') + '11px sans-serif';
+            ctx2.textAlign = 'right';
+            ctx2.fillText(rr.label, padL - 8, by + bh * 0.72);
+            ctx2.textAlign = 'left';
+            ctx2.fillStyle = muted;
+            ctx2.fillText(rr.informationGainBits.toFixed(2) + ' b', padL + bw + 6, by + bh * 0.72);
+          }
+        }
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 11px sans-serif';
+          ctx2.textAlign = 'left';
+          ctx2.fillText('Shannon Information Gain (bits) — 1.00 bit = exact binary halving', padL, 17);
+          ctx2.fillStyle = muted;
+          ctx2.font = '10px sans-serif';
+          ctx2.fillText('0.0 bits', padL, padT + plotH + 16);
+          ctx2.textAlign = 'right';
+          ctx2.fillText(maxBits.toFixed(2) + ' bits', padL + plotW, padT + plotH + 16);
+        }
+      } else {
+        // UPGMA Morphological Dendrogram
+        var root = analysis.dendrogram.root;
+        var leaves = analysis.dendrogram.leafOrder;
+        var maxH = Math.max(0.25, root ? root.height * 1.1 : 0.5);
+        var leafYMap = Object.create(null);
+        for (var li = 0; li < leaves.length; li++) {
+          leafYMap[leaves[li]] = padT + ((li + 0.5) / Math.max(1, leaves.length)) * plotH;
+        }
+        function xForHeight(hv) {
+          return padL + plotW - (Math.max(0, Math.min(maxH, hv)) / maxH) * plotW;
+        }
+        ctx2.strokeStyle = accent;
+        ctx2.lineWidth = 2.1;
+        function drawNode(nd) {
+          if (!nd) return padT + plotH / 2;
+          if (nd.leaf) {
+            var ly = leafYMap[nd.name];
+            if (typeof ctx2.fillText === 'function') {
+              ctx2.fillStyle = ink;
+              ctx2.font = 'italic 11px Georgia, serif';
+              ctx2.textAlign = 'left';
+              ctx2.fillText(nd.name, padL + plotW + 8, ly + 4);
+            }
+            ctx2.fillStyle = highlight;
+            ctx2.beginPath(); ctx2.arc(padL + plotW, ly, 3.5, 0, Math.PI * 2); ctx2.fill();
+            return ly;
+          }
+          var yL = drawNode(nd.left);
+          var yR = drawNode(nd.right);
+          var xCur = xForHeight(nd.height);
+          var xLeft = xForHeight(nd.left.height);
+          var xRight = xForHeight(nd.right.height);
+          ctx2.strokeStyle = accent;
+          ctx2.beginPath();
+          ctx2.moveTo(xLeft, yL); ctx2.lineTo(xCur, yL);
+          ctx2.lineTo(xCur, yR); ctx2.lineTo(xRight, yR);
+          ctx2.stroke();
+          return (yL + yR) / 2;
+        }
+        drawNode(root);
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 11px sans-serif';
+          ctx2.textAlign = 'left';
+          ctx2.fillText('UPGMA Morphological Clade Dendrogram (Pairwise Hamming Distance)', padL, 17);
+          ctx2.fillStyle = muted;
+          ctx2.font = '10px sans-serif';
+          ctx2.fillText('Divergence ' + (maxH * 2).toFixed(2), padL, padT + plotH + 16);
+          ctx2.textAlign = 'right';
+          ctx2.fillText('Distance 0.00 (leaves)', padL + plotW, padT + plotH + 16);
+        }
+      }
+    }, [cssWidth, presetId, traitKey, viewMode, themeName]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#161b14' : '#ffffff');
+    var cardBorder = isContrast ? '#facc15' : (isDark ? '#3b4530' : '#bfc8b5');
+    var inkText = isContrast ? '#ffffff' : (isDark ? '#e6eadf' : '#16201a');
+    var mutedText = isContrast ? '#facc15' : (isDark ? '#aeb6a6' : '#48544a');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: (isContrast ? '2px solid ' : '1px solid ') + (active ? (isContrast ? '#00ff00' : (isDark ? '#66bb9d' : '#2f6b57')) : cardBorder),
+        background: active ? (isContrast ? '#00ff00' : (isDark ? '#66bb9d' : '#2f6b57')) : (isContrast ? '#000000' : (isDark ? '#1c2218' : '#eef2e9')),
+        color: active ? (isContrast ? '#000000' : (isDark ? '#0f130e' : '#ffffff')) : inkText
+      };
+    };
+
+    return h('section', {
+      ref: wrapRef,
+      'data-organism-entropy-lab': 'true',
+      'aria-labelledby': uid + '-heading',
+      style: { marginTop: 18, padding: 15, borderRadius: 12, background: cardBg, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, color: inkText }
+    },
+      h('h2', { id: uid + '-heading', style: { margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: inkText } },
+        'Dichotomous Key Information Gain & Morphological Dendrogram'),
+      h('p', { id: uid + '-caption', style: { margin: '0 0 10px', fontSize: 12.5, color: mutedText, lineHeight: 1.5 } },
+        'Shannon entropy H = −Σ p log2(p) measures identification uncertainty in bits. An ideal binary key question splits candidates 50/50 → 1.00 bit of Information Gain per question. Pairwise trait distances cluster taxa into UPGMA clades.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+        ORGANISM_TAXA_PRESETS.map(function (pr) {
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-organism-preset': pr.id,
+            'aria-pressed': presetId === pr.id ? 'true' : 'false',
+            onClick: function () { setPresetId(pr.id); },
+            style: btnStyle(presetId === pr.id)
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+        h('button', {
+          type: 'button',
+          'data-organism-entropy-mode': 'ig',
+          'aria-pressed': viewMode === 'ig' ? 'true' : 'false',
+          onClick: function () { setViewMode('ig'); },
+          style: btnStyle(viewMode === 'ig')
+        }, 'Information-Gain Bars'),
+        h('button', {
+          type: 'button',
+          'data-organism-entropy-mode': 'dendrogram',
+          'aria-pressed': viewMode === 'dendrogram' ? 'true' : 'false',
+          onClick: function () { setViewMode('dendrogram'); },
+          style: btnStyle(viewMode === 'dendrogram')
+        }, 'UPGMA Dendrogram'),
+        h('button', {
+          type: 'button',
+          'data-organism-entropy-describe': 'true',
+          onClick: handleDescribe,
+          style: btnStyle(false)
+        }, 'Describe Chart'),
+        h('button', {
+          type: 'button',
+          'data-organism-entropy-sonify': 'true',
+          onClick: handleSonify,
+          style: btnStyle(sonifying)
+        }, sonifying ? 'Stop Audio' : 'Sonify Chart')
+      ),
+      h('div', { style: { marginBottom: 10 } },
+        h('label', { htmlFor: uid + '-trait', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+          'Inspect morphological split trait:'),
+        h('select', {
+          id: uid + '-trait',
+          value: analysis.selectedTraitKey || '',
+          onChange: function (e) { setTraitKey(e.target.value); },
+          style: { width: '100%', maxWidth: 320, minHeight: 44, padding: '8px 10px', borderRadius: 8, background: isContrast ? '#000000' : (isDark ? '#1c2218' : '#eef2e9'), color: inkText, border: '1px solid ' + cardBorder }
+        }, analysis.traitRankings.map(function (r) {
+          return h('option', { key: r.traitKey, value: r.traitKey }, r.label + ' (' + r.informationGainBits.toFixed(2) + ' bits)');
+        }))
+      ),
+      h('canvas', {
+        ref: canvasRef,
+        'data-organism-entropy-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': uid + '-heading ' + uid + '-caption',
+        style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
+      }),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, fontSize: 12 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Initial Entropy H: '), analysis.entropyBeforeBits.toFixed(2) + ' bits'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'After Split H(Y|X): '), analysis.conditionalEntropyBits.toFixed(2) + ' bits'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Information Gain IG: '), analysis.informationGainBits.toFixed(3) + ' bits'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Best Splitter: '), ORGANISM_TRAIT_LABELS[analysis.bestTraitKey] || analysis.bestTraitKey || '—')
+      ),
+      descText ? h('p', {
+        role: 'status',
+        'data-organism-entropy-description': 'true',
+        style: { margin: '8px 0 0', fontSize: 12, color: mutedText, lineHeight: 1.45 }
+      }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloOrganismIdPure = Object.assign(window.__alloOrganismIdPure || {}, {
+      ORGANISM_MORPHOLOGY_TAXA: ORGANISM_MORPHOLOGY_TAXA,
+      ORGANISM_TRAIT_LABELS: ORGANISM_TRAIT_LABELS,
+      ORGANISM_TAXA_PRESETS: ORGANISM_TAXA_PRESETS,
+      computeDichotomousEntropy: computeDichotomousEntropy,
+      OrganismIdEntropyCanvas: OrganismIdEntropyCanvas
+    });
+  } catch (_) {}
+
   // ── The tool ──────────────────────────────────────────────────────────────
   var VIEWS = [
     ['tree', '🌳', 'Tree Explorer'],
@@ -1202,7 +1881,15 @@
             h('ul', { className: 'oid-tree', role: 'tree', 'aria-label': __alloT('stem.organismid.aria_tree', 'Tree of life'), 'aria-describedby': 'oid-tree-help' }, renderTreeNode(TREE, 0, 1, 1))
           ),
           renderDetail()
-        )
+        ),
+        h(OrganismIdEntropyCanvas, {
+          React: React,
+          isDark: dark,
+          isContrast: contrast,
+          theme: (ctx && ctx.theme) || (contrast ? 'contrast' : (dark ? 'dark' : 'light')),
+          reduceMotion: !!(ctx && ctx.reduceMotion),
+          announceToSR: ctx && ctx.announceToSR
+        })
       );
     }
 
@@ -1724,6 +2411,7 @@
     category: 'science',
     color: 'emerald',
     gradeRange: '4-12',
+    themeMode: 'native',
     aliases: ['taxonomy', 'classification', 'organism id', 'identify organism', 'linnaean', 'cladistics', 'species', 'kingdom phylum class', 'lookalikes', 'mimicry', 'dichotomous key', 'tree of life', 'genus', 'mushroom identification'],
     questDataKey: 'organismId',
     questHooks: [

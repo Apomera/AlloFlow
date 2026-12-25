@@ -7611,7 +7611,9 @@
     "simplified_reader_load_failed": "ไม่สามารถโหลดตัวอ่านข้อความปรับระดับได้",
     "video_transcript": "บทถอดเสียงวิดีโอ",
     "home": "หน้าแรก",
-    "more": "เพิ่มเติม"
+    "more": "เพิ่มเติม",
+    "focus_mode": "โหมดโฟกัส",
+    "focus": "โฟกัส"
   },
   "header": {
     "accessible": "เข้าถึงได้",
@@ -7898,7 +7900,23 @@
     "voice_diagnostics_copy_failed": "ไม่สามารถคัดลอกข้อมูลการวินิจฉัยได้",
     "voice_diagnostics_copy": "คัดลอกข้อมูลการวินิจฉัย",
     "personal_ai_available": "AI ส่วนตัวพร้อมใช้งาน",
-    "ai_tools_off": "ปิดเครื่องมือ AI"
+    "ai_tools_off": "ปิดเครื่องมือ AI",
+    "quick_jump": "ข้ามไปยังส่วนที่ต้องการ",
+    "audio_cache_cleared": "ล้างแคชการเล่นเสียงชั่วคราวแล้ว โดยยังคงคลิปบทเรียนที่บันทึกไว้และเสียงที่ดาวน์โหลดไว้",
+    "audio_cache_already_clear": "ขณะนี้ไม่มีแคชการเล่นเสียงชั่วคราวที่ใช้งานอยู่",
+    "audio_cache_ready": "พร้อมใช้งาน",
+    "audio_cache_saved": "บันทึกในอุปกรณ์แล้ว",
+    "audio_cache_not_downloaded": "ยังไม่ได้ดาวน์โหลด",
+    "audio_cache_title": "เสียงออฟไลน์และเสียงที่บันทึกไว้",
+    "audio_cache_lesson_clips": "คลิปบทเรียนที่บันทึกไว้",
+    "audio_cache_none": "ยังไม่มี",
+    "audio_cache_fast_voice": "เสียงเร็ว",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "เสียง Piper",
+    "audio_cache_saved_short": "บันทึกแล้ว",
+    "audio_cache_whisper": "อินพุต Whisper",
+    "audio_cache_storage": "พื้นที่จัดเก็บเบราว์เซอร์",
+    "audio_cache_clear_buffer": "ล้างแคชการเล่นเสียงชั่วคราว"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "สวัสดี! ฉันคือ AlloBot ฉันจะแบ่งปันเคล็ดลับระหว่างที่คุณทำงาน",
@@ -13462,7 +13480,8 @@
     "remediation_recent_cleared": "ล้างผลลัพธ์ล่าสุดแล้ว แคชการตรวจสอบ ความคืบหน้าแบบกลุ่มและรายหน้า รวมถึงไฟล์ที่ส่งออกจะแยกต่างหาก",
     "remediation_recent_clear_failed": "ไม่สามารถลบผลลัพธ์ล่าสุดบางรายการได้ โปรดตรวจสอบสิทธิ์พื้นที่จัดเก็บแล้วลองอีกครั้ง",
     "remediation_recent_deleted": "ลบผลลัพธ์นี้ออกจากงานล่าสุดแล้ว",
-    "remediation_no_recovery_download": "เปิดโหมด \"เฉพาะแท็บนี้\" อยู่ จึงไม่ได้ดาวน์โหลดไฟล์กู้คืน โปรดเปิดแท็บนี้ไว้เพื่อลองใหม่"
+    "remediation_no_recovery_download": "เปิดโหมด \"เฉพาะแท็บนี้\" อยู่ จึงไม่ได้ดาวน์โหลดไฟล์กู้คืน โปรดเปิดแท็บนี้ไว้เพื่อลองใหม่",
+    "pop_up_blocked_downloaded": "ป๊อปอัปถูกบล็อก — ดาวน์โหลด batch-remediation-dashboard.html แล้ว เพื่อให้คุณเปิดและพิมพ์ได้"
   },
   "wizard": {
     "title": "เริ่มต้นด่วน",
@@ -14478,7 +14497,12 @@
     "live_need_two_sections_four_cards": "เพิ่มการ์ดในอย่างน้อยสองส่วน โดยมี์การ์ดกิจกรรมรวมสี่ใบก่อนเริ่มกิจกรรมนักเรียน",
     "live_open_and_save": "เปิดและบันทึกแผนผังจัดระเบียบด้านภาพก่อนเริ่มกิจกรรมนักเรียน",
     "live_open_diagram_reflection": "เปิดแผนภาพที่สมบูรณ์ก่อนเริ่มการสะท้อนคิด",
-    "live_unsupported": "ไม่รองรับกิจกรรมแผนผังจัดระเบียบด้านภาพนี้"
+    "live_unsupported": "ไม่รองรับกิจกรรมแผนผังจัดระเบียบด้านภาพนี้",
+    "add_step": "เพิ่มขั้นตอน",
+    "flow_empty_hint": "เริ่มสร้างแผนผังการทำงานโดยเพิ่มขั้นตอนแรก",
+    "remove_step": "ลบขั้นตอน",
+    "remove_detail": "ลบรายละเอียด",
+    "add_detail": "เพิ่มรายละเอียด"
   },
   "faq": {
     "title": "ตัวสร้าง FAQ",
@@ -21244,7 +21268,8 @@
       "remove_text_tooltip": "นำข้อความ/ป้ายชื่อออกจากภาพนี้",
       "refine_placeholder": "เช่น ทำให้น่ารักขึ้น",
       "remove_image_aria": "ลบรูปภาพสำหรับ",
-      "upload_image_title": "อัปโหลดรูปภาพจากอุปกรณ์"
+      "upload_image_title": "อัปโหลดรูปภาพจากอุปกรณ์",
+      "read_error": "ไม่สามารถอ่านไฟล์รูปภาพได้"
     },
     "progression_label_default": "ลำดับตามขั้นตอน",
     "order_by": "เรียงตาม:",
@@ -21708,7 +21733,8 @@
     "resource_default": "สื่อการเรียนรู้",
     "assign_student_group_aria": "จัดกลุ่มให้",
     "student_offline": "ตัดการเชื่อมต่อแล้ว:",
-    "student_online": "เชื่อมต่อแล้ว:"
+    "student_online": "เชื่อมต่อแล้ว:",
+    "group_fallback": "กลุ่ม"
   },
   "roster": {
     "title": "คีย์รายชื่อชั้นเรียน",
@@ -24389,7 +24415,35 @@
     "take_home_player_word_families_di_rime_cue": "เน้นเสียงท้าย -{rime} — คำในครอบครัวเดียวกันใช้เสียงท้ายนี้ร่วมกัน",
     "take_home_player_word_families_di_sound_cue": "ฟังเสียงท้ายของแต่ละคำก่อนเลือก",
     "take_home_player_word_scramble_slow": "ฟังช้า ๆ",
-    "take_home_player_word_scramble_di_retry": "ช่องสีเขียวอยู่ถูกที่แล้ว พูดคำช้า ๆ เพื่อวางตัวอักษรที่เหลือ"
+    "take_home_player_word_scramble_di_retry": "ช่องสีเขียวอยู่ถูกที่แล้ว พูดคำช้า ๆ เพื่อวางตัวอักษรที่เหลือ",
+    "live_pace_region_aria": "การควบคุมจังหวะข้อในเซสชันสด",
+    "live_pace_on": "ครูนำจังหวะ: เปิด",
+    "live_pace_start": "เดินข้อไปพร้อมทั้งชั้นเรียน",
+    "live_pace_hint": "ให้นักเรียนที่เชื่อมต่อทุกคนอยู่ที่ข้อเสียงคำเดียวกัน",
+    "live_pace_prev_aria": "ข้อก่อนหน้าตามจังหวะ",
+    "live_pace_select_aria": "พาทั่วทั้งชั้นไปที่ข้อคำ",
+    "live_pace_next_aria": "ข้อถัดไปตามจังหวะ",
+    "live_pace_answered": "ตอบแล้ว",
+    "live_pace_synced": "ตรงกับชั้นเรียนแล้ว",
+    "live_pace_release": "ปล่อยให้ทำตามจังหวะตัวเอง",
+    "live_pace_released": "ปล่อยให้ชั้นเรียนฝึกตามจังหวะตัวเองแล้ว",
+    "live_pace_announced": "นำชั้นเรียนไปที่ข้อ {n} จาก {total}",
+    "live_pace_reveal": "เฉลยพร้อมกัน",
+    "live_pace_revealed": "เฉลยให้ทั้งชั้นแล้ว",
+    "live_pace_revealed_short": "เฉลยแล้ว",
+    "live_pace_revealed_announced": "เฉลยคำตอบให้ทั้งชั้น: {word}",
+    "live_pace_hidden_announced": "ซ่อนคำตอบบนหน้าจอนักเรียนแล้ว",
+    "present_pace_on": "นำจังหวะชั้นเรียน: เปิด",
+    "present_pace_start": "นำจังหวะชั้นเรียนตามกระดาน",
+    "student_paced_waiting": "เก่งมาก! รอครูแสดงข้อถัดไป…",
+    "student_paced_following": "กำลังตามครู · ข้อ {n} จาก {total}",
+    "student_paced_following_short": "กำลังตามครู",
+    "student_paced_moved": "ครูเลื่อนไปที่ข้อ {n} จาก {total} ใน {activity}",
+    "student_paced_moved_short": "ครูเลื่อนไปที่ข้อถัดไป",
+    "student_paced_check_together": "ตรวจคำตอบพร้อมกัน",
+    "student_paced_check_together_aria": "ตรวจคำตอบพร้อมกับครูของคุณ",
+    "student_paced_revealed_sr": "ครูเฉลยคำตอบแล้ว: {word}",
+    "student_paced_revealed_sr_short": "ครูเฉลยคำตอบเพื่อตรวจพร้อมกันแล้ว"
   },
   "escape_room": {
     "save_config": "บันทึกการตั้งค่า",
@@ -28603,7 +28657,8 @@
     "offline_note_placeholder": "เขียนข้อสรุปสำคัญของคุณและอ้างอิงรายละเอียดจาก [¶1]...",
     "source_passage_aria": "ข้อความแหล่งข้อมูลบทเรียน",
     "teachback_panel_aria": "ตรวจสอบความเชี่ยวชาญด้วยการอธิบายกลับ",
-    "teachback_placeholder": "ตามคำอธิบายของฉันเอง สิ่งนี้ทำงานได้เพราะ..."
+    "teachback_placeholder": "ตามคำอธิบายของฉันเอง สิ่งนี้ทำงานได้เพราะ...",
+    "teachback_input_label": "อธิบายใจความสำคัญด้วยคำพูดของคุณเอง"
   },
   "blueprint": {
     "title": "พิมพ์เขียวบทเรียน",
@@ -35327,7 +35382,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "เริ่มปีโครงการเพื่อใช้การดำเนินการนี้",
+      "steward_decision_insufficient": "ชั่วโมงดูแลรักษาลุ่มน้ำไม่เพียงพอ",
+      "steward_decision_choose_component": "เลือกองค์ประกอบลุ่มน้ำที่มีสิทธิ์ดำเนินการ",
+      "steward_decision_after_actions": "หลังการดำเนินการของคุณ",
+      "steward_decision_routine": "การเปลี่ยนแปลงประจำปีตามปกติ",
+      "steward_decision_event": "เหตุการณ์ประจำปี",
+      "steward_decision_difficulty": "การปรับตามระดับความยาก",
+      "steward_decision_connected": "ผลกระทบที่เชื่อมโยงกันในลุ่มน้ำ"
     },
     "optics": {
       "optics_lab": "ห้องปฏิบัติการทัศนศาสตร์"
@@ -35460,6 +35523,9 @@
       "finish": "เข้าใจแล้ว!",
       "replay": "เคล็ดลับ",
       "replay_aria": "แสดงบทเรียน"
+    },
+    "timeline": {
+      "blurb": "วางบทอ่าน — ใบความรู้ประวัติศาสตร์ ชีวประวัติ เรื่องราวการค้นพบทางวิทยาศาสตร์ — แล้ว AI จะหาเหตุการณ์ที่มีวันที่และจัดวางเป็นเส้นเวลาแบบโต้ตอบที่เลื่อนดูและไล่ทีละขั้นได้ เหมาะมากสำหรับเปลี่ยนข้อความแน่น ๆ ให้เป็นลำดับที่ชัดเจน"
     }
   },
   "behavior_lens": {
@@ -47559,7 +47625,27 @@
     "clear_student_signal": "ล้างสัญญาณจาก {name}",
     "session_count": "นักเรียนในเซสชัน: {count} คน",
     "synced_seconds": "ซิงค์ล่าสุดเมื่อ {count} วินาทีที่แล้ว",
-    "synced_minutes": "ซิงค์ล่าสุดเมื่อ {count} นาทีที่แล้ว"
+    "synced_minutes": "ซิงค์ล่าสุดเมื่อ {count} นาทีที่แล้ว",
+    "code_copied": "คัดลอกรหัสเซสชันแล้ว:",
+    "copy_code_aria": "คัดลอกรหัสเซสชัน",
+    "copy_code_title": "คัดลอกรหัสเซสชันโดยไม่ปิดแดชบอร์ดสด",
+    "connection_qr": "การเชื่อมต่อและ QR",
+    "resume_screens_title": "เปิดหน้าจอนักเรียนกลับมา",
+    "eyes_up_title": "พักหน้าจอนักเรียนพร้อมข้อความมองหน้ากระดาน",
+    "unlock_room_title": "อนุญาตให้นักเรียนใหม่เข้าร่วม",
+    "lock_room_title": "ล็อกห้องไม่ให้นักเรียนใหม่เข้าร่วม",
+    "room_locked": "ล็อกแล้ว",
+    "lock_room": "ล็อกห้อง",
+    "hand_chime_on_title": "เล่นเสียงกระดิ่งเบาๆ เมื่อนักเรียนยกมือ",
+    "hand_chime_off_title": "เปิดเสียงกระดิ่งเบาๆ เมื่อนักเรียนยกมือ",
+    "hand_chime": "เสียงยกมือ",
+    "forget_student_title": "ลบนักเรียนที่ตัดการเชื่อมต่อออกจากรายชื่อ",
+    "remove_student_title": "นำนักเรียนออกจากเซสชันสดนี้",
+    "forget_student": "ลบออก",
+    "remove_student": "นำออก",
+    "ws_paced_active": "เสียงคำแบบครูนำจังหวะ",
+    "item_label": "ข้อ",
+    "open_word_sounds": "เปิดเสียงคำ"
   },
   "live_lesson": {
     "activity_pulse": "ชีพจรกิจกรรม",
@@ -47712,7 +47798,16 @@
       "send_needs_time": "ส่งให้นักเรียนที่ต้องการเวลาเพิ่ม ({count})",
       "groups_active_summary": "ใช้งานอยู่ {count} กลุ่ม",
       "saved_presets_count": "ชุดตั้งค่าที่บันทึกไว้ {count} รายการ"
-    }
+    },
+    "debrief_saved_html": "บันทึก HTML สรุปบทเรียนแบบรักษาความเป็นส่วนตัวแล้ว",
+    "debrief_save_failed": "ไม่สามารถบันทึก HTML สรุปบทเรียนได้",
+    "debrief_copied": "คัดลอกสรุปบทเรียนแบบรักษาความเป็นส่วนตัวแล้ว",
+    "debrief_copy_failed": "ไม่สามารถคัดลอกสรุปบทเรียนได้",
+    "spoken_walkthrough": "ตัวอย่างคำบรรยาย (ส่วนตัว)",
+    "save_debrief_html_aria": "บันทึก HTML สรุปบทเรียนแบบรักษาความเป็นส่วนตัว",
+    "save_debrief_html": "📄 บันทึก HTML สรุปบทเรียน",
+    "copy_debrief_aria": "คัดลอกสรุปบทเรียนแบบรักษาความเป็นส่วนตัว",
+    "copy_debrief": "📋 คัดลอกสรุปบทเรียน"
   },
   "live_signals": {
     "button": "✋ ส่งสัญญาณ",
@@ -47855,7 +47950,9 @@
     "results": "ผลลัพธ์",
     "run": "เรียกใช้การตรวจแพลตฟอร์ม",
     "storage_probe": "ทดสอบพื้นที่จัดเก็บอุปกรณ์",
-    "storage_probe_hint": "การทดสอบพื้นที่จัดเก็บอุปกรณ์จะตรวจเพียงว่าเบราว์เซอร์นี้เก็บข้อมูลได้หรือไม่ หากต้องการดู กู้คืน หรือลบชุดสื่อที่บันทึกไว้ ให้ใช้พื้นที่จัดเก็บในเครื่องและการดาวน์โหลดด้านบน"
+    "storage_probe_hint": "การทดสอบพื้นที่จัดเก็บอุปกรณ์จะตรวจเพียงว่าเบราว์เซอร์นี้เก็บข้อมูลได้หรือไม่ หากต้องการดู กู้คืน หรือลบชุดสื่อที่บันทึกไว้ ให้ใช้พื้นที่จัดเก็บในเครื่องและการดาวน์โหลดด้านบน",
+    "copied": "คัดลอกแล้ว",
+    "copy_failed": "คัดลอกไม่สำเร็จ"
   },
   "ptour": {
     "altformats_text": "เนื้อหาที่เข้าถึงได้ชุดเดียวกันในรูปแบบข้อความพร้อมอักษรเบรลล์, ePub สำหรับเครื่องอ่านอีบุ๊ก, ข้อความล้วน และ Markdown\n**เหตุใดจึงสำคัญ:** การเข้าถึงไม่ได้มีแค่รูปแบบเดียว — นักเรียนสายตาเลือนรางอาจต้องการข้อความที่ปรับไหลได้ของ ePub ขณะที่ผู้ถอดอักษรเบรลล์ของเขตพื้นที่ต้องการไฟล์พร้อมเบรลล์เป็นจุดเริ่มต้น จบทัวร์แล้ว — ปุ่ม ? ให้ความช่วยเหลือรายปุ่มได้ทุกที่",
@@ -49288,7 +49385,11 @@
     "owner_admin_token_placeholder": "โทเค็นผู้ดูแลจากคุณสมบัติ Apps Script",
     "owner_token_setup": "คัดลอกค่า admin จาก การตั้งค่าโปรเจกต์ > คุณสมบัติสคริปต์ ลงในช่องโทเค็นผู้ดูแลด้านล่าง เก็บไว้เป็นส่วนตัว คำขอเว็บสาธารณะไม่สามารถสร้างโทเค็นได้",
     "update_v30_fixes": "อัปเดตเป็น v33 เพื่อรับการแก้ไขด้านความปลอดภัยและความเป็นส่วนตัว: การตรวจการลงชื่อเข้าใช้ที่เข้มงวดขึ้น การลบแบบลงชื่อและแบบสำรวจเวลาว่างตามวันที่กำหนดลบ และตัวอ่านหน้าเว็บที่ปฏิเสธที่อยู่เครือข่ายส่วนตัว โทเค็นเดิม ไฟล์ Drive และข้อมูลชั้นเรียนยังคงอยู่ ใช้ URL การปรับใช้เดิม:",
-    "pack_shared": "ครูของคุณแชร์สื่อ {count} รายการ — สำรวจได้ในชุดการเรียนของคุณ"
+    "pack_shared": "ครูของคุณแชร์สื่อ {count} รายการ — สำรวจได้ในชุดการเรียนของคุณ",
+    "forget_student_title": "ลบออกจากรายชื่อ",
+    "remove_student_title": "นำออกจากเซสชันสด",
+    "forget_student": "ลบออก",
+    "remove_student": "นำออก"
   },
   "standards_finder": {
     "ambiguous_framework": "พบรายการที่ตรงกันหลายรายการ เลือกกรอบมาตรฐานที่ต้องการ",

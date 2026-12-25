@@ -13237,7 +13237,7 @@ function PdfAuditView(props) {
         <div
           data-help-key="pdf_audit_view_panel"
           data-workspace-theme={theme || 'light'}
-          className="allo-docsuite pdf-workspace fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+          className="allo-docsuite pdf-workspace no-print print:hidden fixed inset-0 z-[200] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
           role="dialog" aria-modal="true" aria-label={t('pdf_audit.modal_aria') || 'PDF Accessibility Audit'}
           tabIndex={-1}
           onClick={(e) => {
@@ -24493,12 +24493,12 @@ Return ONLY the plain-language summary.`, false));
                       .allo-block-move-up:focus, .allo-block-move-down:focus { outline: 2px solid #6366f1; outline-offset: 2px; }
                       .allo-block-move-up:disabled, .allo-block-move-down:disabled { opacity: 0 !important; cursor: not-allowed; }
                       .allo-block-controls { display: flex; gap: 4px; margin-top: 8px; padding: 6px; background: rgba(99, 102, 241, 0.08); border-radius: 6px; flex-wrap: wrap; align-items: center; }
-                      .allo-block-controls button { font-size: 11px; padding: 4px 9px; min-height: 28px; background: white; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; font-weight: 600; color: #334155; font-family: inherit; }
+                      .allo-block-controls button { font-size: 0.75rem; padding: 4px 9px; min-height: 28px; background: white; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; font-weight: 600; color: #334155; font-family: inherit; }
                       .allo-block-controls button:hover { background: #6366f1; color: white; border-color: #6366f1; }
                       .allo-block-controls button:focus { outline: 2px solid #6366f1; outline-offset: 1px; }
                       .allo-block-controls button[aria-pressed='true'] { background: #6366f1; color: white; border-color: #4f46e5; }
-                      .allo-block-controls .allo-control-label { font-size: 10px; font-weight: 700; color: #4338ca; text-transform: uppercase; padding: 0 4px; letter-spacing: 0.05em; }
-                      .allo-block-controls select { font-size: 11px; padding: 4px 6px; min-height: 28px; background: white; border: 1px solid #cbd5e1; border-radius: 4px; color: #334155; font-family: inherit; }
+                      .allo-block-controls .allo-control-label { font-size: 0.75rem; font-weight: 700; color: #4338ca; text-transform: uppercase; padding: 0 4px; letter-spacing: 0.05em; }
+                      .allo-block-controls select { font-size: 0.75rem; padding: 4px 6px; min-height: 28px; background: white; border: 1px solid #cbd5e1; border-radius: 4px; color: #334155; font-family: inherit; }
                       .allo-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
                       @media print {
                         .allo-block-remove, .allo-block-move-up, .allo-block-move-down, .allo-block-controls, .allo-img-controls, .allo-audio-controls, .allo-video-controls, .allo-frame-template-picker, .allo-math-input-wrap, .allo-code-header { display: none !important; }
@@ -24506,7 +24506,7 @@ Return ONLY the plain-language summary.`, false));
                         .allo-block-math .allo-math-output { font-size: 16pt; }
                       }
                       @media (prefers-reduced-motion: reduce) {
-                        .allo-block-remove { transition: none; }
+                        .allo-block-remove, .allo-block-move-up, .allo-block-move-down { transition: none; }
                       }
                     `;
 

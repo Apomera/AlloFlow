@@ -573,7 +573,7 @@
       '.ah-preview-clone h1, .ah-preview-clone h2, .ah-preview-clone h3 { color: black; }',
       '@media print {',
       '  :root { color-scheme: light !important; }',
-      '  body * { visibility: hidden !important; }',
+      '  :where(body:has(.ah-print-packet)) * { visibility: hidden !important; }',
       '  .ah-print-packet, .ah-print-packet * { visibility: visible !important; }',
       // Hide the preview overlay entirely during printing — only the
       // canonical portaled .ah-print-packet should print.
@@ -4969,11 +4969,12 @@
       '  .ah-root .ah-room-frame::before { display: none !important; }',
       '  .ah-root :is(button, [role="tab"], [role="button"]) { background: ButtonFace !important; color: ButtonText !important; border-color: ButtonText !important; -webkit-text-fill-color: ButtonText !important; forced-color-adjust: auto !important; }',
       '  .ah-root :is(button, [role="tab"], [role="button"]) :not(svg):not(svg *):not(canvas):not(img) { background: transparent !important; color: inherit !important; -webkit-text-fill-color: inherit !important; }',
-      '  .ah-root :is(button[aria-pressed="true"], [role="tab"][aria-selected="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; -webkit-text-fill-color: HighlightText !important; }',
+      '  .ah-root :is(button[aria-pressed="true"], [role="tab"][aria-selected="true"]) { forced-color-adjust: none !important; background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; -webkit-text-fill-color: HighlightText !important; }',
       '  .ah-root :is(input, select, textarea) { background: Field !important; color: FieldText !important; border-color: CanvasText !important; -webkit-text-fill-color: FieldText !important; forced-color-adjust: auto !important; }',
       '  .ah-root a { color: LinkText !important; -webkit-text-fill-color: LinkText !important; forced-color-adjust: auto !important; }',
       '  .ah-root :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }',
-      '}'
+      '}',
+      '@media print { .ah-root { display: none !important; } }'
     ].join('\n');
     document.head.appendChild(style);
   })();
@@ -5302,7 +5303,7 @@
             style: {
               width: '100%',
               padding: '10px 12px',
-              paddingRight: p.speechSupported ? '48px' : '12px',
+              paddingInlineEnd: p.speechSupported ? '48px' : '12px',
               background: palette.surface,
               border: '1px solid ' + palette.border,
               borderRadius: '8px',
@@ -5323,7 +5324,7 @@
             style: {
               position: 'absolute',
               top: '8px',
-              right: '8px',
+              insetInlineEnd: '8px',
               width: '36px',
               height: '36px',
               borderRadius: '50%',
@@ -5746,7 +5747,7 @@
               fontWeight: 700,
               cursor: 'pointer',
               fontFamily: 'inherit',
-              marginRight: 'auto'
+              marginInlineEnd: 'auto'
             }
           }, '📝 Quiz me · ' + clozeAnswers.length) : null,
           h('button', { type: 'button',
@@ -6601,7 +6602,7 @@
         ),
         // Brush-size row
         h('div', { style: { display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center', marginBottom: '8px' } },
-          h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginRight: '4px' } }, 'Size'),
+          h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginInlineEnd: '4px' } }, 'Size'),
           [2, 4, 8, 14].map(function(sz) {
             var active = drawSize === sz;
             return h('button', { type: 'button',
@@ -6633,7 +6634,7 @@
         ),
         // Color palette
         h('div', { style: { display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap' } },
-          h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginRight: '4px' } }, 'Color'),
+          h('span', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', marginInlineEnd: '4px' } }, 'Color'),
           DRAW_PALETTE.map(function(c) {
             var active = drawColor === c && drawTool === 'brush';
             return h('button', { type: 'button',
@@ -7376,7 +7377,7 @@
               buckets.gray > 0 ? '⚪ ' + buckets.gray : ''
             ) : null
           ),
-          h('ol', { style: { paddingLeft: '20px', margin: 0, color: palette.text, fontSize: '13px', lineHeight: '1.6' } },
+          h('ol', { style: { paddingInlineStart: '20px', margin: 0, color: palette.text, fontSize: '13px', lineHeight: '1.6' } },
             cards.map(function(card) {
               var mastery = cardMasteryBucket(card);
               var attempts = (card.correctCount || 0) + (card.missCount || 0);
@@ -7473,7 +7474,7 @@
             style: {
               padding: '12px 14px',
               background: palette.surface,
-              borderLeft: '3px solid ' + palette.accent,
+              borderInlineStart: '3px solid ' + palette.accent,
               borderRadius: '0 8px 8px 0',
               fontSize: '13px',
               lineHeight: '1.6',
@@ -7800,7 +7801,7 @@
         },
           h('p', { style: { fontSize: '12px', color: palette.textDim, marginBottom: '8px', lineHeight: '1.5' } },
             'Paste a list of term-definition pairs. Auto-detects formats:'),
-          h('ul', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '10px', paddingLeft: '18px', lineHeight: '1.5' } },
+          h('ul', { style: { fontSize: '0.75rem', color: palette.textMute, marginBottom: '10px', paddingInlineStart: '18px', lineHeight: '1.5' } },
             h('li', null, h('code', { style: { background: palette.bg, padding: '0 4px', borderRadius: '3px' } }, 'term: definition'), ' (one per line)'),
             h('li', null, h('code', { style: { background: palette.bg, padding: '0 4px', borderRadius: '3px' } }, 'term — definition'), ' (em-dash)'),
             h('li', null, h('code', { style: { background: palette.bg, padding: '0 4px', borderRadius: '3px' } }, 'term \\t definition'), ' (tab-separated, e.g. spreadsheet paste)'),
@@ -8664,7 +8665,7 @@
             style: {
               width: '100%',
               padding: '10px 12px',
-              paddingRight: p.speechSupported ? '46px' : '12px',
+              paddingInlineEnd: p.speechSupported ? '46px' : '12px',
               background: palette.surface,
               border: '1px solid ' + palette.border,
               borderRadius: '8px',
@@ -8682,7 +8683,7 @@
             title: p.isRecording ? 'Recording — click to stop' : 'Speak your answer (voice-to-text)',
             style: {
               position: 'absolute',
-              top: '6px', right: '6px',
+              top: '6px', insetInlineEnd: '6px',
               width: '32px', height: '32px',
               borderRadius: '50%',
               background: p.isRecording ? '#dc2626' : 'transparent',
@@ -8806,7 +8807,7 @@
               style: {
                 width: '100%',
                 padding: '10px 12px',
-                paddingRight: p.speechSupported ? '46px' : '12px',
+                paddingInlineEnd: p.speechSupported ? '46px' : '12px',
                 background: palette.surface,
                 border: '1px solid ' + palette.border,
                 borderRadius: '8px',
@@ -8830,7 +8831,7 @@
               title: p.isRecording ? 'Recording — click to stop' : 'Speak your answer (voice-to-text)',
               style: {
                 position: 'absolute',
-                top: '6px', right: '6px',
+                top: '6px', insetInlineEnd: '6px',
                 width: '32px', height: '32px',
                 borderRadius: '50%',
                 background: p.isRecording ? '#dc2626' : 'transparent',
@@ -8881,7 +8882,7 @@
             style: {
               padding: '12px 14px',
               background: palette.surface,
-              borderLeft: '3px solid ' + palette.accent,
+              borderInlineStart: '3px solid ' + palette.accent,
               borderRadius: '0 8px 8px 0',
               fontSize: '13px',
               lineHeight: '1.6',
@@ -9289,7 +9290,7 @@
           marginBottom: '12px',
           background: palette.surface,
           border: '1px solid ' + accent,
-          borderLeft: '3px solid ' + accent,
+          borderInlineStart: '3px solid ' + accent,
           borderRadius: '10px'
         }
       },
@@ -17436,7 +17437,7 @@
                     style: { fontSize: '10.5px', color: palette.textMute, display: 'flex', gap: '4px', alignItems: 'center' }
                   },
                     h('span', null, peerCareer ? peerCareer.icon + ' ' + peerCareer.label : 'student'),
-                    h('span', { style: { color: palette.accent, marginLeft: '4px' } }, hearts)
+                    h('span', { style: { color: palette.accent, marginInlineStart: '4px' } }, hearts)
                   )
                 );
               })
@@ -17558,7 +17559,7 @@
               dueCount > 0 ? h('span', {
                 'aria-hidden': 'true',
                 style: {
-                  marginLeft: '6px',
+                  marginInlineStart: '6px',
                   padding: '0 6px',
                   borderRadius: '999px',
                   background: palette.warn || palette.accent,
@@ -18108,7 +18109,7 @@
             letterSpacing: '-0.01em'
           }
         },
-          h('span', { 'aria-hidden': 'true', style: { marginRight: '6px' } }, '🌿'),
+          h('span', { 'aria-hidden': 'true', style: { marginInlineEnd: '6px' } }, '🌿'),
           'AlloHaven'
         ),
         h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
@@ -19530,14 +19531,14 @@
           marginBottom: '8px'
         }
       },
-        h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.textDim, letterSpacing: '0.02em', textTransform: 'uppercase', marginRight: '4px' } },
+        h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: palette.textDim, letterSpacing: '0.02em', textTransform: 'uppercase', marginInlineEnd: '4px' } },
           'Today · ' + completedCount + '/' + quests.length),
         questViews,
         canClaim ? h('button', { type: 'button',
           onClick: claimQuestTrifecta,
           'aria-label': __alloT('allohaven.claim_daily_trifecta_bonus_of_5_tokens','Claim daily trifecta bonus of 5 tokens'),
           style: {
-            marginLeft: 'auto',
+            marginInlineStart: 'auto',
             padding: '6px 14px',
             background: palette.accent,
             color: palette.onAccent || '#fff',
@@ -19549,7 +19550,7 @@
             fontFamily: 'inherit'
           }
         }, '🎉 Claim +5 🪙') : (ds.questsClaimed ? h('span', {
-          style: { marginLeft: 'auto', fontSize: '0.75rem', color: palette.success, fontWeight: 700 }
+          style: { marginInlineStart: 'auto', fontSize: '0.75rem', color: palette.success, fontWeight: 700 }
         }, '✓ Trifecta claimed') : null)
       );
     }
@@ -22290,7 +22291,7 @@
                 padding: '10px 14px',
                 background: palette.surface,
                 border: '1px solid ' + palette.accent + '60',
-                borderLeft: '3px solid ' + palette.accent,
+                borderInlineStart: '3px solid ' + palette.accent,
                 borderRadius: '10px',
                 fontSize: '13px',
                 color: palette.text,
@@ -22324,7 +22325,7 @@
                   padding: '10px 14px',
                   background: palette.surface,
                   border: '1px solid ' + palette.accent + '40',
-                  borderLeft: '3px solid ' + palette.accent,
+                  borderInlineStart: '3px solid ' + palette.accent,
                   borderRadius: '10px',
                   fontSize: '13px',
                   color: palette.text,
@@ -22515,7 +22516,7 @@
                       padding: '10px 12px',
                       background: palette.surface,
                       border: '1px solid ' + palette.accent + '40',
-                      borderLeft: '3px solid ' + palette.accent,
+                      borderInlineStart: '3px solid ' + palette.accent,
                       borderRadius: '8px',
                       display: 'flex',
                       flexDirection: 'column',
@@ -22555,9 +22556,9 @@
                   }
                 },
                   h('div', { style: { flex: 1, fontSize: '13px', color: palette.text, lineHeight: '1.4' } },
-                    h('span', { 'aria-hidden': 'true', style: { color: palette.accent, marginRight: '6px' } }, '"'),
+                    h('span', { 'aria-hidden': 'true', style: { color: palette.accent, marginInlineEnd: '6px' } }, '"'),
                     p,
-                    h('span', { 'aria-hidden': 'true', style: { color: palette.accent, marginLeft: '4px' } }, '"')
+                    h('span', { 'aria-hidden': 'true', style: { color: palette.accent, marginInlineStart: '4px' } }, '"')
                   ),
                   h('button', { type: 'button',
                     onClick: function() { forgetPhrase(i); },
@@ -23698,7 +23699,7 @@
                 cursor: 'pointer',
                 fontFamily: 'inherit',
                 textDecoration: 'underline',
-                marginLeft: '4px'
+                marginInlineStart: '4px'
               }
             }, 'Clear') : null
           ) : null,
@@ -23744,7 +23745,7 @@
                 cursor: 'pointer',
                 fontFamily: 'inherit',
                 textDecoration: 'underline',
-                marginLeft: '4px'
+                marginInlineStart: '4px'
               }
             }, 'Clear') : null
           ) : null,
@@ -23977,7 +23978,7 @@
           display: 'flex', gap: '10px', alignItems: 'center',
           padding: '10px 12px', background: palette.surface,
           border: '1px solid ' + (atlas.isComplete ? palette.accent : palette.border),
-          borderLeft: '3px solid ' + (atlas.isComplete ? palette.accent : palette.border),
+          borderInlineStart: '3px solid ' + (atlas.isComplete ? palette.accent : palette.border),
           borderRadius: '8px'
         }
       },
@@ -24098,7 +24099,7 @@
           display: 'flex', gap: '10px', alignItems: 'center',
           padding: '10px 12px', background: palette.surface,
           border: '1px solid ' + (realm.isComplete ? palette.accent : palette.border),
-          borderLeft: '3px solid ' + (realm.isComplete ? palette.accent : palette.border),
+          borderInlineStart: '3px solid ' + (realm.isComplete ? palette.accent : palette.border),
           borderRadius: '8px'
         }
       },
@@ -24308,7 +24309,7 @@
           flexDirection: 'column',
           background: palette.surface,
           border: '1px solid ' + borderColor,
-          borderLeft: leftBorder,
+          borderInlineStart: leftBorder,
           borderRadius: '8px',
           overflow: 'hidden'
         }
@@ -25299,7 +25300,7 @@
               ? 'radial-gradient(ellipse at left center, ' + (palette.accent || '#60a5fa') + '18, transparent 60%)'
               : 'none',
             border: '1px solid ' + (isUnlocked ? palette.accent : palette.border),
-            borderLeft: isUnlocked
+            borderInlineStart: isUnlocked
               ? '3px solid ' + (palette.accent || '#60a5fa')
               : '1px solid ' + palette.border,
             borderRadius: '8px'
@@ -26421,7 +26422,7 @@
               ) : null,
               // Strength callout
               !nar.loading && res && res.strength ? h('p', {
-                style: { margin: 0, fontSize: '13px', fontStyle: 'italic', color: palette.accent || '#60a5fa', borderLeft: '3px solid ' + (palette.accent || '#60a5fa'), paddingLeft: '10px', lineHeight: '1.55' }
+                style: { margin: 0, fontSize: '13px', fontStyle: 'italic', color: palette.accent || '#60a5fa', borderInlineStart: '3px solid ' + (palette.accent || '#60a5fa'), paddingInlineStart: '10px', lineHeight: '1.55' }
               }, '🌟 ' + res.strength) : null,
               // No-AI fallback message — only when we have a result but no narrative
               !nar.loading && res && !res.narrative && !nar.error ? h('p', {
@@ -26620,7 +26621,7 @@
               ? 'radial-gradient(ellipse at left center, ' + (palette.accent || '#60a5fa') + '14, transparent 60%)'
               : 'none',
             border: '1px solid ' + palette.border,
-            borderLeft: '3px solid ' + barColor,
+            borderInlineStart: '3px solid ' + barColor,
             borderRadius: '8px'
           }
         },
@@ -27376,7 +27377,7 @@
                         eng.label,
                         !eng.ready ? h('span', {
                           style: {
-                            marginLeft: '8px', fontSize: '0.75rem', fontWeight: 600,
+                            marginInlineStart: '8px', fontSize: '0.75rem', fontWeight: 600,
                             padding: '1px 6px', borderRadius: '999px',
                             background: palette.surface, color: palette.textMute,
                             border: '1px solid ' + palette.border
@@ -27402,7 +27403,7 @@
                 ) && whisperStatus.tier === selectedTier;
                 var hasError = whisperStatus && whisperStatus.phase === 'model-error' && whisperStatus.tier === selectedTier;
                 return h('div', {
-                  style: { marginTop: '8px', paddingLeft: '12px', borderLeft: '2px solid ' + palette.border }
+                  style: { marginTop: '8px', paddingInlineStart: '12px', borderInlineStart: '2px solid ' + palette.border }
                 },
                   h('div', { style: { fontSize: '0.75rem', color: palette.textMute, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } },
                     'Whisper model size'),
@@ -27440,7 +27441,7 @@
                         }
                       },
                         tier.label,
-                        tloaded ? h('span', { style: { marginLeft: '4px' } }, ' ✓') : null
+                        tloaded ? h('span', { style: { marginInlineStart: '4px' } }, ' ✓') : null
                       );
                     })
                   ),
@@ -28175,7 +28176,7 @@
 
         var body = null;
         if (lc.type === 'flashcards' && lc.data && Array.isArray(lc.data.cards)) {
-          body = h('ol', { style: { paddingLeft: '22px', margin: '4px 0' } },
+          body = h('ol', { style: { paddingInlineStart: '22px', margin: '4px 0' } },
             lc.data.cards.map(function(card) {
               var atts = (card.correctCount || 0) + (card.missCount || 0);
               return h('li', { key: 'cl-' + card.id, style: { marginBottom: '4px', fontSize: '12px', color: palette.text, lineHeight: 1.55 } },
@@ -28191,7 +28192,7 @@
           body = h('div', null,
             lc.data.context ? h('p', { style: Object.assign({}, bodyTextStyle, { fontStyle: 'italic', marginBottom: '4px' }) }, lc.data.context) : null,
             h('div', { style: { fontSize: '16px', fontWeight: 800, letterSpacing: '0.1em', color: palette.accent, marginBottom: '4px' } }, letters),
-            h('ul', { style: { listStyle: 'none', paddingLeft: 0, margin: '4px 0' } },
+            h('ul', { style: { listStyle: 'none', paddingInlineStart: 0, margin: '4px 0' } },
               letters.split('').map(function(letter, i) {
                 return h('li', { key: 'cla-' + i, style: { fontSize: '12px', color: palette.text, marginBottom: '2px' } },
                   h('strong', null, letter), ' — ', meanings[i] || h('span', { style: { color: palette.textMute } }, '(blank)'));
@@ -28232,8 +28233,8 @@
         },
           h('h3', { style: subTitleStyle },
             decoration.imageBase64 ? h('img', { src: decoration.imageBase64, alt: '', style: thumbStyle }) : null,
-            h('span', { style: { marginLeft: '8px' } }, label),
-            clMoodOpt ? h('span', { style: { fontSize: '12px', marginLeft: '8px', color: palette.textDim, fontWeight: 500 } },
+            h('span', { style: { marginInlineStart: '8px' } }, label),
+            clMoodOpt ? h('span', { style: { fontSize: '12px', marginInlineStart: '8px', color: palette.textDim, fontWeight: 500 } },
               ' · ' + clMoodOpt.emoji + ' ' + clMoodOpt.label) : null
           ),
           h('p', { style: smallMetaStyle }, meta),
@@ -28255,13 +28256,13 @@
         },
           h('h3', { style: subTitleStyle }, '📜 ' + (story.title || '(untitled story)')),
           h('p', { style: smallMetaStyle }, meta),
-          h('ol', { style: { paddingLeft: '22px', margin: '6px 0' } },
+          h('ol', { style: { paddingInlineStart: '22px', margin: '6px 0' } },
             (story.steps || []).map(function(step, sIdx) {
               var dec = state.decorations.filter(function(d) { return d.id === step.decorationId; })[0];
               var dLabel = dec ? (dec.templateLabel || dec.template || 'item') : '(removed item)';
               return h('li', { key: 'cst-' + sIdx, style: { marginBottom: '8px', fontSize: '12px', color: palette.text, lineHeight: 1.55 } },
                 dec && dec.imageBase64 ? h('img', { src: dec.imageBase64, alt: '', style: thumbStyle }) : null,
-                h('span', { style: { marginLeft: '8px', fontWeight: 700 } }, dLabel),
+                h('span', { style: { marginInlineStart: '8px', fontWeight: 700 } }, dLabel),
                 h('div', { style: { fontStyle: 'italic', color: palette.textDim, marginTop: '2px' } },
                   '"' + (step.narrative || '') + '"')
               );
@@ -28398,7 +28399,7 @@
                 recent.map(function(a) {
                   return h('div', {
                     key: 'cra-' + a.id,
-                    style: { padding: '8px 12px', background: palette.surface, border: '1px solid ' + palette.border, borderLeft: '3px solid ' + palette.accent, borderRadius: '6px' }
+                    style: { padding: '8px 12px', background: palette.surface, border: '1px solid ' + palette.border, borderInlineStart: '3px solid ' + palette.accent, borderRadius: '6px' }
                   },
                     h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '2px' } },
                       a.emoji + ' ' + a.label),
@@ -28432,7 +28433,7 @@
                 var barColor = g.completedAt ? (palette.success || palette.accent) : palette.accent;
                 return h('div', {
                   key: 'cg-' + g.id,
-                  style: { padding: '12px 14px', background: palette.surface, border: '1px solid ' + palette.border, borderLeft: '3px solid ' + barColor, borderRadius: '8px', marginBottom: '10px' }
+                  style: { padding: '12px 14px', background: palette.surface, border: '1px solid ' + palette.border, borderInlineStart: '3px solid ' + barColor, borderRadius: '8px', marginBottom: '10px' }
                 },
                   h('div', { style: { fontSize: '13px', fontWeight: 700, color: palette.text, marginBottom: '2px' } },
                     (g.completedAt ? '✓ ' : '🎯 ') + g.title),
@@ -28554,7 +28555,7 @@
           h('div', { style: { flex: '1 1 200px', minWidth: 0 } },
             h('h2', { style: { margin: '0 0 4px 0', fontSize: '13px', borderBottom: '1px solid #999', paddingBottom: '2px' } }, 'Top moods'),
             stats.topMoods.length === 0 ? h('p', { style: { fontSize: '0.75rem', color: '#666', fontStyle: 'italic' } }, '— ') :
-            h('ul', { style: { paddingLeft: '20px', margin: '4px 0', fontSize: '0.75rem' } },
+            h('ul', { style: { paddingInlineStart: '20px', margin: '4px 0', fontSize: '0.75rem' } },
               stats.topMoods.slice(0, 3).map(function(m) {
                 return h('li', { key: 'pm-' + m.id }, (m.option ? m.option.label : m.id) + ' — ' + m.count);
               })
@@ -28563,7 +28564,7 @@
           h('div', { style: { flex: '1 1 200px', minWidth: 0 } },
             h('h2', { style: { margin: '0 0 4px 0', fontSize: '13px', borderBottom: '1px solid #999', paddingBottom: '2px' } }, 'Top subjects'),
             stats.topSubjects.length === 0 ? h('p', { style: { fontSize: '0.75rem', color: '#666', fontStyle: 'italic' } }, '— ') :
-            h('ul', { style: { paddingLeft: '20px', margin: '4px 0', fontSize: '0.75rem' } },
+            h('ul', { style: { paddingInlineStart: '20px', margin: '4px 0', fontSize: '0.75rem' } },
               stats.topSubjects.slice(0, 3).map(function(s) {
                 return h('li', { key: 'ps-' + s.id }, (s.tag ? s.tag.label : s.id) + ' — ' + s.count);
               })
@@ -28601,7 +28602,7 @@
           contentBody = h('div', null,
             h('p', { style: { fontSize: '0.75rem', color: '#444', margin: '4px 0' } },
               '📚 Flashcards · ' + lc.data.cards.length + ' card' + (lc.data.cards.length === 1 ? '' : 's')),
-            h('ol', { style: { paddingLeft: '24px', margin: '6px 0' } },
+            h('ol', { style: { paddingInlineStart: '24px', margin: '6px 0' } },
               lc.data.cards.map(function(c) {
                 var atts = (c.correctCount || 0) + (c.missCount || 0);
                 return h('li', { key: 'pcc-' + c.id, style: { marginBottom: '5px', fontSize: '12px', color: '#222', lineHeight: 1.5 } },
@@ -28620,7 +28621,7 @@
             h('p', { style: { fontSize: '0.75rem', color: '#444', margin: '4px 0' } },
               '🔤 Acronym' + (lc.data.context ? ' · ' + lc.data.context : '')),
             h('div', { style: { fontSize: '20px', fontWeight: 800, letterSpacing: '0.12em', color: '#000', marginBottom: '6px' } }, letters),
-            h('ul', { style: { listStyle: 'none', paddingLeft: 0, margin: '4px 0' } },
+            h('ul', { style: { listStyle: 'none', paddingInlineStart: 0, margin: '4px 0' } },
               letters.split('').map(function(letter, i) {
                 return h('li', { key: 'pcl-' + i, style: { fontSize: '12px', color: '#222', marginBottom: '3px' } },
                   h('strong', null, letter), ' — ', meanings[i] || '(blank)');
@@ -28768,14 +28769,14 @@
         // Full zone list
         zones.length > 0 ? h('div', { style: { marginBottom: '14px' } },
           h('h2', { style: sectionTitleStyle }, 'All Zones · ' + zones.length),
-          h('ol', { style: { paddingLeft: '22px', margin: '4px 0' } },
+          h('ol', { style: { paddingInlineStart: '22px', margin: '4px 0' } },
             zones.map(function(z) {
               var addedStr = z.addedAt ? new Date(z.addedAt).toLocaleDateString() : '';
               return h('li', { key: 'pra-' + z.id, style: { marginBottom: '8px', fontSize: '0.75rem', color: '#222', lineHeight: 1.5 } },
                 h('strong', null, z.cardName),
                 ' · ', z.verbLabel,
                 z.partnerCardName ? h('span', null, ' ↔ ' + z.partnerCardName) : null,
-                h('span', { style: { color: '#666', fontVariantNumeric: 'tabular-nums', marginLeft: '6px' } },
+                h('span', { style: { color: '#666', fontVariantNumeric: 'tabular-nums', marginInlineStart: '6px' } },
                   _arcadeScoreText(z, true) + (addedStr ? ' · ' + addedStr : '')
                   + (z.score >= 18 ? ' · 🌟' : '')
                   + (z.transformed ? ' · canvas evolved' : '')),
@@ -28889,14 +28890,14 @@
         // All edges
         edges.length > 0 ? h('div', null,
           h('h2', { style: sectionTitleStyle }, 'All Edges · ' + edges.length),
-          h('ol', { style: { paddingLeft: '22px', margin: '4px 0' } },
+          h('ol', { style: { paddingInlineStart: '22px', margin: '4px 0' } },
             edges.map(function (e) {
               var addedStr = e.addedAt ? new Date(e.addedAt).toLocaleDateString() : '';
               return h('li', { key: 'pae-' + e.id, style: { marginBottom: '8px', fontSize: '0.75rem', color: '#222', lineHeight: 1.5 } },
                 h('strong', null, e.fromCardName),
                 ' — ', e.edgeLabel, ' → ',
                 h('strong', null, e.toCardName),
-                h('span', { style: { color: '#666', fontVariantNumeric: 'tabular-nums', marginLeft: '6px' } },
+                h('span', { style: { color: '#666', fontVariantNumeric: 'tabular-nums', marginInlineStart: '6px' } },
                   _arcadeScoreText(e, true) + (addedStr ? ' · ' + addedStr : '')
                   + (e.score >= 18 ? ' · 🌟' : '')),
                 e.justification ? h('div', { style: { fontStyle: 'italic', color: '#444', marginTop: '2px' } },
@@ -28975,7 +28976,7 @@
 
         var body = null;
         if (lc.type === 'flashcards' && lc.data && Array.isArray(lc.data.cards)) {
-          body = h('ol', { style: { paddingLeft: '20px', margin: '4px 0' } },
+          body = h('ol', { style: { paddingInlineStart: '20px', margin: '4px 0' } },
             lc.data.cards.map(function(card) {
               var atts = (card.correctCount || 0) + (card.missCount || 0);
               return h('li', { key: 'pc-' + card.id, style: { marginBottom: '4px', fontSize: '0.75rem', color: '#222', lineHeight: 1.45 } },
@@ -28991,7 +28992,7 @@
           body = h('div', null,
             lc.data.context ? h('p', { style: Object.assign({}, bodyTextStyle, { fontStyle: 'italic', marginBottom: '4px' }) }, lc.data.context) : null,
             h('div', { style: { fontSize: '14px', fontWeight: 800, letterSpacing: '0.1em', color: '#000', marginBottom: '4px' } }, letters),
-            h('ul', { style: { listStyle: 'none', paddingLeft: 0, margin: '4px 0' } },
+            h('ul', { style: { listStyle: 'none', paddingInlineStart: 0, margin: '4px 0' } },
               letters.split('').map(function(letter, i) {
                 return h('li', { key: 'pa-' + i, style: { fontSize: '0.75rem', color: '#222', marginBottom: '2px' } },
                   h('strong', null, letter), ' — ', meanings[i] || h('span', { style: { color: '#999' } }, '____________'));
@@ -29037,8 +29038,8 @@
         },
           h('h3', { style: subTitleStyle },
             decoration.imageBase64 ? h('img', { src: decoration.imageBase64, alt: '', style: thumbStyle }) : null,
-            h('span', { style: { marginLeft: '8px' } }, label),
-            moodOpt ? h('span', { style: { fontSize: '12px', marginLeft: '8px', color: '#444' } },
+            h('span', { style: { marginInlineStart: '8px' } }, label),
+            moodOpt ? h('span', { style: { fontSize: '12px', marginInlineStart: '8px', color: '#444' } },
               ' · ' + moodOpt.emoji + ' ' + moodOpt.label) : null
           ),
           h('p', { style: smallMetaStyle }, meta),
@@ -29061,13 +29062,13 @@
         },
           h('h3', { style: subTitleStyle }, '📜 ' + (story.title || '(untitled story)')),
           h('p', { style: smallMetaStyle }, meta),
-          h('ol', { style: { paddingLeft: '20px', margin: '6px 0' } },
+          h('ol', { style: { paddingInlineStart: '20px', margin: '6px 0' } },
             (story.steps || []).map(function(step, idx) {
               var dec = state.decorations.filter(function(d) { return d.id === step.decorationId; })[0];
               var dLabel = dec ? (dec.templateLabel || dec.template || 'item') : '(removed item)';
               return h('li', { key: 'pst-' + idx, style: { marginBottom: '8px', fontSize: '0.75rem', color: '#222', lineHeight: 1.5 } },
                 dec && dec.imageBase64 ? h('img', { src: dec.imageBase64, alt: '', style: thumbStyle }) : null,
-                h('span', { style: { marginLeft: '6px', fontWeight: 700 } }, dLabel),
+                h('span', { style: { marginInlineStart: '6px', fontWeight: 700 } }, dLabel),
                 h('div', { style: { fontStyle: 'italic', color: '#333', marginTop: '2px' } },
                   '"' + (step.narrative || '') + '"')
               );
@@ -29181,7 +29182,7 @@
                   border: '1px solid #999',
                   borderRadius: '2px',
                   display: 'inline-block',
-                  marginRight: '2px'
+                  marginInlineEnd: '2px'
                 }
               }));
             }
@@ -29410,7 +29411,7 @@
             : 0;
 
           var pillStyle = {
-            display: 'inline-block', padding: '3px 8px', marginRight: '6px', marginBottom: '4px',
+            display: 'inline-block', padding: '3px 8px', marginInlineEnd: '6px', marginBottom: '4px',
             background: '#f0f0f0', border: '1px solid #999', borderRadius: '3px',
             fontSize: '0.75rem', color: '#222', fontWeight: 600
           };
@@ -29602,7 +29603,7 @@
               recent.map(function(a) {
                 return h('li', { key: 'pa-' + a.id, style: { fontSize: '0.75rem', color: '#222', marginBottom: '3px' } },
                   a.emoji + ' ' + a.label,
-                  h('span', { style: { color: '#666', fontStyle: 'italic', marginLeft: '6px' } },
+                  h('span', { style: { color: '#666', fontStyle: 'italic', marginInlineStart: '6px' } },
                     '· ' + new Date(ach[a.id].unlockedAt).toLocaleDateString())
                 );
               })
@@ -29735,14 +29736,14 @@
             // Full zone list
             zones.length > 0 ? h('div', null,
               h('h3', { style: subTitleStyle }, 'Zones · ' + zones.length),
-              h('ol', { style: { paddingLeft: '20px', margin: '4px 0' } },
+              h('ol', { style: { paddingInlineStart: '20px', margin: '4px 0' } },
                 zones.map(function(z) {
                   var addedStr = z.addedAt ? new Date(z.addedAt).toLocaleDateString() : '';
                   return h('li', { key: 'pz-' + z.id, style: { marginBottom: '6px', fontSize: '0.75rem', color: '#222', lineHeight: 1.5 } },
                     h('strong', null, z.cardName),
                     ' · ', z.verbLabel,
                     z.partnerCardName ? h('span', null, ' ↔ ' + z.partnerCardName) : null,
-                    h('span', { style: { color: '#666', fontVariantNumeric: 'tabular-nums', marginLeft: '6px' } },
+                    h('span', { style: { color: '#666', fontVariantNumeric: 'tabular-nums', marginInlineStart: '6px' } },
                       _arcadeScoreText(z, true) + (addedStr ? ' · ' + addedStr : '')),
                     z.justification ? h('div', { style: { fontStyle: 'italic', color: '#444', marginTop: '2px' } },
                       '"' + z.justification + '"') : null
@@ -29798,14 +29799,14 @@
             ) : null,
             atlasEdges.length > 0 ? h('div', null,
               h('h3', { style: subTitleStyle }, 'Edges · ' + atlasEdges.length),
-              h('ol', { style: { paddingLeft: '20px', margin: '4px 0' } },
+              h('ol', { style: { paddingInlineStart: '20px', margin: '4px 0' } },
                 atlasEdges.map(function(e) {
                   var addedStr = e.addedAt ? new Date(e.addedAt).toLocaleDateString() : '';
                   return h('li', { key: 'paeb-' + e.id, style: { marginBottom: '6px', fontSize: '0.75rem', color: '#222', lineHeight: 1.5 } },
                     h('strong', null, e.fromCardName),
                     ' — ', e.edgeLabel, ' → ',
                     h('strong', null, e.toCardName),
-                    h('span', { style: { color: '#666', fontVariantNumeric: 'tabular-nums', marginLeft: '6px' } },
+                    h('span', { style: { color: '#666', fontVariantNumeric: 'tabular-nums', marginInlineStart: '6px' } },
                       _arcadeScoreText(e, true) + (addedStr ? ' · ' + addedStr : '')
                       + (e.score >= 18 ? ' · 🌟' : '')),
                     e.justification ? h('div', { style: { fontStyle: 'italic', color: '#444', marginTop: '2px' } },

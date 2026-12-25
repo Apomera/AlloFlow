@@ -109,6 +109,7 @@ function _ensureBrandProfileEditorA11yCss() {
     '[data-brand-profile-editor="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-slate-50,[data-brand-profile-editor="true"][data-reading-theme]:not([data-reading-theme="default"]) .bg-white:not([data-brand-preview="true"]){background:var(--allo-rt-surface, var(--allo-rt-bg, #ffffff)) !important;color:var(--allo-rt-fg, #0f172a) !important;border-color:var(--allo-rt-border, #cbd5e1) !important}' +
     '@media (forced-colors: active){[data-brand-profile-editor="true"][role="dialog"],[data-brand-profile-editor="true"][role="alertdialog"]{border:2px solid CanvasText !important}[data-brand-profile-editor="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
     '@media (prefers-reduced-motion: reduce){[data-brand-profile-editor="true"],[data-brand-profile-editor="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
+    '@media print{[data-brand-profile-editor="true"],div.fixed:has(>[data-brand-profile-editor="true"]){display:none !important}}' +
     '@media screen{' +
     '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-brand-profile-editor="true"]{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
     '[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-brand-profile-editor="true"] :where(div,section,aside,header,footer,p,span,label)[class*="bg-"]:not([data-brand-preview="true"]):not([data-brand-preview="true"] *):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]){background-color:var(--allo-rt-surface-raised,#f4ead1)!important;background-image:none!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
@@ -715,7 +716,7 @@ function BrandProfileEditor(props) {
   const canOpenBrandReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
 
   return (
-    <div className="fixed inset-0 z-[260] bg-black/50 flex items-center justify-center p-4" role="presentation" onClick={onClose}>
+    <div className="no-print print:hidden fixed inset-0 z-[260] bg-black/50 flex items-center justify-center p-4" role="presentation" onClick={onClose}>
       <div ref={dialogRef} data-brand-profile-editor="true" data-help-key="brand_editor_panel" data-reading-theme={readingTheme && readingTheme !== 'default' ? readingTheme : undefined} tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="brand-settings-title" aria-describedby="brand-settings-subtitle" aria-hidden={deleteRequest ? 'true' : undefined} inert={deleteRequest ? '' : undefined} onClick={function (e) { e.stopPropagation(); }}>
         {/* Header */}
         <div className="flex items-center justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50 shrink-0">
@@ -959,7 +960,7 @@ function BrandProfileEditor(props) {
         )}
       </div>
         {deleteRequest && (
-          <div className="fixed inset-0 z-[270] bg-black/60 flex items-center justify-center p-4" role="presentation" onClick={function (event) { event.stopPropagation(); }}>
+          <div className="no-print print:hidden fixed inset-0 z-[270] bg-black/60 flex items-center justify-center p-4" role="presentation" onClick={function (event) { event.stopPropagation(); }}>
             <div
               ref={deleteDialogRef}
               data-brand-profile-editor="true"

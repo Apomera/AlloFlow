@@ -148,20 +148,43 @@ function detectPolicyHeadings(linesInput) {
 function normalizeTableForPdfUa(html) {
   let removedEmptyTables = 0;
   let filledEmptyCells = 0;
+  const src = String(html || '');
 
-  let out = String(html || '').replace(/<table\b[^>]*>[\s\S]*?<\/table>/gi, (tableHtml) => {
-    const hasMediaOrControls = /<(?:img|svg|math|input|select|textarea|canvas)\b/i.test(tableHtml);
-    const visible = tableHtml
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
-      .replace(/\s+/g, '')
-      .trim();
-    if (!hasMediaOrControls && visible.length === 0) {
-      removedEmptyTables++;
-      return '';
+  // Depth-tracking balanced top-level <table> walker so nested tables are never truncated.
+  const tokenRe = /<(\/?)table\b[^>]*>/gi;
+  let out = '';
+  let lastPos = 0;
+  let depth = 0;
+  let tableStart = -1;
+  let m;
+  while ((m = tokenRe.exec(src)) !== null) {
+    const isClose = m[1] === '/';
+    if (!isClose) {
+      if (depth === 0) tableStart = m.index;
+      depth += 1;
+    } else if (depth > 0) {
+      depth -= 1;
+      if (depth === 0 && tableStart >= 0) {
+        const tableEnd = tokenRe.lastIndex;
+        const tableHtml = src.slice(tableStart, tableEnd);
+        out += src.slice(lastPos, tableStart);
+        const hasMediaOrControls = /<(?:img|svg|math|input|select|textarea|canvas)\b/i.test(tableHtml);
+        const visible = tableHtml
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/&nbsp;|&#160;|&#xA0;/gi, ' ')
+          .replace(/\s+/g, '')
+          .trim();
+        if (!hasMediaOrControls && visible.length === 0) {
+          removedEmptyTables++;
+        } else {
+          out += tableHtml;
+        }
+        lastPos = tableEnd;
+        tableStart = -1;
+      }
     }
-    return tableHtml;
-  });
+  }
+  out += src.slice(lastPos);
 
   // Replace empty <td>...</td> (whitespace or empty only) with <td>&#160;</td> preserving attributes
   out = out.replace(/<td(\b[^>]*)>([\s]*)<\/td>/gi, (_m, attrs) => {
@@ -180,7 +203,7 @@ function ensureFigureSinglePageCss(html) {
   const src = String(html || '');
   if (src.includes(PDF_UA_FIGURE_CSS_MARKER)) return src;
   if (/<\/head>/i.test(src)) {
-    return src.replace(/<\/head>/i, `${PDF_UA_FIGURE_CSS}\n</head>`);
+    return src.replace(/<\/head>/i, () => `${PDF_UA_FIGURE_CSS}\n</head>`);
   }
   return `${PDF_UA_FIGURE_CSS}\n${src}`;
 }
@@ -240,6 +263,22 @@ function detectGarbledOrScannedPdf(sampleText, imageCount = 0, pageCount = 1) {
       pages,
       images,
       note: 'Image-only or near-zero text layer detected. Route to OCR or vision transcription after confirming source language/script; never fabricate missing text.',
+    };
+  }
+
+  if (nonWsLen === 0 && images === 0) {
+    return {
+      kind: 'outlined_vector_pdf',
+      needsOcr: true,
+      needsDeKerning: false,
+      recommendedRoute: 'ocr_or_vision',
+      controlRatio,
+      cidTokens,
+      nullBytes,
+      nonWsChars: nonWsLen,
+      pages,
+      images,
+      note: 'Zero extractable text and zero embedded raster images detected (likely vector-outlined glyphs/paths). Route to rendered-page OCR or vision transcription; never treat as usable born-digital text.',
     };
   }
 

@@ -1866,6 +1866,130 @@ window.StemLab = window.StemLab || {
     });
   }
 
+  function ProbGraphAccessBar(props) {
+    var React = props.React, h = React.createElement;
+    var th = props.theme || {};
+    var empPts = Array.isArray(props.empirical) ? props.empirical : [];
+    var theoPts = Array.isArray(props.theoretical) ? props.theoretical : [];
+    var summary = String(props.summary || '');
+    var stepState = React.useState(-1); var stepIdx = stepState[0], setStepIdx = stepState[1];
+    var openState = React.useState(false); var descOpen = openState[0], setDescOpen = openState[1];
+    var playState = React.useState(''); var playingKey = playState[0], setPlayingKey = playState[1];
+    var keyBase = 'prob-ga-' + String(props.kind || 'dist');
+
+    React.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && (g.isPlaying(keyBase + '-emp') || g.isPlaying(keyBase + '-theo')) && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, [keyBase]);
+
+    if (empPts.length < 2 && theoPts.length < 2) return null;
+    var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var primary = empPts.length >= 2 ? empPts : theoPts;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(primary, { name: props.name || 'Probability distribution' })
+      : { text: summary, points: [] };
+    var fullDesc = summary ? (summary + (descObj && descObj.text ? ' ' + descObj.text : '')) : (descObj && descObj.text || '');
+    var explorePts = primary.map(function (p) {
+      return { x: p.x, y: p.y, kind: '', feature: p.label ? String(p.label) : '' };
+    });
+    var activePt = stepIdx >= 0 && stepIdx < explorePts.length ? explorePts[stepIdx] : null;
+    var activeLabel = activePt
+      ? ((activePt.feature ? activePt.feature + ': ' : '') + (ga && typeof ga.pointText === 'function' ? ga.pointText(activePt) : ('x=' + activePt.x + ', y=' + activePt.y)))
+      : 'Focus & press Left/Right arrows';
+
+    var btnBg = th.isContrast ? '#000000' : (th.isDark ? '#1e293b' : '#ffffff');
+    var btnInk = th.isContrast ? '#ffff00' : (th.isDark ? '#f1f5f9' : '#1e293b');
+    var btnBorder = th.isContrast ? '#ffff00' : (th.isDark ? '#475569' : '#cbd5e1');
+    var activeBg = th.isContrast ? '#ffff00' : (th.isDark ? '#4c1d95' : '#ede9fe');
+    var activeInk = th.isContrast ? '#000000' : (th.isDark ? '#ffffff' : '#4c1d95');
+    var mkBtnStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? activeBg : btnBg, color: on ? activeInk : btnInk, border: '1px solid ' + btnBorder
+      };
+    };
+
+    var playSeries = function (which, pts) {
+      var k = keyBase + '-' + which;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function' || pts.length < 2) {
+        if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(k)) {
+        if (ga.stop) ga.stop();
+        setPlayingKey('');
+        return;
+      }
+      var plan = ga.sonifyPlan(pts, { ymin: 0, ymax: 100 });
+      if (plan) {
+        setPlayingKey(which);
+        var hd = ga.playPlan(plan, { key: k, onEnd: function () { setPlayingKey(''); } });
+        if (!hd) setPlayingKey('');
+      }
+    };
+
+    var onStepKey = function (e) {
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, { points: explorePts, index: stepIdx, onMove: function (i) { setStepIdx(i); } });
+        return;
+      }
+      if (!explorePts.length) return;
+      var next = stepIdx;
+      if (e.key === 'ArrowRight') next = Math.min(explorePts.length - 1, stepIdx + 1);
+      else if (e.key === 'ArrowLeft') next = stepIdx < 0 ? 0 : Math.max(0, stepIdx - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = explorePts.length - 1;
+      else return;
+      e.preventDefault();
+      setStepIdx(next);
+    };
+
+    return h('div', {
+      'data-probability-graph-access': 'true',
+      style: { marginTop: 8, padding: '8px 10px', borderRadius: 10, border: '1px solid ' + btnBorder, background: th.isContrast ? '#000000' : (th.isDark ? '#0f172a' : '#f8fafc'), display: 'flex', flexDirection: 'column', gap: 6 }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
+        h('button', {
+          type: 'button', 'data-prob-ga-describe': 'true', 'aria-expanded': descOpen ? 'true' : 'false',
+          style: mkBtnStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc);
+            if (next && ga && typeof ga.speak === 'function') ga.speak(fullDesc);
+          }
+        }, descOpen ? 'Hide distribution summary' : 'Describe distribution'),
+        empPts.length >= 2 && h('button', {
+          type: 'button', 'data-prob-ga-sonify': 'empirical', 'aria-pressed': playingKey === 'emp' ? 'true' : 'false',
+          style: mkBtnStyle(playingKey === 'emp'),
+          onClick: function () { playSeries('emp', empPts); }
+        }, playingKey === 'emp' ? 'Stop empirical audio' : 'Hear empirical'),
+        theoPts.length >= 2 && h('button', {
+          type: 'button', 'data-prob-ga-sonify': 'theoretical', 'aria-pressed': playingKey === 'theo' ? 'true' : 'false',
+          style: mkBtnStyle(playingKey === 'theo'),
+          onClick: function () { playSeries('theo', theoPts); }
+        }, playingKey === 'theo' ? 'Stop theoretical audio' : 'Hear theoretical'),
+        h('button', {
+          type: 'button', 'data-prob-ga-step': 'true', style: mkBtnStyle(stepIdx >= 0),
+          onKeyDown: onStepKey,
+          onClick: function () {
+            if (!explorePts.length) return;
+            var next = (stepIdx + 1) % explorePts.length;
+            setStepIdx(next);
+            var p = explorePts[next];
+            var msg = (p.feature ? p.feature + ': ' : '') + (ga && typeof ga.pointText === 'function' ? ga.pointText(p) : ('x=' + p.x + ', y=' + p.y));
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg);
+          }
+        }, 'Step bars (' + (stepIdx >= 0 ? (stepIdx + 1) + '/' + explorePts.length : explorePts.length) + '): ' + activeLabel)
+      ),
+      descOpen ? h('p', { 'data-prob-ga-summary': 'true', style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: btnInk } }, fullDesc) : null
+    );
+  }
+
   // The stage component. Its only state is "how many of the recorded trials are
   // revealed so far" plus the clock of the current replay.
   function ProbStage(props) {
@@ -2281,8 +2405,25 @@ window.StemLab = window.StemLab || {
       }
     }
 
+    var gaEmpirical = outcomes.slice(0, G.MAX_COLS).map(function (o, i) {
+      var cnt = countOf(o.key);
+      var empPct = n > 0 ? Math.round((cnt / n) * 1000) / 10 : Math.round((Number(o.prob) || 0) * 1000) / 10;
+      return { x: i + 1, y: empPct, label: nameOf(o.key) + ' (' + empPct + '% observed, ' + (Math.round((Number(o.prob) || 0) * 1000) / 10) + '% theoretical)' };
+    });
+    var gaTheoretical = outcomes.slice(0, G.MAX_COLS).map(function (o, i) {
+      var thPct = Math.round((Number(o.prob) || 0) * 1000) / 10;
+      return { x: i + 1, y: thPct, label: nameOf(o.key) + ' (' + thPct + '% expected)' };
+    });
+    var gaSummaryText = outcomes.length
+      ? ((props.label || 'Distribution') + ': ' + n + ' trials across ' + outcomes.length + ' outcomes. ' + outcomes.slice(0, 8).map(function (o) {
+          var empPct = n > 0 ? ((countOf(o.key) / n) * 100).toFixed(1) : '0.0';
+          return nameOf(o.key) + ' observed ' + empPct + '% vs theoretical ' + ((Number(o.prob) || 0) * 100).toFixed(1) + '%';
+        }).join('; ') + '.')
+      : '';
+
     return h('div', { 'data-probability-stage-wrap': kind },
       stageEl,
+      h(ProbGraphAccessBar, { React: React, kind: kind, theme: th, name: props.label || 'Empirical vs Theoretical Distribution', empirical: gaEmpirical, theoretical: gaTheoretical, summary: gaSummaryText }),
       props.children,
       chartEl ? h('div', { style: { marginTop: 10 } },
         h('p', { className: 'text-xs font-bold uppercase tracking-wider mb-1', style: { color: accent } }, chart.title),

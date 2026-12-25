@@ -12576,7 +12576,8 @@
     "remediation_recent_cleared": "Ibisubizo biheruka byasibwe. Ububiko bw’igenzura, aho ibyiciro n’amapaji bigeze, n’amadosiye yoherejwe hanze biratandukanye.",
     "remediation_recent_clear_failed": "Ibisubizo bimwe biheruka ntibyashoboye kuvanwaho. Genzura uburenganzira bw’ububiko maze wongere ugerageze.",
     "remediation_recent_deleted": "Iki gisubizo cyakuwe mu Mirimo iheruka.",
-    "remediation_no_recovery_download": "Uburyo bwa « Iyi tab gusa » burafunguye. Nta dosiye yo kugarura yamanuwe. Sigaza iyi tab ifunguye kugira ngo wongere ugerageze."
+    "remediation_no_recovery_download": "Uburyo bwa « Iyi tab gusa » burafunguye. Nta dosiye yo kugarura yamanuwe. Sigaza iyi tab ifunguye kugira ngo wongere ugerageze.",
+    "pop_up_blocked_downloaded": "Ikiyandika cyahagaritswe — batch-remediation-dashboard.html yamanuwe kugira ngo uyifungure unayisohoroze."
   },
   "large_file": {
     "modal_title": "Inyinjiza Idosiye Nini ya Audio",
@@ -32436,6 +32437,9 @@
       "next": "Ikurikira",
       "finish": "Numvise!",
       "replay_aria": "Erekana isomo"
+    },
+    "timeline": {
+      "blurb": "Komeka isomo — urupapuro rw'amateka, amateka y'ubuzima, cyangwa inkuru y'ubuvumbuzi bwa siyansi — maze AI ibone ibyabaye bifite amatariki ibishyire mu murongo w'igihe ushobora kunyuramo intambwe ku yindi. Ni byiza cyane mu guhindura inyandiko yuzuye urukurikirane rusobanutse."
     }
   },
   "glossary_health": {
@@ -47494,7 +47498,9 @@
     "results": "Ibyavuyemo",
     "run": "Kora igenzura rya porogaramu",
     "storage_probe": "Gerageza ububiko bw'igikoresho",
-    "storage_probe_hint": "Gerageza ububiko bw'igikoresho igenzura gusa niba iyi mushakisha ishobora kubika amakuru. Kugira ngo urebe, ugarure, cyangwa usibe amapaki y'ibikoresho byawe byabitswe, koresha Ububiko bwo kuri mashini n'ibimanurwa hejuru."
+    "storage_probe_hint": "Gerageza ububiko bw'igikoresho igenzura gusa niba iyi mushakisha ishobora kubika amakuru. Kugira ngo urebe, ugarure, cyangwa usibe amapaki y'ibikoresho byawe byabitswe, koresha Ububiko bwo kuri mashini n'ibimanurwa hejuru.",
+    "copied": "Byakoporowe",
+    "copy_failed": "Gukopora byanze"
   },
   "ptour": {
     "altformats_text": "Ibikubiyemo bimwe byorohera bose nk'inyandiko yiteguye braille, ePub ku basomyi ba elegitoroniki, inyandiko isanzwe, na Markdown.\n**Impamvu ari ingenzi:** korohereza bose si uburyo bumwe gusa — umunyeshuri utabona neza ashobora gukenera inyandiko ihindura imiterere ya ePub, mu gihe uhindura muri braille w'akarere kawe akeneye dosiye yiteguye braille nk'intangiriro. Urwo ni rwo rugendo — buto ya ? itanga ubufasha kuri buri buto aho ari ho hose.",

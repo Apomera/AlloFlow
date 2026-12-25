@@ -258,10 +258,169 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       "@media (forced-colors:none) and (prefers-contrast:no-preference) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { box-sizing:border-box; max-width:calc(100% - 32px); padding:8px 10px; border:1px solid #91a68a; border-radius:7px; background:#142b24eb; color:#fffced; text-shadow:none; line-height:1.5; overflow-wrap:anywhere; } .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) strong { line-height:1.2; } }",
       "@media (forced-colors:none) and (prefers-contrast:no-preference) { .birdlab-3d .birdlab-3d-side .birdlab-3d-card { border-color:#91a388; background:#fcfcf4; } .birdlab-3d .birdlab-3d-side .birdlab-3d-eyebrow { font-size:11px; line-height:1.45; letter-spacing:.11em; color:#476148; } .birdlab-3d .birdlab-3d-side .birdlab-3d-card p { font-size:13px; line-height:1.65; color:#435843; } .birdlab-3d .birdlab-3d-readouts > div { min-width:0; border-top:1px solid #cbd6c4; padding-top:8px; } .birdlab-3d .birdlab-3d-readouts dt { font-size:12px; line-height:1.4; font-weight:650; min-height:2.8em; margin-bottom:4px; color:#4d6349; } .birdlab-3d .birdlab-3d-readouts dd { font-size:20px; line-height:1.3; font-weight:600; overflow-wrap:anywhere; color:#203d2c; } .birdlab-3d .birdlab-3d-readouts dd small { display:inline-block; font-size:11px; line-height:1.5; font-weight:500; margin-inline-start:.1em; color:#52664f; } .birdlab-3d .birdlab-3d-live { font-size:13px; line-height:1.4; border-color:#91a68a; } .birdlab-3d .birdlab-3d-live > span { min-width:0; overflow-wrap:anywhere; font-weight:600; } .birdlab-3d .birdlab-3d-live small { max-width:45%; flex-shrink:0; white-space:normal; overflow-wrap:anywhere; font-size:11px; line-height:1.4; font-weight:650; padding:2px 5px; border:1px solid #92a28c; border-radius:4px; background:#294335; color:#f2eed9; } .birdlab-3d .birdlab-3d-phase-note { padding:8px 10px; border-left-width:3px; border-left-color:#947540; border-radius:0 6px 6px 0; background:#f0f1e3; color:#344932; font-weight:600; line-height:1.6; } }",
       '@media(forced-colors:active) { .birdlab-3d, .birdlab-3d-card, .birdlab-3d-entry { background:Canvas; color:CanvasText; border-color:CanvasText; } .birdlab-3d button, .birdlab-3d-entry button { border:1px solid ButtonText; background:ButtonFace; color:ButtonText; } .birdlab-3d button[aria-pressed="true"] { outline:2px solid Highlight; } }',
-      "@media (forced-colors:active), (prefers-contrast:more) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { box-sizing:border-box; max-width:calc(100% - 32px); padding:8px 10px; border:1px solid; border-radius:7px; text-shadow:none; line-height:1.5; overflow-wrap:anywhere; } .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) strong { line-height:1.2; } }@media (forced-colors:none) and (prefers-contrast:more) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { background:#142b24; color:#fffced; border-color:#e1efd6; } .birdlab-3d .birdlab-3d-live { background:#142b24; color:#fffced; border-color:#e1efd6; } .birdlab-3d .birdlab-3d-live small { color:#fffced; } }@media (forced-colors:active) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { background:Canvas; color:CanvasText; border-color:CanvasText; } .birdlab-3d .birdlab-3d-live { background:Canvas; color:CanvasText; border-color:CanvasText; } .birdlab-3d .birdlab-3d-live small { color:CanvasText; } }"
+      "@media (forced-colors:active), (prefers-contrast:more) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { box-sizing:border-box; max-width:calc(100% - 32px); padding:8px 10px; border:1px solid; border-radius:7px; text-shadow:none; line-height:1.5; overflow-wrap:anywhere; } .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) strong { line-height:1.2; } }@media (forced-colors:none) and (prefers-contrast:more) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { background:#142b24; color:#fffced; border-color:#e1efd6; } .birdlab-3d .birdlab-3d-live { background:#142b24; color:#fffced; border-color:#e1efd6; } .birdlab-3d .birdlab-3d-live small { color:#fffced; } }@media (forced-colors:active) { .birdlab-3d .birdlab-3d-stage .birdlab-3d-scene-caption:is(:not([style]),[style=\"\"]) { background:Canvas; color:CanvasText; border-color:CanvasText; } .birdlab-3d .birdlab-3d-live { background:Canvas; color:CanvasText; border-color:CanvasText; } .birdlab-3d .birdlab-3d-live small { color:CanvasText; } }",
+      '.birdlab-inspector-drawer { border:1px solid #cbd5e1; border-radius:14px; background:#ffffff; box-shadow:0 1px 2px rgba(15,23,42,0.05); overflow:hidden; }',
+      '.birdlab-inspector-drawer > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; min-height:44px; padding:10px 14px; cursor:pointer; font-size:13px; font-weight:800; color:#1e293b; background:#f8fafc; user-select:none; }',
+      '.birdlab-inspector-drawer > summary::-webkit-details-marker { display:none; }',
+      '.birdlab-inspector-drawer > summary::after { content:"▾"; font-size:13px; color:#475569; margin-left:auto; transition:transform 140ms ease; }',
+      '.birdlab-inspector-drawer[open] > summary { border-bottom:1px solid #e2e8f0; background:#f1f5f9; }',
+      '.birdlab-inspector-drawer[open] > summary::after { transform:rotate(180deg); }',
+      '.birdlab-inspector-drawer > summary:focus-visible { outline:3px solid #0284c7; outline-offset:-3px; }',
+      '.birdlab-inspector-drawer-body { padding:12px; display:flex; flex-direction:column; gap:12px; }',
+      '.birdlab-inspector-drawer--dark { border-color:#334155; background:#1e293b; color:#e2e8f0; }',
+      '.birdlab-inspector-drawer--dark > summary { background:#1e293b; color:#f1f5f9; }',
+      '.birdlab-inspector-drawer--dark > summary::after { color:#94a3b8; }',
+      '.birdlab-inspector-drawer--dark[open] > summary { border-bottom-color:#334155; background:#0f172a; }',
+      '.birdlab-hidpi-strip { display:flex; flex-direction:column; gap:6px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:14px; background:#ffffff; box-shadow:0 1px 2px rgba(15,23,42,0.05); }',
+      '.birdlab-hidpi-canvas { display:block; width:100%; height:44px; border-radius:8px; }'
     ].join('\n');
     document.head.appendChild(style);
   })();
+
+  // Shared HiDPI Canvas2D & ResizeObserver hygiene helper (clamped DPR <= 2.5).
+  var BIRDLAB_MAX_DPR = 2.5;
+  function birdLabClampDpr(rawDpr) {
+    var candidate = rawDpr;
+    if (candidate == null && typeof window !== 'undefined') candidate = window.devicePixelRatio;
+    var numeric = Number(candidate);
+    if (!Number.isFinite(numeric) || numeric <= 0) return 1;
+    return Math.max(1, Math.min(BIRDLAB_MAX_DPR, numeric));
+  }
+  function birdLabSyncCanvasHiDpi(canvas, cssWidth, cssHeight, dprOverride) {
+    var dpr = birdLabClampDpr(dprOverride);
+    var width = Math.max(1, Math.round(Number(cssWidth) || (canvas && canvas.clientWidth) || 320));
+    var height = Math.max(1, Math.round(Number(cssHeight) || (canvas && canvas.clientHeight) || 44));
+    var backingWidth = Math.max(1, Math.round(width * dpr));
+    var backingHeight = Math.max(1, Math.round(height * dpr));
+    var ctx = null;
+    if (canvas) {
+      if (canvas.width !== backingWidth) canvas.width = backingWidth;
+      if (canvas.height !== backingHeight) canvas.height = backingHeight;
+      if (canvas.setAttribute) {
+        canvas.setAttribute('data-birdlab-dpr', String(dpr));
+        canvas.setAttribute('data-birdlab-css-size', width + 'x' + height);
+      }
+      if (typeof canvas.getContext === 'function') {
+        try {
+          ctx = canvas.getContext('2d');
+          if (ctx && typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        } catch (ignore) { ctx = null; }
+      }
+    }
+    return { width: width, height: height, backingWidth: backingWidth, backingHeight: backingHeight, dpr: dpr, ctx: ctx };
+  }
+  function birdLabBindCrispCanvas(canvas, drawFn, opts) {
+    if (!canvas) return function() {};
+    var options = opts || {};
+    var host = options.container || canvas.parentElement || canvas;
+    var fallbackHeight = Number(options.height) || 44;
+    var fallbackWidth = Number(options.width) || 320;
+    function renderNow() {
+      var rect = host && typeof host.getBoundingClientRect === 'function' ? host.getBoundingClientRect() : null;
+      var cssW = (rect && rect.width > 0) ? rect.width : (canvas.clientWidth || fallbackWidth);
+      var cssH = (options.fixedHeight ? fallbackHeight : ((rect && rect.height > 0) ? rect.height : (canvas.clientHeight || fallbackHeight)));
+      var metrics = birdLabSyncCanvasHiDpi(canvas, cssW, cssH, options.dpr);
+      if (typeof drawFn === 'function' && metrics.ctx) {
+        try { drawFn(metrics.ctx, metrics); } catch (ignore) {}
+      }
+      return metrics;
+    }
+    renderNow();
+    var ro = null;
+    if (typeof ResizeObserver === 'function' && host) {
+      ro = new ResizeObserver(function() { renderNow(); });
+      ro.observe(host);
+    } else if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('resize', renderNow);
+    }
+    return function disposeCrispCanvas() {
+      if (ro && typeof ro.disconnect === 'function') ro.disconnect();
+      else if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('resize', renderNow);
+    };
+  }
+  if (typeof window !== 'undefined') {
+    window.__alloBirdLabHiDpi = {
+      MAX_DPR: BIRDLAB_MAX_DPR,
+      clampDpr: birdLabClampDpr,
+      syncCanvasHiDpi: birdLabSyncCanvasHiDpi,
+      bindCrispCanvas: birdLabBindCrispCanvas
+    };
+  }
+
+  // Module-scope HiDPI Canvas2D habitat telemetry strip (avoids remounts on host re-renders).
+  function BirdLabSightingCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var canvasRef = React.useRef(null);
+    var foundCount = Number(props.foundCount) || 0;
+    var totalBirds = Math.max(1, Number(props.totalBirds) || 1);
+    var progressPct = Math.max(0, Math.min(100, Math.round((foundCount / totalBirds) * 100)));
+    var habitatName = String(props.habitatName || 'Habitat');
+    var conditionLabel = String(props.conditionLabel || 'Daylight');
+    var lensLabel = String(props.lensLabel || 'Wide sweep');
+    var focusPct = Math.max(0, Math.min(100, Number(props.focusPct) || 0));
+    var visibleCount = Number(props.visibleCount) || 0;
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      return birdLabBindCrispCanvas(canvas, function(ctx, m) {
+        var w = m.width, hh = m.height;
+        ctx.clearRect(0, 0, w, hh);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, hh);
+        // Subtle horizon grid lines
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(10, Math.round(hh * 0.56) + 0.5);
+        ctx.lineTo(w - 10, Math.round(hh * 0.56) + 0.5);
+        ctx.stroke();
+        // Species coverage segmented bar
+        var barX = 12, barY = 24, barW = Math.max(60, w - 24), barH = 10;
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(barX, barY, barW, barH);
+        var fillW = Math.round(barW * (foundCount / totalBirds));
+        ctx.fillStyle = foundCount >= totalBirds ? '#10b981' : '#38bdf8';
+        ctx.fillRect(barX, barY, fillW, barH);
+        // Active focus lock overlay
+        if (focusPct > 0) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(barX, barY + barH - 3, Math.round(barW * (focusPct / 100)), 3);
+        }
+        // Individual species pips
+        var step = barW / totalBirds;
+        for (var i = 0; i < totalBirds; i++) {
+          var cx = barX + step * (i + 0.5);
+          ctx.beginPath();
+          ctx.arc(cx, barY + barH / 2, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = i < foundCount ? '#ecfdf5' : '#64748b';
+          ctx.fill();
+        }
+        // Crisp HiDPI summary typography
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 12px system-ui, -apple-system, sans-serif';
+        ctx.fillText(habitatName + ' · ' + foundCount + '/' + totalBirds + ' species (' + progressPct + '%)', 12, 16);
+        var rightLabel = visibleCount + ' in view · ' + lensLabel;
+        var textW = typeof ctx.measureText === 'function' ? ctx.measureText(rightLabel).width : 120;
+        if (w - textW - 14 > 210) {
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(rightLabel, w - textW - 12, 16);
+        }
+      }, { fixedHeight: true, height: 44 });
+    }, [foundCount, totalBirds, progressPct, habitatName, conditionLabel, lensLabel, focusPct, visibleCount]);
+
+    return h('div', { className: 'birdlab-hidpi-strip', 'data-birdlab-telemetry-strip': 'true' },
+      h('canvas', {
+        ref: canvasRef,
+        className: 'birdlab-hidpi-canvas',
+        'data-birdlab-hidpi-canvas': 'true',
+        'data-birdlab-dpr': String(birdLabClampDpr()),
+        role: 'img',
+        'aria-label': habitatName + ' ' + foundCount + '/' + totalBirds + ' (' + progressPct + '%) · ' + conditionLabel + ' · ' + lensLabel
+      })
+    );
+  }
 
   // Module scope keeps the renderer and its GPU resources alive when the
   // host persists toolData. Only leaving this view tears the scene down.
@@ -397,6 +556,31 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       });
     }
     var soundRef = React.useRef(null);
+    var stageRef = React.useRef(null);
+    React.useEffect(function() {
+      var stage = stageRef.current;
+      if (!stage) return;
+      function syncStageHiDpi() {
+        var rawDpr = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+        var clampedDpr = (typeof window !== 'undefined' && window.__alloBirdLabHiDpi && typeof window.__alloBirdLabHiDpi.clampDpr === 'function')
+          ? window.__alloBirdLabHiDpi.clampDpr(rawDpr)
+          : Math.max(1, Math.min(2.5, Number.isFinite(rawDpr) && rawDpr > 0 ? rawDpr : 1));
+        if (stage.setAttribute) stage.setAttribute('data-birdlab-dpr', String(clampedDpr));
+        if (controllerRef.current && typeof controllerRef.current.resize === 'function') {
+          try { controllerRef.current.resize(); } catch (ignore) {}
+        }
+      }
+      syncStageHiDpi();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(syncStageHiDpi);
+        ro.observe(stage);
+        return function() { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('resize', syncStageHiDpi);
+        return function() { window.removeEventListener('resize', syncStageHiDpi); };
+      }
+    }, [retry]);
     function toggleSound() {
       if (soundOn) { setSoundOn(false); setHeard(null); if (soundRef.current) try { soundRef.current.ctx.suspend(); } catch (e) {} return; }
       if (_birdIsGlobalMuted()) return;
@@ -1060,7 +1244,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('div',{className:'birdlab-3d-mode',role:'group','aria-label':t('stem.birdlab.a11y_observation_mode', 'Observation mode')},[{id:'guided',label:t('stem.birdlab.w3d_guided_study', 'Guided study')},{id:'free',label:t('stem.birdlab.w3d_free_roam', 'Free roam')}].map(function(choice){return h('button',{key:choice.id,type:'button',disabled:disabled,'aria-pressed':String((state.mode||'guided')===choice.id),onClick:function(){command('setMode',choice.id);saveWoodland(function(w){return w.lastMode===choice.id?w:Object.assign({},w,{lastMode:choice.id});});}},choice.label);})),
         h('div', {className:'birdlab-3d-layout'},
           h('section', {'aria-label':t('stem.birdlab.a11y_interactive_3d_woodland', 'Interactive 3D woodland')},
-            h('div', {className:'birdlab-3d-stage'},
+            h('div', {ref:stageRef, className:'birdlab-3d-stage', 'data-birdlab-3d-stage':'true'},
               watchingNeighbor?h('a',{className:'birdlab-3d-skip',href:'#birdlab-resident-inspection-title','data-resident-skip':''},t('stem.birdlab.w3d_skip_to_field_mark_controls', 'Skip to field-mark controls')):null,
               h('canvas', {key:retry, ref:canvasRef, className:'birdlab-3d-canvas', 'data-birdlab-3d-canvas':'true','data-scene-picking':String(!!state.canSelectBird),'data-surface-ruler':String(!!state.surfaceRuler), tabIndex:disabled ? -1 : 0, role:'img', 'aria-label':state.residentInspection&&state.residentInspection.exploration&&state.residentInspection.exploration.active?t('stem.birdlab.w3d_paused_resident_studio_tap_a_visible_field_mark_or_aim_the', 'Paused resident studio. Tap a visible field mark, or aim the center crosshair and press Enter. Drag or use arrows to orbit, plus and minus to zoom. Escape ends touch exploration.')+(residentSceneDescription?' '+residentSceneDescription:''):residentSceneDescription?residentSceneDescription:free?t('stem.birdlab.w3d_first_person_woodland_explorer_move_with_w_a_s_d_drag_or', 'First-person woodland explorer. Move with W A S D, drag or use arrow keys to look, press B for binoculars, and C to crouch.'):state.surfaceRuler?t('stem.birdlab.w3d_paused_three_dimensional_woodland_with_a_surface_ruler_tap', 'Paused three-dimensional woodland with a surface ruler. Tap ') + (state.surfaceMeasurement&&state.surfaceMeasurement.mode==='angle'?t('stem.birdlab.w3d_count_three', 'three'):t('stem.birdlab.w3d_count_two', 'two')) + t('stem.birdlab.w3d_visible_bird_surfaces_or_aim_the_center_crosshair_and_press', ' visible bird surfaces, or aim the center crosshair and press Enter to place each point. Arrow keys orbit, plus and minus zoom. Backspace undoes a point; Escape closes the ruler.'):t('stem.birdlab.w3d_three_dimensional', 'Three-dimensional ') + species.name.toLowerCase() + t('stem.birdlab.w3d_in_a_woodland_clearing_click_or_tap_a_bird_to_follow_it', ' in a woodland clearing. Click or tap a bird to follow it; Enter selects a bird at the center when study tools are closed.'), 'aria-describedby':'birdlab-3d-camera-help', onKeyDown:function(event) { if (event.code === 'Space' && !disabled) { event.preventDefault(); togglePause(); } }}, t('stem.birdlab.w3d_a_hawk_flies_above_a_clearing_shared_by_a_robin_chickadee', 'A hawk flies above a clearing shared by a robin, chickadee, mourning dove, ruffed grouse, blue jay, northern cardinal, dark-eyed junco, tufted titmouse, eastern towhee, American goldfinch, eastern bluebird, and white-throated sparrow. The observation panel describes their behavior.')),
               state.surfaceRuler?h('div',{'aria-hidden':'true','data-surface-crosshair':'true',style:{position:'absolute',left:'50%',top:'50%',width:20,height:20,transform:'translate(-50%,-50%)',border:'2px solid #fff2c7',borderRadius:'50%',boxShadow:'0 0 0 1px #183d35',pointerEvents:'none',zIndex:4}},h('span',{style:{position:'absolute',left:7,top:7,width:2,height:2,background:'#fff2c7'}})):null,
@@ -7002,8 +7186,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('p',null,'Open circles show the length sum immediately before a drop; filled circles show its value at that day after the drop. Vertical joins mark an instantaneous discontinuity, not intermediate states. The earliest lowest index is '+result.minimum.value.toFixed(2)+' at day '+result.minimum.day+'. Completion is day '+result.completion+'. Neither is a measure of flight performance.'));
     }
     return h('section',{className:'birdlab-molt-study','data-birdlab-molt-study':'true','data-molt-day':day,'data-molt-selected':slot,'aria-labelledby':'birdlab-molt-title'},h('style',null,css),h('style',null,".birdlab-molt-study{overflow-wrap:anywhere}.birdlab-molt-study :is(button,input,select,summary,a):focus-visible{outline:3px solid #875012!important;outline-offset:3px;box-shadow:none!important}.birdlab-molt-study :is(button,select),.birdlab-molt-study input[type=range]{min-width:44px;min-height:44px}.birdlab-molt-values dt{line-height:1.6}.birdlab-molt-values dd{margin:0}.birdlab-molt-data{margin:14px 0;padding:12px;border:1px solid #8d9572;border-radius:10px;background:#fffdf2}.birdlab-molt-data summary{min-height:44px;padding:10px 0;font-weight:750;cursor:pointer}.birdlab-molt-data table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.6}.birdlab-molt-data caption{text-align:left;padding:12px 0}.birdlab-molt-data th,.birdlab-molt-data td{text-align:left;padding:10px 5px;border-bottom:1px solid #9a9b78;overflow-wrap:anywhere}.birdlab-molt-data td+td{border-left:1px dashed #9a9b78}.birdlab-molt-data button{padding:8px}[data-molt-data] th:first-child{width:46%}[data-molt-slot-data] th:first-child{width:25%}.birdlab-molt-cell-note{display:block;margin-top:6px}.birdlab-molt-status:not(:empty){padding:12px;border-left:3px solid #875012;background:#fffdf2}.birdlab-molt-study svg,.birdlab-molt-study svg *{animation:none!important;transition:none!important}.birdlab-molt-contrast-key{display:none}@container birdlabMolt(max-width:430px){.birdlab-molt-data{padding:8px}}@media(forced-colors:active){.birdlab-molt-study,.birdlab-molt-study *{color:CanvasText!important;border-color:CanvasText!important}.birdlab-molt-condition,.birdlab-molt-data,.birdlab-molt-status:not(:empty){background:Canvas!important;color:CanvasText!important}.birdlab-molt-study :is(button,input,select,summary,a):focus-visible{outline-color:Highlight!important}.birdlab-molt-study button,.birdlab-molt-study select{background:ButtonFace!important;color:ButtonText!important}.birdlab-molt-study button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.birdlab-molt-contrast-key{display:block}.birdlab-molt-legend span::before{display:none}.birdlab-molt-study svg{forced-color-adjust:none;background:Canvas}.birdlab-molt-study svg text{fill:CanvasText!important}.birdlab-molt-study svg [stroke]:not([stroke=none]){stroke:CanvasText!important;stroke-opacity:1}.birdlab-molt-study svg rect{fill:Canvas!important;fill-opacity:1}.birdlab-molt-study [data-molt-stage=old] [data-molt-feather]{fill:Canvas!important}.birdlab-molt-study [data-molt-stage=new] [data-molt-feather]{fill:CanvasText!important}.birdlab-molt-study [data-molt-stage=new] [data-molt-shaft]{stroke:Canvas!important}.birdlab-molt-study [data-molt-interval]{stroke:CanvasText;stroke-width:1}.birdlab-molt-study [data-molt-interval$=':new']{fill:CanvasText!important}.birdlab-molt-study [data-molt-cursor]{stroke:Highlight!important}.birdlab-molt-study [data-molt-jump=before]{fill:Canvas!important;stroke:CanvasText!important}.birdlab-molt-study [data-molt-jump=after]{fill:CanvasText!important;stroke:Canvas!important}.birdlab-molt-study [data-molt-index-point]{fill:Highlight!important;stroke:Canvas!important}@media(forced-colors:active){[data-molt-condition=current] [data-molt-stage=growing] [data-molt-feather],[data-molt-condition=current] [data-molt-interval$=':growing']{fill:url(#birdlab-molt-hatch-current)!important}}@media(forced-colors:active){[data-molt-condition=pinned] [data-molt-stage=growing] [data-molt-feather],[data-molt-condition=pinned] [data-molt-interval$=':growing']{fill:url(#birdlab-molt-hatch-pinned)!important}}"),h('div',{className:'birdlab-molt-kicker'},'MOLT STUDIO / REPLACEMENT + OVERLAP'),h('h2',{id:'birdlab-molt-title'},'One feather at a time?'),h('p',null,'Growing an individual feather and deciding when several replacements overlap are different questions. Explore a six-slot authored schedule. Every old slot starts at relative length 1, drops instantly at its scheduled day, and regrows linearly to 1.'),
-      h('div',{className:'birdlab-molt-controls'},field('gap','Spacing between consecutive drops'),field('growth','Regrowth window per slot'),h('label',{className:'birdlab-molt-field',htmlFor:'birdlab-molt-slot'},h('span',null,'Inspect the same slot in both conditions'),h('select',{id:'birdlab-molt-slot','aria-describedby':'birdlab-molt-help',value:slot,onChange:function(event){inspectSlot(Number(event.target.value));}},Array.from({length:6},function(_,index){return h('option',{key:index,value:index},'Invented slot '+(index+1));})))),
-      h('label',{className:'birdlab-molt-day',htmlFor:'birdlab-molt-day'},h('span',null,__alloT("stem.birdlab.a11y_inspect_one_day_across_every_view", 'Inspect one day across every view'),h('strong',null,'Day '+day+' / 60')),h('input',{id:'birdlab-molt-day','aria-label':__alloT("stem.birdlab.a11y_inspect_one_day_across_every_view", 'Inspect one day across every view'),'aria-valuetext':__alloAriaFill(__alloT('stem.birdlab.a11y_authored_day_of_60', 'Authored day {day} of 60'), { day: day }),'aria-describedby':'birdlab-molt-help',type:'range',min:0,max:60,step:.5,value:day,onChange:function(event){setDay(Math.max(0,Math.min(60,Math.round(Number(event.target.value)*2)/2)));}})),
+      h('details',{className:'birdlab-inspector-drawer','data-birdlab-inspector-drawer':'molt-sliders',open:true},
+        h('summary',{style:{minHeight:44}},'Molt Schedule & Day Inspector Sliders (3)'),
+        h('div',{className:'birdlab-inspector-drawer-body'},
+          h('div',{className:'birdlab-molt-controls'},field('gap','Spacing between consecutive drops'),field('growth','Regrowth window per slot'),h('label',{className:'birdlab-molt-field',htmlFor:'birdlab-molt-slot'},h('span',null,'Inspect the same slot in both conditions'),h('select',{id:'birdlab-molt-slot','aria-describedby':'birdlab-molt-help',value:slot,onChange:function(event){inspectSlot(Number(event.target.value));}},Array.from({length:6},function(_,index){return h('option',{key:index,value:index},'Invented slot '+(index+1));})))),
+          h('label',{className:'birdlab-molt-day',htmlFor:'birdlab-molt-day'},h('span',null,__alloT("stem.birdlab.a11y_inspect_one_day_across_every_view", 'Inspect one day across every view'),h('strong',null,'Day '+day+' / 60')),h('input',{id:'birdlab-molt-day','aria-label':__alloT("stem.birdlab.a11y_inspect_one_day_across_every_view", 'Inspect one day across every view'),'aria-valuetext':__alloAriaFill(__alloT('stem.birdlab.a11y_authored_day_of_60', 'Authored day {day} of 60'), { day: day }),'aria-describedby':'birdlab-molt-help',type:'range',min:0,max:60,step:.5,value:day,onChange:function(event){setDay(Math.max(0,Math.min(60,Math.round(Number(event.target.value)*2)/2)));}})))),
       h('div',{className:'birdlab-molt-actions'},h('button',{type:'button','data-molt-pin':'true',onClick:function(){setPinned(Object.assign({},model));report('Schedule frozen.',model,day,slot,model);}},pinned?'Replace frozen schedule':'Pin this schedule'),h('button',{type:'button','data-molt-reset':'true',onClick:function(){setModel(Object.assign({},defaults));setAnswer(null);report('Current schedule reset.',defaults,day,slot,pinned);}},'Reset current schedule'),pinned?h('button',{type:'button','data-molt-clear':'true',onClick:function(){setPinned(null);setNotice('Frozen schedule cleared.');var button=document.querySelector('[data-molt-pin]');if(button)button.focus();}},'Clear frozen schedule'):null,h('button',{type:'button','data-molt-inspect':'minimum',onClick:function(){inspectDay(summary(model).minimum.day);}},'Inspect lowest current length sum'),h('button',{type:'button','data-molt-inspect':'completion',onClick:function(){inspectDay(summary(model).completion);}},'Inspect current completion')),
       h('p',{id:'birdlab-molt-help'},'Use the range for half-day steps, the slot table to choose a slot, or the event buttons to inspect its current drop and completion. Day and slot are shared inspectors. They change neither schedule. Reset preserves both inspectors and the pin. The six-slot count and first drop at day 4 are fixed teaching choices.'),
       h('div',{className:'birdlab-molt-actions'},h('button',{type:'button','data-molt-at-drop':'',onClick:function(){inspectDay(start(model,slot));}},'At current slot drop'),h('button',{type:'button','data-molt-at-new':'',onClick:function(){inspectDay(start(model,slot)+model.growth);}},'At current slot completion'),h('button',{type:'button','data-molt-read':'',onClick:function(){report('Measurements read.',model,day,slot,pinned);}},'Read current measurements'),pinned?h('button',{type:'button','data-molt-restore':'',onClick:function(){setModel(Object.assign({},pinned));report('Frozen schedule restored; day and slot preserved.',pinned,day,slot,pinned);}},'Restore frozen schedule'):null),
@@ -7074,8 +7261,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         h('p',null,'Shared rate limit = max(Kcurrent, Kfrozen) × 1 concentration unit, covering every Δc from −1 to +1 for both geometries. It changes with geometry or the pin, not with the inspector or Δc. Zero net transfer does not mean molecules stop moving. This is a steady profile, not a time simulation.'));
     }
     return h('section',{className:'birdlab-shell-study','data-birdlab-shell-study':'true','data-shell-position':position,'data-shell-scale':scale,'aria-labelledby':'birdlab-shell-title'},h('style',null,css),h('style',null,".birdlab-shell-study{overflow-wrap:anywhere}.birdlab-shell-study :is(button,input,summary,a):focus-visible{outline:3px solid #875012!important;outline-offset:3px;box-shadow:none!important}.birdlab-shell-study input[type=range]{min-height:44px}.birdlab-shell-study button{min-width:44px}.birdlab-shell-values dt{line-height:1.6}.birdlab-shell-values dd{margin:0}.birdlab-shell-data{margin:14px 0;padding:12px;border:1px solid #8d9572;border-radius:10px;background:#fffdf2}.birdlab-shell-data summary{min-height:44px;padding:10px 0;font-weight:750;cursor:pointer}.birdlab-shell-data table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.6}.birdlab-shell-data th:first-child{width:46%}.birdlab-shell-data caption{text-align:left;padding:12px 0}.birdlab-shell-data th,.birdlab-shell-data td{text-align:left;padding:10px 5px;border-bottom:1px solid #9a9b78;overflow-wrap:anywhere}.birdlab-shell-data td+td{border-left:1px dashed #9a9b78}.birdlab-shell-data button{padding:8px}.birdlab-shell-status:not(:empty){padding:12px;border-left:3px solid #875012;background:#fffdf2}.birdlab-shell-study svg,.birdlab-shell-study svg *{animation:none!important;transition:none!important}@container birdlabShell(max-width:430px){.birdlab-shell-data{padding:8px}}@media(forced-colors:active){.birdlab-shell-study,.birdlab-shell-study *{color:CanvasText!important;border-color:CanvasText!important}.birdlab-shell-condition,.birdlab-shell-data,.birdlab-shell-status:not(:empty){background:Canvas!important;color:CanvasText!important}.birdlab-shell-study :is(button,input,summary,a):focus-visible{outline-color:Highlight!important}.birdlab-shell-study button{background:ButtonFace!important;color:ButtonText!important}.birdlab-shell-study button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.birdlab-shell-study svg{forced-color-adjust:none;background:Canvas}.birdlab-shell-study svg text{fill:CanvasText!important}.birdlab-shell-study svg [stroke]{stroke:CanvasText!important}.birdlab-shell-study svg rect,.birdlab-shell-study svg circle{fill:Canvas!important;fill-opacity:1!important}.birdlab-shell-study svg [data-shell-pore]{fill:CanvasText!important}.birdlab-shell-study svg [data-shell-pore]+text{fill:Canvas!important}.birdlab-shell-study svg [data-shell-cursor],.birdlab-shell-study svg [data-shell-pore-cursor]{stroke:Highlight!important}.birdlab-shell-study svg [data-shell-sample]{fill:Highlight!important;stroke:Canvas!important}.birdlab-shell-study svg [data-shell-rate-bar]{fill:CanvasText!important}}"),h('div',{className:'birdlab-shell-kicker'},'SHELL STUDIO / PORES + DIFFUSION'),h('h2',{id:'birdlab-shell-title'},'A shell is not sealed.'),h('p',null,'An eggshell can exchange gases through microscopic pathways. Explore a deliberately simpler barrier: identical straight cylindrical pores, one generic diffusing substance, and fixed concentrations at its two ends. Change geometry separately from the concentration difference.'),
-      h('div',{className:'birdlab-shell-controls'},field('count','Number of ideal pores',''),field('radius','Radius of each pore',' length units'),field('length','Pore path length',' length units'),field('gradient','Concentration difference Δc',' amount/volume')),
-      h('label',{className:'birdlab-shell-position',htmlFor:'birdlab-shell-position'},h('span',null,__alloT("stem.birdlab.a11y_inspect_one_physical_distance_in_both_conditions", 'Inspect one physical distance in both conditions'),h('strong',null,'x = '+position+' / 6 length units')),h('input',{id:'birdlab-shell-position','aria-label':__alloT("stem.birdlab.a11y_inspect_one_physical_distance_in_both_conditions", 'Inspect one physical distance in both conditions'),'aria-describedby':'birdlab-shell-help','aria-valuetext':(position<=model.length ? __alloAriaFill(__alloT('stem.birdlab.a11y_length_units_from_the_left_end_inside_the_current', '{position} length units from the left end; inside the current pore'), { position: position }) : __alloAriaFill(__alloT('stem.birdlab.a11y_length_units_from_the_left_end_outside_the_current', '{position} length units from the left end; outside the current pore'), { position: position })),type:'range',min:0,max:6,step:.1,value:position,onChange:function(event){setPosition(Number(event.target.value));}})),
+      h('details',{className:'birdlab-inspector-drawer','data-birdlab-inspector-drawer':'shell-sliders',open:true},
+        h('summary',{style:{minHeight:44}},'Pore Geometry & Distance Sliders (5)'),
+        h('div',{className:'birdlab-inspector-drawer-body'},
+          h('div',{className:'birdlab-shell-controls'},field('count','Number of ideal pores',''),field('radius','Radius of each pore',' length units'),field('length','Pore path length',' length units'),field('gradient','Concentration difference Δc',' amount/volume')),
+          h('label',{className:'birdlab-shell-position',htmlFor:'birdlab-shell-position'},h('span',null,__alloT("stem.birdlab.a11y_inspect_one_physical_distance_in_both_conditions", 'Inspect one physical distance in both conditions'),h('strong',null,'x = '+position+' / 6 length units')),h('input',{id:'birdlab-shell-position','aria-label':__alloT("stem.birdlab.a11y_inspect_one_physical_distance_in_both_conditions", 'Inspect one physical distance in both conditions'),'aria-describedby':'birdlab-shell-help','aria-valuetext':(position<=model.length ? __alloAriaFill(__alloT('stem.birdlab.a11y_length_units_from_the_left_end_inside_the_current', '{position} length units from the left end; inside the current pore'), { position: position }) : __alloAriaFill(__alloT('stem.birdlab.a11y_length_units_from_the_left_end_outside_the_current', '{position} length units from the left end; outside the current pore'), { position: position })),type:'range',min:0,max:6,step:.1,value:position,onChange:function(event){setPosition(Number(event.target.value));}})))),
       h('p',{id:'birdlab-shell-help'},'Use the range for tenths of a length unit, or the concentration table for whole distances. Δc means left concentration minus right concentration, not the spatial slope: cleft = (1 + Δc)/2 and cright = (1 − Δc)/2. Their mean stays 0.5. The pink cursor is a distance from the left end, shared across both conditions. It may lie outside a shorter pore; it changes neither physical settings nor rates.'),
       h('div',{className:'birdlab-shell-actions'},h('button',{type:'button','data-shell-pin':'true',onClick:function(){setPinned(Object.assign({},model));report('Barrier frozen.',model,position,model);}},pinned?'Replace frozen barrier':'Pin this barrier'),h('button',{type:'button','data-shell-reset':'true',onClick:function(){setModel(Object.assign({},defaults));setAnswer(null);report('Current barrier reset.',defaults,position,pinned);}},'Reset current barrier'),pinned?h('button',{type:'button','data-shell-clear':'true',onClick:function(){setPinned(null);setNotice('Frozen barrier cleared.');var button=document.querySelector('[data-shell-pin]');if(button)button.focus();}},'Clear frozen barrier'):null),
       h('div',{className:'birdlab-shell-actions'},h('button',{type:'button','data-shell-read':'',onClick:function(){report('Measurements read.',model,position,pinned);}},'Read current measurements'),pinned?h('button',{type:'button','data-shell-restore':'',onClick:function(){setModel(Object.assign({},pinned));report('Frozen barrier restored; inspected distance preserved.',pinned,position,pinned);}},'Restore frozen barrier'):null),
@@ -18082,7 +18272,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('style',null,".birdlab-heat-study{overflow-wrap:anywhere}.birdlab-heat-study :is(button,input,summary,a,[role=slider]):focus-visible{outline:3px solid #875012!important;outline-offset:3px;box-shadow:none!important}.birdlab-heat-study button[aria-disabled=true]{opacity:.55;cursor:default}.birdlab-heat-control>span{flex-wrap:wrap}.birdlab-heat-readings{margin:0}.birdlab-heat-readings dt{font-size:11px;line-height:1.5}.birdlab-heat-readings dd{margin:0}.birdlab-heat-data{margin:0 13px 14px;padding:12px;border:1px solid #929774;border-radius:10px;background:#faf6e9}.birdlab-heat-data summary,.birdlab-heat-notes summary{min-height:44px;padding:10px 0;font-weight:750;cursor:pointer}.birdlab-heat-data table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.6}.birdlab-heat-data caption{text-align:left;padding:12px 0;line-height:1.6}.birdlab-heat-data th,.birdlab-heat-data td{padding:10px 5px;text-align:left;border-bottom:1px solid #9a9b78;overflow-wrap:anywhere}.birdlab-heat-data td+td{border-left:1px dashed #9a9b78}.birdlab-heat-data th:first-child{width:38%}.birdlab-heat-data button{padding:8px}.birdlab-heat-cell-note{display:block;margin-top:6px}.birdlab-heat-extra-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 13px 14px}.birdlab-heat-notice{margin:0}.birdlab-heat-notice:not(:empty){margin:0 13px 14px;padding:12px;border-left:3px solid #875012;background:#faf6e9;font-size:13px;line-height:1.7}.birdlab-heat-color-note{margin:0 13px 14px;font-size:12px;line-height:1.7}.birdlab-heat-study svg,.birdlab-heat-study svg *{animation:none!important;transition:none!important}@container (max-width:430px){.birdlab-heat-data{margin:0 9px 12px;padding:8px}[data-heat-samples] th:first-child{width:25%}}@media(forced-colors:active){.birdlab-heat-study,.birdlab-heat-study *{color:CanvasText!important;border-color:CanvasText!important}.birdlab-heat-study,.birdlab-heat-condition,.birdlab-heat-condition figcaption,.birdlab-heat-panel,.birdlab-heat-readings>div,.birdlab-heat-question,.birdlab-heat-notes,.birdlab-heat-data,.birdlab-heat-notice:not(:empty){background:Canvas!important}.birdlab-heat-study button{background:ButtonFace!important;color:ButtonText!important}.birdlab-heat-study button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.birdlab-heat-study :is(button,input,summary,a,[role=slider]):focus-visible{outline-color:Highlight!important}.birdlab-heat-study svg{forced-color-adjust:none;background:Canvas}.birdlab-heat-study svg rect{fill:Canvas!important}.birdlab-heat-study svg text{fill:CanvasText!important}.birdlab-heat-study svg [stroke]{stroke:CanvasText!important}.birdlab-heat-study svg [data-heat-strip]{fill:CanvasText!important;fill-opacity:var(--heat-level)}.birdlab-heat-study [data-heat-channels] svg,.birdlab-heat-study [data-heat-channels]>path{fill:Canvas!important}.birdlab-heat-study svg [data-heat-direction]{stroke:CanvasText!important;filter:drop-shadow(1px 0 0 Canvas) drop-shadow(-1px 0 0 Canvas) drop-shadow(0 1px 0 Canvas) drop-shadow(0 -1px 0 Canvas)}.birdlab-heat-study svg [data-heat-channel-point]{fill:Canvas!important;stroke:Highlight!important}.birdlab-heat-study svg [data-heat-channel-probe],.birdlab-heat-study svg [data-heat-probe-line],.birdlab-heat-study svg [data-heat-gap-probe]{stroke:Highlight!important}.birdlab-heat-study svg [data-heat-hot-point]{fill:Canvas!important;stroke:CanvasText!important}.birdlab-heat-study svg [data-heat-cold-point]{fill:CanvasText!important;stroke:Canvas!important}.birdlab-heat-study svg [data-heat-grip]{fill:Canvas!important;stroke:Highlight!important}.birdlab-heat-study [data-heat-graph=current] [data-heat-gap-area]{fill:url(#birdlab-heat-gap-current)!important;opacity:1}.birdlab-heat-study [data-heat-graph=pinned] [data-heat-gap-area]{fill:url(#birdlab-heat-gap-pinned)!important;opacity:1}}"),
       h('header',{className:'birdlab-heat-head'},h('small',null,'THERMOREGULATION CONTEXT / HEAT EXCHANGE STUDIO'),h('h2',{id:'birdlab-heat-title'},'Opposite directions. A warmer return.'),h('p',null,'Compare two ideal streams exchanging heat through a wall. Drag the purple position probe: channel colors, local heat transfer and temperature profiles stay linked. Freeze the complete exchanger, then change one condition.'),h('p',null,'The streams are a physical teaching model, not a bird’s vessels. Their fixed inlet temperatures of 40°C and 5°C are authored examples; moving the probe inspects space, not time.')),
       h('div',{className:'birdlab-heat-layout'},h('div',{className:'birdlab-heat-conditions'},figure(model,'current'),pin?figure(pin,'pinned'):null),h('div',{className:'birdlab-heat-controls'},
-        h('div',{className:'birdlab-heat-panel'},h('h3',null,'Build an ideal exchanger'),control('conductance','Total conductance UA',0,8,.25),control('capacity','Each stream’s capacity rate C',1,4,.25),h('div',{className:'birdlab-heat-actions',role:'group','aria-label':__alloT("stem.birdlab.a11y_choose_stream_arrangement", "Choose stream arrangement")},h('button',{type:'button','data-heat-flow-button':'counter','aria-pressed':model.flow==='counter',onClick:function(){edit('flow','counter','Opposite flow selected.');}},'Opposite flow'),h('button',{type:'button','data-heat-flow-button':'parallel','aria-pressed':model.flow==='parallel',onClick:function(){edit('flow','parallel','Matching flow selected.');}},'Matching flow')),h('p',null,'Capacity rate means mass flow rate × specific heat, in W/K. The two rates are always equal. UA includes the entire wall; its conductance is distributed uniformly along x.')),
+        h('details',{className:'birdlab-inspector-drawer','data-birdlab-inspector-drawer':'heat-sliders',open:true},
+          h('summary',{style:{minHeight:44}},'Exchanger Conductance & Capacity Sliders'),
+          h('div',{className:'birdlab-heat-panel'},h('h3',null,'Build an ideal exchanger'),control('conductance','Total conductance UA',0,8,.25),control('capacity','Each stream’s capacity rate C',1,4,.25),h('div',{className:'birdlab-heat-actions',role:'group','aria-label':__alloT("stem.birdlab.a11y_choose_stream_arrangement", "Choose stream arrangement")},h('button',{type:'button','data-heat-flow-button':'counter','aria-pressed':model.flow==='counter',onClick:function(){edit('flow','counter','Opposite flow selected.');}},'Opposite flow'),h('button',{type:'button','data-heat-flow-button':'parallel','aria-pressed':model.flow==='parallel',onClick:function(){edit('flow','parallel','Matching flow selected.');}},'Matching flow')),h('p',null,'Capacity rate means mass flow rate × specific heat, in W/K. The two rates are always equal. UA includes the entire wall; its conductance is distributed uniformly along x.'))),
         h('div',{className:'birdlab-heat-panel'},h('h3',null,'Inspect the same position'),h('label',{className:'birdlab-heat-control',htmlFor:'birdlab-heat-position'},h('span',null,__alloT("stem.birdlab.a11y_spatial_fraction_x", 'Spatial fraction x'),h('output',{htmlFor:'birdlab-heat-position','aria-hidden':'true'},n(position))),h('input',{id:'birdlab-heat-position','aria-label':__alloT("stem.birdlab.a11y_spatial_fraction_x", 'Spatial fraction x'),'aria-valuetext':n(position)+' of exchanger length','aria-describedby':'birdlab-heat-help',type:'range',min:0,max:1,step:.01,value:position,onChange:function(e){inspect(Number(e.target.value));}})),h('div',{className:'birdlab-heat-actions'},h('button',{type:'button','data-heat-nudge':'back','aria-disabled':String(position<=0),onClick:function(){if(position>0)selectPosition(position-.01);}},'← 0.01 x'),h('button',{type:'button','data-heat-nudge':'next','aria-disabled':String(position>=1),onClick:function(){if(position<1)selectPosition(position+.01);}},'0.01 x →')),h('p',{id:'birdlab-heat-help'},'Drag the graph handle horizontally. Arrow keys change x by 0.01, Page Up/Down by 0.10; Home/End select bounds. Escape or an interrupted drag restores the starting position. The range, step buttons and sample table give the same control. x increases along hot flow; the counterflow cold inlet is at x = 1.')),
         h('div',{className:'birdlab-heat-panel'},h('h3',null,'Keep a complete comparison'),h('div',{className:'birdlab-heat-actions'},h('button',{type:'button','data-heat-pin':'',onClick:function(){setPin(Object.assign({},model));report('Complete exchanger frozen.',model,position,model);}},pin?'Replace frozen exchanger':'Freeze exchanger'),h('button',{type:'button','data-heat-reset':'',onClick:function(){setModel(Object.assign({},initial));setAnswer(null);report('Exchanger reset; shared position preserved.',initial,position,pin);}},'Reset exchanger'),h('button',{type:'button','data-heat-clear':'',disabled:!pin,onClick:function(e){var input=e.currentTarget.closest('[data-birdlab-heat-study]').querySelector('#birdlab-heat-position');if(input)input.focus();setPin(null);setNotice('Frozen exchanger cleared. Current settings and shared position are unchanged.');}},'Clear frozen exchanger')),h('p',null,'Each experiment first restores conductance, both capacity rates and arrangement from the frozen exchanger. Spatial position stays shared.'),h('div',{className:'birdlab-heat-actions'},h('button',{type:'button','data-heat-experiment':'conductance',disabled:!pin||pin.conductance>4,onClick:function(){experiment('conductance');}},'Double conductance'),h('button',{type:'button','data-heat-experiment':'capacity',disabled:!pin||pin.capacity>2,onClick:function(){experiment('capacity');}},'Double capacity rates'),h('button',{type:'button','data-heat-experiment':'flow',disabled:!pin,onClick:function(){experiment('flow');}},'Reverse cold flow'))))),
       h('div',{className:'birdlab-heat-extra-actions'},h('button',{type:'button','data-heat-read':'',onClick:function(){report('Measurements read.',model,position,pin);}},'Read current measurements'),pin?h('button',{type:'button','data-heat-restore':'',onClick:function(){setModel(Object.assign({},pin));report('Frozen exchanger restored; shared position preserved.',pin,position,pin);}},'Restore frozen exchanger'):null),
@@ -18153,7 +18345,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h('style',null,".birdlab-float-study{overflow-wrap:anywhere}.birdlab-float-study :is(button,input,summary,a,[role=slider]):focus-visible{outline:3px solid #875012!important;outline-offset:3px;box-shadow:none!important}.birdlab-float-study [data-float-nudge]{opacity:1!important;transition:none!important}.birdlab-float-study button[aria-disabled=true]{border-style:dashed;cursor:default}.birdlab-float-control>span{flex-wrap:wrap}.birdlab-float-readings{margin:0}.birdlab-float-readings dt{font-size:11px;line-height:1.5}.birdlab-float-readings dd{margin:0}.birdlab-float-data{margin:0 13px 14px;padding:12px;border:1px solid #929774;border-radius:10px;background:#faf7e7}.birdlab-float-data summary,.birdlab-float-notes summary{min-height:44px;padding:10px 0;font-weight:750;cursor:pointer}.birdlab-float-data table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;line-height:1.6}.birdlab-float-data caption{text-align:left;padding:12px 0;line-height:1.6}.birdlab-float-data th,.birdlab-float-data td{padding:10px 5px;text-align:left;border-bottom:1px solid #9a9b78;overflow-wrap:anywhere}.birdlab-float-data td+td{border-left:1px dashed #9a9b78}.birdlab-float-data th:first-child{width:38%}.birdlab-float-data td span{display:block}.birdlab-float-data button{padding:8px 3px}.birdlab-float-extra-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 13px 14px}.birdlab-float-notice{margin:0}.birdlab-float-notice:not(:empty){margin:0 13px 14px;padding:12px;border-left:3px solid #875012;background:#faf7e7;font-size:13px;line-height:1.7}.birdlab-float-color-note{margin:0 13px 14px;font-size:12px;line-height:1.7}.birdlab-float-study svg,.birdlab-float-study svg *{animation:none!important;transition:none!important}@container(max-width:430px){.birdlab-float-data{margin:0 9px 12px;padding:8px}[data-float-samples] th:first-child{width:25%}}@media(forced-colors:active){.birdlab-float-study,.birdlab-float-study *{color:CanvasText!important;border-color:CanvasText!important}.birdlab-float-study,.birdlab-float-condition,.birdlab-float-condition figcaption,.birdlab-float-panel,.birdlab-float-readings>div,.birdlab-float-question,.birdlab-float-notes,.birdlab-float-data,.birdlab-float-notice:not(:empty){background:Canvas!important}.birdlab-float-study button{background:ButtonFace!important;color:ButtonText!important}.birdlab-float-study button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}.birdlab-float-study :is(button,input,summary,a,[role=slider]):focus-visible{outline-color:Highlight!important}.birdlab-float-study svg{forced-color-adjust:none;background:Canvas}.birdlab-float-study svg rect:not([fill=none]){fill:Canvas!important}.birdlab-float-study svg text{fill:CanvasText!important}.birdlab-float-study svg [stroke]{stroke:CanvasText!important}.birdlab-float-study [data-float-cutaway]>path:not([stroke]){fill:Canvas!important}.birdlab-float-study svg rect[data-float-displaced=current]{fill:url(#birdlab-float-wet-current)!important;opacity:1}.birdlab-float-study svg rect[data-float-displaced=pinned]{fill:url(#birdlab-float-wet-pinned)!important;opacity:1}.birdlab-float-study svg circle:not([data-float-hit]){fill:Canvas!important}.birdlab-float-study svg [data-float-probe-line],.birdlab-float-study svg [data-float-draft-line],.birdlab-float-study svg [data-float-grip]{stroke:Highlight!important}.birdlab-float-study [data-float-equilibrium]{stroke-width:4!important}.birdlab-float-study svg circle[data-float-support-point]{fill:CanvasText!important;stroke:Canvas!important}}"),
       h('header',{className:'birdlab-float-head'},h('small',null,'WATERFOWL CONTEXT / A MODEL OF FLOATING'),h('h2',{id:'birdlab-float-title'},'How much fluid makes a balance?'),h('p',null,'Explore buoyancy with a sealed rectangular shape. Move the purple draft probe: the cutaway shows displaced fluid while the graph compares its weight with the shape’s weight. Freeze every physical condition, then change one input.'),h('p',null,'The inspection depth is imposed, not animated motion. This ideal prism is not a duck body; the species plates below remain a separate identification activity.')),
       h('div',{className:'birdlab-float-layout'},h('div',{className:'birdlab-float-conditions'},figure(model,'current'),pin?figure(pin,'pinned'):null),h('div',{className:'birdlab-float-controls'},
-        h('div',{className:'birdlab-float-panel'},h('h3',null,'Build a sealed shape'),control('mass','Shape mass',.5,8,.25,'kg',2),control('width','Shape width',.1,.3,.025,'m',3),control('height','Shape height',.05,.15,.025,'m',3),control('density','Fluid density',800,1200,25,'kg/m³',0),h('p',null,'Length stays 0.200 m. Mass and dimensions are independent inputs; the entire shape remains watertight and rigid.')),
+        h('details',{className:'birdlab-inspector-drawer','data-birdlab-inspector-drawer':'float-sliders',open:true},
+          h('summary',{style:{minHeight:44}},'Shape Mass, Geometry & Fluid Sliders (4)'),
+          h('div',{className:'birdlab-float-panel'},h('h3',null,'Build a sealed shape'),control('mass','Shape mass',.5,8,.25,'kg',2),control('width','Shape width',.1,.3,.025,'m',3),control('height','Shape height',.05,.15,.025,'m',3),control('density','Fluid density',800,1200,25,'kg/m³',0),h('p',null,'Length stays 0.200 m. Mass and dimensions are independent inputs; the entire shape remains watertight and rigid.'))),
         h('div',{className:'birdlab-float-panel'},h('h3',null,'Inspect the same draft'),h('label',{className:'birdlab-float-control',htmlFor:'birdlab-float-draft'},h('span',null,__alloT("stem.birdlab.a11y_imposed_draft_d", 'Imposed draft d'),h('output',{htmlFor:'birdlab-float-draft','aria-hidden':'true'},n(draft,3)+' m')),h('input',{id:'birdlab-float-draft','aria-label':__alloT("stem.birdlab.a11y_imposed_draft_d", 'Imposed draft d'),'aria-valuetext':n(draft,3)+' metres','aria-describedby':'birdlab-float-help',type:'range',min:0,max:.2,step:.005,value:draft,onChange:function(e){inspect(Number(e.target.value));}})),h('div',{className:'birdlab-float-actions'},h('button',{type:'button','data-float-nudge':'back','aria-disabled':draft<=0,onClick:function(){if(draft>0)selectDraft(draft-.005);}},'← 0.005 m'),h('button',{type:'button','data-float-nudge':'next','aria-disabled':draft>=.2,onClick:function(){if(draft<.2)selectDraft(draft+.005);}},'0.005 m →')),h('p',{id:'birdlab-float-help'},'Drag the graph handle horizontally. Arrow keys change draft by 0.005 m, Page Up/Down by 0.025 m; Home/End select bounds. Escape or an interrupted drag restores the starting draft. The range, step buttons and sample table give the same control. Draft measures from the water surface to the shape’s bottom.')),
         h('div',{className:'birdlab-float-panel'},h('h3',null,'Keep a complete comparison'),h('div',{className:'birdlab-float-actions'},h('button',{type:'button','data-float-pin':'',onClick:function(){setPin(Object.assign({},model));report('Shape and fluid frozen.',model,draft,model);}},pin?'Replace frozen condition':'Freeze shape + fluid'),h('button',{type:'button','data-float-reset':'',onClick:function(){setModel(Object.assign({},initial));setAnswer(null);report('Shape and fluid reset; shared draft preserved.',initial,draft,pin);}},'Reset shape + fluid'),h('button',{type:'button','data-float-clear':'',disabled:!pin,onClick:function(e){var input=e.currentTarget.closest('[data-birdlab-float-study]').querySelector('#birdlab-float-draft');if(input)input.focus();setPin(null);setNotice('Frozen condition cleared. Current shape, fluid and shared draft are unchanged.');}},'Clear frozen condition')),h('p',null,'Each experiment first restores mass, width, height and density from the frozen condition. The inspection draft remains shared.'),h('div',{className:'birdlab-float-actions'},h('button',{type:'button','data-float-experiment':'mass',disabled:!pin||pin.mass>4,onClick:function(){experiment('mass');}},'Double mass'),h('button',{type:'button','data-float-experiment':'width',disabled:!pin||pin.width>.15,onClick:function(){experiment('width');}},'Double width'),h('button',{type:'button','data-float-experiment':'density',disabled:!pin||pin.density>1000,onClick:function(){experiment('density');}},'Density +200 kg/m³'))))),
       h('div',{className:'birdlab-float-extra-actions'},h('button',{type:'button','data-float-read':'',onClick:function(){report('Measurements read.',model,draft,pin);}},'Read current measurements'),pin?h('button',{type:'button','data-float-restore':'',onClick:function(){setModel(Object.assign({},pin));setAnswer(null);report('Frozen shape and fluid restored; shared draft preserved.',pin,draft,pin);}},'Restore frozen shape + fluid'):null),
@@ -27923,6 +28117,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             );
           });
         }
+        var inspectorSummary = useMemo(function() {
+          return {
+            controls: 'Field Conditions, Scene Lens & Hold Controls — ' + conditionConfig.label + ' · ' + activeSceneLens.label + ' · ' + (ISPY_DWELL_MS / 1000).toFixed(1) + 's hold',
+            progress: 'Field Log, Passport & Expedition — ' + foundCount + '/' + totalBirds + ' found · ' + fieldXp + ' XP · ' + passportDocumentedCount + '/' + allHabitatIds.length + ' documented',
+            reports: 'Field Session, Evidence Mastery & Habitat Report — ' + fieldReportPct + '% compiled'
+          };
+        }, [conditionConfig.label, activeSceneLens.label, ISPY_DWELL_MS, foundCount, totalBirds, fieldXp, passportDocumentedCount, allHabitatIds.length, fieldReportPct]);
         return h('div', { className: 'birdlab-ispy min-h-screen bg-slate-50', 'data-birdlab-ispy': 'true' },
           h(BackBar, { icon: '🔍', title: __alloFill(__alloT('stem.birdlab.a11y_i_spy_bird_spotter', 'I-Spy Bird Spotter — {name}'), { name: habitat.name }) }),
           fieldReportCelebration && h('div', {
@@ -28366,7 +28567,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                               : (isFound ? __alloT('stem.birdlab.a11y_identified_click_review', 'Identified: {name}. Click to review.').replace('{name}', sp.name) : __alloT('stem.birdlab.a11y_moving_bird_hold', 'Moving bird in {area}: {hint}. Hold binocular focus to identify.').replace('{area}', areaDesc).replace('{hint}', b.hint)),
                             className: 'birdlab-bird-btn',
                             style: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }
-                          }, isFound && !targetObservationRequired && h('span', { 'aria-hidden': true, style: { position: 'absolute', top: '-4px', right: '-4px', background: '#047857', color: '#fff', fontSize: '10px', fontWeight: 800, borderRadius: '999px', padding: '2px 5px' } }, '✓'))
+                          }, isFound && !targetObservationRequired && h('span', { 'aria-hidden': true, style: { position: 'absolute', top: '-4px', right: '-4px', background: '#047857', color: '#fff', fontSize: '0.75rem', fontWeight: 800, borderRadius: '999px', padding: '2px 5px' } }, '✓'))
                         )
                       )
                     );
@@ -28469,7 +28670,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { className: 'birdlab-control-deck' },
+            h(BirdLabSightingCanvas, {
+              React: React,
+              foundCount: foundCount,
+              totalBirds: totalBirds,
+              habitatName: habitat.name,
+              conditionLabel: conditionConfig.label,
+              lensLabel: activeSceneLens.label,
+              focusPct: binocularUi.progress,
+              visibleCount: visibleSceneBirdCount
+            }),
+            h('details', { className: 'birdlab-inspector-drawer', 'data-birdlab-inspector-drawer': 'habitat-controls' },
+              h('summary', { style: { minHeight: 44 } },
+                h('span', null, '🎛 ' + inspectorSummary.controls)
+              ),
+              h('div', { className: 'birdlab-inspector-drawer-body' },
+                h('div', { className: 'birdlab-control-deck' },
             h('section', { className: 'rounded-2xl border-2 border-slate-300 bg-white p-3 shadow-sm', 'aria-label': __alloT('stem.birdlab.a11y_field_conditions', 'Field conditions') },
               h('div', { className: 'flex items-center justify-between gap-3 flex-wrap' },
                 h('div', { className: 'min-w-[220px] flex-1' },
@@ -28606,6 +28822,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               )
             ),
+            )
+              )
             ),
             h('section', { className: 'birdlab-mission-header', 'data-birdlab-mission': 'true' },
               h('div', { className: 'birdlab-mission-inner' },
@@ -28649,7 +28867,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            // ── Challenge of the Day ──
+            // ── Challenge of the Day & Field Log Drawer ──
+            h('details', { className: 'birdlab-inspector-drawer', 'data-birdlab-inspector-drawer': 'field-log-progress' },
+              h('summary', { style: { minHeight: 44 } },
+                h('span', null, '📓 ' + inspectorSummary.progress)
+              ),
+              h('div', { className: 'birdlab-inspector-drawer-body' },
             h('div', { className: 'rounded-2xl border-2 shadow-sm overflow-hidden ' +
               (dailyComplete ? 'border-emerald-400 bg-gradient-to-r from-emerald-50 to-emerald-100' : 'border-indigo-300 bg-gradient-to-r from-indigo-50 via-fuchsia-50 to-amber-50')
             },
@@ -28923,6 +29146,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               ),
               h('p', { className: 'mt-2 text-[0.625rem] font-semibold text-slate-600' }, expeditionComplete ? 'Route complete. The next route refreshes with tomorrow\'s field assignment.' : 'Each stop counts when you open its habitat scene. Complete all three for +25 field XP.' )
+            )
+              )
             ),
             // Habitat description + find counter + streak meter
             h('div', { className: 'birdlab-habitat-brief bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 flex items-start justify-between gap-4 flex-wrap' },
@@ -29264,6 +29489,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'aria-label': fieldActionCta + '. ' + fieldActionDescription
                 }, fieldActionCta)
               ),
+              h('details', { className: 'birdlab-inspector-drawer mb-3', 'data-birdlab-inspector-drawer': 'field-report-progress' },
+                h('summary', { style: { minHeight: 44 } },
+                  h('span', null, '📋 ' + inspectorSummary.reports)
+                ),
+                h('div', { className: 'birdlab-inspector-drawer-body' },
               h('section', {
                 className: 'mb-3 rounded-xl border-2 p-3 shadow-sm ' + (!sessionStarted ? 'border-indigo-300 bg-gradient-to-r from-indigo-50 to-sky-50' : sessionComplete ? 'border-emerald-400 bg-gradient-to-r from-emerald-50 to-teal-50' : 'border-indigo-400 bg-gradient-to-r from-indigo-50 via-white to-violet-50'),
                 'aria-label': __alloT('stem.birdlab.a11y_adaptive_field_session', 'Adaptive field session'),
@@ -29418,6 +29648,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 ),
                 h('p', { className: 'mt-2 text-[0.6875rem] font-bold ' + (fieldReportComplete ? 'text-violet-900' : 'text-slate-700') },
                   fieldReportComplete ? 'Field report complete. This habitat is fully documented.' : fieldReportPct + '% compiled \u00B7 keep working through the guided review queue.')
+              )
+                )
               ),
               h('div', { className: 'mb-3 rounded-xl border-2 border-slate-200 bg-slate-50 p-3' },
                 h('div', { className: 'flex items-center justify-between gap-2 mb-2' },
@@ -41201,12 +41433,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       [[7, 35], [8, 42], [10, 42]].map(function(pair) {
                         return h('button', { key: pair[0], type: 'button', 'aria-pressed': mag === pair[0] && objective === pair[1], onClick: function() { setMag(pair[0]); setObjective(pair[1]); } }, pair[0] + ' × ' + pair[1]);
                       })))),
-                h('div', { className: 'birdlab-equipment-control' },
-                  h('label', { htmlFor: 'birdlab-optics-mag' }, __alloT('stem.birdlab.optics_lab_magnification', 'Magnification'), h('output', { htmlFor: 'birdlab-optics-mag' }, mag + '×')),
-                  h('input', { id: 'birdlab-optics-mag', type: 'range', min: 4, max: 12, step: 1, value: mag, 'aria-valuetext': mag + '×', onChange: function(e) { setMag(Number(e.target.value)); } })),
-                h('div', { className: 'birdlab-equipment-control' },
-                  h('label', { htmlFor: 'birdlab-optics-objective' }, __alloT('stem.birdlab.optics_lab_objective', 'Front lens diameter'), h('output', { htmlFor: 'birdlab-optics-objective' }, objective + ' mm')),
-                  h('input', { id: 'birdlab-optics-objective', type: 'range', min: 20, max: 50, step: 1, value: objective, 'aria-valuetext': __alloFill(__alloT('stem.birdlab.a11y_value_mm', '{value} mm'), { value: objective }), onChange: function(e) { setObjective(Number(e.target.value)); } })),
+                h('details', { className: 'birdlab-inspector-drawer', 'data-birdlab-inspector-drawer': 'optics-sliders', open: true, style: { marginBottom: 14 } },
+                  h('summary', { style: { minHeight: 44 } }, 'Magnification & Front Lens Sliders (' + mag + '×' + objective + ')'),
+                  h('div', { className: 'birdlab-inspector-drawer-body' },
+                    h('div', { className: 'birdlab-equipment-control' },
+                      h('label', { htmlFor: 'birdlab-optics-mag' }, __alloT('stem.birdlab.optics_lab_magnification', 'Magnification'), h('output', { htmlFor: 'birdlab-optics-mag' }, mag + '×')),
+                      h('input', { id: 'birdlab-optics-mag', type: 'range', min: 4, max: 12, step: 1, value: mag, 'aria-valuetext': mag + '×', onChange: function(e) { setMag(Number(e.target.value)); } })),
+                    h('div', { className: 'birdlab-equipment-control', style: { marginBottom: 0 } },
+                      h('label', { htmlFor: 'birdlab-optics-objective' }, __alloT('stem.birdlab.optics_lab_objective', 'Front lens diameter'), h('output', { htmlFor: 'birdlab-optics-objective' }, objective + ' mm')),
+                      h('input', { id: 'birdlab-optics-objective', type: 'range', min: 20, max: 50, step: 1, value: objective, 'aria-valuetext': __alloFill(__alloT('stem.birdlab.a11y_value_mm', '{value} mm'), { value: objective }), onChange: function(e) { setObjective(Number(e.target.value)); } })))),
                 h('div', { className: 'birdlab-equipment-pupil' },
                   h('svg', { viewBox: '0 0 100 100', role: 'img', 'aria-label': __alloFill(__alloT('stem.birdlab.optics_lab_pupil_diagram', 'The gold exit pupil is {value1} millimeters across. The dark outlined example eye pupil is {value2} millimeters across.'), { value1: exitPupil.toFixed(2), value2: pupil }) },
                     h('rect', { width: 100, height: 100, rx: 50, fill: '#e4ead7' }),
@@ -46248,7 +46483,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('button', { type: 'button', 'data-urban-print': 'true', onClick: printUrbReport, className: 'px-3 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold' }, '🖨 CER Report')
             ),
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4 items-start' },
-              h('div', { className: 'space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200' },
+              h('details', { className: 'birdlab-inspector-drawer', 'data-birdlab-inspector-drawer': 'urban-sliders', open: true },
+                h('summary', { style: { minHeight: 44 } }, 'Noise, Canopy & Mitigation Controls (' + uNoise + ' dB · ' + uCanopy + '% canopy)'),
+                h('div', { className: 'space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200' },
                 h('div', null,
                   h('label', { htmlFor: 'urban-noise-slider', className: 'block text-xs font-extrabold text-slate-800 mb-1' }, 'Ambient City Traffic Noise: ' + uNoise + ' dB' + (uNoise >= 72 ? ' (Heavy Arterial)' : uNoise >= 58 ? ' (Moderate Street)' : ' (Quiet Park)')),
                   h('input', {
@@ -46307,6 +46544,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     );
                   })
                 )
+              )
               ),
               h('div', { className: 'space-y-3' },
                 h('div', { className: 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-center', 'data-urban-grade': uGrade.code, style: { background: uGrade.bg, color: uGrade.fg } },
@@ -47098,7 +47336,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
               // Left: Controls + SVG Trophic Pyramid
               h('div', { className: 'space-y-3' },
-                h('div', { className: 'p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3' },
+                h('details', { className: 'birdlab-inspector-drawer', 'data-birdlab-inspector-drawer': 'biomag-sliders', open: true },
+                  h('summary', { style: { minHeight: 44 } }, 'Residue & Trophic Magnification Sliders (' + fmtPpm(bmBase) + ' ppm · ' + bmFactor + '×/step)'),
+                  h('div', { className: 'p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3' },
                   h('div', null,
                     h('div', { className: 'flex items-center justify-between text-xs font-bold text-slate-800 mb-1' },
                       h('label', { htmlFor: 'biomag-base-ppm' }, 'Level 1 Producer Residue (ppm)'),
@@ -47127,7 +47367,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('input', { id: 'biomag-lead-free', type: 'checkbox', checked: bmLeadFree, onChange: function(e) { setBmLeadFree(e.target.checked); }, className: 'accent-emerald-700' }),
                     'Lead-free fishing tackle & nest-site buffer zones (Maine protection)'
                   )
-                ),
+                )),
                 // Trophic Biomagnification Bars (log-scaled visual width)
                 h('div', { className: 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2' },
                   h('div', { className: 'text-xs font-extrabold text-slate-900' }, 'Trophic Concentration Ladder (log-scaled width)'),
@@ -50486,11 +50726,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: 17, color: '#f8fafc', fontWeight: 900 } }, value),
             sub ? h('div', { style: { fontSize: 11, color: muted } }, sub) : null);
         };
-        var sliders = [
-          { k: 'massG', id: 'wh-mass', l: __alloT('stem.birdlab.wl_mass', 'Body mass'), r: W.RANGE.mass, v: iq.massG, txt: W.fmtMass(iq.massG), log: true },
-          { k: 'areaCm2', id: 'wh-area', l: __alloT('stem.birdlab.wl_area', 'Wing area (both wings + the body between)'), r: W.RANGE.area, v: iq.areaCm2, txt: W.fmtArea(iq.areaCm2), log: true },
-          { k: 'ar', id: 'wh-ar', l: __alloT('stem.birdlab.wl_ar', 'Aspect ratio (span² ÷ area)'), r: W.RANGE.ar, v: iq.ar, txt: iq.ar.toFixed(1), log: false }
-        ];
+        var sliders = useMemo(function() {
+          return [
+            { k: 'massG', id: 'wh-mass', l: __alloT('stem.birdlab.wl_mass', 'Body mass'), r: W.RANGE.mass, v: iq.massG, txt: W.fmtMass(iq.massG), log: true },
+            { k: 'areaCm2', id: 'wh-area', l: __alloT('stem.birdlab.wl_area', 'Wing area (both wings + the body between)'), r: W.RANGE.area, v: iq.areaCm2, txt: W.fmtArea(iq.areaCm2), log: true },
+            { k: 'ar', id: 'wh-ar', l: __alloT('stem.birdlab.wl_ar', 'Aspect ratio (span² ÷ area)'), r: W.RANGE.ar, v: iq.ar, txt: iq.ar.toFixed(1), log: false }
+          ];
+        }, [iq.massG, iq.areaCm2, iq.ar]);
         var present = W.FLY.concat(['custom']).filter(function(f) { return log.some(function(e) { return (e.fly || 'custom') === f; }); });
         var liftCurrent={name:bird?bird.name:'Your design',massKg:massKg,areaM2:areaM2,ar:iq.ar};
         var liftModels=[{key:'current',label:'A · Current design',model:liftCurrent,color:'#63dbc4'}];
@@ -50586,19 +50828,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               __alloT('stem.birdlab.wl_too_wide', 'Wider than any living bird: the longest wings measured, a Wandering Albatross\'s, span about 3.6 m.')) : null,
             h('p', { style: { fontSize: 11, color: muted, margin: '0 0 12px 0', lineHeight: 1.45 } },
               __alloT('stem.birdlab.wl_threshold_note', 'Model lift threshold: the speed where lift capacity equals weight under the assumed air density (1.225 kg/m³) and maximum lift coefficient (1.6). This is not a measured minimum flight speed or a model of flapping.')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 12 } },
-              sliders.map(function(s) {
-                var pos = s.log ? W.toPos(s.v, s.r) : s.v;
-                return h('div', { key: s.k },
-                  h('label', { htmlFor: s.id, style: { display: 'block', fontSize: 12, fontWeight: 700, color: '#cbd5e1', marginBottom: 4 } },
-                    s.l + ': ', h('span', { style: { color: '#67e8f9', fontFamily: 'monospace' } }, s.txt)),
-                  h('input', { id: s.id, type: 'range', min: s.log ? 0 : s.r[0], max: s.log ? 1000 : s.r[1], step: s.log ? 1 : 0.1, value: pos, 'aria-valuetext': s.txt,
-                    onChange: function(e) {
-                      var raw = parseFloat(e.target.value), p = { pick: null };
-                      p[s.k] = s.log ? W.fromPos(raw, s.r) : raw;
-                      setIQ(p);
-                    }, style: { width: '100%' } }));
-              })),
+            h('details', { className: 'birdlab-inspector-drawer birdlab-inspector-drawer--dark', 'data-birdlab-inspector-drawer': 'wing-sliders', open: true, style: { marginBottom: 12 } },
+              h('summary', { style: { minHeight: 44 } }, 'Wing Mass, Area & Aspect Ratio Sliders (3)'),
+              h('div', { className: 'birdlab-inspector-drawer-body' },
+                h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 } },
+                  sliders.map(function(s) {
+                    var pos = s.log ? W.toPos(s.v, s.r) : s.v;
+                    return h('div', { key: s.k },
+                      h('label', { htmlFor: s.id, style: { display: 'block', fontSize: 12, fontWeight: 700, color: '#cbd5e1', marginBottom: 4 } },
+                        s.l + ': ', h('span', { style: { color: '#67e8f9', fontFamily: 'monospace' } }, s.txt)),
+                      h('input', { id: s.id, type: 'range', min: s.log ? 0 : s.r[0], max: s.log ? 1000 : s.r[1], step: s.log ? 1 : 0.1, value: pos, 'aria-valuetext': s.txt,
+                        onChange: function(e) {
+                          var raw = parseFloat(e.target.value), p = { pick: null };
+                          p[s.k] = s.log ? W.fromPos(raw, s.r) : raw;
+                          setIQ(p);
+                        }, style: { width: '100%' } }));
+                  })))),
             liftExplorer(),
             h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 } },
               h('button', { type: 'button', onClick: logThis, 'data-wl-log': 'true',

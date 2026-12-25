@@ -3651,11 +3651,15 @@
     var extended = classDelivery === 'all' || ((classDelivery === 'link' || classDelivery === 'file') && Array.isArray(activities) && activities.indexOf('math_computation') >= 0) || (Array.isArray(activities) && activities.some(function (id) {
       return Object.prototype.hasOwnProperty.call(WORD_SOUND_DIRECTIONS.es, id)
         || ['orthography', 'isolation', 'manipulation', 'rhyming', 'sound_sort', 'word_families',
-          'math_ccc', 'math_rehearsal', 'missing_number', 'math_comp_practice', 'math_visual_practice', 'math_visual_routine', 'vocab_meaning',
+          'math_ccc', 'math_rehearsal', 'missing_number', 'math_comp_practice', 'math_visual_practice', 'math_visual_routine',
+          'math_secondary', 'math_sec_rational', 'math_sec_algebra', 'math_sec_geometry', 'vocab_meaning',
           'read_along', 'maze_reading', 'choice_board', 'concept_sort', 'sequence_order', 'tiered_writing',
           'compiled_quiz', 'compiled_cloze', 'branching_adventure', 'anchor_study'].indexOf(id) >= 0
         || /^(?:life|manip|sel|stem)_/.test(String(id || ''));
     }));
+    var isMathActivity = Array.isArray(activities) && activities.some(function (id) {
+      return /^(?:math_|missing_number$|quantity_discrimination$|symbol_runner$|compiled_math$|manip_)/.test(String(id || ''));
+    });
     var codes = normalizeHomeLanguages(homeLanguages, rawGlossary, extended);
     if (!codes.length) return null;
     var packs = {};
@@ -3669,6 +3673,30 @@
         dir: src.dir,
         strings: Object.assign({}, src.strings),
       };
+      if (isMathActivity && Object.prototype.hasOwnProperty.call(MATH_SPOKEN_OPERATORS, code)) {
+        var ops = getMathSpokenOperators(code);
+        packs[code].spokenOps = ops;
+        Object.assign(packs[code].strings, {
+          op_plus: ops.plus,
+          op_minus: ops.minus,
+          op_negative: ops.negative,
+          op_times: ops.times,
+          op_divided: ops.divided_by,
+          op_divided_by: ops.divided_by,
+          op_equals: ops.equals,
+          op_squared: ops.squared,
+          op_cubed: ops.cubed,
+          op_over: ops.over,
+          op_less_than: ops.less_than,
+          op_greater_than: ops.greater_than,
+          op_less_or_equal: ops.less_or_equal,
+          op_greater_or_equal: ops.greater_or_equal,
+          op_not_equal: ops.not_equal,
+          op_percent: ops.percent,
+          op_square_root: ops.square_root,
+          op_to_the_power_of: ops.to_the_power_of
+        });
+      }
       var help = CLASS_GUIDANCE[code];
       if ((classDelivery === 'link' || classDelivery === 'file') && help) {
         packs[code].classNotes = { file: src.strings.done_last_step };
@@ -3677,7 +3705,7 @@
           wait: help.wait, received: help.received, retry: help.retry
         });
         if (Array.isArray(activities)) activities.forEach(function (id) {
-          var hKey = /^(?:math_rehearsal|math_computation|math_comp_practice|missing_number|math_visual_practice|math_visual_routine)$/.test(id) ? 'math_ccc' : id;
+          var hKey = /^(?:math_rehearsal|math_computation|math_comp_practice|missing_number|math_visual_practice|math_visual_routine|math_secondary|math_sec_rational|math_sec_algebra|math_sec_geometry|manip_[a-z0-9_]+)$/.test(id) ? 'math_ccc' : id;
           if (!/^(vocab_meaning|math_ccc|rhyming|isolation)$/.test(hKey) || !help[hKey]) return;
           if (id === 'vocab_meaning') Object.assign(packs[code].classNotes, { hint: help.hint, example: help.example });
           if (!packs[code].directions) packs[code].directions = {};
@@ -4412,6 +4440,7 @@
       lang: function () { return activeCode; },
       pack: function () { return activeCode && packs[activeCode] ? packs[activeCode] : null; },
       dir: function () { return activeCode && packs[activeCode] ? packs[activeCode].dir : 'ltr'; },
+      spokenOps: function () { return activeCode && packs[activeCode] && packs[activeCode].spokenOps ? packs[activeCode].spokenOps : null; },
       syncChrome: syncChrome,
       glossary: function (word) {
         if (isCheckLesson || !activeCode || !word) return '';
@@ -4431,6 +4460,7 @@
       lang: ctxApi.lang,
       pack: ctxApi.pack,
       dir: ctxApi.dir,
+      spokenOps: ctxApi.spokenOps,
       glossary: ctxApi.glossary,
       syncChrome: syncChrome,
       setLang: setLang,
@@ -5220,6 +5250,46 @@
         so: 'suurtagalnimo', ht: 'pwobabilite', sw: 'uwezekano', fa: 'احتمال', ln: 'likoki ya kosalema',
         rw: 'amahirwe y’uko biba', rn: 'amahirwe y’uko biba', ps: 'احتمال'
       }
+    },
+    'y-intercept': {
+      cognates: ['es', 'pt', 'ht'],
+      t: {
+        es: 'intersección con el eje y (ordenada al origen)', pt: 'intercepto no eixo y', fr: 'ordonnée à l’origine', ar: 'المقطع الصادي (تقاطع محور y)', vi: 'tung độ gốc (giao điểm trục y)', zh: 'y轴截距',
+        so: 'barta isgoyska dhidibka y', ht: 'entèseksyon sou aks y', sw: 'kipingili cha mhimili y', fa: 'عرض از مبدأ (تقاطع محور y)', ln: 'esika molɔngɔ ekutani na aksɛ y',
+        rw: 'aho umurongo unyura kuri y', rn: 'aho umurongo uca kuri y', ps: 'د y محور تقاطع'
+      }
+    },
+    'Pythagorean theorem': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'teorema de Pitágoras', pt: 'teorema de Pitágoras', fr: 'théorème de Pythagore', ar: 'نظرية فيثاغورس', vi: 'định lý Py-ta-go', zh: '勾股定理（毕达哥拉斯定理）',
+        so: 'aragtiyada Baytaagooras', ht: 'teyorèm Pitagò', sw: 'nadharia ya Pythagoras', fa: 'قضیه فیثاغورس', ln: 'mobeko ya Pythagore',
+        rw: 'ihame rya Pitagore', rn: 'itegeko rya Pitagore', ps: 'د فیثاغورث قضیه'
+      }
+    },
+    'interquartile range': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'rango intercuartílico (RIC)', pt: 'amplitude interquartil (AIQ)', fr: 'écart interquartile', ar: 'المدى الربيعي', vi: 'khoảng tứ phân vị (IQR)', zh: '四分位距（IQR）',
+        so: 'baaxadda rubucyada dhexe (IQR)', ht: 'entèval entèkwatil (IQR)', sw: 'tofauti ya robo za kati (IQR)', fa: 'دامنه میان‌چارکی', ln: 'ntaka kati na bakartile (IQR)',
+        rw: 'ikinyuranyo cy’ibice bya kane byo hagati (IQR)', rn: 'itandukaniro ry’ibice vya kane vyo hagati (IQR)', ps: 'د منځنیو څلورمو واټن (IQR)'
+      }
+    },
+    'scientific notation': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'notación científica', pt: 'notação científica', fr: 'notation scientifique', ar: 'الصيغة العلمية', vi: 'ký hiệu khoa học', zh: '科学记数法',
+        so: 'qoraalka sayniska', ht: 'notasyon syantifik', sw: 'maandishi ya kisayansi', fa: 'نماد علمی', ln: 'bokomi ya siansi',
+        rw: 'imyandikire ya siyansi', rn: 'inyandiko ya siyansi', ps: 'ساینسي لیکدود'
+      }
+    },
+    'absolute value': {
+      cognates: ['es', 'pt', 'fr', 'ht'],
+      t: {
+        es: 'valor absoluto', pt: 'valor absoluto', fr: 'valeur absolue', ar: 'القيمة المطلقة', vi: 'giá trị tuyệt đối', zh: '绝对值',
+        so: 'qiimaha buuxa', ht: 'valè absoli', sw: 'thamani halisi (isiyo na alama)', fa: 'قدر مطلق', ln: 'motuya ya solo (kozanga elembo)',
+        rw: 'agaciro k’ukuri (ntikagira ikimenyetso)', rn: 'agaciro k’ukuri (ata kimenyetso)', ps: 'مطلق قیمت'
+      }
     }
   };
 
@@ -5234,7 +5304,7 @@
     nl: ['number line', 'jump', 'benchmark', 'integer', 'negative number', 'difference', 'sum', 'decimal'],
     routines: ['sum', 'difference', 'regroup', 'equal groups', 'product', 'quotient', 'fraction', 'numerator', 'denominator', 'equivalent', 'number line', 'equation'],
     studio: ['place value', 'regroup', 'sum', 'difference', 'partial product', 'quotient', 'remainder', 'fraction', 'numerator', 'denominator', 'equivalent', 'decimal', 'number line', 'equation', 'unknown'],
-    secondary: ['integer', 'rational number', 'negative number', 'ratio', 'unit rate', 'proportion', 'percent', 'variable', 'coefficient', 'equation', 'inequality', 'inverse operation', 'distributive property', 'slope', 'coordinate plane', 'area', 'volume', 'mean', 'median', 'probability']
+    secondary: ['integer', 'rational number', 'negative number', 'absolute value', 'scientific notation', 'ratio', 'unit rate', 'proportion', 'percent', 'variable', 'coefficient', 'equation', 'inequality', 'inverse operation', 'distributive property', 'slope', 'y-intercept', 'coordinate plane', 'area', 'volume', 'Pythagorean theorem', 'mean', 'median', 'interquartile range', 'probability']
   };
 
   var MATH_TOPIC_ALIASES = {
@@ -5246,9 +5316,11 @@
     tm: 'tm', time: 'tm', clocks: 'tm', elapsed_time: 'tm',
     bs: 'bs', balance: 'bs', balance_scale: 'bs', equations: 'bs',
     nl: 'nl', number_line: 'nl', numberline: 'nl',
-    routines: 'routines', routine: 'routines', math_routines: 'routines', visual_lessons: 'routines',
+    routines: 'routines', routine: 'routines', math_routines: 'routines', visual_lessons: 'routines', math_visual_routine: 'routines',
     studio: 'studio', di_studio: 'studio', math_studio: 'studio', intervention_studio: 'studio',
     secondary: 'secondary', hs: 'secondary', grades_6_12: 'secondary', placement: 'secondary', math_placement: 'secondary',
+    math_secondary: 'secondary', math_sec_rational: 'secondary', math_sec_algebra: 'secondary', math_sec_geometry: 'secondary',
+    rational: 'secondary', algebra: 'secondary', geometry: 'secondary', secondary_models: 'secondary',
     all: 'all'
   };
 
@@ -5482,6 +5554,305 @@
     return slice.length;
   }
 
+  // 2026-12-25 (Wave 4): 14-language + English spoken math operator vocabulary for AlloPacketMathRender.toSpokenMath().
+  // Pure static lookup (zero network, zero AI) covering all 14 SUPPORTED_LANGUAGES + 'en'.
+  var MATH_SPOKEN_OPERATORS = {
+    en: {
+      plus: 'plus',
+      minus: 'minus',
+      negative: 'negative',
+      times: 'times',
+      divided_by: 'divided by',
+      equals: 'equals',
+      over: 'over',
+      squared: 'squared',
+      cubed: 'cubed',
+      less_than: 'is less than',
+      greater_than: 'is greater than',
+      less_or_equal: 'is less than or equal to',
+      greater_or_equal: 'is greater than or equal to',
+      not_equal: 'is not equal to',
+      percent: 'percent',
+      square_root: 'the square root of',
+      to_the_power_of: 'to the power of'
+    },
+    es: {
+      plus: 'más',
+      minus: 'menos',
+      negative: 'negativo',
+      times: 'por',
+      divided_by: 'dividido entre',
+      equals: 'es igual a',
+      over: 'sobre',
+      squared: 'al cuadrado',
+      cubed: 'al cubo',
+      less_than: 'es menor que',
+      greater_than: 'es mayor que',
+      less_or_equal: 'es menor o igual que',
+      greater_or_equal: 'es mayor o igual que',
+      not_equal: 'no es igual a',
+      percent: 'por ciento',
+      square_root: 'la raíz cuadrada de',
+      to_the_power_of: 'elevado a'
+    },
+    pt: {
+      plus: 'mais',
+      minus: 'menos',
+      negative: 'negativo',
+      times: 'vezes',
+      divided_by: 'dividido por',
+      equals: 'é igual a',
+      over: 'sobre',
+      squared: 'ao quadrado',
+      cubed: 'ao cubo',
+      less_than: 'é menor que',
+      greater_than: 'é maior que',
+      less_or_equal: 'é menor ou igual a',
+      greater_or_equal: 'é maior ou igual a',
+      not_equal: 'é diferente de',
+      percent: 'por cento',
+      square_root: 'a raiz quadrada de',
+      to_the_power_of: 'elevado a'
+    },
+    fr: {
+      plus: 'plus',
+      minus: 'moins',
+      negative: 'négatif',
+      times: 'fois',
+      divided_by: 'divisé par',
+      equals: 'égale',
+      over: 'sur',
+      squared: 'au carré',
+      cubed: 'au cube',
+      less_than: 'est inférieur à',
+      greater_than: 'est supérieur à',
+      less_or_equal: 'est inférieur ou égal à',
+      greater_or_equal: 'est supérieur ou égal à',
+      not_equal: 'est différent de',
+      percent: 'pour cent',
+      square_root: 'la racine carrée de',
+      to_the_power_of: 'puissance'
+    },
+    ar: {
+      plus: 'زائد',
+      minus: 'ناقص',
+      negative: 'سالب',
+      times: 'ضرب',
+      divided_by: 'مقسوم على',
+      equals: 'يساوي',
+      over: 'على',
+      squared: 'تربيع',
+      cubed: 'تكعيب',
+      less_than: 'أصغر من',
+      greater_than: 'أكبر من',
+      less_or_equal: 'أصغر من أو يساوي',
+      greater_or_equal: 'أكبر من أو يساوي',
+      not_equal: 'لا يساوي',
+      percent: 'بالمئة',
+      square_root: 'الجذر التربيعي لـ',
+      to_the_power_of: 'أس'
+    },
+    vi: {
+      plus: 'cộng',
+      minus: 'trừ',
+      negative: 'âm',
+      times: 'nhân',
+      divided_by: 'chia cho',
+      equals: 'bằng',
+      over: 'phần',
+      squared: 'bình phương',
+      cubed: 'lập phương',
+      less_than: 'nhỏ hơn',
+      greater_than: 'lớn hơn',
+      less_or_equal: 'nhỏ hơn hoặc bằng',
+      greater_or_equal: 'lớn hơn hoặc bằng',
+      not_equal: 'khác',
+      percent: 'phần trăm',
+      square_root: 'căn bậc hai của',
+      to_the_power_of: 'mũ'
+    },
+    zh: {
+      plus: '加',
+      minus: '减',
+      negative: '负',
+      times: '乘',
+      divided_by: '除以',
+      equals: '等于',
+      over: '除以',
+      squared: '的平方',
+      cubed: '的立方',
+      less_than: '小于',
+      greater_than: '大于',
+      less_or_equal: '小于等于',
+      greater_or_equal: '大于等于',
+      not_equal: '不等于',
+      percent: '百分之',
+      square_root: '平方根',
+      to_the_power_of: '次方'
+    },
+    so: {
+      plus: 'lagu daray',
+      minus: 'laga jaray',
+      negative: 'taban',
+      times: 'lagu dhuftay',
+      divided_by: 'loo qaybiyay',
+      equals: 'waxay la mid tahay',
+      over: 'dul saaran',
+      squared: 'labajibaaran',
+      cubed: 'saddexjibaaran',
+      less_than: 'ka yar',
+      greater_than: 'ka weyn',
+      less_or_equal: 'ka yar ama la mid ah',
+      greater_or_equal: 'ka weyn ama la mid ah',
+      not_equal: 'aan la mid ahayn',
+      percent: 'boqolkiiba',
+      square_root: 'xididka labajibaaran ee',
+      to_the_power_of: 'awoodda'
+    },
+    ht: {
+      plus: 'plis',
+      minus: 'mwens',
+      negative: 'negatif',
+      times: 'fwa',
+      divided_by: 'divize pa',
+      equals: 'egal',
+      over: 'sou',
+      squared: 'o kare',
+      cubed: 'o kib',
+      less_than: 'pi piti pase',
+      greater_than: 'pi gran pase',
+      less_or_equal: 'pi piti oswa egal a',
+      greater_or_equal: 'pi gran oswa egal a',
+      not_equal: 'pa egal a',
+      percent: 'pousan',
+      square_root: 'rasin kare',
+      to_the_power_of: 'a puisans'
+    },
+    sw: {
+      plus: 'jumlisha',
+      minus: 'toa',
+      negative: 'hasi',
+      times: 'mara',
+      divided_by: 'gawanya kwa',
+      equals: 'ni sawa na',
+      over: 'juu ya',
+      squared: 'mraba',
+      cubed: 'mchemraba',
+      less_than: 'ni ndogo kuliko',
+      greater_than: 'ni kubwa kuliko',
+      less_or_equal: 'ni ndogo au sawa na',
+      greater_or_equal: 'ni kubwa au sawa na',
+      not_equal: 'si sawa na',
+      percent: 'asilimia',
+      square_root: 'kipeuo cha pili cha',
+      to_the_power_of: 'kipeo cha'
+    },
+    fa: {
+      plus: 'به علاوه',
+      minus: 'منهای',
+      negative: 'منفی',
+      times: 'ضربدر',
+      divided_by: 'تقسیم بر',
+      equals: 'مساوی است با',
+      over: 'بر روی',
+      squared: 'به توان دو',
+      cubed: 'به توان سه',
+      less_than: 'کوچک‌تر از',
+      greater_than: 'بزرگ‌تر از',
+      less_or_equal: 'کوچک‌تر یا مساوی',
+      greater_or_equal: 'بزرگ‌تر یا مساوی',
+      not_equal: 'نامساوی با',
+      percent: 'درصد',
+      square_root: 'جذر',
+      to_the_power_of: 'به توان'
+    },
+    ln: {
+      plus: 'kobakisa',
+      minus: 'kolongola',
+      negative: 'na nsé ya zero',
+      times: 'mbala',
+      divided_by: 'kokabola na',
+      equals: 'ekokani na',
+      over: 'likoló ya',
+      squared: 'mbala mibale',
+      cubed: 'mbala misato',
+      less_than: 'ezali moke koleka',
+      greater_than: 'ezali monene koleka',
+      less_or_equal: 'ezali moke to ekokani na',
+      greater_or_equal: 'ezali monene to ekokani na',
+      not_equal: 'ekokani te na',
+      percent: 'na nkámá',
+      square_root: 'mosisa ya kare ya',
+      to_the_power_of: 'na nguya ya'
+    },
+    rw: {
+      plus: 'guteranya',
+      minus: 'gukuramo',
+      negative: 'munsi ya zeru',
+      times: 'gikubye',
+      divided_by: 'kugabanya',
+      equals: 'bingana na',
+      over: 'kuri',
+      squared: 'igikubye kabiri',
+      cubed: 'igikubye gatatu',
+      less_than: 'gito kuri',
+      greater_than: 'kinini kuri',
+      less_or_equal: 'gito cyangwa kingana na',
+      greater_or_equal: 'kinini cyangwa kingana na',
+      not_equal: 'ntibingana na',
+      percent: 'ku ijana',
+      square_root: 'imizi y’igikubye kabiri ya',
+      to_the_power_of: 'ku mbaraga ya'
+    },
+    rn: {
+      plus: 'guteranya',
+      minus: 'gukuramwo',
+      negative: 'munsi ya zero',
+      times: 'gukuba',
+      divided_by: 'kugabura na',
+      equals: 'bingana na',
+      over: 'kuri',
+      squared: 'kwikuba kabiri',
+      cubed: 'kwikuba gatatu',
+      less_than: 'gito kuri',
+      greater_than: 'kinini kuri',
+      less_or_equal: 'gito canke kingana na',
+      greater_or_equal: 'kinini canke kingana na',
+      not_equal: 'ntibingana na',
+      percent: 'kw’ijana',
+      square_root: 'imizi ya kare ya',
+      to_the_power_of: 'ku nguvu ya'
+    },
+    ps: {
+      plus: 'جمع',
+      minus: 'منفي',
+      negative: 'منفي',
+      times: 'ضرب',
+      divided_by: 'تقسیم پر',
+      equals: 'مساوي دی له',
+      over: 'پر',
+      squared: 'مربع',
+      cubed: 'مکعب',
+      less_than: 'کوچنی له',
+      greater_than: 'لوی له',
+      less_or_equal: 'کوچنی یا مساوي له',
+      greater_or_equal: 'لوی یا مساوي له',
+      not_equal: 'مساوي نه دی له',
+      percent: 'سلنه',
+      square_root: 'مربع جذر د',
+      to_the_power_of: 'په طاقت د'
+    }
+  };
+
+  function getMathSpokenOperators(langCode) {
+    var raw = langCode == null ? '' : String(langCode).trim().toLowerCase().slice(0, 12);
+    if (/[-_]/.test(raw)) raw = raw.split(/[-_]/)[0];
+    var src = Object.prototype.hasOwnProperty.call(MATH_SPOKEN_OPERATORS, raw)
+      ? MATH_SPOKEN_OPERATORS[raw]
+      : MATH_SPOKEN_OPERATORS.en;
+    return Object.assign({}, src);
+  }
+
   var api = {
     STATION_MAX_QUEUE: STATION_MAX_QUEUE,
     STATION_LABELS: STATION_LABELS,
@@ -5493,9 +5864,12 @@
     LANGUAGES: LANGUAGES,
     WORD_SOUND_TEXT_PACKS: WORD_SOUND_TEXT_PACKS,
     CHECK_INTROS: CHECK_INTROS,
+    MATH_GLOSSARY: MATH_VOCAB_GLOSSARY,
     MATH_VOCAB_GLOSSARY: MATH_VOCAB_GLOSSARY,
+    MATH_SPOKEN_OPERATORS: MATH_SPOKEN_OPERATORS,
     getMathGlossary: getMathGlossary,
     getMathTerms: getMathTerms,
+    getMathSpokenOperators: getMathSpokenOperators,
     buildMathGlossaryHtml: buildMathGlossaryHtml,
     renderMathGlossaryPanel: renderMathGlossaryPanel,
     listLanguages: listLanguages,

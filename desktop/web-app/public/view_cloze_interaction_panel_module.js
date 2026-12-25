@@ -1,7 +1,7 @@
 /**
  * AlloFlow ClozeInteractionPanel Module
  * Auto-generated. Source: view_cloze_interaction_panel_source.jsx
- * Source SHA-256: d62d879876de027d
+ * Source SHA-256: 1243e280647411eb
  */
 (function() {
   'use strict';
@@ -63,7 +63,8 @@ function _ensureClozeInteractionPanelA11yCss() {
     ':is(.theme-contrast, [data-reading-theme="highContrast"], [data-reading-theme="high-contrast"]) [data-cloze-interaction-panel="true"] [data-cloze-bank-filter-clear], [data-cloze-interaction-panel="true"]:is([data-reading-theme="highContrast"], [data-reading-theme="high-contrast"]) [data-cloze-bank-filter-clear] { background-color: transparent !important; color: #ffff00 !important; border: 0 !important; }',
     "}",
     '@media (forced-colors: active) { [data-cloze-interaction-panel="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } [data-cloze-interaction-panel="true"] [data-cloze-bank-chip="true"][aria-pressed="true"] { background: Highlight !important; color: HighlightText !important; border: 2px solid HighlightText !important; } }',
-    '@media (prefers-reduced-motion: reduce) { [data-cloze-interaction-panel="true"], [data-cloze-interaction-panel="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+    '@media (prefers-reduced-motion: reduce) { [data-cloze-interaction-panel="true"], [data-cloze-interaction-panel="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media print { [data-cloze-interaction-panel="true"] { position: static !important; transform: none !important; width: 100% !important; max-width: none !important; margin-top: 12pt !important; box-shadow: none !important; break-inside: avoid; } [data-cloze-interaction-panel="true"] .no-print { display: none !important; } }'
   ].join("\n");
   document.head.appendChild(style);
 }
@@ -405,7 +406,7 @@ function ClozeInteractionPanel(props) {
         className: "flex flex-wrap gap-2 justify-between items-center mb-2 border-b border-blue-200/50 pb-2 cursor-move select-none"
       },
       /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 pointer-events-none" }, /* @__PURE__ */ React.createElement("h4", { ref: bankHeadingRef, tabIndex: -1, className: "font-bold text-blue-800 flex items-center gap-2 text-sm uppercase tracking-wider" }, /* @__PURE__ */ React.createElement(Globe, { size: 16, "aria-hidden": "true" }), " ", tx("simplified.word_bank", "Word Bank")), Number.isInteger(completedBlankCount) && completedBlankCount > 0 && /* @__PURE__ */ React.createElement("span", { "data-cloze-progress-pill": true, className: "inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2713"), " ", tx("simplified.cloze_solved_count", "{count} solved").replace("{count}", String(completedBlankCount)))),
-      /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2", onMouseDown: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement(
+      /* @__PURE__ */ React.createElement("div", { className: "no-print print:hidden flex items-center gap-2", onMouseDown: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -447,7 +448,7 @@ function ClozeInteractionPanel(props) {
             setResetStatus("");
             setResetPrompt(resetScope);
           },
-          className: `px-3 py-1 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${resetOpen ? "bg-blue-700 text-white hover:bg-blue-800" : "text-blue-800 hover:text-blue-800 bg-blue-100/50 hover:bg-blue-100"}`,
+          className: `px-3 py-1 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${resetOpen ? "bg-blue-700 text-white hover:bg-blue-800" : "text-blue-800 hover:text-blue-950 bg-blue-100/50 hover:bg-blue-100"}`,
           title: t("simplified.reset_activity")
         },
         /* @__PURE__ */ React.createElement(RefreshCw, { size: 12, "aria-hidden": "true" }),
@@ -463,7 +464,7 @@ function ClozeInteractionPanel(props) {
           onClick: () => {
             if (typeof handleSetInteractionModeToRead === "function") handleSetInteractionModeToRead();
           },
-          className: "text-blue-700 hover:text-blue-700 bg-blue-100/50 hover:bg-blue-100 p-1 rounded-full transition-colors motion-reduce:transition-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
+          className: "text-blue-700 hover:text-blue-950 bg-blue-100/50 hover:bg-blue-100 p-1 rounded-full transition-colors motion-reduce:transition-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600",
           title: t("simplified.exit_cloze")
         },
         /* @__PURE__ */ React.createElement(X, { size: 14, "aria-hidden": "true" })
@@ -476,7 +477,7 @@ function ClozeInteractionPanel(props) {
         role: "group",
         "aria-labelledby": panelId + "-reset-heading",
         "aria-describedby": panelId + "-reset-description",
-        className: "mb-3 rounded-lg border border-blue-300 bg-white p-3",
+        className: "no-print print:hidden mb-3 rounded-lg border border-blue-300 bg-white p-3",
         "data-cloze-reset-confirmation": true,
         onKeyDown: (event) => {
           if (event.key === "Escape" && !event.isComposing && !event.nativeEvent?.isComposing && event.keyCode !== 229 && event.nativeEvent?.keyCode !== 229 && !event.ctrlKey && !event.metaKey && !event.altKey) {

@@ -21,6 +21,7 @@ const BeforeAfter = require('./remediation_before_after.cjs');
 const BundleExport = require('./remediation_bundle_export.cjs');
 const ChromiumPdf = require('./remediation_chromium_pdf.cjs');
 const UdlReaderBar = require('./remediation_udl_reader_bar.cjs');
+const AxDryRun = require('./accessibility_tree_speech_dryrun.cjs');
 
 const DOCUMENT_TOOL_HANDLER_NAMES = Object.freeze([
   'generate_resource_pack',
@@ -98,15 +99,27 @@ function createDocumentToolHandlers(deps) {
       const inputPath = enforceAllowedRoot(path.resolve(String(args.resource_pack_json || '')), 'arguments.resource_pack_json');
       if (!/\.json$/i.test(inputPath)) throw invalidParams('arguments.resource_pack_json must be a .json file');
       if (!fs.existsSync(inputPath)) throw invalidParams('arguments.resource_pack_json does not exist: ' + inputPath);
-      const size = fs.statSync(inputPath).size;
-      if (size > 10 * 1024 * 1024) throw invalidParams('arguments.resource_pack_json exceeds the 10 MB limit');
       if (typeof args.output_path !== 'string' || !args.output_path.trim()) throw invalidParams('arguments.output_path is required');
       const requestedOutput = enforceAllowedRoot(path.resolve(args.output_path), 'arguments.output_path');
       if (!/\.html?$/i.test(requestedOutput)) throw invalidParams('arguments.output_path must end in .html or .htm');
 
       let payload;
-      try { payload = JSON.parse(authorizedReadFileSync(inputPath, 'utf8').replace(/^\uFEFF/, ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); }
-      catch (e) { throw invalidParams('arguments.resource_pack_json is not readable JSON: ' + ((e && e.message) || e)); }
+      try {
+        const rawJson = typeof authorizedReadBoundedFileSync === 'function'
+          ? authorizedReadBoundedFileSync(inputPath, 10 * 1024 * 1024, 'utf8')
+          : (() => {
+            const ls = fs.lstatSync(inputPath);
+            if (ls.isSymbolicLink() || !ls.isFile()) throw new Error('must be a regular file');
+            if (ls.size > 10 * 1024 * 1024) throw new Error('exceeds the 10 MB limit');
+            return authorizedReadFileSync(inputPath, 'utf8');
+          })();
+        payload = JSON.parse(rawJson.replace(/^\uFEFF/, ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+      } catch (e) {
+        if (e && /size limit|10 MB|exceeds/i.test(String(e.message || ''))) {
+          throw invalidParams('arguments.resource_pack_json exceeds the 10 MB limit');
+        }
+        throw invalidParams('arguments.resource_pack_json is not readable JSON: ' + ((e && e.message) || e));
+      }
       if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw invalidParams('resource-pack JSON must be an object');
       assertAllowedKeys(payload, ['items', 'topic', 'isWorksheet', 'responses', 'config'], 'resource-pack JSON');
       if (!Array.isArray(payload.items) || payload.items.length < 1 || payload.items.length > 500) {
@@ -181,10 +194,11 @@ function createDocumentToolHandlers(deps) {
         }));
       }
       const dest = claimOutputPath(outDir, out.fileName);
-      authorizedWriteFileSync(dest, Buffer.from(out.b64, 'base64'));
+      const outBuf = Buffer.from(out.b64, 'base64');
+      authorizedWriteFileSync(dest, outBuf);
       return {
         input: htmlPath, output: dest, format,
-        bytes: fs.statSync(dest).size,
+        bytes: outBuf.length,
         counts: out.counts || undefined,
         note: (out.message || '') + ' Structure comes from the HTML, so verify the source HTML is the remediated one, not the original.',
       };
@@ -248,7 +262,7 @@ function createDocumentToolHandlers(deps) {
             const stem = path.basename(htmlPath, path.extname(htmlPath));
             dest = claimOutputPath(outDir, stem + '-before-after.html');
             authorizedWriteFileSync(dest, reportHtml, 'utf8');
-            byteCount = fs.statSync(dest).size;
+            byteCount = Buffer.byteLength(reportHtml, 'utf8');
           }
           return {
             input: htmlPath,
@@ -292,7 +306,8 @@ function createDocumentToolHandlers(deps) {
           title,
           lang: docLang,
           formats: reqFormats,
-          includeLowVisionToolbar: args.low_vision_toolbar === true,
+          includeLowVisionToolbar: args.low_vision_toolbar === true && args.udl_reader_bar !== true,
+          includeUdlReaderBar: args.udl_reader_bar === true,
           originalText,
           originalFindings: findings,
           assetsRoot: Driver.ASSETS_ROOT,
@@ -321,22 +336,6 @@ function createDocumentToolHandlers(deps) {
             : undefined,
         });
         const artifacts = bundleRes.manifest.artifacts || {};
-        if (args.udl_reader_bar === true && artifacts.html && artifacts.html.path && typeof UdlReaderBar.injectUdlReaderToolbar === 'function') {
-          try {
-            const exportedHtml = authorizedReadBoundedFileSync(artifacts.html.path, 25 * 1024 * 1024, 'utf8');
-            const enhancedHtml = UdlReaderBar.injectUdlReaderToolbar(exportedHtml, { label: 'UDL reading tools' });
-            if (enhancedHtml !== exportedHtml) {
-              authorizedWriteFileSync(artifacts.html.path, enhancedHtml, 'utf8');
-              const enhancedBuf = Buffer.from(enhancedHtml, 'utf8');
-              artifacts.html.bytes = enhancedBuf.length;
-              artifacts.html.sha256 = sha256Bytes(enhancedBuf);
-              artifacts.html.udlReaderBar = true;
-              if (bundleRes.manifestPath) {
-                atomicWriteJson(bundleRes.manifestPath, bundleRes.manifest, 0o600, true);
-              }
-            }
-          } catch (_) { /* keep baseline bundle HTML if toolbar injection fails */ }
-        }
         const skippedFormats = Array.isArray(bundleRes.manifest.skippedFormats) ? bundleRes.manifest.skippedFormats : [];
         const bundleWarnings = [];
         if (artifacts.brf && Array.isArray(artifacts.brf.warnings)) {
@@ -412,8 +411,9 @@ function createDocumentToolHandlers(deps) {
       let byteCount = out.bytes || Buffer.from(out.b64 || '', 'base64').length;
       if (!dryRun) {
         dest = claimOutputPath(outDir, out.fileName);
-        authorizedWriteFileSync(dest, Buffer.from(out.b64, 'base64'));
-        byteCount = fs.statSync(dest).size;
+        const outBuf = Buffer.from(out.b64, 'base64');
+        authorizedWriteFileSync(dest, outBuf);
+        byteCount = outBuf.length;
       }
       const res = {
         input: htmlPath, output: dest, format: out.format,
@@ -666,11 +666,36 @@ function createDocumentToolHandlers(deps) {
     },
 
     async audit_two_engines(args, ctx) {
-      assertAllowedKeys(args, ['file_path'], 'arguments');
+      assertAllowedKeys(args, ['file_path', 'include_layout_audit'], 'arguments');
       const htmlPath = requireFileOfType(args, /\.html?$/i, '.html');
+      if (args.include_layout_audit !== undefined && typeof args.include_layout_audit !== 'boolean') {
+        throw invalidParams('arguments.include_layout_audit must be a boolean');
+      }
+      const html = authorizedReadFileSync(htmlPath, 'utf8');
       const out = await withLocalUtilityLane('audit_two_engines', () => getDriver().auditWithBothEngines({
-        html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
+        html, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
       }), ctx && ctx.signal);
+      let layoutAudit;
+      if (args.include_layout_audit === true) {
+        layoutAudit = await withLocalUtilityLane('audit_two_engines:layout', async () => {
+          const browser = await getDriver().getBrowser(ctx && ctx.signal);
+          const dry = await AxDryRun.runAccessibilityTreeSpeechDryRun({
+            html,
+            browser,
+            signal: ctx && ctx.signal,
+            timeoutMs: 45000,
+          });
+          return {
+            status: dry.status,
+            failCount: dry.failCount,
+            warnCount: dry.warnCount,
+            layoutSummary: dry.layoutSummary || null,
+            axSummary: dry.axSummary || null,
+            findings: Array.isArray(dry.findings) ? dry.findings.slice(0, 30) : [],
+            scope: dry.scope,
+          };
+        }, ctx && ctx.signal);
+      }
       const disagreements = out.onlyAxe.length + out.onlyEqualAccess.length;
       const engineErrors = out.engineErrors || (out.equalAccessError ? { equalAccess: out.equalAccessError } : {});
       const failedEngines = Object.keys(engineErrors);
@@ -682,6 +707,7 @@ function createDocumentToolHandlers(deps) {
         checks: out.checks || Verification.auditChecks({ axe: out.axe, equalAccess: out.equalAccess, includeAi: false }),
         engineErrors, scope: out.scope || 'static HTML; live scripts and interactions are not exercised',
         onlyAxe: out.onlyAxe, onlyEqualAccess: out.onlyEqualAccess, disagreements,
+        ...(layoutAudit ? { layoutAudit } : {}),
         note: failedEngines.length
           ? (failedEngines.length === 2 ? 'Neither engine ran (' + failedEngines.join(', ') + ' failed), so there is NO automated result here.'
             : (failedEngines[0] === 'axe' ? 'axe-core' : 'IBM Equal Access') + ' failed to run, so this is a SINGLE-engine result. Do not describe it as cross-validated.')
@@ -692,10 +718,31 @@ function createDocumentToolHandlers(deps) {
     },
 
     async check_document_structure(args, ctx) {
-      assertAllowedKeys(args, ['file_path', 'output_path'], 'arguments');
+      assertAllowedKeys(args, ['file_path', 'output_path', 'repair', 'repaired_html_path'], 'arguments');
       const htmlPath = requireFileOfType(args, /\.html?$/i, '.html');
+      if (args.repair !== undefined && typeof args.repair !== 'boolean') {
+        throw invalidParams('arguments.repair must be a boolean');
+      }
+      if (args.repaired_html_path !== undefined && (typeof args.repaired_html_path !== 'string' || !/\.html?$/i.test(args.repaired_html_path))) {
+        throw invalidParams('arguments.repaired_html_path must be an absolute path ending in .html or .htm');
+      }
+      const rawHtml = authorizedReadFileSync(htmlPath, 'utf8');
+      let workingHtml = rawHtml;
+      let structuralRepair;
+      let repairedOutput;
+      if (args.repair === true && typeof Driver.repairAccessibleHtmlStructure === 'function') {
+        const rep = Driver.repairAccessibleHtmlStructure(rawHtml);
+        structuralRepair = { changed: rep.changed, fixes: rep.fixes };
+        if (rep.changed) {
+          workingHtml = rep.html;
+          repairedOutput = args.repaired_html_path !== undefined
+            ? claimExplicitOutputPath(args.repaired_html_path, 'arguments.repaired_html_path')
+            : htmlOutputPath({}, htmlPath, '-repaired.html');
+          authorizedWriteFileSync(repairedOutput, workingHtml, 'utf8');
+        }
+      }
       const out = await withLocalUtilityLane('check_document_structure', () => getDriver().htmlDerivatives({
-        html: authorizedReadFileSync(htmlPath, 'utf8'), onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
+        html: workingHtml, onLog: ctx && ctx.onProgress, signal: ctx && ctx.signal,
       }), ctx && ctx.signal);
       let dest;
       if (args.output_path !== undefined) {
@@ -704,6 +751,8 @@ function createDocumentToolHandlers(deps) {
       }
       return {
         input: htmlPath, output: dest,
+        ...(repairedOutput ? { repairedOutput } : {}),
+        ...(structuralRepair ? { structuralRepair } : {}),
         characters: out.characters, headingCounts: out.headingCounts, headingSkips: out.headingSkips,
         headingIssue: out.headingIssue || undefined,
         reviewStatus: out.reviewStatus || 'not-reviewed',
@@ -731,7 +780,7 @@ function createDocumentToolHandlers(deps) {
         }
         const reportPath = enforceAllowedRoot(path.resolve(args.report_path), 'arguments.report_path');
         let report = null;
-        try { if (fs.statSync(reportPath).size <= 8 * 1024 * 1024) report = JSON.parse(authorizedReadFileSync(reportPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { report = null; }
+        try { report = readBoundedJsonFileSync(reportPath, 8 * 1024 * 1024, true); } catch (_) { report = null; }
         if (!isPlainObject(report)) throw invalidParams('That report could not be read: ' + reportPath);
         // (2026-11-09) Adding comments changes the file, so a marked-up copy never has the run's hash. It is accepted here
         // (this tool only reads) and checked below against the scan reading: same page count, same page sizes.
@@ -845,8 +894,21 @@ function createDocumentToolHandlers(deps) {
     async audit_html(args, ctx) {
       assertAllowedKeys(args, ['file_path'], 'arguments');
       const htmlPath = requireFileOfType(args, /\.html?$/i, '.html');
-      const stat = fs.statSync(htmlPath);
-      if (stat.size > 5 * 1024 * 1024) throw invalidParams('The HTML file is larger than 5MB — audit a page, not an archive.');
+      let auditHtmlContent;
+      try {
+        auditHtmlContent = typeof authorizedReadBoundedFileSync === 'function'
+          ? authorizedReadBoundedFileSync(htmlPath, 5 * 1024 * 1024, 'utf8')
+          : (() => {
+            const ls = fs.lstatSync(htmlPath);
+            if (ls.isSymbolicLink() || !ls.isFile() || ls.size > 5 * 1024 * 1024) throw new Error('exceeds 5MB');
+            return authorizedReadFileSync(htmlPath, 'utf8');
+          })();
+      } catch (err) {
+        if (err && /size limit|exceeds|5MB/i.test(String(err.message || ''))) {
+          throw invalidParams('The HTML file is larger than 5MB — audit a page, not an archive.');
+        }
+        throw err;
+      }
       // Hosts without a model backend/key (Codex, ChatGPT, Cursor...) still get the two model-free engines;
       // the AI rubric is reported as not-run, never as a pass, and the verification state says so.
       let transportCfg = null;
@@ -856,7 +918,7 @@ function createDocumentToolHandlers(deps) {
       const aiLabel = includeAi ? transportCfg.backend : 'not-run';
       return withSingleFlight('audit_html', async () => {
         const out = await getDriver().auditHtml({
-          html: authorizedReadFileSync(htmlPath, 'utf8'), fileName: path.basename(htmlPath), onLog: ctx && ctx.onProgress, includeAi, signal: ctx && ctx.signal,
+          html: auditHtmlContent, fileName: path.basename(htmlPath), onLog: ctx && ctx.onProgress, includeAi, signal: ctx && ctx.signal,
         });
         out.aiEngine = aiLabel;
         if (!out.reviewStatus) out.reviewStatus = 'not-reviewed';
@@ -871,8 +933,12 @@ function createDocumentToolHandlers(deps) {
     },
 
     async pdf_validate_ua(args, ctx) {
-      assertAllowedKeys(args, ['file_path', 'profile'], 'arguments');
-      const filePath = requirePdfPath(args);
+      assertAllowedKeys(args, ['file_path', 'file_paths', 'profile', 'chunk_size'], 'arguments');
+      const hasSingle = args.file_path !== undefined;
+      const hasBatch = args.file_paths !== undefined;
+      if (hasSingle === hasBatch) {
+        throw invalidParams('Provide either arguments.file_path (single PDF) or arguments.file_paths (array of 1-50 PDFs), but not both.');
+      }
       const allowedFlavours = Verification.VERAPDF_VALIDATION_FLAVOURS || ['ua1', 'ua2', 'wt1a', 'wt1r'];
       const profile = args.profile === undefined ? 'ua1' : args.profile;
       if (!allowedFlavours.includes(profile)) {
@@ -881,6 +947,102 @@ function createDocumentToolHandlers(deps) {
       const isWtpdf = profile === 'wt1a' || profile === 'wt1r';
       const standard = (Verification.VERAPDF_FLAVOUR_META && Verification.VERAPDF_FLAVOUR_META[profile] && Verification.VERAPDF_FLAVOUR_META[profile].standard)
         || (profile === 'ua2' ? 'PDF/UA-2 (ISO 14289-2)' : 'PDF/UA-1 (ISO 14289-1)');
+      const note = isWtpdf
+        ? 'Byte-level WTPDF 1.0 check via veraPDF. WTPDF 1.0 Accessibility (wt1a) and Reuse (wt1r) are distinct from ISO 14289-1/2 PDF/UA conformance and never substitute for PDF/UA.'
+        : 'Byte-level ISO conformance of THIS file. A remediation score judges the accessible-HTML content instead — the two are complementary, never interchangeable.';
+
+      if (hasBatch) {
+        if (!Array.isArray(args.file_paths) || args.file_paths.length < 1 || args.file_paths.length > 50) {
+          throw invalidParams('arguments.file_paths must be an array of 1 to 50 PDF paths.');
+        }
+        const chunkSize = args.chunk_size === undefined
+          ? 25
+          : optionalBoundedNumber(args.chunk_size, 'arguments.chunk_size', 1, 50, { integer: true });
+        const validatedPaths = args.file_paths.map((fp, idx) => {
+          try {
+            return requirePdfPath({ file_path: fp });
+          } catch (err) {
+            throw invalidParams(`arguments.file_paths[${idx}]: ${(err && err.message) || err}`);
+          }
+        });
+        const t0 = Date.now();
+        const batchOut = await withPdfUaSlot(
+          ctx && ctx.signal,
+          ctx && ctx.onProgress,
+          () => getDriver().validatePdfUaBatchCli({
+            filePaths: validatedPaths,
+            profile,
+            chunkSize,
+            onProgress: ctx && ctx.onProgress,
+            onLog: ctx && ctx.onProgress,
+            signal: ctx && ctx.signal,
+            timeoutMs: 300000,
+          }),
+        );
+        const rows = Array.isArray(batchOut && batchOut.results) ? batchOut.results : [];
+        let passedChecks = 0;
+        let failedChecks = 0;
+        let passedRuleCount = 0;
+        let failedRuleCount = 0;
+        let inputBytes = 0;
+        const shaParts = [];
+        const normalizedRows = [];
+        for (const r of rows) {
+          const ok = Boolean(r && !r.error && r.status === 'compliant');
+          if (r && Number.isFinite(r.passedChecks)) passedChecks += r.passedChecks;
+          if (r && Number.isFinite(r.failedChecks)) failedChecks += r.failedChecks;
+          if (r && Number.isFinite(r.passedRules)) passedRuleCount += r.passedRules;
+          if (r && Number.isFinite(r.failedRules)) failedRuleCount += r.failedRules;
+          if (r && Number.isFinite(r.inputBytes)) inputBytes += r.inputBytes;
+          if (r && typeof r.inputSha256 === 'string') shaParts.push(r.inputSha256);
+          else if (r && r.filePath) {
+            try { shaParts.push(await sha256File(r.filePath)); } catch (_) { shaParts.push('missing:' + path.basename(String(r.filePath))); }
+          }
+          normalizedRows.push({
+            filePath: r && r.filePath ? r.filePath : null,
+            compliant: ok,
+            status: (r && r.status) || (r && r.error ? 'error' : 'noncompliant'),
+            failedChecks: r && Number.isFinite(r.failedChecks) ? r.failedChecks : null,
+            passedChecks: r && Number.isFinite(r.passedChecks) ? r.passedChecks : null,
+            failedRuleCount: r && Number.isFinite(r.failedRules) ? r.failedRules : null,
+            passedRuleCount: r && Number.isFinite(r.passedRules) ? r.passedRules : null,
+            failedRules: (r && Array.isArray(r.failedRuleSummaries)) ? r.failedRuleSummaries.slice(0, 12) : [],
+            inputSha256: (r && r.inputSha256) || null,
+            inputBytes: r && Number.isFinite(r.inputBytes) ? r.inputBytes : null,
+            ...(r && r.error ? { error: String(r.error).slice(0, 400) } : {}),
+          });
+        }
+        const compliantCount = normalizedRows.filter((r) => r.compliant).length;
+        const errorCount = normalizedRows.filter((r) => r.status === 'error').length;
+        const nonCompliantCount = normalizedRows.length - compliantCount - errorCount;
+        const batchDigest = sha256Bytes(Buffer.from(shaParts.join('\n') || 'empty', 'utf8'));
+        return {
+          input: `${validatedPaths.length} PDF file(s)`,
+          mode: 'batch',
+          standard,
+          validator: 'veraPDF CLI',
+          validatorVersion: (batchOut && batchOut.validatorVersion) || undefined,
+          profile,
+          transport: 'local-java-cli-batch',
+          compliant: normalizedRows.length > 0 && compliantCount === normalizedRows.length && errorCount === 0,
+          totalFiles: normalizedRows.length,
+          compliantCount,
+          nonCompliantCount,
+          errorCount,
+          failedChecks,
+          failedRuleCount,
+          passedChecks,
+          passedRuleCount,
+          inputSha256: batchDigest,
+          inputBytes,
+          validatedAt: new Date().toISOString(),
+          validationDurationMs: Date.now() - t0,
+          results: normalizedRows,
+          note: note + ' Batched in a single JVM per chunk with per-file SHA-256 bindings.',
+        };
+      }
+
+      const filePath = requirePdfPath(args);
       // No Gemini key and no remote service. The CLI path is intentionally
       // fail-closed: the browser validator fetches CDN dependencies and is not an
       // honest fallback for a tool advertised in offlineToolNames.
@@ -891,22 +1053,31 @@ function createDocumentToolHandlers(deps) {
       );
       return Object.assign({
         input: filePath,
+        mode: 'single',
         standard,
-        note: isWtpdf
-          ? 'Byte-level WTPDF 1.0 check via veraPDF. WTPDF 1.0 Accessibility (wt1a) and Reuse (wt1r) are distinct from ISO 14289-1/2 PDF/UA conformance and never substitute for PDF/UA.'
-          : 'Byte-level ISO conformance of THIS file. A remediation score judges the accessible-HTML content instead — the two are complementary, never interchangeable.',
+        note,
       }, result);
     },
 
     async check_document_facts(args, ctx) {
       assertAllowedKeys(args, ['file_path', 'reference_path', 'flags'], 'arguments');
       const htmlPath = requireFileOfType(args, /\.html?$/i, '.html');
-      let htmlStat;
-      try { htmlStat = fs.statSync(htmlPath); } catch (_) { throw invalidParams('No file at ' + htmlPath); }
-      if (!htmlStat.isFile() || htmlStat.size < 20 || htmlStat.size > 10 * 1024 * 1024) {
+      let html;
+      try {
+        html = typeof authorizedReadBoundedFileSync === 'function'
+          ? authorizedReadBoundedFileSync(htmlPath, 10 * 1024 * 1024, 'utf8')
+          : (() => {
+            const htmlStat = fs.lstatSync(htmlPath);
+            if (htmlStat.isSymbolicLink() || !htmlStat.isFile() || htmlStat.size > 10 * 1024 * 1024) throw new Error('invalid file');
+            return authorizedReadFileSync(htmlPath, 'utf8');
+          })();
+      } catch (err) {
+        if (err && err.code === 'ENOENT') throw invalidParams('No file at ' + htmlPath);
         throw invalidParams('arguments.file_path must be a non-empty HTML file under 10MB');
       }
-      const html = authorizedReadFileSync(htmlPath, 'utf8');
+      if (Buffer.byteLength(html, 'utf8') < 20) {
+        throw invalidParams('arguments.file_path must be a non-empty HTML file under 10MB');
+      }
       if (!/<(?:html|body|main)[\s>]/i.test(html)) throw invalidParams('That file does not look like an HTML document (no <html>, <body> or <main>).');
       const htmlSha256 = sha256Bytes(Buffer.from(html, 'utf8'));
 
@@ -917,10 +1088,19 @@ function createDocumentToolHandlers(deps) {
           throw invalidParams('arguments.reference_path must be the absolute path of a .txt, .md, or .html file');
         }
         const refPath = enforceAllowedRoot(path.resolve(args.reference_path), 'arguments.reference_path');
-        let refStat;
-        try { refStat = fs.statSync(refPath); } catch (_) { throw invalidParams('No file at ' + refPath); }
-        if (!refStat.isFile() || refStat.size > 2 * 1024 * 1024) throw invalidParams('arguments.reference_path must be a file under 2MB');
-        const rawRef = authorizedReadFileSync(refPath, 'utf8');
+        let rawRef;
+        try {
+          rawRef = typeof authorizedReadBoundedFileSync === 'function'
+            ? authorizedReadBoundedFileSync(refPath, 2 * 1024 * 1024, 'utf8')
+            : (() => {
+              const refStat = fs.lstatSync(refPath);
+              if (refStat.isSymbolicLink() || !refStat.isFile() || refStat.size > 2 * 1024 * 1024) throw new Error('invalid file');
+              return authorizedReadFileSync(refPath, 'utf8');
+            })();
+        } catch (err) {
+          if (err && err.code === 'ENOENT') throw invalidParams('No file at ' + refPath);
+          throw invalidParams('arguments.reference_path must be a file under 2MB');
+        }
         if (/\.html?$/i.test(refPath)) referenceHtml = rawRef;
         else referenceText = rawRef;
       }
@@ -1012,9 +1192,20 @@ function createDocumentToolHandlers(deps) {
     async apply_text_correction(args, ctx) {
       assertAllowedKeys(args, ['file_path', 'expect_sha256', 'quote', 'replacement', 'flag_fingerprint', 'flag_id', 'confirmed_by', 'note'], 'arguments');
       const htmlPath = requireFileOfType(args, /\.html?$/i, '.html');
-      let htmlStat;
-      try { htmlStat = fs.statSync(htmlPath); } catch (_) { throw invalidParams('No file at ' + htmlPath); }
-      if (!htmlStat.isFile() || htmlStat.size < 20 || htmlStat.size > 25 * 1024 * 1024) {
+      let html;
+      try {
+        html = typeof authorizedReadBoundedFileSync === 'function'
+          ? authorizedReadBoundedFileSync(htmlPath, 25 * 1024 * 1024, 'utf8')
+          : (() => {
+            const htmlStat = fs.lstatSync(htmlPath);
+            if (htmlStat.isSymbolicLink() || !htmlStat.isFile() || htmlStat.size > 25 * 1024 * 1024) throw new Error('invalid file');
+            return authorizedReadFileSync(htmlPath, 'utf8');
+          })();
+      } catch (err) {
+        if (err && err.code === 'ENOENT') throw invalidParams('No file at ' + htmlPath);
+        throw invalidParams('arguments.file_path must be a non-empty HTML file under 25MB');
+      }
+      if (Buffer.byteLength(html, 'utf8') < 20) {
         throw invalidParams('arguments.file_path must be a non-empty HTML file under 25MB');
       }
       const expectSha = typeof args.expect_sha256 === 'string' ? args.expect_sha256.trim().toLowerCase() : '';
@@ -1039,7 +1230,6 @@ function createDocumentToolHandlers(deps) {
         throw invalidParams('arguments.flag_fingerprint must be a 16-character lowercase hex fingerprint');
       }
 
-      const html = authorizedReadFileSync(htmlPath, 'utf8');
       const inputSha256 = sha256Bytes(Buffer.from(html, 'utf8'));
       if (inputSha256 !== expectSha) {
         throw invalidParams('arguments.expect_sha256 does not match the current file on disk (' + inputSha256 + '). Re-read the file before applying a correction.');

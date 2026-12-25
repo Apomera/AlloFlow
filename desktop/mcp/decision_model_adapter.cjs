@@ -253,13 +253,15 @@ function resolveRequestedCalibration(opts, env) {
   return { configured: false, profile: null };
 }
 
+function safeJsonReviver(key, value) {
+  if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+  return value;
+}
+
 function safeJsonParse(raw) {
   if (typeof raw !== 'string') return null;
   try {
-    return JSON.parse(raw, (key, value) => {
-      if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
-      return value;
-    });
+    return JSON.parse(raw, safeJsonReviver);
   } catch (_) {
     return null;
   }
@@ -689,40 +691,89 @@ function computeOfflineBaseline(opts, questions) {
 }
 
 function isBlockedIpv4(ip) {
-  const parts = ip.split('.').map((x) => Number(x));
+  const parts = String(ip || '').split('.').map((x) => (/^\d{1,3}$/.test(x) ? Number(x) : -1));
   if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
-  const [a, b] = parts;
+  const [a, b, c] = parts;
   if (a === 0 || a === 10 || a === 127) return true;
-  if (a === 169 && b === 254) return true;
-  if (a === 172 && b >= 16 && b <= 31) return true;
-  if (a === 192 && b === 168) return true;
-  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64.0.0/10
+  if (a === 169 && b === 254) return true;           // link-local / cloud IMDS
+  if (a === 172 && b >= 16 && b <= 31) return true;  // RFC 1918
+  if (a === 192 && b === 0 && c === 0) return true;  // IETF protocol assignments
+  if (a === 192 && b === 168) return true;           // RFC 1918
+  if (a === 198 && (b === 18 || b === 19)) return true; // benchmark 198.18.0.0/15
+  if (a >= 224) return true;                         // multicast & reserved
   return false;
 }
 
+function expandIpv6Groups(rawIp) {
+  const ip = String(rawIp || '').toLowerCase();
+  if (!ip || ip.includes('%')) return null;
+  let working = ip;
+  const lastColon = working.lastIndexOf(':');
+  if (lastColon !== -1 && working.slice(lastColon + 1).includes('.')) {
+    const v4Parts = working.slice(lastColon + 1).split('.');
+    if (v4Parts.length !== 4 || v4Parts.some((p) => !/^\d{1,3}$/.test(p) || Number(p) > 255)) return null;
+    const v4 = v4Parts.map(Number);
+    const g1 = ((v4[0] << 8) | v4[1]).toString(16);
+    const g2 = ((v4[2] << 8) | v4[3]).toString(16);
+    working = `${working.slice(0, lastColon + 1)}${g1}:${g2}`;
+  }
+  const halves = working.split('::');
+  if (halves.length > 2) return null;
+  const left = halves[0] ? halves[0].split(':') : [];
+  const right = halves.length === 2 && halves[1] ? halves[1].split(':') : [];
+  const missing = 8 - (left.length + right.length);
+  if (halves.length === 1 ? missing !== 0 : missing < 1) return null;
+  const full = halves.length === 2 ? [...left, ...Array(missing).fill('0'), ...right] : left;
+  if (full.length !== 8) return null;
+  const nums = [];
+  for (const grp of full) {
+    if (!/^[0-9a-f]{1,4}$/.test(grp)) return null;
+    nums.push(parseInt(grp, 16));
+  }
+  return nums;
+}
+
 function isBlockedHostname(rawHostname) {
-  const host = String(rawHostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
-  if (!host) return true;
-  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal') || host.endsWith('.home.arpa')) {
+  const host = String(rawHostname || '').trim().toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
+  if (!host || host.includes('%')) return true;
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal') ||
+    host.endsWith('.home.arpa') ||
+    host === 'metadata' ||
+    host === 'metadata.google.internal'
+  ) {
     return true;
   }
   if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) {
     return isBlockedIpv4(host);
   }
   if (host.includes(':')) {
-    const cleanV6 = host.split('%')[0];
-    if (cleanV6 === '::' || cleanV6 === '::1' || cleanV6 === '0:0:0:0:0:0:0:1' || cleanV6 === '0:0:0:0:0:0:0:0') {
-      return true;
+    const g = expandIpv6Groups(host);
+    if (!g) return true;
+    if (g.every((n) => n === 0)) return true; // ::
+    if (g.slice(0, 7).every((n) => n === 0) && g[7] === 1) return true; // ::1
+    if ((g[0] & 0xfe00) === 0xfc00) return true; // fc00::/7 ULA
+    if ((g[0] & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
+    if ((g[0] & 0xffc0) === 0xfec0) return true; // fec0::/10 deprecated site-local
+    if ((g[0] & 0xff00) === 0xff00) return true; // ff00::/8 multicast
+    const isV4Mapped = g.slice(0, 5).every((n) => n === 0) && g[5] === 0xffff;
+    const isV4Compat = g.slice(0, 6).every((n) => n === 0);
+    const isV4Translated = g.slice(0, 4).every((n) => n === 0) && g[4] === 0xffff && g[5] === 0;
+    if (isV4Mapped || isV4Compat || isV4Translated) {
+      return isBlockedIpv4(`${g[6] >> 8}.${g[6] & 0xff}.${g[7] >> 8}.${g[7] & 0xff}`);
     }
-    if (/^(?:fc|fd|fe8|fe9|fea|feb)/i.test(cleanV6)) return true;
-    const mappedDotted = cleanV6.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i);
-    if (mappedDotted) return isBlockedIpv4(mappedDotted[1]);
-    const mappedHex = cleanV6.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i);
-    if (mappedHex) {
-      const hi = parseInt(mappedHex[1], 16);
-      const lo = parseInt(mappedHex[2], 16);
-      return isBlockedIpv4(`${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`);
+    if (g[0] === 0x0064 && g[1] === 0xff9b && g[2] === 0x0001) return true; // NAT64 local-use
+    if (g[0] === 0x0064 && g[1] === 0xff9b && g.slice(2, 6).every((n) => n === 0)) {
+      return isBlockedIpv4(`${g[6] >> 8}.${g[6] & 0xff}.${g[7] >> 8}.${g[7] & 0xff}`);
     }
+    return false;
+  }
+  if (/^0x[0-9a-f]+$/i.test(host) || /^\d+$/.test(host) || !host.includes('.')) {
+    return true; // Dotless internal/numeric hostnames
   }
   return false;
 }

@@ -30,7 +30,11 @@
     return file;
   }
 
-  const activityForFocus = f => f === 'math_comp_practice' ? 'math_computation' : f;
+  const matchesFocusActivity = (focus, act) => {
+    if (focus === 'math_comp_practice') return act === 'math_computation';
+    if (focus === 'math_secondary') return act === 'math_secondary' || act === 'math_sec_rational' || act === 'math_sec_algebra' || act === 'math_sec_geometry';
+    return act === focus;
+  };
   // Use the original CSV or JSON check value. A summary may still be useful
   // in Review progress, but cannot check off a student for this assignment.
   function matches(row, s) {
@@ -38,8 +42,7 @@
         s.packetId !== (row.packetId || row.packId) || (row.revision && row.revision !== s.packetVersion) ||
         s.learner !== row.code || s.dateFromFile || !Number.isFinite(Date.parse(s.finishedLocal)) ||
         !Array.isArray(s.items) || s.items.length !== row.total) return false;
-    const expectedAct = activityForFocus(row.focus);
-    return s.items.every(i => i && i.activity === expectedAct && i.attempted &&
+    return s.items.every(i => i && matchesFocusActivity(row.focus, i.activity) && i.attempted &&
       i.flag !== 'paused' && i.flag !== 'time_up' && i.part !== 'teaching' &&
       i.part !== 'transfer' && (row.focus === 'read_along' || !i.practice));
   }

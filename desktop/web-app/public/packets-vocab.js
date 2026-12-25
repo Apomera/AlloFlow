@@ -4661,7 +4661,7 @@
 
   function parseVocabHashParts(rawHash) {
     var hash = String(rawHash || '');
-    var out = { kind: '', rehearse: '', script: false, step2: false, any: false };
+    var out = { kind: '', rehearse: '', from: '', script: false, step2: false, any: false };
     if (!hash || hash.charAt(0) !== '#') return out;
     hash.slice(1).split('&').forEach(function (part) {
       var trimmed = String(part || '').trim();
@@ -4673,7 +4673,8 @@
       if (eq <= 0) return;
       var k = trimmed.slice(0, eq).trim().toLowerCase();
       var v = trimmed.slice(eq + 1);
-      if (k === 'rehearse' && !out.rehearse) { out.rehearse = v; out.any = true; }
+      if ((k === 'rehearse' || k === 'words') && !out.rehearse) { out.rehearse = v; out.any = true; if (k === 'words' && !out.from) out.from = 'alloflow'; }
+      else if (k === 'from') { out.from = String(v || '').trim().toLowerCase(); out.any = true; }
       else if (k === 'script' && String(v).trim() === '1') { out.script = true; out.any = true; }
       else if (k === 'step' && String(v).trim() === '2') { out.step2 = true; out.any = true; }
     });
@@ -4783,7 +4784,10 @@
       } catch (_) {}
     }
     if (rehearseCount >= 4) {
-      setText('rehearse-note', 'Loaded ' + count(rehearseCount, 'missed word') + ' from results. Review the questions below, or change the word list in step 1.');
+      var fromAllo = hashParts.from === 'alloflow';
+      setText('rehearse-note', fromAllo
+        ? ('Loaded ' + count(rehearseCount, 'glossary word') + ' from AlloFlow. Review the questions below, or change the word list in step 1.')
+        : ('Loaded ' + count(rehearseCount, 'missed word') + ' from results. Review the questions below, or change the word list in step 1.'));
       show('rehearse-note', true);
       if (bankState === 'loading') { pendingRehearseStep2 = true; goTo(1, true); }
       else if (pendingAutoScript && state.mode !== 'check') {
@@ -4805,7 +4809,10 @@
       else goTo(2, true);
     } else {
       if (rehearseCount > 0) {
-        reopenNote('Loaded ' + count(rehearseCount, 'missed word') + ' from results. Add ' + count(4 - rehearseCount, 'more word') + ' so each question has 4 choices.', []);
+        var fromAlloSmall = hashParts.from === 'alloflow';
+        reopenNote(fromAlloSmall
+          ? ('Loaded ' + count(rehearseCount, 'glossary word') + ' from AlloFlow. Add ' + count(4 - rehearseCount, 'more word') + ' so each question has 4 choices.')
+          : ('Loaded ' + count(rehearseCount, 'missed word') + ' from results. Add ' + count(4 - rehearseCount, 'more word') + ' so each question has 4 choices.'), []);
       }
       goTo(1, true);
       if (rehearseCount > 0 && pendingAutoScript && state.mode !== 'check' && bankState !== 'loading') {

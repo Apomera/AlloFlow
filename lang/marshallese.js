@@ -3800,7 +3800,8 @@
     "remediation_recent_cleared": "Recent results cleared. Audit caches, batch and page progress, and exported files are separate.",
     "remediation_recent_clear_failed": "Some recent results could not be removed. Check storage access and try again.",
     "remediation_recent_deleted": "Removed this result from Recent work.",
-    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry."
+    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry.",
+    "pop_up_blocked_downloaded": "Pop-up emōj bōbrae — emōj download batch-remediation-dashboard.html bwe kwōn maroñ kōpeļļo̧k im print."
   },
   "large_file": {
     "modal_title": "Import Large Audio fail",
@@ -15405,6 +15406,9 @@
       "skip": "Pekake",
       "back": "Jepḷaak",
       "next": "Tokālik"
+    },
+    "timeline": {
+      "blurb": "Kobaik juon riit — juon peba in bwebwenato, juon bwebwenato in mour, ak bwebwenato in juon lo ilo saiens — innem AI enaaj lo men ko rar waḷọk im ewōr raan ie im likūti āinwōt juon lain in iien eo kwōj maroñ etal ie kōn kajjojo buñtōn. Eṃṃan ñan ukoot jeje eo epen ñan juon laajrak ealikkar."
     }
   },
   "glossary_health": {
@@ -24602,7 +24606,9 @@
     "results": "Tōprak ko",
     "run": "Kōm̧m̧an etale in platform",
     "storage_probe": "Mālijjoñ jikin kōjparok an kein jerbal",
-    "storage_probe_hint": "Mālijjoñ jikin kōjparok an kein jerbal ej lale wōt eļaññe browser in emaroñ dāpij data. Ñan lale, bar bōktok, ak joļo̧k pāāket in kein jipañ ko am̧ reṃōj kōjparok, kōjerbal Jikin kōjparok im daunloot ilōñ."
+    "storage_probe_hint": "Mālijjoñ jikin kōjparok an kein jerbal ej lale wōt eļaññe browser in emaroñ dāpij data. Ñan lale, bar bōktok, ak joļo̧k pāāket in kein jipañ ko am̧ reṃōj kōjparok, kōjerbal Jikin kōjparok im daunloot ilōñ.",
+    "copied": "Emōj kōpe",
+    "copy_failed": "Kōpe ejjab jeraam̧m̧an"
   },
   "ptour": {
     "altformats_text": "The same accessible content as braille-ready text, ePub for e-readers, plain text, and Markdown.\n**Why it matters:** accessibility isn't one format — a student with low vision may want ePub's reflowing text, while your district's braille transcriber wants the braille-ready file as a starting point. That's the tour — the ? button gives per-button help anywhere.",

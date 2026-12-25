@@ -555,7 +555,672 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
     }
   };
 
+  // ── IDEA 3-Prong vs. Section 504 Educational Framework Triangulation ──
+  // Models statutory framework concepts ONLY — never decides eligibility,
+  // services, or placement for any student.
+  function _eligClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _eligIsReducedMotion(propRM) {
+    if (propRM) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _eligStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000',
+        canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff',
+        muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00',
+        buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#ffff00',
+        activeBg: '#ffff00',
+        activeText: '#000000',
+        ideaCol: '#00ff66',
+        s504Col: '#00ffff',
+        warnCol: '#ff6680',
+        track: '#333333'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#0f172a',
+        canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc',
+        muted: (p && p.muted) || '#cbd5e1',
+        border: (p && p.border) || '#475569',
+        buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        activeBg: '#7c3aed',
+        activeText: '#ffffff',
+        ideaCol: '#34d399',
+        s504Col: '#38bdf8',
+        warnCol: '#fb7185',
+        track: '#1e293b'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#ffffff',
+      canvas: (p && p.canvas) || '#f8fafc',
+      ink: (p && p.ink) || '#0f172a',
+      muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1',
+      buttonBg: (p && p.buttonBg) || '#f1f5f9',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      activeBg: '#6d28d9',
+      activeText: '#ffffff',
+      ideaCol: '#047857',
+      s504Col: '#0369a1',
+      warnCol: '#be123c',
+      track: '#e2e8f0'
+    };
+  }
+
+  var ELIGIBILITY_MODEL_PRESETS = [
+    { id: 'idea_full', label: 'IDEA 3-Prong + 4 Sources', disabilityProng: true, adverseImpactProng: true, sdiNeedProng: true, exclusionaryFactorsCleared: true, dataSourcesCount: 4, substantialLimitation504: true },
+    { id: 's504_only', label: 'Section 504 (No SDI Need)', disabilityProng: true, adverseImpactProng: false, sdiNeedProng: false, exclusionaryFactorsCleared: true, dataSourcesCount: 3, substantialLimitation504: true },
+    { id: 'exclusion_flag', label: 'Exclusionary Factor Safeguard', disabilityProng: true, adverseImpactProng: true, sdiNeedProng: true, exclusionaryFactorsCleared: false, dataSourcesCount: 3, substantialLimitation504: false },
+    { id: 'single_source', label: 'Single-Source Warning', disabilityProng: true, adverseImpactProng: true, sdiNeedProng: false, exclusionaryFactorsCleared: true, dataSourcesCount: 1, substantialLimitation504: false }
+  ];
+
+  function evaluateEligibilityTriangulation(input) {
+    var opts = (input && typeof input === 'object') ? input : {};
+    var disabilityProng = opts.disabilityProng !== undefined ? !!opts.disabilityProng : true;
+    var adverseImpactProng = opts.adverseImpactProng !== undefined ? !!opts.adverseImpactProng : true;
+    var sdiNeedProng = opts.sdiNeedProng !== undefined ? !!opts.sdiNeedProng : true;
+    var exclusionaryFactorsCleared = opts.exclusionaryFactorsCleared !== undefined ? !!opts.exclusionaryFactorsCleared : true;
+    var substantialLimitation504 = opts.substantialLimitation504 !== undefined ? !!opts.substantialLimitation504 : true;
+    var rawSources = Number(opts.dataSourcesCount);
+    var dataSourcesCount = isFinite(rawSources) ? Math.max(0, Math.min(10, Math.round(rawSources))) : 4;
+
+    var prongsMetCount = (disabilityProng ? 1 : 0) + (adverseImpactProng ? 1 : 0) + (sdiNeedProng ? 1 : 0);
+    var allThreeProngsPresent = disabilityProng && adverseImpactProng && sdiNeedProng;
+    var exclusionarySafeguardBlocked = !exclusionaryFactorsCleared;
+    var ideaThreeProngAligned = allThreeProngsPresent && exclusionaryFactorsCleared;
+    var section504PathwayAligned = substantialLimitation504;
+    var section504WithoutIdeaSdi = section504PathwayAligned && !ideaThreeProngAligned;
+
+    var missingProngs = [];
+    if (!disabilityProng) missingProngs.push('disability-category');
+    if (!adverseImpactProng) missingProngs.push('adverse-educational-impact');
+    if (!sdiNeedProng) missingProngs.push('specially-designed-instruction');
+
+    // Multi-source convergence index (34 CFR 300.304 prohibits single-measure reliance)
+    var convergenceIndex = 0;
+    var evidenceStrength = 'none';
+    if (dataSourcesCount === 1) {
+      convergenceIndex = 0.2;
+      evidenceStrength = 'single-source-insufficient';
+    } else if (dataSourcesCount === 2) {
+      convergenceIndex = 0.5;
+      evidenceStrength = 'emerging';
+    } else if (dataSourcesCount === 3) {
+      convergenceIndex = 0.75;
+      evidenceStrength = 'triangulated';
+    } else if (dataSourcesCount >= 4) {
+      convergenceIndex = Math.min(1, 0.75 + (Math.min(dataSourcesCount, 6) - 3) * (0.25 / 3));
+      evidenceStrength = 'comprehensive';
+    }
+    var convergencePct = Math.round(convergenceIndex * 100);
+    var singleSourceWarning = dataSourcesCount < 2;
+
+    var warnings = [];
+    if (exclusionarySafeguardBlocked) {
+      warnings.push({
+        id: 'exclusionary-factor',
+        severity: 'high',
+        citation: '34 CFR \u00A7 300.306(b)',
+        message: 'Exclusionary factor safeguard active: lack of appropriate reading or math instruction or limited English proficiency cannot be the determinant factor for IDEA.'
+      });
+    }
+    if (singleSourceWarning) {
+      warnings.push({
+        id: 'single-source',
+        severity: 'high',
+        citation: '34 CFR \u00A7 300.304(b)(2)',
+        message: 'Multi-source evidence required: a team may not use any single measure, score, or diagnosis letter as the sole criterion.'
+      });
+    }
+    if (disabilityProng && !sdiNeedProng) {
+      warnings.push({
+        id: 'no-sdi-need',
+        severity: 'moderate',
+        citation: '34 CFR \u00A7 300.8(a)',
+        message: 'IDEA requires both an educational disability definition AND need for specially designed instruction; consider whether Section 504 equal-access inquiry applies.'
+      });
+    }
+    if (sdiNeedProng && !disabilityProng) {
+      warnings.push({
+        id: 'no-disability-definition',
+        severity: 'moderate',
+        citation: '34 CFR \u00A7 300.8',
+        message: 'Instructional need without an IDEA disability definition points to general education / MTSS inquiry rather than an IDEA category.'
+      });
+    }
+
+    var pathwayComparison = 'general-ed-mtss-inquiry';
+    if (exclusionarySafeguardBlocked) {
+      pathwayComparison = 'exclusionary-safeguard-review';
+    } else if (ideaThreeProngAligned && section504PathwayAligned) {
+      pathwayComparison = 'idea-and-section504-overlap';
+    } else if (ideaThreeProngAligned) {
+      pathwayComparison = 'idea-criteria-modeled';
+    } else if (section504PathwayAligned) {
+      pathwayComparison = 'section504-access-modeled';
+    }
+
+    return {
+      educationalReferenceOnly: true,
+      neverDecidesEligibility: true,
+      isLegalOrClinicalAdvice: false,
+      disclaimer: 'Educational framework explorer only \u2014 never diagnoses a student or decides eligibility, services, goals, or placement.',
+      inputs: {
+        disabilityProng: disabilityProng,
+        adverseImpactProng: adverseImpactProng,
+        sdiNeedProng: sdiNeedProng,
+        exclusionaryFactorsCleared: exclusionaryFactorsCleared,
+        dataSourcesCount: dataSourcesCount,
+        substantialLimitation504: substantialLimitation504
+      },
+      idea: {
+        prongsMetCount: prongsMetCount,
+        totalProngs: 3,
+        allThreeProngsPresent: allThreeProngsPresent,
+        exclusionaryFactorsCleared: exclusionaryFactorsCleared,
+        exclusionarySafeguardBlocked: exclusionarySafeguardBlocked,
+        ideaThreeProngAligned: ideaThreeProngAligned,
+        missingProngs: missingProngs
+      },
+      section504: {
+        substantialLimitation504: section504PathwayAligned,
+        section504PathwayAligned: section504PathwayAligned,
+        distinctFromIdeaSdi: section504WithoutIdeaSdi
+      },
+      triangulation: {
+        dataSourcesCount: dataSourcesCount,
+        convergenceIndex: Number(convergenceIndex.toFixed(4)),
+        convergencePct: convergencePct,
+        evidenceStrength: evidenceStrength,
+        singleSourceWarning: singleSourceWarning,
+        meetsMultiSourceMinimum: dataSourcesCount >= 2
+      },
+      pathwayComparison: pathwayComparison,
+      warnings: warnings
+    };
+  }
+
+  function EligibilityProngCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var __alloT = function (k, fb) { var v; try { v = (props && typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var propRM = !!(props && props.reduceMotion);
+    var pal = _eligStemPalette(isDark, isContrast);
+
+    var stDis = React.useState(true), disabilityProng = stDis[0], setDisabilityProng = stDis[1];
+    var stAdv = React.useState(true), adverseImpactProng = stAdv[0], setAdverseImpactProng = stAdv[1];
+    var stSdi = React.useState(true), sdiNeedProng = stSdi[0], setSdiNeedProng = stSdi[1];
+    var stExcl = React.useState(true), exclusionaryFactorsCleared = stExcl[0], setExclusionaryFactorsCleared = stExcl[1];
+    var st504 = React.useState(true), substantialLimitation504 = st504[0], setSubstantialLimitation504 = st504[1];
+    var stSrc = React.useState(4), dataSourcesCount = stSrc[0], setDataSourcesCount = stSrc[1];
+    var stWidth = React.useState(560), boxW = stWidth[0], setBoxW = stWidth[1];
+    var stDesc = React.useState(''), gaDesc = stDesc[0], setGaDesc = stDesc[1];
+    var stStep = React.useState(0), stepIdx = stStep[0], setStepIdx = stStep[1];
+    var stPlay = React.useState(false), isSonifying = stPlay[0], setIsSonifying = stPlay[1];
+    var stPulse = React.useState(1), pulseT = stPulse[0], setPulseT = stPulse[1];
+    var stAnim = React.useState(false), animating = stAnim[0], setAnimating = stAnim[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var result = evaluateEligibilityTriangulation({
+      disabilityProng: disabilityProng,
+      adverseImpactProng: adverseImpactProng,
+      sdiNeedProng: sdiNeedProng,
+      exclusionaryFactorsCleared: exclusionaryFactorsCleared,
+      dataSourcesCount: dataSourcesCount,
+      substantialLimitation504: substantialLimitation504
+    });
+
+    var gateSamples = [
+      { x: 0, y: disabilityProng ? 1 : 0, label: 'Prong 1: IDEA Category (' + (disabilityProng ? 'modeled' : 'open') + ')' },
+      { x: 1, y: adverseImpactProng ? 1 : 0, label: 'Prong 2: Adverse Educational Impact (' + (adverseImpactProng ? 'modeled' : 'open') + ')' },
+      { x: 2, y: sdiNeedProng ? 1 : 0, label: 'Prong 3: Specially Designed Instruction (' + (sdiNeedProng ? 'modeled' : 'open') + ')' },
+      { x: 3, y: exclusionaryFactorsCleared ? 1 : 0, label: 'Safeguard: Exclusionary Factors (' + (exclusionaryFactorsCleared ? 'cleared' : 'flagged') + ')' },
+      { x: 4, y: substantialLimitation504 ? 1 : 0, label: 'Section 504: Substantial Limitation (' + (substantialLimitation504 ? 'modeled' : 'open') + ')' },
+      { x: 5, y: result.triangulation.convergenceIndex, label: 'Multi-Source Convergence (' + dataSourcesCount + ' sources, ' + result.triangulation.convergencePct + '%)' }
+    ];
+
+    React.useEffect(function() {
+      var el = wrapRef.current;
+      if (!el) return undefined;
+      var measure = function() {
+        var w = el.clientWidth || 560;
+        setBoxW(Math.max(280, Math.min(840, Math.round(w))));
+      };
+      measure();
+      var ro = (typeof ResizeObserver === 'function')
+        ? new ResizeObserver(measure)
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? new window.ResizeObserver(measure) : null);
+      if (ro) {
+        ro.observe(el);
+        return function() { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function() { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function() {
+      if (!animating) return undefined;
+      if (_eligIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+        setPulseT(1);
+        setAnimating(false);
+        return undefined;
+      }
+      var rafId = null;
+      var t0 = null;
+      var tick = function(now) {
+        if (_eligIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+          setPulseT(1);
+          setAnimating(false);
+          return;
+        }
+        if (t0 === null) t0 = now;
+        var prog = Math.min(1, (now - t0) / 1000);
+        setPulseT(prog);
+        if (prog < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          setAnimating(false);
+        }
+      };
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setPulseT(1);
+        setAnimating(false);
+      }
+      return function() {
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+      };
+    }, [animating, propRM]);
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(280, boxW);
+      var cssH = 260;
+      var dpr = _eligClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      canvas.setAttribute('data-elig-prong-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var leftW = Math.round(cssW * 0.56);
+      var rightX = leftW + 12;
+      var rightW = Math.max(110, cssW - rightX - 14);
+      var cx = Math.round(leftW * 0.5);
+      var cy = 122;
+      var radius = Math.min(44, Math.max(26, Math.round(leftW * 0.14))) * (0.85 + 0.15 * pulseT);
+
+      // Left panel header
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11.5px system-ui, sans-serif';
+        ctx2.fillText('IDEA 3-Prong Gate + Exclusionary Safeguard', 14, 22);
+      }
+
+      // 3 interlocking prong circles
+      var prongDefs = [
+        { dx: 0, dy: -26, on: disabilityProng, label: 'Category', idx: 0 },
+        { dx: -28, dy: 20, on: adverseImpactProng, label: 'Impact', idx: 1 },
+        { dx: 28, dy: 20, on: sdiNeedProng, label: 'SDI Need', idx: 2 }
+      ];
+      var activeGate = stepIdx % gateSamples.length;
+
+      prongDefs.forEach(function(pr) {
+        var px = cx + pr.dx;
+        var py = cy + pr.dy;
+        ctx2.strokeStyle = pr.on ? pal.ideaCol : pal.muted;
+        ctx2.lineWidth = (activeGate === pr.idx) ? 3.2 : 2;
+        if (typeof ctx2.save === 'function') ctx2.save();
+        if (!pr.on && typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
+        ctx2.beginPath();
+        ctx2.arc(px, py, radius, 0, Math.PI * 2);
+        ctx2.stroke();
+        if (typeof ctx2.restore === 'function') ctx2.restore();
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = pr.on ? pal.ink : pal.muted;
+          ctx2.font = 'bold 10px system-ui, sans-serif';
+          ctx2.fillText(pr.label, px - 22, py + (pr.dy < 0 ? -radius - 6 : radius + 13));
+        }
+      });
+
+      // Center convergence hub
+      var hubCol = result.idea.exclusionarySafeguardBlocked
+        ? pal.warnCol
+        : (result.idea.ideaThreeProngAligned ? pal.ideaCol : pal.muted);
+      ctx2.fillStyle = hubCol;
+      ctx2.beginPath();
+      ctx2.arc(cx, cy + 4, 13, 0, Math.PI * 2);
+      if (typeof ctx2.fill === 'function') ctx2.fill();
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.canvas;
+        ctx2.font = 'bold 9.5px system-ui, sans-serif';
+        ctx2.fillText(result.idea.exclusionarySafeguardBlocked ? 'STOP' : (result.idea.prongsMetCount + '/3'), cx - 10, cy + 7);
+      }
+
+      // Exclusionary safeguard bar at bottom of left column
+      var barY = 204;
+      ctx2.fillStyle = result.idea.exclusionarySafeguardBlocked ? pal.warnCol : pal.track;
+      ctx2.fillRect(14, barY, leftW - 24, 24);
+      if (typeof ctx2.strokeRect === 'function') {
+        ctx2.strokeStyle = activeGate === 3 ? pal.ink : (result.idea.exclusionarySafeguardBlocked ? pal.warnCol : pal.ideaCol);
+        ctx2.lineWidth = activeGate === 3 ? 2.5 : 1.4;
+        ctx2.strokeRect(14, barY, leftW - 24, 24);
+      }
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = result.idea.exclusionarySafeguardBlocked ? '#ffffff' : pal.ink;
+        ctx2.font = 'bold 10px system-ui, sans-serif';
+        ctx2.fillText(
+          result.idea.exclusionarySafeguardBlocked
+            ? 'Safeguard Alert: Exclusionary Factor Uncleared (\u00A7 300.306(b))'
+            : 'Exclusionary Factors Cleared (\u00A7 300.306(b))',
+          20,
+          barY + 15
+        );
+      }
+
+      // Vertical divider
+      ctx2.strokeStyle = pal.border;
+      ctx2.lineWidth = 1;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(leftW + 2, 16);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(leftW + 2, cssH - 28);
+      ctx2.stroke();
+
+      // Right top: Section 504 Substantial Limitation card
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11.5px system-ui, sans-serif';
+        ctx2.fillText('Section 504 Access Lens', rightX, 22);
+      }
+      ctx2.fillStyle = pal.track;
+      ctx2.fillRect(rightX, 34, rightW, 54);
+      if (typeof ctx2.strokeRect === 'function') {
+        ctx2.strokeStyle = activeGate === 4 ? pal.ink : (substantialLimitation504 ? pal.s504Col : pal.border);
+        ctx2.lineWidth = activeGate === 4 ? 2.5 : 1.6;
+        ctx2.strokeRect(rightX, 34, rightW, 54);
+      }
+      ctx2.fillStyle = substantialLimitation504 ? pal.s504Col : pal.muted;
+      ctx2.fillRect(rightX, 34, 8, 54);
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 10.5px system-ui, sans-serif';
+        ctx2.fillText(substantialLimitation504 ? 'Substantial Limitation Modeled' : 'Not Modeled', rightX + 16, 56);
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText('Separate civil-rights FAPE path', rightX + 16, 74);
+      }
+
+      // Right bottom: Multi-Source Evidence Triangulation Meter
+      var meterY = 108;
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11.5px system-ui, sans-serif';
+        ctx2.fillText('Multi-Source Convergence (' + result.triangulation.convergencePct + '%)', rightX, meterY);
+      }
+      var meterBarY = meterY + 14;
+      ctx2.fillStyle = pal.track;
+      ctx2.fillRect(rightX, meterBarY, rightW, 18);
+      var fillW = Math.round(rightW * result.triangulation.convergenceIndex);
+      ctx2.fillStyle = result.triangulation.singleSourceWarning ? pal.warnCol : pal.s504Col;
+      ctx2.fillRect(rightX, meterBarY, fillW, 18);
+      if (typeof ctx2.strokeRect === 'function' && activeGate === 5) {
+        ctx2.strokeStyle = pal.ink;
+        ctx2.lineWidth = 2;
+        ctx2.strokeRect(rightX, meterBarY, rightW, 18);
+      }
+
+      // 6 discrete source dots
+      var dotY = meterBarY + 38;
+      var dotGap = Math.max(18, Math.floor((rightW - 16) / 6));
+      for (var s = 0; s < 6; s++) {
+        var dx = rightX + 10 + s * dotGap;
+        var lit = s < dataSourcesCount;
+        ctx2.fillStyle = lit ? (result.triangulation.singleSourceWarning ? pal.warnCol : pal.ideaCol) : pal.track;
+        ctx2.strokeStyle = lit ? pal.ink : pal.border;
+        ctx2.lineWidth = 1.3;
+        ctx2.beginPath();
+        ctx2.arc(dx, dotY, 7, 0, Math.PI * 2);
+        if (typeof ctx2.fill === 'function') ctx2.fill();
+        ctx2.stroke();
+      }
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = result.triangulation.singleSourceWarning ? pal.warnCol : pal.muted;
+        ctx2.font = 'bold 10px system-ui, sans-serif';
+        ctx2.fillText(
+          result.triangulation.singleSourceWarning
+            ? 'Warning: <2 sources violates multi-source rule'
+            : (dataSourcesCount + ' sources \u00B7 ' + result.triangulation.evidenceStrength),
+          rightX,
+          dotY + 24
+        );
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText('Educational framework model only \u2014 never decides eligibility, services, or placement.', 14, cssH - 10);
+      }
+    }, [boxW, disabilityProng, adverseImpactProng, sdiNeedProng, exclusionaryFactorsCleared, substantialLimitation504, dataSourcesCount, pulseT, stepIdx, isDark, isContrast]);
+
+    var getGA = function() {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    };
+
+    var handleDescribe = function() {
+      var ga = getGA();
+      var summary = 'IDEA 3-prong model: ' + result.idea.prongsMetCount + '/3 prongs modeled, exclusionary factors '
+        + (exclusionaryFactorsCleared ? 'cleared' : 'flagged')
+        + '. Section 504 substantial limitation: ' + (substantialLimitation504 ? 'modeled' : 'not modeled')
+        + '. Multi-source convergence: ' + dataSourcesCount + ' sources (' + result.triangulation.convergencePct + '%). Educational reference only; never decides eligibility.';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var dRes = ga.describeGraph(gateSamples, { name: 'IDEA 3-Prong vs. Section 504 Framework Model', xLabel: 'Criterion', yLabel: 'Status' });
+        if (dRes && dRes.text) summary = dRes.text + ' ' + summary;
+      }
+      setGaDesc(summary);
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
+      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
+    };
+
+    var handleSonify = function() {
+      var ga = getGA();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaDesc('Audio sonification helper unavailable in this environment.');
+        return;
+      }
+      if (isSonifying && typeof ga.stop === 'function') {
+        ga.stop();
+        setIsSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gateSamples, { name: 'Eligibility framework criteria convergence' });
+      ga.playPlan(plan, { key: 'elig-triangulation-gates' });
+      setIsSonifying(true);
+    };
+
+    var handleStepKeyDown = function(e) {
+      var ga = getGA();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gateSamples,
+          index: stepIdx,
+          onMove: function(nextIdx) {
+            setStepIdx(nextIdx);
+            var item = gateSamples[nextIdx];
+            var msg = item ? item.label : ('Gate ' + (nextIdx + 1));
+            setGaDesc(msg);
+            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
+          }
+        });
+      }
+    };
+
+    var btnStyle = function(active, isAlert) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 10,
+        border: '1px solid ' + (isAlert ? pal.warnCol : (active ? pal.activeBg : pal.border)),
+        background: isAlert ? pal.warnCol : (active ? pal.activeBg : pal.buttonBg),
+        color: isAlert ? '#ffffff' : (active ? pal.activeText : pal.buttonText),
+        fontWeight: 700,
+        fontSize: 12,
+        cursor: 'pointer'
+      };
+    };
+
+    var applyPreset = function(pr) {
+      setDisabilityProng(pr.disabilityProng);
+      setAdverseImpactProng(pr.adverseImpactProng);
+      setSdiNeedProng(pr.sdiNeedProng);
+      setExclusionaryFactorsCleared(pr.exclusionaryFactorsCleared);
+      setDataSourcesCount(pr.dataSourcesCount);
+      setSubstantialLimitation504(pr.substantialLimitation504);
+    };
+
+    return h('section', {
+      'data-elig-prong-lab': 'true',
+      'aria-labelledby': 'elig-prong-canvas-heading',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 16,
+        padding: 16,
+        marginBottom: 20
+      }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+        h('div', { style: { minWidth: 0, flex: '1 1 220px' } },
+          h('h3', { id: 'elig-prong-canvas-heading', style: { margin: 0, fontSize: 15, fontWeight: 900, color: pal.ink } },
+            'IDEA 3-Prong vs. Section 504 Multi-Source Triangulation Diagram'),
+          h('p', { id: 'elig-prong-canvas-caption', style: { margin: '3px 0 0', fontSize: 12, color: pal.muted } },
+            'Educational concept explorer (never decides eligibility): IDEA prongs ' + result.idea.prongsMetCount + '/3 \u2192 Convergence ' + result.triangulation.convergencePct + '% (' + dataSourcesCount + ' sources) \u00B7 Section 504 lens: ' + (substantialLimitation504 ? 'active' : 'off'))
+        ),
+        h('button', { type: 'button', 'data-elig-prong-animate': 'true', style: btnStyle(animating, false), onClick: function() { setPulseT(0); setAnimating(true); } }, 'Pulse Diagram')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 12, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-label': __alloT('stem.elig.paths', 'Four pathways that can overlap'),
+          'aria-labelledby': 'elig-prong-canvas-heading',
+          'aria-describedby': 'elig-prong-canvas-caption',
+          'data-elig-prong-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 260 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        ELIGIBILITY_MODEL_PRESETS.map(function(pr) {
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-elig-model-preset': pr.id,
+            style: btnStyle(false, false),
+            onClick: function() { applyPreset(pr); }
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        h('button', { type: 'button', 'data-elig-toggle': 'disabilityProng', 'aria-pressed': disabilityProng ? 'true' : 'false', style: btnStyle(disabilityProng, false), onClick: function() { setDisabilityProng(!disabilityProng); } }, '1. IDEA Category: ' + (disabilityProng ? 'On' : 'Off')),
+        h('button', { type: 'button', 'data-elig-toggle': 'adverseImpactProng', 'aria-pressed': adverseImpactProng ? 'true' : 'false', style: btnStyle(adverseImpactProng, false), onClick: function() { setAdverseImpactProng(!adverseImpactProng); } }, '2. Adverse Impact: ' + (adverseImpactProng ? 'On' : 'Off')),
+        h('button', { type: 'button', 'data-elig-toggle': 'sdiNeedProng', 'aria-pressed': sdiNeedProng ? 'true' : 'false', style: btnStyle(sdiNeedProng, false), onClick: function() { setSdiNeedProng(!sdiNeedProng); } }, '3. SDI Need: ' + (sdiNeedProng ? 'On' : 'Off')),
+        h('button', { type: 'button', 'data-elig-toggle': 'exclusionaryFactorsCleared', 'aria-pressed': exclusionaryFactorsCleared ? 'true' : 'false', style: btnStyle(exclusionaryFactorsCleared, !exclusionaryFactorsCleared), onClick: function() { setExclusionaryFactorsCleared(!exclusionaryFactorsCleared); } }, 'Exclusionary Factors: ' + (exclusionaryFactorsCleared ? 'Cleared' : 'Flagged')),
+        h('button', { type: 'button', 'data-elig-toggle': 'substantialLimitation504', 'aria-pressed': substantialLimitation504 ? 'true' : 'false', style: btnStyle(substantialLimitation504, false), onClick: function() { setSubstantialLimitation504(!substantialLimitation504); } }, 'Section 504 Limitation: ' + (substantialLimitation504 ? 'On' : 'Off'))
+      ),
+      h('div', { style: { marginTop: 10 } },
+        h('label', { htmlFor: 'elig-triangulation-sources', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+          'Independent Evaluation Data Sources: ' + dataSourcesCount + ' (' + result.triangulation.convergencePct + '% convergence)'),
+        h('input', {
+          id: 'elig-triangulation-sources',
+          type: 'range',
+          min: 0,
+          max: 6,
+          step: 1,
+          value: dataSourcesCount,
+          style: { width: '100%' },
+          onChange: function(e) { setDataSourcesCount(Number(e.target.value)); }
+        })
+      ),
+      result.warnings.length > 0 ? h('div', {
+        role: 'status',
+        'data-elig-prong-warnings': String(result.warnings.length),
+        style: { marginTop: 10, padding: 10, borderRadius: 10, border: '1px solid ' + pal.warnCol, fontSize: 12, color: pal.ink }
+      }, result.warnings.map(function(w) {
+        return h('div', { key: w.id, style: { marginBottom: 4 } }, h('strong', null, w.citation + ': '), w.message);
+      })) : null,
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-elig-ga-describe': 'true', style: btnStyle(false, false), onClick: handleDescribe }, 'Describe Framework'),
+        h('button', { type: 'button', 'data-elig-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying, false), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Convergence'),
+        h('button', {
+          type: 'button',
+          'data-elig-ga-step': 'true',
+          style: btnStyle(false, false),
+          onKeyDown: handleStepKeyDown,
+          onClick: function() {
+            var next = (stepIdx + 1) % gateSamples.length;
+            setStepIdx(next);
+            setGaDesc(gateSamples[next].label);
+          }
+        }, 'Step Gates (Arrows)')
+      ),
+      gaDesc ? h('p', { 'data-elig-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
+    );
+  }
+
+  var _ELIG_PURE_EXPORT = Object.freeze({
+    evaluateEligibilityTriangulation: evaluateEligibilityTriangulation,
+    EligibilityProngCanvas: EligibilityProngCanvas,
+    ELIGIBILITY_MODEL_PRESETS: ELIGIBILITY_MODEL_PRESETS
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloEligibilityPure = _ELIG_PURE_EXPORT;
+  }
+
   window.StemLab.registerTool('diagnosisEligibility', {
+    themeMode: 'native',
     icon: '🧩',
     label: 'Diagnosis, Evaluation & School Eligibility',
     desc: 'Compare clinical diagnosis, IDEA, and Section 504; follow the evaluation path; review source-linked federal definitions and safeguards; explore open-question cases; and build a printable meeting-preparation guide without entering student data. Never decides eligibility, services, or placement.',
@@ -1119,6 +1784,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('diagnosisEligi
         ),
 
         // Evaluation path and evidence guide.
+        h(EligibilityProngCanvas, {
+          React: React,
+          t: ctx.t,
+          isDark: isDark,
+          isContrast: isContrast,
+          reduceMotion: !!ctx.reduceMotion,
+          announceToSR: announceToSR
+        }),
         h('section', { className: 'rounded-2xl p-4 mb-5', style: { background: pal.card, border: '1px solid ' + pal.border, boxShadow: pal.shadow }, 'aria-labelledby': 'elig-process-title' },
           h('h3', { id: 'elig-process-title', className: 'text-sm font-black mb-1' }, __alloT('stem.elig.process', 'From concern to review: the decision path')),
           h('p', { className: 'text-xs mb-3', style: { color: pal.muted } },

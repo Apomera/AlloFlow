@@ -1119,6 +1119,653 @@
     }
   }
 
+  // Wave 7 — Watershed & Grove Pure Ecology Model + HiDPI Cross-Section Diorama
+  function _fjClamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+  function _fjNum(v, fallback) {
+    var n = typeof v === "number" ? v : Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+  function _fjHenryDoSatMgL(tempC) {
+    // Benson & Krause (1984) / APHA freshwater O2 saturation at 1 atm (mg/L)
+    var tk = _fjClamp(tempC, 0, 40) + 273.15;
+    var lnDo = -139.34411 + 1.575701e5 / tk - 6.642308e7 / (tk * tk) + 1.2438e10 / (tk * tk * tk) - 8.621949e11 / (tk * tk * tk * tk);
+    return Math.exp(lnDo);
+  }
+  function computeWatershedEcologyState(encounterState) {
+    var s = encounterState && typeof encounterState === "object" ? encounterState : {};
+    var model = s.model && typeof s.model === "object" ? s.model : s;
+    var view = s.view && typeof s.view === "object" ? s.view : null;
+    var campaignId = s.campaignId || (view && view.campaignId) || (Array.isArray(model.trees) ? "grove" : "watershed");
+    var isGrove = campaignId === "grove";
+
+    var compMap = {};
+    var comps = Array.isArray(model.components) ? model.components : (Array.isArray(s.components) ? s.components : null);
+    if (comps) {
+      for (var ci = 0; ci < comps.length; ci++) {
+        var c = comps[ci];
+        if (c && c.id) compMap[c.id] = c;
+      }
+    }
+    var locMap = {};
+    var locs = (view && Array.isArray(view.locations)) ? view.locations : (Array.isArray(s.locations) ? s.locations : null);
+    if (locs) {
+      for (var li = 0; li < locs.length; li++) {
+        var loc = locs[li];
+        if (loc && loc.id != null) locMap[String(loc.id)] = loc;
+      }
+    }
+
+    function readQuality(id, fallback) {
+      if (s[id] !== undefined && Number.isFinite(Number(s[id]))) return _fjClamp(Number(s[id]), 0, 100);
+      if (compMap[id] && Number.isFinite(Number(compMap[id].quality))) return _fjClamp(Number(compMap[id].quality), 0, 100);
+      if (locMap[id] && Number.isFinite(Number(locMap[id].value))) return _fjClamp(Number(locMap[id].value), 0, 100);
+      return fallback;
+    }
+
+    var forestBuffer = readQuality("forestBuffer", 58);
+    var headwaterStreams = readQuality("headwaterStreams", 62);
+    var floodplainWetlands = readQuality("floodplainWetlands", 55);
+    var riverMainstem = readQuality("riverMainstem", 48);
+    var agriculturalWatershed = readQuality("agriculturalWatershed", 45);
+    var suburbanEdges = readQuality("suburbanEdges", 50);
+    var mainstemConn = s.connectivity !== undefined
+      ? _fjClamp(_fjNum(s.connectivity, 55), 0, 100)
+      : (compMap.riverMainstem && Number.isFinite(Number(compMap.riverMainstem.connectivity))
+          ? _fjClamp(Number(compMap.riverMainstem.connectivity), 0, 100)
+          : 48);
+
+    var livingTrees = _fjClamp(_fjNum(s.livingTrees, Array.isArray(model.trees) ? model.trees.filter(function(n) { return n && n.tree && n.tree.alive; }).length : 6), 0, 24);
+    var gapCount = Array.isArray(model.gaps) ? model.gaps.length : (s.canopyGap ? 2 : 0);
+    var selectedLoc = s.selectedId != null ? locMap[String(s.selectedId)] : null;
+    var selectedGap = !!(s.canopyGap || (selectedLoc && selectedLoc.gap));
+
+    var canopyShadePct;
+    if (s.canopyShadePct !== undefined || s.shadePct !== undefined) {
+      canopyShadePct = _fjClamp(_fjNum(s.canopyShadePct !== undefined ? s.canopyShadePct : s.shadePct, 60), 0, 98);
+    } else if (isGrove) {
+      canopyShadePct = _fjClamp(18 + livingTrees * 7.2 - gapCount * 11 - (selectedGap ? 14 : 0), 8, 95);
+    } else {
+      canopyShadePct = _fjClamp(10 + forestBuffer * 0.64 + headwaterStreams * 0.22 - (selectedGap ? 16 : 0), 5, 98);
+    }
+
+    var ambientAirC = _fjClamp(_fjNum(s.ambientAirC, 24), 4, 35);
+    var shadeFrac = canopyShadePct / 100;
+    var solarWarmingC = (1 - shadeFrac) * (7.2 + Math.max(0, ambientAirC - 16) * 0.36);
+    var urbanWarmingC = (1 - suburbanEdges / 100) * 2.4;
+    var wetlandCoolingC = (floodplainWetlands / 100) * 1.45;
+    var droughtDeltaC = s.drought ? 2.1 : 0;
+    var streamTempC = _fjClamp(10.0 + solarWarmingC + urbanWarmingC - wetlandCoolingC + droughtDeltaC, 4, 30);
+    var streamTempF = streamTempC * 9 / 5 + 32;
+
+    var doSaturationMgL = _fjHenryDoSatMgL(streamTempC);
+    var bodDemand = (1 - agriculturalWatershed / 100) * 1.45 + (1 - suburbanEdges / 100) * 1.15;
+    var aerationFactor = 0.88 + (mainstemConn / 100) * 0.12;
+    var dissolvedOxygenMgL = _fjClamp(doSaturationMgL * aerationFactor - bodDemand * 0.62, 1.5, doSaturationMgL * 1.02);
+    var doSaturationPct = _fjClamp((dissolvedOxygenMgL / Math.max(0.1, doSaturationMgL)) * 100, 15, 105);
+
+    var stormPenalty = s.stormRunoff ? 8.5 : 0;
+    var turbidityNtu = _fjClamp(
+      1.8 + (1 - forestBuffer / 100) * 14.5 + (1 - agriculturalWatershed / 100) * 16.0 + (1 - suburbanEdges / 100) * 12.0 - (floodplainWetlands / 100) * 5.2 + stormPenalty,
+      1.2,
+      65
+    );
+    var waterClarityPct = _fjClamp(Math.round(100 - (turbidityNtu / 65) * 92), 5, 100);
+    var streamDepthM = _fjClamp(0.42 + (floodplainWetlands / 100) * 0.48 + (mainstemConn / 100) * 0.25 - (s.drought ? 0.18 : 0), 0.3, 1.35);
+
+    // Brook trout (Salvelinus fontinalis): optimal <= 15.5C, stress rises steeply near 21C (70F)
+    var thermalSuit = streamTempC <= 15.5
+      ? 100
+      : streamTempC >= 24.0
+        ? 0
+        : _fjClamp(100 - Math.pow((streamTempC - 15.5) / 8.5, 1.35) * 100, 0, 100);
+    var doSuit = dissolvedOxygenMgL >= 8.5
+      ? 100
+      : dissolvedOxygenMgL <= 4.0
+        ? 0
+        : _fjClamp(((dissolvedOxygenMgL - 4.0) / 4.5) * 100, 0, 100);
+    var claritySuit = _fjClamp(100 - ((turbidityNtu - 2.0) / 38.0) * 100, 0, 100);
+    var brookTroutSuitability = Math.round(_fjClamp(thermalSuit * 0.44 + doSuit * 0.34 + claritySuit * 0.12 + mainstemConn * 0.10, 0, 100));
+    var macroinvertebrateIndex = Math.round(_fjClamp(doSuit * 0.36 + claritySuit * 0.38 + thermalSuit * 0.16 + (canopyShadePct / 100) * 10, 0, 100));
+    var habitatScore = Math.round(_fjClamp(brookTroutSuitability * 0.55 + macroinvertebrateIndex * 0.45, 0, 100));
+    var habitatBand = habitatScore >= 76 ? "thriving" : habitatScore >= 54 ? "cool-refuge" : habitatScore >= 32 ? "stressed" : "degraded";
+
+    return {
+      campaignMode: isGrove ? "grove" : "watershed",
+      selectedReach: s.selectedId != null ? String(s.selectedId) : (isGrove ? "0" : "forestBuffer"),
+      canopyShadePct: Math.round(canopyShadePct * 10) / 10,
+      streamTempC: Math.round(streamTempC * 10) / 10,
+      streamTempF: Math.round(streamTempF * 10) / 10,
+      doSaturationMgL: Math.round(doSaturationMgL * 100) / 100,
+      dissolvedOxygenMgL: Math.round(dissolvedOxygenMgL * 100) / 100,
+      doSaturationPct: Math.round(doSaturationPct),
+      turbidityNtu: Math.round(turbidityNtu * 10) / 10,
+      waterClarityPct: waterClarityPct,
+      streamDepthM: Math.round(streamDepthM * 100) / 100,
+      brookTroutSuitability: brookTroutSuitability,
+      macroinvertebrateIndex: macroinvertebrateIndex,
+      habitatScore: habitatScore,
+      habitatBand: habitatBand,
+      treeDensity: isGrove ? livingTrees : Math.max(2, Math.round(canopyShadePct / 12)),
+      canopyGap: selectedGap,
+      reaches: {
+        forestBuffer: forestBuffer,
+        headwaterStreams: headwaterStreams,
+        floodplainWetlands: floodplainWetlands,
+        riverMainstem: riverMainstem,
+        agriculturalWatershed: agriculturalWatershed,
+        suburbanEdges: suburbanEdges,
+        connectivity: mainstemConn
+      },
+      summary: "Canopy " + Math.round(canopyShadePct) + "% · Stream " + streamTempC.toFixed(1) + "\xB0C · DO " + dissolvedOxygenMgL.toFixed(1) + " mg/L · Turbidity " + turbidityNtu.toFixed(1) + " NTU · Habitat " + habitatScore + "/100"
+    };
+  }
+
+  function _fjPalette(themeName) {
+    var tName = themeName === "contrast" ? "contrast" : themeName === "dark" ? "dark" : "light";
+    var base = null;
+    try {
+      if (typeof window !== "undefined" && window.AlloStemTheme && typeof window.AlloStemTheme.palette === "function") {
+        base = window.AlloStemTheme.palette(tName);
+      }
+    } catch (_) {}
+    if (tName === "contrast") {
+      return {
+        theme: "contrast",
+        skyTop: "#000000", skyBot: "#000000", sun: "#ffff00",
+        bankTop: "#000000", bankSoil: "#111111", bankStroke: "#ffff00",
+        foliageDark: "#000000", foliageLight: "#000000", foliageStroke: "#ffff00",
+        waterClear: "#001a26", waterSilt: "#1a1400", waterSurface: "#ffff00",
+        cobble: "#222222", cobbleStroke: "#ffff00",
+        trout: "#ffff00", hudBg: "#000000", hudBorder: "#ffff00",
+        text: "#ffffff", muted: "#ffff00", accent: "#ffff00"
+      };
+    }
+    if (tName === "dark") {
+      return {
+        theme: "dark",
+        skyTop: (base && base.canvasBg) || "#0b1726", skyBot: "#152b3b", sun: "#fde047",
+        bankTop: "#274c3c", bankSoil: "#2d251e", bankStroke: "#52796f",
+        foliageDark: "#1b4332", foliageLight: "#2d6a4f", foliageStroke: "#74c69d",
+        waterClear: "#0e7490", waterSilt: "#785a32", waterSurface: "#67e8f9",
+        cobble: "#475569", cobbleStroke: "#94a3b8",
+        trout: "#38bdf8", hudBg: "rgba(15,23,42,0.88)", hudBorder: (base && base.border) || "#334155",
+        text: (base && base.text) || "#f1f5f9", muted: (base && base.textMuted) || "#cbd5e1", accent: (base && base.accent) || "#34d399"
+      };
+    }
+    return {
+      theme: "light",
+      skyTop: "#cfe7f5", skyBot: "#eef6ea", sun: "#f59e0b",
+      bankTop: "#4f7c58", bankSoil: "#7c654c", bankStroke: "#2d6150",
+      foliageDark: "#245441", foliageLight: "#3b7a57", foliageStroke: "#193d32",
+      waterClear: "#0ea5e9", waterSilt: "#9a7644", waterSurface: "#e0f2fe",
+      cobble: "#64748b", cobbleStroke: "#334155",
+      trout: "#0f766e", hudBg: "rgba(255,254,248,0.92)", hudBorder: (base && base.border) || "#b8c7b2",
+      text: (base && base.text) || "#193d32", muted: (base && base.textMuted) || "#4b5e53", accent: (base && base.accent) || "#2d6150"
+    };
+  }
+
+  function _fjMixHex(hexA, hexB, t) {
+    var k = _fjClamp(t, 0, 1);
+    var p = function(h) {
+      var c = String(h || "#000000").replace("#", "");
+      if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+      return [parseInt(c.slice(0, 2), 16) || 0, parseInt(c.slice(2, 4), 16) || 0, parseInt(c.slice(4, 6), 16) || 0];
+    };
+    var a = p(hexA), b = p(hexB);
+    return "rgb(" + Math.round(a[0] + (b[0] - a[0]) * k) + "," + Math.round(a[1] + (b[1] - a[1]) * k) + "," + Math.round(a[2] + (b[2] - a[2]) * k) + ")";
+  }
+
+  function drawWatershedGroveDiorama(canvas, ecoState, opts) {
+    if (!canvas || typeof canvas.getContext !== "function") return null;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    var o = opts && typeof opts === "object" ? opts : {};
+    var eco = ecoState && typeof ecoState.canopyShadePct === "number" ? ecoState : computeWatershedEcologyState(ecoState);
+    var pal = _fjPalette(o.theme || "light");
+    var layerMode = o.layerMode || "cross";
+
+    var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    var cssW = Math.max(260, Math.round((o.width || (rect && rect.width) || canvas.clientWidth || 540)));
+    var cssH = Math.max(190, Math.round((o.height || (rect && rect.height) || canvas.clientHeight || 245)));
+    var rawDpr = (typeof window !== "undefined" && typeof window.devicePixelRatio === "number" && isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    var dpr = _fjClamp(rawDpr, 1, 2.5);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    if (typeof ctx.setTransform === "function") ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var W = cssW, H = cssH;
+    var hudH = 42;
+    var sceneH = H - hudH;
+
+    // 1. Sky backdrop
+    if (pal.theme === "contrast") {
+      ctx.fillStyle = pal.skyTop;
+    } else {
+      var skyGrad = ctx.createLinearGradient(0, 0, 0, sceneH * 0.72);
+      skyGrad.addColorStop(0, pal.skyTop);
+      skyGrad.addColorStop(1, pal.skyBot);
+      ctx.fillStyle = skyGrad;
+    }
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Solar radiation rays (stronger when canopy shade is low!)
+    var sunX = W * 0.78, sunY = sceneH * 0.16;
+    var sunlightFrac = 1 - eco.canopyShadePct / 100;
+    ctx.save();
+    ctx.fillStyle = pal.sun;
+    ctx.globalAlpha = pal.theme === "contrast" ? 0.95 : 0.75;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 13, 0, Math.PI * 2);
+    ctx.fill();
+    if (pal.theme !== "contrast") {
+      ctx.globalAlpha = _fjClamp(0.08 + sunlightFrac * 0.28, 0.06, 0.38);
+      ctx.fillStyle = pal.sun;
+      for (var ri = 0; ri < 4; ri++) {
+        var bx = W * (0.28 + ri * 0.15);
+        ctx.beginPath();
+        ctx.moveTo(sunX - 6, sunY + 8);
+        ctx.lineTo(bx - 16, sceneH * 0.72);
+        ctx.lineTo(bx + 18, sceneH * 0.72);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    // 3. Stream channel water fill (clarity & depth respond to ecology)
+    var bankY = sceneH * 0.56;
+    var channelL = W * 0.24, channelR = W * 0.76;
+    var depthPx = _fjClamp(26 + eco.streamDepthM * 36, 30, sceneH * 0.38);
+    var waterTopY = bankY + 6;
+    var bedY = Math.min(sceneH - 10, waterTopY + depthPx);
+    var siltFrac = _fjClamp((eco.turbidityNtu - 1.5) / 48, 0, 1);
+
+    ctx.save();
+    ctx.fillStyle = pal.theme === "contrast" ? pal.waterClear : _fjMixHex(pal.waterClear, pal.waterSilt, siltFrac);
+    ctx.beginPath();
+    ctx.moveTo(channelL - 12, waterTopY);
+    ctx.lineTo(channelR + 12, waterTopY);
+    ctx.lineTo(channelR - 14, bedY);
+    ctx.lineTo(channelL + 14, bedY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Thermal overlay gradient when Thermal & O2 lens is selected
+    if (layerMode === "thermal" && pal.theme !== "contrast") {
+      var heatFrac = _fjClamp((eco.streamTempC - 10) / 13, 0, 1);
+      ctx.fillStyle = heatFrac > 0.65 ? "rgba(239,68,68,0.28)" : heatFrac > 0.35 ? "rgba(245,158,11,0.22)" : "rgba(56,189,248,0.24)";
+      ctx.fillRect(channelL - 10, waterTopY, (channelR - channelL) + 20, bedY - waterTopY);
+    }
+
+    // Sunlit vs shaded water surface ripples
+    ctx.strokeStyle = pal.waterSurface;
+    ctx.lineWidth = 1.6;
+    var shadeSpan = (channelR - channelL) * (eco.canopyShadePct / 100);
+    for (var wi = 0; wi < 6; wi++) {
+      var rx = channelL + 12 + wi * ((channelR - channelL - 28) / 5);
+      var inShade = (rx - channelL) < shadeSpan * 0.55 || (channelR - rx) < shadeSpan * 0.45;
+      ctx.globalAlpha = pal.theme === "contrast" ? 0.9 : (inShade ? 0.38 : 0.85);
+      ctx.beginPath();
+      ctx.moveTo(rx, waterTopY + 5 + (wi % 2) * 3);
+      ctx.quadraticCurveTo(rx + 12, waterTopY + 2 + (wi % 2) * 3, rx + 24, waterTopY + 5 + (wi % 2) * 3);
+      ctx.stroke();
+    }
+
+    // Dissolved oxygen micro-bubbles (density tracks Henry's Law DO)
+    var bubbleCount = Math.max(3, Math.round((eco.dissolvedOxygenMgL / 12) * 18));
+    ctx.globalAlpha = pal.theme === "contrast" ? 0.9 : 0.72;
+    ctx.strokeStyle = pal.waterSurface;
+    ctx.lineWidth = 1;
+    for (var bi = 0; bi < bubbleCount; bi++) {
+      var bbx = channelL + 20 + ((bi * 37) % Math.max(24, Math.floor(channelR - channelL - 40)));
+      var bby = waterTopY + 10 + ((bi * 19) % Math.max(12, Math.floor(bedY - waterTopY - 16)));
+      ctx.beginPath();
+      ctx.arc(bbx, bby, 2 + (bi % 2), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Benthic cobble bed + macroinvertebrate indicators
+    var cobbleCount = Math.max(8, Math.floor((channelR - channelL) / 26));
+    ctx.globalAlpha = 1;
+    for (var ci = 0; ci < cobbleCount; ci++) {
+      var cx = channelL + 16 + (ci / Math.max(1, cobbleCount - 1)) * (channelR - channelL - 32);
+      var cy = bedY - 4 + (ci % 2) * 2;
+      ctx.fillStyle = pal.cobble;
+      ctx.strokeStyle = pal.cobbleStroke;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 10 - (ci % 3), 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      if (eco.macroinvertebrateIndex >= 45 && ci % 2 === 0) {
+        ctx.fillStyle = pal.theme === "contrast" ? "#ffff00" : "#86efac";
+        ctx.beginPath();
+        ctx.arc(cx, cy - 6, layerMode === "benthic" ? 3.2 : 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Brook trout silhouettes (visible & abundant when cold + oxygenated!)
+    var troutCount = eco.brookTroutSuitability >= 72 ? 3 : eco.brookTroutSuitability >= 45 ? 2 : eco.brookTroutSuitability >= 24 ? 1 : 0;
+    for (var fi = 0; fi < troutCount; fi++) {
+      var fx = channelL + (channelR - channelL) * (0.28 + fi * 0.22);
+      var fy = waterTopY + (bedY - waterTopY) * (0.42 + (fi % 2) * 0.2);
+      ctx.fillStyle = pal.trout;
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 11, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(fx - 10, fy);
+      ctx.lineTo(fx - 17, fy - 4.5);
+      ctx.lineTo(fx - 17, fy + 4.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 4. Left & right riparian banks + soil strata + anchoring tree roots
+    ctx.save();
+    ctx.fillStyle = pal.bankSoil;
+    ctx.strokeStyle = pal.bankStroke;
+    ctx.lineWidth = 1.5;
+    // Left bank
+    ctx.beginPath();
+    ctx.moveTo(0, bankY - 8);
+    ctx.quadraticCurveTo(channelL * 0.72, bankY - 4, channelL, waterTopY);
+    ctx.lineTo(channelL + 16, bedY);
+    ctx.lineTo(channelL + 16, sceneH);
+    ctx.lineTo(0, sceneH);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Right bank
+    ctx.beginPath();
+    ctx.moveTo(W, bankY - 6);
+    ctx.quadraticCurveTo(channelR + (W - channelR) * 0.28, bankY - 2, channelR, waterTopY);
+    ctx.lineTo(channelR - 16, bedY);
+    ctx.lineTo(channelR - 16, sceneH);
+    ctx.lineTo(W, sceneH);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Vegetated topsoil turf
+    ctx.fillStyle = pal.bankTop;
+    ctx.fillRect(0, bankY - 10, channelL - 2, 7);
+    ctx.fillRect(channelR + 2, bankY - 8, W - channelR - 2, 7);
+
+    // 5. Live riparian trees & canopy arch (density scaled by canopyShadePct!)
+    var treeSlots = [
+      { x: W * 0.07, y: bankY - 8, s: 1.05, pine: true },
+      { x: W * 0.16, y: bankY - 6, s: 1.18, pine: false },
+      { x: W * 0.23, y: bankY - 3, s: 0.92, pine: true },
+      { x: W * 0.80, y: bankY - 3, s: 1.0, pine: false },
+      { x: W * 0.88, y: bankY - 5, s: 1.12, pine: true },
+      { x: W * 0.95, y: bankY - 6, s: 0.95, pine: false }
+    ];
+    var activeTrees = Math.max(1, Math.min(treeSlots.length, Math.round((eco.canopyShadePct / 95) * treeSlots.length)));
+    for (var ti = 0; ti < activeTrees; ti++) {
+      var tr = treeSlots[ti];
+      if (eco.canopyGap && ti === 2) continue;
+      // Roots stabilizing bank
+      ctx.strokeStyle = pal.theme === "contrast" ? "#ffff00" : "#5c4734";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(tr.x, tr.y + 2);
+      ctx.quadraticCurveTo(tr.x + (tr.x < W * 0.5 ? 10 : -10), tr.y + 14, tr.x + (tr.x < W * 0.5 ? 18 : -18), tr.y + 24);
+      ctx.stroke();
+      // Trunk
+      ctx.fillStyle = pal.theme === "contrast" ? "#ffff00" : "#5d4632";
+      ctx.fillRect(tr.x - 3 * tr.s, tr.y - 34 * tr.s, 6 * tr.s, 36 * tr.s);
+      // Canopy crown
+      ctx.fillStyle = ti % 2 === 0 ? pal.foliageDark : pal.foliageLight;
+      ctx.strokeStyle = pal.foliageStroke;
+      ctx.lineWidth = 1.2;
+      if (tr.pine) {
+        ctx.beginPath();
+        ctx.moveTo(tr.x, tr.y - 68 * tr.s);
+        ctx.lineTo(tr.x - 22 * tr.s, tr.y - 24 * tr.s);
+        ctx.lineTo(tr.x + 22 * tr.s, tr.y - 24 * tr.s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y - 46 * tr.s, 22 * tr.s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    // Canopy overhang shade shadow onto water surface
+    if (eco.canopyShadePct >= 30 && pal.theme !== "contrast") {
+      ctx.fillStyle = "rgba(15, 23, 42, " + _fjClamp((eco.canopyShadePct / 100) * 0.24, 0.05, 0.24).toFixed(2) + ")";
+      ctx.fillRect(channelL - 4, waterTopY, shadeSpan * 0.52, 8);
+      ctx.fillRect(channelR - shadeSpan * 0.44, waterTopY, shadeSpan * 0.48, 8);
+    }
+    ctx.restore();
+
+    // 6. Crisp ecological telemetry HUD strip along bottom
+    ctx.save();
+    ctx.fillStyle = pal.hudBg;
+    ctx.fillRect(0, sceneH, W, hudH);
+    ctx.strokeStyle = pal.hudBorder;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, sceneH);
+    ctx.lineTo(W, sceneH);
+    ctx.stroke();
+
+    var gauges = [
+      { k: "SHADE", v: Math.round(eco.canopyShadePct) + "%" },
+      { k: "TEMP", v: eco.streamTempC.toFixed(1) + "\xB0C" },
+      { k: "O2 (HENRY)", v: eco.dissolvedOxygenMgL.toFixed(1) + " mg/L" },
+      { k: "TURBIDITY", v: eco.turbidityNtu.toFixed(1) + " NTU" },
+      { k: "HABITAT", v: eco.habitatScore + "/100" }
+    ];
+    var gW = W / gauges.length;
+    ctx.textAlign = "center";
+    for (var gi = 0; gi < gauges.length; gi++) {
+      var gx = gW * gi + gW / 2;
+      ctx.fillStyle = pal.muted;
+      ctx.font = "700 9.5px system-ui, -apple-system, sans-serif";
+      ctx.fillText(gauges[gi].k, gx, sceneH + 15);
+      ctx.fillStyle = pal.text;
+      ctx.font = "800 12px ui-monospace, Menlo, monospace";
+      ctx.fillText(gauges[gi].v, gx, sceneH + 32);
+    }
+    ctx.restore();
+
+    return { width: canvas.width, height: canvas.height, dpr: dpr, eco: eco };
+  }
+
+  function FieldJourneyDioramaCanvas(props) {
+    var p = props || {};
+    var ReactLib = p.React || (typeof window !== "undefined" && window.React) || null;
+    if (!ReactLib || typeof ReactLib.createElement !== "function") return null;
+    var h = ReactLib.createElement;
+    var useRef = ReactLib.useRef;
+    var useEffect = ReactLib.useEffect;
+    var useState = ReactLib.useState;
+
+    var layerState = useState(p.initialLayer || "cross");
+    var layerMode = layerState[0], setLayerMode = layerState[1];
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+    var eco = computeWatershedEcologyState(p.encounterState);
+    var themeName = p.theme || "light";
+    var pal = _fjPalette(themeName);
+    var headingId = p.headingId || "fj-diorama-heading";
+    var summaryId = headingId + "-summary";
+
+    useEffect(function() {
+      var cvs = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cvs) return undefined;
+      var redraw = function() {
+        var w = wrap ? Math.max(260, Math.round(wrap.clientWidth || 520)) : 520;
+        drawWatershedGroveDiorama(cvs, eco, { width: w, height: p.height || 236, theme: themeName, layerMode: layerMode });
+      };
+      redraw();
+      var ro = null;
+      if (typeof ResizeObserver === "function" && wrap) {
+        ro = new ResizeObserver(function() { redraw(); });
+        ro.observe(wrap);
+      }
+      return function() { if (ro) ro.disconnect(); };
+    }, [eco.canopyShadePct, eco.streamTempC, eco.dissolvedOxygenMgL, eco.turbidityNtu, eco.habitatScore, eco.canopyGap, themeName, layerMode, p.height]);
+
+    var layers = [
+      { id: "cross", label: "Cross-Section" },
+      { id: "thermal", label: "Thermal & O2" },
+      { id: "benthic", label: "Benthic Habitat" }
+    ];
+
+    return h("section", {
+      "data-fj-diorama": "true",
+      "aria-labelledby": headingId,
+      style: {
+        marginTop: 14,
+        borderRadius: 12,
+        border: "1px solid " + pal.hudBorder,
+        background: pal.theme === "contrast" ? "#000000" : (pal.theme === "dark" ? "#0f172a" : "#fffef8"),
+        padding: 12
+      }
+    },
+      h("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 8 } },
+        h("h3", { id: headingId, style: { margin: 0, fontSize: 14, fontWeight: 800, color: pal.text } },
+          eco.campaignMode === "grove" ? "Grove & Riparian Cross-Section Diorama" : "Watershed Cross-Section Diorama"
+        ),
+        h("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" } },
+          layers.map(function(ly) {
+            var active = layerMode === ly.id;
+            return h("button", {
+              key: ly.id,
+              type: "button",
+              "aria-pressed": active ? "true" : "false",
+              onClick: function() { setLayerMode(ly.id); },
+              style: {
+                minHeight: 44,
+                padding: "6px 12px",
+                borderRadius: 8,
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: "pointer",
+                border: "1px solid " + (active ? pal.accent : pal.hudBorder),
+                background: active ? pal.accent : "transparent",
+                color: active ? (pal.theme === "contrast" ? "#000000" : "#ffffff") : pal.text
+              }
+            }, ly.label);
+          })
+        )
+      ),
+      h("div", { ref: wrapRef, style: { width: "100%", borderRadius: 10, overflow: "hidden" } },
+        h("canvas", {
+          ref: canvasRef,
+          "data-fj-diorama-canvas": "true",
+          role: "img",
+          "aria-labelledby": headingId,
+          "aria-describedby": summaryId,
+          style: { display: "block", width: "100%", height: (p.height || 236) + "px" }
+        })
+      ),
+      h("p", { id: summaryId, style: { margin: "8px 0 0", fontSize: 12, color: pal.muted, lineHeight: 1.5 } },
+        eco.summary + " · Brook trout " + eco.brookTroutSuitability + "/100 · Macroinvertebrates " + eco.macroinvertebrateIndex + "/100 (" + eco.habitatBand + ")"
+      )
+    );
+  }
+
+  function mountDioramaWidget(parent, view, model, selectedId, themeName) {
+    if (!parent || typeof document === "undefined") return function() {};
+    var eco = computeWatershedEcologyState({ campaignId: view.campaignId, model: model, view: view, selectedId: selectedId });
+    var layerMode = "cross";
+    var wrap = document.createElement("section");
+    wrap.className = "fj-diorama";
+    wrap.setAttribute("data-fj-diorama", "true");
+    wrap.setAttribute("aria-labelledby", "fj-diorama-title");
+
+    var head = document.createElement("div");
+    head.className = "fj-diorama-head";
+    var h3 = document.createElement("h3");
+    h3.id = "fj-diorama-title";
+    h3.textContent = eco.campaignMode === "grove" ? "Grove & Riparian Cross-Section Diorama" : "Watershed Cross-Section Diorama";
+    var controls = document.createElement("div");
+    controls.className = "fj-diorama-controls";
+    var canvasWrap = document.createElement("div");
+    canvasWrap.className = "fj-diorama-stage";
+    var canvas = document.createElement("canvas");
+    canvas.setAttribute("data-fj-diorama-canvas", "true");
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-labelledby", "fj-diorama-title");
+    canvas.setAttribute("aria-describedby", "fj-diorama-caption");
+    canvas.style.width = "100%";
+    canvas.style.height = "232px";
+    canvas.style.display = "block";
+    canvasWrap.append(canvas);
+
+    var redraw = function() {
+      var width = Math.max(260, Math.round(canvasWrap.clientWidth || 520));
+      drawWatershedGroveDiorama(canvas, eco, { width: width, height: 232, theme: themeName, layerMode: layerMode });
+    };
+
+    var layerDefs = [
+      { id: "cross", label: "Cross-Section" },
+      { id: "thermal", label: "Thermal & O2" },
+      { id: "benthic", label: "Benthic Habitat" }
+    ];
+    var layerButtons = layerDefs.map(function(ld) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fj-diorama-btn" + (ld.id === layerMode ? " primary" : "");
+      btn.textContent = ld.label;
+      btn.setAttribute("aria-pressed", String(ld.id === layerMode));
+      btn.addEventListener("click", function() {
+        layerMode = ld.id;
+        layerButtons.forEach(function(b, idx) {
+          var isOn = layerDefs[idx].id === layerMode;
+          b.setAttribute("aria-pressed", String(isOn));
+          b.className = "fj-diorama-btn" + (isOn ? " primary" : "");
+        });
+        redraw();
+      });
+      controls.append(btn);
+      return btn;
+    });
+
+    head.append(h3, controls);
+    var caption = document.createElement("p");
+    caption.id = "fj-diorama-caption";
+    caption.className = "status-line fj-diorama-caption";
+    caption.textContent = eco.summary + " \xB7 Brook trout " + eco.brookTroutSuitability + "/100 \xB7 Macroinvertebrates " + eco.macroinvertebrateIndex + "/100 (" + eco.habitatBand + ")";
+
+    wrap.append(head, canvasWrap, caption);
+    parent.append(wrap);
+    redraw();
+
+    var ro = null;
+    if (typeof ResizeObserver === "function") {
+      ro = new ResizeObserver(function() { redraw(); });
+      ro.observe(canvasWrap);
+    }
+    return function() {
+      if (ro) {
+        try { ro.disconnect(); } catch (_) {}
+        ro = null;
+      }
+    };
+  }
+
+  try {
+    if (typeof window !== "undefined") {
+      window.__alloFieldJourneysPure = {
+        computeWatershedEcologyState: computeWatershedEcologyState,
+        drawWatershedGroveDiorama: drawWatershedGroveDiorama,
+        FieldJourneyDioramaCanvas: FieldJourneyDioramaCanvas
+      };
+    }
+  } catch (_) {}
+
   // dev-tools/campaign-adventure-pilot/scene-art.mjs
   var NS = "http://www.w3.org/2000/svg";
   var svg = (tag, attrs) => {
@@ -1269,7 +1916,13 @@
     let entryCampaign = options.initialCampaign || null;
     let adapters = [], run = null, adapter = null, view = null, selected = null, provider = null, narratorRequest = null, narratorSerial = 0;
     let notice = "", warning = false, storage = null, sound = false, audioContext = null, audioNodes = [], audioGain = null;
-    let destroyed = false, soundSerial = 0, reading = null;
+    let destroyed = false, soundSerial = 0, reading = null, dioramaCleanup = null;
+    function cleanupDiorama() {
+      if (typeof dioramaCleanup === "function") {
+        try { dioramaCleanup(); } catch (_) {}
+        dioramaCleanup = null;
+      }
+    }
     const main = $("main");
     function announce(text) {
       const n = $("announcer");
@@ -1480,6 +2133,7 @@
       main.focus();
     }
     function renderHome() {
+      cleanupDiorama();
       main.replaceChildren();
       if (options.embedded) main.append(el("p", "embedded-label", isSEL ? "PRACTICE JOURNEYS \xB7 OPTIONAL PILOT" : "FIELD JOURNEYS \xB7 OPTIONAL PILOT"));
       const intro = el("section", "intro");
@@ -1758,6 +2412,7 @@
       root.querySelector('[data-location="' + id + '"]')?.focus();
     }
     function renderJourney(focus = false) {
+      cleanupDiorama();
       const model = materialize(adapter, run);
       view = adapter.view(model);
       if (view.locations.length && !view.locations.some((l) => l.id === selected)) selected = view.locations[0].id;
@@ -1788,6 +2443,7 @@
         const caption = el("div", "map-caption");
         caption.append(el("span", "", adapter.id === "watershed" ? "Choose a reach to plan fieldwork." : "Choose a patch to inspect the grove."), el("span", "", run.seed));
         left.append(caption);
+        dioramaCleanup = mountDioramaWidget(left, view, model, selected, root.host?.getAttribute("data-theme") || "light");
         location = view.locations.find((l) => l.id === selected);
         const info = el("div", "location-info");
         info.append(el("h3", "", location.name));
@@ -2018,6 +2674,7 @@
     function destroy() {
       if (destroyed) return;
       destroyed = true;
+      cleanupDiorama();
       cancelNarration();
       sound = false;
       stopSound();
@@ -2323,7 +2980,17 @@
       .fj-prediction label{display:block;font-size:13px;font-weight:650;line-height:1.5}
       .fj-prediction select{display:block;width:100%;max-width:100%;min-height:44px;margin:8px 0 4px;border:1px solid var(--control-line);border-radius:8px;padding:8px;background:#fffef8;color:var(--ink)}
       .fj-prediction-result{margin:14px 0 0;padding:12px 14px;border-left:3px solid var(--accent);font-size:14px;line-height:1.6}
-      @media screen{:host([data-theme="contrast"]) .fj-prediction{background:#000;border-color:#ff0}}
+      .fj-diorama{margin:14px 0 18px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--allo-stem-card,#fffef8)}
+      .fj-diorama-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+      .fj-diorama-head h3{margin:0;font-size:14px}
+      .fj-diorama-controls{display:flex;gap:6px;flex-wrap:wrap}
+      .fj-diorama-btn{min-height:44px;padding:6px 12px;font-size:12px;font-weight:700}
+      .fj-diorama-stage{width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+      .fj-diorama-caption{margin:8px 0 0}
+      :host{--allo-stem-surface:var(--paper);--allo-stem-card:#fffef8;--allo-stem-text:var(--ink);--allo-stem-text-soft:var(--muted);--allo-stem-border:var(--line);--allo-stem-accent:var(--accent)}
+      :host([data-theme="dark"]){--allo-stem-surface:#0f172a;--allo-stem-card:#1e293b;--allo-stem-text:#f1f5f9;--allo-stem-text-soft:#cbd5e1;--allo-stem-border:#334155;--allo-stem-accent:#34d399}
+      @media screen{:host([data-theme="contrast"]){--allo-stem-surface:#000;--allo-stem-card:#000;--allo-stem-text:#fff;--allo-stem-text-soft:#ff0;--allo-stem-border:#ff0;--allo-stem-accent:#ff0}}
+      @media screen{:host([data-theme="contrast"]) .fj-prediction,:host([data-theme="contrast"]) .fj-diorama{background:#000;border-color:#ff0}}
     `;
       const main = document.createElement("main");
       main.id = "main";
@@ -2358,6 +3025,16 @@
     const crisisBanner = crisisTier >= 3 && window.SelHub && typeof window.SelHub.renderCrisisResources === "function" ? window.SelHub.renderCrisisResources(React.createElement, ctx.gradeBand || "high") : null;
     const themeObj = ctx && typeof ctx.theme === "object" && ctx.theme !== null ? ctx.theme : null;
     const resolvedTheme = typeof ctx.theme === "string" ? ctx.theme : ctx.isContrast || themeObj?.isContrast ? "contrast" : ctx.isDark || themeObj?.isDark ? "dark" : "light";
+    const stemPalette = (typeof window !== "undefined" && window.AlloStemTheme && typeof window.AlloStemTheme.palette === "function") ? window.AlloStemTheme.palette(resolvedTheme) : null;
+    const hostTokenStyle = { width: "100%", minWidth: 0 };
+    if (stemPalette) {
+      hostTokenStyle["--allo-stem-surface"] = stemPalette.canvasBg || stemPalette.bg || (resolvedTheme === "dark" ? "#0f172a" : "#f6f4eb");
+      hostTokenStyle["--allo-stem-card"] = stemPalette.panelBg || (resolvedTheme === "dark" ? "#1e293b" : "#fffef8");
+      hostTokenStyle["--allo-stem-text"] = stemPalette.text || (resolvedTheme === "dark" ? "#f1f5f9" : "#193d32");
+      hostTokenStyle["--allo-stem-text-soft"] = stemPalette.textMuted || (resolvedTheme === "dark" ? "#cbd5e1" : "#58675d");
+      hostTokenStyle["--allo-stem-border"] = stemPalette.border || (resolvedTheme === "dark" ? "#334155" : "#d5dacb");
+      hostTokenStyle["--allo-stem-accent"] = stemPalette.accent || (resolvedTheme === "dark" ? "#34d399" : "#2d6150");
+    }
     return React.createElement(
       React.Fragment,
       null,
@@ -2367,7 +3044,7 @@
         "data-field-journeys": "true",
         "data-journey-hub": kind,
         "data-theme": resolvedTheme,
-        style: { width: "100%", minWidth: 0 }
+        style: hostTokenStyle
       })
     );
   }

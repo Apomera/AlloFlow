@@ -3124,6 +3124,539 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     };
   }
 
+  // ── Pure Ebbinghaus + Bjork Spaced-Retrieval Simulation Engine (Wave 11) ──
+  var LL_STUDY_MODE_CONFIG = {
+    spaced_retrieval: {
+      id: 'spaced_retrieval',
+      label: 'Spaced Retrieval',
+      gain: 1.15,
+      recallRestore: 1.0,
+      minutesPerReview: 12,
+      initialMinutes: 20,
+      defaultReviewDays: [1, 3, 7, 14, 21]
+    },
+    spaced_reread: {
+      id: 'spaced_reread',
+      label: 'Spaced Rereading',
+      gain: 0.34,
+      recallRestore: 0.90,
+      minutesPerReview: 15,
+      initialMinutes: 20,
+      defaultReviewDays: [1, 3, 7, 14, 21]
+    },
+    massed_cram: {
+      id: 'massed_cram',
+      label: 'Massed Cramming',
+      gain: 0.16,
+      recallRestore: 0.96,
+      minutesPerReview: 18,
+      initialMinutes: 20,
+      defaultReviewDays: [0, 0, 0, 0, 0]
+    },
+    no_review: {
+      id: 'no_review',
+      label: 'No Review (Ebbinghaus)',
+      gain: 0.0,
+      recallRestore: 1.0,
+      minutesPerReview: 0,
+      initialMinutes: 20,
+      defaultReviewDays: []
+    }
+  };
+
+  function _llClamp(v, lo, hi, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) return fallback;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function _llRunMemoryModel(reviewDays, modeKey, difficulty, days) {
+    var cfg = LL_STUDY_MODE_CONFIG[modeKey] || LL_STUDY_MODE_CONFIG.spaced_retrieval;
+    var diff = _llClamp(difficulty, 0.1, 1.0, 0.5);
+    var totalDays = Math.round(_llClamp(days, 1, 180, 30));
+    var rawReviews = Array.isArray(reviewDays) ? reviewDays : cfg.defaultReviewDays;
+    var cleanReviews = [];
+    for (var i = 0; i < rawReviews.length; i++) {
+      var dVal = Number(rawReviews[i]);
+      if (isFinite(dVal) && dVal >= 0 && dVal <= totalDays) {
+        cleanReviews.push(Math.round(dVal));
+      }
+    }
+    cleanReviews.sort(function (a, b) { return a - b; });
+    if (cfg.id === 'no_review') cleanReviews = [];
+
+    // Initial stability S0 in days: meaningful easier material decays slower than hard/nonsense material
+    var initialStabilityDays = 3.2 * (1.4 - 0.9 * diff);
+    var stability = initialStabilityDays;
+    var lastEventDay = 0;
+    var postEventRetention = 1.0;
+
+    // Apply any Day-0 massed review passes before Day 1 decay begins
+    var revPtr = 0;
+    var day0Passes = 0;
+    while (revPtr < cleanReviews.length && cleanReviews[revPtr] === 0) {
+      // Same-day pass: elapsed dt = 0 => retrievability = 1 => minimal Bjork desirable-difficulty bonus
+      var mult0 = 1 + cfg.gain * 0.25 * (1.25 - 0.45 * diff);
+      stability = Math.min(365, stability * mult0);
+      day0Passes += 1;
+      revPtr += 1;
+    }
+
+    var curve = [{
+      day: 0,
+      retention: 1.0,
+      retentionPct: 100.0,
+      stabilityDays: Number(stability.toFixed(4)),
+      isReview: day0Passes > 0
+    }];
+
+    var sumRetention = 1.0;
+    for (var day = 1; day <= totalDays; day++) {
+      var dt = day - lastEventDay;
+      // Ebbinghaus exponential decay R(t) = R_post * exp(-dt / S)
+      var rPre = postEventRetention * Math.exp(-dt / stability);
+      var hadReview = false;
+      while (revPtr < cleanReviews.length && cleanReviews[revPtr] === day) {
+        hadReview = true;
+        // Bjork desirable-difficulty stability boost: larger gain when spaced after partial decay
+        var spacingFactor = 0.25 + 1.5 * Math.max(0, 1 - rPre);
+        var mult = 1 + cfg.gain * spacingFactor * (1.25 - 0.45 * diff);
+        stability = Math.min(365, stability * mult);
+        postEventRetention = Math.min(1.0, Math.max(rPre, cfg.recallRestore));
+        lastEventDay = day;
+        rPre = postEventRetention;
+        revPtr += 1;
+      }
+      var rDay = hadReview ? postEventRetention : rPre;
+      sumRetention += rDay;
+      curve.push({
+        day: day,
+        retention: Number(rDay.toFixed(6)),
+        retentionPct: Number((rDay * 100).toFixed(2)),
+        stabilityDays: Number(stability.toFixed(4)),
+        isReview: hadReview
+      });
+    }
+
+    var finalPt = curve[curve.length - 1];
+    var day30Idx = Math.min(30, curve.length - 1);
+    var day30Pt = curve[day30Idx];
+    var meanRetention = sumRetention / curve.length;
+    var totalStudyMinutes = cfg.initialMinutes + cleanReviews.length * cfg.minutesPerReview;
+    var studyMinutesPerRetentionPct = totalStudyMinutes / Math.max(0.5, finalPt.retentionPct);
+    var retentionPerStudyHour = (finalPt.retentionPct / Math.max(1, totalStudyMinutes)) * 60;
+
+    return {
+      studyMode: cfg.id,
+      modeLabel: cfg.label,
+      days: totalDays,
+      difficulty: diff,
+      reviewDays: cleanReviews,
+      reviewCount: cleanReviews.length,
+      initialStabilityDays: Number(initialStabilityDays.toFixed(4)),
+      finalStabilityDays: Number(stability.toFixed(4)),
+      finalRetention: finalPt.retention,
+      finalRetentionPct: finalPt.retentionPct,
+      day30Retention: day30Pt.retention,
+      day30RetentionPct: day30Pt.retentionPct,
+      meanRetention: Number(meanRetention.toFixed(6)),
+      meanRetentionPct: Number((meanRetention * 100).toFixed(2)),
+      totalStudyMinutes: totalStudyMinutes,
+      studyMinutesPerRetentionPct: Number(studyMinutesPerRetentionPct.toFixed(4)),
+      retentionPerStudyHour: Number(retentionPerStudyHour.toFixed(2)),
+      curve: curve
+    };
+  }
+
+  function simulateSpacingAndRetrieval(opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var modeKey = (typeof o.studyMode === 'string' && LL_STUDY_MODE_CONFIG[o.studyMode]) ? o.studyMode : 'spaced_retrieval';
+    var diff = _llClamp(o.difficulty, 0.1, 1.0, 0.5);
+    var days = Math.round(_llClamp(o.days, 1, 180, 30));
+    var primary = _llRunMemoryModel(o.reviewDays, modeKey, diff, days);
+    var spacedRef = _llRunMemoryModel(undefined, 'spaced_retrieval', diff, days);
+    var rereadRef = _llRunMemoryModel(undefined, 'spaced_reread', diff, days);
+    var cramRef = _llRunMemoryModel(undefined, 'massed_cram', diff, days);
+    var noRevRef = _llRunMemoryModel([], 'no_review', diff, days);
+    primary.comparison = {
+      spaced_retrieval: spacedRef,
+      spaced_reread: rereadRef,
+      massed_cram: cramRef,
+      no_review: noRevRef
+    };
+    return primary;
+  }
+
+  function _llCheckReducedMotion(propFlag) {
+    if (propFlag === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.hidden === true) return true;
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq && mq.matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function LearningMemoryCurveCanvas(props) {
+    var ReactRef = (props && props.React) || R || (typeof window !== 'undefined' && window.React) || null;
+    if (!ReactRef || typeof ReactRef.createElement !== 'function') return null;
+    var ce = ReactRef.createElement;
+    var useState = typeof ReactRef.useState === 'function' ? ReactRef.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof ReactRef.useRef === 'function' ? ReactRef.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof ReactRef.useEffect === 'function' ? ReactRef.useEffect : function () {};
+    var uid = typeof ReactRef.useId === 'function' ? ReactRef.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'llmemcurve';
+
+    var themeName = (props && (props.isContrast || props.theme === 'contrast'))
+      ? 'contrast'
+      : (((props && props.isDark) === false || (props && props.theme === 'light')) ? 'light' : 'dark');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var reduceMotion = _llCheckReducedMotion(props && props.reduceMotion);
+    var announce = (props && typeof props.announceToSR === 'function') ? props.announceToSR : llAnnounce;
+
+    var stMode = useState('spaced_retrieval'), studyMode = stMode[0], setStudyMode = stMode[1];
+    var stDiff = useState(0.5), difficulty = stDiff[0], setDifficulty = stDiff[1];
+    var stDays = useState(30), days = stDays[0], setDays = stDays[1];
+    var stOverlay = useState(true), showOverlay = stOverlay[0], setShowOverlay = stOverlay[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonify = useState(false), sonifying = stSonify[0], setSonifying = stSonify[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var sim = simulateSpacingAndRetrieval({
+      studyMode: studyMode,
+      difficulty: difficulty,
+      days: days
+    });
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function curveSamples() {
+      return sim.curve.map(function (pt) {
+        return { x: pt.day, y: pt.retentionPct };
+      });
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var samples = curveSamples();
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, {
+          name: sim.modeLabel + ' retention curve (Ebbinghaus decay with Bjork stability multiplier)',
+          xLabel: 'Days',
+          yLabel: 'Retention (%)'
+        });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = sim.modeLabel + ' at difficulty ' + sim.difficulty.toFixed(1) + ' over ' + sim.days + ' days: final retention is ' +
+          sim.finalRetentionPct.toFixed(1) + '% (stability ' + sim.finalStabilityDays.toFixed(1) + ' days) using ' +
+          sim.totalStudyMinutes + ' study minutes (' + sim.studyMinutesPerRetentionPct.toFixed(2) + ' min per retention point).';
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification is unavailable in this environment.');
+        return;
+      }
+      var key = 'learning-lab-memory-curve';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(curveSamples(), { duration: 2.2, ymin: 0, ymax: 100 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(860, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, cssWidth);
+      var cssH = 260;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' ||
+          typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : ((astPal && astPal.canvas) || '#ffffff'));
+      var plotBg = isContrast ? '#000000' : (isDark ? '#172033' : '#f8fafc');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+      var colors = {
+        spaced_retrieval: isContrast ? '#00ff00' : '#34d399',
+        spaced_reread: isContrast ? '#00ffff' : '#38bdf8',
+        massed_cram: isContrast ? '#ff80ff' : '#f59e0b',
+        no_review: isContrast ? '#ffffff' : '#f87171'
+      };
+      var dashes = {
+        spaced_retrieval: [],
+        spaced_reread: [8, 4],
+        massed_cram: [4, 4],
+        no_review: [2, 4]
+      };
+
+      if (typeof ctx2.save === 'function') ctx2.save();
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padL = 50, padR = 20, padT = 28, padB = 38;
+      var plotW = Math.max(120, cssW - padL - padR);
+      var plotH = Math.max(110, cssH - padT - padB);
+      ctx2.fillStyle = plotBg;
+      ctx2.fillRect(padL, padT, plotW, plotH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(padL, padT, plotW, plotH);
+
+      function sx(d) { return padL + (Math.max(0, Math.min(sim.days, d)) / Math.max(1, sim.days)) * plotW; }
+      function sy(pct) { return padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH; }
+
+      // Horizontal retention gridlines (25%, 50%, 75%)
+      ctx2.strokeStyle = isContrast ? '#555500' : (isDark ? 'rgba(148,163,184,0.18)' : 'rgba(15,23,42,0.1)');
+      ctx2.lineWidth = 1;
+      for (var g = 25; g <= 75; g += 25) {
+        var gy = sy(g);
+        ctx2.beginPath(); ctx2.moveTo(padL, gy); ctx2.lineTo(padL + plotW, gy); ctx2.stroke();
+      }
+
+      function drawCurve(curvePts, strokeCol, widthPx, dashArr, showMarkers) {
+        if (!Array.isArray(curvePts) || curvePts.length < 2) return;
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash(dashArr || []);
+        ctx2.strokeStyle = strokeCol;
+        ctx2.lineWidth = widthPx;
+        ctx2.beginPath();
+        for (var i = 0; i < curvePts.length; i++) {
+          var px = sx(curvePts[i].day), py = sy(curvePts[i].retentionPct);
+          if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        }
+        ctx2.stroke();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+        if (showMarkers) {
+          for (var j = 0; j < curvePts.length; j++) {
+            if (curvePts[j].isReview && curvePts[j].day > 0) {
+              ctx2.fillStyle = strokeCol;
+              ctx2.beginPath();
+              ctx2.arc(sx(curvePts[j].day), sy(curvePts[j].retentionPct), 4.2, 0, Math.PI * 2);
+              ctx2.fill();
+            }
+          }
+          var lastPt = curvePts[curvePts.length - 1];
+          ctx2.fillStyle = strokeCol;
+          ctx2.beginPath();
+          ctx2.arc(sx(lastPt.day), sy(lastPt.retentionPct), 5.5, 0, Math.PI * 2);
+          ctx2.fill();
+        }
+      }
+
+      if (showOverlay && sim.comparison) {
+        var order = ['no_review', 'massed_cram', 'spaced_reread', 'spaced_retrieval'];
+        for (var oi = 0; oi < order.length; oi++) {
+          var k = order[oi];
+          if (k === sim.studyMode) continue;
+          drawCurve(sim.comparison[k].curve, colors[k], 1.5, dashes[k], false);
+        }
+      }
+      drawCurve(sim.curve, colors[sim.studyMode] || colors.spaced_retrieval, 2.8, [], true);
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px sans-serif';
+        ctx2.textAlign = 'left';
+        ctx2.fillText('Ebbinghaus Forgetting Curve vs. Bjork Spaced Retrieval  R(t) = e^(-t/S)', padL, 17);
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px sans-serif';
+        ctx2.fillText('Day 0', padL, padT + plotH + 15);
+        ctx2.textAlign = 'center';
+        ctx2.fillText('Elapsed Days (0 → ' + sim.days + 'd) · Active: ' + sim.modeLabel, padL + plotW / 2, padT + plotH + 29);
+        ctx2.textAlign = 'right';
+        ctx2.fillText('Day ' + sim.days, padL + plotW, padT + plotH + 15);
+        ctx2.fillText('100%', padL - 6, padT + 8);
+        ctx2.fillText('50%', padL - 6, sy(50) + 3);
+        ctx2.fillText('0%', padL - 6, padT + plotH);
+      }
+      if (typeof ctx2.restore === 'function') ctx2.restore();
+    }, [cssWidth, studyMode, difficulty, days, showOverlay, themeName, reduceMotion]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#64748b' : '#cbd5e1');
+    var inkText = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var mutedText = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: (isContrast ? '2px solid ' : '1px solid ') + (active ? (isContrast ? '#00ff00' : '#a855f7') : cardBorder),
+        background: active ? (isContrast ? '#00ff00' : '#7e22ce') : (isContrast ? '#000000' : (isDark ? '#0f172a' : '#f1f5f9')),
+        color: active ? (isContrast ? '#000000' : '#ffffff') : inkText
+      };
+    };
+
+    var presets = [
+      { id: 'spaced_retrieval', label: 'Spaced Retrieval (1→3→7→14→21d)' },
+      { id: 'spaced_reread', label: 'Spaced Rereading' },
+      { id: 'massed_cram', label: 'Massed Cramming (Day 0)' },
+      { id: 'no_review', label: 'No Review (Ebbinghaus)' }
+    ];
+
+    return ce('section', {
+      ref: wrapRef,
+      'data-learning-memory-curve': 'true',
+      'aria-labelledby': uid + '-heading',
+      style: { padding: 14, borderRadius: 12, background: cardBg, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, marginBottom: 14, color: inkText }
+    },
+      ce('h3', { id: uid + '-heading', style: { margin: '0 0 6px', fontSize: 15, color: inkText } },
+        'Ebbinghaus Forgetting Curve vs. Spaced Retrieval Model'),
+      ce('p', { id: uid + '-caption', style: { margin: '0 0 10px', fontSize: 12, color: mutedText, lineHeight: 1.5 } },
+        'Model, not clinical data: R(t) = e^(−t/S) with Bjork desirable-difficulty stability multipliers. Compare spaced active retrieval against passive rereading and Day-0 massed cramming → higher Day-30 retention with less study time per retention point.'),
+      ce('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        presets.map(function (pr) {
+          return ce('button', {
+            key: pr.id,
+            type: 'button',
+            'data-ll-memory-mode': pr.id,
+            'aria-pressed': studyMode === pr.id ? 'true' : 'false',
+            onClick: function () { setStudyMode(pr.id); },
+            style: btnStyle(studyMode === pr.id)
+          }, pr.label);
+        })
+      ),
+      ce('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        ce('button', {
+          type: 'button',
+          'data-ll-memory-overlay': 'true',
+          'aria-pressed': showOverlay ? 'true' : 'false',
+          onClick: function () { setShowOverlay(!showOverlay); },
+          style: btnStyle(showOverlay)
+        }, showOverlay ? 'Overlay: All 4 Strategies' : 'Overlay: Active Curve Only'),
+        ce('button', {
+          type: 'button',
+          'data-ll-memory-describe': 'true',
+          onClick: handleDescribe,
+          style: btnStyle(false)
+        }, 'Describe Curve'),
+        ce('button', {
+          type: 'button',
+          'data-ll-memory-sonify': 'true',
+          onClick: handleSonify,
+          style: btnStyle(sonifying)
+        }, sonifying ? 'Stop Audio' : 'Sonify Curve')
+      ),
+      ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginBottom: 10 } },
+        ce('div', null,
+          ce('label', { htmlFor: uid + '-difficulty', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+            'Material Difficulty: ' + sim.difficulty.toFixed(1) + ' (0.1 easy → 1.0 hard)'),
+          ce('input', {
+            id: uid + '-difficulty',
+            type: 'range',
+            min: 0.1,
+            max: 1.0,
+            step: 0.1,
+            value: difficulty,
+            onChange: function (e) { setDifficulty(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        ce('div', null,
+          ce('label', { htmlFor: uid + '-days', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+            'Retention Horizon: ' + sim.days + ' days'),
+          ce('input', {
+            id: uid + '-days',
+            type: 'range',
+            min: 7,
+            max: 60,
+            step: 1,
+            value: days,
+            onChange: function (e) { setDays(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        )
+      ),
+      ce('canvas', {
+        ref: canvasRef,
+        'data-ll-memory-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': uid + '-heading ' + uid + '-caption',
+        style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
+      }),
+      ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, fontSize: 12 } },
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, 'Final Retention: '), sim.finalRetentionPct.toFixed(1) + '%'),
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, 'Memory Stability S: '), sim.finalStabilityDays.toFixed(1) + ' days'),
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, 'Total Study Time: '), sim.totalStudyMinutes + ' min'),
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, 'Cost / Retention %: '), sim.studyMinutesPerRetentionPct.toFixed(2) + ' min/%')
+      ),
+      descText ? ce('p', {
+        role: 'status',
+        'data-ll-memory-description': 'true',
+        style: { margin: '8px 0 0', fontSize: 12, color: mutedText, lineHeight: 1.45 }
+      }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloLearningLabPure = Object.assign(window.__alloLearningLabPure || {}, {
+      LL_STUDY_MODE_CONFIG: LL_STUDY_MODE_CONFIG,
+      simulateSpacingAndRetrieval: simulateSpacingAndRetrieval,
+      LearningMemoryCurveCanvas: LearningMemoryCurveCanvas
+    });
+  } catch (_) {}
+
   // ── 1. FORGETTING CURVE SIMULATOR (Ebbinghaus + spaced reviews) ──
   // Two overlaid retention curves over 30 days: CRAM (one study session,
   // exponential decay) vs SPACED (review boosts at user-selected days).
@@ -22319,6 +22852,7 @@ if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.reg
     icon: '\uD83D\uDCD3',
     color: 'indigo',
     category: 'life-skills',
+    themeMode: 'native',
     description: 'Explore optional learning, planning, reflection, accessibility, and education-career resources. Individual tools explain their purpose, limits, storage, and cited sources where relevant.',
     desc: 'Explore optional learning, planning, reflection, accessibility, and education-career resources. Individual tools explain their purpose, limits, storage, and cited sources where relevant.',
     tags: ['pedagogy', 'learning-science', 'metacognition', 'UDL', 'study-skills', 'education-career', 'maine', 'teachers', 'school-psych'],
@@ -23168,9 +23702,19 @@ if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.reg
       // SPACED REPETITION + RETRIEVAL view
       // ─────────────────────────────────────────
       function renderSpaced() {
+        var llContrast = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+        var llDark = !llContrast && !(ctx && (ctx.isDark === false || ctx.theme === 'light'));
         return h('div', { style: { padding: 20, maxWidth: 880, margin: '0 auto', color: T.text } },
           backBar('⏰ Spaced repetition + retrieval'),
           h(ForgettingCurveSim, { awardXP: ctx.awardXP }),
+          h(LearningMemoryCurveCanvas, {
+            React: React,
+            isDark: llDark,
+            isContrast: llContrast,
+            theme: (ctx && ctx.theme) || (llContrast ? 'contrast' : (llDark ? 'dark' : 'light')),
+            reduceMotion: !!(ctx && ctx.reduceMotion),
+            announceToSR: llAnnounce
+          }),
           h('div', { style: { padding: 14, borderRadius: 10, background: T.card, border: '1px solid ' + T.border, marginBottom: 14 } },
             h('h3', { style: { margin: '0 0 6px', fontSize: 15, color: T.text } }, '⏰ ' + FORGETTING_CURVE.title),
             h('p', { style: { margin: '0 0 10px', color: T.text, fontSize: 13, lineHeight: 1.55, fontWeight: 700 } }, FORGETTING_CURVE.summary),

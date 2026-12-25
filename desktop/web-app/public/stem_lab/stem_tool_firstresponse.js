@@ -3780,6 +3780,67 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // Clear the inspection request on reset or navigation. These wrappers retain
   // stable identities so rerenders do not detach the shared canvas.
   var frBodyAttach = BODY3D.attach, frBodyReset = BODY3D.reset;
+  var frBodyResizeObserver = null;
+  var frBodyResizeFallback = null;
+  var frBodyObservedNode = null;
+  var frBodyLastSize = { w: 0, h: 0 };
+  function frClampDpr(raw) {
+    var candidate = raw;
+    if (candidate == null && typeof window !== 'undefined') candidate = window.devicePixelRatio;
+    var num = Number(candidate);
+    if (!Number.isFinite(num) || num <= 0) return 1;
+    return Math.max(1, Math.min(2.5, num));
+  }
+  function frDisconnectBodyResizeObserver() {
+    if (frBodyResizeObserver && typeof frBodyResizeObserver.disconnect === 'function') {
+      try { frBodyResizeObserver.disconnect(); } catch (ignore) {}
+    }
+    frBodyResizeObserver = null;
+    if (frBodyResizeFallback && typeof window !== 'undefined' && window.removeEventListener) {
+      window.removeEventListener('resize', frBodyResizeFallback);
+    }
+    frBodyResizeFallback = null;
+    frBodyObservedNode = null;
+    frBodyLastSize = { w: 0, h: 0 };
+  }
+  function frObserveBodyViewport(node) {
+    if (node === frBodyObservedNode) return;
+    frDisconnectBodyResizeObserver();
+    if (!node) return;
+    frBodyObservedNode = node;
+    function syncViewportDimensions() {
+      if (!node) return;
+      var rect = typeof node.getBoundingClientRect === 'function' ? node.getBoundingClientRect() : null;
+      var w = Math.round((rect && rect.width) || node.clientWidth || 0);
+      var h = Math.round((rect && rect.height) || node.clientHeight || 0);
+      var dpr = frClampDpr();
+      if (node.setAttribute) {
+        node.setAttribute('data-fr-body3d-dpr', String(dpr));
+        if (w > 0 && h > 0) node.setAttribute('data-fr-body3d-viewport', w + 'x' + h);
+      }
+      var canvas = typeof node.querySelector === 'function' ? node.querySelector('canvas') : null;
+      if (canvas && canvas.style) {
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+      }
+      if (w > 0 && h > 0 && (w !== frBodyLastSize.w || h !== frBodyLastSize.h)) {
+        frBodyLastSize = { w: w, h: h };
+        if (typeof BODY3D.resize === 'function') {
+          try { BODY3D.resize(w, h); } catch (ignore) {}
+        } else if (typeof BODY3D.status === 'function' && BODY3D.status() === 'ready' && typeof BODY3D.nudge === 'function') {
+          try { BODY3D.nudge(0, 0); } catch (ignore) {}
+        }
+      }
+    }
+    syncViewportDimensions();
+    if (typeof ResizeObserver === 'function') {
+      frBodyResizeObserver = new ResizeObserver(function () { syncViewportDimensions(); });
+      frBodyResizeObserver.observe(node);
+    } else if (typeof window !== 'undefined' && window.addEventListener) {
+      frBodyResizeFallback = syncViewportDimensions;
+      window.addEventListener('resize', frBodyResizeFallback);
+    }
+  }
   BODY3D.attach = function (node) {
     if (node !== frHandInspectionNode) {
       frHandInspectionSize = null; frPalmDetailInfo = null; frPalmDetailDirty = false;
@@ -3789,8 +3850,700 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     frHandInspectionNode = node || null;
     if (!node) frHandInspectionFocus = false;
     frBodyAttach(node);
+    frObserveBodyViewport(node || null);
   };
   BODY3D.reset = function () { frHandInspectionFocus = false; frHandInspectionSize = null; frPalmDetailDirty = false; frHeelSideDirty = false; frSupportingHandDirty = false; frBodyReset(); };
+
+  // ─────────────────────────────────────────────────────────
+  // LIVE CPR HEMODYNAMICS (2-COMPARTMENT WINDKESSEL CPP) & AED ECG TELEMETRY
+  // Pure educational physiology & ECG waveform helpers exposed on
+  // window.__alloFirstResponseTelemetry, paired with a module-scope HiDPI
+  // Canvas2D + ResizeObserver component so host hook counts stay invariant.
+  // ─────────────────────────────────────────────────────────
+  var FR_TELEMETRY_DISCLAIMER = 'Educational simulation only — not a medical monitor or clinical diagnostic device.';
+  var FR_WINDKESSEL_TAU_SEC = 2.1;
+  var FR_ECG_RHYTHMS = {
+    vf: {
+      id: 'vf',
+      label: 'Ventricular Fibrillation (VF)',
+      shortLabel: 'VF (Shockable)',
+      shockable: true,
+      hasMechanicalPulse: false,
+      hrBpm: 0,
+      aedPrompt: 'SHOCK ADVISED — Clear patient, press flashing shock button, then resume CPR immediately.',
+      summary: 'Chaotic, disorganized ventricular electrical quivering with zero coordinated pumping. Defibrillation resets the myocardium so an organized rhythm can return.'
+    },
+    pvt: {
+      id: 'pvt',
+      label: 'Pulseless Ventricular Tachycardia (pVT)',
+      shortLabel: 'pVT (Shockable)',
+      shockable: true,
+      hasMechanicalPulse: false,
+      hrBpm: 180,
+      aedPrompt: 'SHOCK ADVISED — Rapid wide-complex rhythm without a pulse. Clear, deliver shock, immediately resume CPR.',
+      summary: 'Very fast, regular wide-complex ventricular beats (~180 bpm) leaving no time for the ventricles to refill. Treated with immediate shock + uninterrupted CPR.'
+    },
+    pea: {
+      id: 'pea',
+      label: 'Pulseless Electrical Activity (PEA)',
+      shortLabel: 'PEA (Non-Shockable)',
+      shockable: false,
+      hasMechanicalPulse: false,
+      hrBpm: 68,
+      aedPrompt: 'NO SHOCK ADVISED — Organized electrical complexes with NO mechanical pulse. Resume high-quality CPR immediately!',
+      summary: 'Electrical waves appear organized on the monitor, yet the heart muscle is not pumping blood. A shock will not help — immediate CPR and reversible-cause care are essential.'
+    },
+    asystole: {
+      id: 'asystole',
+      label: 'Asystole',
+      shortLabel: 'Asystole (Non-Shockable)',
+      shockable: false,
+      hasMechanicalPulse: false,
+      hrBpm: 0,
+      aedPrompt: 'NO SHOCK ADVISED — Flatline (absent ventricular electrical activity). Resume CPR immediately and confirm pad contact.',
+      summary: 'No ventricular depolarization (flatline). Defibrillation cannot restart an electrically silent heart; uninterrupted high-quality CPR maintains coronary and cerebral flow.'
+    },
+    nsr: {
+      id: 'nsr',
+      label: 'Normal Sinus Rhythm (NSR)',
+      shortLabel: 'Normal Sinus (Reference)',
+      shockable: false,
+      hasMechanicalPulse: true,
+      hrBpm: 72,
+      aedPrompt: 'REFERENCE RHYTHM — Organized P-QRS-T beats with normal perfusion. Always check responsiveness & normal breathing; never shock or compress a breathing person.',
+      summary: 'Healthy sinoatrial node pacing (~72 bpm) producing crisp P wave, narrow QRS complex, and upright T wave with strong spontaneous blood pressure.'
+    }
+  };
+  var FR_ECG_RHYTHM_ORDER = ['vf', 'pvt', 'pea', 'asystole', 'nsr'];
+
+  function frClampNum(val, lo, hi, fallback) {
+    var n = Number(val);
+    if (!Number.isFinite(n)) n = fallback;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  // 2-Compartment Windkessel Coronary Perfusion Pressure (CPP = AoD - RAP) model.
+  // Models aortic diastolic charging over 5-6 effective compressions (100-120 bpm,
+  // 5-6 cm depth, full recoil) and rapid exponential decay toward 0 mmHg during
+  // >5-10 s hands-off pauses or elevated right atrial pressure from chest leaning.
+  function simulateCprHemodynamics(params) {
+    var p = params || {};
+    var rateBpm = frClampNum(p.rateBpm, 60, 160, 110);
+    var depthCm = frClampNum(p.depthCm, 0, 7.5, 5.5);
+    var recoilFraction = p.leanFraction != null
+      ? frClampNum(1 - Number(p.leanFraction), 0, 1, 1)
+      : frClampNum(p.recoilFraction, 0, 1, 1);
+    var leanFraction = Math.max(0, Math.min(1, 1 - recoilFraction));
+    var durationSec = frClampNum(p.durationSec, 4, 40, 18);
+    var sampleRateHz = frClampNum(p.sampleRateHz, 5, 60, 20);
+    var pauseStartSec = frClampNum(p.pauseStartSec, 0, durationSec, 7);
+    var pauseDurationSec = frClampNum(p.pauseDurationSec, 0, durationSec, 0);
+
+    // Stroke efficiency from compression depth (5-6 cm optimal adult band)
+    var depthEff = depthCm <= 0.5 ? 0 : Math.min(1.04, Math.pow(Math.min(depthCm, 6.2) / 5.5, 1.35));
+    // Venous refill penalty when rate exceeds 120 bpm or falls well below 100 bpm
+    var rateEff = rateBpm < 100
+      ? Math.max(0.45, 1 - (100 - rateBpm) * 0.011)
+      : (rateBpm <= 120 ? 1.0 : Math.max(0.55, 1 - (rateBpm - 120) * 0.012));
+    // Leaning raises intrathoracic / right atrial pressure and reduces venous filling
+    var recoilFillEff = Math.max(0.2, 1 - 0.58 * leanFraction);
+    var rapBaseline = 6 + 18 * leanFraction;
+    var aodRest = 8;
+    var periodSec = 60 / rateBpm;
+    var dt = 1 / sampleRateHz;
+    var steps = Math.max(1, Math.round(durationSec * sampleRateHz));
+
+    // Arterial compartment (AoD) and right atrial / venous compartment (RAP)
+    var aod = aodRest;
+    var rap = rapBaseline;
+    var samples = [];
+    var peakCpp = 0;
+    var timeToThresholdSec = null;
+    var pauseMinCpp = null;
+    var steadySum = 0, steadyCount = 0;
+    var postCompression5Cpp = null;
+    var fifthCompressionTime = periodSec * 5.5;
+    var activeCompressionTime = 0;
+    var compressionIndex = 0;
+    var prevCompressingStroke = false;
+
+    for (var i = 0; i <= steps; i++) {
+      var t = i * dt;
+      var inPause = pauseDurationSec > 0 && t >= pauseStartSec && t < (pauseStartSec + pauseDurationSec);
+      var compressingStroke = false;
+
+      if (!inPause && depthEff > 0) {
+        activeCompressionTime += dt;
+        var phase = (activeCompressionTime % periodSec) / periodSec;
+        compressingStroke = phase < 0.42;
+        if (compressingStroke && !prevCompressingStroke) compressionIndex++;
+        if (compressingStroke) {
+          // Arterial compartment charging during systolic downstroke (Windkessel inflow)
+          var targetPeakAod = aodRest + 33 * depthEff * rateEff * recoilFillEff;
+          var chargeRate = 0.72 * (rateBpm / 110);
+          aod += (targetPeakAod - aod) * chargeRate * dt * 2.2;
+          // Transient positive intrathoracic pressure during compression stroke
+          rap += ((rapBaseline + 3.5) - rap) * Math.min(1, dt * 8);
+        } else {
+          // Diastolic runoff & negative intrathoracic venous return on recoil
+          aod += ((aodRest - aod) / FR_WINDKESSEL_TAU_SEC) * dt;
+          var recoilTargetRap = rapBaseline - 1.2 * recoilFraction;
+          rap += (recoilTargetRap - rap) * Math.min(1, dt * 6);
+        }
+      } else {
+        // Hands-off pause: Windkessel diastolic runoff decays AoD exponentially toward resting venous equilibrium
+        aod += ((aodRest - aod) / FR_WINDKESSEL_TAU_SEC) * dt;
+        rap += (rapBaseline - rap) * Math.min(1, dt * 3.5);
+      }
+      prevCompressingStroke = compressingStroke;
+
+      var cpp = Math.max(0, aod - rap);
+      if (cpp > peakCpp) peakCpp = cpp;
+      if (timeToThresholdSec === null && cpp >= 15) timeToThresholdSec = Number(t.toFixed(2));
+      if (postCompression5Cpp === null && t >= fifthCompressionTime && !inPause) {
+        postCompression5Cpp = Number(cpp.toFixed(1));
+      }
+      if (inPause) {
+        if (pauseMinCpp === null || cpp < pauseMinCpp) pauseMinCpp = cpp;
+      } else if (t >= Math.min(fifthCompressionTime, pauseStartSec > 0 ? pauseStartSec * 0.7 : 3) && (pauseDurationSec <= 0 || t < pauseStartSec)) {
+        steadySum += cpp;
+        steadyCount++;
+      }
+
+      samples.push({
+        t: Number(t.toFixed(3)),
+        aod: Number(aod.toFixed(2)),
+        rap: Number(rap.toFixed(2)),
+        cpp: Number(cpp.toFixed(2)),
+        compressing: !inPause,
+        inPause: inPause
+      });
+    }
+
+    var endCpp = samples.length ? samples[samples.length - 1].cpp : 0;
+    var steadyCpp = steadyCount > 0 ? Number((steadySum / steadyCount).toFixed(1)) : Number(peakCpp.toFixed(1));
+    return {
+      samples: samples,
+      rateBpm: rateBpm,
+      depthCm: depthCm,
+      recoilFraction: Number(recoilFraction.toFixed(2)),
+      leanFraction: Number(leanFraction.toFixed(2)),
+      pauseStartSec: pauseStartSec,
+      pauseDurationSec: pauseDurationSec,
+      durationSec: durationSec,
+      sampleRateHz: sampleRateHz,
+      compressionsSimulated: compressionIndex,
+      peakCppMmHg: Number(peakCpp.toFixed(1)),
+      steadyCppMmHg: steadyCpp,
+      postCompression5CppMmHg: postCompression5Cpp != null ? postCompression5Cpp : Number(endCpp.toFixed(1)),
+      pauseMinCppMmHg: pauseMinCpp != null ? Number(pauseMinCpp.toFixed(1)) : null,
+      endCppMmHg: Number(endCpp.toFixed(1)),
+      reachesPerfusionThreshold: peakCpp >= 15,
+      thresholdMmHg: 15,
+      targetMmHg: 20,
+      timeToThresholdSec: timeToThresholdSec,
+      tauSec: FR_WINDKESSEL_TAU_SEC,
+      disclaimer: FR_TELEMETRY_DISCLAIMER
+    };
+  }
+
+  function frGauss(x, mu, sigma) {
+    var z = (x - mu) / sigma;
+    return Math.exp(-0.5 * z * z);
+  }
+
+  // Deterministic realistic synthetic ECG strip generator for AED training.
+  function generateEcgWaveform(rhythmId, durationSec, sampleRateHz) {
+    var id = FR_ECG_RHYTHMS[rhythmId] ? rhythmId : 'vf';
+    var meta = FR_ECG_RHYTHMS[id];
+    var dur = frClampNum(durationSec, 1, 15, 6);
+    var fs = frClampNum(sampleRateHz, 40, 250, 120);
+    var count = Math.max(10, Math.round(dur * fs));
+    var samples = [];
+    var sumSq = 0;
+    var maxAbs = 0;
+
+    for (var i = 0; i <= count; i++) {
+      var t = i / fs;
+      var mv = 0;
+      if (id === 'nsr' || id === 'pea') {
+        var period = 60 / meta.hrBpm;
+        var ph = (t % period) / period;
+        var ampScale = id === 'pea' ? 0.72 : 1.0;
+        var pWave = 0.14 * frGauss(ph, 0.14, 0.032);
+        var qWave = -0.12 * frGauss(ph, 0.255, 0.009);
+        var rWave = 1.15 * frGauss(ph, 0.28, 0.012);
+        var sWave = -0.22 * frGauss(ph, 0.305, 0.011);
+        var tWave = 0.28 * frGauss(ph, 0.50, 0.055);
+        mv = ampScale * (pWave + qWave + rWave + sWave + tWave);
+      } else if (id === 'pvt') {
+        // Rapid monomorphic wide-complex ventricular tachycardia (~180 bpm)
+        var vtPeriod = 60 / meta.hrBpm;
+        var vph = (t % vtPeriod) / vtPeriod;
+        var wideR = 1.18 * frGauss(vph, 0.26, 0.095);
+        var broadS = -0.62 * frGauss(vph, 0.56, 0.11);
+        var notch = 0.18 * Math.sin(2 * Math.PI * vph * 2);
+        mv = wideR + broadS + notch * 0.35;
+      } else if (id === 'vf') {
+        // Chaotic irregular polymorphic ventricular fibrillation (inharmonic oscillators + envelope)
+        var env = 0.62 + 0.38 * Math.sin(2 * Math.PI * 0.43 * t + 0.5) * Math.cos(2 * Math.PI * 0.19 * t);
+        mv = env * (
+          0.34 * Math.sin(2 * Math.PI * 4.35 * t + 0.4 * Math.sin(2 * Math.PI * 1.1 * t)) +
+          0.26 * Math.sin(2 * Math.PI * 6.82 * t + 1.3) +
+          0.19 * Math.sin(2 * Math.PI * 9.47 * t + 2.1) +
+          0.14 * Math.sin(2 * Math.PI * 2.91 * t + 0.7)
+        );
+      } else {
+        // Asystole: near-flat isoelectric line with minute electrode drift (< 0.035 mV)
+        mv = 0.018 * Math.sin(2 * Math.PI * 0.35 * t + 0.4) + 0.009 * Math.cos(2 * Math.PI * 0.82 * t);
+      }
+      var rounded = Number(mv.toFixed(4));
+      var absV = Math.abs(rounded);
+      if (absV > maxAbs) maxAbs = absV;
+      sumSq += rounded * rounded;
+      samples.push({ t: Number(t.toFixed(4)), mv: rounded });
+    }
+
+    return {
+      id: meta.id,
+      label: meta.label,
+      shortLabel: meta.shortLabel,
+      shockable: meta.shockable,
+      hasMechanicalPulse: meta.hasMechanicalPulse,
+      hrBpm: meta.hrBpm,
+      aedPrompt: meta.aedPrompt,
+      summary: meta.summary,
+      disclaimer: FR_TELEMETRY_DISCLAIMER,
+      durationSec: dur,
+      sampleRateHz: fs,
+      peakAmplitudeMv: Number(maxAbs.toFixed(3)),
+      rmsAmplitudeMv: Number(Math.sqrt(sumSq / samples.length).toFixed(3)),
+      samples: samples
+    };
+  }
+
+  function evaluateShockToCprPause(pauseSec) {
+    var sec = Math.max(0, Number(pauseSec) || 0);
+    var retentionPct = Math.round(Math.exp(-sec / FR_WINDKESSEL_TAU_SEC) * 100);
+    if (sec <= 5) {
+      return {
+        pauseSec: Number(sec.toFixed(1)),
+        status: 'optimal',
+        ok: true,
+        estimatedCppRetentionPct: retentionPct,
+        headline: 'Optimal peri-shock pause (' + sec.toFixed(1) + ' s ≤ 5 s)',
+        feedback: 'Resuming compressions immediately preserves aortic diastolic pressure and keeps myocardial perfusion high.'
+      };
+    }
+    if (sec <= 10) {
+      return {
+        pauseSec: Number(sec.toFixed(1)),
+        status: 'acceptable',
+        ok: true,
+        estimatedCppRetentionPct: retentionPct,
+        headline: 'Within AHA limit (' + sec.toFixed(1) + ' s ≤ 10 s) — trim closer to 5 s',
+        feedback: 'CPP is already dropping rapidly (~' + retentionPct + '% retained). Hover hands ready as soon as "CLEAR!" finishes and push the instant the shock lands.'
+      };
+    }
+    return {
+      pauseSec: Number(sec.toFixed(1)),
+      status: 'critical',
+      ok: false,
+      estimatedCppRetentionPct: retentionPct,
+      headline: 'Pause too long (' + sec.toFixed(1) + ' s > 10 s AHA limit)',
+      feedback: 'Coronary perfusion pressure collapses toward 0 mmHg (~' + retentionPct + '% retained). Restarting blood flow will cost another 5–6 compressions.'
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloFirstResponseTelemetry = {
+      MAX_DPR: 2.5,
+      DISCLAIMER: FR_TELEMETRY_DISCLAIMER,
+      RHYTHMS: FR_ECG_RHYTHMS,
+      RHYTHM_ORDER: FR_ECG_RHYTHM_ORDER,
+      clampDpr: frClampDpr,
+      simulateCprHemodynamics: simulateCprHemodynamics,
+      generateEcgWaveform: generateEcgWaveform,
+      evaluateShockToCprPause: evaluateShockToCprPause
+    };
+  }
+
+  // Module-scope HiDPI Canvas2D + ResizeObserver CPR & AED Telemetry Monitor.
+  // Lives outside StemLab.registerTool().render so switching views NEVER alters
+  // the host hook count (Rules-of-Hooks invariant).
+  function FirstResponseTelemetryMonitor(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var initialRhythm = FR_ECG_RHYTHMS[props.initialRhythm] ? props.initialRhythm : 'vf';
+    var initialRate = frClampNum(props.rateBpm, 60, 160, 110);
+    var initialPause = frClampNum(props.initialPauseSec, 0, 12, 6);
+
+    var rhythmPair = React.useState(initialRhythm), rhythm = rhythmPair[0], setRhythm = rhythmPair[1];
+    var ratePair = React.useState(initialRate), rateBpm = ratePair[0], setRateBpm = ratePair[1];
+    var depthPair = React.useState(5.5), depthCm = depthPair[0], setDepthCm = depthPair[1];
+    var recoilPair = React.useState(100), recoilPct = recoilPair[0], setRecoilPct = recoilPair[1];
+    var pausePair = React.useState(initialPause), pauseSec = pausePair[0], setPauseSec = pausePair[1];
+
+    var wrapRef = React.useRef(null);
+    var ecgCanvasRef = React.useRef(null);
+    var cppCanvasRef = React.useRef(null);
+    var widthPair = React.useState(560), canvasWidth = widthPair[0], setCanvasWidth = widthPair[1];
+
+    React.useEffect(function () {
+      if (props.syncRhythm && FR_ECG_RHYTHMS[props.syncRhythm]) setRhythm(props.syncRhythm);
+    }, [props.syncRhythm]);
+
+    React.useEffect(function () {
+      if (typeof props.rateBpm === 'number' && Number.isFinite(props.rateBpm)) {
+        setRateBpm(frClampNum(props.rateBpm, 60, 160, 110));
+      }
+    }, [props.rateBpm]);
+
+    var ecgData = React.useMemo(function () {
+      return generateEcgWaveform(rhythm, 6, 120);
+    }, [rhythm]);
+
+    var hemoData = React.useMemo(function () {
+      return simulateCprHemodynamics({
+        rateBpm: rateBpm,
+        depthCm: depthCm,
+        recoilFraction: recoilPct / 100,
+        pauseStartSec: 6.5,
+        pauseDurationSec: pauseSec,
+        durationSec: 20,
+        sampleRateHz: 20
+      });
+    }, [rateBpm, depthCm, recoilPct, pauseSec]);
+
+    var pauseEval = React.useMemo(function () {
+      return evaluateShockToCprPause(pauseSec);
+    }, [pauseSec]);
+
+    React.useEffect(function () {
+      var host = wrapRef.current;
+      if (!host) return;
+      function measure() {
+        var rect = typeof host.getBoundingClientRect === 'function' ? host.getBoundingClientRect() : null;
+        var nextW = Math.max(260, Math.round((rect && rect.width) || host.clientWidth || 560));
+        setCanvasWidth(function (prev) { return Math.abs(prev - nextW) > 2 ? nextW : prev; });
+      }
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure);
+        ro.observe(host);
+        return function () { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('resize', measure);
+        return function () { window.removeEventListener('resize', measure); };
+      }
+    }, []);
+
+    React.useEffect(function () {
+      var dpr = frClampDpr();
+      var w = Math.max(260, canvasWidth);
+
+      // 1) Draw AED ECG Rhythm Strip
+      var ecgEl = ecgCanvasRef.current;
+      if (ecgEl) {
+        var ecgH = 118;
+        ecgEl.width = Math.round(w * dpr);
+        ecgEl.height = Math.round(ecgH * dpr);
+        if (ecgEl.setAttribute) ecgEl.setAttribute('data-fr-dpr', String(dpr));
+        try {
+          var ctx1 = ecgEl.getContext('2d');
+          if (ctx1) {
+            if (typeof ctx1.setTransform === 'function') ctx1.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx1.fillStyle = '#061318';
+            ctx1.fillRect(0, 0, w, ecgH);
+            // Millimeter-style ECG grid
+            ctx1.strokeStyle = 'rgba(34,197,94,0.14)';
+            ctx1.lineWidth = 1;
+            for (var gx = 0; gx < w; gx += 16) {
+              ctx1.beginPath(); ctx1.moveTo(gx + 0.5, 0); ctx1.lineTo(gx + 0.5, ecgH); ctx1.stroke();
+            }
+            for (var gy = 0; gy < ecgH; gy += 16) {
+              ctx1.beginPath(); ctx1.moveTo(0, gy + 0.5); ctx1.lineTo(w, gy + 0.5); ctx1.stroke();
+            }
+            // Isoelectric baseline
+            var midY = Math.round(ecgH * 0.58);
+            ctx1.strokeStyle = 'rgba(148,163,184,0.28)';
+            ctx1.beginPath(); ctx1.moveTo(0, midY + 0.5); ctx1.lineTo(w, midY + 0.5); ctx1.stroke();
+            // Phosphor ECG trace
+            var traceColor = ecgData.shockable ? '#fb7185' : (ecgData.id === 'nsr' ? '#34d399' : '#fbbf24');
+            ctx1.strokeStyle = traceColor;
+            ctx1.lineWidth = 2;
+            ctx1.beginPath();
+            for (var i = 0; i < ecgData.samples.length; i++) {
+              var s = ecgData.samples[i];
+              var px = (s.t / ecgData.durationSec) * (w - 16) + 8;
+              var py = midY - s.mv * 34;
+              if (i === 0) ctx1.moveTo(px, py);
+              else ctx1.lineTo(px, py);
+            }
+            ctx1.stroke();
+            // Header overlay text
+            ctx1.fillStyle = '#e2e8f0';
+            ctx1.font = '700 12px system-ui, -apple-system, sans-serif';
+            ctx1.fillText('LEAD II · ' + ecgData.label, 10, 17);
+            ctx1.fillStyle = traceColor;
+            var tag = ecgData.shockable ? 'SHOCKABLE' : (ecgData.id === 'nsr' ? 'SINUS REFERENCE' : 'NON-SHOCKABLE');
+            var tw = typeof ctx1.measureText === 'function' ? ctx1.measureText(tag).width : 100;
+            ctx1.fillText(tag, Math.max(10, w - tw - 10), 17);
+          }
+        } catch (ignore) {}
+      }
+
+      // 2) Draw 2-Compartment Windkessel Coronary Perfusion Pressure (CPP) Curve
+      var cppEl = cppCanvasRef.current;
+      if (cppEl) {
+        var cppH = 148;
+        cppEl.width = Math.round(w * dpr);
+        cppEl.height = Math.round(cppH * dpr);
+        if (cppEl.setAttribute) cppEl.setAttribute('data-fr-dpr', String(dpr));
+        try {
+          var ctx2 = cppEl.getContext('2d');
+          if (ctx2) {
+            if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx2.fillStyle = '#07111f';
+            ctx2.fillRect(0, 0, w, cppH);
+            var padL = 38, padR = 12, padT = 24, padB = 22;
+            var plotW = Math.max(80, w - padL - padR);
+            var plotH = Math.max(40, cppH - padT - padB);
+            var maxMmHg = 45;
+            var xOf = function (tSec) { return padL + (tSec / hemoData.durationSec) * plotW; };
+            var yOf = function (mmHg) { return padT + plotH - (Math.min(maxMmHg, Math.max(0, mmHg)) / maxMmHg) * plotH; };
+
+            // Shaded hands-off pause zone
+            if (hemoData.pauseDurationSec > 0) {
+              var px1 = xOf(hemoData.pauseStartSec);
+              var px2 = xOf(Math.min(hemoData.durationSec, hemoData.pauseStartSec + hemoData.pauseDurationSec));
+              ctx2.fillStyle = 'rgba(239,68,68,0.16)';
+              ctx2.fillRect(px1, padT, Math.max(2, px2 - px1), plotH);
+              ctx2.fillStyle = '#fca5a5';
+              ctx2.font = '700 11px system-ui, sans-serif';
+              ctx2.fillText('Hands-off ' + hemoData.pauseDurationSec.toFixed(0) + 's', Math.min(w - 92, px1 + 4), padT + 12);
+            }
+
+            // Y-axis ticks & grid (0, 15, 30, 45 mmHg)
+            ctx2.font = '600 11px ui-monospace, monospace';
+            [0, 15, 30, 45].forEach(function (val) {
+              var y = yOf(val);
+              ctx2.strokeStyle = val === 15 ? 'rgba(250,204,21,0.75)' : 'rgba(148,163,184,0.2)';
+              ctx2.lineWidth = val === 15 ? 1.5 : 1;
+              if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash(val === 15 ? [5, 4] : []);
+              ctx2.beginPath(); ctx2.moveTo(padL, y); ctx2.lineTo(w - padR, y); ctx2.stroke();
+              ctx2.fillStyle = val === 15 ? '#fde047' : '#94a3b8';
+              ctx2.fillText(String(val), 6, y + 4);
+            });
+            if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+            // Plot AoD (subtle sky), RAP (subtle amber), and CPP (bold cyan/emerald)
+            var drawSeries = function (key, color, lw) {
+              ctx2.strokeStyle = color;
+              ctx2.lineWidth = lw;
+              ctx2.beginPath();
+              for (var j = 0; j < hemoData.samples.length; j++) {
+                var sx = xOf(hemoData.samples[j].t);
+                var sy = yOf(hemoData.samples[j][key]);
+                if (j === 0) ctx2.moveTo(sx, sy);
+                else ctx2.lineTo(sx, sy);
+              }
+              ctx2.stroke();
+            };
+            drawSeries('aod', 'rgba(96,165,250,0.55)', 1.5);
+            drawSeries('rap', 'rgba(251,191,36,0.65)', 1.5);
+            drawSeries('cpp', '#2dd4bf', 2.6);
+
+            // Title & legend
+            ctx2.fillStyle = '#e2e8f0';
+            ctx2.font = '700 12px system-ui, -apple-system, sans-serif';
+            ctx2.fillText('Windkessel Perfusion · CPP = AoD − RAP (mmHg)', padL, 15);
+            ctx2.fillStyle = '#94a3b8';
+            ctx2.font = '600 11px system-ui, sans-serif';
+            ctx2.fillText('0s', padL, cppH - 6);
+            ctx2.fillText('10s', xOf(10) - 8, cppH - 6);
+            ctx2.fillText('20s · Dashed = 15 mmHg threshold', Math.max(padL + 60, w - 186), cppH - 6);
+          }
+        } catch (ignore) {}
+      }
+    }, [canvasWidth, ecgData, hemoData]);
+
+    var btnStyle = function (active, accentHex) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: '1px solid ' + (active ? (accentHex || '#38bdf8') : '#334155'),
+        background: active ? (accentHex || '#0369a1') : '#0f172a',
+        color: active ? '#ffffff' : '#e2e8f0'
+      };
+    };
+
+    var pauseToneColor = pauseEval.status === 'optimal' ? '#22c55e' : (pauseEval.status === 'acceptable' ? '#f59e0b' : '#ef4444');
+
+    return h('section', {
+      'data-fr-telemetry-monitor': 'true',
+      'aria-labelledby': 'fr-telemetry-monitor-heading',
+      style: {
+        marginTop: 14,
+        marginBottom: 14,
+        padding: 14,
+        borderRadius: 12,
+        background: '#0b1426',
+        border: '1px solid #334155',
+        color: '#f1f5f9'
+      }
+    },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap', marginBottom: 10 } },
+        h('div', null,
+          h('h3', { id: 'fr-telemetry-monitor-heading', style: { margin: '0 0 4px', fontSize: 15, fontWeight: 800, color: '#f8fafc' } }, 'Live CPR Hemodynamics & AED ECG Telemetry'),
+          h('div', { 'data-fr-telemetry-disclaimer': 'true', style: { fontSize: 12, fontWeight: 700, color: '#fde68a' } }, FR_TELEMETRY_DISCLAIMER)
+        ),
+        h('span', {
+          'data-fr-rhythm-badge': ecgData.shockable ? 'shockable' : 'non-shockable',
+          style: {
+            padding: '5px 10px',
+            borderRadius: 999,
+            fontSize: 12,
+            fontWeight: 800,
+            background: ecgData.shockable ? '#7f1d1d' : (ecgData.id === 'nsr' ? '#064e3b' : '#451a03'),
+            color: ecgData.shockable ? '#fecaca' : (ecgData.id === 'nsr' ? '#a7f3d0' : '#fde68a'),
+            border: '1px solid ' + (ecgData.shockable ? '#ef4444' : (ecgData.id === 'nsr' ? '#10b981' : '#f59e0b'))
+          }
+        }, ecgData.shockable ? 'SHOCKABLE RHYTHM' : (ecgData.id === 'nsr' ? 'SINUS REFERENCE' : 'NON-SHOCKABLE RHYTHM'))
+      ),
+
+      // 5-Rhythm AED ECG Selector (all minHeight: 44)
+      h('div', { role: 'group', 'aria-labelledby': 'fr-telemetry-monitor-heading', style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        FR_ECG_RHYTHM_ORDER.map(function (rid) {
+          var item = FR_ECG_RHYTHMS[rid];
+          var active = rhythm === rid;
+          return h('button', {
+            key: rid,
+            type: 'button',
+            'data-fr-focusable': true,
+            'data-fr-ecg-rhythm': rid,
+            'aria-pressed': active ? 'true' : 'false',
+            onClick: function () { setRhythm(rid); frAnnounce(item.label + '. ' + item.aedPrompt); },
+            style: btnStyle(active, item.shockable ? '#b91c1c' : (rid === 'nsr' ? '#047857' : '#b45309'))
+          }, item.shortLabel);
+        })
+      ),
+
+      // HiDPI Canvas2D Wrapper (observed via ResizeObserver)
+      h('div', { ref: wrapRef, style: { display: 'flex', flexDirection: 'column', gap: 8, width: '100%' } },
+        h('canvas', {
+          ref: ecgCanvasRef,
+          'data-fr-ecg-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': 'fr-telemetry-monitor-heading fr-ecg-status-caption',
+          style: { display: 'block', width: '100%', height: 118, borderRadius: 8, border: '1px solid #1e293b' }
+        }),
+        h('div', {
+          id: 'fr-ecg-status-caption',
+          role: 'status',
+          'aria-live': 'polite',
+          style: { padding: '8px 10px', borderRadius: 8, background: '#111d33', border: '1px solid #334155', fontSize: 12, lineHeight: 1.5, color: '#e2e8f0' }
+        },
+          h('strong', { style: { color: ecgData.shockable ? '#fca5a5' : '#fde68a' } }, ecgData.aedPrompt),
+          h('div', { style: { color: '#cbd5e1', marginTop: 3 } }, ecgData.summary)
+        ),
+        h('canvas', {
+          ref: cppCanvasRef,
+          'data-fr-cpp-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': 'fr-telemetry-monitor-heading fr-cpp-metrics-caption',
+          style: { display: 'block', width: '100%', height: 148, borderRadius: 8, border: '1px solid #1e293b' }
+        })
+      ),
+
+      // Live Hemodynamic Metrics
+      h('div', { id: 'fr-cpp-metrics-caption', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 8, marginTop: 10 } },
+        h('div', { style: { padding: '8px 10px', borderRadius: 8, background: '#111d33', border: '1px solid #334155' } },
+          h('div', { style: { fontSize: 12, color: '#94a3b8' } }, 'After 5–6 pushes'),
+          h('div', { 'data-fr-cpp-steady': String(hemoData.postCompression5CppMmHg), style: { fontSize: 17, fontWeight: 800, color: hemoData.postCompression5CppMmHg >= 15 ? '#34d399' : '#fbbf24' } }, hemoData.postCompression5CppMmHg + ' mmHg')
+        ),
+        h('div', { style: { padding: '8px 10px', borderRadius: 8, background: '#111d33', border: '1px solid #334155' } },
+          h('div', { style: { fontSize: 12, color: '#94a3b8' } }, 'Peak CPP'),
+          h('div', { 'data-fr-cpp-peak': String(hemoData.peakCppMmHg), style: { fontSize: 17, fontWeight: 800, color: hemoData.reachesPerfusionThreshold ? '#2dd4bf' : '#f87171' } }, hemoData.peakCppMmHg + ' mmHg')
+        ),
+        h('div', { style: { padding: '8px 10px', borderRadius: 8, background: '#111d33', border: '1px solid #334155' } },
+          h('div', { style: { fontSize: 12, color: '#94a3b8' } }, 'Pause low CPP'),
+          h('div', { 'data-fr-cpp-pause-min': hemoData.pauseMinCppMmHg != null ? String(hemoData.pauseMinCppMmHg) : 'none', style: { fontSize: 17, fontWeight: 800, color: hemoData.pauseMinCppMmHg != null && hemoData.pauseMinCppMmHg < 10 ? '#f87171' : '#e2e8f0' } }, hemoData.pauseMinCppMmHg != null ? hemoData.pauseMinCppMmHg + ' mmHg' : 'No pause')
+        ),
+        h('div', { style: { padding: '8px 10px', borderRadius: 8, background: '#111d33', border: '1px solid #334155' } },
+          h('div', { style: { fontSize: 12, color: '#94a3b8' } }, 'Peri-shock retention'),
+          h('div', { style: { fontSize: 17, fontWeight: 800, color: pauseToneColor } }, pauseEval.estimatedCppRetentionPct + '%')
+        )
+      ),
+
+      // Quick Hemodynamic Scenario Presets (all minHeight: 44)
+      h('div', { role: 'group', 'aria-labelledby': 'fr-telemetry-monitor-heading', style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        h('button', { type: 'button', 'data-fr-focusable': true, 'data-fr-hemo-preset': 'optimal',
+          onClick: function () { setRateBpm(110); setDepthCm(5.5); setRecoilPct(100); setPauseSec(0); },
+          style: btnStyle(rateBpm === 110 && depthCm === 5.5 && recoilPct === 100 && pauseSec === 0, '#047857')
+        }, 'Textbook CPR (110 bpm · 5.5 cm)'),
+        h('button', { type: 'button', 'data-fr-focusable': true, 'data-fr-hemo-preset': 'pause8',
+          onClick: function () { setRateBpm(110); setDepthCm(5.5); setRecoilPct(100); setPauseSec(8); },
+          style: btnStyle(pauseSec === 8 && recoilPct === 100, '#b91c1c')
+        }, '8s Hands-Off Pause'),
+        h('button', { type: 'button', 'data-fr-focusable': true, 'data-fr-hemo-preset': 'leaning',
+          onClick: function () { setRateBpm(110); setDepthCm(5.5); setRecoilPct(35); setPauseSec(0); },
+          style: btnStyle(recoilPct === 35, '#b45309')
+        }, 'Incomplete Recoil / Leaning'),
+        h('button', { type: 'button', 'data-fr-focusable': true, 'data-fr-hemo-preset': 'shockresume',
+          onClick: function () { setRhythm('vf'); setRateBpm(110); setDepthCm(5.5); setRecoilPct(100); setPauseSec(4); },
+          style: btnStyle(rhythm === 'vf' && pauseSec === 4, '#0369a1')
+        }, 'VF Shock → 4s Resume')
+      ),
+
+      // Interactive Windkessel Sliders
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 10, marginTop: 10 } },
+        h('label', { style: { display: 'block', fontSize: 12, color: '#cbd5e1' } },
+          'Rate: ', h('strong', { style: { color: '#f8fafc' } }, rateBpm + ' bpm'),
+          h('input', { type: 'range', min: 70, max: 145, step: 5, value: rateBpm,
+            onChange: function (e) { setRateBpm(Number(e.target.value)); }, style: { width: '100%', minHeight: 36, accentColor: '#2dd4bf' } })
+        ),
+        h('label', { style: { display: 'block', fontSize: 12, color: '#cbd5e1' } },
+          'Depth: ', h('strong', { style: { color: '#f8fafc' } }, depthCm.toFixed(1) + ' cm'),
+          h('input', { type: 'range', min: 2, max: 6.5, step: 0.5, value: depthCm,
+            onChange: function (e) { setDepthCm(Number(e.target.value)); }, style: { width: '100%', minHeight: 36, accentColor: '#2dd4bf' } })
+        ),
+        h('label', { style: { display: 'block', fontSize: 12, color: '#cbd5e1' } },
+          'Chest Recoil: ', h('strong', { style: { color: '#f8fafc' } }, recoilPct + '%'),
+          h('input', { type: 'range', min: 25, max: 100, step: 5, value: recoilPct,
+            onChange: function (e) { setRecoilPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 36, accentColor: '#fbbf24' } })
+        ),
+        h('label', { style: { display: 'block', fontSize: 12, color: '#cbd5e1' } },
+          'Shock-to-CPR Pause: ', h('strong', { style: { color: pauseToneColor } }, pauseSec + ' s'),
+          h('input', { type: 'range', min: 0, max: 12, step: 1, value: pauseSec,
+            onChange: function (e) { setPauseSec(Number(e.target.value)); }, style: { width: '100%', minHeight: 36, accentColor: pauseToneColor } })
+        )
+      ),
+
+      // Shock-to-Resume-CPR Pause Feedback
+      h('div', {
+        'data-fr-pause-feedback': pauseEval.status,
+        style: {
+          marginTop: 10,
+          padding: '8px 10px',
+          borderRadius: 8,
+          background: '#111d33',
+          borderLeft: '4px solid ' + pauseToneColor,
+          fontSize: 12,
+          lineHeight: 1.5,
+          color: '#e2e8f0'
+        }
+      },
+        h('strong', { style: { color: pauseToneColor } }, pauseEval.headline + ': '),
+        pauseEval.feedback
+      )
+    );
+  }
 
   // ── Live-region announcers (rate-limited; mirror RoadReady pattern) ──
   var _frPoliteTimer = null, _frAssertTimer = null;
@@ -6149,6 +6902,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   __alloT('stem.firstresponse.fatigue_alone_why', ' Tiring compressions still move blood; stopped compressions move none. Keep going until EMS takes over.'))
               )),
 
+            h(FirstResponseTelemetryMonitor, {
+              React: React,
+              rateBpm: practiceRunning && live.enoughData ? live.medianBpm : bpm,
+              initialRhythm: 'vf',
+              initialPauseSec: 6
+            }),
+
             h('div', { style: { padding: 12, borderRadius: 10, background: T.cardAlt, border: '1px solid ' + T.border, fontSize: 11, color: T.dim, lineHeight: 1.55 } },
               __alloT('stem.firstresponse.you_re_practicing_rhythm_and_continuity', 'You’re practicing rhythm and continuity only — depth (about 2 inches on an adult) and full chest recoil also matter, and you can’t practice those on a screen. Get hands-on at '),
               h('a', { href: 'https://www.redcross.org/take-a-class', target: '_blank', rel: 'noopener noreferrer', style: { color: T.link, textDecoration: 'underline' } }, 'redcross.org'),
@@ -6259,7 +7019,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   style: btnPrimary({ padding: '6px 14px', fontSize: 12, opacity: branchNeeded ? 0.5 : 1, cursor: branchNeeded ? 'not-allowed' : 'pointer' })
                 }, aedStep < STEPS.length - 1 ? __alloT('stem.firstresponse.next_arrow', 'Next →') : __alloT('stem.firstresponse.finish_check', 'Finish ✓'))
               )
-            )
+            ),
+            h(FirstResponseTelemetryMonitor, {
+              React: React,
+              rateBpm: bpm,
+              initialRhythm: aedShockBranch === 'noshock' ? 'pea' : 'vf',
+              syncRhythm: aedShockBranch === 'noshock' ? 'pea' : (aedShockBranch === 'shock' ? 'vf' : null),
+              initialPauseSec: 4
+            })
           );
         }
 
@@ -10129,6 +10896,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   __alloT('stem.firstresponse.b3d_rec_done_body', 'The recovery position buys a protected airway; it does not end the emergency. Stay with them, keep checking that breathing is still normal, and if it stops or turns to gasping, roll them onto their back and start compressions straight away.'),
                   'ok')
               )
+            )
+          ),
+          (tab === 'depth' || tab === 'coach' || tab === 'aed') && h('details', {
+            'data-fr-body3d-telemetry-drawer': 'true',
+            style: { marginTop: 14, borderRadius: 10, border: '1px solid ' + T.border, background: T.card }
+          },
+            h('summary', { style: { minHeight: 44, padding: '10px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 800, color: T.text, display: 'flex', alignItems: 'center' } },
+              '📈 Live CPR Hemodynamics (CPP) & AED ECG Telemetry Monitor'),
+            h('div', { style: { padding: '0 12px 12px' } },
+              h(FirstResponseTelemetryMonitor, {
+                React: React,
+                rateBpm: coachBpm,
+                initialRhythm: tab === 'aed' ? 'vf' : 'pvt',
+                initialPauseSec: tab === 'aed' ? 4 : 6
+              })
             )
           )
         );

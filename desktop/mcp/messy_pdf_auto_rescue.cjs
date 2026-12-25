@@ -431,6 +431,45 @@ function attemptPdfTableRescue(opts = {}) {
       complianceClaim: false,
     };
   }
+  const maxPdfBytes = Number.isFinite(Number(o.maxPdfBytes)) && Number(o.maxPdfBytes) > 0
+    ? Number(o.maxPdfBytes)
+    : 128 * 1024 * 1024;
+  try {
+    const ls = fs.lstatSync(pdfPath);
+    if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxPdfBytes) {
+      return {
+        rescued: false,
+        reason: 'pdf_rejected_unsafe',
+        beforeTables,
+        afterTables: beforeTables,
+        tablesAdded: 0,
+        reasonsBefore,
+        reasonsAfter: reasonsBefore,
+        heuristicsBefore,
+        heuristicsAfter: heuristicsBefore,
+        html,
+        gateStatus: 'UNCHANGED',
+        advisoryOnly: true,
+        complianceClaim: false,
+      };
+    }
+  } catch (_) {
+    return {
+      rescued: false,
+      reason: 'pdf_not_found',
+      beforeTables,
+      afterTables: beforeTables,
+      tablesAdded: 0,
+      reasonsBefore,
+      reasonsAfter: reasonsBefore,
+      heuristicsBefore,
+      heuristicsAfter: heuristicsBefore,
+      html,
+      gateStatus: 'UNCHANGED',
+      advisoryOnly: true,
+      complianceClaim: false,
+    };
+  }
 
   const pyRes = runOfflinePdfPlumber(pdfPath, o.pythonBin, timeoutMs, maxTables);
   if (!pyRes.ok) {

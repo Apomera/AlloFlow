@@ -362,7 +362,7 @@
             );
             })
           ),
-          h('span', { className: 'sel-badge', style: { marginLeft: '8px', fontSize: '10px', color: SKY_DARK, fontWeight: 700, whiteSpace: 'nowrap', background: _trC('#e0f2fe'), padding: '2px 8px', borderRadius: '10px', flexShrink: 0 } }, exploredCount + '/' + TABS.length),
+          h('span', { className: 'sel-badge', style: { marginLeft: '8px', fontSize: '0.75rem', color: SKY_DARK, fontWeight: 700, whiteSpace: 'nowrap', background: _trC('#e0f2fe'), padding: '2px 8px', borderRadius: '10px', flexShrink: 0 } }, exploredCount + '/' + TABS.length),
           h('button', {
             type: 'button',
             onClick: function() { upd('soundEnabled', !soundEnabled); announceTR(soundEnabled ? 'Sounds muted.' : 'Sounds enabled.'); },
@@ -427,7 +427,7 @@
               },
                 h('div', { 'aria-hidden': 'true', style: { fontSize: '24px', marginBottom: '4px' } }, ct.icon),
                 h('div', { style: { fontSize: '12px', fontWeight: 700, color: isSelected ? SKY_INK : _trC('#374151') } }, ct.label),
-                h('div', { style: { fontSize: '10px', color: _trC('#475569'), marginTop: '2px' } }, ct.desc)
+                h('div', { style: { fontSize: '0.75rem', color: _trC('#475569'), marginTop: '2px' } }, ct.desc)
               );
             })
           ),
@@ -445,7 +445,7 @@
               placeholder: band === 'elementary' ? 'I feel... because...' : 'What happened, how it affects you, what\u2019s hardest about it...',
               style: { background: _trC('#fff'), color: _trC('#0f172a'), width: '100%', border: '1px solid ' + (_trCHC ? '#ffff00' : '#bae6fd'), borderRadius: '8px', padding: '10px', fontSize: '13px', fontFamily: 'inherit', resize: 'vertical', minHeight: '80px', boxSizing: 'border-box' }
             }),
-            h('p', { style: { fontSize: '11px', color: _trC('#475569'), margin: '6px 0 0', fontStyle: 'italic' } },
+            h('p', { style: { fontSize: '0.75rem', color: _trC('#475569'), margin: '6px 0 0', fontStyle: 'italic' } },
               '\uD83D\uDD12 This stays private. Only you can see what you write here.')
           )
         );
@@ -487,7 +487,7 @@
               },
                 isMyPhase && h('div', { 'aria-hidden': 'true', style: { position: 'absolute', top: '-8px', right: '-4px', fontSize: '14px' } }, '\uD83D\uDCCD'),
                 h('div', { 'aria-hidden': 'true', style: { fontSize: '24px', marginBottom: '4px' } }, p.emoji),
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: _trC('#374151') } }, p.phase)
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: _trC('#374151') } }, p.phase)
               );
             })
           ),
@@ -541,7 +541,7 @@
             h('p', { style: { fontSize: '13px', color: _trC('#94a3b8'), margin: 0 } }, 'Real stories about navigating transitions. You\u2019re not the first to walk this path.')
           ),
           h('div', { style: { background: _trC('#fff'), borderRadius: '16px', padding: '24px', border: '1px solid #e5e7eb', boxShadow: '0 4px 20px rgba(0,0,0,0.06)', marginBottom: '16px' } },
-            storyType && h('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', background: SKY_LIGHT, padding: '3px 10px', borderRadius: '20px', fontSize: '10px', fontWeight: 600, color: SKY_INK, marginBottom: '10px' } },
+            storyType && h('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', background: SKY_LIGHT, padding: '3px 10px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 600, color: SKY_INK, marginBottom: '10px' } },
               storyType.icon, ' ', storyType.label
             ),
             h('h4', { style: { fontSize: '16px', fontWeight: 800, color: _trC('#1f2937'), margin: '0 0 10px' } }, currentStory.name),
@@ -658,7 +658,7 @@
                       type: 'button',
                       onClick: function() { upd('anchors', anchors.filter(function(a, i) { return (a && typeof a === 'object' && a.id) ? a.id !== aId : i !== aIdx; })); announceTR('Removed anchor.'); },
                       'aria-label': __alloT('sel.transitions.a11y_remove_anchor', "Remove anchor"),
-                      style: { minWidth: 24, minHeight: 24, background: _trC('#fee2e2'), border: '1px solid #fca5a5', borderRadius: '4px', cursor: 'pointer', color: _trC('#991b1b'), fontSize: '10px', padding: '2px 6px' }
+                      style: { minWidth: 24, minHeight: 24, background: _trC('#fee2e2'), border: '1px solid #fca5a5', borderRadius: '4px', cursor: 'pointer', color: _trC('#991b1b'), fontSize: '0.75rem', padding: '2px 6px' }
                     }, '\u2715')
                   );
                 })
@@ -859,7 +859,7 @@
             window.SelHub && window.SelHub.renderSafetyDisclosure && window.SelHub.renderSafetyDisclosure(h, band, ctx.activeSessionCode)
           ),
           // Context summary
-          (changeContext || phaseContext) && h('div', { style: { background: SKY_LIGHT, borderRadius: '10px', padding: '8px 12px', marginBottom: '12px', fontSize: '11px', color: SKY_DARK } },
+          (changeContext || phaseContext) && h('div', { style: { background: SKY_LIGHT, borderRadius: '10px', padding: '8px 12px', marginBottom: '12px', fontSize: '0.75rem', color: SKY_DARK } },
             changeContext && h('span', null, changeContext.icon + ' Going through: ' + changeContext.label),
             changeContext && phaseContext && ' \u00b7 ',
             phaseContext && h('span', null, phaseContext.emoji + ' Currently in: ' + phaseContext.phase + ' phase')
@@ -876,7 +876,7 @@
                   border: '1px solid ' + (_trCHC ? '#ffff00' : (isUser ? '#bfdbfe' : '#bae6fd')),
                   fontSize: '13px', lineHeight: 1.6, color: _trC('#1f2937')
                 } },
-                  !isUser && h('div', { style: { fontSize: '10px', fontWeight: 700, color: SKY_INK, marginBottom: '4px' } }, '\uD83C\uDF00 Transition Coach'),
+                  !isUser && h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: SKY_INK, marginBottom: '4px' } }, '\uD83C\uDF00 Transition Coach'),
                   msg.text
                 )
               );
@@ -904,7 +904,7 @@
             }, coachLoading ? '\u23F3' : '\u2728 Send')
           ),
           coachHistory.length === 0 && h('div', { style: { marginTop: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 600, color: _trC('#94a3b8'), marginBottom: '6px' } }, 'You might start with:'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: _trC('#94a3b8'), marginBottom: '6px' } }, 'You might start with:'),
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
               [
                 'I\u2019m scared about the change',

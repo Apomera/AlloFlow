@@ -4626,7 +4626,12 @@ const _hhConfirmAction = async (message, opts = {}) => {
               })));
           } catch (_) { return false; }
       }
-      return typeof window !== 'undefined' && typeof window.confirm === 'function' ? Boolean(window.confirm(message)) : false;
+      if (typeof window !== 'undefined' && typeof window.confirm === 'function' && !__d.isCanvas) {
+          try { return Boolean(window.confirm(message)); } catch (_) { return false; }
+      }
+      try { __d.addToast?.(message, 'warning'); } catch (_) {}
+      try { window.alloAnnounce?.(message); } catch (_) {}
+      return false;
   };
 const disableCanvasRecoveryVault = async () => {
       if (!__d.canvasRecoveryVaultForm.currentPassword) {
@@ -4781,11 +4786,11 @@ const setStorageRetentionPolicy = async (policyId) => {
       ].filter(Boolean).join(' and ');
       if (removalSummary) {
           const confirmMsg = (_alloW2T("host_handlers.ui.switching_to", "Switching to") + " ") + policy.id + (" " + _alloW2T("host_handlers.ui.will_remove", "will remove") + " ") + removalSummary + (" " + _alloW2T("host_handlers.ui.from_this_device_export_anything_important", "from this device. Export anything important first. Continue?"));
-          const confirmed = typeof window !== 'undefined'
-              ? (window.AlloFlowUX && typeof window.AlloFlowUX.confirm === 'function'
-                  ? await window.AlloFlowUX.confirm(confirmMsg, { title: _alloW2T("host_handlers.ui.change_retention_title", "Change device retention?"), confirmText: _alloW2T("host_handlers.ui.continue", "Continue"), danger: true })
-                  : (typeof window.confirm === 'function' ? window.confirm(confirmMsg) : false))
-              : false;
+          const confirmed = await _hhConfirmAction(confirmMsg, {
+              title: _alloW2T("host_handlers.ui.change_retention_title", "Change device retention?"),
+              confirmText: _alloW2T("host_handlers.ui.continue", "Continue"),
+              tone: 'danger',
+          });
           if (!confirmed) return;
       }
       __d.canvasRecoveryMutationInProgressRef.current = true;
@@ -11517,16 +11522,11 @@ const exportCanvasRecoverySnapshot = async (candidate) => {
       if (!snapshot) return;
       if (__d.canvasRecoveryVaultState.enabled) {
           const confirmMessage = (__d.t('storage.export_a_readable_copy_this_file') || 'Export a readable copy? This file will not be encrypted, even though the device recovery workspace is protected.');
-          const confirmed = typeof __d.setConfirmDialog === 'function'
-              ? await new Promise(resolve => __d.setConfirmDialog({
-                  title: 'Export unencrypted copy?',
-                  message: confirmMessage,
-                  confirmText: 'Export copy',
-                  tone: 'warning',
-                  onConfirm: () => resolve(true),
-                  onCancel: () => resolve(false),
-              }))
-              : (typeof window !== 'undefined' && typeof window.confirm === 'function' ? window.confirm(confirmMessage) : false);
+          const confirmed = await _hhConfirmAction(confirmMessage, {
+              title: 'Export unencrypted copy?',
+              confirmText: 'Export copy',
+              tone: 'warning',
+          });
           if (!confirmed) return;
       }
       const project = {

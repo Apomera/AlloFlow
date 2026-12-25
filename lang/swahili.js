@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "Zingatia mwisho -{rime} — maneno ya familia moja hushiriki sauti hiyo ya mwisho.",
     "take_home_player_word_families_di_sound_cue": "Sikiliza sauti ya mwisho ya kila neno kabla ya kuchagua.",
     "take_home_player_word_scramble_slow": "Sikia polepole",
-    "take_home_player_word_scramble_di_retry": "Visanduku vya kijani viko mahali sahihi. Sema neno polepole ili kuweka herufi zilizobaki."
+    "take_home_player_word_scramble_di_retry": "Visanduku vya kijani viko mahali sahihi. Sema neno polepole ili kuweka herufi zilizobaki.",
+    "live_pace_region_aria": "Kudhibiti kasi ya vipengee vya kipindi cha moja kwa moja",
+    "live_pace_on": "Kasi ya Mwalimu: IMEWASHWA",
+    "live_pace_start": "Weka kasi ya darasa pamoja",
+    "live_pace_hint": "Weka kila mwanafunzi aliyeunganishwa kwenye kipengee kile kile cha Sauti za Maneno.",
+    "live_pace_prev_aria": "Kipengee kilichotangulia",
+    "live_pace_select_aria": "Ruka darasa hadi kipengee cha neno",
+    "live_pace_next_aria": "Kipengee kinachofuata",
+    "live_pace_answered": "wamejibu",
+    "live_pace_synced": "Imesawazishwa na darasa",
+    "live_pace_release": "Achilia kwa kasi binafsi",
+    "live_pace_released": "Darasa limeachiliwa kwa mazoezi ya kasi binafsi.",
+    "live_pace_announced": "Darasa limesogezwa hadi kipengee {n} kati ya {total}",
+    "live_pace_reveal": "Onyesha pamoja",
+    "live_pace_revealed": "Imeonyeshwa kwa darasa",
+    "live_pace_revealed_short": "Imeonyeshwa",
+    "live_pace_revealed_announced": "Jibu limeonyeshwa kwa darasa: {word}",
+    "live_pace_hidden_announced": "Jibu limefichwa kwenye skrini za wanafunzi.",
+    "present_pace_on": "Kuweka kasi ya darasa: IMEWASHWA",
+    "present_pace_start": "Weka kasi ya darasa na ubao",
+    "student_paced_waiting": "Kazi nzuri! Inasubiri mwalimu wako aonyeshe kipengee kinachofuata…",
+    "student_paced_following": "Unamfuata mwalimu wako · Kipengee {n} kati ya {total}",
+    "student_paced_following_short": "Unamfuata mwalimu wako",
+    "student_paced_moved": "Mwalimu amesogea hadi kipengee {n} kati ya {total} katika {activity}",
+    "student_paced_moved_short": "Mwalimu amesogea hadi kipengee kinachofuata",
+    "student_paced_check_together": "Angalia pamoja",
+    "student_paced_check_together_aria": "Angalia jibu pamoja na mwalimu wako",
+    "student_paced_revealed_sr": "Mwalimu ameonyesha jibu: {word}",
+    "student_paced_revealed_sr_short": "Mwalimu ameonyesha jibu ili kuangalia pamoja."
   },
   "common": {
     "audio_device_voice_no_file": "Sauti ya kifaa husoma kwa sauti, lakini haiwezi kuhifadhiwa kama faili. Ili kupakua sauti, chagua sauti ya wingu au sauti ya ndani katika mipangilio ya msimuliaji.",
@@ -11264,7 +11292,9 @@
       "move_right": "Hamisha kulia"
     },
     "home": "Nyumbani",
-    "more": "Zaidi"
+    "more": "Zaidi",
+    "focus_mode": "Hali ya umakini",
+    "focus": "Umakini"
   },
   "meta": {
     "engagement_ideas": "Mawazo ya Ushirikishaji",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "Matokeo ya hivi karibuni yamefutwa. Akiba za ukaguzi, maendeleo ya mafungu na kurasa, na faili zilizohamishwa ni tofauti.",
     "remediation_recent_clear_failed": "Baadhi ya matokeo ya hivi karibuni hayakuweza kuondolewa. Kagua ruhusa ya hifadhi kisha ujaribu tena.",
     "remediation_recent_deleted": "Tokeo hili limeondolewa kwenye Kazi za hivi karibuni.",
-    "remediation_no_recovery_download": "Hali ya «Kichupo hiki pekee» imewashwa. Hakuna faili ya urejeshaji iliyopakuliwa. Acha kichupo wazi ili ujaribu tena."
+    "remediation_no_recovery_download": "Hali ya «Kichupo hiki pekee» imewashwa. Hakuna faili ya urejeshaji iliyopakuliwa. Acha kichupo wazi ili ujaribu tena.",
+    "pop_up_blocked_downloaded": "Dirisha ibukizi limezuiwa — batch-remediation-dashboard.html imepakuliwa ili uweze kuifungua na kuichapisha."
   },
   "large_file": {
     "modal_title": "Leta Large sauti faili",
@@ -12920,7 +12951,23 @@
     "voice_fast_model_preparing": "Sauti ya haraka ya kwenye kifaa inatayarishwa. Inachukua muda mfupi tu.",
     "voice_fast_model_saved": "Sauti ya haraka ya kwenye kifaa imehifadhiwa kwenye kifaa hiki. Huanza wakati usomaji unapoanza.",
     "voice_fast_model_missing": "Sauti za haraka za kwenye kifaa (~MB 2.3–6.5 kila moja) hufanya kazi ndani ya kifaa na kuokoa kiasi cha Gemini kwa lugha nyinginezo.",
-    "voice_fast_model_get": "Tayarisha Sauti ya Haraka"
+    "voice_fast_model_get": "Tayarisha Sauti ya Haraka",
+    "quick_jump": "Ruka haraka",
+    "audio_cache_cleared": "Kache ya muda ya kucheza sauti imefutwa. Klipu za masomo zilizohifadhiwa na sauti zilizopakuliwa zimehifadhiwa.",
+    "audio_cache_already_clear": "Hakuna kache ya muda ya kucheza sauti inayotumika sasa hivi.",
+    "audio_cache_ready": "Tayari",
+    "audio_cache_saved": "Imehifadhiwa kwenye kifaa",
+    "audio_cache_not_downloaded": "Haijapakuliwa",
+    "audio_cache_title": "Sauti za nje ya mtandao na sauti zilizohifadhiwa",
+    "audio_cache_lesson_clips": "Klipu za masomo zilizohifadhiwa",
+    "audio_cache_none": "Hakuna bado",
+    "audio_cache_fast_voice": "Sauti ya haraka",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Sauti za Piper",
+    "audio_cache_saved_short": "imehifadhiwa",
+    "audio_cache_whisper": "Ingizo la Whisper",
+    "audio_cache_storage": "Hifadhi ya kivinjari",
+    "audio_cache_clear_buffer": "Futa kache ya muda ya kucheza"
   },
   "translate": {
     "target_label": "Tafsiri kwenda",
@@ -19065,7 +19112,12 @@
     "zoom_in": "Kuza",
     "zoom_out": "Punguza ukubwa",
     "blank_empty_hint": "Ongeza kichwa cha mada hapo juu, kisha chagua Ongeza sehemu ili kuunda kipangaji chako.",
-    "placeholder_main_title": "Kichwa cha mada au kipangaji..."
+    "placeholder_main_title": "Kichwa cha mada au kipangaji...",
+    "add_step": "Ongeza hatua",
+    "flow_empty_hint": "Anza kujenga chati ya mtiririko kwa kuongeza hatua ya kwanza.",
+    "remove_step": "Ondoa hatua",
+    "remove_detail": "Ondoa maelezo",
+    "add_detail": "Ongeza maelezo"
   },
   "visuals": {
     "title": "kuona msaada",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "Ondoa maandishi/lebo kwenye picha hii",
       "refine_placeholder": "k.m., ifanye ipendeze zaidi",
       "remove_image_aria": "Ondoa picha kwa",
-      "upload_image_title": "Pakia picha kutoka kwenye kifaa"
+      "upload_image_title": "Pakia picha kutoka kwenye kifaa",
+      "read_error": "Imeshindikana kusoma faili ya picha."
     },
     "progression_label_default": "Mpangilio wa Mfululizo",
     "order_by": "Panga kwa:",
@@ -27887,7 +27940,8 @@
     "resource_default": "Nyenzo",
     "assign_student_group_aria": "Panga kundi kwa",
     "student_offline": "Ametenganishwa:",
-    "student_online": "Ameunganishwa:"
+    "student_online": "Ameunganishwa:",
+    "group_fallback": "Kikundi"
   },
   "roster": {
     "title": "darasa Roster Ufunguo",
@@ -31423,7 +31477,8 @@
     "offline_note_placeholder": "Andika wazo lako kuu na nukuu maelezo ya [¶1]...",
     "source_passage_aria": "Kifungu chanzo cha somo",
     "teachback_panel_aria": "Ukaguzi wa umahiri wa kueleza upya",
-    "teachback_placeholder": "Kwa maneno yangu mwenyewe, hili hufanya kazi kwa sababu..."
+    "teachback_placeholder": "Kwa maneno yangu mwenyewe, hili hufanya kazi kwa sababu...",
+    "teachback_input_label": "Eleza wazo kuu kwa maneno yako mwenyewe"
   },
   "hints": {
     "title": "Msaadaful kidokezo & Ideas",
@@ -32304,7 +32359,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "Anza mwaka wa kampeni ili kutumia hatua hii.",
+      "steward_decision_insufficient": "Hakuna saa za usimamizi za kutosha zilizobaki.",
+      "steward_decision_choose_component": "Chagua kipengele kinachostahili cha bonde la maji.",
+      "steward_decision_after_actions": "Baada ya hatua zako",
+      "steward_decision_routine": "Mabadiliko ya kawaida ya kila mwaka",
+      "steward_decision_event": "Tukio la kila mwaka",
+      "steward_decision_difficulty": "Marekebisho ya ugumu",
+      "steward_decision_connected": "Athari za bonde la maji zilizounganishwa"
     },
     "optics": {
       "optics_lab": "Maabara ya Optiki"
@@ -32437,6 +32500,9 @@
       "finish": "Nimeelewa!",
       "replay": "Vidokezo",
       "replay_aria": "Onyesha mafunzo"
+    },
+    "timeline": {
+      "blurb": "Bandika somo — karatasi ya historia, wasifu, hadithi ya ugunduzi wa kisayansi — na AI itapata matukio yenye tarehe na kuyapanga kama mstari wa matukio shirikishi unaoweza kusogeza na kupitia hatua kwa hatua. Bora kwa kugeuza maandishi mazito kuwa mfuatano ulio wazi."
     }
   },
   "glossary_health": {
@@ -47199,7 +47265,27 @@
     "clear_student_signal": "Futa ishara ya {name}",
     "session_count": "Wanafunzi kwenye kipindi: {count}",
     "synced_seconds": "Usawazishaji wa mwisho: sekunde {count} zilizopita",
-    "synced_minutes": "Usawazishaji wa mwisho: dakika {count} zilizopita"
+    "synced_minutes": "Usawazishaji wa mwisho: dakika {count} zilizopita",
+    "code_copied": "Msimbo wa kipindi umenakiliwa:",
+    "copy_code_aria": "Nakili msimbo wa kipindi",
+    "copy_code_title": "Nakili msimbo wa kipindi bila kufunga Dashibodi ya Moja kwa Moja",
+    "connection_qr": "Muunganisho na QR",
+    "resume_screens_title": "Endeleza skrini za wanafunzi",
+    "eyes_up_title": "Sitisha skrini za wanafunzi kwa arifa ya Macho Juu",
+    "unlock_room_title": "Ruhusu wanafunzi wapya kujiunga",
+    "lock_room_title": "Funga chumba ili hakuna wanafunzi wapya waweze kujiunga",
+    "room_locked": "Imefungwa",
+    "lock_room": "Funga chumba",
+    "hand_chime_on_title": "Kengele laini inalia mwanafunzi anapoinua mkono",
+    "hand_chime_off_title": "Washa kengele laini mwanafunzi anapoinua mkono",
+    "hand_chime": "Kengele ya mkono",
+    "forget_student_title": "Sahau mwanafunzi aliyetenganishwa kwenye orodha",
+    "remove_student_title": "Ondoa mwanafunzi kwenye kipindi hiki cha moja kwa moja",
+    "forget_student": "Sahau",
+    "remove_student": "Ondoa",
+    "ws_paced_active": "Sauti za Maneno Kasi ya Mwalimu",
+    "item_label": "Kipengee",
+    "open_word_sounds": "Fungua Sauti za Maneno"
   },
   "live_lesson": {
     "activity_pulse": "Mapigo ya Shughuli",
@@ -47352,7 +47438,16 @@
       "send_needs_time": "Tuma kwa wanafunzi wanaohitaji muda ({count})",
       "groups_active_summary": "Vikundi {count} vinatumika",
       "saved_presets_count": "Mipangilio awali {count} iliyohifadhiwa"
-    }
+    },
+    "debrief_saved_html": "Muhtasari wa darasa ulio salama kwa faragha umehifadhiwa kama HTML.",
+    "debrief_save_failed": "Imeshindikana kuhifadhi muhtasari wa darasa wa HTML.",
+    "debrief_copied": "Muhtasari wa darasa ulio salama kwa faragha umenakiliwa.",
+    "debrief_copy_failed": "Imeshindikana kunakili muhtasari wa darasa.",
+    "spoken_walkthrough": "Muhtasari wa Mwongozo wa Sauti (Faragha)",
+    "save_debrief_html_aria": "Hifadhi muhtasari wa darasa wa HTML ulio salama kwa faragha",
+    "save_debrief_html": "📄 Hifadhi Muhtasari HTML",
+    "copy_debrief_aria": "Nakili muhtasari wa darasa ulio salama kwa faragha",
+    "copy_debrief": "📋 Nakili Muhtasari"
   },
   "live_signals": {
     "button": "✋ Ishara",
@@ -47495,7 +47590,9 @@
     "results": "Matokeo",
     "run": "Endesha ukaguzi wa jukwaa",
     "storage_probe": "Jaribu hifadhi ya kifaa",
-    "storage_probe_hint": "Jaribu hifadhi ya kifaa hukagua tu kama kivinjari hiki kinaweza kuhifadhi data. Ili kuona, kurejesha, au kufuta vifurushi vyako vya nyenzo vilivyohifadhiwa, tumia Hifadhi ya ndani na vipakuliwa hapo juu."
+    "storage_probe_hint": "Jaribu hifadhi ya kifaa hukagua tu kama kivinjari hiki kinaweza kuhifadhi data. Ili kuona, kurejesha, au kufuta vifurushi vyako vya nyenzo vilivyohifadhiwa, tumia Hifadhi ya ndani na vipakuliwa hapo juu.",
+    "copied": "Imenakiliwa",
+    "copy_failed": "Kunakili kumeshindwa"
   },
   "ptour": {
     "altformats_text": "Maudhui yaleyale yanayofikika kama maandishi tayari kwa Breli, ePub kwa visoma-vitabu vya kielektroniki, maandishi wazi, na Markdown.\n**Kwa nini ni muhimu:** ufikivu si umbizo moja tu — mwanafunzi mwenye uoni hafifu anaweza kuhitaji maandishi yanayojipanga upya ya ePub, huku mwandishi wa Breli wa wilaya yako akihitaji faili tayari kwa Breli kama pa kuanzia. Hiyo ndiyo ziara — kitufe cha ? kinatoa msaada kwa kila kitufe popote.",
@@ -48928,7 +49025,11 @@
     "admin_autofill": "Tokeni ya msimamizi (hujazwa unaponakili hati ya programu au unaweza kubandika tokeni iliyopo)",
     "update_setup_notice": "Sasisha hadi v{version} ili kurahisisha usanidi wa msimamizi na kurekebisha matatizo ya usalama na faragha. Tokeni zilizopo, faili za Drive na data ya darasa zitahifadhiwa. Tumia URL ileile ya usambazaji.",
     "live_retry": "Sanduku la Barua la Moja kwa Moja halikuweza kupakiwa. Inajaribu tena kiotomatiki.",
-    "pack_shared": "Mwalimu wako ameshiriki rasilimali {count} — zichunguze katika kifurushi chako."
+    "pack_shared": "Mwalimu wako ameshiriki rasilimali {count} — zichunguze katika kifurushi chako.",
+    "forget_student_title": "Sahau kwenye orodha",
+    "remove_student_title": "Ondoa kwenye kipindi cha moja kwa moja",
+    "forget_student": "Sahau",
+    "remove_student": "Ondoa"
   },
   "standards_finder": {
     "ambiguous_framework": "Matokeo mengi sahihi. Chagua mfumo unaokusudiwa.",

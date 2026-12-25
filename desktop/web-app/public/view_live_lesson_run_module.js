@@ -1263,6 +1263,9 @@ function LiveLessonRunPanel(props) {
     onChangePresenterCue,
     onLaunchPreparedInteraction,
     onStartWalkthrough,
+    wordSoundsLivePace = null,
+    onOpenWordSounds,
+    onReleaseWordSoundsLivePace,
     preparationOnly = false,
     now = Date.now(),
     signalFreshMs = LIVE_ATTENTION_SIGNAL_FRESH_MS,
@@ -1744,7 +1747,7 @@ function LiveLessonRunPanel(props) {
           setCompanionMode((current) => !current);
         },
         style: {
-          marginLeft: "auto",
+          marginInlineStart: "auto",
           minHeight: 44,
           minWidth: 44,
           border: "1px solid #818cf8",
@@ -1763,7 +1766,7 @@ function LiveLessonRunPanel(props) {
       "span",
       {
         style: {
-          marginLeft: preparationOnly ? "auto" : 0,
+          marginInlineStart: preparationOnly ? "auto" : 0,
           color: "#1d4ed8",
           fontSize: "0.75rem",
           fontWeight: 800
@@ -1855,6 +1858,49 @@ function LiveLessonRunPanel(props) {
       )),
       !companionModel.activity && /* @__PURE__ */ React.createElement("p", { role: "status", style: { margin: "0.4rem 0 0", color: "#475569", fontSize: "0.75rem" } }, t("live_lesson.companion_waiting") || "No live activity yet. Start an interaction from the existing Live Session tools.")
     ),
+    !preparationOnly && wordSoundsLivePace && wordSoundsLivePace.active && /* @__PURE__ */ React.createElement(
+      "div",
+      {
+        "data-live-lesson-ws-pace": "true",
+        role: "status",
+        "aria-live": "polite",
+        style: {
+          marginTop: 7,
+          padding: "0.45rem 0.55rem",
+          borderRadius: 8,
+          border: "1px solid #6ee7b7",
+          background: "#ecfdf5",
+          color: "#065f46",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 6,
+          fontSize: "0.75rem",
+          fontWeight: 800
+        }
+      },
+      /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4E1} "), _alloW2T("live_dock.ws_paced_active", "Word Sounds Teacher-Paced") + " \xB7 " + _alloW2T("live_dock.item_label", "Item") + " " + ((Number(wordSoundsLivePace.itemIndex) || 0) + 1) + (Number(wordSoundsLivePace.totalItems) > 0 ? " / " + Number(wordSoundsLivePace.totalItems) : "") + (wordSoundsLivePace.revealed ? " \xB7 " + _alloW2T("word_sounds.live_pace_revealed_short", "Revealed") : "")),
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 5 } }, typeof onOpenWordSounds === "function" && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-live-lesson-ws-pace-open": "true",
+          onClick: onOpenWordSounds,
+          style: { ...buttonBase, borderColor: "#047857", background: "#047857", color: "#ffffff", fontSize: "0.75rem" }
+        },
+        _alloW2T("live_dock.open_word_sounds", "Open Word Sounds")
+      ), typeof onReleaseWordSoundsLivePace === "function" && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-live-lesson-ws-pace-release": "true",
+          onClick: onReleaseWordSoundsLivePace,
+          style: { ...buttonBase, borderColor: "#047857", background: "#ffffff", color: "#065f46", fontSize: "0.75rem" }
+        },
+        _alloW2T("word_sounds.live_pace_release", "Release to self-paced")
+      ))
+    ),
     preparationOnly && steps.length > 0 && typeof onStartWalkthrough === "function" && /* @__PURE__ */ React.createElement(
       "button",
       {
@@ -1939,7 +1985,7 @@ function LiveLessonRunPanel(props) {
         "ul",
         {
           "aria-label": _alloW2T("live_lesson.ui.readiness_items_to_review", "Readiness items to review"),
-          style: { display: "grid", gap: 3, margin: "0.28rem 0 0", paddingLeft: "1.05rem", color: liveRunReadinessTone.text, fontSize: "0.75rem", lineHeight: 1.35 }
+          style: { display: "grid", gap: 3, margin: "0.28rem 0 0", paddingInlineStart: "1.05rem", color: liveRunReadinessTone.text, fontSize: "0.75rem", lineHeight: 1.35 }
         },
         liveRunReadiness.issues.map((issue, issueIndex) => /* @__PURE__ */ React.createElement("li", { key: issue.code + ":" + issue.stepIndex + ":" + issueIndex }, /* @__PURE__ */ React.createElement("strong", null, liveLessonReadinessStatusLabel(issue.status), ":"), " ", issue.stepIndex >= 0 ? /* @__PURE__ */ React.createElement(
           "button",
@@ -1970,7 +2016,7 @@ function LiveLessonRunPanel(props) {
         "span",
         {
           style: {
-            marginLeft: "auto",
+            marginInlineStart: "auto",
             borderRadius: 999,
             padding: "0.12rem 0.42rem",
             background: activityPulse.phase === "collecting" ? "#dcfce7" : "#e0e7ff",
@@ -2114,7 +2160,7 @@ function LiveLessonRunPanel(props) {
           background: attentionQueue.length ? "#fffbeb" : "#f0fdf4"
         }
       },
-      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, attentionQueue.length ? "!" : "OK"), /* @__PURE__ */ React.createElement("strong", { style: { color: attentionQueue.length ? "#92400e" : "#166534", fontSize: "0.72rem" } }, t("live_lesson.needs_attention") || "Needs attention"), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "auto", fontSize: "0.75rem", fontWeight: 900, color: attentionQueue.length ? "#92400e" : "#166534" } }, attentionOverflowCount > 0 ? _alloW2T("live_lesson.ui.more", "{v1} (+{v2} more)", { v1: attentionQueue.length, v2: attentionOverflowCount }) : attentionQueue.length)),
+      /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 6 } }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, attentionQueue.length ? "!" : "OK"), /* @__PURE__ */ React.createElement("strong", { style: { color: attentionQueue.length ? "#92400e" : "#166534", fontSize: "0.72rem" } }, t("live_lesson.needs_attention") || "Needs attention"), /* @__PURE__ */ React.createElement("span", { style: { marginInlineStart: "auto", fontSize: "0.75rem", fontWeight: 900, color: attentionQueue.length ? "#92400e" : "#166534" } }, attentionOverflowCount > 0 ? _alloW2T("live_lesson.ui.more", "{v1} (+{v2} more)", { v1: attentionQueue.length, v2: attentionOverflowCount }) : attentionQueue.length)),
       attentionQueue.length === 0 ? /* @__PURE__ */ React.createElement("p", { role: "status", style: { margin: "0.35rem 0 0", color: "#166534", fontSize: "0.75rem" } }, t("live_lesson.no_attention_signals") || "No immediate attention signals.") : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 5 } }, /* @__PURE__ */ React.createElement("span", { style: { color: "#78350f", fontSize: "0.75rem" } }, t("live_lesson.attention_ranked_hint") || "Ranked from signals, presence, activity status, and delivery."), /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -2342,7 +2388,7 @@ function LiveLessonRunPanel(props) {
         const currentTargetCount = finding.uids.filter((uid) => Object.prototype.hasOwnProperty.call(roster, uid)).length;
         const activityItem = activityTimeline.find((item) => item.activityId === finding.activityId) || { ...finding, kind: finding.activityKind };
         const canSend = currentTargetCount > 0 && !!focusItem && (typeof onSendToStudents === "function" || typeof onSendToStudent === "function");
-        return /* @__PURE__ */ React.createElement("article", { key: finding.id, "data-live-debrief-kind": finding.kind, style: { border: "1px solid " + tone.border, borderRadius: 8, background: tone.background, padding: "0.42rem" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: tone.text, fontSize: "0.75rem" } }, finding.label), /* @__PURE__ */ React.createElement("span", { style: { marginLeft: "auto", color: tone.text, fontSize: "0.75rem", fontWeight: 900 } }, liveActivityKindLabel(finding.activityKind))), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.2rem 0 0", color: tone.text, fontSize: "0.75rem", lineHeight: 1.35 } }, finding.detail), (canSend || finding.canOpenActivity && typeof onOpenActivity === "function") && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 5 } }, finding.canOpenActivity && typeof onOpenActivity === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onOpenActivity(activityItem), "aria-label": _alloW2T("live_lesson.ui.open", "Open") + " " + liveActivityKindLabel(finding.activityKind) + (" " + _alloW2T("live_lesson.ui.review_from_class_debrief", "review from class debrief")), style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, color: tone.text, fontSize: "0.75rem" } }, t("live_lesson.open_review") || "Open review"), canSend && /* @__PURE__ */ React.createElement(
+        return /* @__PURE__ */ React.createElement("article", { key: finding.id, "data-live-debrief-kind": finding.kind, style: { border: "1px solid " + tone.border, borderRadius: 8, background: tone.background, padding: "0.42rem" } }, /* @__PURE__ */ React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 5 } }, /* @__PURE__ */ React.createElement("strong", { style: { color: tone.text, fontSize: "0.75rem" } }, finding.label), /* @__PURE__ */ React.createElement("span", { style: { marginInlineStart: "auto", color: tone.text, fontSize: "0.75rem", fontWeight: 900 } }, liveActivityKindLabel(finding.activityKind))), /* @__PURE__ */ React.createElement("p", { style: { margin: "0.2rem 0 0", color: tone.text, fontSize: "0.75rem", lineHeight: 1.35 } }, finding.detail), (canSend || finding.canOpenActivity && typeof onOpenActivity === "function") && /* @__PURE__ */ React.createElement("div", { style: { display: "flex", flexWrap: "wrap", gap: 4, marginTop: 5 } }, finding.canOpenActivity && typeof onOpenActivity === "function" && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => onOpenActivity(activityItem), "aria-label": _alloW2T("live_lesson.ui.open", "Open") + " " + liveActivityKindLabel(finding.activityKind) + (" " + _alloW2T("live_lesson.ui.review_from_class_debrief", "review from class debrief")), style: { ...buttonBase, minHeight: 44, minWidth: 44, borderColor: tone.border, color: tone.text, fontSize: "0.75rem" } }, t("live_lesson.open_review") || "Open review"), canSend && /* @__PURE__ */ React.createElement(
           "button",
           {
             type: "button",

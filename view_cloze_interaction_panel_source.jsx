@@ -60,7 +60,8 @@ function _ensureClozeInteractionPanelA11yCss() {
     ':is(.theme-contrast, [data-reading-theme="highContrast"], [data-reading-theme="high-contrast"]) [data-cloze-interaction-panel="true"] [data-cloze-bank-filter-clear], [data-cloze-interaction-panel="true"]:is([data-reading-theme="highContrast"], [data-reading-theme="high-contrast"]) [data-cloze-bank-filter-clear] { background-color: transparent !important; color: #ffff00 !important; border: 0 !important; }',
     '}',
     '@media (forced-colors: active) { [data-cloze-interaction-panel="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } [data-cloze-interaction-panel="true"] [data-cloze-bank-chip="true"][aria-pressed="true"] { background: Highlight !important; color: HighlightText !important; border: 2px solid HighlightText !important; } }',
-    '@media (prefers-reduced-motion: reduce) { [data-cloze-interaction-panel="true"], [data-cloze-interaction-panel="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+    '@media (prefers-reduced-motion: reduce) { [data-cloze-interaction-panel="true"], [data-cloze-interaction-panel="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media print { [data-cloze-interaction-panel="true"] { position: static !important; transform: none !important; width: 100% !important; max-width: none !important; margin-top: 12pt !important; box-shadow: none !important; break-inside: avoid; } [data-cloze-interaction-panel="true"] .no-print { display: none !important; } }'
   ].join('\n');
   document.head.appendChild(style);
 }
@@ -356,7 +357,7 @@ function ClozeInteractionPanel(props) {
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2" onMouseDown={(e) => e.stopPropagation()}>
+                      <div className="no-print print:hidden flex items-center gap-2" onMouseDown={(e) => e.stopPropagation()}>
                         <button type="button" style={controlSize}
                             data-cloze-dock-toggle="true"
                             data-help-key="cloze_word_bank_dock"
@@ -382,7 +383,7 @@ function ClozeInteractionPanel(props) {
                             data-cloze-reset data-help-key="cloze_word_bank_reset" disabled={!hasCompletedAnswers}
                             aria-expanded={resetOpen} aria-controls={panelId + '-reset'}
                             onClick={() => { setResetStatus(''); setResetPrompt(resetScope); }}
-                            className={`px-3 py-1 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${resetOpen ? 'bg-blue-700 text-white hover:bg-blue-800' : 'text-blue-800 hover:text-blue-800 bg-blue-100/50 hover:bg-blue-100'}`}
+                            className={`px-3 py-1 rounded-full text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${resetOpen ? 'bg-blue-700 text-white hover:bg-blue-800' : 'text-blue-800 hover:text-blue-950 bg-blue-100/50 hover:bg-blue-100'}`}
                             title={t('simplified.reset_activity')}
                         >
                             <RefreshCw size={12} aria-hidden="true"/> {tx('common.reset', 'Reset')}
@@ -391,7 +392,7 @@ function ClozeInteractionPanel(props) {
                             data-cloze-close="true"
                             aria-label={t('common.close')}
                             onClick={() => { if (typeof handleSetInteractionModeToRead === 'function') handleSetInteractionModeToRead(); }}
-                            className="text-blue-700 hover:text-blue-700 bg-blue-100/50 hover:bg-blue-100 p-1 rounded-full transition-colors motion-reduce:transition-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                            className="text-blue-700 hover:text-blue-950 bg-blue-100/50 hover:bg-blue-100 p-1 rounded-full transition-colors motion-reduce:transition-none flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                             title={t('simplified.exit_cloze')}
                         >
                             <X size={14} aria-hidden="true"/>
@@ -401,7 +402,7 @@ function ClozeInteractionPanel(props) {
                   {!isMinimized && (
                     <>
                   {resetOpen && <div id={panelId + '-reset'} role="group" aria-labelledby={panelId + '-reset-heading'} aria-describedby={panelId + '-reset-description'}
-                    className="mb-3 rounded-lg border border-blue-300 bg-white p-3" data-cloze-reset-confirmation
+                    className="no-print print:hidden mb-3 rounded-lg border border-blue-300 bg-white p-3" data-cloze-reset-confirmation
                     onKeyDown={(event) => {
                       if (event.key === 'Escape' && !event.isComposing && !event.nativeEvent?.isComposing && event.keyCode !== 229 && event.nativeEvent?.keyCode !== 229 && !event.ctrlKey && !event.metaKey && !event.altKey) {
                         event.preventDefault(); event.stopPropagation(); closeReset(event, false);

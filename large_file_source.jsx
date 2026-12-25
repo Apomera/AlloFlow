@@ -602,7 +602,8 @@ var _LARGE_FILE_A11Y_CSS = "[data-large-file-modal] button,[data-large-file-moda
     + ":is(.theme-contrast,[data-reading-theme='highContrast']) [data-large-file-modal] [role='progressbar'] > div,[data-large-file-modal][data-reading-theme='highContrast'] [role='progressbar'] > div{background:#ffff00 !important;background-image:none !important;}"
     + "}"
     + "@media (forced-colors: active){[data-large-file-modal][role='dialog']{border:2px solid CanvasText !important;}[data-large-file-modal] button:focus-visible,[data-large-file-modal] [role='button']:focus-visible,[data-large-file-modal] a:focus-visible,[data-large-file-modal] input:focus-visible,[data-large-file-modal] select:focus-visible,[data-large-file-modal] textarea:focus-visible,[data-large-file-modal] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}"
-    + "@media (prefers-reduced-motion: reduce){[data-large-file-modal] *,[data-large-file-modal] *::before,[data-large-file-modal] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}";
+    + "@media (prefers-reduced-motion: reduce){[data-large-file-modal] *,[data-large-file-modal] *::before,[data-large-file-modal] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}"
+    + "@media print{[data-large-file-backdrop],[data-large-file-modal]{display:none !important;}}";
 function _ensureLargeFileA11yCss() {
     if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
     if (document.getElementById('large-file-module-a11y')) return;
@@ -847,7 +848,8 @@ const LargeFileTranscriptionModal = React.memo(({
     const isVideo = LargeFileHandler.getFileType(file) === 'video';
     return (
         <div
-            className="fixed inset-0 z-[99999] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
+            data-large-file-backdrop="true"
+            className="fixed inset-0 z-[99999] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none no-print print:hidden"
             role="presentation"
             onClick={() => { if (!isProcessing) onClose(); }}
         >

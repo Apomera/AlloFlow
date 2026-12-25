@@ -565,6 +565,7 @@ Y button:focus-visible,Y input:focus-visible,Y textarea:focus-visible,Y a:focus-
 .sr-root [role="dialog"][data-reading-theme="highContrast"] :focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}
 @media (forced-colors: active){.sr-root [role="dialog"]{border:2px solid CanvasText!important}.sr-root button:focus-visible,.sr-root a:focus-visible,.sr-root input:focus-visible,.sr-root select:focus-visible,.sr-root textarea:focus-visible,.sr-root summary:focus-visible{outline:2px solid Highlight;outline-offset:2px}}
 @media (prefers-reduced-motion: reduce){.sr-root,.sr-root *,.sr-root *::before,.sr-root *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
+@media print{.sr-root{display:none !important}}
 `.replace(/\bX\b/g, ".theme-dark .sr-root").replace(/\bY\b/g, ".theme-contrast .sr-root");
 function srRecognitionCsv(recognition) {
   const rows = [["alloflowCodename", "tokens", "sessions", "reasons", "lastRecognizedAt"]];

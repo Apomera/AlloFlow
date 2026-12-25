@@ -632,12 +632,29 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
     var w = Math.max(300, Math.round(shownPx)), narrow = w < 560;
     return { w: w, h: Math.round(w * (narrow ? narrowRatio : wideH / wideW)), narrow: narrow };
   }
+  function clampBikeDpr(rawDpr) {
+    var v = Number(rawDpr);
+    return Math.max(1, Math.min(2.5, Number.isFinite(v) && v > 0 ? v : 1));
+  }
   function fitCanvasLogical(cvs, wideW, wideH, narrowRatio) {
     var shown = 0;
     try { shown = cvs.getBoundingClientRect().width; } catch (e) { shown = 0; }
     var size = canvasLogicalSize(shown, wideW, wideH, narrowRatio);
-    if (window.StemLab && window.StemLab.setupHiDPI) window.StemLab.setupHiDPI(cvs, size.w, size.h);
-    else if (cvs.width !== size.w || cvs.height !== size.h) { cvs.width = size.w; cvs.height = size.h; }
+    var dpr = clampBikeDpr(typeof window !== 'undefined' ? window.devicePixelRatio : 1);
+    if (window.StemLab && window.StemLab.setupHiDPI) {
+      window.StemLab.setupHiDPI(cvs, size.w, size.h);
+      if (cvs._dpr && (cvs._dpr > 2.5 || cvs._dpr < 1)) {
+        cvs.width = Math.round(size.w * dpr);
+        cvs.height = Math.round(size.h * dpr);
+        cvs._dpr = dpr;
+      }
+    } else {
+      var targetW = Math.round(size.w * dpr);
+      var targetH = Math.round(size.h * dpr);
+      if (cvs.width !== targetW || cvs.height !== targetH) { cvs.width = targetW; cvs.height = targetH; }
+      if (dpr !== 1) cvs._dpr = dpr;
+    }
+    try { if (typeof cvs.setAttribute === 'function') cvs.setAttribute('data-bikelab-dpr', String(clampBikeDpr(cvs._dpr || dpr))); } catch (e) {}
     try { if (cvs.style) cvs.style.aspectRatio = size.w + ' / ' + size.h; } catch (e) { /* keep the drawing even if the style cannot be set */ }
     return size;
   }
@@ -804,18 +821,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
       if (hasPhys && isAnodized && !isMatte) {
         mat = applyBikeSheenShader(new THREE.MeshPhysicalMaterial({
           color: p.color, roughness: 0.22, metalness: 0.74,
-          clearcoat: 0.92, clearcoatRoughness: 0.10
+          clearcoat: 0.92, clearcoatRoughness: 0.10, envMapIntensity: 1.15
         }), 'anodized');
       } else if (hasPhys && isAlloy && !isMatte) {
         mat = applyBikeSheenShader(new THREE.MeshPhysicalMaterial({
           color: p.color, roughness: 0.20, metalness: 0.88,
-          clearcoat: 0.45, clearcoatRoughness: 0.18
+          clearcoat: 0.45, clearcoatRoughness: 0.18, envMapIntensity: 1.2
         }), 'alloy');
       } else {
+        var isRubber = pid === 'tires' || pid === 'tire' || pid === 'grips';
+        var isChrome = pid === 'spokes' || pid === 'hubs' || pid === 'hub' || pid === 'chain';
         mat = new THREE.MeshStandardMaterial({
           color: p.color,
-          roughness: isMatte ? 0.82 : (isAlloy ? 0.24 : 0.46),
-          metalness: isMatte ? 0.06 : (isAlloy ? 0.84 : 0.45)
+          roughness: isRubber ? 0.86 : (isMatte ? 0.74 : (isChrome ? 0.16 : (isAlloy ? 0.24 : (isAnodized ? 0.26 : 0.44)))),
+          metalness: isRubber ? 0.04 : (isMatte ? 0.08 : (isChrome ? 0.92 : (isAlloy ? 0.86 : (isAnodized ? 0.72 : 0.42)))),
+          envMapIntensity: isMatte ? 0.65 : 1.15
         });
         if (!isMatte && (isAnodized || isAlloy)) applyBikeSheenShader(mat, isAnodized ? 'anodized' : 'alloy');
       }
@@ -2190,6 +2210,342 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
   // ─────────────────────────────────────────────────────────
   // SECTION 4: REGISTER TOOL & TOP-LEVEL RENDER
   // ─────────────────────────────────────────────────────────
+
+  // ── Pure Drivetrain Cadence-Torque-Power & Climb Force-Balance Engine (Wave 7) ──
+  var BIKE_CLIMB_G = 9.80665;
+  var BIKE_CLIMB_RHO = 1.225;
+  var BIKE_CRANK_LEN_M = 0.1725;
+  var BIKE_INCHES_PER_M = 39.37007874;
+
+  function computeBikeClimbPhysics(input) {
+    var cfg = input && typeof input === 'object' ? input : {};
+    var massKg = Math.max(20, Math.min(250, Number.isFinite(Number(cfg.massKg)) ? Number(cfg.massKg) : 80));
+    var gradePct = Math.max(-25, Math.min(35, Number.isFinite(Number(cfg.gradePct)) ? Number(cfg.gradePct) : 6));
+    var speedMs = Math.max(0, Math.min(35, Number.isFinite(Number(cfg.speedMs)) ? Number(cfg.speedMs) : 4.5));
+    var windMs = Math.max(-25, Math.min(25, Number.isFinite(Number(cfg.windMs)) ? Number(cfg.windMs) : 0));
+    var crr = Math.max(0.001, Math.min(0.05, Number.isFinite(Number(cfg.crr)) ? Number(cfg.crr) : 0.005));
+    var cda = Math.max(0.15, Math.min(1.5, Number.isFinite(Number(cfg.cda)) ? Number(cfg.cda) : 0.38));
+    var chainring = Math.max(20, Math.min(64, Number.isFinite(Number(cfg.chainring)) ? Number(cfg.chainring) : 34));
+    var cog = Math.max(9, Math.min(56, Number.isFinite(Number(cfg.cog)) ? Number(cfg.cog) : 28));
+    var wheelDiamM = Math.max(0.35, Math.min(0.85, Number.isFinite(Number(cfg.wheelDiamM)) ? Number(cfg.wheelDiamM) : 0.68));
+    var crankLenM = Math.max(0.13, Math.min(0.20, Number.isFinite(Number(cfg.crankLenM)) ? Number(cfg.crankLenM) : BIKE_CRANK_LEN_M));
+    var rho = Number.isFinite(Number(cfg.rho)) && Number(cfg.rho) > 0 ? Number(cfg.rho) : BIKE_CLIMB_RHO;
+
+    var thetaRad = Math.atan(gradePct / 100);
+    var vRel = speedMs + windMs;
+    var gravityForceN = massKg * BIKE_CLIMB_G * Math.sin(thetaRad);
+    var rollingForceN = crr * massKg * BIKE_CLIMB_G * Math.cos(thetaRad);
+    var aeroForceN = 0.5 * rho * cda * vRel * Math.abs(vRel);
+    var totalForceN = gravityForceN + rollingForceN + aeroForceN;
+
+    var gravityPowerW = gravityForceN * speedMs;
+    var rollingPowerW = rollingForceN * speedMs;
+    var aeroPowerW = aeroForceN * speedMs;
+    var requiredPowerW = totalForceN * speedMs;
+
+    var wheelRadiusM = wheelDiamM / 2;
+    var wheelCircumferenceM = Math.PI * wheelDiamM;
+    var gearRatio = chainring / cog;
+    var gearInches = gearRatio * wheelDiamM * BIKE_INCHES_PER_M;
+    var developmentM = gearRatio * wheelCircumferenceM;
+    var gainRatio = (wheelRadiusM / crankLenM) * gearRatio;
+
+    var wheelTorqueNm = totalForceN * wheelRadiusM;
+    var crankTorqueNm = wheelTorqueNm * gearRatio;
+    var pedalCrankForceN = crankTorqueNm / crankLenM;
+    var wheelRpm = wheelCircumferenceM > 0 ? (speedMs / wheelCircumferenceM) * 60 : 0;
+    var cadenceRpm = gearRatio > 0 ? wheelRpm / gearRatio : 0;
+
+    return {
+      params: { massKg: massKg, gradePct: gradePct, speedMs: speedMs, windMs: windMs, crr: crr, cda: cda, chainring: chainring, cog: cog, wheelDiamM: wheelDiamM, crankLenM: crankLenM },
+      thetaDeg: Math.round((thetaRad * 180 / Math.PI) * 100) / 100,
+      vRelMs: Math.round(vRel * 1000) / 1000,
+      gravityForceN: Math.round(gravityForceN * 1000) / 1000,
+      rollingForceN: Math.round(rollingForceN * 1000) / 1000,
+      aeroForceN: Math.round(aeroForceN * 1000) / 1000,
+      totalForceN: Math.round(totalForceN * 1000) / 1000,
+      gravityPowerW: Math.round(gravityPowerW * 100) / 100,
+      rollingPowerW: Math.round(rollingPowerW * 100) / 100,
+      aeroPowerW: Math.round(aeroPowerW * 100) / 100,
+      requiredPowerW: Math.round(requiredPowerW * 100) / 100,
+      wheelTorqueNm: Math.round(wheelTorqueNm * 1000) / 1000,
+      crankTorqueNm: Math.round(crankTorqueNm * 1000) / 1000,
+      pedalCrankForceN: Math.round(pedalCrankForceN * 100) / 100,
+      gearRatio: Math.round(gearRatio * 10000) / 10000,
+      gearInches: Math.round(gearInches * 100) / 100,
+      developmentM: Math.round(developmentM * 1000) / 1000,
+      gainRatio: Math.round(gainRatio * 10000) / 10000,
+      wheelRpm: Math.round(wheelRpm * 100) / 100,
+      cadenceRpm: Math.round(cadenceRpm * 100) / 100
+    };
+  }
+
+  function sweepBikePowerCurve(baseParams, maxSpeedMs, steps) {
+    var hi = Math.max(4, Number(maxSpeedMs) || 14);
+    var n = Math.max(8, Math.min(80, Number(steps) || 28));
+    var pts = [];
+    for (var i = 0; i <= n; i++) {
+      var v = (hi * i) / n;
+      pts.push(computeBikeClimbPhysics(Object.assign({}, baseParams, { speedMs: v })));
+    }
+    return pts;
+  }
+
+  var _ALLO_BIKELAB_PURE = Object.freeze({
+    G: BIKE_CLIMB_G,
+    RHO_AIR: BIKE_CLIMB_RHO,
+    CRANK_LEN_M: BIKE_CRANK_LEN_M,
+    clampBikeDpr: clampBikeDpr,
+    computeBikeClimbPhysics: computeBikeClimbPhysics,
+    sweepBikePowerCurve: sweepBikePowerCurve
+  });
+
+  if (typeof window !== 'undefined') {
+    window.__alloBikeLabPure = _ALLO_BIKELAB_PURE;
+  }
+
+  function BikePowerClimbCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var bike = props.bike || BIKES[1];
+    var isDark = !!props.isDark;
+    var isContrast = !!props.isContrast;
+    var chainring = props.chainring || (bike.chainringT && bike.chainringT[0]) || 34;
+    var cog = props.cog || (bike.cassetteT && bike.cassetteT[Math.floor(bike.cassetteT.length / 2)]) || 24;
+    var wheelDiamM = (bike.wheelR || 0.34) * 2;
+    var cassette = Array.isArray(bike.cassetteT) && bike.cassetteT.length ? bike.cassetteT : [32, 28, 24, 21, 18, 15, 13, 11];
+
+    var gradeState = React.useState(typeof props.gradePct === 'number' ? props.gradePct : 6);
+    var gradePct = gradeState[0], setGradePct = gradeState[1];
+    var speedState = React.useState(4.5);
+    var speedMs = speedState[0], setSpeedMs = speedState[1];
+    var windState = React.useState(0);
+    var windMs = windState[0], setWindMs = windState[1];
+    var massState = React.useState(Math.round(bike.mass || 82));
+    var massKg = massState[0], setMassKg = massState[1];
+    var sizeState = React.useState({ w: 620, h: 300 });
+    var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+    var hostRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var phys = React.useMemo(function() {
+      return computeBikeClimbPhysics({
+        massKg: massKg, gradePct: gradePct, speedMs: speedMs, windMs: windMs,
+        crr: bike.crr || 0.005, cda: bike.cdA || 0.38,
+        chainring: chainring, cog: cog, wheelDiamM: wheelDiamM
+      });
+    }, [massKg, gradePct, speedMs, windMs, bike.crr, bike.cdA, chainring, cog, wheelDiamM]);
+
+    var curve = React.useMemo(function() {
+      return sweepBikePowerCurve({
+        massKg: massKg, gradePct: gradePct, windMs: windMs,
+        crr: bike.crr || 0.005, cda: bike.cdA || 0.38,
+        chainring: chainring, cog: cog, wheelDiamM: wheelDiamM
+      }, 14, 28);
+    }, [massKg, gradePct, windMs, bike.crr, bike.cdA, chainring, cog, wheelDiamM]);
+
+    React.useEffect(function() {
+      var host = hostRef.current;
+      if (!host) return undefined;
+      var measure = function() {
+        var cw = Math.max(280, Math.min(820, Math.round(host.clientWidth || 620)));
+        var ch = Math.max(250, Math.min(340, Math.round(cw * 0.48)));
+        setCanvasSize(function(prev) { return (prev.w === cw && prev.h === ch) ? prev : { w: cw, h: ch }; });
+      };
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure);
+        ro.observe(host);
+        return function() { ro.disconnect(); };
+      }
+      window.addEventListener('resize', measure);
+      return function() { window.removeEventListener('resize', measure); };
+    }, []);
+
+    React.useEffect(function() {
+      var cvs = canvasRef.current;
+      if (!cvs) return;
+      var ctx2d = cvs.getContext ? cvs.getContext('2d') : null;
+      if (!ctx2d) return;
+      var dpr = clampBikeDpr(window.devicePixelRatio);
+      var W = canvasSize.w, H = canvasSize.h;
+      cvs.width = Math.round(W * dpr);
+      cvs.height = Math.round(H * dpr);
+      cvs.setAttribute('data-bikelab-dpr', String(dpr));
+      if (ctx2d.setTransform) ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2d.fillStyle = isContrast ? '#000000' : (isDark ? '#0f172a' : '#0b1526');
+      ctx2d.fillRect(0, 0, W, H);
+
+      var padL = 46, padR = 18, topY = 24, splitY = Math.round(H * 0.56);
+      var plotW = W - padL - padR;
+      var topH = splitY - topY - 12;
+
+      var maxP = 400;
+      curve.forEach(function(pt) {
+        var p = Math.max(0, pt.requiredPowerW);
+        if (p > maxP) maxP = p;
+      });
+      maxP = Math.ceil(maxP / 100) * 100;
+
+      ctx2d.strokeStyle = isContrast ? 'rgba(255,255,0,0.28)' : 'rgba(148,163,184,0.2)';
+      ctx2d.lineWidth = 1;
+      for (var gy = 0; gy <= 4; gy++) {
+        var yy = topY + topH - (gy / 4) * topH;
+        ctx2d.beginPath(); ctx2d.moveTo(padL, yy); ctx2d.lineTo(padL + plotW, yy); ctx2d.stroke();
+        ctx2d.fillStyle = isContrast ? '#ffff00' : '#94a3b8';
+        ctx2d.font = '600 10px ui-monospace, monospace';
+        ctx2d.textAlign = 'right';
+        ctx2d.fillText(Math.round((gy / 4) * maxP) + 'W', padL - 5, yy + 3);
+      }
+
+      function drawPowerSeries(getter, stroke, dash) {
+        ctx2d.strokeStyle = stroke;
+        ctx2d.lineWidth = dash ? 1.8 : 2.6;
+        ctx2d.setLineDash(dash || []);
+        ctx2d.beginPath();
+        curve.forEach(function(pt, idx) {
+          var x = padL + (pt.params.speedMs / 14) * plotW;
+          var y = topY + topH - (Math.max(0, Math.min(maxP, getter(pt))) / maxP) * topH;
+          if (idx === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+        });
+        ctx2d.stroke();
+        ctx2d.setLineDash([]);
+      }
+
+      drawPowerSeries(function(p) { return p.rollingPowerW; }, isContrast ? '#00ffff' : '#f59e0b', [4, 3]);
+      drawPowerSeries(function(p) { return p.aeroPowerW; }, isContrast ? '#ffffff' : '#a78bfa', [5, 3]);
+      drawPowerSeries(function(p) { return Math.max(0, p.gravityPowerW); }, isContrast ? '#ff00ff' : '#fb7185', [3, 3]);
+      drawPowerSeries(function(p) { return Math.max(0, p.requiredPowerW); }, isContrast ? '#00ff00' : '#38bdf8', null);
+
+      var curX = padL + (Math.min(14, speedMs) / 14) * plotW;
+      var curY = topY + topH - (Math.max(0, Math.min(maxP, phys.requiredPowerW)) / maxP) * topH;
+      ctx2d.strokeStyle = isContrast ? '#ffff00' : 'rgba(255,255,255,0.45)';
+      ctx2d.lineWidth = 1.2;
+      ctx2d.setLineDash([3, 3]);
+      ctx2d.beginPath(); ctx2d.moveTo(curX, topY); ctx2d.lineTo(curX, topY + topH); ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      ctx2d.fillStyle = isContrast ? '#00ff00' : '#38bdf8';
+      ctx2d.beginPath(); ctx2d.arc(curX, curY, 5, 0, Math.PI * 2); ctx2d.fill();
+
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#e2e8f0';
+      ctx2d.font = '700 10px ui-monospace, monospace';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('POWER VS SPEED (0–14 m/s) · TOTAL ' + Math.round(phys.requiredPowerW) + ' W (GRAV ' + Math.round(phys.gravityPowerW) + ' / AERO ' + Math.round(phys.aeroPowerW) + ' / ROLL ' + Math.round(phys.rollingPowerW) + ')', padL, 14);
+
+      var botY = splitY + 14;
+      var botH = H - botY - 22;
+      var maxRpm = 140;
+
+      var bandTop = botY + botH - (95 / maxRpm) * botH;
+      var bandBot = botY + botH - (75 / maxRpm) * botH;
+      ctx2d.fillStyle = isContrast ? 'rgba(0,255,0,0.16)' : 'rgba(16,185,129,0.18)';
+      ctx2d.fillRect(padL, bandTop, plotW, bandBot - bandTop);
+      ctx2d.strokeStyle = isContrast ? '#00ff00' : 'rgba(52,211,153,0.5)';
+      ctx2d.lineWidth = 1;
+      ctx2d.strokeRect(padL, bandTop, plotW, bandBot - bandTop);
+
+      var barGap = 6;
+      var barW = Math.max(12, (plotW - barGap * (cassette.length + 1)) / cassette.length);
+      cassette.forEach(function(cg, idx) {
+        var r = computeBikeClimbPhysics({
+          massKg: massKg, gradePct: gradePct, speedMs: speedMs, windMs: windMs,
+          crr: bike.crr || 0.005, cda: bike.cdA || 0.38,
+          chainring: chainring, cog: cg, wheelDiamM: wheelDiamM
+        });
+        var bx = padL + barGap + idx * (barW + barGap);
+        var bh = Math.min(botH, (r.cadenceRpm / maxRpm) * botH);
+        var by = botY + botH - bh;
+        var isCur = cg === cog;
+        var inSweet = r.cadenceRpm >= 75 && r.cadenceRpm <= 95;
+        ctx2d.fillStyle = isCur
+          ? (isContrast ? '#ffff00' : '#fbbf24')
+          : (inSweet ? (isContrast ? '#00ff00' : '#34d399') : (isContrast ? '#00ffff' : '#64748b'));
+        ctx2d.fillRect(bx, by, barW, bh);
+        ctx2d.fillStyle = isContrast ? '#ffff00' : '#cbd5e1';
+        ctx2d.font = '700 9.5px ui-monospace, monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText(cg + 'T', bx + barW / 2, botY + botH + 12);
+        if (bh > 12) {
+          ctx2d.fillStyle = isCur ? '#0f172a' : (isContrast ? '#000000' : '#ffffff');
+          ctx2d.fillText(Math.round(r.cadenceRpm), bx + barW / 2, by + 11);
+        }
+      });
+
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#e2e8f0';
+      ctx2d.font = '700 10px ui-monospace, monospace';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('REQUIRED CADENCE (RPM) BY CASSETTE COG @ ' + speedMs.toFixed(1) + ' m/s · SWEET SPOT 75–95 RPM', padL, botY - 3);
+    }, [phys, curve, speedMs, cassette, cog, chainring, massKg, gradePct, windMs, bike.crr, bike.cdA, wheelDiamM, canvasSize, isDark, isContrast]);
+
+    var presets = [
+      { id: 'flat', label: 'Flat Aero (10 m/s)', grade: 0, speed: 10.0, wind: 0 },
+      { id: 'climb6', label: '6% Climb (4.5 m/s)', grade: 6, speed: 4.5, wind: 0 },
+      { id: 'wall10', label: '10% Steep Wall (3.0 m/s)', grade: 10, speed: 3.0, wind: 2 }
+    ];
+
+    return h('section', {
+      'data-bikelab-power-climb': 'true',
+      'aria-labelledby': 'bikelab-climb-engine-title',
+      className: 'bg-white rounded-xl shadow border border-slate-400 p-5 space-y-3'
+    },
+      h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+        h('div', null,
+          h('h3', { id: 'bikelab-climb-engine-title', className: 'text-sm font-black text-slate-800' }, 'Drivetrain Cadence–Torque–Power & Climb Force-Balance Engine'),
+          h('p', { id: 'bikelab-climb-engine-desc', className: 'text-xs text-slate-600 mt-0.5' }, 'Live force-balance power breakdown (gravity + rolling + aerodynamic drag) and required cadence across ' + chainring + 'T × cassette cogs.')
+        ),
+        h('div', { className: 'flex flex-wrap gap-2' },
+          presets.map(function(pr) {
+            return h('button', {
+              key: pr.id, type: 'button',
+              onClick: function() { setGradePct(pr.grade); setSpeedMs(pr.speed); setWindMs(pr.wind); },
+              className: 'px-3 py-2 rounded-lg border-2 border-slate-500 bg-white text-slate-800 text-xs font-bold hover:bg-slate-100',
+              style: { minHeight: 44 }
+            }, pr.label);
+          })
+        )
+      ),
+      h('div', { ref: hostRef, className: 'w-full' },
+        h('canvas', {
+          ref: canvasRef,
+          'data-bikelab-climb-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': 'bikelab-climb-engine-title bikelab-climb-engine-desc',
+          style: { display: 'block', width: '100%', height: canvasSize.h + 'px', borderRadius: 10 }
+        })
+      ),
+      h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3' },
+        h('label', { className: 'block text-xs font-bold text-slate-700' }, 'Road Grade (' + gradePct + '%)',
+          h('input', { type: 'range', min: -6, max: 18, step: 0.5, value: gradePct, onChange: function(e) { setGradePct(parseFloat(e.target.value)); }, className: 'w-full mt-1 accent-rose-600', style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'block text-xs font-bold text-slate-700' }, 'Target Speed (' + speedMs.toFixed(1) + ' m/s)',
+          h('input', { type: 'range', min: 1.5, max: 14.0, step: 0.5, value: speedMs, onChange: function(e) { setSpeedMs(parseFloat(e.target.value)); }, className: 'w-full mt-1 accent-sky-600', style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'block text-xs font-bold text-slate-700' }, 'Headwind (' + windMs.toFixed(1) + ' m/s)',
+          h('input', { type: 'range', min: -8, max: 10, step: 0.5, value: windMs, onChange: function(e) { setWindMs(parseFloat(e.target.value)); }, className: 'w-full mt-1 accent-violet-600', style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'block text-xs font-bold text-slate-700' }, 'Rider + Bike Mass (' + massKg + ' kg)',
+          h('input', { type: 'range', min: 45, max: 130, step: 1, value: massKg, onChange: function(e) { setMassKg(parseInt(e.target.value, 10)); }, className: 'w-full mt-1 accent-amber-600', style: { minHeight: 44 } })
+        )
+      ),
+      h('div', { className: 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2', role: 'status' },
+        [
+          ['Required Power', Math.round(phys.requiredPowerW) + ' W'],
+          ['Required Cadence', phys.cadenceRpm.toFixed(0) + ' RPM'],
+          ['Wheel Torque', phys.wheelTorqueNm.toFixed(1) + ' N·m'],
+          ['Pedal Force', phys.pedalCrankForceN.toFixed(0) + ' N'],
+          ['Gear Inches', phys.gearInches.toFixed(1) + '"'],
+          ['Gain Ratio', phys.gainRatio.toFixed(2)]
+        ].map(function(kv) {
+          return h('div', { key: kv[0], className: 'rounded-lg border border-slate-300 bg-slate-50 p-2' },
+            h('div', { className: 'text-[11px] font-bold uppercase text-slate-600' }, kv[0]),
+            h('div', { className: 'text-sm font-black font-mono text-slate-900 mt-0.5' }, kv[1])
+          );
+        })
+      )
+    );
+  }
 
   window.StemLab.registerTool('bikeLab', {
     name: 'BikeLab: Physics & Repair',
@@ -4875,6 +5231,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
                 'A gear does not add power. It trades leg speed for push. In an easy gear your legs spin fast and each push is light, so you can keep climbing. In a hard gear each pedal turn moves you far, but the hill pushes back harder than your legs can push, so you slow down or stall. On flat ground it flips: an easy gear spins out, and a harder gear lets you go faster. The best gear is the one that keeps your legs turning at a comfortable speed.'
               )
             ),
+            h(BikePowerClimbCanvas, { React: React, bike: bike, chainring: chainringT, cog: cogT, gradePct: Math.round(hill * 100), isDark: isDark, isContrast: isContrast }),
             h(stableType('GearingClimbBench', GearingClimbBench))
           )
         );
@@ -6788,7 +7145,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
             var renderer;
             try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { setThreeStatus('error'); return; }
             var W = Math.max(280, host.clientWidth), H = Math.round(W * 0.6);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setPixelRatio(clampBikeDpr(window.devicePixelRatio));
             renderer.setSize(W, H, false);
             var canvas = renderer.domElement;
             canvas.className = 'bikelab-fit-canvas block';

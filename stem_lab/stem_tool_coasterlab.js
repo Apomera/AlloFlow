@@ -860,6 +860,11 @@ function __clabDestroy(){
     try{ target.removeEventListener(type, fn); }catch(_e){}
   });
   try{
+    if(resources.resizeObserver && typeof resources.resizeObserver.disconnect === 'function'){
+      resources.resizeObserver.disconnect();
+    }
+  }catch(_e){}
+  try{
     if(resources.xrSession && typeof resources.xrSession.end === 'function'){
       __clabIgnoreRejection(resources.xrSession.end());
     }
@@ -1789,7 +1794,7 @@ canvas.addEventListener('webglcontextlost', ev => {
     if(rootEl.isConnected) rootEl.dispatchEvent(new CustomEvent('clab-gl-lost', { detail: { sketch } }));
   }, 0);
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(_clabClampedDpr());
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
@@ -9865,7 +9870,7 @@ function applyFx(){
   if(headlightBeam) headlightBeam.visible = !fxLite;
   if(trainHeadlight) trainHeadlight.visible = !fxLite;
   if(track && analysis) renderSectionLabels();
-  renderer.setPixelRatio(fxLite ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(fxLite ? 1 : _clabClampedDpr());
   scene.traverse(o => { if(o.material) o.material.needsUpdate = true; });
   __clabGet('clab-btnFx').textContent = fxLite ? 'FX: Lite' : 'FX: Full';
   __clabGet('clab-btnFx').setAttribute('aria-pressed', String(fxLite));
@@ -12105,6 +12110,16 @@ function resize(){
     if(stationShot && stationShotAutoFit && camMode==='orbit' && sceneFocus) frameStationShot(stationShot);
   }
 }
+if(typeof ResizeObserver === 'function'){
+  const roTarget = canvas.parentElement || canvas;
+  const ro = new ResizeObserver(() => {
+    if(__clabDead || !canvas.isConnected){ ro.disconnect(); return; }
+    renderer.setPixelRatio(fxLite ? 1 : _clabClampedDpr());
+    resize();
+  });
+  ro.observe(roTarget);
+  __clabResources.resizeObserver = ro;
+}
 
 /* ---------------- WebXR: ride the coaster in a headset ---------------- */
 const xrRig = new THREE.Group();
@@ -12628,6 +12643,799 @@ return { destroy: __clabDestroy };
     window.StemLab.ensureThree({ orbit: false }).then(function () { cb(window.THREE || null); }).catch(function () { cb(null); });
   }
 
+  function _clabClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _clabClampNum(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) n = fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function _clabIntegrateLoopShape(shape, entryHeightM, loopHeightM, massKg, frictionMu) {
+    var g = 9.81;
+    var isClothoid = shape === 'clothoid';
+    var nHalf = 90;
+    var nTotal = nHalf * 2;
+    var du = 1 / nHalf;
+    var geom = [];
+    var x = 0, y = 0;
+    var i;
+
+    if (isClothoid) {
+      // Exact symmetric Euler spiral / clothoid loop: kappa(s) ramps linearly from
+      // gentle entry curvature at bottom to tightest curvature at inverted apex (theta = pi),
+      // then unwinds symmetrically back to bottom exit (theta = 2*pi).
+      var c0 = 0.04;
+      var c1 = 1.0;
+      var normInt = c0 + 0.5 * (c1 - c0);
+      var thetaAt = function (u) {
+        return Math.PI * (c0 * u + 0.5 * (c1 - c0) * u * u) / normInt;
+      };
+      var dThetaDuAt = function (u) {
+        return Math.PI * (c0 + (c1 - c0) * u) / normInt;
+      };
+      var rawHalf = [{ u: 0, x: 0, y: 0, theta: 0, dThetaDu: dThetaDuAt(0) }];
+      for (i = 1; i <= nHalf; i++) {
+        var uMid = (i - 0.5) * du;
+        var thMid = thetaAt(uMid);
+        x += Math.cos(thMid) * du;
+        y += Math.sin(thMid) * du;
+        rawHalf.push({
+          u: i * du,
+          x: x,
+          y: y,
+          theta: thetaAt(i * du),
+          dThetaDu: dThetaDuAt(i * du)
+        });
+      }
+      var apexRawY = Math.max(1e-6, rawHalf[nHalf].y);
+      var scale = loopHeightM / apexRawY; // half-loop physical arc length (m)
+      var apexX = rawHalf[nHalf].x * scale;
+      for (i = 0; i <= nHalf; i++) {
+        geom.push({
+          s: rawHalf[i].u * scale,
+          x: rawHalf[i].x * scale - apexX,
+          y: rawHalf[i].y * scale,
+          theta: rawHalf[i].theta,
+          curvature: rawHalf[i].dThetaDu / scale
+        });
+      }
+      for (i = 1; i <= nHalf; i++) {
+        var mirror = rawHalf[nHalf - i];
+        geom.push({
+          s: (1 + i * du) * scale,
+          x: apexX - mirror.x * scale,
+          y: mirror.y * scale,
+          theta: 2 * Math.PI - mirror.theta,
+          curvature: mirror.dThetaDu / scale
+        });
+      }
+    } else {
+      // Exact circular vertical loop of identical height H = 2*R, constant curvature 1/R = 2/H.
+      var R = loopHeightM / 2;
+      var kCirc = 1 / R;
+      var totalCirc = 2 * Math.PI * R;
+      for (i = 0; i <= nTotal; i++) {
+        var frac = i / nTotal;
+        var th = frac * 2 * Math.PI;
+        geom.push({
+          s: frac * totalCirc,
+          x: R * Math.sin(th),
+          y: R * (1 - Math.cos(th)),
+          theta: th,
+          curvature: kCirc
+        });
+      }
+    }
+
+    var totalArc = geom[geom.length - 1].s;
+    var E0 = massKg * g * entryHeightM;
+    var thermalJ = 0;
+    var stalled = false;
+    var samples = [];
+    var peakNormalG = -Infinity;
+    var minNormalG = Infinity;
+    var bottomPeakG = -Infinity;
+    var topNormalG = 0;
+    var maxCurvature = 0;
+
+    for (i = 0; i < geom.length; i++) {
+      var pt = geom[i];
+      var peJ = massKg * g * pt.y;
+      var keJ = E0 - peJ - thermalJ;
+      if (keJ < 0) {
+        keJ = 0;
+        stalled = true;
+      }
+      var speedMs = stalled ? 0 : Math.sqrt(Math.max(0, (2 * keJ) / massKg));
+      var normalG = Math.cos(pt.theta) + (speedMs * speedMs * pt.curvature) / g;
+      if (stalled) normalG = Math.cos(pt.theta);
+      if (normalG > peakNormalG) peakNormalG = normalG;
+      if (normalG < minNormalG) minNormalG = normalG;
+      if (pt.y <= loopHeightM * 0.45 && normalG > bottomPeakG) bottomPeakG = normalG;
+      if (i === nHalf) topNormalG = normalG;
+      if (pt.curvature > maxCurvature) maxCurvature = pt.curvature;
+
+      samples.push({
+        s: pt.s,
+        sNorm: totalArc > 0 ? pt.s / totalArc : 0,
+        x: pt.x,
+        y: pt.y,
+        thetaDeg: (pt.theta * 180) / Math.PI,
+        curvature: pt.curvature,
+        radiusM: pt.curvature > 1e-6 ? 1 / pt.curvature : Infinity,
+        speedMs: speedMs,
+        normalG: normalG,
+        lateralG: 0,
+        peJ: peJ,
+        keJ: keJ,
+        thermalJ: thermalJ
+      });
+
+      if (i < geom.length - 1 && !stalled) {
+        var ds = geom[i + 1].s - pt.s;
+        var normalMagN = massKg * g * Math.max(0.15, Math.abs(normalG));
+        thermalJ += frictionMu * normalMagN * ds;
+      }
+    }
+
+    var apexSample = samples[nHalf];
+    var entrySample = samples[0];
+    var clearsLoop = !stalled && topNormalG >= 0.05;
+    var verticalSafe = peakNormalG <= 6.0 && minNormalG >= -1.5;
+    var comfortable = peakNormalG <= 4.5 && minNormalG >= -1.0;
+
+    return {
+      loopShape: isClothoid ? 'clothoid' : 'circular',
+      entryHeightM: entryHeightM,
+      loopHeightM: loopHeightM,
+      massKg: massKg,
+      frictionMu: frictionMu,
+      arcLengthM: totalArc,
+      peakNormalG: peakNormalG,
+      bottomPeakG: isFinite(bottomPeakG) ? bottomPeakG : peakNormalG,
+      topNormalG: topNormalG,
+      minNormalG: minNormalG,
+      maxCurvature: maxCurvature,
+      apexRadiusM: apexSample ? apexSample.radiusM : loopHeightM / 2,
+      entryRadiusM: entrySample ? entrySample.radiusM : loopHeightM / 2,
+      clearsLoop: clearsLoop,
+      stalled: stalled,
+      astmEnvelope: {
+        maxVerticalG: 6.0,
+        comfortableVerticalG: 4.5,
+        minVerticalG: -1.5,
+        maxLateralG: 1.8,
+        verticalSafe: verticalSafe,
+        comfortable: comfortable,
+        envelopeStatus: !clearsLoop ? 'stall-risk' : (comfortable ? 'comfortable' : (verticalSafe ? 'within-astm' : 'exceeds-astm'))
+      },
+      samples: samples
+    };
+  }
+
+  function simulateClothoidLoop(opts) {
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var loopHeightM = _clabClampNum(cfg.loopHeightM, 4, 100, 24);
+    var entryHeightM = _clabClampNum(cfg.entryHeightM, 5, 160, 36);
+    var massKg = _clabClampNum(cfg.massKg, 100, 8000, 800);
+    var frictionMu = _clabClampNum(cfg.frictionMu, 0, 0.25, 0.015);
+    var rawShape = String(cfg.loopShape || 'clothoid').toLowerCase();
+    var loopShape = rawShape === 'circular' || rawShape === 'circle' ? 'circular' : 'clothoid';
+
+    var clothoidRes = _clabIntegrateLoopShape('clothoid', entryHeightM, loopHeightM, massKg, frictionMu);
+    var circularRes = _clabIntegrateLoopShape('circular', entryHeightM, loopHeightM, massKg, frictionMu);
+    var active = loopShape === 'circular' ? circularRes : clothoidRes;
+    var reductionG = circularRes.peakNormalG - clothoidRes.peakNormalG;
+    var reductionPct = circularRes.peakNormalG > 1e-6 ? (reductionG / circularRes.peakNormalG) * 100 : 0;
+
+    return Object.assign({}, active, {
+      comparison: {
+        clothoid: {
+          peakNormalG: clothoidRes.peakNormalG,
+          bottomPeakG: clothoidRes.bottomPeakG,
+          topNormalG: clothoidRes.topNormalG,
+          apexRadiusM: clothoidRes.apexRadiusM,
+          entryRadiusM: clothoidRes.entryRadiusM,
+          arcLengthM: clothoidRes.arcLengthM,
+          clearsLoop: clothoidRes.clearsLoop,
+          verticalSafe: clothoidRes.astmEnvelope.verticalSafe
+        },
+        circular: {
+          peakNormalG: circularRes.peakNormalG,
+          bottomPeakG: circularRes.bottomPeakG,
+          topNormalG: circularRes.topNormalG,
+          apexRadiusM: circularRes.apexRadiusM,
+          entryRadiusM: circularRes.entryRadiusM,
+          arcLengthM: circularRes.arcLengthM,
+          clearsLoop: circularRes.clearsLoop,
+          verticalSafe: circularRes.astmEnvelope.verticalSafe
+        },
+        peakGReductionG: reductionG,
+        peakGReductionPct: reductionPct,
+        clothoidReducesPeakG: clothoidRes.peakNormalG < circularRes.peakNormalG
+      },
+      clothoidSamples: clothoidRes.samples,
+      circularSamples: circularRes.samples
+    });
+  }
+
+  function computeTrackEnergyBudget(points, opts) {
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var massKg = _clabClampNum(cfg.massKg, 50, 10000, 800);
+    var initialSpeedMs = _clabClampNum(cfg.initialSpeedMs, 0, 90, 0);
+    var frictionMu = _clabClampNum(cfg.frictionMu, 0, 0.25, 0.015);
+    var dragCdA = _clabClampNum(cfg.dragCdA, 0, 8, 0.85);
+    var airDensity = _clabClampNum(cfg.airDensity, 0.1, 2.5, 1.225);
+    var gravity = _clabClampNum(cfg.gravity, 1, 25, 9.81);
+
+    var rawPts = Array.isArray(points) && points.length >= 2 ? points : [
+      { x: 0, y: 36, z: 0 },
+      { x: 35, y: 4, z: 0 },
+      { x: 65, y: 24, z: 0 },
+      { x: 100, y: 8, z: 0 },
+      { x: 135, y: 16, z: 0 },
+      { x: 170, y: 4, z: 0 }
+    ];
+    var cleanPts = rawPts.map(function (p, idx) {
+      var px = p && isFinite(Number(p.x)) ? Number(p.x) : (p && isFinite(Number(p.s)) ? Number(p.s) : idx * 20);
+      var py = p && isFinite(Number(p.y)) ? Math.max(0, Number(p.y)) : 0;
+      var pz = p && isFinite(Number(p.z)) ? Number(p.z) : 0;
+      return { x: px, y: py, z: pz };
+    });
+
+    var E0 = massKg * gravity * cleanPts[0].y + 0.5 * massKg * initialSpeedMs * initialSpeedMs;
+    var sCum = 0;
+    var rollingLossJ = 0;
+    var airDragLossJ = 0;
+    var stalled = false;
+    var stallArcM = null;
+    var peakSpeedMs = initialSpeedMs;
+    var maxEnergyResidualJ = 0;
+    var samples = [{
+      s: 0,
+      y: cleanPts[0].y,
+      speedMs: initialSpeedMs,
+      keJ: 0.5 * massKg * initialSpeedMs * initialSpeedMs,
+      peJ: massKg * gravity * cleanPts[0].y,
+      rollingLossJ: 0,
+      airDragLossJ: 0,
+      thermalLossJ: 0,
+      totalEnergyJ: E0,
+      energyResidualJ: 0
+    }];
+
+    for (var i = 1; i < cleanPts.length; i++) {
+      var a = cleanPts[i - 1], b = cleanPts[i];
+      var dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+      var segLen = Math.hypot(dx, dy, dz);
+      if (segLen < 1e-6) continue;
+      var subSteps = Math.max(4, Math.min(40, Math.ceil(segLen / 1.5)));
+      var ds = segLen / subSteps;
+      var horizFrac = Math.hypot(dx, dz) / segLen;
+
+      for (var k = 1; k <= subSteps; k++) {
+        var tFrac = k / subSteps;
+        var yCur = a.y + dy * tFrac;
+        var prevSample = samples[samples.length - 1];
+        var vPrev = prevSample.speedMs;
+        if (!stalled) {
+          var dRoll = frictionMu * massKg * gravity * horizFrac * ds;
+          var dDrag = 0.5 * airDensity * dragCdA * vPrev * vPrev * ds;
+          var availKe = E0 - massKg * gravity * yCur - rollingLossJ - airDragLossJ;
+          if (availKe <= 0) {
+            stalled = true;
+            stallArcM = sCum;
+          } else {
+            var totalD = dRoll + dDrag;
+            if (totalD > availKe) {
+              var scaleD = availKe / totalD;
+              rollingLossJ += dRoll * scaleD;
+              airDragLossJ += dDrag * scaleD;
+              stalled = true;
+              stallArcM = sCum + ds * scaleD;
+            } else {
+              rollingLossJ += dRoll;
+              airDragLossJ += dDrag;
+            }
+          }
+        }
+        sCum += ds;
+        var peCur = massKg * gravity * yCur;
+        var keCur = stalled ? 0 : Math.max(0, E0 - peCur - rollingLossJ - airDragLossJ);
+        var vCur = stalled ? 0 : Math.sqrt((2 * keCur) / massKg);
+        if (vCur > peakSpeedMs) peakSpeedMs = vCur;
+        var thermalCur = rollingLossJ + airDragLossJ;
+        var totCur = keCur + peCur + thermalCur;
+        var resid = stalled ? 0 : Math.abs(totCur - E0);
+        if (resid > maxEnergyResidualJ) maxEnergyResidualJ = resid;
+
+        if (k === subSteps) {
+          samples.push({
+            s: sCum,
+            y: yCur,
+            speedMs: vCur,
+            keJ: keCur,
+            peJ: peCur,
+            rollingLossJ: rollingLossJ,
+            airDragLossJ: airDragLossJ,
+            thermalLossJ: thermalCur,
+            totalEnergyJ: totCur,
+            energyResidualJ: resid
+          });
+        }
+      }
+    }
+
+    var last = samples[samples.length - 1];
+    return {
+      massKg: massKg,
+      gravity: gravity,
+      frictionMu: frictionMu,
+      dragCdA: dragCdA,
+      airDensity: airDensity,
+      initialEnergyJ: E0,
+      totalArcLengthM: sCum,
+      peakSpeedMs: peakSpeedMs,
+      finalSpeedMs: last.speedMs,
+      finalKeJ: last.keJ,
+      finalPeJ: last.peJ,
+      rollingLossJ: rollingLossJ,
+      airDragLossJ: airDragLossJ,
+      totalThermalLossJ: rollingLossJ + airDragLossJ,
+      maxEnergyResidualJ: maxEnergyResidualJ,
+      energyConserved: !stalled && maxEnergyResidualJ < 1e-3,
+      stalled: stalled,
+      stallArcM: stallArcM,
+      samples: samples
+    };
+  }
+
+  function CoasterClothoidGCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!R) return null;
+    var el = R.createElement;
+    var isContrast = !!(props && (props.isContrast || props.theme === 'contrast'));
+    var isDark = !isContrast && !!(props && (props.isDark !== false && props.theme !== 'light'));
+
+    var entrySt = R.useState(props && props.initialEntryHeightM != null ? props.initialEntryHeightM : 36);
+    var entryHeightM = entrySt[0], setEntryHeightM = entrySt[1];
+    var loopSt = R.useState(props && props.initialLoopHeightM != null ? props.initialLoopHeightM : 24);
+    var loopHeightM = loopSt[0], setLoopHeightM = loopSt[1];
+    var muSt = R.useState(props && props.initialFrictionMu != null ? props.initialFrictionMu : 0.015);
+    var frictionMu = muSt[0], setFrictionMu = muSt[1];
+    var shapeSt = R.useState((props && props.initialLoopShape) || 'clothoid');
+    var loopShape = shapeSt[0], setLoopShape = shapeSt[1];
+    var playSt = R.useState(true);
+    var playing = playSt[0], setPlaying = playSt[1];
+    var descSt = R.useState(false);
+    var descOpen = descSt[0], setDescOpen = descSt[1];
+    var sonSt = R.useState(false);
+    var sonifying = sonSt[0], setSonifying = sonSt[1];
+
+    var canvasRef = R.useRef(null);
+    var wrapRef = R.useRef(null);
+
+    var simRes = R.useMemo(function () {
+      return simulateClothoidLoop({
+        entryHeightM: entryHeightM,
+        loopHeightM: loopHeightM,
+        massKg: (props && props.massKg) || 800,
+        frictionMu: frictionMu,
+        loopShape: loopShape
+      });
+    }, [entryHeightM, loopHeightM, frictionMu, loopShape, props && props.massKg]);
+
+    var graphSeries = R.useMemo(function () {
+      return simRes.samples.map(function (pt) { return { x: pt.sNorm * 100, y: pt.normalG }; });
+    }, [simRes]);
+
+    var graphAccess = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var graphDesc = R.useMemo(function () {
+      if (graphAccess && typeof graphAccess.describeGraph === 'function' && graphSeries.length >= 2) {
+        try {
+          var d = graphAccess.describeGraph(graphSeries, { name: loopShape + ' loop normal G-force across loop arc (%)' });
+          if (d && d.text) return d.text;
+        } catch (_) {}
+      }
+      var cmp = simRes.comparison;
+      return 'Clothoid peak ' + cmp.clothoid.peakNormalG.toFixed(2) + ' g vs Circular peak ' + cmp.circular.peakNormalG.toFixed(2) + ' g (reduction ' + cmp.peakGReductionPct.toFixed(1) + '%).';
+    }, [graphAccess, graphSeries, loopShape, simRes]);
+
+    R.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && g.isPlaying('clab-clothoid-g') && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, []);
+
+    var headingId = 'clab-clothoid-heading';
+    var summaryId = 'clab-clothoid-summary';
+    var entryId = 'clab-clothoid-entry';
+    var loopHId = 'clab-clothoid-height';
+    var muId = 'clab-clothoid-mu';
+
+    R.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+      var rafId = null;
+      var disposed = false;
+      var animFrac = 0.25;
+      var lastTs = 0;
+      var reduced = !!(props && props.reduceMotion === true);
+      if (!reduced) {
+        try {
+          if (cv && typeof cv.closest === 'function' && cv.closest('.reduce-motion')) reduced = true;
+          else if (typeof document !== 'undefined' && document.querySelector && document.querySelector('.reduce-motion')) reduced = true;
+        } catch (_) {}
+      }
+      if (!reduced) {
+        try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) {}
+      }
+
+      function draw(cursorFrac) {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 720);
+        var W = Math.max(320, Math.min(960, Math.round(rectW)));
+        var H = Math.round(Math.max(230, Math.min(300, W * 0.35)));
+        var dpr = _clabClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+
+        var safeStrokeRect = function (rx, ry, rw, rh) {
+          if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(rx, ry, rw, rh);
+        };
+        var safeFillText = function (txt, tx, ty) {
+          if (typeof ctx2.fillText === 'function') ctx2.fillText(txt, tx, ty);
+        };
+        var safeDash = function (arr) {
+          if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash(arr);
+        };
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#0b1220') : ((ast && ast.canvas) || '#f8fafc'));
+        var panelBg = isContrast ? '#000000' : (isDark ? '#111b2e' : '#ffffff');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+        var border = isContrast ? '#ffff00' : (isDark ? '#334155' : '#94a3b8');
+        var colCloth = isContrast ? '#00ffff' : (isDark ? '#38bdf8' : '#0284c7');
+        var colCirc = isContrast ? '#ff66ff' : (isDark ? '#fb7185' : '#e11d48');
+        var colSafe = isContrast ? '#00ff66' : '#10b981';
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var gap = 10;
+        var colW = Math.floor((W - gap * 4) / 3);
+        var pT = 26, pH = H - 46;
+        var cSamples = simRes.clothoidSamples;
+        var rSamples = simRes.circularSamples;
+        var curIdx = Math.min(cSamples.length - 1, Math.max(0, Math.floor(cursorFrac * (cSamples.length - 1))));
+        var cCur = cSamples[curIdx] || cSamples[0];
+        var rCur = rSamples[curIdx] || rSamples[0];
+
+        // Panel 1: Clothoid Teardrop vs Circular Geometry
+        var x1 = gap;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(x1, pT, colW, pH);
+        ctx2.strokeStyle = border;
+        safeStrokeRect(x1, pT, colW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        safeFillText('Loop Profile (Height ' + loopHeightM.toFixed(0) + 'm)', x1 + 4, 17);
+
+        var maxSpan = loopHeightM * 1.18;
+        var scalePx = Math.min((colW - 22) / maxSpan, (pH - 22) / maxSpan);
+        var cx1 = x1 + colW * 0.5;
+        var baseY1 = pT + pH - 12;
+
+        // Circular dashed reference
+        ctx2.strokeStyle = colCirc;
+        ctx2.lineWidth = 1.6;
+        safeDash([5, 4]);
+        ctx2.beginPath();
+        rSamples.forEach(function (pt, idx) {
+          var px = cx1 + pt.x * scalePx;
+          var py = baseY1 - pt.y * scalePx;
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+        safeDash([]);
+
+        // Clothoid solid curve
+        ctx2.strokeStyle = colCloth;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        cSamples.forEach(function (pt, idx) {
+          var px = cx1 + pt.x * scalePx;
+          var py = baseY1 - pt.y * scalePx;
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+
+        // Live car dots
+        ctx2.fillStyle = colCloth;
+        ctx2.beginPath();
+        ctx2.arc(cx1 + cCur.x * scalePx, baseY1 - cCur.y * scalePx, 4.5, 0, Math.PI * 2);
+        ctx2.fill();
+        ctx2.fillStyle = colCirc;
+        ctx2.beginPath();
+        ctx2.arc(cx1 + rCur.x * scalePx, baseY1 - rCur.y * scalePx, 3.8, 0, Math.PI * 2);
+        ctx2.fill();
+
+        // Panel 2: Normal G-Force N/mg vs Loop Arc %
+        var x2 = gap * 2 + colW;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(x2, pT, colW, pH);
+        ctx2.strokeStyle = border;
+        safeStrokeRect(x2, pT, colW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        safeFillText('Normal G-Load (N/mg)', x2 + 4, 17);
+
+        var maxG = Math.max(7.0, simRes.comparison.circular.peakNormalG * 1.12, simRes.comparison.clothoid.peakNormalG * 1.12);
+        var minG = -1.5;
+        var gToY = function (gv) {
+          return pT + pH - 12 - ((gv - minG) / (maxG - minG)) * (pH - 22);
+        };
+        // Shaded ASTM safe comfort band [0, 4.5g]
+        var y45 = gToY(4.5), y60 = gToY(6.0), y0 = gToY(0);
+        ctx2.fillStyle = isContrast ? 'rgba(0,255,102,0.16)' : 'rgba(16,185,129,0.12)';
+        ctx2.fillRect(x2 + 2, y45, colW - 4, Math.max(1, y0 - y45));
+        // ASTM 6.0g limit line
+        ctx2.strokeStyle = isContrast ? '#ffff00' : '#f59e0b';
+        ctx2.lineWidth = 1.1;
+        safeDash([3, 3]);
+        ctx2.beginPath();
+        ctx2.moveTo(x2 + 6, y60); ctx2.lineTo(x2 + colW - 6, y60);
+        ctx2.stroke();
+        safeDash([]);
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 9px system-ui, sans-serif';
+        safeFillText('6g ASTM', x2 + colW - 44, Math.max(pT + 11, y60 - 3));
+
+        // Circular G curve
+        ctx2.strokeStyle = colCirc;
+        ctx2.lineWidth = 1.7;
+        safeDash([5, 4]);
+        ctx2.beginPath();
+        rSamples.forEach(function (pt, idx) {
+          var gx = x2 + 8 + pt.sNorm * (colW - 16);
+          var gy = gToY(pt.normalG);
+          if (idx === 0) ctx2.moveTo(gx, gy); else ctx2.lineTo(gx, gy);
+        });
+        ctx2.stroke();
+        safeDash([]);
+
+        // Clothoid G curve
+        ctx2.strokeStyle = colCloth;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        cSamples.forEach(function (pt, idx) {
+          var gx = x2 + 8 + pt.sNorm * (colW - 16);
+          var gy = gToY(pt.normalG);
+          if (idx === 0) ctx2.moveTo(gx, gy); else ctx2.lineTo(gx, gy);
+        });
+        ctx2.stroke();
+
+        // Cursor markers
+        ctx2.fillStyle = colCloth;
+        ctx2.beginPath();
+        ctx2.arc(x2 + 8 + cCur.sNorm * (colW - 16), gToY(cCur.normalG), 4.2, 0, Math.PI * 2);
+        ctx2.fill();
+
+        // Panel 3: Curvature kappa(s) Ramp
+        var x3 = gap * 3 + colW * 2;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(x3, pT, colW, pH);
+        ctx2.strokeStyle = border;
+        safeStrokeRect(x3, pT, colW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        safeFillText('Curvature κ(s) (1/m)', x3 + 4, 17);
+
+        var maxK = Math.max(0.05, simRes.maxCurvature * 1.18, (2 / loopHeightM) * 1.4);
+        var kToY = function (kv) {
+          return pT + pH - 12 - (kv / maxK) * (pH - 22);
+        };
+        // Circular constant curvature
+        ctx2.strokeStyle = colCirc;
+        ctx2.lineWidth = 1.7;
+        safeDash([5, 4]);
+        ctx2.beginPath();
+        ctx2.moveTo(x3 + 8, kToY(2 / loopHeightM));
+        ctx2.lineTo(x3 + colW - 8, kToY(2 / loopHeightM));
+        ctx2.stroke();
+        safeDash([]);
+
+        // Clothoid triangular linear kappa(s)
+        ctx2.strokeStyle = colSafe;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        cSamples.forEach(function (pt, idx) {
+          var kx = x3 + 8 + pt.sNorm * (colW - 16);
+          var ky = kToY(pt.curvature);
+          if (idx === 0) ctx2.moveTo(kx, ky); else ctx2.lineTo(kx, ky);
+        });
+        ctx2.stroke();
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 10px system-ui, sans-serif';
+        var cmp = simRes.comparison;
+        safeFillText(
+          'Clothoid peak: ' + cmp.clothoid.peakNormalG.toFixed(2) + 'g (top ' + cmp.clothoid.topNormalG.toFixed(2) + 'g) | Circular peak: ' + cmp.circular.peakNormalG.toFixed(2) + 'g | Reduction: -' + cmp.peakGReductionPct.toFixed(0) + '%',
+          gap, H - 5
+        );
+      }
+
+      draw(animFrac);
+
+      function tick(ts) {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = 0;
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.08, (ts - lastTs) / 1000);
+        lastTs = ts;
+        animFrac = (animFrac + dt * 0.18) % 1;
+        draw(animFrac);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      if (playing && !reduced && typeof requestAnimationFrame === 'function') {
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVis() {
+        if (typeof document !== 'undefined' && document.hidden) lastTs = 0;
+      }
+      var visTarget = typeof document !== 'undefined' ? document : null;
+      if (visTarget && typeof visTarget.addEventListener === 'function') {
+        visTarget.addEventListener('visibilitychange', onVis);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function () { draw(animFrac); });
+        ro.observe(wrap || cv);
+      } else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        var onR = function () { draw(animFrac); };
+        window.addEventListener('resize', onR);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (visTarget && typeof visTarget.removeEventListener === 'function') {
+          visTarget.removeEventListener('visibilitychange', onVis);
+        }
+        if (ro) ro.disconnect();
+      };
+    }, [simRes, playing, loopHeightM, isContrast, isDark, !!(props && props.reduceMotion)]);
+
+    var toggleSonify = function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setDescOpen(true);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying('clab-clothoid-g')) {
+        if (ga.stop) ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(graphSeries, {});
+      if (plan) {
+        setSonifying(true);
+        var hd = ga.playPlan(plan, { key: 'clab-clothoid-g', onEnd: function () { setSonifying(false); } });
+        if (!hd) setSonifying(false);
+      }
+    };
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#101b29' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#334155' : '#94a3b8');
+    var textCol = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var subCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? '#ffff00' : (active ? '#f59e0b' : '#475569')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#b45309' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#ffffff' : textCol)
+      };
+    };
+
+    var cmp = simRes.comparison;
+    return el('section', {
+      'data-coaster-clothoid-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 14, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 14, marginTop: 10 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h3', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 800, color: textCol } }, 'Clothoid vs. Circular Loop G-Force & Curvature Telemetry'),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          'Clothoid ' + cmp.clothoid.peakNormalG.toFixed(2) + 'g vs Circular ' + cmp.circular.peakNormalG.toFixed(2) + 'g (−' + cmp.peakGReductionG.toFixed(2) + 'g / −' + cmp.peakGReductionPct.toFixed(1) + '%)')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        [
+          { id: 'clothoid', label: 'Clothoid Focus' },
+          { id: 'circular', label: 'Circular Focus' }
+        ].map(function (sh) {
+          var on = loopShape === sh.id;
+          return el('button', { key: sh.id, type: 'button', 'data-coaster-loop-shape': sh.id, 'aria-pressed': on ? 'true' : 'false', style: btnStyle(on), onClick: function () { setLoopShape(sh.id); } }, sh.label);
+        }),
+        [
+          { id: 'classic', label: 'Classic 24m Loop', e: 36, h: 24, mu: 0.015 },
+          { id: 'tall', label: 'Tall 34m Loop', e: 50, h: 34, mu: 0.015 },
+          { id: 'ideal', label: 'Zero Friction (μ=0)', e: 36, h: 24, mu: 0 }
+        ].map(function (pr) {
+          return el('button', {
+            key: pr.id, type: 'button', 'data-coaster-clothoid-preset': pr.id, style: btnStyle(false),
+            onClick: function () { setEntryHeightM(pr.e); setLoopHeightM(pr.h); setFrictionMu(pr.mu); }
+          }, pr.label);
+        }),
+        el('button', { type: 'button', style: btnStyle(playing), onClick: function () { setPlaying(function (p) { return !p; }); } }, playing ? 'Pause Sweep' : 'Play Sweep'),
+        el('button', { type: 'button', 'data-coaster-clothoid-describe': 'true', 'aria-pressed': descOpen ? 'true' : 'false', style: btnStyle(descOpen), onClick: function () { setDescOpen(function (o) { return !o; }); } }, descOpen ? 'Hide Graph Summary' : 'Describe Graph'),
+        el('button', { type: 'button', 'data-coaster-clothoid-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', style: btnStyle(sonifying), onClick: toggleSonify }, sonifying ? 'Stop Audio Curve' : 'Sonify G-Load')
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-coaster-clothoid-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: entryId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Drop Entry Height: ' + entryHeightM.toFixed(0) + ' m'),
+          el('input', { id: entryId, type: 'range', min: 15, max: 90, step: 1, value: entryHeightM, onChange: function (e) { setEntryHeightM(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: loopHId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Loop Height: ' + loopHeightM.toFixed(0) + ' m'),
+          el('input', { id: loopHId, type: 'range', min: 10, max: 50, step: 1, value: loopHeightM, onChange: function (e) { setLoopHeightM(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: muId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Rolling Friction μ: ' + frictionMu.toFixed(3)),
+          el('input', { id: muId, type: 'range', min: 0, max: 0.08, step: 0.005, value: frictionMu, onChange: function (e) { setFrictionMu(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, 'data-coaster-clothoid-description': 'true', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        'ASTM Envelope (' + simRes.astmEnvelope.envelopeStatus + '): Clothoid apex radius ' + cmp.clothoid.apexRadiusM.toFixed(1) + ' m vs Circular ' + cmp.circular.apexRadiusM.toFixed(1) + ' m. ' +
+        'Clothoid top G = ' + cmp.clothoid.topNormalG.toFixed(2) + 'g, Circular top G = ' + cmp.circular.topNormalG.toFixed(2) + 'g. ' +
+        (descOpen ? ('Graph summary: ' + graphDesc) : '')
+      )
+    );
+  }
+
+  var __alloCoasterPure = Object.freeze({
+    simulateClothoidLoop: simulateClothoidLoop,
+    computeTrackEnergyBudget: computeTrackEnergyBudget,
+    CoasterClothoidGCanvas: CoasterClothoidGCanvas,
+    clampedDpr: _clabClampedDpr
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloCoasterPure = __alloCoasterPure;
+  }
+
   // The engine's mount box. Restart after a lost WebGL context bumps the key, so
   // the engine boots into a FRESH element: the old one still carries the dead
   // engine's own keydown listeners.
@@ -12639,6 +13447,7 @@ return { destroy: __clabDestroy };
   }
 
   window.StemLab.registerTool('coasterLab', {
+    themeMode: 'native',
     icon: '🎢',
     label: 'Coaster Lab',
     desc: 'Design a roller coaster in full 3-D, predict speeds, g-forces, and bank angles with an educational physics model, pass its simulation inspection, ride onboard with checkpoint questions, and read your own telemetry like an engineer.',
@@ -12940,7 +13749,13 @@ return { destroy: __clabDestroy };
           style: { position: 'relative', height: 'clamp(625px, calc(100svh - 100px), 1020px)', minHeight: 540, borderRadius: 12, overflow: 'hidden', border: '1px solid #334155', background: '#0f151c' }
         },
           h(ClabStage, { React: React, refCb: refCb })
-        )
+        ),
+        h(CoasterClothoidGCanvas, {
+          React: React,
+          isDark: !!(ctx.isDark || ctx.theme === 'dark' || (!ctx.isContrast && ctx.theme !== 'light')),
+          isContrast: !!(ctx.isContrast || ctx.theme === 'contrast'),
+          reduceMotion: !!(ctx && ctx.reduceMotion)
+        })
       );
     }
   });

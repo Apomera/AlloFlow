@@ -1144,10 +1144,575 @@ window.StemLab = window.StemLab || {
       '.theme-contrast [data-funcgrapher-command] *{color:#ffff00!important;border-color:#ffff00!important;}',
       '.theme-contrast [data-funcgrapher-command] .allo-fg-step-num{background:#ffff00!important;color:#000000!important;}',
       '.theme-contrast .allo-fg-preset-chip{background:#000000!important;color:#ffff00!important;border:1px solid #ffff00!important;}',
-      '.theme-contrast [data-funcgrapher-graph]{background:#000000!important;border-color:#ffff00!important;}'
+      '.theme-contrast [data-funcgrapher-graph]{background:#000000!important;border-color:#ffff00!important;}',
+      '[data-funcgrapher-root][data-funcgrapher-theme="dark"]{color:#e2e8f0;}',
+      '[data-funcgrapher-root][data-funcgrapher-theme="dark"] .bg-white,[data-funcgrapher-root][data-funcgrapher-theme="dark"] .bg-slate-50,[data-funcgrapher-root][data-funcgrapher-theme="dark"] .bg-indigo-50,[data-funcgrapher-root][data-funcgrapher-theme="dark"] .bg-violet-50,[data-funcgrapher-root][data-funcgrapher-theme="dark"] .bg-orange-50,[data-funcgrapher-root][data-funcgrapher-theme="dark"] .bg-purple-50{background-color:#1e293b!important;border-color:#334155!important;color:#e2e8f0!important;}',
+      '[data-funcgrapher-root][data-funcgrapher-theme="dark"] .text-slate-600,[data-funcgrapher-root][data-funcgrapher-theme="dark"] .text-slate-700,[data-funcgrapher-root][data-funcgrapher-theme="dark"] .text-slate-800,[data-funcgrapher-root][data-funcgrapher-theme="dark"] .text-indigo-700,[data-funcgrapher-root][data-funcgrapher-theme="dark"] .text-purple-800{color:#e2e8f0!important;}'
     ].join('\n');
     document.head.appendChild(st);
   })();
+
+  // ── Wave 9 Pure Calculus Engine: Secant-to-Tangent & Riemann/Simpson Convergence ──
+  var FG_CALC_PRESETS = {
+    quadratic: {
+      id: 'quadratic',
+      label: 'f(x) = x²',
+      fn: function(x) { return x * x; },
+      df: function(x) { return 2 * x; },
+      d2f: function() { return 2; },
+      antideriv: function(x) { return (x * x * x) / 3; },
+      defaultA: 0, defaultB: 2, defaultX0: 1
+    },
+    cubic: {
+      id: 'cubic',
+      label: 'f(x) = x³ − 3x',
+      fn: function(x) { return x * x * x - 3 * x; },
+      df: function(x) { return 3 * x * x - 3; },
+      d2f: function(x) { return 6 * x; },
+      antideriv: function(x) { return 0.25 * x * x * x * x - 1.5 * x * x; },
+      defaultA: -1, defaultB: 2, defaultX0: 1
+    },
+    sine: {
+      id: 'sine',
+      label: 'f(x) = sin(x)',
+      fn: function(x) { return Math.sin(x); },
+      df: function(x) { return Math.cos(x); },
+      d2f: function(x) { return -Math.sin(x); },
+      antideriv: function(x) { return -Math.cos(x); },
+      defaultA: 0, defaultB: Math.PI, defaultX0: 0.75
+    },
+    exp: {
+      id: 'exp',
+      label: 'f(x) = e^(0.5x)',
+      fn: function(x) { return Math.exp(0.5 * x); },
+      df: function(x) { return 0.5 * Math.exp(0.5 * x); },
+      d2f: function(x) { return 0.25 * Math.exp(0.5 * x); },
+      antideriv: function(x) { return 2 * Math.exp(0.5 * x); },
+      defaultA: 0, defaultB: 2, defaultX0: 1
+    },
+    quartic: {
+      id: 'quartic',
+      label: 'f(x) = ¼x⁴ − x² + 1',
+      fn: function(x) { return 0.25 * x * x * x * x - x * x + 1; },
+      df: function(x) { return x * x * x - 2 * x; },
+      d2f: function(x) { return 3 * x * x - 2; },
+      antideriv: function(x) { return 0.05 * Math.pow(x, 5) - (x * x * x) / 3 + x; },
+      defaultA: -1, defaultB: 2, defaultX0: 1
+    }
+  };
+
+  function fgCompositeSimpson(evalFn, a, b, nEven) {
+    var m = Math.max(2, Math.floor(nEven));
+    if (m % 2 !== 0) m += 1;
+    var dx = (b - a) / m;
+    var sum = evalFn(a) + evalFn(b);
+    for (var i = 1; i < m; i++) {
+      var xi = a + i * dx;
+      sum += (i % 2 === 1 ? 4 : 2) * evalFn(xi);
+    }
+    return (dx / 3) * sum;
+  }
+
+  function fgComputeRiemann(evalFn, a, b, n) {
+    var count = Math.max(2, Math.min(400, Math.round(n)));
+    var dx = (b - a) / count;
+    var left = 0, right = 0, midpoint = 0;
+    var rects = [];
+    for (var i = 0; i < count; i++) {
+      var xL = a + i * dx;
+      var xR = xL + dx;
+      var xM = xL + 0.5 * dx;
+      var yL = evalFn(xL);
+      var yR = evalFn(xR);
+      var yM = evalFn(xM);
+      left += yL * dx;
+      right += yR * dx;
+      midpoint += yM * dx;
+      rects.push({ x0: xL, x1: xR, mid: xM, leftY: yL, rightY: yR, midY: yM });
+    }
+    var trapezoid = 0.5 * (left + right);
+    var simpsonIntervals = count % 2 === 0 ? count : count + 1;
+    var simpson = fgCompositeSimpson(evalFn, a, b, simpsonIntervals);
+    return {
+      intervals: count,
+      simpsonIntervals: simpsonIntervals,
+      dx: dx,
+      left: left,
+      right: right,
+      midpoint: midpoint,
+      trapezoid: trapezoid,
+      simpson: simpson,
+      rectangles: rects
+    };
+  }
+
+  function analyzeFunctionCalculus(opts) {
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var hasCustomFn = typeof cfg.fn === 'function';
+    var preset = !hasCustomFn && cfg.presetId && FG_CALC_PRESETS[cfg.presetId]
+      ? FG_CALC_PRESETS[cfg.presetId]
+      : FG_CALC_PRESETS.quadratic;
+    var evalFn = hasCustomFn ? cfg.fn : preset.fn;
+    var label = hasCustomFn ? (cfg.label || 'f(x)') : preset.label;
+    var x0 = (typeof cfg.x0 === 'number' && isFinite(cfg.x0)) ? cfg.x0 : preset.defaultX0;
+    var rawH = (typeof cfg.h === 'number' && isFinite(cfg.h) && Math.abs(cfg.h) >= 1e-6) ? cfg.h : 0.5;
+    var hStep = Math.sign(rawH) * Math.max(1e-6, Math.min(4, Math.abs(rawH)));
+    var a = (typeof cfg.a === 'number' && isFinite(cfg.a)) ? cfg.a : preset.defaultA;
+    var b = (typeof cfg.b === 'number' && isFinite(cfg.b)) ? cfg.b : preset.defaultB;
+    var intervals = (typeof cfg.intervals === 'number' && isFinite(cfg.intervals))
+      ? Math.max(2, Math.min(400, Math.round(cfg.intervals)))
+      : 8;
+
+    var fx0 = evalFn(x0);
+    var dh1 = 1e-5;
+    var dh2 = 1e-4;
+    var centralDeriv = (evalFn(x0 + dh1) - evalFn(x0 - dh1)) / (2 * dh1);
+    var centralSecond = (evalFn(x0 + dh2) - 2 * fx0 + evalFn(x0 - dh2)) / (dh2 * dh2);
+    var exactDeriv = hasCustomFn ? centralDeriv : preset.df(x0);
+    var exactSecond = hasCustomFn ? centralSecond : preset.d2f(x0);
+    var x1 = x0 + hStep;
+    var fx1 = evalFn(x1);
+    var secantSlope = (fx1 - fx0) / hStep;
+    var secantError = Math.abs(secantSlope - exactDeriv);
+    var concavity = exactSecond > 1e-7 ? 'concave-up' : (exactSecond < -1e-7 ? 'concave-down' : 'inflection-or-linear');
+
+    var hSteps = [2, 1, 0.5, 0.25, 0.1, 0.05, 0.01, 0.001];
+    var secantConvergence = hSteps.map(function(hi) {
+      var slope = (evalFn(x0 + hi) - fx0) / hi;
+      return {
+        h: hi,
+        x1: x0 + hi,
+        secantSlope: slope,
+        tangentError: Math.abs(slope - exactDeriv)
+      };
+    });
+
+    var riemann = fgComputeRiemann(evalFn, a, b, intervals);
+    var exactIntegral = hasCustomFn
+      ? fgCompositeSimpson(evalFn, a, b, 2000)
+      : (preset.antideriv(b) - preset.antideriv(a));
+    var errors = {
+      left: Math.abs(riemann.left - exactIntegral),
+      right: Math.abs(riemann.right - exactIntegral),
+      midpoint: Math.abs(riemann.midpoint - exactIntegral),
+      trapezoid: Math.abs(riemann.trapezoid - exactIntegral),
+      simpson: Math.abs(riemann.simpson - exactIntegral)
+    };
+
+    var nList = [4, 8, 16, 32, 64];
+    var convergenceSeries = nList.map(function(ni) {
+      var r = fgComputeRiemann(evalFn, a, b, ni);
+      return {
+        n: ni,
+        left: r.left,
+        right: r.right,
+        midpoint: r.midpoint,
+        trapezoid: r.trapezoid,
+        simpson: r.simpson,
+        leftError: Math.abs(r.left - exactIntegral),
+        rightError: Math.abs(r.right - exactIntegral),
+        midpointError: Math.abs(r.midpoint - exactIntegral),
+        trapezoidError: Math.abs(r.trapezoid - exactIntegral),
+        simpsonError: Math.abs(r.simpson - exactIntegral)
+      };
+    });
+
+    var lo = Math.min(a, b, x0, x1) - 0.6;
+    var hi = Math.max(a, b, x0, x1) + 0.6;
+    var samples = [];
+    for (var si = 0; si <= 80; si++) {
+      var sx = lo + (hi - lo) * (si / 80);
+      samples.push({ x: sx, y: evalFn(sx) });
+    }
+
+    return {
+      presetId: hasCustomFn ? 'custom' : preset.id,
+      label: label,
+      x0: x0,
+      fx0: fx0,
+      h: hStep,
+      a: a,
+      b: b,
+      intervals: riemann.intervals,
+      simpsonIntervals: riemann.simpsonIntervals,
+      derivative: centralDeriv,
+      secondDerivative: centralSecond,
+      exactDerivative: exactDeriv,
+      exactSecondDerivative: exactSecond,
+      concavity: concavity,
+      secantPoint: { x: x1, y: fx1 },
+      secantSlope: secantSlope,
+      secantError: secantError,
+      tangentLine: { slope: exactDeriv, intercept: fx0 - exactDeriv * x0 },
+      secantConvergence: secantConvergence,
+      riemann: {
+        left: riemann.left,
+        right: riemann.right,
+        midpoint: riemann.midpoint,
+        trapezoid: riemann.trapezoid,
+        simpson: riemann.simpson
+      },
+      exactIntegral: exactIntegral,
+      errors: errors,
+      rectangles: riemann.rectangles,
+      convergenceSeries: convergenceSeries,
+      samples: samples,
+      plotRange: { xMin: lo, xMax: hi }
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloFuncGrapherPure = {
+      analyzeFunctionCalculus: analyzeFunctionCalculus,
+      PRESETS: FG_CALC_PRESETS
+    };
+  }
+
+  var _fgCalcCanvasCache = { react: null, comp: null };
+  function getFuncGrapherCalculusCanvas(React) {
+    if (_fgCalcCanvasCache.react === React && _fgCalcCanvasCache.comp) return _fgCalcCanvasCache.comp;
+    var h = React.createElement;
+    function FuncGrapherCalculusCanvas(props) {
+      var isDark = !!(props && props.isDark);
+      var isContrast = !!(props && props.isContrast);
+      var announceToSR = (props && typeof props.announceToSR === 'function') ? props.announceToSR : function() {};
+
+      var presetState = React.useState('quadratic');
+      var presetId = presetState[0], setPresetId = presetState[1];
+      var hIdxState = React.useState(1);
+      var hIdx = hIdxState[0], setHIdx = hIdxState[1];
+      var nState = React.useState(8);
+      var intervals = nState[0], setIntervals = nState[1];
+      var ruleState = React.useState('midpoint');
+      var rule = ruleState[0], setRule = ruleState[1];
+      var stepState = React.useState(0);
+      var stepIdx = stepState[0], setStepIdx = stepState[1];
+      var gaSummaryState = React.useState('');
+      var gaSummary = gaSummaryState[0], setGaSummary = gaSummaryState[1];
+      var gaPlayState = React.useState(false);
+      var gaPlaying = gaPlayState[0], setGaPlaying = gaPlayState[1];
+      var sizeState = React.useState({ w: 680, h: 270 });
+      var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+      var wrapRef = React.useRef(null);
+      var canvasRef = React.useRef(null);
+      var hChoices = [1.5, 0.8, 0.4, 0.15, 0.05, 0.01];
+      var curH = hChoices[Math.max(0, Math.min(hChoices.length - 1, hIdx))];
+      var pMeta = FG_CALC_PRESETS[presetId] || FG_CALC_PRESETS.quadratic;
+
+      var analysis = React.useMemo(function() {
+        return analyzeFunctionCalculus({
+          presetId: presetId,
+          x0: pMeta.defaultX0,
+          h: curH,
+          a: pMeta.defaultA,
+          b: pMeta.defaultB,
+          intervals: intervals
+        });
+      }, [presetId, curH, intervals, pMeta.defaultX0, pMeta.defaultA, pMeta.defaultB]);
+
+      var gaPoints = React.useMemo(function() {
+        return analysis.samples.filter(function(_, idx) { return idx % 4 === 0; }).map(function(pt) {
+          return { x: Number(pt.x.toFixed(2)), y: Number(pt.y.toFixed(3)), label: 'x=' + pt.x.toFixed(2) + ', f(x)=' + pt.y.toFixed(3) };
+        });
+      }, [analysis]);
+
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+
+      React.useEffect(function() {
+        var el = wrapRef.current;
+        if (!el) return;
+        function measure() {
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          var w = rect && rect.width > 120 ? Math.round(rect.width) : 680;
+          var hPx = w < 480 ? 300 : 270;
+          setCanvasSize(function(prev) { return (prev.w === w && prev.h === hPx) ? prev : { w: w, h: hPx }; });
+        }
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(measure);
+          ro.observe(el);
+          return function() { ro.disconnect(); };
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          window.addEventListener('resize', measure);
+          return function() { window.removeEventListener('resize', measure); };
+        }
+      }, []);
+
+      React.useEffect(function() {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        var ctx2d = canvas.getContext('2d');
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function' || typeof ctx2d.beginPath !== 'function') return;
+
+        var W = canvasSize.w, H = canvasSize.h;
+        var curDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(W * curDpr);
+        canvas.height = Math.round(H * curDpr);
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (ast ? ast.canvas : (isDark ? '#0f172a' : '#ffffff'));
+        var titleInk = isContrast ? '#ffff00' : (isDark ? '#93c5fd' : '#1d4ed8');
+        var ink = isContrast ? '#ffffff' : (ast ? ast.ink : (isDark ? '#f8fafc' : '#0f172a'));
+        var mutedInk = isContrast ? '#fde047' : (ast ? ast.muted : (isDark ? '#94a3b8' : '#475569'));
+        var gridCol = isContrast ? '#444444' : (isDark ? '#334155' : '#cbd5e1');
+        var curveCol = isContrast ? '#00ffff' : (isDark ? '#818cf8' : '#4338ca');
+        var tangentCol = isContrast ? '#00ff66' : (isDark ? '#34d399' : '#047857');
+        var secantCol = isContrast ? '#ffff00' : (isDark ? '#fb7185' : '#e11d48');
+        var rectFill = isContrast ? 'rgba(255,255,0,0.22)' : (isDark ? 'rgba(56,189,248,0.22)' : 'rgba(79,70,229,0.16)');
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.56);
+        ctx2d.strokeStyle = gridCol;
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath();
+        ctx2d.moveTo(splitX, 12);
+        ctx2d.lineTo(splitX, H - 12);
+        ctx2d.stroke();
+
+        // Left Panel: Curve + Riemann Sum + Secant/Tangent
+        ctx2d.fillStyle = titleInk;
+        ctx2d.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText(analysis.label + ' · Secant→Tangent & ' + rule.toUpperCase() + ' (n=' + analysis.intervals + ')', 14, 22);
+
+        var lx0 = 36, lx1 = splitX - 16, ly0 = H - 32, ly1 = 36;
+        var lW = Math.max(60, lx1 - lx0), lH = Math.max(60, ly0 - ly1);
+        var xMin = analysis.plotRange.xMin, xMax = analysis.plotRange.xMax;
+        var ys = analysis.samples.map(function(s) { return s.y; }).concat([0]);
+        var yMin = Math.min.apply(null, ys) - 0.5;
+        var yMax = Math.max.apply(null, ys) + 0.6;
+        if (yMax - yMin < 1) { yMin -= 0.5; yMax += 0.5; }
+        function sx(xv) { return lx0 + ((xv - xMin) / (xMax - xMin)) * lW; }
+        function sy(yv) { return ly0 - ((yv - yMin) / (yMax - yMin)) * lH; }
+
+        // Axes
+        ctx2d.strokeStyle = gridCol;
+        ctx2d.lineWidth = 1;
+        if (yMin <= 0 && yMax >= 0) {
+          ctx2d.beginPath(); ctx2d.moveTo(lx0, sy(0)); ctx2d.lineTo(lx1, sy(0)); ctx2d.stroke();
+        }
+        if (xMin <= 0 && xMax >= 0) {
+          ctx2d.beginPath(); ctx2d.moveTo(sx(0), ly1); ctx2d.lineTo(sx(0), ly0); ctx2d.stroke();
+        }
+
+        // Riemann rectangles or trapezoids
+        var yZeroPx = sy(0);
+        analysis.rectangles.forEach(function(r) {
+          var rx0 = sx(r.x0), rx1 = sx(r.x1);
+          ctx2d.fillStyle = rectFill;
+          ctx2d.strokeStyle = curveCol;
+          ctx2d.lineWidth = 1;
+          ctx2d.beginPath();
+          if (rule === 'trapezoid') {
+            ctx2d.moveTo(rx0, yZeroPx);
+            ctx2d.lineTo(rx0, sy(r.leftY));
+            ctx2d.lineTo(rx1, sy(r.rightY));
+            ctx2d.lineTo(rx1, yZeroPx);
+          } else {
+            var hVal = rule === 'left' ? r.leftY : (rule === 'right' ? r.rightY : r.midY);
+            var ry = sy(hVal);
+            ctx2d.rect(rx0, Math.min(ry, yZeroPx), Math.max(1, rx1 - rx0), Math.abs(yZeroPx - ry));
+          }
+          ctx2d.closePath();
+          ctx2d.fill();
+          ctx2d.stroke();
+        });
+
+        // Function curve
+        ctx2d.strokeStyle = curveCol;
+        ctx2d.lineWidth = 2.5;
+        ctx2d.beginPath();
+        analysis.samples.forEach(function(pt, i) {
+          var px = sx(pt.x), py = sy(pt.y);
+          if (i === 0) ctx2d.moveTo(px, py); else ctx2d.lineTo(px, py);
+        });
+        ctx2d.stroke();
+
+        // Tangent line at x0
+        var tSlope = analysis.exactDerivative;
+        var txL = Math.max(xMin, analysis.x0 - 1.1), txR = Math.min(xMax, analysis.x0 + 1.1);
+        ctx2d.strokeStyle = tangentCol;
+        ctx2d.lineWidth = 2.2;
+        ctx2d.beginPath();
+        ctx2d.moveTo(sx(txL), sy(analysis.fx0 + tSlope * (txL - analysis.x0)));
+        ctx2d.lineTo(sx(txR), sy(analysis.fx0 + tSlope * (txR - analysis.x0)));
+        ctx2d.stroke();
+
+        // Secant line through x0 and x0 + h
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([5, 4]);
+        ctx2d.strokeStyle = secantCol;
+        ctx2d.lineWidth = 2.2;
+        ctx2d.beginPath();
+        ctx2d.moveTo(sx(analysis.x0), sy(analysis.fx0));
+        ctx2d.lineTo(sx(analysis.secantPoint.x), sy(analysis.secantPoint.y));
+        ctx2d.stroke();
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+
+        // Tangent & secant anchor points
+        ctx2d.fillStyle = tangentCol;
+        ctx2d.beginPath(); ctx2d.arc(sx(analysis.x0), sy(analysis.fx0), 5, 0, Math.PI * 2); ctx2d.fill();
+        ctx2d.fillStyle = secantCol;
+        ctx2d.beginPath(); ctx2d.arc(sx(analysis.secantPoint.x), sy(analysis.secantPoint.y), 5, 0, Math.PI * 2); ctx2d.fill();
+
+        // Active stepped point highlight
+        var sp = gaPoints[stepIdx];
+        if (sp) {
+          ctx2d.strokeStyle = ink;
+          ctx2d.lineWidth = 2;
+          ctx2d.beginPath(); ctx2d.arc(sx(sp.x), sy(sp.y), 7, 0, Math.PI * 2); ctx2d.stroke();
+        }
+
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.font = '700 12px ui-monospace, monospace';
+        ctx2d.fillText('f\'(' + analysis.x0 + ')=' + analysis.exactDerivative.toFixed(3) + ' | sec(h=' + analysis.h + ')=' + analysis.secantSlope.toFixed(3), 14, H - 10);
+
+        // Right Panel: Integral Method Error Comparison Bars
+        var rxStart = splitX + 16, rW = Math.max(80, W - rxStart - 14);
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.fillText('Integral Error vs Exact (' + analysis.exactIntegral.toFixed(4) + ')', rxStart, 22);
+
+        var rows = [
+          { name: 'Left', val: analysis.riemann.left, err: analysis.errors.left, col: secantCol },
+          { name: 'Right', val: analysis.riemann.right, err: analysis.errors.right, col: isContrast ? '#ff99ff' : '#f59e0b' },
+          { name: 'Mid', val: analysis.riemann.midpoint, err: analysis.errors.midpoint, col: curveCol },
+          { name: 'Trap', val: analysis.riemann.trapezoid, err: analysis.errors.trapezoid, col: isContrast ? '#00ffff' : '#0284c7' },
+          { name: 'Simp', val: analysis.riemann.simpson, err: analysis.errors.simpson, col: tangentCol }
+        ];
+        var maxErr = Math.max(1e-4, rows.reduce(function(m, r) { return Math.max(m, r.err); }, 0));
+        rows.forEach(function(item, idx) {
+          var rowY = 44 + idx * 38;
+          ctx2d.fillStyle = ink;
+          ctx2d.font = '700 12px ui-monospace, monospace';
+          ctx2d.fillText(item.name + ': ' + item.val.toFixed(4) + ' (err ' + item.err.toExponential(1) + ')', rxStart, rowY);
+          var barW = Math.max(3, Math.round((item.err / maxErr) * (rW - 8)));
+          ctx2d.fillStyle = gridCol;
+          ctx2d.fillRect(rxStart, rowY + 6, rW - 8, 10);
+          ctx2d.fillStyle = item.col;
+          ctx2d.fillRect(rxStart, rowY + 6, barW, 10);
+        });
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.font = '700 12px ui-monospace, monospace';
+        ctx2d.fillText('f\'\'(' + analysis.x0 + ')=' + analysis.exactSecondDerivative.toFixed(2) + ' (' + analysis.concavity + ')', rxStart, H - 10);
+      }, [analysis, rule, stepIdx, gaPoints, canvasSize, isDark, isContrast]);
+
+      function getGraphAccess() {
+        return (typeof window !== 'undefined' && (window.__alloGraphAccess || (window.StemLab && window.StemLab._graphAccess))) || null;
+      }
+      function handleDescribe() {
+        var ga = getGraphAccess();
+        var fallback = analysis.label + ': f\'(' + analysis.x0 + ') = ' + analysis.exactDerivative.toFixed(3) + ', secant slope (h=' + analysis.h + ') = ' + analysis.secantSlope.toFixed(3) + ', Simpson integral = ' + analysis.riemann.simpson.toFixed(4) + ' vs exact ' + analysis.exactIntegral.toFixed(4) + '.';
+        if (ga && typeof ga.describeGraph === 'function') {
+          var desc = ga.describeGraph(gaPoints, { name: analysis.label, xLabel: 'x', yLabel: 'f(x)' });
+          var txt = (desc && desc.text) ? desc.text : fallback;
+          setGaSummary(txt);
+          if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+          else announceToSR(txt);
+        } else {
+          setGaSummary(fallback);
+          announceToSR(fallback);
+        }
+      }
+      function handleSonify() {
+        var ga = getGraphAccess();
+        if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+          setGaSummary('Curve sonified across [' + analysis.a + ', ' + analysis.b + '].');
+          return;
+        }
+        if (gaPlaying || (typeof ga.isPlaying === 'function' && ga.isPlaying('fg-calculus-curve'))) {
+          if (typeof ga.stop === 'function') ga.stop();
+          setGaPlaying(false);
+          return;
+        }
+        var plan = ga.sonifyPlan(gaPoints, { name: analysis.label, xLabel: 'x', yLabel: 'f(x)' });
+        ga.playPlan(plan, { key: 'fg-calculus-curve', onEnd: function() { setGaPlaying(false); } });
+        setGaPlaying(true);
+      }
+      function handleStepKey(e) {
+        var ga = getGraphAccess();
+        if (ga && typeof ga.stepperKeyDown === 'function') {
+          ga.stepperKeyDown(e, {
+            points: gaPoints,
+            index: stepIdx,
+            onMove: function(nextIdx) {
+              setStepIdx(nextIdx);
+              var p = gaPoints[nextIdx];
+              if (p) {
+                var txt = (typeof ga.pointText === 'function') ? ga.pointText(p) : p.label;
+                setGaSummary(txt);
+                if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+              }
+            }
+          });
+        }
+      }
+      function handleStepClick() {
+        if (!gaPoints.length) return;
+        var nextIdx = (stepIdx + 1) % gaPoints.length;
+        setStepIdx(nextIdx);
+        var p = gaPoints[nextIdx];
+        if (p) { setGaSummary(p.label); announceToSR(p.label); }
+      }
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var cardBg = isContrast ? '#000000' : (astPal ? astPal.panel : (isDark ? '#1e293b' : '#ffffff'));
+      var cardInk = isContrast ? '#ffffff' : (astPal ? astPal.ink : (isDark ? '#f8fafc' : '#0f172a'));
+      var cardBorder = isContrast ? '#ffff00' : (astPal ? astPal.border : (isDark ? '#334155' : '#cbd5e1'));
+      var btnStyle = {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer',
+        background: isContrast ? '#000000' : (astPal ? astPal.buttonBg : (isDark ? '#0f172a' : '#f1f5f9')),
+        color: isContrast ? '#ffff00' : (astPal ? astPal.buttonText : cardInk),
+        border: '1px solid ' + cardBorder,
+        fontSize: 12, fontWeight: 700
+      };
+      var rules = ['left', 'right', 'midpoint', 'trapezoid'];
+
+      return h('section', {
+        'data-fg-calculus-lab': 'true',
+        'aria-labelledby': 'fg-calc-heading',
+        style: { marginTop: 16, padding: 14, borderRadius: 14, background: cardBg, color: cardInk, border: '1px solid ' + cardBorder }
+      }, [
+        h('div', { key: 'head', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } }, [
+          h('div', { key: 'titles' }, [
+            h('h3', { key: 'h', id: 'fg-calc-heading', style: { margin: 0, fontSize: 16, fontWeight: 800 } }, 'Secant-to-Tangent & Riemann Integral Convergence Lab'),
+            h('p', { key: 'cap', id: 'fg-calc-caption', style: { margin: '4px 0 0', fontSize: 12, color: isContrast ? '#ffff00' : (astPal ? astPal.muted : '#475569') } },
+              analysis.label + ': secant slope = ' + analysis.secantSlope.toFixed(4) + ' vs tangent f\'(' + analysis.x0 + ') = ' + analysis.exactDerivative.toFixed(4) + ' | Simpson(' + analysis.simpsonIntervals + ') = ' + analysis.riemann.simpson.toFixed(5) + ' (exact ' + analysis.exactIntegral.toFixed(5) + ').')
+          ]),
+          h('div', { key: 'btns', style: { display: 'flex', flexWrap: 'wrap', gap: 6 } }, [
+            h('button', { key: 'p-quad', type: 'button', 'data-fg-calc-preset': 'quadratic', 'aria-pressed': presetId === 'quadratic' ? 'true' : 'false', onClick: function() { setPresetId('quadratic'); }, style: btnStyle }, 'x²'),
+            h('button', { key: 'p-cub', type: 'button', 'data-fg-calc-preset': 'cubic', 'aria-pressed': presetId === 'cubic' ? 'true' : 'false', onClick: function() { setPresetId('cubic'); }, style: btnStyle }, 'x³ − 3x'),
+            h('button', { key: 'p-sin', type: 'button', 'data-fg-calc-preset': 'sine', 'aria-pressed': presetId === 'sine' ? 'true' : 'false', onClick: function() { setPresetId('sine'); }, style: btnStyle }, 'sin(x)'),
+            h('button', { key: 'shrink-h', type: 'button', 'data-fg-calc-shrink-h': 'true', onClick: function() { setHIdx(function(i) { return (i + 1) % hChoices.length; }); }, style: btnStyle }, 'Shrink h (' + curH + ')'),
+            h('button', { key: 'cycle-n', type: 'button', 'data-fg-calc-intervals': 'true', onClick: function() { setIntervals(function(n) { return n >= 64 ? 4 : n * 2; }); }, style: btnStyle }, 'Intervals n=' + intervals),
+            h('button', { key: 'cycle-rule', type: 'button', 'data-fg-calc-rule': 'true', onClick: function() { setRule(function(r) { return rules[(rules.indexOf(r) + 1) % rules.length]; }); }, style: btnStyle }, 'Rule: ' + rule),
+            h('button', { key: 'desc', type: 'button', 'data-fg-ga-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe curve'),
+            h('button', { key: 'son', type: 'button', 'data-fg-ga-sonify': 'true', 'aria-pressed': gaPlaying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, gaPlaying ? 'Stop sound' : 'Sonify curve'),
+            h('button', { key: 'step', type: 'button', 'data-fg-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnStyle }, 'Step curve')
+          ])
+        ]),
+        h('div', { key: 'wrap', ref: wrapRef, style: { width: '100%', minWidth: 0 } },
+          h('canvas', {
+            ref: canvasRef,
+            role: 'img',
+            'aria-labelledby': 'fg-calc-heading fg-calc-caption',
+            'data-fg-calc-canvas': 'true',
+            'data-fg-calc-dpr': String(dpr),
+            style: { width: '100%', height: canvasSize.h + 'px', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+          })
+        ),
+        gaSummary ? h('p', { key: 'sum', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, fontWeight: 700 } }, gaSummary) : null
+      ]);
+    }
+    _fgCalcCanvasCache = { react: React, comp: FuncGrapherCalculusCanvas };
+    return FuncGrapherCalculusCanvas;
+  }
   var fg3dStudy = {
       attr: 'data-funcgrapher-3d', rot: { x: 22, y: -22 }, fov: 33, fitSlack: 1.18,
       lights: function (T, scene) { window.StemLab.studyLights(T, scene, 0.96); },
@@ -1239,6 +1804,7 @@ window.StemLab = window.StemLab || {
       }
     };
   window.StemLab.registerTool('funcGrapher', {
+    themeMode: 'native',
     icon: '📈',
     label: 'Function Grapher',
     desc: 'Graph and explore mathematical functions interactively',
@@ -2348,6 +2914,8 @@ window.StemLab = window.StemLab || {
           }
           return React.createElement("div", {
               ref: _fgRootRef,
+              "data-funcgrapher-root": "true",
+              "data-funcgrapher-theme": isContrast ? "contrast" : (isDark ? "dark" : "light"),
               className: "max-w-5xl mx-auto animate-in fade-in duration-200" + (reduceMotion ? " fg-reduce-motion" : ""),
               role: "region",
               "aria-label": __alloT('stem.funcgrapher.function_grapher_keyboard_shortcuts_1_', "Function Grapher. Keyboard shortcuts: 1 through 9 pick a function type, D derivative, A area, T table, L learn."),
@@ -4064,6 +4632,9 @@ window.StemLab = window.StemLab || {
                     // Literal canvas colours per app theme (canvas cannot read CSS var()); a theme change redraws.
                     cvEl._fzPal = fgZooPal;
                     var fzReduceNow = !!(ctx && ctx.reduceMotion);
+                    if (!fzReduceNow && typeof document !== 'undefined') {
+                      fzReduceNow = !!((document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) || (document.body && document.body.classList && document.body.classList.contains('reduce-motion')));
+                    }
                     if (!fzReduceNow) { try { fzReduceNow = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) {} }
                     cvEl._fzReduce = fzReduceNow;
                     if (cvEl._fzAnim) {
@@ -4441,6 +5012,11 @@ window.StemLab = window.StemLab || {
                 })
               )
             ),
+            fgStage === 'explore' && React.createElement(getFuncGrapherCalculusCanvas(React), {
+              isDark: isDark,
+              isContrast: isContrast,
+              announceToSR: announceToSR
+            }),
             // Wave investigation: linked representations and visible comparison evidence.
             fgStage === 'investigate' && (function() {
               var iq = d._waveHunt || {};

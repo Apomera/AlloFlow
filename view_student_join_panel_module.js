@@ -106,6 +106,12 @@ const _STUDENT_JOIN_PANEL_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-student-join-panel="true"],
+  div.fixed:has(> [data-student-join-panel="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-student-join-panel="true"],
   [data-student-join-panel="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {

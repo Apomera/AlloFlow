@@ -113,6 +113,221 @@ function parsePdfUaCliReport(parsed, exitCode, options) {
   const expectedProfile = resolveExpectedPdfUaProfile(options);
   return parseVerapdfCliReport(parsed, exitCode, { profile: expectedProfile });
 }
+function _baseNameAnySep(p) {
+  const s = String(p || '').trim();
+  const idx = Math.max(s.lastIndexOf('/'), s.lastIndexOf('\\'));
+  return idx >= 0 ? s.slice(idx + 1) : s;
+}
+function _unescapeXmlBasic(text) {
+  return String(text || '').replace(/&(#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|lt|gt|quot|apos|amp);/g, (whole, ent) => {
+    if (ent === 'lt') return '<';
+    if (ent === 'gt') return '>';
+    if (ent === 'quot') return '"';
+    if (ent === 'apos') return "'";
+    if (ent === 'amp') return '&';
+    if (ent[0] === '#') {
+      const cp = (ent[1] === 'x' || ent[1] === 'X') ? parseInt(ent.slice(2), 16) : parseInt(ent.slice(1), 10);
+      if (Number.isInteger(cp) && cp >= 0 && cp <= 0x10ffff) {
+        try { return String.fromCodePoint(cp); } catch (_) { return whole; }
+      }
+    }
+    return whole;
+  });
+}
+function _extractFailedRuleSummaries(details) {
+  const safeText = (value, max) => (typeof value === 'string' ? value.slice(0, max) : '');
+  const count = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : 0);
+  const summaries = details && details.ruleSummaries;
+  if (summaries !== undefined && !Array.isArray(summaries)) invalidPdfEvidence('the rule summaries are malformed');
+  return (Array.isArray(summaries) ? summaries : [])
+    .filter((item) => item && item.ruleStatus === 'FAILED')
+    .slice(0, 25)
+    .map((item) => ({
+      specification: safeText(item.specification, 64),
+      clause: safeText(item.clause, 32),
+      testNumber: count(item.testNumber),
+      description: safeText(item.description, 400),
+      failedChecks: count(item.failedChecks),
+    }));
+}
+// Multi-file JSON batch parser for `verapdf-cli.jar --format json --flavour <flavour> <file1> <file2> ...`.
+// Preserves the exact fail-closed honesty contract per PDF while eliminating N-1 JVM cold starts.
+function parseVerapdfCliBatchReport(parsed, exitCode, expectedItems, options) {
+  const expectedFlavour = resolveVerapdfFlavour(options);
+  const flavourMeta = VERAPDF_FLAVOUR_META[expectedFlavour];
+  const allowedProfileNames = flavourMeta.profileNames;
+  const report = parsed && parsed.report;
+  const jobs = report && report.jobs;
+  if (!Array.isArray(jobs) || jobs.length === 0) {
+    invalidPdfEvidence('the batch report does not contain a non-empty jobs array');
+  }
+  const hasExpected = Array.isArray(expectedItems) && expectedItems.length > 0;
+  if (hasExpected && jobs.length !== expectedItems.length) {
+    invalidPdfEvidence('expected ' + expectedItems.length + ' job(s) in batch report, got ' + jobs.length);
+  }
+  const releases = report && report.buildInformation && Array.isArray(report.buildInformation.releaseDetails)
+    ? report.buildInformation.releaseDetails : [];
+  const core = releases.find((item) => item && item.id === 'core');
+  const validatorVersion = core && typeof core.version === 'string' ? core.version : null;
+
+  const parsedJobs = jobs.map((job, idx) => {
+    const validations = job && job.validationResult;
+    const validation = Array.isArray(validations) && validations.length === 1 && validations[0];
+    if (validation && typeof validation === 'object' && validation.jobEndStatus !== undefined && validation.jobEndStatus !== 'normal') {
+      partialPdfEvidence(validation, expectedFlavour);
+    }
+    if (!validation || typeof validation.compliant !== 'boolean' || !validation.details) {
+      invalidPdfEvidence('batch job ' + (idx + 1) + ' does not hold a single validation result with compliance flag and details');
+    }
+    if (validation.profileName !== undefined && !allowedProfileNames.includes(validation.profileName)) {
+      invalidPdfEvidence('batch job ' + (idx + 1) + ' used a profile other than ' + flavourMeta.standard);
+    }
+    const counts = pdfCounts(validation.details, validation.compliant);
+    const failedRuleSummaries = _extractFailedRuleSummaries(validation.details);
+    if (validation.compliant && failedRuleSummaries.length > 0) {
+      invalidPdfEvidence('batch job ' + (idx + 1) + ' reports compliant=true alongside a failed rule');
+    }
+    const rawName = (job && job.itemDetails && typeof job.itemDetails.name === 'string') ? job.itemDetails.name : '';
+    const itemSize = (job && job.itemDetails && Number.isSafeInteger(job.itemDetails.size)) ? job.itemDetails.size : null;
+    return {
+      itemName: rawName,
+      itemBaseName: _baseNameAnySep(rawName),
+      itemSize,
+      status: validation.compliant ? 'compliant' : 'noncompliant',
+      compliant: validation.compliant,
+      validator: 'veraPDF',
+      profile: expectedFlavour,
+      standard: flavourMeta.standard,
+      validatorVersion,
+      ...counts,
+      failedRuleSummaries,
+      validation,
+    };
+  });
+
+  const anyNoncompliant = parsedJobs.some((item) => !item.compliant);
+  if (exitCode !== 0 && !(exitCode === 1 && anyNoncompliant)) {
+    invalidPdfEvidence('veraPDF batch exited with code ' + exitCode + ', which does not match its job results');
+  }
+
+  let ordered = parsedJobs;
+  if (hasExpected) {
+    const byBase = new Map();
+    for (const item of parsedJobs) {
+      if (!item.itemBaseName || byBase.has(item.itemBaseName)) {
+        // Fall back to strict positional mapping only if itemDetails.name is absent on every job.
+        if (parsedJobs.every((j) => !j.itemBaseName)) break;
+        invalidPdfEvidence('batch report contains missing or duplicate itemDetails.name entries');
+      }
+      byBase.set(item.itemBaseName, item);
+    }
+    if (byBase.size === expectedItems.length) {
+      ordered = expectedItems.map((exp, idx) => {
+        const expectedName = typeof exp === 'string' ? _baseNameAnySep(exp) : _baseNameAnySep(exp && (exp.immutablePath || exp.name || exp.filePath));
+        const hit = byBase.get(expectedName);
+        if (!hit) invalidPdfEvidence('batch report is missing expected job #' + (idx + 1) + ' (' + expectedName + ')');
+        return hit;
+      });
+    }
+  }
+
+  return {
+    report,
+    profile: expectedFlavour,
+    standard: flavourMeta.standard,
+    validatorVersion,
+    results: ordered,
+  };
+}
+// Zero-dependency parser for `verapdf --flavour <flavour> --format mrr <file1> <file2> ...` XML batch reports.
+// Used by standalone batch runners (e.g. Wave 73 verapdf.bat multi-file invocations) to avoid per-PDF JVM cold starts.
+function parseVerapdfMrrBatchXml(xmlText, options) {
+  const expectedFlavour = resolveVerapdfFlavour(options);
+  const flavourMeta = VERAPDF_FLAVOUR_META[expectedFlavour];
+  const allowedProfileNames = flavourMeta.profileNames;
+  const raw = String(xmlText || '');
+  if (!raw.trim() || !/<jobs\b/i.test(raw)) {
+    invalidPdfEvidence('MRR XML does not contain a <jobs> element');
+  }
+  const coreVerM = /<releaseDetails\b[^>]*\bid="core"[^>]*\bversion="([^"]+)"/i.exec(raw)
+    || /<releaseDetails\b[^>]*\bversion="([^"]+)"[^>]*\bid="core"/i.exec(raw);
+  const validatorVersion = coreVerM ? _unescapeXmlBasic(coreVerM[1]).slice(0, 64) : null;
+  const attr = (tag, key) => {
+    const m = new RegExp('\\b' + key + '="([^"]*)"', 'i').exec(tag);
+    return m ? _unescapeXmlBasic(m[1]) : undefined;
+  };
+  const jobBlocks = raw.match(/<job\b[^>]*>[\s\S]*?<\/job>/gi) || [];
+  if (!jobBlocks.length) invalidPdfEvidence('MRR XML contains zero <job> entries');
+  const results = jobBlocks.map((block, idx) => {
+    const nameM = /<item\b[^>]*>[\s\S]*?<name>([\s\S]*?)<\/name>/i.exec(block);
+    const sizeM = /<item\b[^>]*>[\s\S]*?<size>(\d+)<\/size>/i.exec(block);
+    const vrOpenM = /<validationReport\b([^>]*)>/i.exec(block);
+    const detOpenM = /<details\b([^>]*)>/i.exec(block);
+    if (!vrOpenM || !detOpenM) {
+      invalidPdfEvidence('MRR job ' + (idx + 1) + ' is missing <validationReport> or <details>');
+    }
+    const vrAttrs = vrOpenM[1];
+    const detAttrs = detOpenM[1];
+    const jobEndStatus = attr(vrAttrs, 'jobEndStatus');
+    const rawCompliant = attr(vrAttrs, 'isCompliant');
+    const profileName = attr(vrAttrs, 'profileName');
+    const passedRules = Number(attr(detAttrs, 'passedRules'));
+    const failedRules = Number(attr(detAttrs, 'failedRules'));
+    const passedChecks = Number(attr(detAttrs, 'passedChecks'));
+    const failedChecks = Number(attr(detAttrs, 'failedChecks'));
+    if (jobEndStatus !== undefined && jobEndStatus !== 'normal') {
+      partialPdfEvidence({ jobEndStatus, details: { passedChecks, failedChecks } }, expectedFlavour);
+    }
+    if (rawCompliant !== 'true' && rawCompliant !== 'false') {
+      invalidPdfEvidence('MRR job ' + (idx + 1) + ' is missing boolean isCompliant');
+    }
+    const compliant = rawCompliant === 'true';
+    if (profileName !== undefined && !allowedProfileNames.includes(profileName)) {
+      invalidPdfEvidence('MRR job ' + (idx + 1) + ' used profile "' + profileName + '" instead of ' + flavourMeta.standard);
+    }
+    const counts = pdfCounts({ passedRules, failedRules, passedChecks, failedChecks }, compliant);
+    const failedRuleSummaries = [];
+    const ruleRe = /<rule\b([^>]*)>([\s\S]*?)<\/rule>/gi;
+    let rm;
+    while ((rm = ruleRe.exec(block)) !== null && failedRuleSummaries.length < 25) {
+      const rAttrs = rm[1];
+      const status = (attr(rAttrs, 'status') || '').toLowerCase();
+      if (status !== 'failed') continue;
+      const descM = /<description>([\s\S]*?)<\/description>/i.exec(rm[2]);
+      failedRuleSummaries.push({
+        specification: String(attr(rAttrs, 'specification') || '').slice(0, 64),
+        clause: String(attr(rAttrs, 'clause') || '').slice(0, 32),
+        testNumber: Number.isSafeInteger(Number(attr(rAttrs, 'testNumber'))) ? Number(attr(rAttrs, 'testNumber')) : 0,
+        description: descM ? _unescapeXmlBasic(descM[1]).replace(/\s+/g, ' ').trim().slice(0, 400) : '',
+        failedChecks: Number.isSafeInteger(Number(attr(rAttrs, 'failedChecks'))) ? Number(attr(rAttrs, 'failedChecks')) : 0,
+      });
+    }
+    if (compliant && failedRuleSummaries.length > 0) {
+      invalidPdfEvidence('MRR job ' + (idx + 1) + ' reports isCompliant="true" alongside a failed <rule>');
+    }
+    const itemName = nameM ? _unescapeXmlBasic(nameM[1]).trim() : '';
+    const itemSize = sizeM ? Number(sizeM[1]) : null;
+    return {
+      itemName,
+      itemBaseName: _baseNameAnySep(itemName),
+      itemSize,
+      status: compliant ? 'compliant' : 'noncompliant',
+      compliant,
+      validator: 'veraPDF',
+      profile: expectedFlavour,
+      standard: flavourMeta.standard,
+      validatorVersion,
+      ...counts,
+      failedRuleSummaries,
+    };
+  });
+  return {
+    profile: expectedFlavour,
+    standard: flavourMeta.standard,
+    validatorVersion,
+    results,
+  };
+}
 // Shared by the remote producer and public sanitizer. Every executed result is
 // bound to emitted bytes and the expected profile (default ua1); unavailable/not-run outcomes remain explicit.
 function normalizePdfUaValidation(value, artifact, options) {
@@ -1019,4 +1234,4 @@ function applyLookalikeCorrections(text,corrections){
   }
   return s;
 }
-module.exports={findLookalikeCorrections,applyLookalikeCorrections,isPersonReleasableHold,normalizeWordingDifferences,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,PDF_UA_PROFILES,WTPDF_PROFILES,VERAPDF_VALIDATION_FLAVOURS,VERAPDF_FLAVOUR_META,resolveExpectedPdfUaProfile,resolveVerapdfFlavour,parseVerapdfCliReport,parsePdfUaCliReport,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA,selectStratifiedVisualQaPages,formatVisualQaPageRanges,normalizeAiVisualQa};
+module.exports={findLookalikeCorrections,applyLookalikeCorrections,isPersonReleasableHold,normalizeWordingDifferences,coverageReleaseFingerprint,coverageReleaseStatus,applyCoverageRelease,retryValidatorTimeoutOnce,compactVerificationEvidence,pdfUaEvidence,applyPdfDeliveryEvidence,explainDelivery,colourMeaningCues,normalizeDecisionGuides,auditChecks,PDF_UA_PROFILES,WTPDF_PROFILES,VERAPDF_VALIDATION_FLAVOURS,VERAPDF_FLAVOUR_META,resolveExpectedPdfUaProfile,resolveVerapdfFlavour,parseVerapdfCliReport,parsePdfUaCliReport,parseVerapdfCliBatchReport,parseVerapdfMrrBatchXml,normalizePdfUaValidation,pdfDeliveryState,normalizeCandidateRejectionEvidence,CANDIDATE_REJECTION_SCHEMA,selectStratifiedVisualQaPages,formatVisualQaPageRanges,normalizeAiVisualQa};

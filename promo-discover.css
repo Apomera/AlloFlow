@@ -9,7 +9,7 @@ a { color:var(--indigo); font-weight:650; text-underline-offset:4px }
 nav a,footer a { padding:9px 0 }
 nav a { text-decoration:none; color:var(--ink) }
 a:hover,nav [aria-current] { text-decoration:underline; color:var(--teal) }
-.brand { font-size:1.48rem; letter-spacing:-.035em; font-weight:850; color:var(--navy); margin-right:auto }
+.brand { font-size:1.48rem; letter-spacing:-.035em; font-weight:850; color:var(--navy); margin-inline-end:auto }
 .skip { position:absolute; left:8px; top:-120px; background:white; padding:14px }
 .skip:focus { top:8px }
 :focus-visible { outline:3px solid #0e7490; outline-offset:4px }
@@ -46,7 +46,7 @@ button:hover,.action:hover { background:#262063; color:white }
 .pane { margin:24px auto; max-width:850px }
 .pane + .pane { margin-top:20px }
 .pane li { margin-bottom:10px }
-.pane ul,.pane ol { padding-left:24px }
+.pane ul,.pane ol { padding-inline-start:24px }
 .actions a:not(.action) { padding:10px 0 }
 .jump { margin:24px 0; justify-content:center }
 label { font-weight:700 }
@@ -68,6 +68,14 @@ input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--te
 @media(prefers-reduced-motion:no-preference) {
     .action,.frame { transition:transform .15s ease-out }
     .action:hover,.frame:hover { transform:translateY(-2px) }
+}
+@media(forced-colors:active) {
+    header, .card, .pane, .story, .note, .frame { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important; box-shadow:none !important }
+    button, .action { background:ButtonFace !important; color:ButtonText !important; border:2px solid ButtonText !important }
+    :focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 @media print {
     nav,footer,.skip,.actions,button,.no-print,body:has(#result:not([hidden])) #questions { display:none!important }

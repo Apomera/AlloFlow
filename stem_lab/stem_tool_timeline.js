@@ -613,11 +613,508 @@
     };
   }
 
+  // ── Pure BCE/CE No-Year-0 & 10-Decade Log10 Deep-Time Scale Engine ──
+  var _TL_TEN_DECADE_MILESTONES = [
+    { id: 'decade', label: '10 yr ago', yearsAgo: 10, color: '#f472b6' },
+    { id: 'century', label: '100 yr ago', yearsAgo: 100, color: '#fb7185' },
+    { id: 'history', label: 'Recorded history (5k yr)', yearsAgo: 5000, color: '#f59e0b' },
+    { id: 'sapiens', label: 'Homo sapiens (300k yr)', yearsAgo: 300000, color: '#a855f7' },
+    { id: 'dinosaurs', label: 'Dinosaurs extinction (66 Ma)', yearsAgo: 66000000, color: '#38bdf8' },
+    { id: 'earth', label: 'Earth formation (4.54 Ga)', yearsAgo: 4540000000, color: '#34d399' }
+  ];
+
+  function computeTimelineSpanAndLogScale(opts) {
+    opts = (opts && typeof opts === 'object') ? opts : {};
+    var sy = Math.max(1, Math.min(100000, Math.round(Math.abs(Number(opts.startYear !== undefined ? opts.startYear : 10) || 1))));
+    var ey = Math.max(1, Math.min(100000, Math.round(Math.abs(Number(opts.endYear !== undefined ? opts.endYear : 10) || 1))));
+    var sEra = String(opts.startEra || 'BCE').toUpperCase() === 'CE' ? 'CE' : 'BCE';
+    var eEra = String(opts.endEra || 'CE').toUpperCase() === 'BCE' ? 'BCE' : 'CE';
+
+    // Exact astronomical year numbering (ISO 8601 / Meeus): 1 BCE -> 0, 2 BCE -> -1, 10 BCE -> -9, 1 CE -> +1
+    var astroStart = sEra === 'BCE' ? (1 - sy) : sy;
+    var astroEnd = eEra === 'BCE' ? (1 - ey) : ey;
+    var crossesEraBoundary = sEra !== eEra;
+    var elapsedYears = Math.abs(astroEnd - astroStart);
+    var naiveSpanYears = crossesEraBoundary ? (sy + ey) : Math.abs(ey - sy);
+    var yearZeroCorrection = crossesEraBoundary ? 1 : 0;
+
+    // 10 orders of magnitude: 10^0 (1 year ago) to 10^10 (10 billion years ago)
+    var minLog10 = 0;
+    var maxLog10 = 10;
+    var decadesSpan = maxLog10 - minLog10;
+    var rawMilestones = Array.isArray(opts.milestones) && opts.milestones.length ? opts.milestones : _TL_TEN_DECADE_MILESTONES;
+    var maxYears = 4540000000;
+    for (var mi = 0; mi < rawMilestones.length; mi++) {
+      var yv = Number(rawMilestones[mi] && rawMilestones[mi].yearsAgo);
+      if (isFinite(yv) && yv > maxYears) maxYears = yv;
+    }
+
+    var milestones = rawMilestones.map(function (m, idx) {
+      var ya = Math.max(1, Number(m && m.yearsAgo) || 1);
+      var log10YearsAgo = Math.log10(ya);
+      var logNormalized = Math.max(0, Math.min(1, (log10YearsAgo - minLog10) / decadesSpan));
+      var linearNormalized = Math.max(0, Math.min(1, ya / maxYears));
+      return {
+        id: (m && m.id) || ('m' + idx),
+        label: (m && m.label) || (ya.toLocaleString() + ' yr ago'),
+        yearsAgo: ya,
+        color: (m && m.color) || '#38bdf8',
+        log10YearsAgo: log10YearsAgo,
+        logNormalized: logNormalized,
+        linearNormalized: linearNormalized,
+        logPositionFromLeft: 1 - logNormalized,
+        linearPositionFromLeft: 1 - linearNormalized,
+        compressionFactor: linearNormalized > 0 ? (logNormalized / linearNormalized) : 0
+      };
+    });
+
+    return {
+      startYear: sy,
+      startEra: sEra,
+      endYear: ey,
+      endEra: eEra,
+      astroStart: astroStart,
+      astroEnd: astroEnd,
+      crossesEraBoundary: crossesEraBoundary,
+      hasYearZero: false,
+      elapsedYears: elapsedYears,
+      naiveSpanYears: naiveSpanYears,
+      yearZeroCorrection: yearZeroCorrection,
+      direction: astroEnd >= astroStart ? 'forward' : 'backward',
+      decadesSpan: decadesSpan,
+      minLog10: minLog10,
+      maxLog10: maxLog10,
+      maxYearsAgo: maxYears,
+      milestones: milestones
+    };
+  }
+
+  function _tlClampedDpr() {
+    var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio))
+      ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _tlIsReducedMotion(propRM) {
+    if (propRM === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+        if (typeof document.querySelector === 'function' && document.querySelector('.reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq && mq.matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _tlStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName) : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000', canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff', muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00', buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#00ff00',
+        spanCol: '#ffff00', linCol: '#00ffff', logCol: '#00ff00', grid: '#333333'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#0f172a', canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc', muted: (p && p.muted) || '#94a3b8',
+        border: (p && p.border) || '#334155', buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        spanCol: '#fbbf24', linCol: '#fb7185', logCol: '#38bdf8', grid: '#1e293b'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#f8fafc', canvas: (p && p.canvas) || '#ffffff',
+      ink: (p && p.ink) || '#0f172a', muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1', buttonBg: (p && p.buttonBg) || '#f1f5f9',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      spanCol: '#b45309', linCol: '#be123c', logCol: '#0284c7', grid: '#e2e8f0'
+    };
+  }
+
+  function TimelineLogScaleCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var propRM = !!(props && props.reduceMotion);
+    var pal = _tlStemPalette(isDark, isContrast);
+
+    var stSY = React.useState(10); var startYear = stSY[0], setStartYear = stSY[1];
+    var stSE = React.useState('BCE'); var startEra = stSE[0], setStartEra = stSE[1];
+    var stEY = React.useState(10); var endYear = stEY[0], setEndYear = stEY[1];
+    var stEE = React.useState('CE'); var endEra = stEE[0], setEndEra = stEE[1];
+    var stBoxW = React.useState(520); var boxW = stBoxW[0], setBoxW = stBoxW[1];
+    var stDesc = React.useState(''); var gaDesc = stDesc[0], setGaDesc = stDesc[1];
+    var stStep = React.useState(0); var stepIdx = stStep[0], setStepIdx = stStep[1];
+    var stPlay = React.useState(false); var isSonifying = stPlay[0], setIsSonifying = stPlay[1];
+    var stAnim = React.useState(false); var animating = stAnim[0], setAnimating = stAnim[1];
+    var stSweep = React.useState(1); var sweepT = stSweep[0], setSweepT = stSweep[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var res = computeTimelineSpanAndLogScale({
+      startYear: startYear, startEra: startEra, endYear: endYear, endEra: endEra
+    });
+    var gaSamples = res.milestones.map(function (m) {
+      return { x: Number(m.log10YearsAgo.toFixed(2)), y: Number((m.logNormalized * 100).toFixed(1)), label: m.label };
+    });
+
+    React.useEffect(function () {
+      var el = wrapRef.current;
+      if (!el) return undefined;
+      var measure = function () {
+        var w = el.clientWidth || 520;
+        setBoxW(Math.max(260, Math.min(820, Math.round(w))));
+      };
+      measure();
+      var RO = (typeof ResizeObserver === 'function')
+        ? ResizeObserver
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? window.ResizeObserver : null);
+      if (RO) {
+        var ro = new RO(measure);
+        ro.observe(el);
+        return function () { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function () { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function () {
+      if (!animating) return undefined;
+      if (_tlIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+        setSweepT(1);
+        setAnimating(false);
+        return undefined;
+      }
+      var rafId = null;
+      var t0 = null;
+      var tick = function (now) {
+        if (_tlIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+          setSweepT(1);
+          setAnimating(false);
+          return;
+        }
+        if (t0 === null) t0 = now;
+        var prog = Math.min(1, (now - t0) / 1100);
+        setSweepT(prog);
+        if (prog < 1) rafId = window.requestAnimationFrame(tick);
+        else setAnimating(false);
+      };
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setSweepT(1);
+        setAnimating(false);
+      }
+      return function () {
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+      };
+    }, [animating, propRM]);
+
+    React.useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, boxW);
+      var cssH = 256;
+      var dpr = _tlClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padL = 24, padR = 24;
+      var trackW = cssW - padL - padR;
+
+      // Track 1: BCE -> CE No-Year-0 Span Ruler
+      var ySpan = 52;
+      var minA = Math.min(res.astroStart, res.astroEnd, -15);
+      var maxA = Math.max(res.astroStart, res.astroEnd, 15);
+      var spanA = Math.max(10, maxA - minA);
+      var mapAstroX = function (a) { return padL + ((a - minA) / spanA) * trackW; };
+      var xS = mapAstroX(res.astroStart);
+      var xE = mapAstroX(res.astroEnd);
+      var xZeroGap = mapAstroX(0.5);
+
+      ctx2.strokeStyle = pal.grid;
+      ctx2.lineWidth = 3;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(padL, ySpan);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(cssW - padR, ySpan);
+      ctx2.stroke();
+
+      ctx2.strokeStyle = pal.spanCol;
+      ctx2.lineWidth = 6;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(Math.min(xS, xE), ySpan);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(Math.max(xS, xE), ySpan);
+      ctx2.stroke();
+
+      if (xZeroGap >= padL && xZeroGap <= cssW - padR) {
+        if (typeof ctx2.save === 'function') ctx2.save();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 3]);
+        ctx2.strokeStyle = pal.linCol;
+        ctx2.lineWidth = 1.8;
+        ctx2.beginPath();
+        if (typeof ctx2.moveTo === 'function') ctx2.moveTo(xZeroGap, ySpan - 18);
+        if (typeof ctx2.lineTo === 'function') ctx2.lineTo(xZeroGap, ySpan + 18);
+        ctx2.stroke();
+        if (typeof ctx2.restore === 'function') ctx2.restore();
+      }
+      ctx2.fillStyle = pal.linCol;
+      ctx2.beginPath(); ctx2.arc(xS, ySpan, 5.5, 0, Math.PI * 2); if (typeof ctx2.fill === 'function') ctx2.fill();
+      ctx2.fillStyle = pal.logCol;
+      ctx2.beginPath(); ctx2.arc(xE, ySpan, 5.5, 0, Math.PI * 2); if (typeof ctx2.fill === 'function') ctx2.fill();
+
+      // Track 2 (Linear Deep-Time) & Track 3 (Log10 Deep-Time across 10 decades)
+      var yLin = 132;
+      var yLog = 206;
+      ctx2.strokeStyle = pal.muted;
+      ctx2.lineWidth = 3;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(padL, yLin);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(cssW - padR, yLin);
+      ctx2.stroke();
+
+      ctx2.strokeStyle = pal.logCol;
+      ctx2.lineWidth = 3;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(padL, yLog);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(cssW - padR, yLog);
+      ctx2.stroke();
+
+      // 10-decade tick marks on Log10 track
+      ctx2.strokeStyle = pal.grid;
+      ctx2.lineWidth = 1;
+      for (var dec = 0; dec <= 10; dec++) {
+        var tx = padL + (1 - dec / 10) * trackW;
+        ctx2.beginPath();
+        if (typeof ctx2.moveTo === 'function') ctx2.moveTo(tx, yLog - 7);
+        if (typeof ctx2.lineTo === 'function') ctx2.lineTo(tx, yLog + 7);
+        ctx2.stroke();
+      }
+
+      var curMix = Math.max(0, Math.min(1, sweepT));
+      res.milestones.forEach(function (m, idx) {
+        var linX = padL + m.linearPositionFromLeft * trackW;
+        var logX = padL + (m.linearPositionFromLeft + (m.logPositionFromLeft - m.linearPositionFromLeft) * curMix) * trackW;
+        var col = isContrast ? (idx % 2 === 0 ? '#ffff00' : '#00ffff') : m.color;
+        ctx2.strokeStyle = col;
+        ctx2.lineWidth = 1.4;
+        ctx2.beginPath();
+        if (typeof ctx2.moveTo === 'function') ctx2.moveTo(linX, yLin);
+        if (typeof ctx2.lineTo === 'function') ctx2.lineTo(logX, yLog);
+        ctx2.stroke();
+
+        ctx2.fillStyle = col;
+        ctx2.beginPath(); ctx2.arc(linX, yLin, 4.5, 0, Math.PI * 2); if (typeof ctx2.fill === 'function') ctx2.fill();
+        ctx2.beginPath(); ctx2.arc(logX, yLog, idx === (stepIdx % res.milestones.length) ? 7 : 5, 0, Math.PI * 2); if (typeof ctx2.fill === 'function') ctx2.fill();
+        if (idx === (stepIdx % res.milestones.length)) {
+          ctx2.strokeStyle = pal.ink;
+          ctx2.lineWidth = 2;
+          ctx2.beginPath(); ctx2.arc(logX, yLog, 9, 0, Math.PI * 2); ctx2.stroke();
+        }
+      });
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText(res.startYear + ' ' + res.startEra + ' \u2192 ' + res.endYear + ' ' + res.endEra + ' = ' + res.elapsedYears + ' yr (Astro: ' + res.astroStart + ' \u2192 ' + res.astroEnd + ', No Year 0)', padL, 20);
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '11px system-ui, sans-serif';
+        ctx2.fillText('Linear deep time (4.54 Ga \u2192 Now: human history compressed to right edge)', padL, 114);
+        ctx2.fillText('Log\u2081\u2080 deep time (10\u00B9\u2070 \u2192 10\u2070 yr ago across 10 orders of magnitude)', padL, 238);
+      }
+    }, [boxW, startYear, startEra, endYear, endEra, sweepT, stepIdx, isDark, isContrast]);
+
+    var getGA = function () {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    };
+    var handleDescribe = function () {
+      var ga = getGA();
+      var summary = res.startYear + ' ' + res.startEra + ' to ' + res.endYear + ' ' + res.endEra + ' spans ' + res.elapsedYears + ' years (astronomical ' + res.astroStart + ' to ' + res.astroEnd + ', no Year 0). Log10 scale spans 10 orders of magnitude.';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var r = ga.describeGraph(gaSamples, { name: 'Deep-time log10 milestones', xLabel: 'log10(years ago)', yLabel: 'normalized %' });
+        if (r && r.text) summary = r.text + ' ' + summary;
+      }
+      setGaDesc(summary);
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
+      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
+    };
+    var handleSonify = function () {
+      var ga = getGA();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaDesc('Audio sonification helper unavailable in this environment.');
+        return;
+      }
+      if (isSonifying && typeof ga.stop === 'function') {
+        ga.stop();
+        setIsSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaSamples, { name: 'Deep-time log10 scale' });
+      ga.playPlan(plan, { key: 'timeline-log-scale' });
+      setIsSonifying(true);
+    };
+    var handleStepKeyDown = function (e) {
+      var ga = getGA();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaSamples,
+          index: stepIdx,
+          onMove: function (nextIdx) {
+            setStepIdx(nextIdx);
+            var pt = gaSamples[nextIdx];
+            var msg = pt && typeof ga.pointText === 'function' ? ga.pointText(pt) : ('Milestone ' + (nextIdx + 1));
+            setGaDesc(msg);
+            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
+          }
+        });
+      }
+    };
+
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        border: '1px solid ' + (active ? pal.logCol : pal.border),
+        background: active ? (isContrast ? '#000000' : 'rgba(56,189,248,0.18)') : pal.buttonBg,
+        color: pal.buttonText,
+        fontWeight: 700,
+        fontSize: 12,
+        cursor: 'pointer'
+      };
+    };
+
+    return h('section', {
+      'data-tl-logscale-lab': 'true',
+      'aria-labelledby': 'tl-logscale-heading',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 12,
+        padding: 14
+      }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+        h('div', null,
+          h('h3', { id: 'tl-logscale-heading', style: { margin: 0, fontSize: 15, fontWeight: 800, color: pal.ink } },
+            'Linear vs. Logarithmic Deep-Time & BCE/CE Span Canvas'),
+          h('p', { id: 'tl-logscale-caption', style: { margin: '2px 0 0', fontSize: 12, color: pal.muted } },
+            res.startYear + ' ' + res.startEra + ' \u2192 ' + res.endYear + ' ' + res.endEra + ' = ' + res.elapsedYears + ' years (Astronomical ' + res.astroStart + ' \u2192 ' + res.astroEnd + ') \u00B7 10\u2070\u201310\u00B9\u2070 yr log\u2081\u2080 scale')
+        ),
+        h('button', {
+          type: 'button',
+          'data-tl-sweep-animate': 'true',
+          style: btnStyle(animating),
+          onClick: function () { setSweepT(0); setAnimating(true); }
+        }, 'Sweep Linear \u2192 Log\u2081\u2080')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': 'tl-logscale-heading',
+          'aria-describedby': 'tl-logscale-caption',
+          'data-tl-logscale-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 256 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        _BCE_CE_PRESETS.map(function (p) {
+          var active = startYear === p.startYear && startEra === p.startEra && endYear === p.endYear && endEra === p.endEra;
+          return h('button', {
+            key: p.id,
+            type: 'button',
+            'data-tl-span-preset': p.id,
+            'aria-pressed': active ? 'true' : 'false',
+            style: btnStyle(active),
+            onClick: function () { setStartYear(p.startYear); setStartEra(p.startEra); setEndYear(p.endYear); setEndEra(p.endEra); }
+          }, p.startYear + ' ' + p.startEra + ' \u2192 ' + p.endYear + ' ' + p.endEra);
+        }),
+        h('button', {
+          type: 'button',
+          style: btnStyle(false),
+          onClick: function () { setStartEra(startEra === 'BCE' ? 'CE' : 'BCE'); }
+        }, 'Start Era: ' + startEra),
+        h('button', {
+          type: 'button',
+          style: btnStyle(false),
+          onClick: function () { setEndEra(endEra === 'CE' ? 'BCE' : 'CE'); }
+        }, 'End Era: ' + endEra)
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: 'tl-canvas-start-yr', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Start Year: ' + startYear + ' ' + startEra),
+          h('input', {
+            id: 'tl-canvas-start-yr', type: 'range', min: 1, max: 1500, step: 1, value: startYear,
+            style: { width: '100%' },
+            onChange: function (e) { setStartYear(Number(e.target.value)); }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'tl-canvas-end-yr', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'End Year: ' + endYear + ' ' + endEra),
+          h('input', {
+            id: 'tl-canvas-end-yr', type: 'range', min: 1, max: 2026, step: 1, value: endYear,
+            style: { width: '100%' },
+            onChange: function (e) { setEndYear(Number(e.target.value)); }
+          })
+        )
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-tl-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Graph'),
+        h('button', { type: 'button', 'data-tl-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Scale'),
+        h('button', {
+          type: 'button',
+          'data-tl-ga-step': 'true',
+          style: btnStyle(false),
+          onKeyDown: handleStepKeyDown,
+          onClick: function () {
+            var next = (stepIdx + 1) % Math.max(1, gaSamples.length);
+            setStepIdx(next);
+            var pt = gaSamples[next];
+            if (pt) setGaDesc('Stepped to ' + pt.label + ' (log10=' + pt.x + ')');
+          }
+        }, 'Step Milestones (Arrows)')
+      ),
+      gaDesc ? h('p', { 'data-tl-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
+    );
+  }
+
   var _TIMELINE_ENGINE = _tlDeepFreeze({
     coerceTimeline: coerceTimeline,
     buildTimelinePrompt: buildTimelinePrompt,
     computeBceCeSpan: computeBceCeSpan,
     computeDeepTimeScale: computeDeepTimeScale,
+    computeTimelineSpanAndLogScale: computeTimelineSpanAndLogScale,
     extractPassageDates: extractPassageDates,
     screenCrisis: _tlScreenCrisis,
     aiUsable: _tlAiUsable,
@@ -625,7 +1122,18 @@
     BCE_CE_PRESETS: _BCE_CE_PRESETS,
     DEEP_TIME_EVENTS: _DEEP_TIME_EVENTS
   });
-  try { window.__TimelineStudioPure = _TIMELINE_ENGINE; } catch (_) {}
+  var _TIMELINE_PURE_EXPORT = Object.freeze({
+    computeTimelineSpanAndLogScale: computeTimelineSpanAndLogScale,
+    computeBceCeSpan: computeBceCeSpan,
+    computeDeepTimeScale: computeDeepTimeScale,
+    TimelineLogScaleCanvas: TimelineLogScaleCanvas,
+    BCE_CE_PRESETS: _BCE_CE_PRESETS,
+    DEEP_TIME_EVENTS: _DEEP_TIME_EVENTS
+  });
+  try {
+    window.__TimelineStudioPure = _TIMELINE_ENGINE;
+    window.__alloTimelinePure = _TIMELINE_PURE_EXPORT;
+  } catch (_) {}
 
   // Profile-scoped reload-persistent XP lock helper
   var _tlMemXpLocks = Object.create(null);
@@ -737,6 +1245,7 @@
     }
   };
   window.StemLab.registerTool('timelineStudio', {
+    themeMode: 'native',
     icon: '🕰️',
     label: 'Timeline Studio',
     desc: 'Turn any reading — history, a biography, a science-discovery passage — into an interactive TimelineJS timeline. Paste or drop in text and the AI pulls out the dated events; scroll, zoom, and step through them. You can also build a timeline event by event yourself.',
@@ -1677,6 +2186,7 @@
             'aria-label': __alloT('stem.timeline.build_title', 'Open the timeline window to build one by hand')
           }, __alloT('stem.timeline.build', '✍️ Build by hand'))),
         statusLine,
+        h(TimelineLogScaleCanvas, { React: React, isDark: isDark, isContrast: isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), announceToSR: announceToSR }),
         chronologyLabsPanel,
         h('details', {
           'data-timeline-privacy-notes': 'true',

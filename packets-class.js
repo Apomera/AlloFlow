@@ -64,7 +64,8 @@
       ['Phonological awareness', ['rhyming', 'syllable_counting']],
       ['Phonemic awareness', ['isolation', 'blending', 'segmentation']],
       ['Phonics and reading', ['missing_letter', 'vocab_meaning', 'read_along']],
-      ['Mathematics', ['math_ccc', 'math_rehearsal', 'math_comp_practice', 'missing_number']]
+      ['Mathematics', ['math_ccc', 'math_rehearsal', 'math_comp_practice', 'missing_number', 'math_visual_routine', 'math_secondary']],
+      ['Visual math manipulatives', ['manip_base_ten', 'manip_fraction_bars', 'manip_number_line', 'manip_balance_scale', 'manip_clock', 'manip_area_model']]
     ]) {
       const group = add(el, 'optgroup');
       group.label = label;
@@ -387,6 +388,7 @@
     const same = !fresh && group && next && group.students.length === next.students.length &&
       group.students.every((s,i) => s.code === next.students[i].code);
     group = next;
+    w.AlloPacketClassActiveCodes = () => (group && Array.isArray(group.students)) ? group.students.map(s => s.code) : [];
     if (!same) {
       drafts.reset();
       edits.reset(group);
@@ -414,7 +416,8 @@
     // Lists of code names start with a single visible activity choice.
     // Keep that same control in place while editing, saving and undoing.
     startingWithNames = !!next && !Object.keys(next.defaults).length && next.students.every(s => !Object.keys(s.profile).length);
-    for (const id of ['words', 'class-choices', 'passage', 'facts', 'today', 'codes']) $(id).value = '';
+    for (const id of ['words', 'class-choices', 'passage', 'facts', 'manip', 'today', 'codes']) { if ($(id)) $(id).value = ''; }
+    if ($('manip-label-mode')) $('manip-label-mode').value = 'auto';
     $('class-choice-tools').open = false;
     $('lang').value = 'en';
     reading.clear();
@@ -450,15 +453,21 @@
   }
   async function make(lesson) {
     const data = { recording: reading.recording };
-    for (const id of ['words', 'facts', 'passage', 'lang']) data[id] = $(id).value;
+    for (const id of ['words', 'facts', 'passage', 'lang', 'manip']) { if ($(id)) data[id] = $(id).value; }
+    if ($('manip-label-mode')) data.manipLabelMode = $('manip-label-mode').value || 'auto';
     lastReviewData = data;
     const guidedDi = !!($('guided-di-warmups') && (!$('guided-di-wrap') || !$('guided-di-wrap').hidden) && $('guided-di-warmups').checked);
     // Shared vocabulary alternatives must never reach spelling or sound
     // activities which happen to use the same class word list.
     const source = v => v.input || (v.profile.focus === 'vocab_meaning' && lesson.wordPool) || data;
     const SOUND_FOCUSES = ['isolation', 'blending', 'segmentation', 'rhyming', 'syllable_counting', 'missing_letter', 'mapping', 'spelling_bee'];
-    const extraActs = Array.isArray(lesson.extraActivities) ? lesson.extraActivities.filter(a => SOUND_FOCUSES.includes(a)) : [];
-    const extrasFor = v => (SOUND_FOCUSES.includes(v.profile.focus) ? extraActs.filter(a => a !== v.profile.focus) : []);
+    const MANIP_FOCUSES = ['manip_base_ten', 'manip_fraction_bars', 'manip_number_line', 'manip_balance_scale', 'manip_clock', 'manip_area_model'];
+    const extraActs = Array.isArray(lesson.extraActivities) ? lesson.extraActivities.filter(a => SOUND_FOCUSES.includes(a) || MANIP_FOCUSES.includes(a)) : [];
+    const extrasFor = v => {
+      if (SOUND_FOCUSES.includes(v.profile.focus)) return extraActs.filter(a => a !== v.profile.focus && SOUND_FOCUSES.includes(a));
+      if (MANIP_FOCUSES.includes(v.profile.focus)) return extraActs.filter(a => a !== v.profile.focus && MANIP_FOCUSES.includes(a));
+      return [];
+    };
     for (const v of lesson.variants) {
       const type = kit.material(v.profile.focus);
       const input = source(v);
@@ -466,7 +475,7 @@
       if (input === lesson.wordPool) v.profile.count = Math.min(v.profile.count,input.count);
       v.targeted = !!(lesson.targeted || v.targeted);
       v.key = JSON.stringify([v.profile, input[type], input.choiceCount,
-        type === 'passage' ? [data.lang, reading.serial] : '', v.targeted, lesson.trial, guidedDi ? 'guided-di' : '', vExtras]);
+        type === 'passage' ? [data.lang, reading.serial] : (type === 'manip' ? (data.manipLabelMode || 'auto') : ''), v.targeted, lesson.trial, guidedDi ? 'guided-di' : '', vExtras]);
       // Once shared, even an identical new assignment needs its own return checklist.
       const same = !prepared && variants.find(old => old.key === v.key && old.ready && !old.ready.notes.length);
       // The generic preview has no learner identity. Names are attached only at delivery.
@@ -516,7 +525,7 @@
         const r = v.ready;
         ready += v.codes.length;
         title.textContent = description.concat(p.focus === 'read_along' ? r.sample :
-          many(r.total, (kit.isMathFocus ? kit.isMathFocus(p.focus) : (p.focus === 'math_ccc' || p.focus === 'math_rehearsal')) ? 'fact' : 'word')).join(' · ');
+          many(r.total, (kit.isManipFocus && kit.isManipFocus(p.focus)) ? 'problem' : ((kit.isMathFocus ? kit.isMathFocus(p.focus) : (p.focus === 'math_ccc' || p.focus === 'math_rehearsal')) ? 'fact' : 'word'))).join(' · ');
         if (p.focus === 'read_along') {
           const passage = add(row, 'p', data.passage, 'passage-sample');
           passage.lang = data.lang;
@@ -524,7 +533,17 @@
           if (data.passage.length > 300) passage.tabIndex = 0;
         }
         else add(row, 'p', r.sample);
+        const effManipLevel = levels.effective(p.focus, p.difficulty);
+        const effManipLabelMode = (kit.isManipFocus && kit.isManipFocus(p.focus))
+          ? ((data.manipLabelMode && data.manipLabelMode !== 'auto')
+            ? data.manipLabelMode
+            : (effManipLevel === 'guided' ? 'always' : effManipLevel === 'all' ? 'never' : 'after'))
+          : '';
+        const manipLabelDesc = effManipLabelMode === 'always' ? 'Visual labels shown'
+          : (effManipLabelMode === 'never' ? 'Assessment — visual labels hidden'
+            : (effManipLabelMode === 'after' ? 'Visual labels hidden until checked' : ''));
         const settings = [levels.describe(p.focus, p.difficulty),
+          manipLabelDesc,
           r.guidedDiWarmup === 'fade2' && 'Models first 2 items, then fades',
           r.guidedDiWarmup === 'preview' && 'Previews words first',
           r.guidedDiWarmup === 'repeat_missed' && 'Teaches missed facts & checks again at end',
@@ -583,7 +602,7 @@
     const total = lesson.included.length, all = ready === total;
     const checks = $('checks'), definitions = meanings.size > 0;
     show('checks', !!issues.size || definitions);
-    const labels = {words:'Edit words', facts:'Edit math facts', passage:'Edit passage'};
+    const labels = {words:'Edit words', facts:'Edit math facts', passage:'Edit passage', manip:'Edit visual math problems'};
     for (const item of [...issues.values()].sort((a,b) => Number(b.blocked) - Number(a.blocked))) {
       const notice = add(checks, 'div', '', 'warning');
       add(notice, 'strong', (item.blocked ? 'Needs a fix' : item.type === 'passage' ? 'Check the recording' : 'Words left out') + ' · ' + item.codes.join(', '));
@@ -705,6 +724,31 @@
           tfSounds.hidden = true;
         }
       }
+      const tfMathStudio = $('class-teach-math-studio');
+      if (tfMathStudio) {
+        const MANIP_STUDIO_MAP = {
+          manip_base_ten: { href: 'packets-place-value-teach.html', label: 'Teach Place Value Live' },
+          manip_fraction_bars: { href: 'packets-fraction-teach.html', label: 'Teach Fraction Bars Live' },
+          manip_number_line: { href: 'packets-number-line-teach.html', label: 'Teach Number Line Live' },
+          manip_balance_scale: { href: 'packets-balance-teach.html', label: 'Teach Balance Scale Live' },
+          manip_clock: { href: 'packets-time-teach.html', label: 'Teach Clocks Live' },
+          manip_area_model: { href: 'packets-area-model-teach.html', label: 'Teach Area Model Live' },
+        };
+        const manipVar = variants.find(v => v && v.ready && v.profile && kit.isManipFocus && kit.isManipFocus(v.profile.focus));
+        const studioMeta = manipVar ? MANIP_STUDIO_MAP[manipVar.profile.focus] : null;
+        if (studioMeta) {
+          tfMathStudio.href = studioMeta.href;
+          tfMathStudio.textContent = studioMeta.label + ' ';
+          const sr = doc.createElement('span');
+          sr.className = 'sr-only';
+          sr.textContent = '(opens in a new tab)';
+          tfMathStudio.appendChild(sr);
+          tfMathStudio.hidden = false;
+        } else {
+          tfMathStudio.href = 'packets-math-studio.html';
+          tfMathStudio.hidden = true;
+        }
+      }
       const logPanel = $('class-log-panel'), logToggle = $('class-log-toggle'), logSel = $('class-log-method'), logSave = $('class-log-save');
       if (logPanel) logPanel.hidden = true;
       say('class-log-status', '');
@@ -763,7 +807,7 @@
         ? [(kit.focus && kit.focus[p.focus]) || p.focus].concat(vExtras.map(a => (kit.focus && kit.focus[a]) || a)).join(' + ')
         : ((kit.focus && kit.focus[p.focus]) || p.focus);
       const diffLabel = (kit.difficulty && kit.difficulty[eff]) || eff || '';
-      const isMath = p.focus === 'math_ccc' || p.focus === 'math_rehearsal';
+      const isMath = kit.isMathFocus ? kit.isMathFocus(p.focus) : (p.focus === 'math_ccc' || p.focus === 'math_rehearsal');
       const countTxt = p.focus === 'read_along'
         ? 'Full passage'
         : many(r.total, isMath ? 'fact' : 'word');
@@ -1015,7 +1059,7 @@
             blDrill.rel = 'noopener';
             const litCodes = [];
             byFocus.forEach((bkt, foc) => {
-              if (foc !== 'math_ccc' && foc !== 'math_rehearsal') {
+              if (!(kit.isMathFocus ? kit.isMathFocus(foc) : (foc === 'math_ccc' || foc === 'math_rehearsal'))) {
                 bkt.codes.forEach(c => { if (litCodes.indexOf(c) < 0 && litCodes.length < 6) litCodes.push(c); });
               }
             });
@@ -1184,6 +1228,8 @@
         if (f === 'math_ccc' || f === 'math_rehearsal') return 'math';
         if (f === 'math_comp_practice') return 'place_value';
         if (f === 'missing_number') return 'balance';
+        if (f === 'math_visual_routine') return 'visual_math';
+        if (f === 'math_secondary') return 'math_secondary';
         if (f === 'vocab_meaning' || f === 'vocab_cloze') return 'vocab';
         if (f === 'syllable_blending' || f === 'syllable_counting') return 'morphology';
         if (f === 'orthography' || f === 'mapping' || f === 'missing_letter' || f === 'decoding') return 'spelling';
@@ -1269,6 +1315,22 @@
           + (g.codes.length ? ('&learners=' + encodeURIComponent(g.codes.slice(0, 6).join(','))) : '');
         groupBalBtn.target = '_blank';
         groupBalBtn.rel = 'noopener';
+      } else if (g.focus === 'math_visual_routine' && g.items.length) {
+        const groupVisBtn = add(sec, 'a', 'Open Visual Math Lessons', 'btn no-print');
+        groupVisBtn.setAttribute('data-class-math-visual-live', '1');
+        groupVisBtn.href = 'packets-math-routines.html#problems='
+          + encodeURIComponent(g.items.slice(0, 12).map(it => it.primary).join('\n'))
+          + (g.codes.length ? ('&learners=' + encodeURIComponent(g.codes.slice(0, 6).join(','))) : '');
+        groupVisBtn.target = '_blank';
+        groupVisBtn.rel = 'noopener';
+      } else if (g.focus === 'math_secondary' && g.items.length) {
+        const groupSecBtn = add(sec, 'a', 'Open Grades 6\u201312 Interactive Math Studio', 'btn no-print');
+        groupSecBtn.setAttribute('data-class-math-secondary-live', '1');
+        groupSecBtn.href = 'packets-math-secondary.html#problems='
+          + encodeURIComponent(g.items.slice(0, 12).map(it => it.primary).join('\n'))
+          + (g.codes.length ? ('&learners=' + encodeURIComponent(g.codes.slice(0, 6).join(','))) : '');
+        groupSecBtn.target = '_blank';
+        groupSecBtn.rel = 'noopener';
       } else if ((g.focus === 'vocab_meaning' || g.focus === 'vocab_cloze') && g.items.length) {
         const groupVocBtn = add(sec, 'a', 'Teach vocab live', 'btn no-print');
         groupVocBtn.setAttribute('data-class-vocab-teach-live', '1');

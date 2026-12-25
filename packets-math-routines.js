@@ -9,6 +9,10 @@
   var models = mathModels();
   var verify = browser ? root.AlloPacketVerify : require('./packets_verify_core.js');
   var stationBi = browser ? (root.AlloPacketStationBilingual || null) : (function () { try { return require('./packets_station_bilingual.js'); } catch (_) { return null; } })();
+  var mathRender = browser ? (root.AlloPacketMathRender || null) : (function () { try { return require('./packets_math_render.js'); } catch (_) { return null; } })();
+  var readAloudRoutines = browser
+    ? ((root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.math_routines) || null)
+    : (function () { try { return require('./packets_read_aloud_math_routines.js'); } catch (_) { return null; } })();
   var qrCrypto = browser ? (root.AlloPacketQrCrypto || null) : (function () { try { return require('./packets_qr_crypto.js'); } catch (_) { return null; } })();
   var docxMod = browser ? (root.AlloPacketDocx || null) : (function () { try { return require('./packets_docx.js'); } catch (_) { return null; } })();
   var zipMod = browser ? (root.AlloPacketZip || null) : (function () { try { return require('./packets_zip.js'); } catch (_) { return null; } })();
@@ -282,6 +286,7 @@
 
   function lessonTopicForGlossary(skillId) {
     if (!skillId) return 'routines';
+    if (/^sec-|^secondary\b|coordinate|inequality|chips|distributive|data_plot|pythagorean/.test(skillId)) return 'secondary';
     if (/fraction/.test(skillId) || /denominator/.test(skillId)) return 'fr';
     if (/count-on|make-ten|bridge-ten/.test(skillId)) return 'nl';
     if (/combine-and-share|groups-then-change|missing-start/.test(skillId)) return 'wp';
@@ -293,10 +298,26 @@
     var lang = normalizeHomeLang(code);
     if (!lang) return null;
     var pack = HOME_LANGS[lang];
+    var seen = Object.create(null);
+    var terms = [];
+    var embedded = lessonOrId && typeof lessonOrId === 'object' && lessonOrId.bilingualGlossary &&
+      Array.isArray(lessonOrId.bilingualGlossary[lang]) ? lessonOrId.bilingualGlossary[lang] : null;
+    if (embedded && embedded.length) {
+      embedded.forEach(function (entry) {
+        if (terms.length >= 10 || !entry || !entry.key || !entry.tr) return;
+        var low = String(entry.key).toLowerCase();
+        if (!seen[low]) {
+          seen[low] = true;
+          terms.push({ key: String(entry.key), tr: String(entry.tr) });
+        }
+      });
+    }
     var keys = [];
     var firstSkill = '';
+    var isSecondary = !!(lessonOrId && typeof lessonOrId === 'object' && lessonOrId.secondaryTopic);
     function addSkill(skillId) {
       var clean = String(skillId || '').replace(/-fresh-\d+$/, '');
+      if (/^sec-|^secondary\b/.test(clean)) { isSecondary = true; if (!firstSkill) firstSkill = clean; return; }
       if (!clean || !Object.prototype.hasOwnProperty.call(LESSON_TERMS, clean)) return;
       if (!firstSkill) firstSkill = clean;
       LESSON_TERMS[clean].forEach(function (term) {
@@ -311,26 +332,29 @@
     } else if (lessonOrId && typeof lessonOrId.lessonId === 'string') {
       addSkill(lessonOrId.lessonId.replace(/^math-/, ''));
     }
-    if (!keys.length) keys = ['equal', 'group', 'sum', 'difference', 'fraction', 'total'];
-    var seen = Object.create(null);
-    var terms = [];
+    if (!terms.length && !keys.length && !isSecondary) keys = ['equal', 'group', 'sum', 'difference', 'fraction', 'total'];
     keys.forEach(function (k) {
+      if (terms.length >= 10) return;
       if (Object.prototype.hasOwnProperty.call(MATH_GLOSSARY, k) && MATH_GLOSSARY[k][lang]) {
-        seen[k.toLowerCase()] = true;
-        terms.push({ key: k, tr: MATH_GLOSSARY[k][lang] });
+        var low = k.toLowerCase();
+        if (!seen[low]) {
+          seen[low] = true;
+          terms.push({ key: k, tr: MATH_GLOSSARY[k][lang] });
+        }
       }
     });
     // Enrich from AlloPacketStationBilingual 14-language math glossary when loaded.
     var sb = typeof stationBi !== 'undefined' && stationBi ? stationBi
       : (typeof window === 'object' && window && window.AlloPacketStationBilingual ? window.AlloPacketStationBilingual : null);
     if (sb && typeof sb.getMathTerms === 'function') {
-      var extraTopics = [lessonTopicForGlossary(firstSkill), 'routines'];
+      var extraTopics = isSecondary ? ['secondary'] : [lessonTopicForGlossary(firstSkill), 'routines'];
+      var maxTerms = isSecondary ? 10 : 8;
       extraTopics.forEach(function (topic) {
-        if (terms.length >= 8) return;
+        if (terms.length >= maxTerms) return;
         try {
           var list = sb.getMathTerms(topic, lang) || [];
           list.forEach(function (entry) {
-            if (terms.length >= 8 || !entry || !entry.term || !entry.translation) return;
+            if (terms.length >= maxTerms || !entry || !entry.term || !entry.translation) return;
             var low = String(entry.term).toLowerCase();
             if (!seen[low]) {
               seen[low] = true;
@@ -340,7 +364,62 @@
         } catch (_) {}
       });
     }
+    if (!terms.length) {
+      ['equal', 'group', 'sum', 'difference', 'fraction', 'total'].forEach(function (k) {
+        if (Object.prototype.hasOwnProperty.call(MATH_GLOSSARY, k) && MATH_GLOSSARY[k][lang]) {
+          terms.push({ key: k, tr: MATH_GLOSSARY[k][lang] });
+        }
+      });
+    }
     return { pack: pack, terms: terms };
+  }
+
+  function buildOfflineBilingualGlossary(lessonOrId, sbOverride) {
+    var sb = sbOverride || (typeof stationBi !== 'undefined' && stationBi ? stationBi : null) ||
+      (browser && root && root.AlloPacketStationBilingual ? root.AlloPacketStationBilingual : null);
+    var out = {};
+    var isSecondary = !!(lessonOrId && typeof lessonOrId === 'object' && lessonOrId.secondaryTopic);
+    var firstSkill = '';
+    if (typeof lessonOrId === 'string') firstSkill = lessonOrId.replace(/^math-/, '').replace(/-fresh-\d+$/, '');
+    else if (lessonOrId && lessonOrId.mix && lessonOrId.blocks && lessonOrId.blocks[0] && lessonOrId.blocks[0].items[0] && lessonOrId.blocks[0].items[0].skill) {
+      firstSkill = lessonOrId.blocks[0].items[0].skill.id;
+    } else if (lessonOrId && typeof lessonOrId.lessonId === 'string') {
+      firstSkill = lessonOrId.lessonId.replace(/^math-/, '').replace(/-fresh-\d+$/, '');
+    }
+    var topic = isSecondary ? 'secondary' : lessonTopicForGlossary(firstSkill);
+    Object.keys(HOME_LANGS).forEach(function (lang) {
+      var base = langGlossary(lessonOrId, lang);
+      var seen = Object.create(null);
+      var list = [];
+      if (base && Array.isArray(base.terms)) {
+        base.terms.forEach(function (t) {
+          if (list.length >= 10 || !t || !t.key || !t.tr) return;
+          var low = String(t.key).toLowerCase();
+          if (!seen[low]) {
+            seen[low] = true;
+            list.push({ key: String(t.key), tr: String(t.tr) });
+          }
+        });
+      }
+      if (sb && typeof sb.getMathTerms === 'function' && list.length < 10) {
+        var extra = isSecondary ? ['secondary'] : [topic, 'routines'];
+        extra.forEach(function (tp) {
+          if (list.length >= 10) return;
+          try {
+            (sb.getMathTerms(tp, lang) || []).forEach(function (entry) {
+              if (list.length >= 10 || !entry || !entry.term || !entry.translation) return;
+              var low = String(entry.term).toLowerCase();
+              if (!seen[low]) {
+                seen[low] = true;
+                list.push({ key: String(entry.term), tr: String(entry.translation) });
+              }
+            });
+          } catch (_) {}
+        });
+      }
+      if (list.length) out[lang] = list;
+    });
+    return out;
   }
 
   function langPrintHtml(lesson, code) {
@@ -446,6 +525,7 @@
     box.setAttribute('lang', p.code);
     box.setAttribute('dir', p.dir);
     if (collapsible) {
+      box.setAttribute('data-mr-bilingual-glossary', '1');
       put(box, 'summary', p.glossHeading + ' · ' + p.nativeName);
     } else {
       put(box, 'p', p.glossHeading + ' · ' + p.nativeName, 'mr-lang-head');
@@ -541,9 +621,121 @@
     return false;
   }
 
-  function formatSpokenMath(raw) {
+  function readAloudClipKey(text) {
+    return String(text == null ? '' : text).replace(/\s+/g, ' ').trim().replace(/[.:]$/, '').trim();
+  }
+
+  function resolveReadAloudStore(doc) {
+    var clips = Object.create(null);
+    var spoken = Object.create(null);
+    function mergeFrom(src) {
+      if (!src || typeof src !== 'object') return;
+      if (src.clips && typeof src.clips === 'object') {
+        Object.keys(src.clips).forEach(function (k) {
+          var v = src.clips[k];
+          if (typeof v === 'string' && /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]/i.test(v)) clips[k] = v;
+        });
+      }
+      if (src.spoken && typeof src.spoken === 'object') {
+        Object.keys(src.spoken).forEach(function (k) {
+          if (typeof src.spoken[k] === 'string' && src.spoken[k].trim()) spoken[k] = src.spoken[k];
+        });
+      }
+    }
+    var w = doc && doc.defaultView;
+    if (w && w.AlloPacketReadAloudClips && w.AlloPacketReadAloudClips.math_routines) {
+      mergeFrom(w.AlloPacketReadAloudClips.math_routines);
+    } else if (typeof readAloudRoutines !== 'undefined' && readAloudRoutines) {
+      mergeFrom(readAloudRoutines);
+    }
+    var boardEl = doc && doc.getElementById('mr-board');
+    var activeLesson = (boardEl && boardEl.__mrLesson) || (typeof lesson !== 'undefined' && lesson) || null;
+    if (activeLesson) {
+      if (activeLesson.readAloudClips) mergeFrom({ clips: activeLesson.readAloudClips });
+      if (activeLesson.readAloudSpoken) mergeFrom({ spoken: activeLesson.readAloudSpoken });
+    }
+    return { clips: clips, spoken: spoken };
+  }
+
+  function pickLessonAudio(lessonObj, store) {
+    if (!lessonObj || !store || typeof store !== 'object') return { clips: null, spoken: null, voice: '', humanReviewed: false };
+    var candidates = Object.create(null);
+    function addText(val) {
+      if (typeof val !== 'string') return;
+      var k = readAloudClipKey(val);
+      if (k) candidates[k] = true;
+    }
+    function walk(v, depth) {
+      if (depth > 8 || v == null) return;
+      if (typeof v === 'string') { addText(v); return; }
+      if (Array.isArray(v)) {
+        v.forEach(function (x) { walk(x, depth + 1); });
+        return;
+      }
+      if (typeof v === 'object') {
+        Object.keys(v).forEach(function (k) {
+          if (k === 'drawing' || k === 'build' || k === 'readAloudClips' || k === 'readAloudSpoken' || k === 'bilingualGlossary') return;
+          walk(v[k], depth + 1);
+        });
+      }
+    }
+    walk(lessonObj, 0);
+    var clips = {};
+    var clipCount = 0;
+    if (store.clips && typeof store.clips === 'object') {
+      Object.keys(store.clips).sort().forEach(function (k) {
+        if (!candidates[k]) return;
+        var uri = store.clips[k];
+        if (typeof uri === 'string' && /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]/i.test(uri)) {
+          clips[k] = uri;
+          clipCount++;
+        }
+      });
+    }
+    var spoken = {};
+    var spokenCount = 0;
+    if (store.spoken && typeof store.spoken === 'object') {
+      Object.keys(store.spoken).sort().forEach(function (k) {
+        if (!candidates[k]) return;
+        var tr = store.spoken[k];
+        if (typeof tr === 'string' && tr.trim()) {
+          spoken[k] = tr;
+          spokenCount++;
+        }
+      });
+    }
+    return {
+      clips: clipCount ? clips : null,
+      spoken: spokenCount ? spoken : null,
+      voice: typeof store.voice === 'string' ? store.voice.slice(0, 140) : '',
+      humanReviewed: !!store.humanReviewed
+    };
+  }
+
+  function getMathRender(doc) {
+    var w = doc && doc.defaultView;
+    if (w && w.AlloPacketMathRender) return w.AlloPacketMathRender;
+    if (typeof AlloPacketMathRender !== 'undefined' && AlloPacketMathRender) return AlloPacketMathRender;
+    if (typeof mathRender !== 'undefined' && mathRender) return mathRender;
+    return null;
+  }
+
+  function formatSpokenMath(raw, langCode, doc) {
     var s = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
     if (!s) return '';
+    var pre = s
+      .replace(/\s*→\s*/g, ' to ')
+      .replace(/\s*←\s*/g, ' back to ')
+      .replace(/\s+·\s+/g, ', ');
+    var mr = getMathRender(doc);
+    var sb = (doc && doc.defaultView && doc.defaultView.AlloPacketStationBilingual)
+      || (typeof stationBi !== 'undefined' && stationBi)
+      || (typeof window === 'object' && window && window.AlloPacketStationBilingual) || null;
+    if (mr && typeof mr.toSpokenMath === 'function') {
+      var lang = normalizeHomeLang(langCode) || 'en';
+      return mr.toSpokenMath(pre, lang, sb);
+    }
+    s = pre;
     var commonFracs = { '1/2': 'one half', '1/3': 'one third', '2/3': 'two thirds', '1/4': 'one fourth', '3/4': 'three fourths', '1/5': 'one fifth' };
     s = s.replace(/\b(\d+)\s+(\d+)\s*\/\s*(\d+)\b/g, function (_, w, n, d) {
       var k = n + '/' + d;
@@ -553,9 +745,9 @@
       var k = n + '/' + d;
       return commonFracs[k] || (n + ' over ' + d);
     });
-    s = s.replace(/(^|[(=+×÷,\s])[-−](\d+(?:\.\d+)?)/g, function (m, pre, num, offset, str) {
-      if (pre === ' ' && /\d\s+$/.test(str.slice(0, offset + 1))) return ' minus ' + num;
-      return pre + 'negative ' + num;
+    s = s.replace(/(^|[(=+×÷,\s])[-−](\d+(?:\.\d+)?)/g, function (m, preCh, num, offset, str) {
+      if (preCh === ' ' && /\d\s+$/.test(str.slice(0, offset + 1))) return ' minus ' + num;
+      return preCh + 'negative ' + num;
     });
     s = s.replace(/\s*\+\s*/g, ' plus ');
     s = s.replace(/\s*−\s*/g, ' minus ');
@@ -567,8 +759,6 @@
     s = s.replace(/\s*≤\s*/g, ' is less than or equal to ');
     s = s.replace(/\s*≥\s*/g, ' is greater than or equal to ');
     s = s.replace(/(\d)\s*%/g, '$1 percent');
-    s = s.replace(/\s*→\s*/g, ' to ');
-    s = s.replace(/\s*←\s*/g, ' back to ');
     s = s.replace(/\s*·\s*/g, ', ');
     return s.replace(/\s+/g, ' ').trim();
   }
@@ -688,8 +878,29 @@
       return !!(hf && typeof hf.canRun === 'function' && hf.canRun());
     }
 
+    function hasRecordedClips() {
+      if (!win || typeof win.Audio !== 'function') return false;
+      var store = resolveReadAloudStore(doc);
+      return Object.keys(store.clips).length > 0;
+    }
+
+    function lookupClip(text) {
+      if (!win || typeof win.Audio !== 'function') return '';
+      var key = readAloudClipKey(text);
+      if (!key) return '';
+      var store = resolveReadAloudStore(doc);
+      return store.clips[key] || '';
+    }
+
+    function lookupSpoken(text) {
+      var key = readAloudClipKey(text);
+      if (!key) return '';
+      var store = resolveReadAloudStore(doc);
+      return store.spoken[key] || '';
+    }
+
     function isSupported() {
-      return ssSupported || hasHeartFast();
+      return ssSupported || hasHeartFast() || hasRecordedClips();
     }
 
     function localVoice(preferredLang) {
@@ -771,7 +982,9 @@
         status('No on-device voice available.');
         return false;
       }
-      var spokenText = langCode ? text : formatSpokenMath(text);
+      var voiceLangCode = voice.lang ? String(voice.lang).split(/[-_]/)[0].toLowerCase() : 'en';
+      var manifestSpoken = (!langCode && voiceLangCode === 'en') ? lookupSpoken(text) : '';
+      var spokenText = langCode ? text : (manifestSpoken || formatSpokenMath(text, voiceLangCode, doc));
       try {
         var u = new Utter(spokenText);
         u.voice = voice;
@@ -809,9 +1022,45 @@
       }
     }
 
+    function playRecordedClip(btn, clipUri, text, seq) {
+      if (seq !== speakSeq || !clipUri || !win || typeof win.Audio !== 'function') return false;
+      try {
+        var audio = new win.Audio(clipUri);
+        activeAudio = audio;
+        activeBtn = btn;
+        btn.setAttribute('aria-pressed', 'true');
+        btn.textContent = 'Stop';
+        status('Playing recorded audio on this device.');
+        var done = function () {
+          if (seq !== speakSeq || activeBtn !== btn) return;
+          finishBtn(btn);
+        };
+        var onErr = function () {
+          if (seq !== speakSeq || activeBtn !== btn) return;
+          clearAudio();
+          if (localVoice()) speakLocal(btn, text, seq);
+          else { stop(false); status('Could not read aloud on this device.'); }
+        };
+        audio.onended = done;
+        audio.onerror = onErr;
+        if (typeof win.setTimeout === 'function') {
+          timer = win.setTimeout(function () {
+            timer = null;
+            if (seq === speakSeq && activeBtn === btn) stop(true);
+          }, Math.max(10000, Math.min(60000, Math.ceil(text.length * 105) + 4000)));
+        }
+        var playP = audio.play();
+        if (playP && typeof playP.catch === 'function') playP.catch(onErr);
+        return true;
+      } catch (_) {
+        clearAudio();
+        return false;
+      }
+    }
+
     function refresh() {
       var sup = isSupported();
-      var hasVoice = !!localVoice() || hasHeartFast();
+      var hasVoice = !!localVoice() || hasHeartFast() || hasRecordedClips();
       buttons = buttons.filter(function (entry) { return entry.wrap.isConnected !== false; });
       buttons.forEach(function (entry) {
         entry.wrap.hidden = !sup;
@@ -843,7 +1092,7 @@
         });
         if (!btn) return;
         event.preventDefault();
-        if (btn.disabled || (!localVoice() && !hasHeartFast())) {
+        if (btn.disabled || (!localVoice() && !hasHeartFast() && !hasRecordedClips())) {
           refresh();
           status('No on-device voice available.');
           return;
@@ -870,17 +1119,22 @@
       buttons.push({ wrap: wrap, btn: btn, note: note });
       btn.addEventListener('click', function () {
         if (activeBtn === btn) { stop(true, 'Stopped reading aloud.'); return; }
+        var text = String(getText() || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
+        if (!text) return;
+        var homeLangNow = currentHomeLang(doc);
+        var clipUri = (!homeLangNow || homeLangNow === 'en') ? lookupClip(text) : '';
         var canFast = hasHeartFast();
         var voice = localVoice();
-        if (!canFast && !voice) {
+        if (!clipUri && !canFast && !voice) {
           refresh();
           status('No on-device voice available.');
           return;
         }
-        var text = String(getText() || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
-        if (!text) return;
         stop(false);
         var seq = speakSeq;
+        if (clipUri && playRecordedClip(btn, clipUri, text, seq)) {
+          return;
+        }
         if (!canFast) {
           speakLocal(btn, text, seq);
           return;
@@ -1442,6 +1696,32 @@
     host.appendChild(el);
     return el;
   }
+  function setMathText(el, text, langCode) {
+    if (!el) return el;
+    var s = text == null ? '' : String(text);
+    var doc = el.ownerDocument;
+    var mr = getMathRender(doc);
+    var hasMath = !!(mr && typeof mr.renderMathNodes === 'function' && ((typeof mr.hasMathNotation === 'function' && mr.hasMathNotation(s)) || /[+\u2212\u00D7\u00F7=%/]/.test(s)));
+    if (hasMath) {
+      var sb = (doc && doc.defaultView && doc.defaultView.AlloPacketStationBilingual)
+        || (typeof stationBi !== 'undefined' && stationBi)
+        || (typeof window === 'object' && window && window.AlloPacketStationBilingual) || null;
+      var node = mr.renderMathNodes(doc, s, { lang: langCode || 'en', stationBilingual: sb, plainFractions: true });
+      if (node) {
+        el.replaceChildren(node);
+        return el;
+      }
+    }
+    el.textContent = s;
+    return el;
+  }
+  function putMath(host, tag, text, cls, langCode) {
+    var el = host.ownerDocument.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) setMathText(el, text, langCode);
+    host.appendChild(el);
+    return el;
+  }
   function button(host, text, action, primary) {
     var b = put(host, 'button', text, primary ? 'btn btn-primary' : 'btn');
     b.type = 'button';
@@ -1761,6 +2041,7 @@
         large.type = 'button';
         large.dataset.item = item.id;
       }
+      syncBoardLang(card.ownerDocument, (boardEl && boardEl.__mrLesson) || null, put(card, 'div', '', 'mr-gloss-host'));
       focus(index ? question : heading);
     }
     ask(practice ? practice.from : 0);
@@ -2213,6 +2494,7 @@
         var original = panel.ownerDocument.createDocumentFragment();
         var prevLesson = panel.__mrLesson;
         while (panel.firstChild) original.appendChild(panel.firstChild);
+        if (!option.bilingualGlossary && lesson.bilingualGlossary) option.bilingualGlossary = lesson.bilingualGlossary;
         runStepPractice(panel, option, student, from, function () {
           panel.__mrLesson = prevLesson;
           panel.replaceChildren(original);
@@ -2223,7 +2505,10 @@
   }
 
   function board(doc, lesson, student, leave, nextLesson, prior, printExtra, groupLearners, printRecord) {
-    if (nextLesson) nextLesson.stepPractice = lesson.stepPractice;
+    if (nextLesson) {
+      nextLesson.stepPractice = lesson.stepPractice;
+      if (!nextLesson.bilingualGlossary && lesson.bilingualGlossary) nextLesson.bilingualGlossary = lesson.bilingualGlossary;
+    }
     var panel = doc.getElementById('mr-board');
     var topTag = student ? 'h2' : 'h1';
     var skipModel = lesson.review || lesson.extra;
@@ -2557,7 +2842,7 @@
       heading.focus();
     }
     function answer(card, item, response) {
-      put(card, 'p', item.answer + (item.unit ? ' ' + item.unit : ''), 'mr-answer');
+      putMath(card, 'p', item.answer + (item.unit ? ' ' + item.unit : ''), 'mr-answer');
       if (response && item.answer.indexOf('/') >= 0) {
         var fraction = response.replace(/\s/g, '');
         if (fraction !== item.answer && checkEntry(item, fraction)) {
@@ -2572,14 +2857,14 @@
       var probe = lesson.warmup;
       var card = put(panel, 'div', '', 'mr-card');
       put(card, 'p', 'Warm-up · unscored', 'mr-eyebrow');
-      var prompt = put(card, topTag, probe.prompt);
+      var prompt = putMath(card, topTag, probe.prompt);
       listenBar(card, function () { return probe.prompt; }, 'Listen', 'Listen to warm-up');
       var attempt = put(card, 'div');
       function show(right) {
         attempt.replaceChildren();
         var feedback = put(attempt, 'p', student ? (right ? 'Correct.' : 'Try this step with me.') : 'Listen for the reasoning.', 'hint');
         feedback.setAttribute('role', 'status');
-        put(attempt, 'p', probe.answer, 'mr-answer');
+        putMath(attempt, 'p', probe.answer, 'mr-answer');
         put(attempt, 'p', probe.model);
         button(attempt, student ? 'Cover and try again' : 'Cover and ask again', warmUp);
         feedback.tabIndex = -1;
@@ -2687,7 +2972,7 @@
       mrSpeaker(doc).stop();
       card.replaceChildren();
       put(card, 'p', turn ? 'One other problem · unscored' : 'Finish the example · unscored', 'mr-eyebrow');
-      var prompt = put(card, topTag, other.prompt);
+      var prompt = putMath(card, topTag, other.prompt);
       listenBar(card, function () { return other.prompt; }, 'Listen', 'Listen to this problem');
       showDrawing(put(card, 'div', '', 'mr-art'), other.drawing.question);
       put(card, 'p', turn ? 'Try this earlier example before coming back to the last problem.' : other.finish, 'hint');
@@ -2757,7 +3042,7 @@
       var paired = lesson.compare && stage === 1;
       if (paired && !guided) context = 'Predict what changes · unscored';
       put(card, 'p', context, 'mr-eyebrow');
-      var heading = put(card, topTag, paired ? 'What changed from A to B?' : item.prompt);
+      var heading = putMath(card, topTag, paired ? 'What changed from A to B?' : item.prompt);
       heading.tabIndex = -1;
       var current = card;
       if (paired) {
@@ -2796,7 +3081,7 @@
       if (!turn && stage === 0) {
         var list = put(card, 'ol', '', 'mr-steps');
         list.setAttribute('aria-live', 'polite');
-        item.steps.slice(0, steps).forEach(function (step) { put(list, 'li', step); });
+        item.steps.slice(0, steps).forEach(function (step) { putMath(list, 'li', step); });
         if (!steps) put(card, 'p', student ? 'Look at the picture. What do you notice?' : 'Ask what the student notices. Think aloud as you reveal each step.', 'hint');
         var controls = put(card, 'div', '', 'actions');
         button(controls, shown ? 'Solve one together' : 'Show step ' + (steps + 1) + ' of 3', function () {
@@ -2811,13 +3096,13 @@
             var comp = lesson.completion;
             card.replaceChildren();
             put(card, 'p', 'Faded worked example · unscored', 'mr-eyebrow');
-            var fHead = put(card, topTag, comp.prompt);
+            var fHead = putMath(card, topTag, comp.prompt);
             showDrawing(put(card, 'div', '', 'mr-art'), targetItem.drawing.working);
             var fBox = put(card, 'div', '', 'mr-fade-box');
             put(fBox, 'h3', 'Steps already completed — finish the last step');
             var fList = put(fBox, 'ul', '', 'mr-fade-list');
             (comp.givenSteps || []).forEach(function (gs) {
-              put(fList, 'li', '✓ ' + gs.label + ': ' + gs.model);
+              putMath(fList, 'li', '✓ ' + gs.label + ': ' + gs.model);
             });
             put(fBox, 'p', 'Your turn: ' + comp.blankPrompt, 'mr-fade-blank');
             listenBar(fBox, function () {
@@ -3063,8 +3348,9 @@
       'h1,h2,p{margin:0 0 .7rem}h1,h2{line-height:1.22}svg{display:block;width:100%;max-height:13rem;margin:.8rem 0}' +
       style + '</style></head><body>' + content + '</body></html>';
   }
-  function policy(script, allowDataImg) {
-    return "default-src 'none'; script-src '" + script + "'; style-src 'unsafe-inline'; img-src " + (allowDataImg ? 'data:' : "'none'") + "; connect-src 'none'; form-action 'none'; base-uri 'none'";
+  function policy(script, allowDataImg, allowDataMedia) {
+    return "default-src 'none'; script-src '" + script + "'; style-src 'unsafe-inline'; img-src " + (allowDataImg ? 'data:' : "'none'") +
+      (allowDataMedia ? '; media-src data:' : '') + "; connect-src 'none'; form-action 'none'; base-uri 'none'";
   }
 
   function studentFile(id, set, from, homeLang, opts) {
@@ -3110,19 +3396,115 @@
     return zipMod || null;
   }
 
-  function svgToDataUri(svgStr) {
-    if (!svgStr || typeof svgStr !== 'string') return '';
-    var full = svgStr.indexOf('xmlns=') >= 0 ? svgStr : svgStr.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(full);
+  var LAZY_DOCX_SCRIPTS = { 'packets_zip.js': true, 'packets_docx.js': true };
+
+  function loadRoutineScript(doc, view, src) {
+    if (!Object.prototype.hasOwnProperty.call(LAZY_DOCX_SCRIPTS, src)) {
+      return Promise.reject(Error('Disallowed script source.'));
+    }
+    if (!doc || !view) return Promise.reject(Error('Browser document is unavailable.'));
+    if (src === 'packets_zip.js' && view.AlloPacketZip) return Promise.resolve(view.AlloPacketZip);
+    if (src === 'packets_docx.js' && view.AlloPacketDocx) return Promise.resolve(view.AlloPacketDocx);
+    var cache = doc.__mrLazyScripts || (doc.__mrLazyScripts = Object.create(null));
+    if (cache[src]) return cache[src];
+    var host = doc.head || doc.body || doc.documentElement;
+    if (!host || typeof doc.createElement !== 'function') {
+      return Promise.reject(Error('Unable to load ' + src + '.'));
+    }
+    cache[src] = new Promise(function (resolve, reject) {
+      var existing = Array.from(doc.querySelectorAll('script[src]')).find(function (el) {
+        return el.getAttribute('src') === src;
+      });
+      if (existing) {
+        if (src === 'packets_zip.js' && view.AlloPacketZip) { resolve(view.AlloPacketZip); return; }
+        if (src === 'packets_docx.js' && view.AlloPacketDocx) { resolve(view.AlloPacketDocx); return; }
+      }
+      var s = existing || doc.createElement('script');
+      var done = false;
+      var tmr = typeof view.setTimeout === 'function' ? view.setTimeout(function () {
+        if (done) return;
+        done = true;
+        delete cache[src];
+        reject(Error('Timed out loading ' + src + '.'));
+      }, 15000) : null;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        if (tmr != null && typeof view.clearTimeout === 'function') view.clearTimeout(tmr);
+        var apiObj = src === 'packets_zip.js' ? view.AlloPacketZip : view.AlloPacketDocx;
+        if (ok && apiObj) resolve(apiObj);
+        else {
+          delete cache[src];
+          reject(Error('Could not load ' + src + '.'));
+        }
+      }
+      s.addEventListener('load', function () { finish(true); }, { once: true });
+      s.addEventListener('error', function () { finish(false); }, { once: true });
+      if (!existing) {
+        s.src = src;
+        s.async = false;
+        host.appendChild(s);
+      }
+    });
+    return cache[src];
   }
 
-  function docxFile(id, set, homeLang, opts) {
-    var o = opts && typeof opts === 'object' ? opts : {};
-    var dx = o.docx || resolveDocxApi(o.win);
-    if (!dx || (typeof dx.buildVisualMathDocx !== 'function' && typeof dx.buildMathWorksheetDocx !== 'function')) {
-      throw Error('Editable Word (.docx) export is unavailable in this environment.');
+  function ensureDocxScripts(doc, view) {
+    if (resolveDocxApi(view) && resolveZipApi(view)) {
+      return Promise.resolve({ docx: resolveDocxApi(view), zip: resolveZipApi(view) });
     }
-    var zp = o.zip || resolveZipApi(o.win);
+    if (!doc || !view) {
+      return Promise.reject(Error('Editable Word (.docx) export is unavailable in this environment.'));
+    }
+    return loadRoutineScript(doc, view, 'packets_zip.js').then(function (zp) {
+      return loadRoutineScript(doc, view, 'packets_docx.js').then(function (dx) {
+        return { docx: dx || resolveDocxApi(view), zip: zp || resolveZipApi(view) };
+      });
+    });
+  }
+
+  function ensureSvgDimensions(svgStr) {
+    if (!svgStr || typeof svgStr !== 'string') return '';
+    var out = /\bxmlns\s*=/i.test(svgStr) ? svgStr : svgStr.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+    var open = /<svg\b[^>]*>/i.exec(out);
+    if (!open) return out;
+    var tag = open[0];
+    if (!/\bwidth\s*=/i.test(tag) || !/\bheight\s*=/i.test(tag)) {
+      var vb = /\bviewBox\s*=\s*["']\s*[-0-9.]+\s+[-0-9.]+\s+([0-9.]+)\s+([0-9.]+)\s*["']/i.exec(tag);
+      if (vb) {
+        var w = Math.max(1, Math.round(Number(vb[1]) || 480));
+        var h = Math.max(1, Math.round(Number(vb[2]) || 240));
+        var repl = tag.replace(/<svg\b/i, '<svg width="' + w + '" height="' + h + '"');
+        out = out.slice(0, open.index) + repl + out.slice(open.index + tag.length);
+      }
+    }
+    return out;
+  }
+
+  function extractMatSvg(matHtml) {
+    if (!matHtml || typeof matHtml !== 'string') return '';
+    var m = /<svg\b[\s\S]*?<\/svg>/i.exec(matHtml);
+    return m ? ensureSvgDimensions(m[0]) : '';
+  }
+
+  function workspaceTypeForKind(kind) {
+    if (kind === 'line' || kind === 'inequality') return 'number_line';
+    if (kind === 'bars' || kind === 'story' || kind === 'reverse') return 'bar_model';
+    if (kind === 'grid' || kind === 'distributive') return 'area_model';
+    if (kind === 'ratio') return 'ratio_table';
+    if (kind === 'balance') return 'equation_steps';
+    if (kind === 'coordinate') return 'coordinate_grid';
+    if (kind === 'data_plot') return 'data_plot';
+    return 'box';
+  }
+
+  function svgToDataUri(svgStr) {
+    if (!svgStr || typeof svgStr !== 'string') return '';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ensureSvgDimensions(svgStr));
+  }
+
+  function buildDocxLesson(id, set, homeLang, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
     var lang = normalizeHomeLang(homeLang);
     var lesson = set === 'fresh' ? freshLesson(id, o.seed) : compile(id, set === 'reason' ? false : set, o.from);
     var items = set === 'reason' && lesson.reason
@@ -3134,60 +3516,439 @@
       set === 'extra' ? 'Extra Practice' : set === 'fresh' ? 'Fresh Numbers Practice' : set === true ? 'Fresh Review' : 'Teaching Lesson';
     var baseSlug = 'packets-visual-math-' + String(lesson.number).padStart(2, '0') + '-' + (set === true ? 'review' : String(set || 'lesson'));
     var filename = o.filename || (baseSlug + '.docx');
-    if (typeof dx.buildVisualMathDocx === 'function') {
-      var modelItem = !lesson.review && !lesson.extra && !lesson.focus && lesson.blocks[0].items[0];
-      var workedExamples = modelItem ? [{
-        label: 'Worked Model',
-        prompt: modelItem.prompt,
-        steps: modelItem.steps || [],
-        answer: modelItem.answer + (modelItem.unit ? ' ' + modelItem.unit : ''),
-        note: modelItem.explanation || '',
-        imageUri: modelItem.drawing && modelItem.drawing.model ? svgToDataUri(modelItem.drawing.model) : ''
-      }] : [];
-      var vmLesson = {
-        title: lesson.title + ' — ' + setTitle,
-        subtitle: 'Visual Math Lesson ' + lesson.number + (lesson.goal ? ' · ' + lesson.goal : ''),
-        skillId: id,
-        topicKey: lessonTopicForGlossary(id),
-        directions: set === 'reason'
-          ? 'Solve the problem first, then check each step of the reasoning and explain your decision.'
-          : (lesson.review || lesson.extra ? 'Solve each problem on your own. Show your model or steps clearly.'
-            : 'Work the first problem together, then solve the independent checks on your own.'),
-        bigIdea: lesson.goal || '',
-        strategyCue: lesson.explain ? lesson.explain.question : '',
-        workedExamples: workedExamples,
-        items: items.map(function (it) {
-          var isFrame = /^(five|ten)-frame-/.test(it.id);
-          return {
-            prompt: it.prompt,
-            answer: it.answer + (it.unit ? ' ' + it.unit : ''),
-            hint: it.hint || '',
-            steps: Array.isArray(it.work) ? it.work.map(function (w) { return w.question; }) : [],
-            imageUri: isFrame && it.drawing && it.drawing.question ? svgToDataUri(it.drawing.question) : '',
-            imageAlt: it.prompt,
-            writeLines: 2
-          };
-        }),
-        bilingualLang: lang || '',
-        homeLanguages: lang ? [lang] : [],
-        bilingualGlossary: glossaryArr,
-        mode: lesson.review ? 'check' : 'practice',
-        answerKeyOn: o.answerKeyOn !== false
+    var firstItem = lesson.blocks[0] && lesson.blocks[0].items[0];
+    var kind = firstItem && firstItem.build ? firstItem.build.kind : '';
+    var wsType = workspaceTypeForKind(kind);
+    var modelItem = !lesson.review && !lesson.extra && !lesson.focus && firstItem;
+    var modelSvg = modelItem && modelItem.drawing && modelItem.drawing.model ? ensureSvgDimensions(modelItem.drawing.model) : '';
+    var workedExamples = modelItem ? [{
+      label: 'Worked Model',
+      prompt: modelItem.prompt,
+      steps: modelItem.steps || [],
+      answer: modelItem.answer + (modelItem.unit ? ' ' + modelItem.unit : ''),
+      note: modelItem.explanation || '',
+      svg: modelSvg,
+      imageUri: modelSvg ? svgToDataUri(modelSvg) : '',
+      imageAlt: 'Worked visual model for ' + modelItem.prompt
+    }] : [];
+    var mappedItems = items.map(function (it) {
+      var isFrame = /^(five|ten)-frame-/.test(it.id);
+      var qSvg = it.drawing && it.drawing.question ? ensureSvgDimensions(it.drawing.question) : '';
+      var entry = {
+        prompt: it.prompt,
+        answer: it.answer + (it.unit ? ' ' + it.unit : ''),
+        hint: it.hint || '',
+        steps: Array.isArray(it.work) ? it.work.map(function (w) { return w.model || w.question; }) : [],
+        workspaceType: wsType,
+        aidLabel: isFrame ? it.prompt : ('Visual model for ' + it.prompt),
+        writeLines: 2
       };
-      return dx.buildVisualMathDocx(vmLesson, Object.assign({}, o, { filename: filename, zip: zp || undefined }));
+      if (isFrame && qSvg) {
+        entry.diagramSvg = qSvg;
+        entry.essentialVisual = true;
+        entry.imageUri = svgToDataUri(qSvg);
+      } else if (!lesson.review && qSvg) {
+        entry.svg = qSvg;
+      }
+      return entry;
+    });
+    var sections = [{
+      heading: setTitle + (lesson.review ? ' — Independent Check' : ' — Practice Problems'),
+      directions: set === 'reason'
+        ? 'Solve the problem first, then check each step of the reasoning and explain your decision.'
+        : (lesson.review || lesson.extra ? 'Solve each problem on your own. Show your model or steps clearly.'
+          : 'Work the first problem together, then solve the independent checks on your own.'),
+      workspaceType: wsType,
+      items: mappedItems
+    }];
+    var matSvg = o.includeMat !== false ? extractMatSvg(models.matPage(lesson)) : '';
+    if (matSvg) {
+      sections.push({
+        heading: 'Blank Printable Work Mat',
+        directions: 'Draw on this reusable mat or place counters. Cover it before an independent check.',
+        columns: 1,
+        items: [{
+          prompt: 'Blank Work Mat — ' + lesson.title,
+          practice: true,
+          diagramSvg: matSvg,
+          essentialVisual: true,
+          aidLabel: 'Blank printable work mat for ' + lesson.title,
+          writeLines: 2,
+          answer: ''
+        }]
+      });
+    }
+    var vmLesson = {
+      title: lesson.title + ' — ' + setTitle,
+      subtitle: 'Visual Math Lesson ' + lesson.number + (lesson.goal ? ' · ' + lesson.goal : ''),
+      skillId: id,
+      topicKey: lessonTopicForGlossary(id),
+      workspaceType: wsType,
+      directions: set === 'reason'
+        ? 'Solve the problem first, then check each step of the reasoning and explain your decision.'
+        : (lesson.review || lesson.extra ? 'Solve each problem on your own. Show your model or steps clearly.'
+          : 'Work the first problem together, then solve the independent checks on your own.'),
+      bigIdea: lesson.goal || '',
+      strategyCue: lesson.explain ? lesson.explain.question : '',
+      workedExamples: workedExamples,
+      sections: sections,
+      items: mappedItems,
+      bilingualLang: lang || '',
+      homeLanguages: lang ? [lang] : [],
+      bilingualGlossary: glossaryArr,
+      mode: lesson.review ? 'check' : 'practice',
+      answerKeyOn: o.answerKeyOn !== false
+    };
+    return { vmLesson: vmLesson, filename: filename, lesson: lesson, setTitle: setTitle, lang: lang, glossaryArr: glossaryArr, items: items };
+  }
+
+  function docxFile(id, set, homeLang, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var dx = o.docx || resolveDocxApi(o.win);
+    if (!dx || (typeof dx.buildVisualMathDocx !== 'function' && typeof dx.buildMathWorksheetDocx !== 'function')) {
+      throw Error('Editable Word (.docx) export is unavailable in this environment.');
+    }
+    var zp = o.zip || resolveZipApi(o.win);
+    var built = buildDocxLesson(id, set, homeLang, o);
+    if (typeof dx.buildVisualMathDocx === 'function') {
+      return dx.buildVisualMathDocx(built.vmLesson, Object.assign({}, o, { filename: built.filename, zip: zp || undefined }));
     }
     var fallbackModel = {
-      title: lesson.title + ' — ' + setTitle,
-      subtitle: 'Visual Math Lesson ' + lesson.number,
-      directions: lesson.goal || 'Solve each problem and show your work.',
-      bilingualLang: lang || '',
-      bilingualGlossary: glossaryArr,
-      items: items.map(function (it) {
+      title: built.lesson.title + ' — ' + built.setTitle,
+      subtitle: 'Visual Math Lesson ' + built.lesson.number,
+      directions: built.lesson.goal || 'Solve each problem and show your work.',
+      bilingualLang: built.lang || '',
+      bilingualGlossary: built.glossaryArr,
+      items: built.items.map(function (it) {
         return { prompt: it.prompt, answer: it.answer + (it.unit ? ' ' + it.unit : ''), hint: it.hint || '' };
       }),
       answerKeyOn: o.answerKeyOn !== false
     };
-    return dx.buildMathWorksheetDocx(fallbackModel, Object.assign({}, o, { filename: filename, zip: zp || undefined }));
+    return dx.buildMathWorksheetDocx(fallbackModel, Object.assign({}, o, { filename: built.filename, zip: zp || undefined }));
+  }
+
+  function docxFileAsync(id, set, homeLang, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var doc = o.doc || (o.win && o.win.document) || (browser ? root.document : null);
+    var ready = (o.docx && (o.zip || resolveZipApi(o.win)))
+      ? Promise.resolve({ docx: o.docx, zip: o.zip || resolveZipApi(o.win) })
+      : ensureDocxScripts(doc, o.win || (browser ? root : null));
+    return ready.then(function (libs) {
+      var dx = o.docx || (libs && libs.docx);
+      var zp = o.zip || (libs && libs.zip);
+      if (!dx || (typeof dx.buildVisualMathDocxAsync !== 'function' && typeof dx.buildVisualMathDocx !== 'function' && typeof dx.buildMathWorksheetDocx !== 'function')) {
+        throw Error('Editable Word (.docx) export is unavailable in this environment.');
+      }
+      var built = buildDocxLesson(id, set, homeLang, o);
+      var callOpts = Object.assign({}, o, { filename: built.filename, zip: zp || undefined, win: o.win || (browser ? root : undefined), doc: doc || undefined });
+      if (typeof dx.buildVisualMathDocxAsync === 'function') {
+        return dx.buildVisualMathDocxAsync(built.vmLesson, callOpts);
+      }
+      return docxFile(id, set, homeLang, Object.assign({}, o, { docx: dx, zip: zp }));
+    });
+  }
+
+  // Wave 6: Grades 6-12 Secondary Visual Models & Blank Printable Mats catalog
+  var SECONDARY_MODELS = [
+    {
+      kind: 'coordinate', number: 21, title: 'Slope & Coordinate Plane', strand: 'geometry', unit: 'ms_geo_u2',
+      workspaceType: 'coordinate_grid',
+      goal: 'Plot points on a 4-quadrant plane, build a rise/run slope triangle (m = Δy/Δx), and connect the line to y = mx + b.',
+      prompt: 'Start at (−2, −1) and build the slope triangle to (2, 5). Find the slope m = Δy ÷ Δx.',
+      spec: { kind: 'coordinate', p1: [-2, -1], p2: [2, 5], min: -6, max: 6 },
+      previewState: [4, 6, 1],
+      answer: '3/2',
+      hint: 'Count horizontal spaces for run (Δx) first, then vertical spaces for rise (Δy), and divide Δy ÷ Δx.',
+      steps: ['Count horizontal run Δx from −2 to 2: Δx = 4.', 'Count vertical rise Δy from −1 to 5: Δy = 6.', 'Divide rise by run: m = 6 ÷ 4 = 3/2 (or 1.5).']
+    },
+    {
+      kind: 'inequality', number: 22, title: 'Inequality Number Line', strand: 'algebra', unit: 'ms_alg_u7',
+      workspaceType: 'number_line',
+      goal: 'Graph one-variable inequalities with open (○) vs. closed (●) boundary points and verify direction with a test value.',
+      prompt: 'Graph x ≥ −2 on the number line. Choose open or closed circle, place the boundary, and shade the solution ray.',
+      spec: { kind: 'inequality', variable: 'x', op: '≥', boundary: -2, min: -6, max: 6 },
+      previewState: [2, -2, 2],
+      answer: 'x ≥ −2 (closed dot at −2, shaded right)',
+      hint: 'Use an open circle ○ for < or >, and a closed dot ● for ≤ or ≥.',
+      steps: ['The sign ≥ includes equality, so use a closed dot ●.', 'Place the boundary point at −2.', 'Test 0: 0 ≥ −2 is true, so shade right →.']
+    },
+    {
+      kind: 'chips', number: 23, title: 'Signed Integer Chips & Zero Pairs', strand: 'rational', unit: 'ms_rat_u1',
+      workspaceType: 'box',
+      goal: 'Represent positive (+1) and negative (−1) integers with two-color chips and cancel (+1, −1) zero pairs.',
+      prompt: 'Model −5 + 3 with yellow (+1) and red (−1) chips. Cancel each zero pair to find the remaining value.',
+      spec: { kind: 'chips', a: -5, b: 3, op: '+' },
+      previewState: [3, 5, 3],
+      answer: '−2',
+      hint: 'Each pair of one yellow (+1) and one red (−1) cancels to 0.',
+      steps: ['Place 5 red (−1) chips and 3 yellow (+1) chips on the mat.', 'Pair 3 yellow chips with 3 red chips to form 3 zero pairs (+1 + −1 = 0).', 'Count the remaining chips: 2 red chips = −2.']
+    },
+    {
+      kind: 'distributive', number: 24, title: 'Distributive Area Model', strand: 'algebra', unit: 'ms_alg_u4',
+      workspaceType: 'area_model',
+      goal: 'Expand monomial and binomial products with partial-product area boxes and combine like terms.',
+      prompt: 'Use the area box to expand 3(x + 4) by multiplying the outside factor by each term inside.',
+      spec: { kind: 'distributive', variable: 'x', a: 3, coef: 1, b: 4, binomial: false },
+      previewState: [1, 1],
+      answer: '3x + 12',
+      hint: 'Multiply the outside factor by both terms inside the parentheses.',
+      steps: ['Multiply the outside factor by the first term: 3 × x = 3x.', 'Multiply the outside factor by the second term: 3 × 4 = 12.', 'Add both partial products: 3x + 12.']
+    },
+    {
+      kind: 'data_plot', number: 25, title: 'Dot Plot & Box Plot (Median & IQR)', strand: 'geometry', unit: 'ms_geo_u8',
+      workspaceType: 'data_plot',
+      goal: 'Sort a dataset least to greatest, locate the median, Q1, and Q3, and read the 5-number summary box plot.',
+      prompt: 'Sort the data {9, 3, 7, 4, 10, 6, 8}, find the median, and build the 5-number box plot to find the IQR.',
+      spec: { kind: 'data_plot', values: [9, 3, 7, 4, 10, 6, 8] },
+      previewState: [2, 1, 2],
+      answer: 'Median = 7, IQR = 5 (Q1 = 4, Q3 = 9)',
+      hint: 'Sort all values from least to greatest before finding the median or quartiles.',
+      steps: ['Sort least to greatest: 3, 4, 6, 7, 8, 9, 10.', 'Find the middle value (median): 7.', 'Lower half {3, 4, 6} gives Q1 = 4; upper half {8, 9, 10} gives Q3 = 9; IQR = 9 − 4 = 5.']
+    },
+    {
+      kind: 'pythagorean', number: 26, title: 'Pythagorean Right-Triangle Squares', strand: 'geometry', unit: 'ms_geo_u7',
+      workspaceType: 'equation_steps',
+      goal: 'Compare the areas of squares attached to the legs (a², b²) and hypotenuse (c²) of a right triangle.',
+      prompt: 'A right triangle has legs a = 3 and b = 4. Build the side squares to find the hypotenuse c.',
+      spec: { kind: 'pythagorean', a: 3, b: 4, c: 5, find: 'c' },
+      previewState: [3, 1],
+      answer: 'c = 5',
+      hint: 'Locate the hypotenuse c across from the 90° corner before deciding to add or subtract.',
+      steps: ['Square each leg: a² = 3² = 9 and b² = 4² = 16.', 'Add the two leg squares: c² = 9 + 16 = 25.', 'Take the square root: c = √25 = 5.']
+    }
+  ];
+
+  function findSecondaryModel(kind) {
+    return SECONDARY_MODELS.find(function (m) { return m.kind === kind; }) || null;
+  }
+
+  function secondaryLessonStub(model) {
+    return {
+      lessonId: 'math-sec-' + model.kind,
+      number: model.number,
+      title: model.title,
+      secondaryTopic: 'secondary',
+      blocks: [{ items: [{ id: 'sec-' + model.kind + '-1', build: model.spec }] }]
+    };
+  }
+
+  function secondaryHref(model, learners) {
+    if (!model) return 'packets-math-secondary.html';
+    var hash = 'strand=' + encodeURIComponent(model.strand) + '&unit=' + encodeURIComponent(model.unit);
+    if (Array.isArray(learners) && learners.length) {
+      hash += '&learners=' + encodeURIComponent(learners.join(','));
+    }
+    return 'packets-math-secondary.html#' + hash;
+  }
+
+  function secondaryMatFile(kind) {
+    var model = findSecondaryModel(kind);
+    if (!model) throw Error('Choose a secondary visual model from the list.');
+    var matHtml = models.matPage(secondaryLessonStub(model));
+    return printDocument('Blank work mat · ' + model.title, 'mat', matHtml);
+  }
+
+  function secondaryDocxFileAsync(kind, homeLang, opts) {
+    var model = findSecondaryModel(kind);
+    if (!model) return Promise.reject(Error('Choose a secondary visual model from the list.'));
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var doc = o.doc || (o.win && o.win.document) || (browser ? root.document : null);
+    var ready = (o.docx && (o.zip || resolveZipApi(o.win)))
+      ? Promise.resolve({ docx: o.docx, zip: o.zip || resolveZipApi(o.win) })
+      : ensureDocxScripts(doc, o.win || (browser ? root : null));
+    return ready.then(function (libs) {
+      var dx = o.docx || (libs && libs.docx);
+      var zp = o.zip || (libs && libs.zip);
+      if (!dx || (typeof dx.buildVisualMathDocxAsync !== 'function' && typeof dx.buildVisualMathDocx !== 'function')) {
+        throw Error('Editable Word (.docx) export is unavailable in this environment.');
+      }
+      var lang = normalizeHomeLang(homeLang);
+      var stub = secondaryLessonStub(model);
+      var gloss = lang ? langGlossary(stub, lang) : null;
+      var glossaryArr = gloss ? gloss.terms.map(function (t) { return { term: t.key, translation: t.tr, lang: lang }; }) : [];
+      var solvedTask = models.task(model.spec, model.previewState);
+      var blankTask = models.task(model.spec, []);
+      var previewSvg = solvedTask && solvedTask.drawing ? ensureSvgDimensions(solvedTask.drawing) : '';
+      var blankSvg = blankTask && blankTask.drawing ? ensureSvgDimensions(blankTask.drawing) : '';
+      var matSvg = extractMatSvg(models.matPage(stub));
+      var filename = o.filename || ('packets-secondary-model-' + model.kind + '-mat.docx');
+      var vmLesson = {
+        title: model.title + ' — Visual Model & Blank Work Mat',
+        subtitle: 'Grades 6–12 Visual Model · ' + model.goal,
+        skillId: 'sec-' + model.kind,
+        topicKey: 'secondary',
+        workspaceType: model.workspaceType,
+        directions: 'Study the worked model, try the guided prompt using the workspace, then use the reusable blank mat for additional problems.',
+        bigIdea: model.goal,
+        strategyCue: model.hint,
+        workedExamples: [{
+          label: 'Worked Visual Model',
+          prompt: model.prompt,
+          steps: model.steps,
+          answer: model.answer,
+          svg: previewSvg,
+          imageUri: previewSvg ? svgToDataUri(previewSvg) : '',
+          imageAlt: 'Worked visual model for ' + model.title
+        }],
+        sections: [
+          {
+            heading: 'Guided Practice',
+            directions: 'Use the workspace below to show your thinking and verify your answer.',
+            workspaceType: model.workspaceType,
+            items: [{
+              prompt: model.prompt,
+              answer: model.answer,
+              hint: model.hint,
+              steps: model.steps,
+              workspaceType: model.workspaceType,
+              svg: blankSvg,
+              aidLabel: model.title + ' starting visual',
+              writeLines: 2
+            }]
+          },
+          {
+            heading: 'Blank Printable Work Mat',
+            directions: 'Draw directly on this reusable mat or use counters. Cover it before an independent check.',
+            columns: 1,
+            items: [{
+              prompt: 'Blank Work Mat — ' + model.title,
+              practice: true,
+              diagramSvg: matSvg,
+              essentialVisual: true,
+              aidLabel: 'Blank printable work mat for ' + model.title,
+              writeLines: 2,
+              answer: ''
+            }]
+          }
+        ],
+        bilingualLang: lang || '',
+        homeLanguages: lang ? [lang] : [],
+        bilingualGlossary: glossaryArr,
+        mode: 'practice',
+        answerKeyOn: o.answerKeyOn !== false
+      };
+      var callOpts = Object.assign({}, o, { filename: filename, zip: zp || undefined, win: o.win || (browser ? root : undefined), doc: doc || undefined });
+      if (typeof dx.buildVisualMathDocxAsync === 'function') {
+        return dx.buildVisualMathDocxAsync(vmLesson, callOpts);
+      }
+      return dx.buildVisualMathDocx(vmLesson, callOpts);
+    });
+  }
+
+  function runSecondaryModel(panel, model, leave, printMat, learners) {
+    var doc = panel.ownerDocument;
+    mrSpeaker(doc).stop();
+    panel.hidden = false;
+    panel.dataset.set = 'secondary-model';
+    panel.__mrLesson = secondaryLessonStub(model);
+    panel.replaceChildren();
+    var card = put(panel, 'div', '', 'mr-card');
+    var history = [[]];
+    var spec = model.spec;
+    var box = put(card, 'div', '', 'mr-build mr-build-' + spec.kind);
+    put(box, 'p', 'Secondary visual model · Grades 6–12 · unscored', 'mr-eyebrow');
+    var title = putMath(box, 'h2', model.title + ' — ' + model.prompt);
+    var how = put(box, 'p');
+    how.tabIndex = -1;
+    var example = null;
+    function watch() {
+      example = models.firstMove(spec);
+      paint();
+      how.focus();
+    }
+    var visual = put(box, 'div', '', 'mr-art');
+    var readout = put(box, 'p', '', 'mr-progress');
+    readout.setAttribute('role', 'status');
+    readout.setAttribute('aria-atomic', 'true');
+    listenBar(box, function () { return model.title + '. ' + model.prompt + ' ' + how.textContent; }, 'Listen', 'Listen to this model prompt');
+    var rows = put(box, 'div', '', 'mr-moves');
+    var actions = put(box, 'div', '', 'mr-choices');
+    var current;
+    var feedback = put(box, 'div', '', 'mr-step');
+    button(actions, 'Check my model', function () {
+      feedback.replaceChildren();
+      feedback.hidden = false;
+      var message = put(feedback, 'h3', current.cue ? 'Check this part' : 'Your model works');
+      if (current.joined) showDrawing(put(feedback, 'div', '', 'mr-art'), current.joined);
+      putMath(feedback, 'p', current.cue || current.talk);
+      if (current.cue) {
+        var tryAgain = put(feedback, 'div', '', 'mr-choices');
+        button(tryAgain, 'Keep building', function () {
+          var firstEnabled = rows.querySelector('button:not([aria-disabled=true])');
+          if (firstEnabled) firstEnabled.focus();
+        });
+      } else {
+        var equation = put(feedback, 'details');
+        put(equation, 'summary', 'Connect to the equation');
+        putMath(equation, 'p', current.equation, 'mr-progress');
+        put(equation, 'p', 'Point to each part of your model. Explain how it matches the equation, then cover the model and solve a new problem.');
+      }
+      message.tabIndex = -1;
+      message.focus();
+    }, true);
+    var undo = button(actions, 'Undo move', function () {
+      if (history.length > 1) { history.pop(); paint(); }
+    });
+    var reset = button(actions, 'Clear model', function () {
+      if (history[history.length - 1].length) { history.push([]); paint(); }
+    });
+    button(actions, 'Watch one move', watch);
+    var retry = button(box, 'Cover and try the move', function () {
+      example = null;
+      paint();
+      how.focus();
+    }, true);
+    var back = put(box, 'div', '', 'mr-choices');
+    button(back, 'Back to lessons', function () {
+      mrSpeaker(doc).stop();
+      leave();
+    });
+    if (typeof printMat === 'function') {
+      button(back, 'Print blank work mat', printMat);
+    }
+    var secLink = put(back, 'a', 'Open in Secondary Math', 'btn');
+    secLink.href = secondaryHref(model, learners);
+    syncBoardLang(doc, panel.__mrLesson, put(card, 'div', '', 'mr-gloss-host'));
+
+    function paint(focusRow, focusMove) {
+      var state = example ? example.state : history[history.length - 1];
+      current = models.task(spec, state);
+      actions.hidden = !!example;
+      retry.hidden = !example;
+      how.textContent = example ? 'Watch one move. ' + example.explain : current.guide;
+      how.className = example ? 'mr-coach' : '';
+      readout.textContent = current.readout;
+      visual.hidden = !current.drawing;
+      if (current.drawing) showDrawing(visual, current.drawing);
+      feedback.hidden = true;
+      feedback.replaceChildren();
+      undo.setAttribute('aria-disabled', String(history.length < 2));
+      reset.setAttribute('aria-disabled', String(!state.length));
+      rows.replaceChildren();
+      var targetBtn;
+      current.rows.forEach(function (row, r) {
+        var group = put(rows, 'div', '', 'mr-move');
+        group.setAttribute('role', 'group');
+        group.setAttribute('aria-label', row.label);
+        put(group, 'span', row.label, 'mr-move-name');
+        var btns = put(group, 'div', '', 'mr-tools');
+        row.moves.forEach(function (move, m) {
+          var control = button(btns, move.title, function () {
+            if (example || !move.next) return;
+            history.push(move.next);
+            paint(r, m);
+          });
+          if (example) control.disabled = true;
+          if (!move.next) control.setAttribute('aria-disabled', 'true');
+          if (move.selected != null) control.setAttribute('aria-pressed', String(move.selected));
+          if (r === focusRow && m === focusMove) targetBtn = control;
+        });
+      });
+      if (focusRow != null) (targetBtn || undo).focus({ preventScroll: true });
+    }
+    paint();
+    title.tabIndex = -1;
+    title.focus();
   }
 
   // The Packets viewer allows local downloads but blocks modal dialogs.
@@ -3247,11 +4008,27 @@
       lesson.stationMode = true;
     }
     withPractice(lesson);
+    var audioStore = o.readAloudClips || (typeof readAloudRoutines !== 'undefined' && readAloudRoutines) ||
+      (browser && root && root.AlloPacketReadAloudClips && root.AlloPacketReadAloudClips.math_routines) || null;
+    var pickedAudio = pickLessonAudio(lesson, audioStore);
+    if (pickedAudio.clips) lesson.readAloudClips = pickedAudio.clips;
+    if (pickedAudio.spoken) lesson.readAloudSpoken = pickedAudio.spoken;
+    var offlineGlossary = buildOfflineBilingualGlossary(lesson, o.stationBilingual);
+    if (offlineGlossary && Object.keys(offlineGlossary).length) {
+      lesson.bilingualGlossary = offlineGlossary;
+      if (lesson.followup && !lesson.followup.bilingualGlossary) lesson.followup.bilingualGlossary = offlineGlossary;
+    }
     var title = lesson.focus ? 'Step practice · Set ' + lesson.number : lesson.mix ? lesson.title :
       lesson.compare ? 'Compare and check · Set ' + lesson.number :
       lesson.extra ? 'More practice · Set ' + lesson.number : lesson.review ? 'Math review · Set ' + lesson.number : lesson.title;
     // The exact same check, retry and evidence functions run offline. Normalize
     // line endings before hashing so a file built on Windows verifies anywhere.
+    var mrLib = o.mathRender || (typeof mathRender !== 'undefined' && mathRender) || (browser && root && root.AlloPacketMathRender) || null;
+    var mrLangOps = null;
+    var packedLangPre = normalizeHomeLang(lesson.homeLang);
+    if (packedLangPre && stationBi && typeof stationBi.getMathSpokenOperators === 'function') {
+      try { mrLangOps = stationBi.getMathSpokenOperators(packedLangPre); } catch (_) {}
+    }
     var script = [
       '(function(){', '"use strict";',
       // The verifier reads the complete lesson JSON up to the labels declaration.
@@ -3259,15 +4036,16 @@
       'var HOME_LANGS=' + safeJson(HOME_LANGS) + ';',
       'var MATH_GLOSSARY=' + safeJson(MATH_GLOSSARY) + ';',
       'var LESSON_TERMS=' + safeJson(LESSON_TERMS) + ';',
+      (mrLib && typeof mrLib.embedSource === 'function') ? mrLib.embedSource({ varName: 'AlloPacketMathRender', ops: mrLangOps }) : '',
       qrSpec ? 'var mrQrLib=' + qrLibMod.studentEmbedSource() + ';window.__mrQrLib=mrQrLib;' : '',
       normalizeHomeLang.toString(), lessonTopicForGlossary.toString(), langGlossary.toString(), langPrintHtml.toString(), currentHomeLang.toString(),
       copyPlainText.toString(), familyNoteText.toString(),
       renderLangBox.toString(), syncBoardLang.toString(), mountLangBar.toString(),
-      cspBlocksNeuralTts.toString(), formatSpokenMath.toString(),
+      cspBlocksNeuralTts.toString(), readAloudClipKey.toString(), resolveReadAloudStore.toString(), getMathRender.toString(), formatSpokenMath.toString(),
       mrSpeaker.toString(), listenBar.toString(),
       showDrawing.toString(), gcdInt.toString(), parseMathValue.toString(), checkEntry.toString(), errorCue.toString(), escapeHtml.toString(),
       mathModels.toString(), 'var models=mathModels();',
-      put.toString(), button.toString(), respond.toString(), offerModel.toString(), practiceSteps.toString(),
+      put.toString(), setMathText.toString(), putMath.toString(), button.toString(), respond.toString(), offerModel.toString(), practiceSteps.toString(),
       runStepPractice.toString(), practiceSheet.toString(), largeProblem.toString(), installSheetPrint.toString(),
       studentPrinting.toString(), focusPrompt.toString(), download.toString(), page.toString(), policy.toString(),
       paperStyle.toString(), worksheetDocument.toString(),
@@ -3286,7 +4064,7 @@
         'board(document,lesson,true,null,lesson.followup,null,function(){printSheet(true,this);});', '})();'
     ].join('\n').replace(/\r\n?/g, '\n');
     var hash = verify.sha256(new TextEncoder().encode(script));
-    var csp = policy('sha256-' + hash.base64, !!qrSpec);
+    var csp = policy('sha256-' + hash.base64, !!qrSpec, !!pickedAudio.clips);
     var manifest = { kind: 'alloflow-packet-manifest', version: 1,
       packet: { id: lesson.lessonId, version: lesson.revision, mode: lesson.mode, title: title },
       speech: { engine: 'speechSynthesis',
@@ -3294,11 +4072,19 @@
         voices: 'a voice that runs on this device (localService); none that needs the internet',
         sends: 'nothing' },
       csp: csp, scriptSha256: hash.hex };
+    if (pickedAudio.clips) {
+      manifest.speech.recordings = {
+        pieces: Object.keys(pickedAudio.clips).length,
+        made: 'ahead of time, with ' + (pickedAudio.voice || 'a machine voice'),
+        humanReviewed: !!pickedAudio.humanReviewed
+      };
+    }
     var packedLang = normalizeHomeLang(lesson.homeLang);
     if (packedLang) manifest.homeLanguages = [packedLang];
     if (lesson.stationMode) manifest.stationMode = true;
     if (qrSpec) manifest.qr = { keyFingerprint: qrSpec.fingerprint, algorithm: 'X25519+HKDF-SHA256+ChaCha20-Poly1305', network: 'none' };
     return page(title, csp,
+      ((mrLib && typeof mrLib.MATH_RENDER_CSS === 'string') ? mrLib.MATH_RENDER_CSS.replace(/\n/g, '') : '') +
       'body{background:#f6f8fc}h1{font-size:1.2rem}h2{font-size:clamp(1.35rem,4vw,2rem)}h2:focus{outline:none}' +
       '.mr-card{background:white;padding:clamp(.85rem,3vw,1.6rem);border:1px solid #c8d4e1;border-radius:1rem}' +
       '.mr-track,.actions{display:flex;gap:.55rem;flex-wrap:wrap;list-style:none;padding:0}.mr-track li{flex:1;border-top:4px solid #bdcadd;padding:.4rem 0;font-size:.9rem}' +
@@ -3614,7 +4400,7 @@
       }
     });
     function printSheet(which, trigger) {
-      request = ['steps', 'mat', 'mix', 'mix-steps', 'selection', 'original', 'plan', 'huddle-plan', 'large', 'group-record'].includes(which) ? which : which === true;
+      request = ['steps', 'mat', 'secondary-mat', 'mix', 'mix-steps', 'selection', 'original', 'plan', 'huddle-plan', 'large', 'group-record'].includes(which) ? which : which === true;
       if (save) {
         try { save(build(request, printItem), request, printItem, trigger); }
         finally { clear(); }
@@ -4126,11 +4912,17 @@
     mixAddMat.addEventListener('change', updateMix);
     var groupInput = get('group-codes');
     var groupLearners = [];
+    var activeSecondary = SECONDARY_MODELS[0];
+    function syncSecondaryLink() {
+      var openEl = get('sec-open');
+      if (openEl && activeSecondary) openEl.href = secondaryHref(activeSecondary, groupLearners);
+    }
     function updateGroup() {
       groupLearners = parseGroupCodes(groupInput.value);
       get('group-status').textContent = !groupLearners.length ? '' :
         groupLearners.length === 1 ? 'Using code ' + groupLearners[0] + ' (single learner).' :
         'Using ' + groupLearners.length + ' learner codes: ' + groupLearners.join(', ') + '.';
+      syncSecondaryLink();
     }
     function clearGroup() {
       groupInput.value = '';
@@ -4305,7 +5097,7 @@
       get('focus-part').value = part === 1 ? '1' : '0';
       labelPractice(part);
       get('eyebrow').textContent = target ? 'Revisit one step' : 'Lesson preview';
-      get('question').textContent = (target || chosen.items[0]).prompt;
+      setMathText(get('question'), (target || chosen.items[0]).prompt);
       get('reteach').hidden = !target;
       get('reprint').hidden = !target || !targetMix;
       get('finish').hidden = true;
@@ -4806,6 +5598,10 @@
       return get('range').value === 'all' ? 'all' : chosen.id;
     }
     var printSheet = installSheetPrint(doc, function (request, itemId) {
+      if (request === 'secondary-mat') {
+        return activeSecondary ? models.matPage(secondaryLessonStub(activeSecondary))
+          : '<main class="mr-sheet"><p>Choose a secondary visual model first.</p></main>';
+      }
       if (request === 'group-record') {
         var liveSet = !get('board').hidden ? get('board').dataset.set : null;
         var recSet = liveSet != null
@@ -4937,20 +5733,85 @@
       return (opts.stationMode || opts.qrPublicKey) ? opts : undefined;
     }
     if (get('docx')) {
-      var dxAvail = resolveDocxApi(view);
-      get('docx').hidden = !(dxAvail && (typeof dxAvail.buildVisualMathDocx === 'function' || typeof dxAvail.buildMathWorksheetDocx === 'function'));
+      get('docx').hidden = false;
       get('docx').addEventListener('click', function () {
-        try {
-          var set = selectedSet();
-          var res = docxFile(chosen.id, set, selectedLang(), { win: view });
+        var btn = get('docx');
+        var set = selectedSet();
+        btn.disabled = true;
+        get('status').textContent = 'Building editable Word handout (.docx)...';
+        docxFileAsync(chosen.id, set, selectedLang(), { win: view, doc: doc }).then(function (res) {
           var dx = resolveDocxApi(view);
           if (dx && typeof dx.downloadDocx === 'function') dx.downloadDocx(res, view, doc);
           else if (res && res.bytes) download(doc, res.filename || 'visual-math-worksheet.docx', res.bytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-          get('status').textContent = 'Saved editable Word worksheet (' + (res.filename || 'worksheet.docx') + ').';
-        } catch (err) {
+          get('status').textContent = 'Saved editable Word handout with printable mat & answer key (' + (res.filename || 'worksheet.docx') + ').';
+        }, function (err) {
           get('status').textContent = err && err.message ? err.message : 'Could not create Word worksheet.';
-        }
+        }).then(function () {
+          btn.disabled = false;
+        });
       });
+    }
+    if (get('secondary-models') && get('sec-list')) {
+      function selectSecondary(model) {
+        activeSecondary = model;
+        Array.from(get('sec-list').children).forEach(function (el) {
+          el.setAttribute('aria-pressed', String(el.dataset.secKind === model.kind));
+        });
+        if (get('sec-title')) get('sec-title').textContent = model.title;
+        if (get('sec-goal')) get('sec-goal').textContent = model.goal;
+        if (get('sec-prompt')) setMathText(get('sec-prompt'), model.prompt);
+        if (get('sec-art')) {
+          var previewTask = models.task(model.spec, model.previewState);
+          if (previewTask && previewTask.drawing) showDrawing(get('sec-art'), previewTask.drawing);
+        }
+        syncSecondaryLink();
+        if (get('sec-status')) get('sec-status').textContent = '';
+      }
+      SECONDARY_MODELS.forEach(function (model) {
+        var btn = choice(get('sec-list'), model.title, function () { selectSecondary(model); });
+        btn.className = 'btn btn-small';
+        btn.dataset.secKind = model.kind;
+      });
+      selectSecondary(activeSecondary);
+      if (get('sec-try')) {
+        get('sec-try').addEventListener('click', function () {
+          enterBoard();
+          runSecondaryModel(get('board'), activeSecondary, function () {
+            exitBoard('sec-try');
+          }, function () {
+            printSheet('secondary-mat');
+          }, groupLearners);
+        });
+      }
+      if (get('sec-print-mat')) {
+        get('sec-print-mat').addEventListener('click', function () {
+          printSheet('secondary-mat');
+        });
+      }
+      if (get('sec-save-mat')) {
+        get('sec-save-mat').addEventListener('click', function () {
+          var fname = 'Packets-secondary-mat-' + activeSecondary.kind + '.html';
+          download(doc, fname, secondaryMatFile(activeSecondary.kind), 'text/html');
+          if (get('sec-status')) get('sec-status').textContent = 'Open ' + fname + ' and choose Print.';
+        });
+      }
+      if (get('sec-docx')) {
+        get('sec-docx').addEventListener('click', function () {
+          var btn = get('sec-docx');
+          btn.disabled = true;
+          if (get('sec-status')) get('sec-status').textContent = 'Building editable Word mat handout (.docx)...';
+          secondaryDocxFileAsync(activeSecondary.kind, selectedLang(), { win: view, doc: doc }).then(function (res) {
+            var dx = resolveDocxApi(view);
+            if (dx && typeof dx.downloadDocx === 'function') dx.downloadDocx(res, view, doc);
+            else if (res && res.bytes) download(doc, res.filename || 'secondary-model-mat.docx', res.bytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+            if (get('sec-status')) get('sec-status').textContent = 'Saved editable Word mat handout (' + (res.filename || 'secondary-model-mat.docx') + ').';
+          }, function (err) {
+            if (get('sec-status')) get('sec-status').textContent = err && err.message ? err.message : 'Could not create Word mat handout.';
+          }).then(function () {
+            btn.disabled = false;
+          });
+        });
+      }
     }
     if (get('fresh-offline')) {
       get('fresh-offline').addEventListener('click', function () {
@@ -5127,11 +5988,13 @@
     });
   }
   var api = { compile: compile, accepts: accepts, checkEntry: checkEntry, parseMathValue: parseMathValue, formatSpokenMath: formatSpokenMath,
-    errorCue: errorCue, studentFile: studentFile, printFile: printFile, docxFile: docxFile,
+    readAloudClipKey: readAloudClipKey, pickLessonAudio: pickLessonAudio,
+    errorCue: errorCue, studentFile: studentFile, printFile: printFile, docxFile: docxFile, docxFileAsync: docxFileAsync,
     freshLesson: freshLesson, freshStudentFile: freshStudentFile, freshPrintFile: freshPrintFile,
     largeFile: largeFile, hintFile: hintFile, checkFile: checkFile, stepFile: stepFile, matFile: matFile, anotherWay: anotherWay,
     mixes: mixes, mixLesson: mixLesson, mixStudentFile: mixStudentFile, mixFile: mixFile,
-    homeLangs: HOME_LANGS, langGlossary: langGlossary, mount: mount };
+    secondaryModels: SECONDARY_MODELS, secondaryHref: secondaryHref, secondaryMatFile: secondaryMatFile, secondaryDocxFileAsync: secondaryDocxFileAsync,
+    homeLangs: HOME_LANGS, langGlossary: langGlossary, buildOfflineBilingualGlossary: buildOfflineBilingualGlossary, mount: mount };
   if (browser) { root.AlloPacketVisualMath = api; mount(root.document); }
   else module.exports = api;
 })(typeof window === 'object' ? window : null);

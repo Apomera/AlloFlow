@@ -1948,7 +1948,7 @@ function BrainstormView(props) {
     t,
     kind: textAiDoor?.disabled ? 'text' : 'images'
   }) : null, isTeacherMode && /*#__PURE__*/React.createElement("div", {
-    className: "bg-yellow-50 p-4 rounded-lg border border-yellow-100 mb-6 flex flex-wrap justify-between items-center gap-4"
+    className: "no-print print:hidden bg-yellow-50 p-4 rounded-lg border border-yellow-100 mb-6 flex flex-wrap justify-between items-center gap-4"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-yellow-900 flex-grow"
   }, /*#__PURE__*/React.createElement("strong", null, t('brainstorm.udl_goal_label') || 'UDL Goal:'), " ", t('brainstorm.udl_goal_body') || 'Providing options for engagement. Connecting concepts to student lives and physical activities increases relevance and motivation.'), /*#__PURE__*/React.createElement("div", {

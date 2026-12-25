@@ -468,7 +468,7 @@ window.StemLab = window.StemLab || {
         } catch(e){ try{ renderer._alloComposer=null; }catch(_){} }
       });
     })();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1)));
     if (THREE.ACESFilmicToneMapping) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06; }
     if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
     var prefersRM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -3977,9 +3977,548 @@ window.StemLab = window.StemLab || {
     };
   } catch (e) {}
 
+  // ── Wave 9 Pure Classical Triangle Geometry: Centroid, Circumcenter, Orthocenter, Incenter, Nine-Point Circle & Euler Line ──
+  var GEO_TRIANGLE_PRESETS = {
+    scalene: {
+      id: 'scalene',
+      label: 'Scalene',
+      A: { x: -3.2, y: -1.8 },
+      B: { x: 3.6, y: -1.8 },
+      C: { x: -0.9, y: 2.9 }
+    },
+    obtuse: {
+      id: 'obtuse',
+      label: 'Obtuse',
+      A: { x: -3.4, y: -1.6 },
+      B: { x: 3.4, y: -1.6 },
+      C: { x: -2.2, y: 1.9 }
+    },
+    right: {
+      id: 'right',
+      label: 'Right (3-4-5)',
+      A: { x: -2.0, y: -1.5 },
+      B: { x: 2.0, y: -1.5 },
+      C: { x: -2.0, y: 1.5 }
+    },
+    isosceles: {
+      id: 'isosceles',
+      label: 'Isosceles',
+      A: { x: -2.8, y: -2.0 },
+      B: { x: 2.8, y: -2.0 },
+      C: { x: 0.0, y: 3.2 }
+    },
+    equilateral: {
+      id: 'equilateral',
+      label: 'Equilateral',
+      A: { x: -3.0, y: -1.7320508075688772 },
+      B: { x: 3.0, y: -1.7320508075688772 },
+      C: { x: 0.0, y: 3.4641016151377544 }
+    }
+  };
+
+  function geoNormalizePt(p, fallback) {
+    if (Array.isArray(p) && p.length >= 2 && isFinite(Number(p[0])) && isFinite(Number(p[1]))) {
+      return { x: Number(p[0]), y: Number(p[1]) };
+    }
+    if (p && typeof p === 'object' && isFinite(Number(p.x)) && isFinite(Number(p.y))) {
+      return { x: Number(p.x), y: Number(p.y) };
+    }
+    return { x: fallback.x, y: fallback.y };
+  }
+
+  function geoPtDist(p, q) {
+    return Math.hypot(p.x - q.x, p.y - q.y);
+  }
+
+  function geoProjectFoot(P, U, V) {
+    var vx = V.x - U.x, vy = V.y - U.y;
+    var denom = vx * vx + vy * vy;
+    if (denom < 1e-18) return { x: U.x, y: U.y };
+    var t = ((P.x - U.x) * vx + (P.y - U.y) * vy) / denom;
+    return { x: U.x + t * vx, y: U.y + t * vy };
+  }
+
+  function computeTriangleCenters(rawA, rawB, rawC) {
+    var A = geoNormalizePt(rawA, GEO_TRIANGLE_PRESETS.scalene.A);
+    var B = geoNormalizePt(rawB, GEO_TRIANGLE_PRESETS.scalene.B);
+    var C = geoNormalizePt(rawC, GEO_TRIANGLE_PRESETS.scalene.C);
+
+    var a = geoPtDist(B, C);
+    var b = geoPtDist(C, A);
+    var c = geoPtDist(A, B);
+    var perimeter = a + b + c;
+    var s = perimeter / 2;
+    var cross2 = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x);
+    var area = Math.abs(cross2) / 2;
+
+    if (area < 1e-9 || perimeter < 1e-9) {
+      return {
+        degenerate: true,
+        vertices: { A: A, B: B, C: C },
+        sides: { a: a, b: b, c: c },
+        perimeter: perimeter,
+        area: 0,
+        G: null, O: null, H: null, I: null, N: null,
+        R: null, r: null, ninePointRadius: null,
+        eulerLine: { isCollinear: false, ogToGhRatio: null }
+      };
+    }
+
+    var G = {
+      x: (A.x + B.x + C.x) / 3,
+      y: (A.y + B.y + C.y) / 3
+    };
+
+    var D = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y));
+    var a2 = A.x * A.x + A.y * A.y;
+    var b2 = B.x * B.x + B.y * B.y;
+    var c2 = C.x * C.x + C.y * C.y;
+    var O = {
+      x: (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / D,
+      y: (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / D
+    };
+    var R = geoPtDist(O, A);
+
+    // Exact Sylvester identity: H = A + B + C - 2O = O + 3(G - O)
+    var H = {
+      x: A.x + B.x + C.x - 2 * O.x,
+      y: A.y + B.y + C.y - 2 * O.y
+    };
+
+    var I = {
+      x: (a * A.x + b * B.x + c * C.x) / perimeter,
+      y: (a * A.y + b * B.y + c * C.y) / perimeter
+    };
+    var r = area / s;
+
+    var N = {
+      x: (O.x + H.x) / 2,
+      y: (O.y + H.y) / 2
+    };
+    var ninePointRadius = R / 2;
+
+    var midBC = { x: (B.x + C.x) / 2, y: (B.y + C.y) / 2 };
+    var midCA = { x: (C.x + A.x) / 2, y: (C.y + A.y) / 2 };
+    var midAB = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+    var footA = geoProjectFoot(A, B, C);
+    var footB = geoProjectFoot(B, C, A);
+    var footC = geoProjectFoot(C, A, B);
+    var eulerMidA = { x: (H.x + A.x) / 2, y: (H.y + A.y) / 2 };
+    var eulerMidB = { x: (H.x + B.x) / 2, y: (H.y + B.y) / 2 };
+    var eulerMidC = { x: (H.x + C.x) / 2, y: (H.y + C.y) / 2 };
+    var ninePoints = [midBC, midCA, midAB, footA, footB, footC, eulerMidA, eulerMidB, eulerMidC];
+    var maxNinePointError = ninePoints.reduce(function(mx, pt) {
+      return Math.max(mx, Math.abs(geoPtDist(N, pt) - ninePointRadius));
+    }, 0);
+
+    var oiDistSq = (O.x - I.x) * (O.x - I.x) + (O.y - I.y) * (O.y - I.y);
+    var eulerFormulaValue = R * (R - 2 * r);
+    var eulerDistanceResidual = Math.abs(oiDistSq - eulerFormulaValue);
+
+    var ogDist = geoPtDist(O, G);
+    var ghDist = geoPtDist(G, H);
+    var ohDist = geoPtDist(O, H);
+    var onDist = geoPtDist(O, N);
+    var ngDist = geoPtDist(N, G);
+    var isEquilateral = ohDist < 1e-8;
+    var oghCross = Math.abs((G.x - O.x) * (H.y - O.y) - (G.y - O.y) * (H.x - O.x));
+    var collinearResidual = oghCross / Math.max(1, perimeter * perimeter);
+    var gFromOH = { x: (2 * O.x + H.x) / 3, y: (2 * O.y + H.y) / 3 };
+    var ratioResidual = geoPtDist(G, gFromOH);
+
+    var maxCircumradiusError = Math.max(
+      Math.abs(geoPtDist(O, A) - R),
+      Math.abs(geoPtDist(O, B) - R),
+      Math.abs(geoPtDist(O, C) - R)
+    );
+    var altOrthoError = Math.max(
+      Math.abs((H.x - A.x) * (C.x - B.x) + (H.y - A.y) * (C.y - B.y)),
+      Math.abs((H.x - B.x) * (A.x - C.x) + (H.y - B.y) * (A.y - C.y)),
+      Math.abs((H.x - C.x) * (B.x - A.x) + (H.y - C.y) * (B.y - A.y))
+    ) / Math.max(1, perimeter * perimeter);
+
+    return {
+      degenerate: false,
+      vertices: { A: A, B: B, C: C },
+      sides: { a: a, b: b, c: c },
+      perimeter: perimeter,
+      semiPerimeter: s,
+      area: area,
+      G: G,
+      O: O,
+      H: H,
+      I: I,
+      N: N,
+      centroid: G,
+      circumcenter: O,
+      orthocenter: H,
+      incenter: I,
+      ninePointCenter: N,
+      R: R,
+      r: r,
+      circumradius: R,
+      inradius: r,
+      ninePointRadius: ninePointRadius,
+      ninePoints: ninePoints,
+      maxNinePointError: maxNinePointError,
+      maxCircumradiusError: maxCircumradiusError,
+      altitudeOrthogonalityError: altOrthoError,
+      eulerIdentity: {
+        oiDistSq: oiDistSq,
+        oiDist: Math.sqrt(oiDistSq),
+        rhs: eulerFormulaValue,
+        residual: eulerDistanceResidual,
+        inequalityHolds: R >= 2 * r - 1e-11
+      },
+      eulerLine: {
+        isEquilateral: isEquilateral,
+        isCollinear: collinearResidual < 1e-9,
+        collinearResidual: collinearResidual,
+        ogDist: ogDist,
+        ghDist: ghDist,
+        ohDist: ohDist,
+        onDist: onDist,
+        ngDist: ngDist,
+        ogToGhRatio: isEquilateral ? null : (ogDist / ghDist),
+        gDividesOHIn1To2: ratioResidual < 1e-9,
+        ratioResidual: ratioResidual
+      }
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloGeoSandboxPure = {
+      computeTriangleCenters: computeTriangleCenters,
+      TRIANGLE_PRESETS: GEO_TRIANGLE_PRESETS
+    };
+  }
+
+  var _geoEulerCanvasCache = { react: null, comp: null };
+  function getGeoSandboxEulerCanvas(React) {
+    if (_geoEulerCanvasCache.react === React && _geoEulerCanvasCache.comp) return _geoEulerCanvasCache.comp;
+    var h = React.createElement;
+    function GeoSandboxEulerCanvas(props) {
+      var isDark = !!(props && props.isDark);
+      var isContrast = !!(props && props.isContrast);
+      var announceToSR = (props && typeof props.announceToSR === 'function') ? props.announceToSR : function() {};
+
+      var vertsState = React.useState(function() {
+        var p = GEO_TRIANGLE_PRESETS.scalene;
+        return { A: { x: p.A.x, y: p.A.y }, B: { x: p.B.x, y: p.B.y }, C: { x: p.C.x, y: p.C.y } };
+      });
+      var verts = vertsState[0], setVerts = vertsState[1];
+      var presetState = React.useState('scalene');
+      var activePreset = presetState[0], setActivePreset = presetState[1];
+      var showCircumState = React.useState(true);
+      var showCircum = showCircumState[0], setShowCircum = showCircumState[1];
+      var showInState = React.useState(true);
+      var showIn = showInState[0], setShowIn = showInState[1];
+      var showNineState = React.useState(true);
+      var showNine = showNineState[0], setShowNine = showNineState[1];
+      var showEulerState = React.useState(true);
+      var showEuler = showEulerState[0], setShowEuler = showEulerState[1];
+      var dragRef = React.useRef(null);
+      var sizeState = React.useState({ w: 680, h: 310 });
+      var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+      var wrapRef = React.useRef(null);
+      var canvasRef = React.useRef(null);
+
+      var data = React.useMemo(function() {
+        return computeTriangleCenters(verts.A, verts.B, verts.C);
+      }, [verts]);
+
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+
+      React.useEffect(function() {
+        var el = wrapRef.current;
+        if (!el) return;
+        function measure() {
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          var w = rect && rect.width > 120 ? Math.round(rect.width) : 680;
+          var hPx = w < 480 ? 320 : 310;
+          setCanvasSize(function(prev) { return (prev.w === w && prev.h === hPx) ? prev : { w: w, h: hPx }; });
+        }
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(measure);
+          ro.observe(el);
+          return function() { ro.disconnect(); };
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          window.addEventListener('resize', measure);
+          return function() { window.removeEventListener('resize', measure); };
+        }
+      }, []);
+
+      function getWorldTransform(W, H) {
+        var scale = Math.min(W / 12.5, H / 8.2);
+        return { scale: scale, cx: W * 0.5, cy: H * 0.54 };
+      }
+
+      React.useEffect(function() {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        var ctx2d = canvas.getContext('2d');
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function' || typeof ctx2d.beginPath !== 'function') return;
+
+        var W = canvasSize.w, H = canvasSize.h;
+        var curDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(W * curDpr);
+        canvas.height = Math.round(H * curDpr);
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (ast ? ast.canvas : (isDark ? '#0f172a' : '#f8fafc'));
+        var ink = isContrast ? '#ffffff' : (ast ? ast.ink : (isDark ? '#f8fafc' : '#0f172a'));
+        var mutedInk = isContrast ? '#fde047' : (ast ? ast.muted : (isDark ? '#94a3b8' : '#475569'));
+        var gridCol = isContrast ? '#333333' : (isDark ? '#1e293b' : '#e2e8f0');
+        var triCol = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
+        var circumCol = isContrast ? '#00ffff' : '#38bdf8';
+        var inCol = isContrast ? '#00ff66' : '#10b981';
+        var nineCol = isContrast ? '#ff99ff' : '#c084fc';
+        var eulerCol = isContrast ? '#ffff00' : '#f59e0b';
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, W, H);
+
+        var tf = getWorldTransform(W, H);
+        function sx(wx) { return tf.cx + wx * tf.scale; }
+        function sy(wy) { return tf.cy - wy * tf.scale; }
+
+        // Subtle coordinate grid
+        ctx2d.strokeStyle = gridCol;
+        ctx2d.lineWidth = 1;
+        for (var gx = -6; gx <= 6; gx++) {
+          ctx2d.beginPath(); ctx2d.moveTo(sx(gx), 28); ctx2d.lineTo(sx(gx), H - 24); ctx2d.stroke();
+        }
+        for (var gy = -4; gy <= 4; gy++) {
+          ctx2d.beginPath(); ctx2d.moveTo(12, sy(gy)); ctx2d.lineTo(W - 12, sy(gy)); ctx2d.stroke();
+        }
+
+        if (!data.degenerate) {
+          // Circumcircle
+          if (showCircum) {
+            ctx2d.strokeStyle = circumCol;
+            ctx2d.lineWidth = 1.6;
+            if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([6, 4]);
+            ctx2d.beginPath(); ctx2d.arc(sx(data.O.x), sy(data.O.y), data.R * tf.scale, 0, Math.PI * 2); ctx2d.stroke();
+            if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+          }
+          // Incircle
+          if (showIn) {
+            ctx2d.strokeStyle = inCol;
+            ctx2d.lineWidth = 1.8;
+            ctx2d.beginPath(); ctx2d.arc(sx(data.I.x), sy(data.I.y), data.r * tf.scale, 0, Math.PI * 2); ctx2d.stroke();
+          }
+          // Nine-point circle + 9 points
+          if (showNine) {
+            ctx2d.strokeStyle = nineCol;
+            ctx2d.lineWidth = 1.8;
+            ctx2d.beginPath(); ctx2d.arc(sx(data.N.x), sy(data.N.y), data.ninePointRadius * tf.scale, 0, Math.PI * 2); ctx2d.stroke();
+            ctx2d.fillStyle = nineCol;
+            data.ninePoints.forEach(function(pt) {
+              ctx2d.beginPath(); ctx2d.arc(sx(pt.x), sy(pt.y), 3, 0, Math.PI * 2); ctx2d.fill();
+            });
+          }
+
+          // Triangle ABC
+          ctx2d.strokeStyle = triCol;
+          ctx2d.lineWidth = 2.4;
+          ctx2d.beginPath();
+          ctx2d.moveTo(sx(verts.A.x), sy(verts.A.y));
+          ctx2d.lineTo(sx(verts.B.x), sy(verts.B.y));
+          ctx2d.lineTo(sx(verts.C.x), sy(verts.C.y));
+          ctx2d.closePath();
+          ctx2d.stroke();
+
+          // Euler line O — G — N — H
+          if (showEuler && !data.eulerLine.isEquilateral) {
+            var dx = data.H.x - data.O.x, dy = data.H.y - data.O.y;
+            ctx2d.strokeStyle = eulerCol;
+            ctx2d.lineWidth = 2.6;
+            ctx2d.beginPath();
+            ctx2d.moveTo(sx(data.O.x - 0.35 * dx), sy(data.O.y - 0.35 * dy));
+            ctx2d.lineTo(sx(data.H.x + 0.35 * dx), sy(data.H.y + 0.35 * dy));
+            ctx2d.stroke();
+          }
+
+          // Center markers (O, G, N, H, I)
+          [
+            { pt: data.O, tag: 'O', col: circumCol },
+            { pt: data.G, tag: 'G', col: eulerCol },
+            { pt: data.N, tag: 'N', col: nineCol },
+            { pt: data.H, tag: 'H', col: isContrast ? '#ff6666' : '#f43f5e' },
+            { pt: data.I, tag: 'I', col: inCol }
+          ].forEach(function(item) {
+            var px = sx(item.pt.x), py = sy(item.pt.y);
+            ctx2d.fillStyle = item.col;
+            ctx2d.beginPath(); ctx2d.arc(px, py, 5, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.font = '700 12px ui-monospace, monospace';
+            ctx2d.textAlign = 'left';
+            ctx2d.fillText(item.tag, px + 7, py - 5);
+          });
+        }
+
+        // Draggable vertices A, B, C
+        [
+          { key: 'A', pt: verts.A },
+          { key: 'B', pt: verts.B },
+          { key: 'C', pt: verts.C }
+        ].forEach(function(v) {
+          var vx = sx(v.pt.x), vy = sy(v.pt.y);
+          ctx2d.fillStyle = eulerCol;
+          ctx2d.beginPath(); ctx2d.arc(vx, vy, 7, 0, Math.PI * 2); ctx2d.fill();
+          ctx2d.strokeStyle = bg;
+          ctx2d.lineWidth = 2;
+          ctx2d.stroke();
+          ctx2d.fillStyle = ink;
+          ctx2d.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+          ctx2d.textAlign = 'center';
+          ctx2d.fillText(v.key, vx, vy - 11);
+        });
+
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText('EULER LINE (O—G—N—H) & NINE-POINT CIRCLE · Drag vertices A, B, C', 14, 20);
+
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.font = '700 12px ui-monospace, monospace';
+        var footerText = data.degenerate
+          ? 'Degenerate triangle (collinear vertices)'
+          : ('OG:GH = ' + (data.eulerLine.isEquilateral ? '0:0 (O=G=N=H=I)' : '1:2 (ratio ' + data.eulerLine.ogToGhRatio.toFixed(4) + ')') +
+             ' | OI²=' + data.eulerIdentity.oiDistSq.toFixed(3) + ' = R(R−2r)=' + data.eulerIdentity.rhs.toFixed(3) + ' | R₉=R/2=' + data.ninePointRadius.toFixed(2));
+        ctx2d.fillText(footerText, 14, H - 8);
+      }, [verts, data, showCircum, showIn, showNine, showEuler, canvasSize, isDark, isContrast]);
+
+      function applyPreset(id) {
+        var p = GEO_TRIANGLE_PRESETS[id] || GEO_TRIANGLE_PRESETS.scalene;
+        setActivePreset(p.id);
+        setVerts({ A: { x: p.A.x, y: p.A.y }, B: { x: p.B.x, y: p.B.y }, C: { x: p.C.x, y: p.C.y } });
+        announceToSR(p.label + ' triangle loaded.');
+      }
+
+      function nudgeC(dx, dy) {
+        setActivePreset('custom');
+        setVerts(function(prev) {
+          return {
+            A: prev.A,
+            B: prev.B,
+            C: {
+              x: Math.max(-5.2, Math.min(5.2, Number((prev.C.x + dx).toFixed(2)))),
+              y: Math.max(-3.2, Math.min(3.5, Number((prev.C.y + dy).toFixed(2))))
+            }
+          };
+        });
+      }
+
+      function pointerToWorld(e) {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof canvas.getBoundingClientRect !== 'function') return null;
+        var rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        var px = (e.clientX - rect.left) * (canvasSize.w / rect.width);
+        var py = (e.clientY - rect.top) * (canvasSize.h / rect.height);
+        var tf = getWorldTransform(canvasSize.w, canvasSize.h);
+        return { x: (px - tf.cx) / tf.scale, y: (tf.cy - py) / tf.scale };
+      }
+
+      function onPointerDown(e) {
+        var wpt = pointerToWorld(e);
+        if (!wpt) return;
+        var bestKey = null, bestDist = 0.7;
+        ['A', 'B', 'C'].forEach(function(k) {
+          var d = Math.hypot(verts[k].x - wpt.x, verts[k].y - wpt.y);
+          if (d < bestDist) { bestDist = d; bestKey = k; }
+        });
+        if (bestKey) {
+          dragRef.current = bestKey;
+          if (e.currentTarget && typeof e.currentTarget.setPointerCapture === 'function' && e.pointerId != null) {
+            try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        }
+      }
+      function onPointerMove(e) {
+        if (!dragRef.current) return;
+        var wpt = pointerToWorld(e);
+        if (!wpt) return;
+        var key = dragRef.current;
+        var nx = Math.max(-5.2, Math.min(5.2, wpt.x));
+        var ny = Math.max(-3.2, Math.min(3.5, wpt.y));
+        setActivePreset('custom');
+        setVerts(function(prev) {
+          var next = Object.assign({}, prev);
+          next[key] = { x: nx, y: ny };
+          return next;
+        });
+      }
+      function onPointerUp() { dragRef.current = null; }
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var cardBg = isContrast ? '#000000' : (astPal ? astPal.panel : (isDark ? '#1e293b' : '#0f172a'));
+      var cardInk = isContrast ? '#ffffff' : (astPal ? astPal.ink : '#f8fafc');
+      var cardBorder = isContrast ? '#ffff00' : (astPal ? astPal.border : '#334155');
+      var btnStyle = {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer',
+        background: isContrast ? '#000000' : (astPal ? astPal.buttonBg : '#1e293b'),
+        color: isContrast ? '#ffff00' : (astPal ? astPal.buttonText : '#f8fafc'),
+        border: '1px solid ' + cardBorder,
+        fontSize: 12, fontWeight: 700
+      };
+
+      return h('section', {
+        'data-geo-euler-lab': 'true',
+        'aria-labelledby': 'geo-euler-heading',
+        style: { marginTop: 16, padding: 14, borderRadius: 14, background: cardBg, color: cardInk, border: '1px solid ' + cardBorder }
+      }, [
+        h('div', { key: 'head', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } }, [
+          h('div', { key: 'titles' }, [
+            h('h3', { key: 'h', id: 'geo-euler-heading', style: { margin: 0, fontSize: 16, fontWeight: 800 } }, 'Triangle Centers, Euler Line & Nine-Point Circle Lab'),
+            h('p', { key: 'cap', id: 'geo-euler-caption', style: { margin: '4px 0 0', fontSize: 12, color: isContrast ? '#ffff00' : (astPal ? astPal.muted : '#94a3b8') } },
+              data.degenerate
+                ? 'Vertices are collinear; move a vertex to form a triangle.'
+                : ('Collinear Euler line verified: OG:GH = 1:2 | R=' + data.R.toFixed(2) + ', r=' + data.r.toFixed(2) + ', OI² = R(R−2r) = ' + data.eulerIdentity.rhs.toFixed(3) + '.'))
+          ]),
+          h('div', { key: 'btns', style: { display: 'flex', flexWrap: 'wrap', gap: 6 } }, [
+            h('button', { key: 'pr-sc', type: 'button', 'data-geo-euler-preset': 'scalene', 'aria-pressed': activePreset === 'scalene' ? 'true' : 'false', onClick: function() { applyPreset('scalene'); }, style: btnStyle }, 'Scalene'),
+            h('button', { key: 'pr-ob', type: 'button', 'data-geo-euler-preset': 'obtuse', 'aria-pressed': activePreset === 'obtuse' ? 'true' : 'false', onClick: function() { applyPreset('obtuse'); }, style: btnStyle }, 'Obtuse'),
+            h('button', { key: 'pr-rt', type: 'button', 'data-geo-euler-preset': 'right', 'aria-pressed': activePreset === 'right' ? 'true' : 'false', onClick: function() { applyPreset('right'); }, style: btnStyle }, 'Right'),
+            h('button', { key: 'pr-eq', type: 'button', 'data-geo-euler-preset': 'equilateral', 'aria-pressed': activePreset === 'equilateral' ? 'true' : 'false', onClick: function() { applyPreset('equilateral'); }, style: btnStyle }, 'Equilateral'),
+            h('button', { key: 't-circ', type: 'button', 'data-geo-euler-toggle': 'circum', 'aria-pressed': showCircum ? 'true' : 'false', onClick: function() { setShowCircum(function(v) { return !v; }); }, style: btnStyle }, 'Circumcircle'),
+            h('button', { key: 't-in', type: 'button', 'data-geo-euler-toggle': 'in', 'aria-pressed': showIn ? 'true' : 'false', onClick: function() { setShowIn(function(v) { return !v; }); }, style: btnStyle }, 'Incircle'),
+            h('button', { key: 't-9', type: 'button', 'data-geo-euler-toggle': 'nine', 'aria-pressed': showNine ? 'true' : 'false', onClick: function() { setShowNine(function(v) { return !v; }); }, style: btnStyle }, 'Nine-Point'),
+            h('button', { key: 't-eul', type: 'button', 'data-geo-euler-toggle': 'euler', 'aria-pressed': showEuler ? 'true' : 'false', onClick: function() { setShowEuler(function(v) { return !v; }); }, style: btnStyle }, 'Euler Line'),
+            h('button', { key: 'mv-l', type: 'button', 'data-geo-euler-nudge': 'left', onClick: function() { nudgeC(-0.5, 0); }, style: btnStyle }, 'C Left'),
+            h('button', { key: 'mv-r', type: 'button', 'data-geo-euler-nudge': 'right', onClick: function() { nudgeC(0.5, 0); }, style: btnStyle }, 'C Right')
+          ])
+        ]),
+        h('div', { key: 'wrap', ref: wrapRef, style: { width: '100%', minWidth: 0 } },
+          h('canvas', {
+            ref: canvasRef,
+            role: 'img',
+            'aria-labelledby': 'geo-euler-heading geo-euler-caption',
+            'data-geo-euler-canvas': 'true',
+            'data-geo-euler-dpr': String(dpr),
+            onPointerDown: onPointerDown,
+            onPointerMove: onPointerMove,
+            onPointerUp: onPointerUp,
+            onPointerCancel: onPointerUp,
+            style: { width: '100%', height: canvasSize.h + 'px', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder, touchAction: 'none', cursor: 'grab' }
+          })
+        )
+      ]);
+    }
+    _geoEulerCanvasCache = { react: React, comp: GeoSandboxEulerCanvas };
+    return GeoSandboxEulerCanvas;
+  }
+
   // ══════════════════════════════════════
   if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function')
   window.StemLab.registerTool('geoSandbox', {
+    themeMode: 'native',
     icon: '\uD83D\uDD37', label: 'Geometry Sandbox',
     desc: 'Explore 3D shapes with interactive controls. Volume, surface area, challenge mode, and STL export.',
     color: 'sky', category: 'math',
@@ -4054,7 +4593,9 @@ window.StemLab = window.StemLab || {
         return function() { alive = false; };
       }, []);
       var themeCtx = React.useContext(window.AlloThemeContext || React.createContext(null));
-      var theme = themeCtx ? themeCtx.theme : 'dark';
+      var isContrast = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+      var isDark = !isContrast && !!(ctx && (ctx.isDark || ctx.theme === 'dark'));
+      var theme = isContrast ? 'contrast' : (isDark ? 'dark' : (themeCtx ? themeCtx.theme : 'dark'));
 
           // Canvas narration removed — was firing on every render causing repeated TTS
       var updDim = function(key, val) {
@@ -6568,7 +7109,7 @@ window.StemLab = window.StemLab || {
       // ══════════════════════════
       // ═══ RENDER ═══
       // ══════════════════════════
-      return h('div', { id: 'allo-geo-sandbox', className: 'geo-studio', 'data-density':gd.controlDensity==='compact'?'compact':'comfortable' },
+      return h('div', { id: 'allo-geo-sandbox', className: 'geo-studio', 'data-geosandbox-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), 'data-density':gd.controlDensity==='compact'?'compact':'comfortable' },
 
         // Header row
         h('header',{className:'geo-studio-header'},h('div',{className:'geo-brand'},h('span',{className:'geo-brand-mark','aria-hidden':'true'},
@@ -8547,6 +9088,12 @@ h('button', { type: 'button',
             t('stem.geosandbox.tip_your_answer_must_be_within_5_of_th', '\uD83D\uDCA1 Tip: Your answer must be within 5% of the exact value. Use \u03C0 \u2248 3.14159')
           )
         ),
+
+        h(getGeoSandboxEulerCanvas(React), {
+          isDark: isDark,
+          isContrast: isContrast,
+          announceToSR: announceToSR
+        }),
 
         // STL note
         null

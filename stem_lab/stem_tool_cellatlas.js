@@ -2095,7 +2095,7 @@
               h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Criterion'), h('th', { scope: 'col' }, 'Draft score'), h('th', { scope: 'col' }, 'What it checks'))),
               h('tbody', null, reviewItems.map(function (item) { return h('tr', { key: item.label }, h('th', { scope: 'row' }, item.label), h('td', { className: 'cal-af-review-score' }, item.score + '/4'), h('td', null, item.detail)); }))),
             h('div', { className: 'cal-af-review-total' }, 'Draft total: ' + reviewTotal + '/16'),
-            h('label', { htmlFor: 'cal-af-teacher-feedback', style: { display: 'block', marginTop: '9px', color: '#5b21b6', fontSize: '9px', fontWeight: 900, textTransform: 'uppercase' } }, 'Teacher feedback'),
+            h('label', { htmlFor: 'cal-af-teacher-feedback', style: { display: 'block', marginTop: '9px', color: '#5b21b6', fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase' } }, 'Teacher feedback'),
             h('textarea', { id: 'cal-af-teacher-feedback', rows: 3, maxLength: 800, value: d.alphaFoldTeacherNote || '', placeholder: __alloT('stem.cellatlas.name_one_strength_and_one_revision_that_woul','Name one strength and one revision that would make the evidence or limitation more specific.'), onChange: function (event) { patch({ alphaFoldTeacherNote: event.target.value.slice(0, 800), alphaFoldTeacherReviewStatus: '' }); } }),
             h('div', { className: 'cal-actions' },
               h('button', { type: 'button', className: 'cal-secondary', onClick: copyTeacherPacket }, 'Copy teacher review packet'),
@@ -3239,7 +3239,7 @@
             h('h3', null, 'Which cell identity is best supported?'),
             h('div', { className: 'cal-choice-grid', role: 'group', 'aria-label': __alloT('stem.cellatlas.a11y_mystery_cell_answer_choices', 'Mystery cell answer choices') },
               CELL_TYPES.map(function (cell) {
-                return h('button', { key: cell.id, type: 'button', className: 'cal-choice', 'aria-pressed': selectedAnswer === cell.id ? 'true' : 'false', onClick: function () { answerMystery(cell.id); } }, cell.label, h('span', { style: { display: 'block', marginTop: '3px', color: '#334e68', fontSize: '9px' } }, 'marker ' + cell.marker));
+                return h('button', { key: cell.id, type: 'button', className: 'cal-choice', 'aria-pressed': selectedAnswer === cell.id ? 'true' : 'false', onClick: function () { answerMystery(cell.id); } }, cell.label, h('span', { style: { display: 'block', marginTop: '3px', color: '#334e68', fontSize: '0.75rem' } }, 'marker ' + cell.marker));
               })),
             selectedAnswer && h('div', { className: 'cal-feedback', 'data-correct': isCorrect ? 'true' : 'false', role: 'status' },
               isCorrect
@@ -3738,7 +3738,7 @@
               h('div', { className: 'cal-evidence-map-item' }, h('strong', null, 'Marker anchors'), h('span', null, teacherEvidenceMap.markers.join('; '))),
               h('div', { className: 'cal-evidence-map-item' }, h('strong', null, 'Provenance'), h('span', null, packetImportSourceSummary || (SOURCE.project + ' | HCA ' + SOURCE.hcaId)))),
             h('p', { className: 'cal-portfolio-boundary' }, 'This map links learner reasoning to displayed evidence and provenance; it never claims raw donor access or biological proof.'),
-            h('label', { htmlFor: 'cal-teacher-feedback', style: { display: 'block', marginTop: '9px', color: '#5b21b6', fontSize: '9px', fontWeight: 900, textTransform: 'uppercase' } }, 'Teacher feedback'),
+            h('label', { htmlFor: 'cal-teacher-feedback', style: { display: 'block', marginTop: '9px', color: '#5b21b6', fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase' } }, 'Teacher feedback'),
             h('textarea', { id: 'cal-teacher-feedback', rows: 3, maxLength: 800, value: d.cellAtlasTeacherNote || '', placeholder: __alloT('stem.cellatlas.name_one_strength_and_one_revision_that__2','Name one strength and one revision that would make the evidence or limitation more specific.'), onChange: function (event) { patch({ cellAtlasTeacherNote: event.target.value.slice(0, 800), cellAtlasTeacherReviewStatus: '' }); } }),
             h('div', { className: 'cal-actions' },
               h('button', { type: 'button', className: 'cal-secondary', onClick: copyCellAtlasTeacherReview }, 'Copy teacher review snapshot'),

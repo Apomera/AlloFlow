@@ -85,6 +85,528 @@
     return Math.max(lo, Math.min(hi, n));
   }
 
+  function _plClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _plIsReducedMotion(propReduced) {
+    if (propReduced === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  var FDM_MATERIAL_PHYSICS = {
+    PLA:  { id: 'PLA',  name: 'PLA',  nozzleTempC: 205, bedTempC: 60,  glassTransitionC: 60,  ctePerK: 68e-6,  shrinkageFactor: 0.35, modulusGpa: 3.5, enclosureRecommended: false },
+    PETG: { id: 'PETG', name: 'PETG', nozzleTempC: 235, bedTempC: 75,  glassTransitionC: 80,  ctePerK: 60e-6,  shrinkageFactor: 0.58, modulusGpa: 2.1, enclosureRecommended: false },
+    PHA:  { id: 'PHA',  name: 'PHA',  nozzleTempC: 195, bedTempC: 50,  glassTransitionC: 55,  ctePerK: 72e-6,  shrinkageFactor: 0.45, modulusGpa: 2.8, enclosureRecommended: false },
+    TPU:  { id: 'TPU',  name: 'TPU',  nozzleTempC: 225, bedTempC: 45,  glassTransitionC: -20, ctePerK: 110e-6, shrinkageFactor: 0.25, modulusGpa: 0.08, enclosureRecommended: false },
+    ABS:  { id: 'ABS',  name: 'ABS',  nozzleTempC: 245, bedTempC: 100, glassTransitionC: 105, ctePerK: 90e-6,  shrinkageFactor: 1.00, modulusGpa: 2.3, enclosureRecommended: true }
+  };
+
+  function analyzeFdmPrintPhysics(opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var overhangDeg = clamp(o.overhangDeg, 0, 85, 45);
+    var layerHeightMm = clamp(o.layerHeightMm, 0.05, 0.60, 0.20);
+    var nozzleMm = clamp(o.nozzleMm, 0.15, 1.20, 0.40);
+    var infillPct = clamp(o.infillPct, 0, 100, 20);
+    var partSpanMm = clamp(o.partSpanMm, 10, 300, 80);
+    var rawMat = String(o.materialId || 'PLA').toUpperCase();
+    var mat = FDM_MATERIAL_PHYSICS[rawMat] || FDM_MATERIAL_PHYSICS.PLA;
+
+    // 1. Exact staircase overhang support geometry
+    var rad = overhangDeg * Math.PI / 180;
+    var stepOutMm = layerHeightMm * Math.tan(rad);
+    var supportedRatio = Math.max(0, Math.min(1, 1 - stepOutMm / nozzleMm));
+    var unsupportedRatio = 1 - supportedRatio;
+    var criticalOverhangDeg = Math.atan((0.5 * nozzleMm) / layerHeightMm) * 180 / Math.PI;
+    var needsSupports = supportedRatio < 0.5;
+    var staircaseCuspMm = layerHeightMm * Math.sin(rad);
+
+    // 2. Print-time vs. layer-height trade-off
+    var refHeightMm = Math.max(10, partSpanMm * 0.5);
+    var layerCount = Math.max(1, Math.ceil(refHeightMm / layerHeightMm));
+    var timeFactorVs02mm = 0.20 / layerHeightMm;
+    var relDensity = infillPct / 100;
+    var shellFraction = 0.22;
+    var compositeMassRatio = shellFraction + (1 - shellFraction) * relDensity;
+    var estimatedPrintMinutes = Math.max(5, (partSpanMm / 40) * (partSpanMm / 40) * 18 * timeFactorVs02mm * (0.45 + 0.55 * relDensity) * Math.pow(0.40 / nozzleMm, 0.6));
+
+    // 3. Gibson-Ashby cellular infill stiffness-to-mass scaling: E / Es proportional to rho_rel^n (n = 2 bending-dominated)
+    var gibsonAshbyExponent = 2.0;
+    var cellularStiffnessRatio = Math.pow(relDensity, gibsonAshbyExponent);
+    var compositeStiffnessRatio = shellFraction + (1 - shellFraction) * cellularStiffnessRatio;
+    var stiffnessToMassRatio = compositeStiffnessRatio / Math.max(1e-6, compositeMassRatio);
+    var effectiveModulusGpa = mat.modulusGpa * compositeStiffnessRatio;
+
+    // 4. Thermal warp risk index (PLA vs PETG vs ABS)
+    function computeWarp(mInfo) {
+      var coolingDeltaC = Math.max(10, mInfo.glassTransitionC - 25);
+      var linearShrinkageMm = mInfo.ctePerK * coolingDeltaC * partSpanMm * mInfo.shrinkageFactor;
+      var infillCurlFactor = 0.72 + 0.45 * relDensity;
+      var spanFactor = Math.min(2.2, Math.pow(partSpanMm / 80, 0.85));
+      var rawRisk = 100 * (linearShrinkageMm / 0.65) * infillCurlFactor * (0.55 + 0.45 * spanFactor / 2.2);
+      var riskIndex = Math.max(2, Math.min(100, rawRisk));
+      return {
+        materialId: mInfo.id,
+        coolingDeltaC: coolingDeltaC,
+        linearShrinkageMm: linearShrinkageMm,
+        warpRiskIndex: riskIndex,
+        warpClass: riskIndex < 30 ? 'low' : (riskIndex < 60 ? 'moderate' : 'high'),
+        enclosureRecommended: mInfo.enclosureRecommended || riskIndex >= 60
+      };
+    }
+    var warp = computeWarp(mat);
+    var materialComparison = ['PLA', 'PETG', 'ABS'].map(function (id) { return computeWarp(FDM_MATERIAL_PHYSICS[id]); });
+
+    var layerTradeoffSeries = [0.08, 0.12, 0.16, 0.20, 0.24, 0.28, 0.32].map(function (lh) {
+      var so = lh * Math.tan(rad);
+      var sr = Math.max(0, Math.min(1, 1 - so / nozzleMm));
+      return {
+        layerHeightMm: lh,
+        supportedPct: sr * 100,
+        relativeTime: 0.20 / lh
+      };
+    });
+
+    var infillCurve = [];
+    for (var p = 0; p <= 100; p += 10) {
+      var rho = p / 100;
+      infillCurve.push({
+        infillPct: p,
+        cellularStiffnessPct: Math.pow(rho, gibsonAshbyExponent) * 100,
+        compositeStiffnessPct: (shellFraction + (1 - shellFraction) * Math.pow(rho, gibsonAshbyExponent)) * 100,
+        compositeMassPct: (shellFraction + (1 - shellFraction) * rho) * 100
+      });
+    }
+
+    return {
+      inputs: {
+        overhangDeg: overhangDeg, layerHeightMm: layerHeightMm, nozzleMm: nozzleMm,
+        infillPct: infillPct, materialId: mat.id, partSpanMm: partSpanMm
+      },
+      overhang: {
+        stepOutMm: stepOutMm,
+        supportedRatio: supportedRatio,
+        supportedPct: supportedRatio * 100,
+        unsupportedRatio: unsupportedRatio,
+        criticalOverhangDeg: criticalOverhangDeg,
+        needsSupports: needsSupports,
+        staircaseCuspMm: staircaseCuspMm
+      },
+      printTime: {
+        layerCount: layerCount,
+        timeFactorVs02mm: timeFactorVs02mm,
+        estimatedPrintMinutes: estimatedPrintMinutes
+      },
+      infill: {
+        relativeDensity: relDensity,
+        gibsonAshbyExponent: gibsonAshbyExponent,
+        cellularStiffnessRatio: cellularStiffnessRatio,
+        compositeStiffnessRatio: compositeStiffnessRatio,
+        compositeMassRatio: compositeMassRatio,
+        stiffnessToMassRatio: stiffnessToMassRatio,
+        effectiveModulusGpa: effectiveModulusGpa
+      },
+      thermal: warp,
+      materialComparison: materialComparison,
+      layerTradeoffSeries: layerTradeoffSeries,
+      infillCurve: infillCurve,
+      supportedRatio: supportedRatio,
+      criticalOverhangDeg: criticalOverhangDeg,
+      needsSupports: needsSupports,
+      timeFactorVs02mm: timeFactorVs02mm,
+      estimatedPrintMinutes: estimatedPrintMinutes,
+      cellularStiffnessRatio: cellularStiffnessRatio,
+      compositeStiffnessRatio: compositeStiffnessRatio,
+      compositeMassRatio: compositeMassRatio,
+      warpRiskIndex: warp.warpRiskIndex,
+      warpClass: warp.warpClass
+    };
+  }
+
+  function PrintLabFdmPhysicsCanvas(props) {
+    var ReactObj = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!ReactObj) return null;
+    var el = ReactObj.createElement;
+    var useState = ReactObj.useState;
+    var useEffect = ReactObj.useEffect;
+    var useMemo = ReactObj.useMemo;
+    var useRef = ReactObj.useRef;
+
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && (props && props.isDark !== undefined ? !!props.isDark : true);
+    var propReduced = !!(props && props.reduceMotion);
+
+    var ohState = useState(45); var overhangDeg = ohState[0], setOverhangDeg = ohState[1];
+    var lhState = useState(0.20); var layerHeightMm = lhState[0], setLayerHeightMm = lhState[1];
+    var infState = useState(20); var infillPct = infState[0], setInfillPct = infState[1];
+    var matState = useState('PLA'); var materialId = matState[0], setMaterialId = matState[1];
+    var spanState = useState(100); var partSpanMm = spanState[0], setPartSpanMm = spanState[1];
+    var playState = useState(false); var playing = playState[0], setPlaying = playState[1];
+    var descState = useState(false); var descOpen = descState[0], setDescOpen = descState[1];
+    var sonState = useState(false); var sonifying = sonState[0], setSonifying = sonState[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+    var uidRef = useRef('pl-fdm-' + Math.random().toString(36).slice(2, 7));
+    var uid = uidRef.current;
+    var headingId = uid + '-heading';
+    var summaryId = uid + '-summary';
+    var ohId = uid + '-oh';
+    var lhId = uid + '-lh';
+    var infId = uid + '-inf';
+    var spanId = uid + '-span';
+
+    var res = useMemo(function () {
+      return analyzeFdmPrintPhysics({
+        overhangDeg: overhangDeg,
+        layerHeightMm: layerHeightMm,
+        nozzleMm: 0.40,
+        infillPct: infillPct,
+        materialId: materialId,
+        partSpanMm: partSpanMm
+      });
+    }, [overhangDeg, layerHeightMm, infillPct, materialId, partSpanMm]);
+
+    var graphSeries = useMemo(function () {
+      return res.infillCurve.map(function (pt) { return { x: pt.infillPct, y: Number(pt.cellularStiffnessPct.toFixed(2)) }; });
+    }, [res]);
+
+    var graphDesc = useMemo(function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (ga && typeof ga.describeGraph === 'function') {
+        try {
+          var dObj = ga.describeGraph(graphSeries, { name: 'Gibson-Ashby Cellular Infill Stiffness', xLabel: 'Infill (%)', yLabel: 'Relative stiffness (%)' });
+          if (dObj && typeof dObj.text === 'string' && dObj.text) return dObj.text;
+        } catch (_) {}
+      }
+      return 'Overhang ' + overhangDeg + '° gives ' + Math.round(res.overhang.supportedPct) + '% bead support; ' +
+        infillPct + '% infill gives ' + (res.cellularStiffnessRatio * 100).toFixed(1) + '% cellular stiffness; ' +
+        materialId + ' warp risk ' + Math.round(res.warpRiskIndex) + '/100.';
+    }, [graphSeries, res, overhangDeg, infillPct, materialId]);
+
+    useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+      var disposed = false;
+      var rafId = 0;
+      var animT = 0.65;
+      var lastTs = 0;
+      var reduced = _plIsReducedMotion(propReduced);
+
+      function draw(phase) {
+        if (disposed || !cv) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 720);
+        var W = Math.max(320, Math.min(960, Math.round(rectW)));
+        var H = Math.round(Math.max(240, Math.min(310, W * 0.36)));
+        var dpr = _plClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        if (cv.setAttribute) cv.setAttribute('data-hidpi-dpr', String(dpr));
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#0b1220') : ((ast && ast.canvas) || '#f8fafc'));
+        var panelBg = isContrast ? '#000000' : (isDark ? '#111b2e' : '#ffffff');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+        var gridCol = isContrast ? '#ffff00' : (isDark ? 'rgba(148,163,184,0.24)' : 'rgba(100,116,139,0.22)');
+        var cyanCol = isContrast ? '#00ffff' : (isDark ? '#22d3ee' : '#0284c7');
+        var goodCol = isContrast ? '#00ff66' : (isDark ? '#34d399' : '#047857');
+        var warnCol = isContrast ? '#ffff00' : '#f59e0b';
+        var badCol = isContrast ? '#ff6b6b' : '#ef4444';
+
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.52);
+        // Left panel: Staircase Overhang Cross-Section
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(10, 10, splitX - 18, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        ctx2.strokeRect(10, 10, splitX - 18, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('FDM Overhang Cross-Section (' + overhangDeg + '° · Support ' + Math.round(res.overhang.supportedPct) + '%)', 18, 25);
+
+        // Build plate baseline
+        var baseY = H - 36;
+        var baseX = 36;
+        ctx2.strokeStyle = muted;
+        ctx2.lineWidth = 2;
+        ctx2.beginPath(); ctx2.moveTo(22, baseY); ctx2.lineTo(splitX - 20, baseY); ctx2.stroke();
+
+        // Draw 7 stacked extruded layers stepping outward by stepOutMm
+        var layers = 7;
+        var pxPerMm = Math.min(115, Math.max(55, (baseY - 56) / (layers * Math.max(0.12, layerHeightMm))));
+        var beadW = Math.max(24, Math.min(54, 0.40 * pxPerMm * 1.4));
+        var beadH = Math.max(10, Math.min(22, layerHeightMm * pxPerMm * 0.92));
+        var stepPx = Math.min(beadW * 1.15, (res.overhang.stepOutMm / 0.40) * beadW);
+
+        var activeLayer = playing && !reduced ? Math.floor((phase % 1) * layers) : (layers - 1);
+        for (var li = 0; li < layers; li++) {
+          var lx = baseX + li * stepPx;
+          var ly = baseY - (li + 1) * beadH;
+          if (lx + beadW > splitX - 24) break;
+          var suppW = li === 0 ? beadW : Math.max(0, beadW - stepPx);
+          // Supported portion (green/cyan)
+          if (suppW > 0) {
+            ctx2.fillStyle = li <= activeLayer ? goodCol : cyanCol;
+            ctx2.fillRect(lx, ly + 1, suppW, beadH - 2);
+          }
+          // Unsupported cantilever portion (amber/red)
+          if (beadW - suppW > 0.5) {
+            ctx2.fillStyle = res.needsSupports ? badCol : warnCol;
+            ctx2.fillRect(lx + suppW, ly + 1, beadW - suppW, beadH - 2);
+          }
+          ctx2.strokeStyle = bg;
+          ctx2.lineWidth = 1;
+          ctx2.strokeRect(lx, ly + 1, beadW, beadH - 2);
+        }
+
+        // Critical 50%-overlap guide annotation
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px monospace';
+        ctx2.fillText('θ_crit = ' + res.criticalOverhangDeg.toFixed(1) + '°  |  Δx = ' + res.overhang.stepOutMm.toFixed(2) + ' mm  |  ' + (res.needsSupports ? 'Supports Needed' : 'Self-Supporting'), 18, H - 17);
+
+        // Right panel: Gibson-Ashby Infill Curve + Material Warp Bars
+        var rx = splitX + 4;
+        var rW = W - rx - 10;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(rx, 10, rW, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(rx, 10, rW, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Gibson-Ashby E/Es ∝ ρ² & Thermal Warp Risk', rx + 10, 25);
+
+        var plotX = rx + 36, plotY = 36, plotW = Math.max(80, rW - 50), plotH = Math.max(70, Math.round(H * 0.40));
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(plotX, plotY, plotW, plotH);
+
+        // Mass scaling (linear dashed reference)
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
+        ctx2.strokeStyle = muted;
+        ctx2.lineWidth = 1.4;
+        ctx2.beginPath();
+        res.infillCurve.forEach(function (pt, idx) {
+          var px = plotX + (pt.infillPct / 100) * plotW;
+          var py = plotY + plotH - (pt.compositeMassPct / 100) * plotH;
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+        // Cellular stiffness scaling (quadratic E/Es ~ rho^2)
+        ctx2.strokeStyle = cyanCol;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        res.infillCurve.forEach(function (pt, idx) {
+          var px = plotX + (pt.infillPct / 100) * plotW;
+          var py = plotY + plotH - (pt.cellularStiffnessPct / 100) * plotH;
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+
+        // Active infill marker
+        var curX = plotX + (infillPct / 100) * plotW;
+        var curY = plotY + plotH - res.cellularStiffnessRatio * plotH;
+        ctx2.beginPath(); ctx2.arc(curX, curY, 5, 0, Math.PI * 2);
+        ctx2.fillStyle = warnCol; ctx2.fill();
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '9.5px monospace';
+        ctx2.fillText('100%', rx + 8, plotY + 8);
+        ctx2.fillText('0%', rx + 18, plotY + plotH);
+        ctx2.fillText('Infill ' + infillPct + '% → Core E/Es ' + (res.cellularStiffnessRatio * 100).toFixed(1) + '% | Time ' + res.timeFactorVs02mm.toFixed(2) + '×', plotX, plotY + plotH + 14);
+
+        // Material Warp Risk Comparison Bars (PLA vs PETG vs ABS)
+        var barTop = plotY + plotH + 26;
+        var maxBarW = Math.max(50, rW - 102);
+        res.materialComparison.forEach(function (mc, idx) {
+          var by = barTop + idx * 19;
+          var isActive = mc.materialId === materialId;
+          ctx2.fillStyle = isActive ? ink : muted;
+          ctx2.font = (isActive ? 'bold ' : '') + '10px monospace';
+          ctx2.fillText(mc.materialId, rx + 10, by + 10);
+          var bw = Math.max(4, (mc.warpRiskIndex / 100) * maxBarW);
+          ctx2.fillStyle = mc.warpClass === 'low' ? goodCol : (mc.warpClass === 'moderate' ? warnCol : badCol);
+          ctx2.fillRect(rx + 48, by + 1, bw, 11);
+          ctx2.fillStyle = ink;
+          ctx2.fillText(Math.round(mc.warpRiskIndex) + '/100', rx + 54 + bw, by + 10);
+        });
+      }
+
+      draw(animT);
+
+      function tick(ts) {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = 0;
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        animT = (animT + dt * 0.45) % 1;
+        draw(animT);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      if (playing && !reduced && typeof requestAnimationFrame === 'function') {
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVis() {
+        if (typeof document !== 'undefined' && document.hidden) lastTs = 0;
+      }
+      var visTarget = typeof document !== 'undefined' ? document : null;
+      if (visTarget && typeof visTarget.addEventListener === 'function') {
+        visTarget.addEventListener('visibilitychange', onVis);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function () { draw(animT); });
+        ro.observe(wrap || cv);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (visTarget && typeof visTarget.removeEventListener === 'function') {
+          visTarget.removeEventListener('visibilitychange', onVis);
+        }
+        if (ro) ro.disconnect();
+      };
+    }, [res, playing, overhangDeg, infillPct, materialId, isContrast, isDark, propReduced]);
+
+    var toggleSonify = function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setDescOpen(true);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying('pl-fdm-stiffness')) {
+        if (ga.stop) ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(graphSeries, {});
+      if (plan) {
+        setSonifying(true);
+        var hd = ga.playPlan(plan, { key: 'pl-fdm-stiffness', onEnd: function () { setSonifying(false); } });
+        if (!hd) setSonifying(false);
+      }
+    };
+
+    var astCard = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+    var cardBg = isContrast ? '#000000' : (isDark ? ((astCard && astCard.card) || '#0f172a') : ((astCard && astCard.card) || '#ffffff'));
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#334155' : '#94a3b8');
+    var textCol = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var subCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? '#ffff00' : (active ? '#22d3ee' : '#475569')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#0e7490' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#ffffff' : textCol)
+      };
+    };
+
+    return el('section', {
+      'data-printlab-fdm-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 16, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 16, marginTop: 12 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h2', { id: headingId, style: { margin: 0, fontSize: 16, fontWeight: 900, color: textCol } }, 'FDM Overhang Geometry, Gibson-Ashby Infill & Thermal Warp Lab'),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          'Support ' + Math.round(res.overhang.supportedPct) + '% · Core E/Es ' + (res.cellularStiffnessRatio * 100).toFixed(1) + '% · Warp ' + Math.round(res.warpRiskIndex) + '/100')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        ['PLA', 'PETG', 'ABS'].map(function (mId) {
+          var on = materialId === mId;
+          return el('button', { key: mId, type: 'button', 'data-printlab-fdm-mat': mId, 'aria-pressed': on ? 'true' : 'false', style: btnStyle(on), onClick: function () { setMaterialId(mId); } }, mId);
+        }),
+        [
+          { id: 'draft', label: 'Fast Draft (0.28mm)', oh: 35, lh: 0.28, inf: 15, span: 80, mat: 'PLA' },
+          { id: 'detail', label: 'Fine Overhang (0.12mm)', oh: 55, lh: 0.12, inf: 25, span: 70, mat: 'PLA' },
+          { id: 'strong', label: 'Structural ABS Span', oh: 40, lh: 0.20, inf: 60, span: 180, mat: 'ABS' }
+        ].map(function (pr) {
+          return el('button', {
+            key: pr.id, type: 'button', 'data-printlab-fdm-preset': pr.id, style: btnStyle(false),
+            onClick: function () { setOverhangDeg(pr.oh); setLayerHeightMm(pr.lh); setInfillPct(pr.inf); setPartSpanMm(pr.span); setMaterialId(pr.mat); }
+          }, pr.label);
+        }),
+        el('button', { type: 'button', style: btnStyle(playing), onClick: function () { setPlaying(function (p) { return !p; }); } }, playing ? 'Pause Layers' : 'Animate Layers'),
+        el('button', { type: 'button', 'data-printlab-fdm-describe': 'true', 'aria-pressed': descOpen ? 'true' : 'false', style: btnStyle(descOpen), onClick: function () { setDescOpen(function (o) { return !o; }); } }, descOpen ? 'Hide Graph Summary' : 'Describe Graph'),
+        el('button', { type: 'button', 'data-printlab-fdm-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', style: btnStyle(sonifying), onClick: toggleSonify }, sonifying ? 'Stop Audio Curve' : 'Sonify Stiffness')
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-printlab-fdm-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: ohId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Overhang Angle: ' + overhangDeg + '°'),
+          el('input', { id: ohId, type: 'range', min: 0, max: 75, step: 5, value: overhangDeg, onChange: function (e) { setOverhangDeg(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: lhId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Layer Height: ' + layerHeightMm.toFixed(2) + ' mm'),
+          el('input', { id: lhId, type: 'range', min: 0.08, max: 0.32, step: 0.04, value: layerHeightMm, onChange: function (e) { setLayerHeightMm(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: infId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Infill Density: ' + infillPct + '%'),
+          el('input', { id: infId, type: 'range', min: 0, max: 100, step: 5, value: infillPct, onChange: function (e) { setInfillPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: spanId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Part Base Span: ' + partSpanMm + ' mm'),
+          el('input', { id: spanId, type: 'range', min: 20, max: 220, step: 10, value: partSpanMm, onChange: function (e) { setPartSpanMm(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, 'data-printlab-fdm-description': 'true', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        'Nozzle 0.40 mm → ' + (res.needsSupports ? 'Supports recommended above ' + res.criticalOverhangDeg.toFixed(0) + '°' : 'Self-supporting staircase overlap') +
+        ' · Relative print time ' + res.timeFactorVs02mm.toFixed(2) + '× (~' + Math.round(res.estimatedPrintMinutes) + ' min) · ' +
+        materialId + ' warp risk ' + Math.round(res.warpRiskIndex) + '/100 (' + res.warpClass + '). ' +
+        (descOpen ? ('Graph summary: ' + graphDesc) : '')
+      )
+    );
+  }
+
+  var __alloPrintLabPure = Object.freeze({
+    analyzeFdmPrintPhysics: analyzeFdmPrintPhysics,
+    PrintLabFdmPhysicsCanvas: PrintLabFdmPhysicsCanvas,
+    clampedDpr: _plClampedDpr
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloPrintLabPure = __alloPrintLabPure;
+  }
+
   // Compare human-entered slicer outputs. These numbers never authorize a quote.
   function compareSlicerPlans(input) {
     input = input || {};
@@ -720,7 +1242,7 @@
             teardown();
             setTimeout(function () { if (canvas.isConnected) { setGlLost(true); setStatus('failed'); } }, 0);
           });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setPixelRatio(_plClampedDpr());
           var isContrastView = !!props.isContrast;
           renderer.setClearColor(isContrastView ? 0x000000 : 0x060e1c, 1);
           if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
@@ -1199,12 +1721,13 @@
           }
           function resize() {
             if (!renderer || !alive) return;
+            renderer.setPixelRatio(_plClampedDpr());
             var width = Math.max(1, canvas.clientWidth || 560), height = Math.max(1, canvas.clientHeight || 360);
             renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix();fitCamera();
           }
           resize();
           if (typeof ResizeObserver === 'function') { resizeObserver = new ResizeObserver(resize); resizeObserver.observe(canvas); }
-          var prefersReducedMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var prefersReducedMotion = _plIsReducedMotion(props.reduceMotion);
           var animStart = performance.now();
           function renderOnce() {
             if (!alive || !renderer || document.hidden) return;
@@ -1818,10 +2341,12 @@
     geometryWorldPrinterFit: geometryWorldPrinterFit,
     geometryWorldScaleRecommendation: geometryWorldScaleRecommendation,
     geometryWorldOrientationAdvice: geometryWorldOrientationAdvice,
-    plBedFitFrame: plBedFitFrame, plBedFitText: plBedFitText, plSliceFrame: plSliceFrame, plGramsSplit: plGramsSplit, plCompareBars: plCompareBars, plCubeScale: plCubeScale
+    plBedFitFrame: plBedFitFrame, plBedFitText: plBedFitText, plSliceFrame: plSliceFrame, plGramsSplit: plGramsSplit, plCompareBars: plCompareBars, plCubeScale: plCubeScale,
+    analyzeFdmPrintPhysics: analyzeFdmPrintPhysics
   };
 
   window.StemLab.registerTool('printLab', {
+    themeMode: 'native',
     icon: '🖨️',
     label: 'Print Lab',
     desc: 'Design or import a 3D model, inspect it against a school printer profile, compare material tradeoffs, and prepare a staff-review handoff.',
@@ -3814,6 +4339,12 @@
             h('div', { className: 'mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3' }, MATERIALS.map(function (item) { return h('button', { key: item.id, type: 'button', onClick: function () { if (item.id !== materialId) invalidateManufacturingEvidence({ clearReport: false, clearRepair: false }); setMaterialId(item.id); persist({ materialId: item.id }); }, 'aria-pressed': materialId === item.id ? 'true' : 'false', className: 'min-h-[150px] rounded-2xl border p-4 text-left ' + (materialId === item.id ? 'border-cyan-300 bg-cyan-950/50' : 'border-slate-700 bg-slate-950') }, h('span', { className: 'block text-base font-black text-white' }, item.name), h('span', { className: 'mt-2 block text-xs leading-5 text-slate-200' }, item.summary), h('span', { className: 'mt-2 block text-[0.6875rem] leading-5 text-amber-100' }, item.lifecycle)); }))
           ),
           strengthAndWastePanel(),
+          h(PrintLabFdmPhysicsCanvas, {
+            React: React,
+            isDark: !isContrast,
+            isContrast: isContrast,
+            reduceMotion: !!(ctx && ctx.reduceMotion)
+          }),
           h('section', { className:'rounded-2xl border border-cyan-700 bg-slate-900 p-4', 'aria-label':__alloT('stem.printlab.nextPrintStep', 'Next print step'), 'data-print-next-step':'materials' },
             h('p', { className:'text-sm leading-6 text-slate-200' }, 'Selected filament: ' + chosenMaterial.name + '. ' + (!report || report.status === 'FAIL' ? 'Check the model and resolve blocking findings before preparing print files.' : 'Continue to prepare your STL and review package. This does not start a printer.')),
             h('button', { type:'button', onClick:function(){chooseTab(!report || report.status === 'FAIL' ? 'Preflight' : 'Submit');}, className:'mt-3 min-h-[44px] w-full rounded-xl bg-cyan-700 px-4 text-sm font-black text-white' }, !report || report.status === 'FAIL' ? 'Return to Preflight' : 'Continue to Submit')

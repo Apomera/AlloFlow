@@ -609,7 +609,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
       h('div',panelProps('explore'),h(UniverseFlightInViewDestinations,props)),
       h('div',panelProps('compose'),
       h('div',{className:'uf-inview-display'},
-        h('h4',null,label('view_settings','View settings')),
+        h('details',{className:'univ-inspector-drawer',open:true},
+          h('summary',null,label('view_settings','View settings')),
         h('label',{htmlFor:'uf-inview-fov'},label('fov','Field of view')+' · '+props.fov+'°'),
         h('input',{id:'uf-inview-fov',type:'range',min:10,max:100,step:1,value:props.fov,disabled:!props.ready,'aria-valuetext':__alloFill(__alloT('stem.universe.a11y_degrees', '{fov} degrees'), { fov: props.fov }),onChange:function(e){props.onFov(Number(e.target.value));}}),
         h('label',{htmlFor:'uf-inview-exposure'},label('exposure','Display exposure')+' · '+number(props.exposure)+'×'),
@@ -619,7 +620,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
         h('select',{id:'uf-inview-quality',value:props.quality,disabled:!props.ready,onChange:function(e){props.onQuality(e.target.value);}},
           h('option',{value:'auto'},label('quality_auto','Balanced')),h('option',{value:'low'},label('quality_low','Lower resolution')),h('option',{value:'high'},label('quality_high','Sharper view'))),
         h('p',{className:'uf-note'},label('camera_settings_note','Zoom and exposure change the display, not the travel speed or physics. Lower resolution can help on slower devices.')),
-        button(label('reset_camera','Reset view settings'),props.onResetDisplay,{disabled:!props.ready})),
+        button(label('reset_camera','Reset view settings'),props.onResetDisplay,{disabled:!props.ready}))),
       h(UniverseFlightCompositionControls,{React:props.React,label:label,ready:props.ready,compact:true,targetName:props.targetName,coincident:props.coincident,framing:props.framing,grid:props.grid,onGrid:props.onGrid,onFrame:props.onFrame,onUndo:props.onUndoFrame}),
       button(label('save_image','Save image'),props.onSaveImage,{disabled:!props.ready,className:'uf-inview-save'}),
       h('section',{id:'uf-inview-field-notes',className:'uf-inview-field-notes','aria-labelledby':'uf-inview-notes-title'},
@@ -2200,7 +2201,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                 h('div',null,h('dt',null,label('doppler','Forward frequency multiplier')),h('dd',null,number(doppler)+'×')))),
             mode==='relativity'&&h('p',{className:'uf-light-rule'},label('light_rule','You never catch light. A local experiment aboard the traveler still measures light at 299,792,458 m/s.')),
             chart&&h(UniverseFlightChart,{React:React,data:chart,label:label,number:number,targetId:targetId,onSelect:chooseTarget,onPlane:setChartPlane}),
-            h('details',{className:'uf-view-settings'},h('summary',null,label('view_settings','View settings')),
+            h('details',{className:'uf-view-settings univ-inspector-drawer'},h('summary',null,label('view_settings','View settings')),
               h('label',{htmlFor:'uf-fov'},label('fov','Field of view')+' · '+fov+'°'),
               h('input',{id:'uf-fov',type:'range',min:10,max:100,step:1,value:fov,onChange:function(e){setLens(Number(e.target.value));},'aria-valuetext':__alloFill(__alloT('stem.universe.a11y_degrees', '{fov} degrees'), { fov: fov })}),
               h('div',{className:'uf-scale-ends'},h('span',null,label('zoom_in','Zoom in')),h('span',null,label('wide_angle','Wide angle'))),
@@ -4309,12 +4310,475 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
 
   try { window.__universePure = { COSMIC_QUIZ: COSMIC_QUIZ, QUIZ_PER_ATTEMPT: QUIZ_PER_ATTEMPT, quizRng: quizRng, quizShuffle: quizShuffle, quizDeck: quizDeck, quizView: quizView, universeWebEdges: universeWebEdges, UNIVERSE_STOP_AGES: UNIVERSE_STOP_AGES, UNIVERSE_MOMENTS: UNIVERSE_MOMENTS, UNIVERSE_SEGMENTS: UNIVERSE_SEGMENTS, universeStoryAge: universeStoryAge, universeStoryPosition: universeStoryPosition, universeStoryMoment: universeStoryMoment, universeSceneClock: universeSceneClock, universeSpanLabel: universeSpanLabel, universeAgeLabel: universeAgeLabel, universeAgeSentence: universeAgeSentence, universeCalendarLabel: universeCalendarLabel, UNIVERSE_PLAYBACK_LEGS: UNIVERSE_PLAYBACK_LEGS, universePlaybackClock: universePlaybackClock, universePlaybackAt: universePlaybackAt, UNIVERSE_SCENE_KINDS: UNIVERSE_SCENE_KINDS, universeSceneKinds: universeSceneKinds, universeSceneField: universeSceneField, universeSceneHit: universeSceneHit, universeLandmarkScience: universeLandmarkScience, universeFlightLightMultiple: universeFlightLightMultiple, universeScaleFactor: universeScaleFactor, universeConditions: universeConditions, universeConditionLabels: universeConditionLabels, universeBigNumber: universeBigNumber, UNIVERSE_PREDICTIONS: UNIVERSE_PREDICTIONS, universePredictionOrder: universePredictionOrder, UNIVERSE_ORDER_EVENTS: UNIVERSE_ORDER_EVENTS, universeOrderRound: universeOrderRound, universeRedshiftAtHubbleDistance: universeRedshiftAtHubbleDistance, universeAgeAtScale: universeAgeAtScale, UNIVERSE_FERMI_KINDS: UNIVERSE_FERMI_KINDS, UNIVERSE_MYSTERY_TESTS: UNIVERSE_MYSTERY_TESTS, UNIVERSE_MULTIVERSE_TESTS: UNIVERSE_MULTIVERSE_TESTS, universeSortScore: universeSortScore, UNIVERSE_SUN_WATTS: UNIVERSE_SUN_WATTS, UNIVERSE_ENERGY_LADDER: UNIVERSE_ENERGY_LADDER, universeEnergyLabel: universeEnergyLabel, universeSunTime: universeSunTime, UNIVERSE_ENERGY_PREDICTION: UNIVERSE_ENERGY_PREDICTION, UNIVERSE_MOON_DEG: UNIVERSE_MOON_DEG, universeAngularSizeDeg: universeAngularSizeDeg, universeMoonCompare: universeMoonCompare, UNIVERSE_NURSERY_PREDICTION: UNIVERSE_NURSERY_PREDICTION, universeRough: universeRough, universeLengthLabel: universeLengthLabel, universeParallax: universeParallax, UNIVERSE_PARALLAX_STARS: UNIVERSE_PARALLAX_STARS, UNIVERSE_CANDLE_PREDICTION: UNIVERSE_CANDLE_PREDICTION, universeTelescope: universeTelescope, UNIVERSE_TELESCOPE_PRESETS: UNIVERSE_TELESCOPE_PRESETS, UNIVERSE_TELESCOPE_PREDICTION: UNIVERSE_TELESCOPE_PREDICTION, universeHorizon: universeHorizon, universeDensityLabel: universeDensityLabel, UNIVERSE_HORIZON_PRESETS: UNIVERSE_HORIZON_PRESETS, UNIVERSE_HORIZON_PREDICTION: UNIVERSE_HORIZON_PREDICTION, universeRotation: universeRotation, UNIVERSE_ROTATION_POINTS: UNIVERSE_ROTATION_POINTS, universeRotationFit: universeRotationFit, universeDarkRatio: universeDarkRatio, UNIVERSE_ROTATION_PREDICTION: UNIVERSE_ROTATION_PREDICTION, UNIVERSE_ELEMENT_SOURCES: UNIVERSE_ELEMENT_SOURCES, UNIVERSE_BODY_ELEMENTS: UNIVERSE_BODY_ELEMENTS, universeBodyByOrigin: universeBodyByOrigin, UNIVERSE_CALENDAR_EVENTS: UNIVERSE_CALENDAR_EVENTS, universeCalendarDay: universeCalendarDay, universeDayName: universeDayName, universeCalendarMiss: universeCalendarMiss, UNIVERSE_ESTIMATES: UNIVERSE_ESTIMATES, universeEstimateMiss: universeEstimateMiss, UNIVERSE_GALAXY_KINDS: UNIVERSE_GALAXY_KINDS, UNIVERSE_GALAXY_SPECIMENS: UNIVERSE_GALAXY_SPECIMENS, UNIVERSE_SN_HUNT: UNIVERSE_SN_HUNT, UNIVERSE_SN_SPECTRUM_PREDICTION: UNIVERSE_SN_SPECTRUM_PREDICTION, UNIVERSE_HR_STARS: UNIVERSE_HR_STARS, UNIVERSE_HR_NAMED: UNIVERSE_HR_NAMED, universeHRPoint: universeHRPoint, universeStarColor: universeStarColor, universeLensImages: universeLensImages, universeLensMagnification: universeLensMagnification, universeAirOpacity: universeAirOpacity, universeComovingGly: universeComovingGly, UNIVERSE_JOURNEY_SOURCES: UNIVERSE_JOURNEY_SOURCES, universeLightJourney: universeLightJourney, UNIVERSE_ZOOM_LEVELS: UNIVERSE_ZOOM_LEVELS, UNIVERSE_COMPOSITION: UNIVERSE_COMPOSITION, UNIVERSE_ORDINARY_SPLIT: UNIVERSE_ORDINARY_SPLIT, universePlanck: universePlanck, universeWienPeakNm: universeWienPeakNm, universeBlackbodyRGB: universeBlackbodyRGB, universeSpectralClass: universeSpectralClass, universeWavelengthBand: universeWavelengthBand, UNIVERSE_STARLIGHT_PRESETS: UNIVERSE_STARLIGHT_PRESETS, UNIVERSE_STARLIGHT_PREDICTION: UNIVERSE_STARLIGHT_PREDICTION, universeYearOf: universeYearOf, UNIVERSE_HYDROGEN_LINES: UNIVERSE_HYDROGEN_LINES, UNIVERSE_LINESHIFT_PRESETS: UNIVERSE_LINESHIFT_PRESETS, UNIVERSE_LINESHIFT_PREDICTION: UNIVERSE_LINESHIFT_PREDICTION, universeHabitableZone: universeHabitableZone, universeStarlight: universeStarlight, universeZoneOf: universeZoneOf, universeYearDays: universeYearDays, UNIVERSE_HZ_STARS: UNIVERSE_HZ_STARS, UNIVERSE_HZ_PREDICTION: UNIVERSE_HZ_PREDICTION, universeJump: universeJump, universeDrakeChain: universeDrakeChain, universeNeighbourLy: universeNeighbourLy, universeGyrLabel: universeGyrLabel, UNIVERSE_PLANET_SIZES: UNIVERSE_PLANET_SIZES, UNIVERSE_EARTH_ERAS: UNIVERSE_EARTH_ERAS, universeEarthEra: universeEarthEra, universeAgoLabel: universeAgoLabel, UNIVERSE_WHATIF_ICONS: UNIVERSE_WHATIF_ICONS, universeWhatIfState: universeWhatIfState, universeWhatIfOpen: universeWhatIfOpen, UNIVERSE_DANGER_RANGES: UNIVERSE_DANGER_RANGES, UNIVERSE_DANGER_LANDMARKS: UNIVERSE_DANGER_LANDMARKS, universeDiscShare: universeDiscShare, universePercentLabel: universePercentLabel, UNIVERSE_SUN_STAGES: UNIVERSE_SUN_STAGES, UNIVERSE_SUN_PLANETS: UNIVERSE_SUN_PLANETS, universeSunPlanets: universeSunPlanets, universeHubbleSphereMpc: universeHubbleSphereMpc, universeReadableInk: universeReadableInk, universeContrast: universeContrast }; } catch (_e) {}
 
+  // ── Pure Friedmann-Lemaitre Cosmological Expansion RK4 ODE Solver (Wave 7) ──
+  var FRIEDMANN_H0_TO_GYR_INV = 1 / 977.79222168;
+  var COSMOLOGY_PRESETS = Object.freeze([
+    Object.freeze({ id: 'lcdm', label: 'ΛCDM (Our Universe)', omegaM: 0.315, omegaL: 0.685, omegaR: 0.000092, H0: 67.4 }),
+    Object.freeze({ id: 'eds', label: 'Einstein–de Sitter', omegaM: 1.0, omegaL: 0.0, omegaR: 0.0, H0: 67.4 }),
+    Object.freeze({ id: 'coasting', label: 'Coasting (Milne)', omegaM: 0.0, omegaL: 0.0, omegaR: 0.0, H0: 67.4 }),
+    Object.freeze({ id: 'crunch', label: 'Big Crunch (Closed)', omegaM: 2.4, omegaL: 0.0, omegaR: 0.0, H0: 67.4 })
+  ]);
+
+  function simulateFriedmannCosmology(input) {
+    var cfg = input && typeof input === 'object' ? input : {};
+    var omegaM = Math.max(0, Math.min(5, Number.isFinite(Number(cfg.omegaM)) ? Number(cfg.omegaM) : 0.315));
+    var omegaL = Math.max(-2, Math.min(3, Number.isFinite(Number(cfg.omegaL)) ? Number(cfg.omegaL) : 0.685));
+    var omegaR = Math.max(0, Math.min(0.5, Number.isFinite(Number(cfg.omegaR)) ? Number(cfg.omegaR) : 0.000092));
+    var H0 = Math.max(20, Math.min(150, Number.isFinite(Number(cfg.H0)) ? Number(cfg.H0) : 67.4));
+    var omegaK = 1 - (omegaM + omegaL + omegaR);
+    var H0Gyr = H0 * FRIEDMANN_H0_TO_GYR_INV;
+    var hubbleTimeGyr = 1 / H0Gyr;
+
+    // Integrate lookback time from Big Bang (u=0 -> a=0) to today (u=1 -> a=1) with a = u^2 via Simpson/RK4
+    function dtdu(u) {
+      if (u <= 0) return 0;
+      var u2 = u * u, u4 = u2 * u2, u8 = u4 * u4;
+      var rad = omegaR + omegaM * u2 + omegaK * u4 + omegaL * u8;
+      if (rad <= 1e-12) return NaN;
+      return (2 * u * u2) / (H0Gyr * Math.sqrt(rad));
+    }
+
+    var N = 320, du = 1 / N;
+    var pastLookback = [];
+    var bounced = false;
+    var bounceScale = 0;
+    var lookbackAccum = 0;
+    for (var i = N - 1; i >= 0; i--) {
+      var u1 = (i + 1) * du;
+      var u0 = i * du;
+      var um = 0.5 * (u0 + u1);
+      var k1 = dtdu(u1), k2 = dtdu(um), k4 = dtdu(u0);
+      if (!Number.isFinite(k1) || !Number.isFinite(k2) || !Number.isFinite(k4)) {
+        bounced = true;
+        bounceScale = u1 * u1;
+        break;
+      }
+      lookbackAccum += (du / 6) * (k1 + 4 * k2 + k4);
+      if (i % 8 === 0) {
+        pastLookback.push({ lookbackGyr: lookbackAccum, a: u0 * u0 });
+      }
+    }
+    var ageGyr = lookbackAccum;
+    var pastSamples = [];
+    for (var pIdx = pastLookback.length - 1; pIdx >= 0; pIdx--) {
+      var pt = pastLookback[pIdx];
+      var tPast = Math.max(0, ageGyr - pt.lookbackGyr);
+      var aPast = pt.a;
+      pastSamples.push({ tGyr: Math.round(tPast * 1000) / 1000, tRelGyr: Math.round((tPast - ageGyr) * 1000) / 1000, a: Math.round(aPast * 10000) / 10000 });
+    }
+    pastSamples.push({ tGyr: Math.round(ageGyr * 1000) / 1000, tRelGyr: 0, a: 1 });
+
+    // Forward RK4 integration of coupled 2nd-order Friedmann system: da/dt = v, dv/dt = H0^2(-Or a^-3 - 0.5 Om a^-2 + Ol a)
+    function acc(aVal) {
+      var safeA = Math.max(0.002, aVal);
+      return H0Gyr * H0Gyr * (-omegaR / (safeA * safeA * safeA) - 0.5 * omegaM / (safeA * safeA) + omegaL * safeA);
+    }
+
+    var a = 1, v = H0Gyr, t = ageGyr;
+    var dt = 0.1;
+    var maxScaleFactor = 1;
+    var turnaroundTimeGyr = null;
+    var collapsed = false;
+    var crunchTimeGyr = null;
+    var futureSamples = [];
+    var maxSteps = 2200;
+
+    for (var step = 0; step < maxSteps; step++) {
+      var k1a = v, k1v = acc(a);
+      var a2 = a + 0.5 * dt * k1a, v2 = v + 0.5 * dt * k1v;
+      if (a2 <= 0.005) { collapsed = true; crunchTimeGyr = t + 0.5 * dt; futureSamples.push({ tGyr: Math.round(crunchTimeGyr * 1000) / 1000, tRelGyr: Math.round((crunchTimeGyr - ageGyr) * 1000) / 1000, a: 0 }); break; }
+      var k2a = v2, k2v = acc(a2);
+      var a3 = a + 0.5 * dt * k2a, v3 = v + 0.5 * dt * k2v;
+      if (a3 <= 0.005) { collapsed = true; crunchTimeGyr = t + 0.5 * dt; futureSamples.push({ tGyr: Math.round(crunchTimeGyr * 1000) / 1000, tRelGyr: Math.round((crunchTimeGyr - ageGyr) * 1000) / 1000, a: 0 }); break; }
+      var k3a = v3, k3v = acc(a3);
+      var a4 = a + dt * k3a, v4 = v + dt * k3v;
+      if (a4 <= 0.005) { collapsed = true; crunchTimeGyr = t + dt; futureSamples.push({ tGyr: Math.round(crunchTimeGyr * 1000) / 1000, tRelGyr: Math.round((crunchTimeGyr - ageGyr) * 1000) / 1000, a: 0 }); break; }
+      var k4a = v4, k4v = acc(a4);
+      var na = a + (dt / 6) * (k1a + 2 * k2a + 2 * k3a + k4a);
+      var nv = v + (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+
+      if (v >= 0 && nv < 0 && turnaroundTimeGyr === null) {
+        turnaroundTimeGyr = t + dt * (v / Math.max(1e-9, v - nv));
+        maxScaleFactor = Math.max(maxScaleFactor, a, na);
+      }
+      t += dt;
+      a = na;
+      v = nv;
+      if (a > maxScaleFactor) maxScaleFactor = a;
+      if (a <= 0.005) {
+        collapsed = true;
+        crunchTimeGyr = t;
+        futureSamples.push({ tGyr: Math.round(t * 1000) / 1000, tRelGyr: Math.round((t - ageGyr) * 1000) / 1000, a: 0 });
+        break;
+      }
+      if (step % 5 === 0) {
+        futureSamples.push({ tGyr: Math.round(t * 1000) / 1000, tRelGyr: Math.round((t - ageGyr) * 1000) / 1000, a: Math.round(a * 10000) / 10000 });
+      }
+      if (a > 6.5 || (t - ageGyr) > 45 && !turnaroundTimeGyr) {
+        if (omegaL <= 0 && omegaM > 1) {
+          // Keep integrating high-mass closed models up to collapse
+          if (t - ageGyr > 210) break;
+        } else {
+          break;
+        }
+      }
+    }
+
+    var q0 = 0.5 * omegaM + omegaR - omegaL;
+    var fate = 'decelerating';
+    if (collapsed) fate = 'big-crunch';
+    else if (bounced) fate = 'bounce';
+    else if (omegaL > 0.01 && (q0 < 0 || a > 2.5)) fate = 'accelerating';
+    else if (Math.abs(omegaM) < 0.02 && Math.abs(omegaL) < 0.02 && Math.abs(omegaR) < 0.02) fate = 'coasting';
+    else if (Math.abs(omegaM - 1) < 0.03 && Math.abs(omegaL) < 0.02) fate = 'einstein-de-sitter';
+
+    var fateLabel = fate === 'big-crunch' ? 'Big Crunch (Closed Recollapse)'
+      : fate === 'accelerating' ? 'Accelerating Expansion (Λ-Dominated)'
+      : fate === 'coasting' ? 'Coasting Expansion (Milne)'
+      : fate === 'einstein-de-sitter' ? 'Einstein–de Sitter (Flat Matter)'
+      : fate === 'bounce' ? 'Cosmic Bounce (No Singularity)'
+      : 'Decelerating Expansion';
+
+    return {
+      params: { omegaM: omegaM, omegaL: omegaL, omegaR: omegaR, omegaK: Math.round(omegaK * 10000) / 10000, H0: H0 },
+      ageGyr: Math.round(ageGyr * 1000) / 1000,
+      hubbleTimeGyr: Math.round(hubbleTimeGyr * 1000) / 1000,
+      q0: Math.round(q0 * 10000) / 10000,
+      fate: fate,
+      fateLabel: fateLabel,
+      collapsed: collapsed,
+      bounced: bounced,
+      bounceScaleFactor: bounced ? Math.round(bounceScale * 10000) / 10000 : 0,
+      maxScaleFactor: Math.round(maxScaleFactor * 1000) / 1000,
+      turnaroundTimeGyr: turnaroundTimeGyr != null ? Math.round(turnaroundTimeGyr * 100) / 100 : null,
+      crunchTimeGyr: crunchTimeGyr != null ? Math.round(crunchTimeGyr * 100) / 100 : null,
+      samples: pastSamples.concat(futureSamples)
+    };
+  }
+
+  try {
+    window.__alloUniverseCosmology = Object.freeze({
+      H0_TO_GYR_INV: FRIEDMANN_H0_TO_GYR_INV,
+      COSMOLOGY_PRESETS: COSMOLOGY_PRESETS,
+      simulateFriedmannCosmology: simulateFriedmannCosmology
+    });
+  } catch (_ce) {}
+
+  function UniverseFriedmannCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var isDark = !!props.isDark;
+    var isContrast = !!props.isContrast;
+    var announceToSR = props.announceToSR;
+
+    var omState = React.useState(0.315);
+    var omegaM = omState[0], setOmegaM = omState[1];
+    var olState = React.useState(0.685);
+    var omegaL = olState[0], setOmegaL = olState[1];
+    var orState = React.useState(0.0001);
+    var omegaR = orState[0], setOmegaR = orState[1];
+    var h0State = React.useState(67.4);
+    var H0 = h0State[0], setH0 = h0State[1];
+    var stepIdxState = React.useState(-1);
+    var stepIdx = stepIdxState[0], setStepIdx = stepIdxState[1];
+    var gaSummaryState = React.useState('');
+    var gaSummary = gaSummaryState[0], setGaSummary = gaSummaryState[1];
+    var playingState = React.useState(false);
+    var gaPlaying = playingState[0], setGaPlaying = playingState[1];
+    var sizeState = React.useState({ w: 620, h: 270 });
+    var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+    var hostRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var sim = React.useMemo(function () {
+      return simulateFriedmannCosmology({ omegaM: omegaM, omegaL: omegaL, omegaR: omegaR, H0: H0 });
+    }, [omegaM, omegaL, omegaR, H0]);
+
+    var refLcdm = React.useMemo(function () {
+      return simulateFriedmannCosmology({ omegaM: 0.315, omegaL: 0.685, omegaR: 0.000092, H0: 67.4 });
+    }, []);
+
+    var gaPoints = React.useMemo(function () {
+      return (sim.samples || []).map(function (pt) {
+        return { x: pt.tGyr, y: pt.a, label: 't=' + pt.tGyr.toFixed(1) + ' Gyr, a=' + pt.a.toFixed(2) };
+      });
+    }, [sim]);
+
+    React.useEffect(function () {
+      var host = hostRef.current;
+      if (!host) return undefined;
+      var measure = function () {
+        var cw = Math.max(280, Math.min(820, Math.round(host.clientWidth || 620)));
+        var ch = Math.max(220, Math.min(310, Math.round(cw * 0.44)));
+        setCanvasSize(function (prev) { return (prev.w === cw && prev.h === ch) ? prev : { w: cw, h: ch }; });
+      };
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure);
+        ro.observe(host);
+        return function () { ro.disconnect(); };
+      }
+      window.addEventListener('resize', measure);
+      return function () { window.removeEventListener('resize', measure); };
+    }, []);
+
+    React.useEffect(function () {
+      var cvs = canvasRef.current;
+      if (!cvs) return;
+      var ctx2d = cvs.getContext ? cvs.getContext('2d') : null;
+      if (!ctx2d || typeof ctx2d.fillRect !== 'function' || typeof ctx2d.beginPath !== 'function') return;
+      var dpr = Math.max(1, Math.min(2.5, Number(window.devicePixelRatio) || 1));
+      var W = canvasSize.w, H = canvasSize.h;
+      cvs.width = Math.round(W * dpr);
+      cvs.height = Math.round(H * dpr);
+      cvs.setAttribute('data-univ-friedmann-dpr', String(dpr));
+      if (ctx2d.setTransform) ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var padL = 48, padR = 20, padT = 24, padB = 34;
+      var plotW = W - padL - padR;
+      var plotH = H - padT - padB;
+
+      ctx2d.fillStyle = isContrast ? '#000000' : '#081223';
+      ctx2d.fillRect(0, 0, W, H);
+
+      var maxT = Math.max(35, sim.crunchTimeGyr ? Math.min(120, sim.crunchTimeGyr * 1.08) : (sim.ageGyr + 26));
+      var maxA = Math.max(2.6, Math.min(5.0, sim.maxScaleFactor * 1.08));
+
+      function xOf(tVal) { return padL + Math.max(0, Math.min(1, tVal / maxT)) * plotW; }
+      function yOf(aVal) { return padT + plotH - Math.max(0, Math.min(1, aVal / maxA)) * plotH; }
+
+      // Grid lines
+      ctx2d.strokeStyle = isContrast ? 'rgba(255,255,0,0.22)' : 'rgba(148,163,184,0.18)';
+      ctx2d.lineWidth = 1;
+      for (var gx = 0; gx <= 4; gx++) {
+        var tv = (maxT * gx) / 4;
+        var xx = xOf(tv);
+        ctx2d.beginPath(); ctx2d.moveTo(xx, padT); ctx2d.lineTo(xx, padT + plotH); ctx2d.stroke();
+        ctx2d.fillStyle = isContrast ? '#ffff00' : '#94a3b8';
+        ctx2d.font = '600 10px ui-monospace, monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText(tv.toFixed(0) + ' Gyr', xx, padT + plotH + 15);
+      }
+      for (var gy = 0; gy <= 4; gy++) {
+        var av = (maxA * gy) / 4;
+        var yy = yOf(av);
+        ctx2d.beginPath(); ctx2d.moveTo(padL, yy); ctx2d.lineTo(padL + plotW, yy); ctx2d.stroke();
+        ctx2d.fillStyle = isContrast ? '#ffff00' : '#94a3b8';
+        ctx2d.textAlign = 'right';
+        ctx2d.fillText(av.toFixed(1), padL - 6, yy + 3);
+      }
+
+      // Reference LCDM dashed curve
+      ctx2d.strokeStyle = isContrast ? 'rgba(255,255,255,0.45)' : 'rgba(148,163,184,0.45)';
+      ctx2d.lineWidth = 1.5;
+      ctx2d.setLineDash([5, 4]);
+      ctx2d.beginPath();
+      refLcdm.samples.forEach(function (pt, idx) {
+        if (pt.tGyr > maxT || pt.a > maxA) return;
+        var px = xOf(pt.tGyr), py = yOf(pt.a);
+        if (idx === 0) ctx2d.moveTo(px, py); else ctx2d.lineTo(px, py);
+      });
+      ctx2d.stroke();
+      ctx2d.setLineDash([]);
+
+      // Active model a(t) curve
+      var curveCol = sim.collapsed
+        ? (isContrast ? '#ff00ff' : '#fb7185')
+        : (sim.fate === 'accelerating' ? (isContrast ? '#00ff00' : '#38bdf8') : (isContrast ? '#ffff00' : '#a78bfa'));
+      ctx2d.strokeStyle = curveCol;
+      ctx2d.lineWidth = 2.8;
+      ctx2d.beginPath();
+      var started = false;
+      sim.samples.forEach(function (pt) {
+        if (pt.tGyr > maxT || pt.a > maxA) return;
+        var px = xOf(pt.tGyr), py = yOf(pt.a);
+        if (!started) { ctx2d.moveTo(px, py); started = true; } else ctx2d.lineTo(px, py);
+      });
+      ctx2d.stroke();
+
+      // Today marker (t = ageGyr, a = 1)
+      var tx = xOf(sim.ageGyr), ty = yOf(1);
+      ctx2d.strokeStyle = isContrast ? '#00ff00' : 'rgba(52,211,153,0.65)';
+      ctx2d.lineWidth = 1.3;
+      ctx2d.setLineDash([3, 3]);
+      ctx2d.beginPath(); ctx2d.moveTo(tx, padT); ctx2d.lineTo(tx, padT + plotH); ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      ctx2d.fillStyle = isContrast ? '#00ff00' : '#34d399';
+      ctx2d.beginPath(); ctx2d.arc(tx, ty, 5.2, 0, Math.PI * 2); ctx2d.fill();
+      ctx2d.fillStyle = isContrast ? '#00ff00' : '#a7f3d0';
+      ctx2d.font = '700 10px ui-monospace, monospace';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('Today t0=' + sim.ageGyr.toFixed(2) + ' Gyr', Math.min(W - 140, tx + 7), Math.max(padT + 12, ty - 7));
+
+      // Stepped point highlight
+      if (stepIdx >= 0 && stepIdx < sim.samples.length) {
+        var sp = sim.samples[stepIdx];
+        if (sp.tGyr <= maxT && sp.a <= maxA) {
+          ctx2d.fillStyle = '#fbbf24';
+          ctx2d.beginPath(); ctx2d.arc(xOf(sp.tGyr), yOf(sp.a), 6.5, 0, Math.PI * 2); ctx2d.fill();
+        }
+      }
+
+      // Header text
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#e2e8f0';
+      ctx2d.font = '700 10px ui-monospace, monospace';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('FRIEDMANN SCALE FACTOR a(t) · SOLID = MODEL · DASHED = ΛCDM', padL, 14);
+      ctx2d.textAlign = 'center';
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#cbd5e1';
+      ctx2d.fillText('Cosmic Time t (Gyr)', padL + plotW / 2, H - 5);
+    }, [sim, refLcdm, stepIdx, canvasSize, isDark, isContrast]);
+
+    function getGraphAccess() {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var fallback = 'Friedmann scale factor a(t): ' + sim.fateLabel + ', age ' + sim.ageGyr.toFixed(2) + ' Gyr, q0 = ' + sim.q0.toFixed(2) + '.';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var desc = ga.describeGraph(gaPoints, { name: 'Friedmann scale factor a(t)', xLabel: 'Cosmic time (Gyr)', yLabel: 'Scale factor a(t)' });
+        var text = (desc && desc.text) ? desc.text : fallback;
+        setGaSummary(text);
+        if (typeof ga.announceNow === 'function') ga.announceNow(text, announceToSR);
+        else if (typeof announceToSR === 'function') announceToSR(text);
+      } else {
+        setGaSummary(fallback);
+        if (typeof announceToSR === 'function') announceToSR(fallback);
+      }
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaSummary('Audio sonification ready when GraphAccess audio is enabled.');
+        return;
+      }
+      if (gaPlaying || (typeof ga.isPlaying === 'function' && ga.isPlaying('universe-friedmann'))) {
+        if (typeof ga.stop === 'function') ga.stop();
+        setGaPlaying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaPoints, { name: 'Friedmann a(t)', xLabel: 'Time (Gyr)', yLabel: 'Scale factor a(t)' });
+      ga.playPlan(plan, { key: 'universe-friedmann', onEnd: function () { setGaPlaying(false); } });
+      setGaPlaying(true);
+    }
+
+    function handleStepKey(e) {
+      var ga = getGraphAccess();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaPoints,
+          index: stepIdx,
+          onMove: function (nextIdx) {
+            setStepIdx(nextIdx);
+            var p = gaPoints[nextIdx];
+            if (p) {
+              var txt = (typeof ga.pointText === 'function') ? ga.pointText(p) : p.label;
+              setGaSummary(txt);
+              if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+            }
+          }
+        });
+      }
+    }
+
+    var themePal = props.themePal || null;
+    var btnStyle = {
+      minHeight: 44,
+      padding: '8px 12px',
+      borderRadius: 9,
+      border: '1px solid ' + ((themePal && themePal.border) || 'var(--uni-edge, #64748b)'),
+      background: (themePal && themePal.panel) || 'var(--uni-panel, #1e293b)',
+      color: (themePal && themePal.ink) || 'var(--uni-ink, #f8fafc)',
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: 'pointer'
+    };
+
+    return h('section', {
+      'data-univ-friedmann-lab': 'true',
+      'aria-labelledby': 'univ-friedmann-title',
+      className: 'mt-4 rounded-xl border p-4',
+      style: {
+        background: (themePal && themePal.panel) || 'var(--uni-panel, #0f172a)',
+        borderColor: (themePal && themePal.border) || 'var(--uni-edge, #475569)',
+        color: (themePal && themePal.ink) || 'var(--uni-ink, #e2e8f0)'
+      }
+    },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 } },
+        h('div', null,
+          h('h3', { id: 'univ-friedmann-title', style: { margin: 0, fontSize: 17, fontWeight: 800 } }, 'Friedmann–Lemaître Expansion ODE Lab'),
+          h('p', { id: 'univ-friedmann-desc', style: { margin: '4px 0 0', fontSize: 12.5, opacity: 0.85 } }, 'RK4 integration of (ȧ/a)² = H₀²(Ωr a⁻⁴ + Ωm a⁻³ + Ωk a⁻² + ΩΛ). Compare ΛCDM, Einstein–de Sitter, Coasting, and Big Crunch universes.')
+        ),
+        h('span', { 'data-univ-friedmann-fate': sim.fate, style: { padding: '5px 10px', borderRadius: 999, border: '1px solid currentColor', fontSize: 12, fontWeight: 800 } }, sim.fateLabel)
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        COSMOLOGY_PRESETS.map(function (pr) {
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            style: btnStyle,
+            onClick: function () { setOmegaM(pr.omegaM); setOmegaL(pr.omegaL); setOmegaR(pr.omegaR); setH0(pr.H0); setStepIdx(-1); }
+          }, pr.label);
+        })
+      ),
+      h('div', { ref: hostRef, style: { width: '100%' } },
+        h('canvas', {
+          ref: canvasRef,
+          'data-univ-friedmann-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': 'univ-friedmann-title univ-friedmann-desc',
+          style: { display: 'block', width: '100%', height: canvasSize.h + 'px', borderRadius: 10 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-univ-ga-describe': 'true', style: btnStyle, onClick: handleDescribe }, 'Describe a(t) Curve'),
+        h('button', { type: 'button', 'data-univ-ga-sonify': 'true', style: btnStyle, onClick: handleSonify }, gaPlaying ? 'Stop Sonification' : 'Sonify Expansion Curve'),
+        h('button', { type: 'button', 'data-univ-ga-step': 'true', style: btnStyle, onKeyDown: handleStepKey, onClick: function () { setStepIdx(function (idx) { return (idx + 1) % Math.max(1, gaPoints.length); }); } }, 'Step Curve Points (Arrows)')
+      ),
+      gaSummary && h('p', { 'data-univ-ga-summary': 'true', role: 'status', style: { margin: '8px 0 0', fontSize: 12, fontWeight: 700 } }, gaSummary),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 8, marginTop: 10 } },
+        [
+          ['Age t₀', sim.ageGyr.toFixed(2) + ' Gyr'],
+          ['Curvature Ωk', sim.params.omegaK.toFixed(3)],
+          ['Deceleration q₀', sim.q0.toFixed(2)],
+          ['Max a(t)', sim.collapsed ? (sim.maxScaleFactor.toFixed(2) + ' (crunch ' + sim.crunchTimeGyr + ' Gyr)') : 'Expands']
+        ].map(function (kv) {
+          return h('div', { key: kv[0], style: { padding: 8, borderRadius: 8, border: '1px solid ' + ((themePal && themePal.border) || 'var(--uni-edge, #475569)') } },
+            h('div', { style: { fontSize: 11, opacity: 0.75, fontWeight: 700 } }, kv[0]),
+            h('div', { style: { fontSize: 13.5, fontWeight: 800, fontFamily: 'ui-monospace, monospace' } }, kv[1])
+          );
+        })
+      ),
+      h('details', { className: 'univ-inspector-drawer', open: true, style: { marginTop: 12 } },
+        h('summary', null, 'Cosmological Parameters (Ωm, ΩΛ, H₀, Ωr)'),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 10, paddingTop: 10 } },
+          h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700 } }, 'Matter Density Ωm (' + omegaM.toFixed(3) + ')',
+            h('input', { type: 'range', min: 0, max: 3.5, step: 0.005, value: omegaM, onChange: function (e) { setOmegaM(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700 } }, 'Dark Energy ΩΛ (' + omegaL.toFixed(3) + ')',
+            h('input', { type: 'range', min: -0.5, max: 1.5, step: 0.005, value: omegaL, onChange: function (e) { setOmegaL(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700 } }, 'Hubble Constant H₀ (' + H0.toFixed(1) + ' km/s/Mpc)',
+            h('input', { type: 'range', min: 50, max: 90, step: 0.2, value: H0, onChange: function (e) { setH0(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700 } }, 'Radiation Density Ωr (' + omegaR.toFixed(4) + ')',
+            h('input', { type: 'range', min: 0, max: 0.1, step: 0.0005, value: omegaR, onChange: function (e) { setOmegaR(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          )
+        )
+      )
+    );
+  }
+
   window.StemLab.registerTool('universe', {
     icon: '\uD83C\uDF20',
     label: "Universe Explorer",
     desc: "Journey through cosmic history, explore 3D star fields and galaxies, and investigate near-light-speed travel.",
     color: 'slate',
     category: 'science',
+    themeMode: 'native',
     questHooks: [
       { id: 'visit_5_epochs', label: 'Visit 5 cosmic epochs', icon: '🌠', check: function(d) { return (Array.isArray(d.visitedEpochIds) ? d.visitedEpochIds : Array.isArray(d.epochsVisited) ? d.epochsVisited : []).length >= 5; }, progress: function(d) { return (Array.isArray(d.visitedEpochIds) ? d.visitedEpochIds : Array.isArray(d.epochsVisited) ? d.epochsVisited : []).length + '/5'; } },
       { id: 'earn_50_rp', label: 'Earn 50 research points', icon: '⭐', check: function(d) { return (d.totalRP || 0) >= 50; }, progress: function(d) { return (d.totalRP || 0) + '/50 RP'; } },
@@ -9292,7 +9756,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
           }
           var UNIVERSE_VISUAL_POLISH_CSS = "[data-universe-tool]{--uni-edge:#bdcbe0;--uni-soft:#eaf0fa;--uni-accent:#4338ca;--uni-accent-soft:#edeaff;background:linear-gradient(145deg,#f8faff,#eff4fb 75%);border:1px solid #dce5f2;padding:22px;}\n[data-universe-tool][data-uni-theme=dark]{--uni-edge:#405370;--uni-soft:#17253b;--uni-accent:#c4b5fd;--uni-accent-soft:#28254d;background:linear-gradient(145deg,#0b1424,#101b2e 75%);border-color:#33445f;}\n[data-universe-tool] .uni-header{padding:16px 18px;margin-bottom:0;border-radius:18px;background:linear-gradient(115deg,#121c35,#1d2349 65%,#16354a)!important;box-shadow:0 6px 20px #09142616!important;}\n[data-universe-tool] .uni-brand-row{display:flex;flex-wrap:nowrap;gap:14px;align-items:center;}\n[data-universe-tool] .uni-brand-copy{flex:1;min-width:0!important;}\n[data-universe-tool] .uni-brand-copy h3{font-size:19px;font-weight:750;letter-spacing:-.02em;line-height:1.35;}\n[data-universe-tool] .uni-brand-copy>span{font-size:12px;}\n[data-universe-tool] .uni-brand-mark{width:42px;height:42px;display:grid;place-items:center;flex:none;border:1px solid #687b9b;border-radius:12px;background:#253354;color:#d6d4ff;}\n[data-universe-tool] .uni-header .uni-back-button{display:grid;place-items:center;width:40px;min-width:40px;min-height:44px;color:#eef2ff;}\n[data-universe-tool] .uni-header-status{margin-inline-start:auto;gap:8px;justify-content:flex-end;}\n[data-universe-tool] .uni-header-status>span{padding:5px 10px;font-size:11px;white-space:nowrap;}\n[data-universe-tool] .uni-header-status>span:first-child{color:#e2e8f0!important;}\n[data-universe-tool] .uni-orientation{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'intro utilities' 'path path';column-gap:20px;padding:24px 0 22px;}\n[data-universe-tool] .uni-orientation>div:first-child{grid-area:intro;}\n[data-universe-tool] .uni-orientation h2{font-size:clamp(23px,2.5vw,30px);letter-spacing:-.035em;font-weight:750;margin:6px 0 10px;max-width:760px;}\n[data-universe-tool] .uni-orientation p{font-size:13px;line-height:1.75;max-width:72ch;}\n[data-universe-tool] .uni-orientation .uni-eyebrow{color:#5c5984;font-size:10px!important;letter-spacing:.13em;}\n[data-universe-tool][data-uni-theme=dark] .uni-orientation .uni-eyebrow{color:#bcb6e7;}\n[data-universe-tool] .uni-utilities{grid-area:utilities;align-content:start;align-items:flex-start;justify-content:flex-end;max-width:170px;gap:6px;margin:0;}\n[data-universe-tool] .uni-utilities button{min-height:36px;padding:7px 10px;text-decoration:none;border:1px solid var(--uni-edge);border-radius:8px;background:var(--uni-panel);font-size:11px;}\n[data-universe-tool] .uni-utilities button:hover{border-color:var(--uni-accent);}\n[data-universe-tool] .uni-path{grid-area:path;margin-top:18px;gap:12px;}\n[data-universe-tool] .uni-path button{display:flex;align-items:center;gap:12px;text-align:start;padding:15px;border-radius:13px;border-color:var(--uni-edge);box-shadow:0 2px 6px #0d244608;}\n[data-universe-tool] .uni-path button:first-child{background:#4338ca;border-color:#4338ca;}\n[data-universe-tool] .uni-path-icon{display:grid!important;place-items:center;width:38px;height:38px;flex:none;background:var(--uni-accent-soft);color:var(--uni-accent);border-radius:11px;}\n[data-universe-tool] .uni-path button:first-child .uni-path-icon{background:#ffffff20;color:#fff;}\n[data-universe-tool] .uni-path-copy{min-width:0;flex:1;}\n[data-universe-tool] .uni-path-copy strong{font-size:14px;font-weight:750;}\n[data-universe-tool] .uni-path-copy>span{font-size:11px;line-height:1.5;margin-top:3px;}\n[data-universe-tool] .uni-path-arrow{opacity:.8;display:flex!important;}\n[data-universe-tool] .uni-observatory{gap:18px;}\n[data-universe-tool] .uni-visual-column>.uni-timeline{padding:16px 18px;border-radius:14px;box-shadow:0 2px 8px #15304c06;border-color:var(--uni-edge);}\n[data-universe-tool] .uni-timeline label{font-size:14px;font-weight:750;}\n[data-universe-tool] .uni-timeline-hint{font-size:11px;line-height:1.6;margin:9px 0;}\n[data-universe-tool] #universe-cosmic-time{appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;height:28px;min-width:48px;}\n[data-universe-tool] #universe-cosmic-time::-webkit-slider-runnable-track{height:7px;border-radius:9px;background:linear-gradient(to right,#6557da var(--uni-position),#7587a8 var(--uni-position));}\n[data-universe-tool] #universe-cosmic-time::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#5142bc;border:3px solid #fff;box-shadow:0 1px 4px #192d5155;margin-top:-7.5px;}\n[data-universe-tool] #universe-cosmic-time::-moz-range-track{height:7px;border-radius:9px;background:#b8c5db;}\n[data-universe-tool] #universe-cosmic-time::-moz-range-progress{height:7px;border-radius:9px;background:#6557da;}\n[data-universe-tool] #universe-cosmic-time::-moz-range-thumb{width:16px;height:16px;border:3px solid #fff;border-radius:50%;background:#5142bc;}\n[data-universe-tool] .uni-scene-toolbar{margin-top:12px;}\n[data-universe-tool] .uni-scene-toolbar .uni-eyebrow{font-size:10px!important;letter-spacing:.075em;}\n[data-universe-tool] .uni-scene-toolbar button{min-height:36px;border-radius:9px;font-size:11px;border-color:var(--uni-edge);}\n[data-universe-tool] .uni-step-controls{margin:10px 0;}\n[data-universe-tool] .uni-step-controls button{border-color:var(--uni-edge);border-radius:9px;padding:8px 12px;font-size:12px;}\n[data-universe-tool] .uni-scene{border-color:#617497!important;border-radius:18px;box-shadow:0 8px 25px #06193325!important;}\n[data-universe-tool] .uni-model-note{font-size:11px;line-height:1.65;margin:12px 4px 0;}\n[data-universe-tool] .uni-observatory>.uni-epoch-card{border-radius:18px;padding:22px;border-color:#536682!important;border-top:3px solid var(--uni-epoch-accent)!important;box-shadow:0 6px 18px #0d234515!important;background:linear-gradient(160deg,#18263e,#101a2d)!important;}\n[data-universe-tool] .uni-observe-grid h3{font-size:22px;letter-spacing:-.02em;line-height:1.4;}\n[data-universe-tool] .uni-think>details{border:1px solid #4b607d;border-radius:10px;margin:8px 0;background:#15243a;padding:0 12px;}\n[data-universe-tool] .uni-think>details[open]{background:#1a2b45;border-color:#8599bb;}\n[data-universe-tool] .uni-think>details summary{font-size:12px;padding:11px 0;min-height:44px;}\n[data-universe-tool] .uni-think>details p{padding:8px 0;background:transparent;}\n[data-universe-tool] .uni-concept-help summary,[data-universe-tool] .uni-comparison summary{font-size:12px;}\n[data-universe-tool] .uni-section-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;}\n[data-universe-tool] .uni-section-heading h3{font-size:17px;line-height:1.4;letter-spacing:-.015em;font-weight:750;color:var(--uni-ink);}\n[data-universe-tool] .uni-section-heading p{font-size:12px;color:var(--uni-muted);margin-top:3px;}\n[data-universe-tool] .uni-section-count{font-size:11px;color:var(--uni-muted);background:var(--uni-soft);padding:6px 10px;border-radius:8px;white-space:nowrap;}\n[data-universe-tool] .uni-milestones{border-radius:16px;border-color:var(--uni-edge);}\n[data-universe-tool] .uni-epoch-stops{margin-top:16px;gap:12px;}\n[data-universe-tool] .uni-epoch-stops button{padding:14px;text-align:start;border-color:var(--uni-edge);border-radius:12px;box-shadow:0 1px 3px #182d4f05;}\n[data-universe-tool] .uni-epoch-stops button[aria-pressed=false]:hover{background:var(--uni-soft);border-color:var(--uni-accent);}\n[data-universe-tool] .uni-epoch-stops button[aria-pressed=true]{outline:2px solid var(--uni-ink);outline-offset:2px;box-shadow:0 4px 10px #10234014;}\n[data-universe-tool] .uni-epoch-stops .uni-stop-number{border-color:currentColor;opacity:.85;}\n[data-universe-tool] .uni-disclosure{border-radius:16px;border-color:var(--uni-edge);box-shadow:0 2px 6px #162c4b05;margin-top:20px;}\n[data-universe-tool] .uni-disclosure>summary{padding:20px 4px;font-size:18px;letter-spacing:-.015em;}\n[data-universe-tool] .uni-disclosure>summary small{font-size:12px;letter-spacing:0;}\n[data-universe-tool] .uni-investigation-nav{gap:8px;padding:0 0 16px;}\n[data-universe-tool] .uni-investigation-nav button{background:var(--uni-soft);border-color:var(--uni-edge);font-size:12px;}\n[data-universe-tool] .uni-index{padding:22px;border-radius:16px!important;border-color:var(--uni-edge)!important;box-shadow:0 3px 14px #142c4a08!important;}\n[data-universe-tool] .uni-library-heading{font-size:18px!important;letter-spacing:-.015em;color:var(--uni-ink)!important;}\n[data-universe-tool] #universe-topic-search{font-size:14px;min-height:48px;border-radius:11px;border-color:#7587a8!important;padding-inline:14px;background:var(--uni-page)!important;}\n[data-universe-tool] #universe-topic-search::placeholder{color:var(--uni-muted);opacity:1;}\n[data-universe-tool] .uni-index [aria-label='Filter topics by group']{gap:8px;margin:14px 0;}\n[data-universe-tool] .uni-index [aria-label='Filter topics by group'] button{border-radius:20px;padding:8px 12px;font-size:11px;}\n[data-universe-tool] .uni-topic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}\n[data-universe-tool] .uni-topic-card{display:flex;align-items:center;gap:10px;text-align:start;min-width:0;min-height:74px;padding:12px!important;border-radius:11px!important;border-color:var(--uni-edge)!important;background:var(--uni-panel)!important;}\n[data-universe-tool] .uni-topic-card:hover{background:var(--uni-soft)!important;border-color:var(--uni-accent)!important;}\n[data-universe-tool] .uni-topic-card[aria-expanded=true]{background:var(--uni-accent-soft)!important;border-color:var(--uni-accent)!important;}\n[data-universe-tool] .uni-topic-icon{display:grid;place-items:center;width:30px;height:30px;flex:none;color:var(--uni-accent);background:var(--uni-soft);border-radius:9px;}\n[data-universe-tool] .uni-topic-copy{min-width:0;flex:1;}\n[data-universe-tool] .uni-topic-copy strong{display:block;font-size:12px;line-height:1.4;color:var(--uni-ink);font-weight:700;}\n[data-universe-tool] .uni-topic-copy small{display:block;font-size:10px;line-height:1.5;margin-top:4px;color:var(--uni-muted);font-weight:400;}\n[data-universe-tool] .uni-topic-arrow{color:var(--uni-muted);flex:none;display:flex;}\n@media(max-width:1050px){[data-universe-tool] .uni-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr));}[data-universe-tool] .uni-header-status>span:first-child{display:none;}}\n@media(max-width:750px){[data-universe-tool] .uni-orientation{grid-template-columns:minmax(0,1fr);grid-template-areas:'intro' 'path' 'utilities';padding:20px 0;}[data-universe-tool] .uni-utilities{max-width:none;justify-content:flex-start;margin-top:12px;}[data-universe-tool] .uni-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr));}[data-universe-tool] .uni-brand-mark{display:none;}}\n@media(max-width:640px){[data-universe-tool]{padding:12px;border-radius:14px;}[data-universe-tool] .uni-header{padding:13px 12px;border-radius:13px;}[data-universe-tool] .uni-brand-row{gap:10px;}[data-universe-tool] .uni-brand-copy h3{font-size:17px;}[data-universe-tool] .uni-brand-copy>span{font-size:10px;}[data-universe-tool] .uni-header-status{display:none;}[data-universe-tool] .uni-orientation h2{font-size:24px;line-height:1.25;}[data-universe-tool] .uni-path{gap:8px;margin-top:14px;}[data-universe-tool] .uni-path button{padding:11px 12px;gap:10px;}[data-universe-tool] .uni-path-copy>span{font-size:11px;margin-top:2px;}[data-universe-tool] .uni-path-icon{width:34px;height:34px;border-radius:10px;}[data-universe-tool] .uni-path-copy strong{font-size:13px;}[data-universe-tool] .uni-utilities button{min-height:40px;}[data-universe-tool] .uni-observatory>.uni-epoch-card{padding:18px;}[data-universe-tool] .uni-visual-column>.uni-timeline{padding:14px;}[data-universe-tool] .uni-section-heading{align-items:flex-start;gap:10px;}[data-universe-tool] .uni-section-heading h3{font-size:16px;}[data-universe-tool] .uni-section-heading p{font-size:11px;}[data-universe-tool] .uni-section-count{font-size:10px;padding:5px 7px;}[data-universe-tool] .uni-epoch-stops{gap:10px;}[data-universe-tool] .uni-epoch-stops button{padding:11px;}[data-universe-tool] .uni-index{padding:16px;}[data-universe-tool] .uni-topic-card{gap:8px;padding:10px!important;min-height:76px;}[data-universe-tool] .uni-topic-icon{display:none;}[data-universe-tool] .uni-topic-copy strong{font-size:12px;}[data-universe-tool] .uni-topic-arrow{display:none;}}\n@media(prefers-reduced-motion:reduce){[data-universe-tool] .uni-path button,[data-universe-tool] .uni-topic-card{transition:none!important;}}\n@media(forced-colors:active){[data-universe-tool] .uni-path-icon,[data-universe-tool] .uni-topic-icon{color:ButtonText;background:ButtonFace;}[data-universe-tool] .uni-topic-card,[data-universe-tool] .uni-epoch-stops button{border:1px solid ButtonText!important;}[data-universe-tool] #universe-cosmic-time{appearance:auto;-webkit-appearance:auto;}}\r\n";
 
-          return React.createElement("div", { style: {"--uni-epoch-accent":epoch.border}, "data-universe-tool": "true", "data-scene-motion": d.sceneMotion || "system", "data-uni-theme": (isDark ? 'dark' : 'light'), className: "max-w-6xl mx-auto animate-in fade-in duration-200" },
+          var _uniThemeApi = (typeof window !== 'undefined' && window.AlloStemTheme) ? window.AlloStemTheme : null;
+          var _uniThemePal = (_uniThemeApi && typeof _uniThemeApi.palette === 'function')
+            ? _uniThemeApi.palette(ctx.isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+            : null;
+          var _uniDrawerCss = "[data-universe-tool] .univ-inspector-drawer{border:1px solid var(--uni-edge,#64748b);border-radius:10px;padding:0 12px 10px;background:var(--uni-panel,#0f172a);}[data-universe-tool] .univ-inspector-drawer>summary{display:flex;align-items:center;min-height:44px;font-weight:750;font-size:13px;cursor:pointer;list-style-position:inside;color:var(--uni-ink,#e2e8f0);}";
+          return React.createElement("div", { style: Object.assign({"--uni-epoch-accent":epoch.border}, _uniThemePal ? {"--uni-theme-canvas":_uniThemePal.canvas,"--uni-theme-panel":_uniThemePal.panel,"--uni-theme-ink":_uniThemePal.ink,"--uni-theme-border":_uniThemePal.border} : {}), "data-universe-tool": "true", "data-scene-motion": d.sceneMotion || "system", "data-uni-theme": (isDark ? 'dark' : 'light'), className: "max-w-6xl mx-auto animate-in fade-in duration-200" },
+            React.createElement("style", null, _uniDrawerCss),
             React.createElement(UniverseLifecycle, { React: React, check: checkChallenges, epochId: epoch && epoch.id, needsEpochVisitSync: needsEpochVisitSync, syncEpochVisit: syncEpochVisit, motionChanged: function(){upd("systemMotionReduced",!!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches));} }),
 
             React.createElement("style", null, UNIVERSE_SHELL_CSS),
@@ -9812,6 +10282,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
             ),
 
             ), // observatory
+
+            h(UniverseFriedmannCanvas, { React: React, isDark: isDark, isContrast: !!ctx.isContrast, themePal: _uniThemePal, announceToSR: announceToSR }),
 
             React.createElement("details", { id: "universe-investigations", className: "uni-disclosure" },
               React.createElement("summary", null, React.createElement("span", null, "Investigate the evidence"), React.createElement("small", null, "Guided missions, real observations & your notebook")),
@@ -10908,6 +11380,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
               ),
               d.showDrake && React.createElement("div", null,
                 React.createElement("div", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-200' : 'text-slate-600') + " italic mb-2" }, "N = R* \u00D7 fp \u00D7 ne \u00D7 fl \u00D7 fi \u00D7 fc \u00D7 L"),
+                React.createElement("details", { className: "univ-inspector-drawer", open: true },
+                  React.createElement("summary", null, "Drake Equation Parameters (7 controls)"),
                 React.createElement("div", { className: "space-y-1.5" },
                   [
                     { key: 'drakeR', label: 'R* (star formation rate/yr)', min: 0.5, max: 10, step: 0.5, def: DRAKE_DEFAULTS.R, desc: 'New stars per year in our galaxy' },
@@ -10927,6 +11401,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                       React.createElement("input", { type: "range", min: param.min, max: param.max, step: param.step, value: val, 'aria-label': param.label, 'aria-valuetext': param.log ? __alloFill(__alloT('stem.universe.a11y_years', '{value1} years'), { value1: Math.round(raw).toLocaleString() }) : undefined, onChange: function(e) { uniTouch('drake'); var v = parseFloat(e.target.value); upd(param.key, param.log ? Math.round(Math.pow(10, v)) : v); }, className: "w-full h-1 bg-green-200 rounded-lg appearance-none" })
                     );
                   })
+                )
                 ),
                 // Result
                 (function() {
@@ -11028,6 +11503,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                       return els;
                     })()
                   ),
+                  React.createElement("details", { className: "univ-inspector-drawer mb-2", open: true },
+                    React.createElement("summary", null, "Hubble & Density Sliders (4 controls)"),
                   React.createElement("div", { className: "grid grid-cols-2 gap-2 mb-2" },
                     React.createElement("label", { className: "text-[0.625rem]" },
                       React.createElement("div", { className: "flex justify-between mb-0.5" }, React.createElement("span", null, 'Distance (Mpc)'), React.createElement("span", { className: "font-mono font-bold", style: { color: sm.color } }, iq.distMpc)),
@@ -11045,6 +11522,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('universe'))) {
                       React.createElement("div", { className: "flex justify-between mb-0.5" }, React.createElement("span", null, '\u03A9 matter (%)'), React.createElement("span", { className: "font-mono font-bold", style: { color: sm.color } }, iq.matter)),
                       React.createElement("input", { type: 'range', min: 0, max: 100, step: 1, value: iq.matter, 'aria-label': __alloT('stem.universe.a11y_matter_density_percentage', 'Matter density percentage'), 'aria-valuetext': __alloFill(__alloT('stem.universe.a11y_percent_matter', '{matter} percent matter'), { matter: iq.matter }), onChange: function(e) { setKey('matter', parseInt(e.target.value, 10)); }, className: "w-full" })
                     )
+                  )
                   ),
                   React.createElement("div", { className: "flex gap-2 mb-2" },
                     React.createElement("button", { type: "button", onClick: function() {

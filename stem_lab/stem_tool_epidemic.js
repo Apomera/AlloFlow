@@ -418,8 +418,13 @@ window.StemLab = window.StemLab || {
   }
 
   function epidemicPrefersReducedMotion() {
-    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-    catch (e) { return false; }
+    try {
+      if (typeof document !== 'undefined') {
+        var de = document.documentElement, bd = document.body;
+        if ((de && de.classList && de.classList.contains('reduce-motion')) || (bd && bd.classList && bd.classList.contains('reduce-motion'))) return true;
+      }
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) { return false; }
   }
 
   function epidemicReadableInk(hex) {
@@ -2022,6 +2027,141 @@ window.StemLab = window.StemLab || {
     _epiIsGlobalMuted: _epiIsGlobalMuted
   });
   window.__EpidemicCore = __EpidemicCore;
+
+  function getEpidemicGraphAccess() {
+    if (typeof window === 'undefined') return null;
+    return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+  }
+
+  function describeWave12Graph(input, opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var series = (cfg.series === 'S' || cfg.series === 'E' || cfg.series === 'R') ? cfg.series : 'I';
+    var data = [];
+    if (Array.isArray(input) && input.length >= 2) {
+      data = input;
+    } else if (input && typeof input === 'object' && Array.isArray(input.data) && input.data.length >= 2) {
+      data = input.data;
+    } else {
+      var p = (input && typeof input === 'object') ? input : {};
+      var useSeir = p.model === 'seir' || cfg.model === 'seir';
+      var simParams = {
+        r0: typeof p.r0 === 'number' ? p.r0 : 2.5,
+        vaccRate: typeof p.vaccRate === 'number' ? p.vaccRate : 0,
+        infectPeriod: typeof p.infectPeriod === 'number' ? p.infectPeriod : 10,
+        latentPeriod: typeof p.latentPeriod === 'number' ? p.latentPeriod : 5,
+        popSize: typeof p.popSize === 'number' ? p.popSize : 1000000,
+        simDays: typeof p.simDays === 'number' ? p.simDays : 180,
+        initialInfectedPct: typeof p.initialInfectedPct === 'number' ? p.initialInfectedPct : 0.1
+      };
+      data = useSeir ? solveSEIR(simParams) : solveSIR(simParams);
+    }
+    var stride = Math.max(1, Math.floor(data.length / 60));
+    var samples = [];
+    for (var i = 0; i < data.length; i += stride) {
+      var pt = data[i];
+      if (!pt) continue;
+      var xVal = typeof pt.day === 'number' ? pt.day : (typeof pt.x === 'number' ? pt.x : i);
+      var yVal = typeof pt[series] === 'number' ? pt[series] : (typeof pt.y === 'number' ? pt.y : 0);
+      if (isFinite(xVal) && isFinite(yVal)) samples.push({ x: xVal, y: Number(yVal.toFixed(2)) });
+    }
+    if (data.length > 1) {
+      var lastPt = data[data.length - 1];
+      var lastX = typeof lastPt.day === 'number' ? lastPt.day : (typeof lastPt.x === 'number' ? lastPt.x : data.length - 1);
+      var lastY = typeof lastPt[series] === 'number' ? lastPt[series] : (typeof lastPt.y === 'number' ? lastPt.y : 0);
+      if (!samples.length || samples[samples.length - 1].x !== lastX) {
+        samples.push({ x: lastX, y: Number(lastY.toFixed(2)) });
+      }
+    }
+    var seriesLabel = series === 'S' ? 'Susceptible' : (series === 'E' ? 'Exposed' : (series === 'R' ? 'Recovered' : 'Infected'));
+    var name = cfg.name || ('Epidemic ' + seriesLabel + ' curve');
+    var ga = getEpidemicGraphAccess();
+    var summary = '';
+    var plan = null;
+    var usedGraphAccess = false;
+    if (ga && typeof ga.describeGraph === 'function') {
+      try {
+        var out = ga.describeGraph(samples, { name: name, xLabel: 'day', yLabel: 'population %' });
+        if (out && out.text) { summary = String(out.text); usedGraphAccess = true; }
+      } catch (_) {}
+    }
+    if (ga && typeof ga.sonifyPlan === 'function' && samples.length >= 2) {
+      try { plan = ga.sonifyPlan(samples, { seconds: 2.2 }); usedGraphAccess = true; } catch (_) {}
+    }
+    if (!summary) {
+      var peak = samples.reduce(function(best, cur) { return cur.y > best.y ? cur : best; }, samples[0] || { x: 0, y: 0 });
+      summary = name + ': peaks at ' + peak.y.toFixed(1) + '% on day ' + peak.x + ' across ' + samples.length + ' samples.';
+    }
+    return { name: name, series: series, samples: samples, summary: summary, plan: plan, usedGraphAccess: usedGraphAccess };
+  }
+
+  function EpidemicWave12GraphBar(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var descState = React.useState('');
+    var descText = descState[0];
+    var setDescText = descState[1];
+    var sonifyState = React.useState(false);
+    var sonifying = sonifyState[0];
+    var setSonifying = sonifyState[1];
+    var isContrast = !!props.isContrast;
+    var isDark = !isContrast && !!props.isDark;
+    var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
+
+    function handleDescribe() {
+      var res = describeWave12Graph(props.data, { series: props.series || 'I' });
+      var ga = getEpidemicGraphAccess();
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(res.summary, props.announce);
+      else if (typeof props.announce === 'function') props.announce(res.summary);
+      setDescText(res.summary);
+    }
+
+    function handleSonify() {
+      var ga = getEpidemicGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'epidemic-sir-curve';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var res = describeWave12Graph(props.data, { series: props.series || 'I' });
+      if (res.plan && typeof ga.playPlan === 'function') {
+        ga.playPlan(res.plan, { key: key, onEnd: function() { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    var btnStyle = {
+      minHeight: 44,
+      padding: '8px 12px',
+      borderRadius: 10,
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? ((astPal && astPal.panel) || '#1e293b') : '#eef2ff'),
+      color: isContrast ? '#ffff00' : (isDark ? '#c7d2fe' : '#312e81'),
+      border: '2px solid ' + (isContrast ? '#ffff00' : (isDark ? '#818cf8' : '#4f46e5'))
+    };
+    return h('div', { 'data-epi-graph-access': 'true', className: 'pt-1 space-y-1.5' },
+      h('div', { className: 'flex flex-wrap items-center gap-2' },
+        h('button', { type: 'button', 'data-epi-graph-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe epidemic curve'),
+        h('button', { type: 'button', 'data-epi-graph-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, sonifying ? 'Stop curve audio' : 'Hear infected curve')
+      ),
+      descText ? h('p', { 'data-epi-graph-description': 'true', role: 'status', 'aria-live': 'polite', className: 'm-0 text-xs leading-relaxed text-slate-700' }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloEpidemicPure = Object.assign(window.__alloEpidemicPure || {}, __EpidemicCore, {
+      describeWave12Graph: describeWave12Graph,
+      EpidemicWave12GraphBar: EpidemicWave12GraphBar
+    });
+  } catch (_) {}
 
   // ═══════════════════════════════════════════════════════════════════════════
   // Town picture (visuals pass 2026-11-29)
@@ -3936,7 +4076,7 @@ window.StemLab = window.StemLab || {
       var initialInfectedPct = (typeof d.initialInfectedPct === 'number' && isFinite(d.initialInfectedPct)) ? d.initialInfectedPct : 0.1;
       var chartPlaybackRunning = d.chartPlaybackRunning || false;
       var chartPlaybackSpeed = d.chartPlaybackSpeed || 1;
-      var reducedMotion = epidemicPrefersReducedMotion();
+      var reducedMotion = !!ctx.reduceMotion || epidemicPrefersReducedMotion();
       var stochasticSummary = d.stochasticSummary || null;
       // Read as .initialEffectiveR/.peak/.attackRate, each with .toFixed(), so
       // a bare {} is as broken as a string. Require the numeric fields.
@@ -4082,15 +4222,17 @@ window.StemLab = window.StemLab || {
         var measuredWidth = canvas.clientWidth || (canvas.parentNode && canvas.parentNode.clientWidth) || 700;
         var cw = Math.max(240, Math.min(900, Math.round(measuredWidth))), ch = 200;
         // PL7 batch 3: HiDPI — scale internal buffer by dpr, keep CSS at logical.
-        var _epiDpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        var _epiDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
         var targetW = Math.round(cw * _epiDpr), targetH = Math.round(ch * _epiDpr);
         if (canvas.width !== targetW) canvas.width = targetW;
         if (canvas.height !== targetH) canvas.height = targetH;
+        canvas.setAttribute('data-hidpi-dpr', String(_epiDpr));
         // Keep CSS width responsive; only the backing buffer uses the measured size.
         canvas.style.height = ch + 'px';
         var cx = canvas._epiCtx || (canvas._epiCtx = canvas.getContext && canvas.getContext('2d'));
         if (!cx) return;
-        cx.setTransform(_epiDpr, 0, 0, _epiDpr, 0, 0);
+        if (typeof cx.setTransform === 'function') cx.setTransform(_epiDpr, 0, 0, _epiDpr, 0, 0);
+        if (typeof cx.fillRect !== 'function' || typeof cx.beginPath !== 'function' || typeof cx.stroke !== 'function' || typeof cx.arc !== 'function' || typeof cx.save !== 'function' || typeof cx.restore !== 'function') return;
 
         if (!particleRunning) {
           // Clean static atmospheric preview backdrop when idle (no DOM/aria mutations, no rAF)
@@ -4700,6 +4842,16 @@ window.StemLab = window.StemLab || {
             return;
           }
           if (epidemicPrefersReducedMotion()) { draw(); window._epiParticles = null; return; }
+          if (typeof document !== 'undefined' && document.hidden) {
+            window._epiParticles = null;
+            var onEpiVis = function() {
+              if (typeof document === 'undefined' || document.hidden) return;
+              document.removeEventListener('visibilitychange', onEpiVis);
+              if (document.contains(canvas) && canvas._epiSignature === signature) animate();
+            };
+            document.addEventListener('visibilitychange', onEpiVis);
+            return;
+          }
           step();
           draw();
           window._epiParticles = requestAnimationFrame(animate);
@@ -5005,7 +5157,8 @@ window.StemLab = window.StemLab || {
             hoverDay == null || !scrubPoint
               ? 'Hover the curve or move the day slider to inspect the compartments.'
               : 'Day ' + scrubPoint.day + ': ' + compartments.map(function(comp) { return compLabels[comp] + ' ' + scrubPoint[comp].toFixed(1) + '%'; }).join(' · ') + (scrubUncertainty ? ' · stochastic infected range ' + scrubUncertainty.lower.toFixed(1) + '–' + scrubUncertainty.upper.toFixed(1) + '%' : '')
-          )
+          ),
+          h(EpidemicWave12GraphBar, { React: React, data: data, series: 'I', isDark: isDark, isContrast: isContrast, announce: announceToSR })
         );
       }
 
@@ -6328,7 +6481,8 @@ window.StemLab = window.StemLab || {
           )
         ),
 
-        h('div', { className: 'flex flex-wrap items-center gap-1.5', 'data-epi-nav-groups': 'true', role: 'group', 'aria-label': 'Epidemic workspace groups' },
+        h('div', { className: 'flex flex-wrap items-center gap-1.5', 'data-epi-nav-groups': 'true', role: 'group', 'aria-labelledby': 'stem-epidemic-nav-groups-label' },
+          h('span', { id: 'stem-epidemic-nav-groups-label', className: 'text-[0.6875rem] font-extrabold text-slate-600' }, 'Groups:'),
           EPI_TAB_GROUPS.map(function(grp) {
             var isGrpActive = epiNavGroup === grp.id;
             return h('button', {
@@ -7312,8 +7466,8 @@ window.StemLab = window.StemLab || {
                 h('div', { style: { marginLeft: 'auto', display: 'flex', gap: 6 } },
                   h('button', { type: 'button', onClick: readOutbreak,
                     style: { background: 'transparent', border: '1px solid #38bdf8', color: '#38bdf8', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, __alloT('stem.epidemic.re_read', '↻ Re-read')),
-                  h('button', { type: 'button', 'aria-label': 'Dismiss reading', onClick: dismissOutbreakAIRead,
-                    style: { background: 'transparent', border: '1px solid var(--allo-stem-border, #475569)', color: 'var(--allo-stem-text, #cbd5e1)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, '✕')
+                  h('button', { type: 'button', onClick: dismissOutbreakAIRead,
+                    style: { background: 'transparent', border: '1px solid var(--allo-stem-border, #475569)', color: 'var(--allo-stem-text, #cbd5e1)', borderRadius: 6, padding: '4px 10px', cursor: 'pointer', fontSize: 11, fontWeight: 700 } }, '✕ Dismiss')
                 )
               ),
               h('p', { style: { margin: '0 0 10px 0', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: 13.5, lineHeight: 1.6 } }, outbreak.aiReadResponse),

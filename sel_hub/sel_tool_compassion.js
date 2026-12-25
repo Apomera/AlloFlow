@@ -1105,7 +1105,7 @@ window.SelHub = window.SelHub || {
             );
             })
           ),
-          h('span', { className: 'sel-badge', style: { marginLeft: '8px', fontSize: '10px', color: PD, fontWeight: 700, whiteSpace: 'nowrap', background: _coC('#ede9fe'), padding: '2px 8px', borderRadius: '10px', flexShrink: 0 } }, exploredCount + '/' + TABS.length),
+          h('span', { className: 'sel-badge', style: { marginLeft: '8px', fontSize: '0.75rem', color: PD, fontWeight: 700, whiteSpace: 'nowrap', background: _coC('#ede9fe'), padding: '2px 8px', borderRadius: '10px', flexShrink: 0 } }, exploredCount + '/' + TABS.length),
           h('button', { type: 'button', onClick: function() { upd('soundOn', !soundOn); }, className: 'sel-btn', 'aria-label': soundOn ? 'Mute sound effects' : 'Unmute sound effects', 'aria-pressed': !soundOn, style: { marginLeft: 'auto', minWidth: '44px', minHeight: '44px', background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px', opacity: 0.9, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, soundOn ? '\uD83D\uDD0A' : '\uD83D\uDD07')
         )
       );
@@ -1202,11 +1202,11 @@ window.SelHub = window.SelHub || {
             ),
             h('p', { style: { fontSize: '14px', lineHeight: 1.7, color: _coC('#374151'), margin: '0 0 14px' } }, cur.explain),
             h('div', { style: { background: _coC('#fef2f2'), borderRadius: '10px', padding: '10px 12px', borderLeft: '4px solid #fca5a5', marginBottom: '10px' } },
-              h('div', { style: { fontSize: '10px', fontWeight: 700, color: _coC('#dc2626'), marginBottom: '2px' } }, 'The opposite:'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: _coC('#dc2626'), marginBottom: '2px' } }, 'The opposite:'),
               h('p', { style: { fontSize: '12px', color: _coC('#7f1d1d'), margin: 0, fontStyle: 'italic' } }, cur.opposite)
             ),
             h('div', { style: { background: _coC('#f0fdf4'), borderRadius: '10px', padding: '10px 12px', borderLeft: '4px solid #4ade80' } },
-              h('div', { style: { fontSize: '10px', fontWeight: 700, color: _coC('#16a34a'), marginBottom: '2px' } }, 'Try this:'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: _coC('#16a34a'), marginBottom: '2px' } }, 'Try this:'),
               h('p', { style: { fontSize: '12px', color: _coC('#166534'), margin: 0 } }, cur.practice)
             )
           )
@@ -1229,7 +1229,7 @@ window.SelHub = window.SelHub || {
           ),
           // Critic bubble
           h('div', { style: { background: _coC('#fef2f2'), border: '2px solid #fca5a5', borderRadius: '16px', padding: '18px', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '10px', fontWeight: 700, color: _coC('#991b1b'), textTransform: 'uppercase', marginBottom: '4px' } }, '\uD83D\uDDE3\uFE0F Inner Critic says:'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: _coC('#991b1b'), textTransform: 'uppercase', marginBottom: '4px' } }, '\uD83D\uDDE3\uFE0F Inner Critic says:'),
             h('p', { style: { fontSize: '16px', fontWeight: 700, color: _coC('#7f1d1d'), margin: 0, fontStyle: 'italic' } }, '"' + curC.critic + '"')
           ),
           // Student input
@@ -1238,17 +1238,17 @@ window.SelHub = window.SelHub || {
             h('textarea', { id: 'comp-critic-input', value: criticInput, onChange: function(ev) { upd('criticInput', ev.target.value); }, onBlur: function(ev) { scanCompassionText(ev.target.value); }, 'aria-label': __alloT('sel.compassion.a11y_write_what_your_inner_friend_would_say', "Write what your inner friend would say"), placeholder: __alloT('sel.compassion.a11y_speak_to_yourself_the_way_you_d_speak_to_someone_you_lov', "Speak to yourself the way you’d speak to someone you love..."), style: { background: _coC('#fff'), color: _coC('#0f172a'), width: '100%', border: '2px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), borderRadius: '10px', padding: '12px', fontSize: '14px', fontFamily: 'inherit', resize: 'vertical', minHeight: '60px', boxSizing: 'border-box' } }),
             h('div', { style: { display: 'flex', gap: '8px', marginTop: '8px', alignItems: 'center', flexWrap: 'wrap' } },
               h('button', { type: 'button', onClick: function() { var blocked = scanCompassionText(criticInput, 'sel_compassion_critic'); upd({ criticShow: true, criticScore: (!blocked && criticInput.trim()) ? criticScore + 1 : criticScore }); if (soundOn) sfxHeart(); if (!blocked && criticInput.trim() && awardXP) awardXP(10); announceComp('Compassionate reframe shown.'); }, style: { minHeight: '44px', padding: '10px 20px', background: PURPLE_FILL, color: BTN_FG, border: BTN_BD, borderRadius: '10px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' } }, '\uD83D\uDC9C Show Inner Friend'),
-              h('p', { style: { fontSize: '11px', color: _coC('#475569'), margin: 0 } }, curC.note)
+              h('p', { style: { fontSize: '0.75rem', color: _coC('#475569'), margin: 0 } }, curC.note)
             )
           ),
           // Revealed
           criticShow && h('div', null,
             criticInput.trim() && h('div', { style: { background: _coC('#eff6ff'), border: '2px solid #93c5fd', borderRadius: '12px', padding: '14px', marginBottom: '10px' } },
-              h('div', { style: { fontSize: '10px', fontWeight: 600, color: _coC('#2563eb'), marginBottom: '4px' } }, '\uD83D\uDCAD Your inner friend:'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: _coC('#2563eb'), marginBottom: '4px' } }, '\uD83D\uDCAD Your inner friend:'),
               h('p', { style: { fontSize: '14px', color: _coC('#1e3a8a'), margin: 0, fontStyle: 'italic' } }, '"' + criticInput + '"')
             ),
             h('div', { style: { background: PL, border: '2px solid #c4b5fd', borderRadius: '16px', padding: '18px', marginBottom: '10px' } },
-              h('div', { style: { fontSize: '10px', fontWeight: 700, color: PURPLE_INK, textTransform: 'uppercase', marginBottom: '4px' } }, '\uD83D\uDC9C A compassionate response:'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: PURPLE_INK, textTransform: 'uppercase', marginBottom: '4px' } }, '\uD83D\uDC9C A compassionate response:'),
               h('p', { style: { fontSize: '16px', fontWeight: 700, color: PD, margin: '0 0 8px' } }, '"' + curC.friend + '"'),
               h('p', { style: { fontSize: '12px', color: _coC('#475569'), margin: 0, fontStyle: 'italic' } }, curC.note)
             ),
@@ -1295,7 +1295,7 @@ window.SelHub = window.SelHub || {
 
               // Scenario critic quote + Forecast-before-Reveal
               h('div', { style: { background: _coC('#fef2f2'), border: '1px solid ' + (_coHC ? '#ffff00' : '#fca5a5'), borderRadius: '12px', padding: '12px', marginBottom: '12px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: _coC('#991b1b'), marginBottom: '4px' } }, 'Fictional inner-critic voice:'),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: _coC('#991b1b'), marginBottom: '4px' } }, 'Fictional inner-critic voice:'),
                 h('p', { style: { fontSize: '13px', fontWeight: 700, color: _coC('#7f1d1d'), margin: '0 0 8px', fontStyle: 'italic' } }, '"' + sc.criticVoice + '"'),
                 h('p', { style: { fontSize: '12px', color: _coC('#374151'), margin: 0, fontWeight: 600 } }, sc.mythQuestion)
               ),
@@ -1350,7 +1350,7 @@ window.SelHub = window.SelHub || {
                     cursor: (b1.forecastId && !b1.revealed) ? 'pointer' : 'not-allowed'
                   }
                 }, b1.revealed ? 'Forecast Revealed' : 'Reveal Evidence'),
-                b1.revealed && h('span', { style: { fontSize: '11px', fontWeight: 700, color: b1Correct ? _coC('#166534') : _coC('#475569') } },
+                b1.revealed && h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: b1Correct ? _coC('#166534') : _coC('#475569') } },
                   b1.xpAwarded ? '+15 XP earned (first correct reveal)' : (b1Locked ? '0 XP (first-reveal lock active for this profile)' : '0 XP on this forecast')
                 )
               ),
@@ -1465,11 +1465,11 @@ window.SelHub = window.SelHub || {
                 ),
                 b1.coachResult && h('div', { style: { marginTop: '10px', padding: '10px 12px', borderRadius: '10px', background: PL, borderLeft: '4px solid ' + (_coHC ? '#ffff00' : PURPLE) } },
                   h('div', { style: { fontSize: '12px', fontWeight: 800, color: PD, marginBottom: '4px' } }, 'Focus Pillar: ' + b1.coachResult.focusLabel),
-                  b1.coachResult.detectedTraps.length > 0 && h('p', { style: { fontSize: '11px', color: _coC('#7f1d1d'), margin: '0 0 6px', fontWeight: 600 } }, 'Spotted trap: ' + b1.coachResult.detectedTraps.join(', ')),
+                  b1.coachResult.detectedTraps.length > 0 && h('p', { style: { fontSize: '0.75rem', color: _coC('#7f1d1d'), margin: '0 0 6px', fontWeight: 600 } }, 'Spotted trap: ' + b1.coachResult.detectedTraps.join(', ')),
                   h('ul', { style: { margin: '0 0 6px', padding: '0 0 0 18px', fontSize: '12px', color: _coC('#374151'), lineHeight: 1.55 } },
                     b1.coachResult.stems.map(function(st, si) { return h('li', { key: si }, st); })
                   ),
-                  h('p', { style: { fontSize: '11px', color: _coC('#475569'), margin: 0 } }, h('strong', null, 'Next micro-step: '), b1.coachResult.microPractice)
+                  h('p', { style: { fontSize: '0.75rem', color: _coC('#475569'), margin: 0 } }, h('strong', null, 'Next micro-step: '), b1.coachResult.microPractice)
                 )
               )
             );
@@ -1510,12 +1510,12 @@ window.SelHub = window.SelHub || {
                 var days = Math.floor((Date.now() - l.ts) / 86400000);
                 return h('div', { key: l.id, style: { background: _coC('#fff'), border: '1px solid ' + (_coHC ? '#ffff00' : _coC('#e2e8f0')), borderRadius: '12px', padding: '14px', position: 'relative' } },
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' } },
-                    h('span', { style: { fontSize: '11px', color: _coC('#475569') } }, l.date + (days > 0 ? ' \u00b7 ' + days + 'd ago' : ' \u00b7 today')),
+                    h('span', { style: { fontSize: '0.75rem', color: _coC('#475569') } }, l.date + (days > 0 ? ' \u00b7 ' + days + 'd ago' : ' \u00b7 today')),
                     h('button', { type: 'button', onClick: function() { upd('savedLetters', savedLetters.filter(function(s) { return s.id !== l.id; })); announceComp('Letter deleted.'); }, 'aria-label': 'Delete letter from ' + l.date, style: { minWidth: '44px', minHeight: '44px', background: _coC('#fee2e2'), border: '1px solid #fca5a5', borderRadius: '6px', cursor: 'pointer', color: _coC('#991b1b'), fontSize: '12px', padding: '8px 10px' } }, '\u2715')
                   ),
                   h('p', { style: { fontSize: '13px', lineHeight: 1.7, color: _coC('#374151'), margin: 0, fontFamily: 'Georgia, serif', whiteSpace: 'pre-wrap' } }, l.text),
                   days >= 7 && h('div', { style: { marginTop: '10px', background: PL, borderRadius: '8px', padding: '8px 10px', borderLeft: '3px solid ' + PURPLE } },
-                    h('p', { style: { fontSize: '11px', color: PD, margin: 0 } }, '\uD83D\uDC9C You wrote this ' + days + ' days ago. Read it slowly. Let the kindness in. You meant every word.')
+                    h('p', { style: { fontSize: '0.75rem', color: PD, margin: 0 } }, '\uD83D\uDC9C You wrote this ' + days + ' days ago. Read it slowly. Let the kindness in. You meant every word.')
                   )
                 );
               })
@@ -1547,8 +1547,8 @@ window.SelHub = window.SelHub || {
               var isUser = msg.role === 'user';
               return h('div', { key: i, style: { display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start' } },
                 h('div', { style: { maxWidth: '80%', padding: '10px 14px', borderRadius: isUser ? '14px 14px 4px 14px' : '14px 14px 14px 4px', background: isUser ? _coC('#fef2f2') : PL, border: '1px solid ' + (isUser ? '#fca5a5' : '#ddd6fe'), fontSize: '13px', lineHeight: 1.6, color: _coC('#1f2937') } },
-                  isUser && h('div', { style: { fontSize: '10px', fontWeight: 700, color: _coC('#dc2626'), marginBottom: '4px' } }, '\uD83D\uDDE3\uFE0F Inner critic says:'),
-                  !isUser && h('div', { style: { fontSize: '10px', fontWeight: 700, color: PURPLE_INK, marginBottom: '4px' } }, '\uD83D\uDC9C Compassion Coach:'),
+                  isUser && h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: _coC('#dc2626'), marginBottom: '4px' } }, '\uD83D\uDDE3\uFE0F Inner critic says:'),
+                  !isUser && h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: PURPLE_INK, marginBottom: '4px' } }, '\uD83D\uDC9C Compassion Coach:'),
                   msg.text
                 )
               );
@@ -1672,7 +1672,7 @@ window.SelHub = window.SelHub || {
             }, coachLoading ? '\u23F3' : '\uD83D\uDC9C')
           ),
           coachHistory.length === 0 && h('div', { style: { marginTop: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 600, color: _coC('#475569'), marginBottom: '6px' } }, 'Your inner critic might say:'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: _coC('#475569'), marginBottom: '6px' } }, 'Your inner critic might say:'),
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
               [
                 band === 'elementary' ? 'I\u2019m the worst at everything' : band === 'middle' ? 'Nobody actually likes me' : 'I\u2019m not good enough and I never will be',
@@ -1728,7 +1728,7 @@ window.SelHub = window.SelHub || {
                   h('div', { style: { flex: 1 } },
                     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
                       h('h4', { style: { fontSize: '15px', fontWeight: 800, color: PD, margin: 0 } }, p.title),
-                      done && h('span', { style: { fontSize: '10px', fontWeight: 700, color: PURPLE_INK, background: PL, padding: '2px 8px', borderRadius: '10px' } }, '\u2713 done')
+                      done && h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: PURPLE_INK, background: PL, padding: '2px 8px', borderRadius: '10px' } }, '\u2713 done')
                     ),
                     h('p', { style: { fontSize: '12px', color: _coC('#475569'), margin: '4px 0 0' } }, p.steps.length + ' steps \u00b7 ' + p.duration + ' \u00b7 ' + p.source)
                   )
@@ -1806,7 +1806,7 @@ window.SelHub = window.SelHub || {
                       cursor: (b2.forecastId && !b2.revealed) ? 'pointer' : 'not-allowed'
                     }
                   }, b2.revealed ? 'Forecast Revealed' : 'Reveal Sensory Science'),
-                  b2.revealed && h('span', { style: { fontSize: '11px', fontWeight: 700, color: b2Correct ? _coC('#166534') : _coC('#475569') } },
+                  b2.revealed && h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: b2Correct ? _coC('#166534') : _coC('#475569') } },
                     b2.xpAwarded ? '+15 XP earned (first correct reveal)' : (b2Locked ? '0 XP (first-reveal lock active for this profile)' : '0 XP on this forecast')
                   )
                 ),
@@ -1835,7 +1835,7 @@ window.SelHub = window.SelHub || {
                       }
                     },
                       h('div', { style: { fontSize: '12px', fontWeight: 700 } }, anc.label),
-                      h('div', { style: { fontSize: '10px', opacity: 0.9 } }, anc.tag)
+                      h('div', { style: { fontSize: '0.75rem', opacity: 0.9 } }, anc.tag)
                     );
                   })
                 ),
@@ -1843,7 +1843,7 @@ window.SelHub = window.SelHub || {
                 h('div', { style: { background: _coC('#fff'), border: '1px solid ' + (_coHC ? '#ffff00' : _coC('#e2e8f0')), borderRadius: '12px', padding: '12px', marginBottom: '12px' } },
                   h('div', { style: { fontSize: '12px', fontWeight: 700, color: PD, marginBottom: '4px' } }, curve.anchor.label + ' invitation:'),
                   h('p', { style: { fontSize: '12px', color: _coC('#374151'), margin: '0 0 4px', lineHeight: 1.55 } }, curve.anchor.prompt),
-                  h('p', { style: { fontSize: '11px', color: _coC('#475569'), margin: '0 0 10px', fontStyle: 'italic' } }, curve.anchor.safetyNote),
+                  h('p', { style: { fontSize: '0.75rem', color: _coC('#475569'), margin: '0 0 10px', fontStyle: 'italic' } }, curve.anchor.safetyNote),
 
                   h('label', { htmlFor: 'comp-b2-pace', style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', fontWeight: 600, color: _coC('#374151'), marginBottom: '2px' } },
                     h('span', null, 'Gentle pace length'),
@@ -1977,7 +1977,7 @@ window.SelHub = window.SelHub || {
                 style: { minHeight: '44px', padding: '10px 14px', background: 'transparent', border: '1px solid #ddd6fe', borderRadius: '8px', color: PURPLE_INK, fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
               }, '\u2190 All practices'),
               h('span', { style: { fontSize: '14px', fontWeight: 800, color: PD } }, activePractice.icon + ' ' + activePractice.title),
-              h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: _coC('#475569'), fontWeight: 600 } },
+              h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: _coC('#475569'), fontWeight: 600 } },
                 atClosing ? 'Complete' : ('Step ' + (practiceStep + 1) + ' of ' + totalSteps))
             ),
             // Progress bar
@@ -1990,7 +1990,7 @@ window.SelHub = window.SelHub || {
             ),
             // Step card
             curStep && h('div', { style: { background: _coC('#fff'), border: '2px solid #ddd6fe', borderRadius: '16px', padding: '24px', marginBottom: '14px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: PURPLE_INK, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' } }, curStep.label),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: PURPLE_INK, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' } }, curStep.label),
               h('p', { style: { fontSize: '20px', fontWeight: 800, color: PD, margin: '0 0 14px', lineHeight: 1.4 } }, '\u201C' + curStep.phrase + '\u201D'),
               h('p', { style: { fontSize: '14px', color: _coC('#374151'), margin: 0, lineHeight: 1.7 } }, curStep.body),
               window.speechSynthesis && h('button', {
@@ -2003,7 +2003,7 @@ window.SelHub = window.SelHub || {
             // Closing card
             atClosing && h('div', null,
               h('div', { style: { background: _coC('#f0fdf4'), border: '2px solid #4ade80', borderRadius: '16px', padding: '20px', marginBottom: '14px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: _coC('#16a34a'), textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' } }, 'Closing'),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: _coC('#16a34a'), textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '6px' } }, 'Closing'),
                 h('p', { style: { fontSize: '14px', color: _coC('#166534'), margin: 0, lineHeight: 1.7 } }, activePractice.closing)
               ),
               h('div', { style: { background: _coC('#faf5ff'), borderRadius: '12px', padding: '14px', border: '2px solid ' + (_coHC ? '#ffff00' : '#ddd6fe'), marginBottom: '14px' } },

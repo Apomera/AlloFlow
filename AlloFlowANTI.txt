@@ -8340,10 +8340,35 @@ function _alloResolveStemShardIndices(toolOrModule, index) {
   const norm = _alloNormalizeStemToolKey(raw);
   const maxShard = Math.max(1, Number(index.shardCount) || ALLO_LANG_STEM_SHARD_COUNT);
   const out = new Set();
+  const fnv1a = (str) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  };
+  const companionsMap = {
+    papertrail: ['paperTrail', 'papertrail'],
+    openbim: ['openbim'],
+    molecule: ['periodic', 'chem_balance'],
+    music: ['synth', 'synth_ui'],
+    musicsynth: ['music', 'synth', 'synth_ui'],
+    spacestation: ['iss'],
+  };
+  const companions = (norm && companionsMap[norm]) ? companionsMap[norm] : [];
+  const wantedNorms = new Set();
+  if (norm) wantedNorms.add(norm);
+  for (const c of companions) wantedNorms.add(_alloNormalizeStemToolKey(c));
   for (const [k, v] of Object.entries(index.tools)) {
     const n = Number(v);
     if (!(n >= 1 && n <= maxShard)) continue;
-    if (k === raw || (norm && _alloNormalizeStemToolKey(k) === norm)) out.add(n);
+    if (k === raw || wantedNorms.has(_alloNormalizeStemToolKey(k))) out.add(n);
+  }
+  for (const c of companions) {
+    if (!Object.prototype.hasOwnProperty.call(index.tools, c)) {
+      out.add((fnv1a(String(c)) % maxShard) + 1);
+    }
   }
   return out.size ? [...out].sort((a, b) => a - b) : null;
 }
@@ -19250,6 +19275,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
         // window over Smithsonian CC0 (IIIF) + NASA public-domain images with a
         // Notice→Wonder coach; launcher + AI bridge in the tool.
         'stem_lab/stem_tool_zoomgallery.js',
+        'stem_lab/stem_tool_timeline.js',
         // Sep 2026: Scale Explorer — one continuous zoom across ~42 powers of
         // ten (observable universe → proton) on a true log axis, keyboard-driven
         // with a scale-ladder list and a written description of every object.
@@ -19429,6 +19455,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           rockCycle: 'stem_lab/stem_tool_rocks.js',
           stewardshipHub: 'stem_lab/stem_tool_stewardship.js',
           fieldJourneys: 'stem_lab/stem_tool_fieldjourneys.js',
+          timelineStudio: 'stem_lab/stem_tool_timeline.js',
           titrationLab: 'stem_lab/stem_tool_titration.js'
         };
 
@@ -26781,22 +26808,38 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       try {
           const paceRef = doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode);
           const now = Date.now();
+          const prev = sessionData?.wordSoundsLivePace || null;
           const next = (!patch || !patch.active)
               ? { active: false, updatedAt: now }
-              : {
-                  active: true,
-                  resourceId: patch.resourceId || wordSoundsSessionConfig?.resourceId || generatedContent?.id || null,
-                  activityId: String(patch.activityId || wordSoundsActivity || 'counting').slice(0, 32),
-                  itemIndex: Math.max(0, Number(patch.itemIndex) || 0),
-                  word: patch.word ? String(patch.word).slice(0, 120) : '',
-                  totalItems: Math.max(0, Number(patch.totalItems) || 0),
-                  paceNonce: Number(patch.paceNonce) || now,
-                  updatedAt: now,
-              };
+              : (() => {
+                  const nextAct = String(patch.activityId || wordSoundsActivity || 'counting').slice(0, 32);
+                  const nextIdx = Math.max(0, Number(patch.itemIndex) || 0);
+                  const nextWord = patch.word ? String(patch.word).slice(0, 120) : '';
+                  const sameItem = Boolean(
+                      prev && prev.active &&
+                      String(prev.activityId || '') === nextAct &&
+                      Number(prev.itemIndex) === nextIdx &&
+                      String(prev.word || '').toLowerCase() === nextWord.toLowerCase()
+                  );
+                  const revealed = Boolean(patch.revealed);
+                  return {
+                      active: true,
+                      resourceId: patch.resourceId || wordSoundsSessionConfig?.resourceId || generatedContent?.id || null,
+                      activityId: nextAct,
+                      itemIndex: nextIdx,
+                      word: nextWord,
+                      totalItems: Math.max(0, Number(patch.totalItems) || 0),
+                      revealed,
+                      revealedAt: revealed ? (Number(patch.revealedAt) || now) : 0,
+                      itemStartedAt: sameItem && Number(prev?.itemStartedAt) ? Number(prev.itemStartedAt) : (Number(patch.itemStartedAt) || now),
+                      paceNonce: Number(patch.paceNonce) || now,
+                      updatedAt: now,
+                  };
+              })();
           await writeToSession(paceRef, { wordSoundsLivePace: next });
           return true;
       } catch (_) { return false; }
-  }, [isTeacherMode, activeSessionCode, activeSessionAppId, wordSoundsSessionConfig?.resourceId, generatedContent?.id, wordSoundsActivity]);
+  }, [isTeacherMode, activeSessionCode, activeSessionAppId, wordSoundsSessionConfig?.resourceId, generatedContent?.id, wordSoundsActivity, sessionData?.wordSoundsLivePace]);
   // ── Teacher side: bank arriving Word Sounds probe results ──
   // The roster leaf is transport, not storage — the durable record lands in
   // the teacher's local probeHistory (localStorage + project file) the moment

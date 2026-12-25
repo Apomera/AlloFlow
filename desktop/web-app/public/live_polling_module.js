@@ -3531,6 +3531,7 @@
       '[data-live-polling-root] button:focus-visible,[data-live-polling-root] [role="button"]:focus-visible,[data-live-polling-root] summary:focus-visible,[data-live-polling-root] a:focus-visible,[data-live-polling-root] input:focus-visible,[data-live-polling-root] select:focus-visible,[data-live-polling-root] textarea:focus-visible,[data-live-command-center] button:focus-visible,[data-live-command-center] [role="button"]:focus-visible,[data-live-command-center] summary:focus-visible,[data-live-command-center] a:focus-visible,[data-live-command-center] input:focus-visible,[data-live-command-center] select:focus-visible,[data-live-command-center] textarea:focus-visible{outline:2px solid #2563eb !important;outline-offset:2px !important;}' +
       '@media (forced-colors: active){[data-live-polling-root] button:focus-visible,[data-live-polling-root] [role="button"]:focus-visible,[data-live-polling-root] summary:focus-visible,[data-live-polling-root] a:focus-visible,[data-live-polling-root] input:focus-visible,[data-live-polling-root] select:focus-visible,[data-live-polling-root] textarea:focus-visible,[data-live-command-center] button:focus-visible,[data-live-command-center] [role="button"]:focus-visible,[data-live-command-center] summary:focus-visible,[data-live-command-center] a:focus-visible,[data-live-command-center] input:focus-visible,[data-live-command-center] select:focus-visible,[data-live-command-center] textarea:focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important;}[data-live-polling-progress-fill],[data-live-polling-bar],[data-live-polling-conn-dot]{background:Highlight !important;forced-color-adjust:none;}[data-live-polling-root] [aria-pressed="true"],[data-live-polling-root] [aria-checked="true"],[data-live-command-center] [aria-pressed="true"],[data-live-command-center] [aria-checked="true"]{outline:2px solid Highlight !important;outline-offset:2px;}}' +
       '@media (prefers-reduced-motion: reduce){[data-live-polling-root] *,[data-live-polling-root] *::before,[data-live-polling-root] *::after,[data-live-command-center] *,[data-live-command-center] *::before,[data-live-command-center] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}' +
+      '@media print{[data-live-polling-root],[data-live-command-center]{display:none !important;}}' +
       '@media screen{' +
       rtOn('') + '{background-color:var(--allo-rt-surface,#faf5eb) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}' +
       rtOn(' :where(div,section,article,aside,header,footer,li,details,summary,table,thead,tbody,tr,th,td,label,span,p):is([class*="bg-"],[style*="background"]):not([data-live-polling-progress-fill]):not([data-live-polling-bar]):not([data-live-polling-conn-dot]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-blue-6"]):not([class*="bg-blue-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"])') + '{background-color:var(--allo-rt-surface-raised,#fffdf8) !important;background-image:none !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}' +
@@ -3715,7 +3716,7 @@
         'aria-label': item.label + ': ' + count,
         title: item.label + ' — ' + count,
         style: { color: stableWordCloudColor(item.value || item.label), fontSize: size, fontWeight: strength >= 0.75 ? 850 : 700, lineHeight: 1.05, overflowWrap: 'anywhere' }
-      }, item.label, count > 1 ? ce('small', { 'aria-hidden': 'true', style: { marginLeft: 3, fontSize: '0.55em', color: '#475569' } }, '×' + count) : null);
+      }, item.label, count > 1 ? ce('small', { 'aria-hidden': 'true', style: { marginInlineStart: 3, fontSize: '0.55em', color: '#475569' } }, '×' + count) : null);
     }));
   };
 
@@ -3751,7 +3752,7 @@
           type: 'button',
           onClick: props.onGenerateAll,
           disabled: submittedCount === 0 || !!props.bulkBusy,
-          style: { marginLeft: 'auto', padding: '0.35rem 0.65rem', borderRadius: 6, border: '1px solid #7c3aed', background: 'white', color: '#5b21b6', fontWeight: 800, fontSize: '0.72rem', cursor: submittedCount === 0 || props.bulkBusy ? 'default' : 'pointer', opacity: submittedCount === 0 ? 0.45 : 1 }
+          style: { marginInlineStart: 'auto', padding: '0.35rem 0.65rem', borderRadius: 6, border: '1px solid #7c3aed', background: 'white', color: '#5b21b6', fontWeight: 800, fontSize: '0.72rem', cursor: submittedCount === 0 || props.bulkBusy ? 'default' : 'pointer', opacity: submittedCount === 0 ? 0.45 : 1 }
         }, props.bulkBusy ? tr('Generating feedback…') : tr('Generate for submitted'))
       ),
       ce('p', { style: { margin: '0 0 8px 0', color: '#475569', fontSize: '0.72rem', lineHeight: 1.4 } },
@@ -3781,13 +3782,13 @@
           return ce('div', { key: participant.uid, role: 'listitem', style: { padding: '0.6rem', border: '1px solid #e2e8f0', borderRadius: 8, background: 'white' } },
             ce('div', { style: { display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 } },
               ce('strong', { style: { color: '#0f172a', fontSize: '0.8rem' } }, participant.codename),
-              participant.groupName ? ce('span', { style: { color: '#6d28d9', background: '#f5f3ff', borderRadius: 999, padding: '0.08rem 0.4rem', fontSize: '0.65rem', fontWeight: 700 } }, participant.groupName) : null,
-              ce('span', { style: { marginLeft: 'auto', color: responseEntry ? '#166534' : '#64748b', fontSize: '0.7rem', fontWeight: 800 } }, status)
+              participant.groupName ? ce('span', { style: { color: '#6d28d9', background: '#f5f3ff', borderRadius: 999, padding: '0.08rem 0.4rem', fontSize: '0.75rem', fontWeight: 700 } }, participant.groupName) : null,
+              ce('span', { style: { marginInlineStart: 'auto', color: responseEntry ? '#166534' : '#64748b', fontSize: '0.7rem', fontWeight: 800 } }, status)
             ),
             attempts.length > 0 ? ce('div', { style: { display: 'flex', flexDirection: 'column', gap: 5, marginBottom: 6 } },
               attempts.map(function (attempt) {
                 return ce('div', { key: attempt.attempt, style: { padding: '0.45rem', background: attempt.attempt > 1 ? '#ecfdf5' : '#f8fafc', borderRadius: 6, color: '#1e293b', fontSize: '0.78rem', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } },
-                  ce('strong', { style: { display: 'block', color: attempt.attempt > 1 ? '#047857' : '#475569', fontSize: '0.66rem', textTransform: 'uppercase', marginBottom: 2 } }, tr('Attempt') + ' ' + attempt.attempt),
+                  ce('strong', { style: { display: 'block', color: attempt.attempt > 1 ? '#047857' : '#475569', fontSize: '0.75rem', textTransform: 'uppercase', marginBottom: 2 } }, tr('Attempt') + ' ' + attempt.attempt),
                   attempt.response
                 );
               })
@@ -3800,8 +3801,8 @@
                   disabled: busy,
                   style: { padding: '0.3rem 0.55rem', borderRadius: 6, border: '1px solid #7c3aed', background: 'white', color: '#5b21b6', fontWeight: 800, fontSize: '0.7rem', cursor: busy ? 'default' : 'pointer' }
                 }, busy ? tr('Generating…') : (feedback.generatedAt ? tr('Regenerate feedback') : tr('Generate feedback'))),
-                feedback.status === 'sent' ? ce('span', { style: { color: '#047857', fontSize: '0.68rem', fontWeight: 800 } }, tr('Sent privately')) :
-                  feedback.status === 'error' ? ce('span', { style: { color: '#b91c1c', fontSize: '0.68rem', fontWeight: 700 } }, tr('Generation failed — try again')) : null
+                feedback.status === 'sent' ? ce('span', { style: { color: '#047857', fontSize: '0.75rem', fontWeight: 800 } }, tr('Sent privately')) :
+                  feedback.status === 'error' ? ce('span', { style: { color: '#b91c1c', fontSize: '0.75rem', fontWeight: 700 } }, tr('Generation failed — try again')) : null
               ),
               ce('textarea', {
                 value: feedback.draft || '',
@@ -3821,12 +3822,12 @@
                 typeof props.onSendToStudent === 'function' ? ce('button', {
           type: 'button',
                   onClick: function () { props.onSendToStudent(participant.uid, followUpResourceId); },
-                  style: { padding: '0.3rem 0.55rem', borderRadius: 6, border: '1px solid #2563eb', background: '#eff6ff', color: '#1d4ed8', fontWeight: 800, fontSize: '0.68rem' }
+                  style: { padding: '0.3rem 0.55rem', borderRadius: 6, border: '1px solid #2563eb', background: '#eff6ff', color: '#1d4ed8', fontWeight: 800, fontSize: '0.75rem' }
                 }, tr('Send resource to student')) : null,
                 participant.groupId && typeof props.onSendToGroup === 'function' ? ce('button', {
           type: 'button',
                   onClick: function () { props.onSendToGroup(participant.groupId, followUpResourceId); },
-                  style: { padding: '0.3rem 0.55rem', borderRadius: 6, border: '1px solid #7c3aed', background: '#f5f3ff', color: '#6d28d9', fontWeight: 800, fontSize: '0.68rem' }
+                  style: { padding: '0.3rem 0.55rem', borderRadius: 6, border: '1px solid #7c3aed', background: '#f5f3ff', color: '#6d28d9', fontWeight: 800, fontSize: '0.75rem' }
                 }, tr('Send to') + ' ' + (participant.groupName || tr('group'))) : null
               ) : null
             ) : null
@@ -3873,7 +3874,7 @@
         }, state.submissionsLocked ? tr('Open questions') : tr('Lock questions'))
       ),
       featured ? ce('div', { style: { marginTop: 8, padding: '0.5rem', borderRadius: 7, background: '#fef3c7', border: '1px solid #f59e0b' } },
-        ce('strong', { style: { display: 'block', color: '#92400e', fontSize: '0.68rem', textTransform: 'uppercase' } }, tr('Featured for students')),
+        ce('strong', { style: { display: 'block', color: '#92400e', fontSize: '0.75rem', textTransform: 'uppercase' } }, tr('Featured for students')),
         ce('div', { style: { marginTop: 2, color: '#1e293b', fontSize: '0.8rem', overflowWrap: 'anywhere' } }, featured.text),
         ce('button', {
           type: 'button',
@@ -5609,6 +5610,65 @@
     const featureSessionQa = function (questionId) {
       if (hostRef.current) hostRef.current.featureSessionQaQuestion(questionId);
     };
+    const hostPresenterShortcutsRef = R.useRef(null);
+    hostPresenterShortcutsRef.current = {
+      subModalOpen: pendingGroupName !== null || pendingEndAction !== null || alloSheetReviewOpen || selectedStudentActivityUid !== null,
+      toggleProjectorSafe: function () {
+        setProjectorSafe(function (prev) {
+          var next = !prev;
+          try {
+            if (typeof window !== 'undefined' && typeof window.alloAnnounce === 'function') {
+              window.alloAnnounce(next ? tr('Project anonymous view on') : tr('Project anonymous view off'), 'polite');
+            }
+          } catch (_) {}
+          return next;
+        });
+      },
+      toggleLock: function () {
+        if (!activePoll) return;
+        var nextLocked = !activePoll.submissionsLocked;
+        setPollCollectionLocked(nextLocked);
+        try {
+          if (typeof window !== 'undefined' && typeof window.alloAnnounce === 'function') {
+            window.alloAnnounce(nextLocked ? tr('Poll submissions paused for review') : tr('Poll submissions resumed'), 'polite');
+          }
+        } catch (_) {}
+      },
+      shareResults: function () {
+        if (!activePoll || activeFeedbackConfig.enabled || !canShareActiveResults) return;
+        shareResults();
+        try {
+          if (typeof window !== 'undefined' && typeof window.alloAnnounce === 'function') {
+            window.alloAnnounce(tr('Anonymous results shared'), 'polite');
+          }
+        } catch (_) {}
+      },
+    };
+    R.useEffect(function () {
+      if (typeof document === 'undefined' || typeof document.addEventListener !== 'function') return undefined;
+      var onHostShortcutKeyDown = function (event) {
+        if (!event || event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229) return;
+        var api = hostPresenterShortcutsRef.current;
+        if (!api || api.subModalOpen) return;
+        var target = event.target;
+        var tag = target && target.tagName ? String(target.tagName).toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) return;
+        var k = String(event.key || '').toLowerCase();
+        if (k === 'p') {
+          event.preventDefault();
+          api.toggleProjectorSafe();
+        } else if (k === 'l') {
+          event.preventDefault();
+          api.toggleLock();
+        } else if (k === 'r') {
+          event.preventDefault();
+          api.shareResults();
+        }
+      };
+      document.addEventListener('keydown', onHostShortcutKeyDown);
+      return function () { document.removeEventListener('keydown', onHostShortcutKeyDown); };
+    }, []);
 
     const renderStudentActivityDetail = function () {
       if (selectedStudentActivityUid === null) return null;
@@ -5643,7 +5703,7 @@
         },
           ce('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 } },
             ce('div', { style: { minWidth: 0 } },
-              ce('div', { style: { color: '#4338ca', fontSize: '0.68rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.03em' } }, tr('Privacy-safe student activity view')),
+              ce('div', { style: { color: '#4338ca', fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.03em' } }, tr('Privacy-safe student activity view')),
               ce('h2', { id: 'live-student-detail-title', style: { margin: '0.18rem 0 0', color: '#0f172a', fontSize: '1.2rem', overflowWrap: 'anywhere' } }, detail ? detail.name : tr('Student unavailable')),
               detail && detail.groupName ? ce('span', { style: { display: 'block', marginTop: 2, color: '#64748b', fontSize: '0.72rem', fontWeight: 750 } }, detail.groupName) : null
             ),
@@ -5656,34 +5716,34 @@
           detail ? ce(R.Fragment, null,
             ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: 8, marginTop: 10 } },
               ce('section', { 'aria-label': tr('Student connection'), style: { padding: '0.65rem', border: '1px solid #e2e8f0', borderRadius: 8, background: '#f8fafc' } },
-                ce('span', { style: { display: 'block', color: '#64748b', fontSize: '0.64rem', fontWeight: 850, textTransform: 'uppercase' } }, tr('Connection')),
+                ce('span', { style: { display: 'block', color: '#64748b', fontSize: '0.75rem', fontWeight: 850, textTransform: 'uppercase' } }, tr('Connection')),
                 ce('strong', { style: { display: 'block', marginTop: 3, color: directConnected || detail.sessionPresent ? '#166534' : '#64748b', fontSize: '0.85rem' } }, directConnected ? tr('Direct live connection') : detail.sessionPresent ? tr('Present via session signal') : tr('No current presence signal'))
               ),
               ce('section', { 'aria-label': tr('Student activity signal'), style: { padding: '0.65rem', border: '1px solid #e2e8f0', borderRadius: 8, background: '#f8fafc' } },
-                ce('span', { style: { display: 'block', color: '#64748b', fontSize: '0.64rem', fontWeight: 850, textTransform: 'uppercase' } }, tr('Activity signal')),
+                ce('span', { style: { display: 'block', color: '#64748b', fontSize: '0.75rem', fontWeight: 850, textTransform: 'uppercase' } }, tr('Activity signal')),
                 ce('span', { style: { display: 'inline-block', marginTop: 4, padding: '0.2rem 0.45rem', borderRadius: 999, background: signalPresentation.background, color: signalPresentation.color, fontSize: '0.72rem', fontWeight: 900 } }, signalPresentation.label),
-                detail.signalAgeMs !== null ? ce('span', { style: { display: 'block', marginTop: 3, color: '#64748b', fontSize: '0.65rem' } }, formatLiveElapsed(detail.signalAgeMs) + ' ' + tr('ago')) : null
+                detail.signalAgeMs !== null ? ce('span', { style: { display: 'block', marginTop: 3, color: '#64748b', fontSize: '0.75rem' } }, formatLiveElapsed(detail.signalAgeMs) + ' ' + tr('ago')) : null
               ),
               ce('section', { 'aria-label': tr('Student current activity'), style: { padding: '0.65rem', border: '1px solid #e2e8f0', borderRadius: 8, background: '#f8fafc' } },
-                ce('span', { style: { display: 'block', color: '#64748b', fontSize: '0.64rem', fontWeight: 850, textTransform: 'uppercase' } }, tr('Current activity')),
+                ce('span', { style: { display: 'block', color: '#64748b', fontSize: '0.75rem', fontWeight: 850, textTransform: 'uppercase' } }, tr('Current activity')),
                 ce('strong', { style: { display: 'block', marginTop: 3, color: '#0f172a', fontSize: '0.82rem', overflowWrap: 'anywhere' } }, tr(detail.activity)),
-                ce('span', { style: { display: 'block', marginTop: 2, color: '#475569', fontSize: '0.68rem', fontWeight: 800 } }, tr(detail.status))
+                ce('span', { style: { display: 'block', marginTop: 2, color: '#475569', fontSize: '0.75rem', fontWeight: 800 } }, tr(detail.status))
               ),
               ce('section', { 'aria-label': tr('Student progress'), style: { padding: '0.65rem', border: '1px solid #e2e8f0', borderRadius: 8, background: '#f8fafc' } },
-                ce('span', { style: { display: 'block', color: '#64748b', fontSize: '0.64rem', fontWeight: 850, textTransform: 'uppercase' } }, tr('Progress')),
+                ce('span', { style: { display: 'block', color: '#64748b', fontSize: '0.75rem', fontWeight: 850, textTransform: 'uppercase' } }, tr('Progress')),
                 ce('strong', { style: { display: 'block', marginTop: 3, color: '#0f172a', fontSize: '0.85rem' } }, detail.progressDetail ? detail.progressDetail + ' ' + tr('completed') : tr(detail.status)),
                 detail.progressPercent !== null ? ce('div', { role: 'progressbar', 'aria-label': tr('Activity completion'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': detail.progressPercent, style: { height: 8, marginTop: 6, borderRadius: 999, background: '#e2e8f0', overflow: 'hidden' } }, ce('div', { style: { width: detail.progressPercent + '%', height: '100%', background: '#4f46e5' } })) : null
               )
             ),
             ce('section', { 'aria-labelledby': 'live-student-detail-timeline-title', style: { marginTop: 10, padding: '0.75rem', border: '1px solid #dbeafe', borderRadius: 9, background: '#f8fafc' } },
               ce('h3', { id: 'live-student-detail-timeline-title', style: { margin: 0, color: '#1e3a8a', fontSize: '0.86rem' } }, tr('Recent activity milestones')),
-              ce('p', { style: { margin: '0.2rem 0 0', color: '#64748b', fontSize: '0.66rem' } }, tr('Content-free status changes from this live session.')),
+              ce('p', { style: { margin: '0.2rem 0 0', color: '#64748b', fontSize: '0.75rem' } }, tr('Content-free status changes from this live session.')),
               detail.timeline.length ? ce('ol', { style: { margin: '0.65rem 0 0', padding: 0, listStyle: 'none', display: 'grid', gap: 6 } }, detail.timeline.map(function (item) {
                 const safeAt = normalizeLiveActivityTimestamp(item.at);
                 const isoTime = safeAt > 0 ? new Date(safeAt).toISOString() : '';
                 return ce('li', { key: item.id, style: { display: 'grid', gridTemplateColumns: 'minmax(88px, auto) 1fr', gap: 8, alignItems: 'start', padding: '0.48rem 0.55rem', border: '1px solid #e2e8f0', borderRadius: 7, background: 'white' } },
-                  ce('time', { dateTime: isoTime, style: { color: '#64748b', fontSize: '0.64rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums' } }, formatLiveElapsed(Math.max(0, healthNow - safeAt)) + ' ' + tr('ago')),
-                  ce('span', { style: { color: '#1e293b', fontSize: '0.72rem' } }, ce('strong', null, tr(item.label)), item.detail ? ce('span', { style: { display: 'block', marginTop: 1, color: '#64748b', fontSize: '0.66rem' } }, tr(item.detail)) : null)
+                  ce('time', { dateTime: isoTime, style: { color: '#64748b', fontSize: '0.75rem', fontWeight: 800, fontVariantNumeric: 'tabular-nums' } }, formatLiveElapsed(Math.max(0, healthNow - safeAt)) + ' ' + tr('ago')),
+                  ce('span', { style: { color: '#1e293b', fontSize: '0.72rem' } }, ce('strong', null, tr(item.label)), item.detail ? ce('span', { style: { display: 'block', marginTop: 1, color: '#64748b', fontSize: '0.75rem' } }, tr(item.detail)) : null)
                 );
               })) : ce('p', { style: { margin: '0.65rem 0 0', color: '#64748b', fontSize: '0.72rem' } }, tr('No activity milestones have arrived yet.'))
             ),
@@ -5752,6 +5812,7 @@
           tabIndex: -1,
           role: 'dialog',
           'data-live-command-center': '',
+          'data-live-polling-shortcuts': 'Alt+P Alt+L Alt+R',
           'aria-modal': 'true',
           'aria-labelledby': 'live-polling-host-title',
           'aria-describedby': 'live-polling-host-description',
@@ -5760,7 +5821,7 @@
           style: { background: 'white', boxSizing: 'border-box', maxWidth: 1480, width: 'calc(100vw - 1rem)', height: 'calc(100dvh - 1rem)', maxHeight: 'calc(100dvh - 1rem)', overflow: 'auto', borderRadius: 14, padding: '1.25rem', boxShadow: '0 20px 50px rgba(0,0,0,0.3)' }
         },
         ce('div', { 'data-live-host-toolbar': '', style: { position: 'sticky', top: '-1.25rem', zIndex: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '-1.25rem -1.25rem 0.75rem', padding: '0.9rem 1.25rem', background: 'rgba(255,255,255,0.97)', borderBottom: '1px solid #e2e8f0', borderRadius: '14px 14px 0 0', boxShadow: '0 4px 12px rgba(15,23,42,0.06)' } },
-          ce('h2', { id: 'live-polling-host-title', style: { margin: 0, fontSize: '1.15rem', color: '#0f172a' } }, tr('Live Polling —') + ' ', ce('span', { style: { fontFamily: 'monospace', color: '#1e3a8a' } }, sessionCode), activePoll ? ce('span', { style: { display: 'inline-block', marginLeft: 8, padding: '0.18rem 0.42rem', borderRadius: 999, background: '#dcfce7', color: '#166534', fontSize: '0.66rem', verticalAlign: 'middle' } }, tr('Poll live')) : null),
+          ce('h2', { id: 'live-polling-host-title', style: { margin: 0, fontSize: '1.15rem', color: '#0f172a' } }, tr('Live Polling —') + ' ', ce('span', { style: { fontFamily: 'monospace', color: '#1e3a8a' } }, sessionCode), activePoll ? ce('span', { style: { display: 'inline-block', marginInlineStart: 8, padding: '0.18rem 0.42rem', borderRadius: 999, background: '#dcfce7', color: '#166534', fontSize: '0.75rem', verticalAlign: 'middle' } }, tr('Poll live')) : null),
           ce('select', {
             defaultValue: '',
             onChange: function (event) { jumpToLiveWorkspaceSection(event.target.value); event.target.value = ''; },
@@ -5784,6 +5845,7 @@
               checked: projectorSafe,
               onChange: function (event) { setProjectorSafe(!!event.target.checked); },
               'aria-label': tr('Project anonymous view'),
+              'aria-keyshortcuts': 'Alt+P',
               style: { width: 16, height: 16, cursor: 'pointer' }
             }),
             tr('Project anonymous view')
@@ -5799,15 +5861,15 @@
           ce('div', { style: { minWidth: 0 } },
             ce('div', { style: { display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' } },
               ce('strong', { style: { color: '#0f172a', fontSize: '0.78rem' } }, tr(transportHealth.providerLabel)),
-              ce('span', { role: 'status', style: { padding: '0.16rem 0.42rem', borderRadius: 999, background: transportHealth.status === 'attention' ? '#fee2e2' : transportHealth.status === 'healthy' ? '#dcfce7' : '#fef3c7', color: transportHealth.status === 'attention' ? '#991b1b' : transportHealth.status === 'healthy' ? '#166534' : '#92400e', fontSize: '0.64rem', fontWeight: 900 } }, transportHealth.status === 'attention' ? tr('Sync needs attention') : transportHealth.status === 'healthy' ? tr('Sync healthy') : tr('Waiting for students'))
+              ce('span', { role: 'status', style: { padding: '0.16rem 0.42rem', borderRadius: 999, background: transportHealth.status === 'attention' ? '#fee2e2' : transportHealth.status === 'healthy' ? '#dcfce7' : '#fef3c7', color: transportHealth.status === 'attention' ? '#991b1b' : transportHealth.status === 'healthy' ? '#166534' : '#92400e', fontSize: '0.75rem', fontWeight: 900 } }, transportHealth.status === 'attention' ? tr('Sync needs attention') : transportHealth.status === 'healthy' ? tr('Sync healthy') : tr('Waiting for students'))
             ),
-            ce('div', { style: { marginTop: 3, color: '#475569', fontSize: '0.68rem', lineHeight: 1.35 } },
+            ce('div', { style: { marginTop: 3, color: '#475569', fontSize: '0.75rem', lineHeight: 1.35 } },
               transportHealth.directCount + ' / ' + transportHealth.expectedCount + ' ' + tr('students connected'),
               transportHealth.lastSyncAgeMs !== null ? ' · ' + tr('Last sync') + ' ' + formatLiveElapsed(transportHealth.lastSyncAgeMs) + ' ' + tr('ago') : '',
               transportHealth.problemEvent ? ' · ' + tr('Latest issue:') + ' ' + transportHealth.problemEvent : ''
             )
           ),
-          onOpenDiagnostics ? ce('button', { type: 'button', onClick: onOpenDiagnostics, style: { minHeight: 40, padding: '0.35rem 0.6rem', border: '1px solid #64748b', borderRadius: 6, background: 'white', color: '#334155', fontSize: '0.68rem', fontWeight: 850, cursor: 'pointer' } }, tr('Open diagnostics')) : null
+          onOpenDiagnostics ? ce('button', { type: 'button', onClick: onOpenDiagnostics, style: { minHeight: 40, padding: '0.35rem 0.6rem', border: '1px solid #64748b', borderRadius: 6, background: 'white', color: '#334155', fontSize: '0.75rem', fontWeight: 850, cursor: 'pointer' } }, tr('Open diagnostics')) : null
         ),
         ce('style', null, '.live-command-center-body{display:grid;grid-template-columns:minmax(0,1fr);gap:.85rem;align-items:start}.live-command-center-workspace{min-width:0}.live-command-center-students{min-width:0}@media (min-width:1120px){.live-command-center-body{grid-template-columns:minmax(430px,.9fr) minmax(560px,1.25fr)}.live-command-center-students{position:sticky;top:68px;max-height:calc(100dvh - 92px);overflow:auto;overscroll-behavior:contain}.live-command-center-workspace>[data-live-workspace-section]:first-child{margin-top:0}}@media (max-width:640px){[data-live-command-center]{padding:.8rem!important;border-radius:0!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important}[data-live-host-toolbar]{margin:-.8rem -.8rem .7rem!important;padding:.7rem .8rem!important;border-radius:0!important}}'),
         ce('div', { className: 'live-command-center-body' },
@@ -5817,7 +5879,7 @@
               ce('h3', { id: 'live-student-activity-title', style: { margin: 0, color: '#1e3a8a', fontSize: '0.95rem' } }, tr('Student activity status')),
               ce('p', { style: { margin: '0.2rem 0 0', color: '#475569', fontSize: '0.72rem', lineHeight: 1.4 } }, tr('See each learner’s current live activity and completion state. Response content stays out of this named view.'))
             ),
-            ce('div', { style: { display: 'flex', gap: 5, flexWrap: 'wrap', fontSize: '0.69rem', fontWeight: 850 } },
+            ce('div', { style: { display: 'flex', gap: 5, flexWrap: 'wrap', fontSize: '0.75rem', fontWeight: 850 } },
               ['working', 'opened', 'complete', 'submitted', 'revised', 'failed', 'withdrawn', 'waiting'].map(function (status) {
                 const count = studentActivityCounts[status] || 0;
                 if (!count) return null;
@@ -5835,7 +5897,7 @@
           studentActivityRows.length ? ce('section', { 'aria-label': tr('Progress and engagement signals'), style: { marginTop: 9, padding: '0.65rem', border: '1px solid #bae6fd', borderRadius: 9, background: '#f8fafc' } },
             ce('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } },
               ce('strong', { style: { color: '#0f172a', fontSize: '0.76rem' } }, tr('Progress and engagement signals')),
-              ce('span', { style: { color: '#64748b', fontSize: '0.64rem' } }, tr('Signals show session activity, not effort or attention.'))
+              ce('span', { style: { color: '#64748b', fontSize: '0.75rem' } }, tr('Signals show session activity, not effort or attention.'))
             ),
             ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(118px, 1fr))', gap: 6, marginTop: 6 } },
               [
@@ -5855,7 +5917,7 @@
                   style: { minHeight: 54, padding: '0.45rem 0.55rem', border: (selected ? '2px' : '1px') + ' solid ' + (selected ? metric.color : metric.border), borderRadius: 7, background: metric.background, textAlign: 'left', cursor: 'pointer', boxShadow: selected ? '0 0 0 2px white inset' : 'none' }
                 },
                   ce('strong', { style: { display: 'block', color: metric.color, fontSize: '1rem', lineHeight: 1, fontVariantNumeric: 'tabular-nums' } }, studentEngagementSummary[metric.id] || 0),
-                  ce('span', { style: { display: 'block', marginTop: 3, color: metric.color, fontSize: '0.65rem', fontWeight: 800 } }, metric.label)
+                  ce('span', { style: { display: 'block', marginTop: 3, color: metric.color, fontSize: '0.75rem', fontWeight: 800 } }, metric.label)
                 );
               })
             )
@@ -5887,17 +5949,17 @@
             ce('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' } },
               ce('div', null,
                 ce('h4', { id: 'live-teacher-action-queue-title', style: { margin: 0, color: '#5b21b6', fontSize: '0.82rem' } }, tr('Teacher action queue') + ' (' + teacherActionQueue.length + ')'),
-                ce('p', { style: { margin: '0.2rem 0 0', color: '#6b21a8', fontSize: '0.68rem', lineHeight: 1.35 } }, tr('Private follow-ups are prioritized here; named response content is not shown.'))
+                ce('p', { style: { margin: '0.2rem 0 0', color: '#6b21a8', fontSize: '0.75rem', lineHeight: 1.35 } }, tr('Private follow-ups are prioritized here; named response content is not shown.'))
               ),
               ce('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' } },
                 LIVE_TEACHER_ACTION_REASONS.map(function (reason) {
                   const count = teacherActionCounts[reason] || 0;
-                  return count ? ce('span', { key: reason, style: { padding: '0.18rem 0.38rem', border: '1px solid #ddd6fe', borderRadius: 999, background: 'white', color: reason === 'help' || reason === 'failed' ? '#b91c1c' : '#5b21b6', fontSize: '0.64rem', fontWeight: 900 } }, count + ' ' + tr(reason)) : null;
+                  return count ? ce('span', { key: reason, style: { padding: '0.18rem 0.38rem', border: '1px solid #ddd6fe', borderRadius: 999, background: 'white', color: reason === 'help' || reason === 'failed' ? '#b91c1c' : '#5b21b6', fontSize: '0.75rem', fontWeight: 900 } }, count + ' ' + tr(reason)) : null;
                 }),
-                reviewedActionCount ? ce('button', { type: 'button', onClick: function () { setReviewedActionKeys({}); }, style: { minHeight: 44, padding: '0.25rem 0.5rem', border: '1px solid #7c3aed', borderRadius: 5, background: 'white', color: '#6d28d9', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, tr('Restore reviewed') + ' (' + reviewedActionCount + ')') : null
+                reviewedActionCount ? ce('button', { type: 'button', onClick: function () { setReviewedActionKeys({}); }, style: { minHeight: 44, padding: '0.25rem 0.5rem', border: '1px solid #7c3aed', borderRadius: 5, background: 'white', color: '#6d28d9', fontWeight: 850, fontSize: '0.75rem', cursor: 'pointer' } }, tr('Restore reviewed') + ' (' + reviewedActionCount + ')') : null
               )
             ),
-            onSendToStudent && resources.length ? ce('label', { style: { display: 'block', marginTop: 7, color: '#581c87', fontSize: '0.67rem', fontWeight: 850 } },
+            onSendToStudent && resources.length ? ce('label', { style: { display: 'block', marginTop: 7, color: '#581c87', fontSize: '0.75rem', fontWeight: 850 } },
               tr('Follow-up resource for queue actions'),
               ce('select', { value: followUpResourceId, onChange: function (event) { setFollowUpResourceId(event.target.value); }, 'aria-label': tr('Select a follow-up resource for the teacher action queue'), style: { display: 'block', width: '100%', minHeight: 44, marginTop: 3, padding: '0.38rem 0.5rem', border: '1px solid #c4b5fd', borderRadius: 6, background: 'white', color: '#1e293b' } },
                 ce('option', { value: '' }, tr('Select a resource (optional)')),
@@ -5914,23 +5976,23 @@
                 return ce('div', { key: item.key, role: 'listitem', style: { padding: '0.55rem', border: '1px solid #ddd6fe', borderRadius: 7, background: 'white' } },
                   ce('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 6, alignItems: 'center' } },
                     ce('strong', { style: { display: 'block', color: '#1e293b', fontSize: '0.76rem' } }, item.name),
-                    ce('span', { style: { color: item.waitMs >= 120000 ? '#b91c1c' : '#475569', fontSize: '0.63rem', fontWeight: 900, whiteSpace: 'nowrap' } }, tr('Waiting') + ' ' + formatLiveElapsed(item.waitMs))
+                    ce('span', { style: { color: item.waitMs >= 120000 ? '#b91c1c' : '#475569', fontSize: '0.75rem', fontWeight: 900, whiteSpace: 'nowrap' } }, tr('Waiting') + ' ' + formatLiveElapsed(item.waitMs))
                   ),
-                  ce('span', { style: { display: 'block', marginTop: 2, color: item.reason === 'help' || item.reason === 'failed' ? '#b91c1c' : '#6b21a8', fontSize: '0.67rem', fontWeight: 900 } }, reasonLabel),
-                  item.actionStatus === 'claimed' ? ce('span', { style: { display: 'inline-block', marginTop: 3, padding: '0.14rem 0.34rem', borderRadius: 999, background: '#ede9fe', color: '#5b21b6', fontSize: '0.61rem', fontWeight: 900 } }, tr('Claimed')) : null,
-                  ce('span', { style: { display: 'block', marginTop: 2, color: '#475569', fontSize: '0.64rem' } }, tr(item.activity)),
+                  ce('span', { style: { display: 'block', marginTop: 2, color: item.reason === 'help' || item.reason === 'failed' ? '#b91c1c' : '#6b21a8', fontSize: '0.75rem', fontWeight: 900 } }, reasonLabel),
+                  item.actionStatus === 'claimed' ? ce('span', { style: { display: 'inline-block', marginTop: 3, padding: '0.14rem 0.34rem', borderRadius: 999, background: '#ede9fe', color: '#5b21b6', fontSize: '0.75rem', fontWeight: 900 } }, tr('Claimed')) : null,
+                  ce('span', { style: { display: 'block', marginTop: 2, color: '#475569', fontSize: '0.75rem' } }, tr(item.activity)),
                   ce('div', { style: { display: 'flex', gap: 4, flexWrap: 'wrap', marginTop: 6 } },
-                    item.connected && row ? ce('button', { type: 'button', disabled: checkInPending, onClick: function () { sendTeacherCheckIn(row); updateTeacherActionState(item, 'claimed'); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #7c3aed', borderRadius: 5, background: 'white', color: checkInPending ? '#475569' : '#6d28d9', fontWeight: 850, fontSize: '0.68rem', cursor: checkInPending ? 'default' : 'pointer' } }, checkInPending ? tr('Check-in sent') : tr('Check in')) : null,
-                    onSendToStudent && followUpResourceId ? ce('button', { type: 'button', disabled: !!actionQueueBusyUid, onClick: function () { sendTeacherActionResource(item); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #2563eb', borderRadius: 5, background: '#eff6ff', color: resourceBusy ? '#475569' : '#1d4ed8', fontWeight: 850, fontSize: '0.68rem', cursor: actionQueueBusyUid ? 'default' : 'pointer' } }, resourceBusy ? tr('Sending...') : tr('Send resource')) : null,
-                    ce('button', { type: 'button', 'aria-pressed': item.actionStatus === 'claimed', onClick: function () { updateTeacherActionState(item, item.actionStatus === 'claimed' ? 'open' : 'claimed'); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #7c3aed', borderRadius: 5, background: item.actionStatus === 'claimed' ? '#ede9fe' : 'white', color: '#6d28d9', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, item.actionStatus === 'claimed' ? tr('Release') : tr('Claim')),
-                    ce('button', { type: 'button', onClick: function () { updateTeacherActionState(item, 'snoozed', Date.now() + 120000); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, tr('Snooze 2m')),
-                    ce('button', { type: 'button', onClick: function () { focusTeacherActionStudents(item); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, tr('View student')),
-                    ce('button', { type: 'button', onClick: function () { markTeacherActionReviewed(item); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #16a34a', borderRadius: 5, background: 'white', color: '#166534', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, tr('Resolve'))
+                    item.connected && row ? ce('button', { type: 'button', disabled: checkInPending, onClick: function () { sendTeacherCheckIn(row); updateTeacherActionState(item, 'claimed'); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #7c3aed', borderRadius: 5, background: 'white', color: checkInPending ? '#475569' : '#6d28d9', fontWeight: 850, fontSize: '0.75rem', cursor: checkInPending ? 'default' : 'pointer' } }, checkInPending ? tr('Check-in sent') : tr('Check in')) : null,
+                    onSendToStudent && followUpResourceId ? ce('button', { type: 'button', disabled: !!actionQueueBusyUid, onClick: function () { sendTeacherActionResource(item); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #2563eb', borderRadius: 5, background: '#eff6ff', color: resourceBusy ? '#475569' : '#1d4ed8', fontWeight: 850, fontSize: '0.75rem', cursor: actionQueueBusyUid ? 'default' : 'pointer' } }, resourceBusy ? tr('Sending...') : tr('Send resource')) : null,
+                    ce('button', { type: 'button', 'aria-pressed': item.actionStatus === 'claimed', onClick: function () { updateTeacherActionState(item, item.actionStatus === 'claimed' ? 'open' : 'claimed'); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #7c3aed', borderRadius: 5, background: item.actionStatus === 'claimed' ? '#ede9fe' : 'white', color: '#6d28d9', fontWeight: 850, fontSize: '0.75rem', cursor: 'pointer' } }, item.actionStatus === 'claimed' ? tr('Release') : tr('Claim')),
+                    ce('button', { type: 'button', onClick: function () { updateTeacherActionState(item, 'snoozed', Date.now() + 120000); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontWeight: 850, fontSize: '0.75rem', cursor: 'pointer' } }, tr('Snooze 2m')),
+                    ce('button', { type: 'button', onClick: function () { focusTeacherActionStudents(item); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontWeight: 850, fontSize: '0.75rem', cursor: 'pointer' } }, tr('View student')),
+                    ce('button', { type: 'button', onClick: function () { markTeacherActionReviewed(item); }, style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid #16a34a', borderRadius: 5, background: 'white', color: '#166534', fontWeight: 850, fontSize: '0.75rem', cursor: 'pointer' } }, tr('Resolve'))
                   )
                 );
               })
             ),
-            teacherActionQueue.length > 8 ? ce('p', { style: { margin: '0.45rem 0 0', color: '#6b21a8', fontSize: '0.67rem', fontWeight: 800 } }, tr('{n} more students are available in the filtered activity table.', { n: teacherActionQueue.length - 8 })) : null,
+            teacherActionQueue.length > 8 ? ce('p', { style: { margin: '0.45rem 0 0', color: '#6b21a8', fontSize: '0.75rem', fontWeight: 800 } }, tr('{n} more students are available in the filtered activity table.', { n: teacherActionQueue.length - 8 })) : null,
             actionQueueNotice.text ? ce('p', { role: actionQueueNotice.kind === 'error' ? 'alert' : 'status', 'aria-live': actionQueueNotice.kind === 'error' ? 'assertive' : 'polite', style: { margin: '0.45rem 0 0', color: actionQueueNotice.kind === 'error' ? '#b91c1c' : '#166534', fontSize: '0.7rem', fontWeight: 850 } }, actionQueueNotice.text) : null
           ) : !projectorSafe && studentActivityRows.length ? ce('div', { role: 'status', style: { marginTop: 9, padding: '0.5rem 0.6rem', border: '1px solid #bbf7d0', borderRadius: 7, background: '#f0fdf4', color: '#166534', fontSize: '0.7rem', fontWeight: 850 } },
             tr('Teacher action queue is clear.'),
@@ -5955,7 +6017,7 @@
                 style: { minHeight: 44, padding: '0.42rem 0.5rem', border: '1px solid ' + (selected ? '#1d4ed8' : '#bfdbfe'), borderRadius: 8, background: selected ? '#1d4ed8' : 'white', color: selected ? 'white' : '#1e3a8a', textAlign: 'left', cursor: 'pointer' }
               },
                 ce('strong', { style: { display: 'block', fontSize: '1rem', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' } }, studentActivitySummary[option.id] || 0),
-                ce('span', { style: { display: 'block', marginTop: 2, fontSize: '0.68rem', fontWeight: 800 } }, option.label)
+                ce('span', { style: { display: 'block', marginTop: 2, fontSize: '0.75rem', fontWeight: 800 } }, option.label)
               );
             })
           ) : null,
@@ -5986,21 +6048,21 @@
           ) : null,
           studentActivityRows.length ? ce('section', { 'aria-label': tr('Bulk student support actions'), style: { marginTop: 8, padding: '0.55rem', border: '1px solid #bfdbfe', borderRadius: 8, background: 'white' } },
             ce('div', { style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
-              ce('button', { type: 'button', onClick: toggleVisibleStudentActivitySelection, disabled: visibleStudentActivityRows.length === 0, style: { minHeight: 40, padding: '0.32rem 0.55rem', border: '1px solid #2563eb', borderRadius: 6, background: allVisibleStudentActivityRowsSelected ? '#dbeafe' : 'white', color: '#1d4ed8', fontWeight: 850, fontSize: '0.68rem', cursor: visibleStudentActivityRows.length ? 'pointer' : 'default' } }, allVisibleStudentActivityRowsSelected ? tr('Clear visible selection') : tr('Select visible students') + ' (' + visibleStudentActivityRows.length + ')'),
-              selectedStudentActivityRows.length ? ce('button', { type: 'button', onClick: function () { setSelectedStudentActivityUids([]); }, style: { minHeight: 40, padding: '0.32rem 0.55rem', border: '1px solid #94a3b8', borderRadius: 6, background: 'white', color: '#475569', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, tr('Clear all')) : null,
-              ce('strong', { role: 'status', 'aria-live': 'polite', style: { marginRight: 'auto', color: '#1e3a8a', fontSize: '0.7rem' } }, selectedStudentActivityRows.length + ' ' + tr('selected')),
-              ce('button', { type: 'button', onClick: sendCheckInToSelectedStudents, disabled: selectedStudentActivityRows.length === 0, style: { minHeight: 40, padding: '0.32rem 0.55rem', border: '1px solid #7c3aed', borderRadius: 6, background: 'white', color: selectedStudentActivityRows.length ? '#6d28d9' : '#94a3b8', fontWeight: 850, fontSize: '0.68rem', cursor: selectedStudentActivityRows.length ? 'pointer' : 'default' } }, tr('Check in with selected'))
+              ce('button', { type: 'button', onClick: toggleVisibleStudentActivitySelection, disabled: visibleStudentActivityRows.length === 0, style: { minHeight: 40, padding: '0.32rem 0.55rem', border: '1px solid #2563eb', borderRadius: 6, background: allVisibleStudentActivityRowsSelected ? '#dbeafe' : 'white', color: '#1d4ed8', fontWeight: 850, fontSize: '0.75rem', cursor: visibleStudentActivityRows.length ? 'pointer' : 'default' } }, allVisibleStudentActivityRowsSelected ? tr('Clear visible selection') : tr('Select visible students') + ' (' + visibleStudentActivityRows.length + ')'),
+              selectedStudentActivityRows.length ? ce('button', { type: 'button', onClick: function () { setSelectedStudentActivityUids([]); }, style: { minHeight: 40, padding: '0.32rem 0.55rem', border: '1px solid #94a3b8', borderRadius: 6, background: 'white', color: '#475569', fontWeight: 850, fontSize: '0.75rem', cursor: 'pointer' } }, tr('Clear all')) : null,
+              ce('strong', { role: 'status', 'aria-live': 'polite', style: { marginInlineEnd: 'auto', color: '#1e3a8a', fontSize: '0.7rem' } }, selectedStudentActivityRows.length + ' ' + tr('selected')),
+              ce('button', { type: 'button', onClick: sendCheckInToSelectedStudents, disabled: selectedStudentActivityRows.length === 0, style: { minHeight: 40, padding: '0.32rem 0.55rem', border: '1px solid #7c3aed', borderRadius: 6, background: 'white', color: selectedStudentActivityRows.length ? '#6d28d9' : '#94a3b8', fontWeight: 850, fontSize: '0.75rem', cursor: selectedStudentActivityRows.length ? 'pointer' : 'default' } }, tr('Check in with selected'))
             ),
             selectedStudentActivityRows.length && resources.length && (onSendToStudents || onSendToStudent) ? ce('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(180px, 1fr) auto', gap: 6, alignItems: 'end', marginTop: 6 } },
-              ce('label', { style: { color: '#334155', fontSize: '0.67rem', fontWeight: 850 } }, tr('Resource for selected students'),
+              ce('label', { style: { color: '#334155', fontSize: '0.75rem', fontWeight: 850 } }, tr('Resource for selected students'),
                 ce('select', { value: followUpResourceId, onChange: function (event) { setFollowUpResourceId(event.target.value); }, 'aria-label': tr('Choose a resource for selected students'), style: { display: 'block', width: '100%', minHeight: 40, marginTop: 3, padding: '0.35rem 0.5rem', border: '1px solid #93c5fd', borderRadius: 6, background: 'white', color: '#1e293b' } },
                   ce('option', { value: '' }, tr('Choose a resource')),
                   resources.slice(0, 250).map(function (resource) { return ce('option', { key: resource.id, value: resource.id }, resource.title || resource.label || resource.id); })
                 )
               ),
-              ce('button', { type: 'button', onClick: sendResourceToSelectedStudents, disabled: !followUpResourceId || !!bulkStudentActionBusy, style: { minHeight: 40, padding: '0.35rem 0.6rem', border: '1px solid #2563eb', borderRadius: 6, background: '#eff6ff', color: followUpResourceId && !bulkStudentActionBusy ? '#1d4ed8' : '#94a3b8', fontWeight: 850, fontSize: '0.68rem', cursor: followUpResourceId && !bulkStudentActionBusy ? 'pointer' : 'default' } }, bulkStudentActionBusy ? tr('Sending...') : tr('Assign resource'))
+              ce('button', { type: 'button', onClick: sendResourceToSelectedStudents, disabled: !followUpResourceId || !!bulkStudentActionBusy, style: { minHeight: 40, padding: '0.35rem 0.6rem', border: '1px solid #2563eb', borderRadius: 6, background: '#eff6ff', color: followUpResourceId && !bulkStudentActionBusy ? '#1d4ed8' : '#94a3b8', fontWeight: 850, fontSize: '0.75rem', cursor: followUpResourceId && !bulkStudentActionBusy ? 'pointer' : 'default' } }, bulkStudentActionBusy ? tr('Sending...') : tr('Assign resource'))
             ) : null,
-            bulkStudentActionNotice.text ? ce('p', { role: bulkStudentActionNotice.kind === 'error' ? 'alert' : 'status', 'aria-live': bulkStudentActionNotice.kind === 'error' ? 'assertive' : 'polite', style: { margin: '0.4rem 0 0', color: bulkStudentActionNotice.kind === 'error' ? '#b91c1c' : bulkStudentActionNotice.kind === 'info' ? '#1d4ed8' : '#166534', fontSize: '0.68rem', fontWeight: 800 } }, bulkStudentActionNotice.text) : null
+            bulkStudentActionNotice.text ? ce('p', { role: bulkStudentActionNotice.kind === 'error' ? 'alert' : 'status', 'aria-live': bulkStudentActionNotice.kind === 'error' ? 'assertive' : 'polite', style: { margin: '0.4rem 0 0', color: bulkStudentActionNotice.kind === 'error' ? '#b91c1c' : bulkStudentActionNotice.kind === 'info' ? '#1d4ed8' : '#166534', fontSize: '0.75rem', fontWeight: 800 } }, bulkStudentActionNotice.text) : null
           ) : null,
           visibleStudentActivityRows.length ? ce('div', { role: 'region', 'aria-label': tr('Scrollable live student activity table'), tabIndex: 0, style: { marginTop: 8, maxHeight: 'min(42dvh, 520px)', overflow: 'auto', border: '1px solid #dbeafe', borderRadius: 8, background: 'white' } },
             ce('table', { 'aria-label': tr('Live student activity status'), style: { width: '100%', minWidth: 1100, borderCollapse: 'collapse', fontSize: '0.75rem' } },
@@ -6041,26 +6103,26 @@
                 const connectionColor = hasDirectConnection || row.presenceStatus === 'active' ? '#166534' : row.presenceStatus === 'recent' ? '#92400e' : '#64748b';
                 return ce('tr', { key: row.uid },
                   ce('td', { style: { padding: '0.35rem', borderBottom: '1px solid #f1f5f9', textAlign: 'center' } }, ce('input', { type: 'checkbox', checked: selectedStudentActivityUidSet.has(String(row.uid)), onChange: function () { toggleStudentActivitySelection(row.uid); }, 'aria-label': tr('Select') + ' ' + row.name + ' ' + tr('for bulk support actions'), style: { width: 18, height: 18, cursor: 'pointer' } })),
-                  ce('th', { scope: 'row', style: { padding: '0.45rem 0.55rem', borderBottom: '1px solid #f1f5f9', color: '#0f172a', textAlign: 'left' } }, row.name, group ? ce('span', { style: { display: 'block', color: '#64748b', fontSize: '0.65rem', fontWeight: 600 } }, group.name || row.groupId) : null),
+                  ce('th', { scope: 'row', style: { padding: '0.45rem 0.55rem', borderBottom: '1px solid #f1f5f9', color: '#0f172a', textAlign: 'left' } }, row.name, group ? ce('span', { style: { display: 'block', color: '#64748b', fontSize: '0.75rem', fontWeight: 600 } }, group.name || row.groupId) : null),
                   ce('td', { style: { padding: '0.45rem 0.55rem', borderBottom: '1px solid #f1f5f9', color: connectionColor, fontWeight: 750 } }, connectionLabel),
                   ce('td', { style: { padding: '0.45rem 0.55rem', borderBottom: '1px solid #f1f5f9' } },
                     ce('span', { style: { display: 'inline-block', padding: '0.18rem 0.42rem', borderRadius: 999, background: signalPresentation.background, color: signalPresentation.color, fontWeight: 850 } }, signalPresentation.label),
-                    row.signalAgeMs !== null && row.signalAgeMs !== undefined ? ce('span', { style: { display: 'block', marginTop: 2, color: '#64748b', fontSize: '0.63rem', fontVariantNumeric: 'tabular-nums' } }, formatLiveElapsed(row.signalAgeMs) + ' ' + tr('ago')) : null
+                    row.signalAgeMs !== null && row.signalAgeMs !== undefined ? ce('span', { style: { display: 'block', marginTop: 2, color: '#64748b', fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums' } }, formatLiveElapsed(row.signalAgeMs) + ' ' + tr('ago')) : null
                   ),
                   ce('td', { style: { padding: '0.45rem 0.55rem', borderBottom: '1px solid #f1f5f9', color: '#334155' } }, tr(row.activity)),
                   ce('td', { style: { padding: '0.45rem 0.55rem', borderBottom: '1px solid #f1f5f9' } },
                     ce('span', { style: { display: 'inline-block', padding: '0.18rem 0.42rem', borderRadius: 999, background: row.status === 'submitted' || row.status === 'revised' || row.status === 'complete' || row.status === 'opened' ? '#dcfce7' : row.status === 'working' ? '#fef3c7' : row.status === 'withdrawn' || row.status === 'failed' ? '#fee2e2' : '#f1f5f9', color: row.status === 'submitted' || row.status === 'revised' || row.status === 'complete' || row.status === 'opened' ? '#166534' : row.status === 'working' ? '#92400e' : row.status === 'withdrawn' || row.status === 'failed' ? '#991b1b' : '#475569', fontWeight: 850 } }, tr(row.status)),
-                    row.progressDetail ? ce('span', { style: { display: 'block', marginTop: 2, color: '#64748b', fontSize: '0.66rem', fontVariantNumeric: 'tabular-nums' } }, row.progressDetail + ' ' + tr('completed')) : null
+                    row.progressDetail ? ce('span', { style: { display: 'block', marginTop: 2, color: '#64748b', fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums' } }, row.progressDetail + ' ' + tr('completed')) : null
                   ),
                   ce('td', { style: { padding: '0.35rem 0.55rem', borderBottom: '1px solid #f1f5f9' } },
                     canCheckIn ? ce('button', {
                       type: 'button', disabled: checkInPending,
                       onClick: function () { sendTeacherCheckIn(row); },
                       'aria-label': (checkInForCurrentSupport && checkIn.status === 'help' ? tr('Check in again with') : tr('Check in with')) + ' ' + row.name,
-                      style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid ' + (checkInForCurrentSupport && checkIn.status === 'help' ? '#dc2626' : '#2563eb'), borderRadius: 6, background: 'white', color: checkInPending ? '#475569' : checkInForCurrentSupport && checkIn.status === 'help' ? '#b91c1c' : '#1d4ed8', cursor: checkInPending ? 'default' : 'pointer', fontWeight: 850, fontSize: '0.68rem' }
-                    }, checkInPending ? tr('Check-in sent') : checkInForCurrentSupport && checkIn.status === 'help' ? tr('Needs help - check again') : tr('Check in')) : ce('span', { style: { color: '#475569', fontSize: '0.67rem' } }, row.connected ? tr('No check-in needed') : tr('Reconnect needed')),
-                    checkInForCurrentSupport && checkIn.status === 'working' ? ce('span', { role: 'status', style: { display: 'block', marginTop: 3, color: '#166534', fontSize: '0.65rem', fontWeight: 850 } }, tr('Student says they are working')) : null,
-                    checkInForCurrentSupport && checkIn.status === 'help' ? ce('span', { role: 'status', style: { display: 'block', marginTop: 3, color: '#b91c1c', fontSize: '0.65rem', fontWeight: 850 } }, tr('Student asked for help')) : null
+                      style: { minHeight: 44, padding: '0.3rem 0.55rem', border: '1px solid ' + (checkInForCurrentSupport && checkIn.status === 'help' ? '#dc2626' : '#2563eb'), borderRadius: 6, background: 'white', color: checkInPending ? '#475569' : checkInForCurrentSupport && checkIn.status === 'help' ? '#b91c1c' : '#1d4ed8', cursor: checkInPending ? 'default' : 'pointer', fontWeight: 850, fontSize: '0.75rem' }
+                    }, checkInPending ? tr('Check-in sent') : checkInForCurrentSupport && checkIn.status === 'help' ? tr('Needs help - check again') : tr('Check in')) : ce('span', { style: { color: '#475569', fontSize: '0.75rem' } }, row.connected ? tr('No check-in needed') : tr('Reconnect needed')),
+                    checkInForCurrentSupport && checkIn.status === 'working' ? ce('span', { role: 'status', style: { display: 'block', marginTop: 3, color: '#166534', fontSize: '0.75rem', fontWeight: 850 } }, tr('Student says they are working')) : null,
+                    checkInForCurrentSupport && checkIn.status === 'help' ? ce('span', { role: 'status', style: { display: 'block', marginTop: 3, color: '#b91c1c', fontSize: '0.75rem', fontWeight: 850 } }, tr('Student asked for help')) : null
                   ),
                   ce('td', { style: { padding: '0.35rem 0.55rem', borderBottom: '1px solid #f1f5f9' } },
                     ce('button', {
@@ -6068,7 +6130,7 @@
                       onClick: function () { setSelectedStudentActivityUid(String(row.uid)); },
                       'aria-label': tr('Open activity view for') + ' ' + row.name + ' - ' + tr('not a live screen'),
                       title: tr('Activity view - not a live screen'),
-                      style: { minHeight: 40, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0.3rem 0.55rem', border: '1px solid #6366f1', borderRadius: 6, background: 'white', color: '#4338ca', cursor: 'pointer', fontWeight: 850, fontSize: '0.68rem', whiteSpace: 'nowrap' }
+                      style: { minHeight: 40, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0.3rem 0.55rem', border: '1px solid #6366f1', borderRadius: 6, background: 'white', color: '#4338ca', cursor: 'pointer', fontWeight: 850, fontSize: '0.75rem', whiteSpace: 'nowrap' }
                     },
                       ce('span', { 'aria-hidden': 'true', style: { width: 18, height: 12, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', border: '2px solid currentColor', borderRadius: '50%' } }, ce('span', { style: { width: 5, height: 5, borderRadius: '50%', background: 'currentColor' } })),
                       tr('Activity view')
@@ -6164,7 +6226,7 @@
             )
           ),
           ce('input', { type: 'text', value: pollPrompt, maxLength: LIVE_POLL_PROMPT_MAX_LENGTH, onChange: function (e) { setPollPrompt(e.target.value); }, placeholder: tr('Poll prompt'), 'aria-label': tr('Poll prompt'), 'aria-describedby': 'live-poll-prompt-count', style: { width: '100%', padding: '0.5rem', border: '1px solid #cbd5e1', borderRadius: 6, boxSizing: 'border-box' } }),
-          ce('div', { id: 'live-poll-prompt-count', style: { margin: '2px 0 8px', color: '#64748b', fontSize: '0.66rem', textAlign: 'right', fontVariantNumeric: 'tabular-nums' } }, Math.min(pollPrompt.length, LIVE_POLL_PROMPT_MAX_LENGTH) + ' / ' + LIVE_POLL_PROMPT_MAX_LENGTH),
+          ce('div', { id: 'live-poll-prompt-count', style: { margin: '2px 0 8px', color: '#64748b', fontSize: '0.75rem', textAlign: 'right', fontVariantNumeric: 'tabular-nums' } }, Math.min(pollPrompt.length, LIVE_POLL_PROMPT_MAX_LENGTH) + ' / ' + LIVE_POLL_PROMPT_MAX_LENGTH),
           pollType === 'wordcloud' ? ce('p', { style: { margin: '0 0 8px 0', padding: '0.45rem 0.55rem', borderRadius: 6, background: '#fff7ed', color: '#9a3412', fontSize: '0.75rem', lineHeight: 1.4 } }, tr('Student terms stay on this teacher device until you approve them. Only approved anonymous totals can be revealed.')) : null,
           pollType === 'freetext' ? ce('div', { style: { marginBottom: 8, padding: '0.55rem', border: '1px solid #c7d2fe', background: feedbackEnabled ? '#eef2ff' : 'white', borderRadius: 7 } },
             ce('label', { style: { display: 'flex', alignItems: 'center', gap: 7, color: '#312e81', fontSize: '0.8rem', fontWeight: 800 } },
@@ -6192,7 +6254,7 @@
           ) : null,
           pollType === 'mcq' ? ce('div', { style: { marginBottom: 8 } },
             ce('textarea', { value: pollOptions, maxLength: (LIVE_POLL_CHOICE_MAX_LENGTH + 1) * LIVE_POLL_MAX_CHOICES, onChange: function (e) { setPollOptions(e.target.value); }, 'aria-label': tr('Choices (one per line)'), 'aria-describedby': 'live-poll-choice-count', placeholder: tr('One choice per line'), rows: 4, style: { width: '100%', padding: '0.5rem', border: '1px solid #cbd5e1', borderRadius: 6, boxSizing: 'border-box', fontFamily: 'inherit' } }),
-            ce('div', { id: 'live-poll-choice-count', style: { marginTop: 2, color: composerValidation.options.length >= 2 ? '#166534' : '#b45309', fontSize: '0.66rem', textAlign: 'right', fontWeight: 750 } }, composerValidation.options.length + ' / ' + LIVE_POLL_MAX_CHOICES + ' ' + tr('different choices')),
+            ce('div', { id: 'live-poll-choice-count', style: { marginTop: 2, color: composerValidation.options.length >= 2 ? '#166534' : '#b45309', fontSize: '0.75rem', textAlign: 'right', fontWeight: 750 } }, composerValidation.options.length + ' / ' + LIVE_POLL_MAX_CHOICES + ' ' + tr('different choices')),
             composerValidation.options.length >= 2 ? ce('label', { style: { display: 'block', marginTop: 6, fontSize: '0.74rem', color: '#475569', fontWeight: 700 } },
               tr('Target answer (optional, teacher-only)'),
               ce('select', {
@@ -6287,7 +6349,7 @@
           type: 'button',
                     onClick: function () { removeRule(rule.id); },
                     'aria-label': tr('Remove rule'),
-                    style: { marginLeft: 'auto', padding: '0.25rem 0.5rem', borderRadius: 4, border: '1px solid #fca5a5', background: 'white', color: '#b91c1c', cursor: 'pointer', fontSize: '0.75rem' }
+                    style: { marginInlineStart: 'auto', padding: '0.25rem 0.5rem', borderRadius: 4, border: '1px solid #fca5a5', background: 'white', color: '#b91c1c', cursor: 'pointer', fontSize: '0.75rem' }
                   }, '✕')
                 );
               })
@@ -6313,15 +6375,15 @@
               ce('div', { style: { fontWeight: 600, marginTop: 2 } }, activePoll.prompt)
             ),
             ce('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' } },
-              ce('button', { type: 'button', 'aria-pressed': !!activePoll.submissionsLocked, onClick: function () { setPollCollectionLocked(!activePoll.submissionsLocked); }, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid #b45309', background: activePoll.submissionsLocked ? '#fffbeb' : 'white', color: '#92400e', cursor: 'pointer', fontWeight: 800, fontSize: '0.8rem' } }, activePoll.submissionsLocked ? tr('Resume collecting') : tr('Pause and review')),
-              !activeFeedbackConfig.enabled ? ce('button', { type: 'button', onClick: shareResults, disabled: !canShareActiveResults, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid ' + (!canShareActiveResults ? '#cbd5e1' : '#2563eb'), background: 'white', color: !canShareActiveResults ? '#475569' : '#1d4ed8', cursor: !canShareActiveResults ? 'default' : 'pointer', fontWeight: 700, fontSize: '0.8rem' } }, activePoll.type === 'wordcloud' ? (lastSharedResultsAt ? tr('Reveal updated word cloud') : tr('Reveal approved word cloud')) : (lastSharedResultsAt ? tr('Share updated results') : tr('Share anonymous results'))) : null,
+              ce('button', { type: 'button', 'aria-pressed': !!activePoll.submissionsLocked, 'aria-keyshortcuts': 'Alt+L', onClick: function () { setPollCollectionLocked(!activePoll.submissionsLocked); }, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid #b45309', background: activePoll.submissionsLocked ? '#fffbeb' : 'white', color: '#92400e', cursor: 'pointer', fontWeight: 800, fontSize: '0.8rem' } }, activePoll.submissionsLocked ? tr('Resume collecting') : tr('Pause and review')),
+              !activeFeedbackConfig.enabled ? ce('button', { type: 'button', 'aria-keyshortcuts': 'Alt+R', onClick: shareResults, disabled: !canShareActiveResults, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid ' + (!canShareActiveResults ? '#cbd5e1' : '#2563eb'), background: 'white', color: !canShareActiveResults ? '#475569' : '#1d4ed8', cursor: !canShareActiveResults ? 'default' : 'pointer', fontWeight: 700, fontSize: '0.8rem' } }, activePoll.type === 'wordcloud' ? (lastSharedResultsAt ? tr('Reveal updated word cloud') : tr('Reveal approved word cloud')) : (lastSharedResultsAt ? tr('Share updated results') : tr('Share anonymous results'))) : null,
               ce('button', { type: 'button', onClick: requestClosePoll, style: { minHeight: 44, padding: '0.35rem 0.7rem', borderRadius: 6, border: '1px solid #b91c1c', background: 'white', color: '#b91c1c', cursor: 'pointer', fontWeight: 700, fontSize: '0.8rem' } }, tr('End poll'))
             )
           ),
           ce('div', { style: { marginTop: '0.6rem', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } },
             ce('span', null,
               ce('strong', null, uniqueActiveResponses.length), ' / ', responseGoalBase + ' ' + tr('responded'),
-              lastSharedResultsAt ? ce('span', { style: { marginLeft: 8, color: '#1d4ed8', fontSize: '0.75rem', fontWeight: 700 } }, tr('Results shared')) : null
+              lastSharedResultsAt ? ce('span', { style: { marginInlineStart: 8, color: '#1d4ed8', fontSize: '0.75rem', fontWeight: 700 } }, tr('Results shared')) : null
             ),
             ce('label', { style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 5, padding: '0.25rem 0.6rem', border: '1px dashed #64748b', borderRadius: 6, background: 'white', color: '#334155', fontSize: '0.72rem', fontWeight: 750, cursor: 'pointer' } },
               tr('Import offline response (.json)'),
@@ -6336,15 +6398,15 @@
             ce('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' } },
               ce('div', null,
                 ce('strong', { style: { color: '#78350f', fontSize: '0.76rem' } }, activeIncompleteUids.length + ' ' + tr(activeIncompleteUids.length === 1 ? 'student has not responded' : 'students have not responded')),
-                ce('div', { style: { marginTop: 2, color: '#92400e', fontSize: '0.67rem' } }, tr('Follow up privately without exposing response content.'))
+                ce('div', { style: { marginTop: 2, color: '#92400e', fontSize: '0.75rem' } }, tr('Follow up privately without exposing response content.'))
               ),
               ce('div', { style: { display: 'flex', gap: 5, flexWrap: 'wrap' } },
-                ce('button', { type: 'button', onClick: function () { setStudentActivityExpanded(true); setStudentActivityFilter('in-progress'); setStudentActivityQuery(''); jumpToLiveWorkspaceSection('students'); }, style: { minHeight: 40, padding: '0.35rem 0.55rem', border: '1px solid #b45309', borderRadius: 6, background: 'white', color: '#92400e', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, tr('View incomplete')),
-                ce('button', { type: 'button', onClick: sendCheckInToIncomplete, style: { minHeight: 40, padding: '0.35rem 0.55rem', border: '1px solid #7c3aed', borderRadius: 6, background: 'white', color: '#6d28d9', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, tr('Check in with all')),
-                (onSendToStudents || onSendToStudent) && followUpResourceId ? ce('button', { type: 'button', disabled: !!actionQueueBusyUid, onClick: sendResourceToIncomplete, style: { minHeight: 40, padding: '0.35rem 0.55rem', border: '1px solid #2563eb', borderRadius: 6, background: 'white', color: actionQueueBusyUid ? '#94a3b8' : '#1d4ed8', fontWeight: 850, fontSize: '0.68rem', cursor: actionQueueBusyUid ? 'default' : 'pointer' } }, actionQueueBusyUid === '__incomplete__' ? tr('Sending...') : tr('Send selected resource')) : null
+                ce('button', { type: 'button', onClick: function () { setStudentActivityExpanded(true); setStudentActivityFilter('in-progress'); setStudentActivityQuery(''); jumpToLiveWorkspaceSection('students'); }, style: { minHeight: 40, padding: '0.35rem 0.55rem', border: '1px solid #b45309', borderRadius: 6, background: 'white', color: '#92400e', fontWeight: 850, fontSize: '0.75rem', cursor: 'pointer' } }, tr('View incomplete')),
+                ce('button', { type: 'button', onClick: sendCheckInToIncomplete, style: { minHeight: 40, padding: '0.35rem 0.55rem', border: '1px solid #7c3aed', borderRadius: 6, background: 'white', color: '#6d28d9', fontWeight: 850, fontSize: '0.75rem', cursor: 'pointer' } }, tr('Check in with all')),
+                (onSendToStudents || onSendToStudent) && followUpResourceId ? ce('button', { type: 'button', disabled: !!actionQueueBusyUid, onClick: sendResourceToIncomplete, style: { minHeight: 40, padding: '0.35rem 0.55rem', border: '1px solid #2563eb', borderRadius: 6, background: 'white', color: actionQueueBusyUid ? '#94a3b8' : '#1d4ed8', fontWeight: 850, fontSize: '0.75rem', cursor: actionQueueBusyUid ? 'default' : 'pointer' } }, actionQueueBusyUid === '__incomplete__' ? tr('Sending...') : tr('Send selected resource')) : null
               )
             ),
-            resources.length ? ce('label', { style: { display: 'block', marginTop: 6, color: '#78350f', fontSize: '0.66rem', fontWeight: 850 } }, tr('Optional follow-up resource'),
+            resources.length ? ce('label', { style: { display: 'block', marginTop: 6, color: '#78350f', fontSize: '0.75rem', fontWeight: 850 } }, tr('Optional follow-up resource'),
               ce('select', { value: followUpResourceId, onChange: function (event) { setFollowUpResourceId(event.target.value); }, style: { display: 'block', width: '100%', minHeight: 40, marginTop: 3, padding: '0.35rem 0.5rem', border: '1px solid #fcd34d', borderRadius: 6, background: 'white' } },
                 ce('option', { value: '' }, tr('Choose a resource')),
                 resources.slice(0, 250).map(function (resource) { return ce('option', { key: resource.id, value: resource.id }, resource.title || resource.label || resource.id); })
@@ -6373,7 +6435,7 @@
                 { label: tr('1. Collect'), active: !activePoll.submissionsLocked && !lastSharedResultsAt, done: !!activePoll.submissionsLocked || !!lastSharedResultsAt },
                 { label: tr('2. Review'), active: !!activePoll.submissionsLocked && !lastSharedResultsAt, done: !!lastSharedResultsAt },
                 { label: tr('3. Reveal'), active: !!lastSharedResultsAt, done: false },
-              ].map(function (step) { return ce('li', { key: step.label, 'aria-current': step.active ? 'step' : undefined, style: { minWidth: 0, padding: '0.35rem 0.3rem', borderRadius: 6, background: step.active ? '#9a3412' : step.done ? '#dcfce7' : '#f1f5f9', color: step.active ? 'white' : step.done ? '#166534' : '#64748b', textAlign: 'center', fontSize: '0.67rem', fontWeight: 900 } }, step.label); })
+              ].map(function (step) { return ce('li', { key: step.label, 'aria-current': step.active ? 'step' : undefined, style: { minWidth: 0, padding: '0.35rem 0.3rem', borderRadius: 6, background: step.active ? '#9a3412' : step.done ? '#dcfce7' : '#f1f5f9', color: step.active ? 'white' : step.done ? '#166534' : '#64748b', textAlign: 'center', fontSize: '0.75rem', fontWeight: 900 } }, step.label); })
             ),
             ce('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
               ce('div', null,
@@ -6399,10 +6461,10 @@
               wordCloudClusterSuggestions.map(function (suggestion, suggestionIndex) {
                 return ce('div', { key: suggestion.label + '-' + suggestionIndex, role: 'listitem', style: { padding: '0.5rem', border: '1px solid #c4b5fd', borderRadius: 7, background: '#faf5ff' } },
                   ce('strong', { style: { display: 'block', color: '#5b21b6', fontSize: '0.72rem' } }, suggestion.label),
-                  ce('span', { style: { display: 'block', marginTop: 2, color: '#64748b', fontSize: '0.66rem', overflowWrap: 'anywhere' } }, suggestion.members.join(' + ')),
+                  ce('span', { style: { display: 'block', marginTop: 2, color: '#64748b', fontSize: '0.75rem', overflowWrap: 'anywhere' } }, suggestion.members.join(' + ')),
                   ce('div', { style: { display: 'flex', gap: 5, marginTop: 5 } },
-                    ce('button', { type: 'button', onClick: function () { applyWordCloudCluster(suggestion); }, style: { minHeight: 38, flex: 1, border: '1px solid #7c3aed', borderRadius: 5, background: 'white', color: '#6d28d9', fontSize: '0.66rem', fontWeight: 850, cursor: 'pointer' } }, tr('Apply group')),
-                    ce('button', { type: 'button', onClick: function () { setWordCloudClusterSuggestions(function (items) { return items.filter(function (_, index) { return index !== suggestionIndex; }); }); }, 'aria-label': tr('Dismiss suggested group') + ' ' + suggestion.label, style: { minHeight: 38, border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontSize: '0.66rem', fontWeight: 850, cursor: 'pointer' } }, tr('Dismiss'))
+                    ce('button', { type: 'button', onClick: function () { applyWordCloudCluster(suggestion); }, style: { minHeight: 38, flex: 1, border: '1px solid #7c3aed', borderRadius: 5, background: 'white', color: '#6d28d9', fontSize: '0.75rem', fontWeight: 850, cursor: 'pointer' } }, tr('Apply group')),
+                    ce('button', { type: 'button', onClick: function () { setWordCloudClusterSuggestions(function (items) { return items.filter(function (_, index) { return index !== suggestionIndex; }); }); }, 'aria-label': tr('Dismiss suggested group') + ' ' + suggestion.label, style: { minHeight: 38, border: '1px solid #94a3b8', borderRadius: 5, background: 'white', color: '#475569', fontSize: '0.75rem', fontWeight: 850, cursor: 'pointer' } }, tr('Dismiss'))
                   )
                 );
               })
@@ -6459,8 +6521,8 @@
                 return ce('div', { key: item.value, role: 'listitem', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8, alignItems: 'center', padding: '0.4rem 0.5rem', background: 'white', border: '1px solid #e2e8f0', borderRadius: 6 } },
                   ce('span', { style: { minWidth: 0, overflowWrap: 'anywhere', fontSize: '0.82rem' } },
                     ce('strong', null, item.label),
-                    ce('span', { style: { marginLeft: 6, color: '#64748b', fontSize: '0.72rem' } }, '×' + item.count),
-                    item.sourceKeys && item.sourceKeys.length > 1 ? ce('span', { style: { display: 'block', marginTop: 2, color: '#7c3aed', fontSize: '0.66rem', fontWeight: 800 } }, item.sourceKeys.length + ' ' + tr('terms grouped')) : null
+                    ce('span', { style: { marginInlineStart: 6, color: '#64748b', fontSize: '0.72rem' } }, '×' + item.count),
+                    item.sourceKeys && item.sourceKeys.length > 1 ? ce('span', { style: { display: 'block', marginTop: 2, color: '#7c3aed', fontSize: '0.75rem', fontWeight: 800 } }, item.sourceKeys.length + ' ' + tr('terms grouped')) : null
                   ),
                   ce('div', { style: { display: 'flex', gap: 5, minWidth: 0 } },
                     ce('input', {
@@ -6653,10 +6715,10 @@
                 const ownerGroupId = roster[internal.ownerUid] && roster[internal.ownerUid].groupId;
                 return ce('div', { key: candidate.candidateId, style: { padding: '0.5rem', border: '1px solid #c7d2fe', borderRadius: 7, background: 'white' } },
                   ce('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, color: '#1e293b', fontSize: '0.78rem' } },
-                    ce('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, ce('strong', { style: { color: '#4338ca', marginRight: 6 } }, candidate._letterLabel + ':'), candidate.response),
+                    ce('span', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, ce('strong', { style: { color: '#4338ca', marginInlineEnd: 6 } }, candidate._letterLabel + ':'), candidate.response),
                     ce('strong', { style: { color: '#4338ca', whiteSpace: 'nowrap' } }, candidate.count + ' / ' + candidate.percent + '%')
                   ),
-                  !projectorSafe ? ce('div', { style: { marginTop: 4, color: '#475569', fontSize: '0.68rem' } }, tr('Teacher view - author:') + ' ' + (owner.codename || owner.name || tr('Student'))) : null,
+                  !projectorSafe ? ce('div', { style: { marginTop: 4, color: '#475569', fontSize: '0.75rem' } }, tr('Teacher view - author:') + ' ' + (owner.codename || owner.name || tr('Student'))) : null,
                   onUsePeerShowcaseResponse ? ce('button', {
           type: 'button',
                     onClick: function () {
@@ -6668,17 +6730,17 @@
                         percent: candidate.percent,
                       });
                     },
-                    style: { marginTop: 4, minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #34d399', borderRadius: 5, background: '#ecfdf5', color: '#065f46', fontSize: '0.68rem', fontWeight: 900, cursor: 'pointer' }
+                    style: { marginTop: 4, minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #34d399', borderRadius: 5, background: '#ecfdf5', color: '#065f46', fontSize: '0.75rem', fontWeight: 900, cursor: 'pointer' }
                   }, tr('Use as Adventure action')) : null,
                   !projectorSafe && followUpResourceId && onSendToStudent ? ce('button', {
           type: 'button',
                     onClick: function () { onSendToStudent(internal.ownerUid, followUpResourceId); },
-                    style: { marginTop: 4, minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #a5b4fc', borderRadius: 5, background: '#eef2ff', color: '#3730a3', fontSize: '0.68rem', fontWeight: 800, cursor: 'pointer' }
+                    style: { marginTop: 4, minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #a5b4fc', borderRadius: 5, background: '#eef2ff', color: '#3730a3', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }
                   }, tr('Send follow-up to author')) : null,
                   !projectorSafe && followUpResourceId && ownerGroupId && onSendToGroup ? ce('button', {
           type: 'button',
                     onClick: function () { onSendToGroup(ownerGroupId, followUpResourceId); },
-                    style: { marginTop: 4, marginLeft: 4, minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #a5b4fc', borderRadius: 5, background: 'white', color: '#3730a3', fontSize: '0.68rem', fontWeight: 800, cursor: 'pointer' }
+                    style: { marginTop: 4, marginInlineStart: 4, minHeight: 44, padding: '0.25rem 0.55rem', border: '1px solid #a5b4fc', borderRadius: 5, background: 'white', color: '#3730a3', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }
                   }, tr('Send to author group')) : null
                 );
               }),
@@ -6693,15 +6755,15 @@
               ) : null,
               ce('button', { type: 'button', onClick: cancelPeerShowcase, style: { minHeight: 44, padding: '0.4rem', border: '1px solid #a5b4fc', borderRadius: 6, background: 'white', color: '#4338ca', fontWeight: 800, cursor: 'pointer' } }, tr('Close showcase'))
             ) : null,
-            ce('p', { style: { margin: '0.45rem 0 0', color: '#475569', fontSize: '0.68rem', lineHeight: 1.35 } }, tr('Candidate text is shared only after teacher approval. Votes and author identities remain on the teacher device.'))
+            ce('p', { style: { margin: '0.45rem 0 0', color: '#475569', fontSize: '0.75rem', lineHeight: 1.35 } }, tr('Candidate text is shared only after teacher approval. Votes and author identities remain on the teacher device.'))
           ) : null,
           !projectorSafe && !activeFeedbackConfig.enabled && activePoll.type !== 'wordcloud' && activePoll.type !== 'freetext' && uniqueActiveResponses.length > 0 ? ce('ul', { style: { listStyle: 'none', padding: 0, margin: '0.5rem 0 0 0', maxHeight: 240, overflow: 'auto' } },
             uniqueActiveResponses.map(function (r, i) {
               const display = typeof r.response === 'object' ? JSON.stringify(r.response) : String(r.response);
-              return ce('li', { key: i, style: { padding: '0.4rem 0.6rem', background: 'white', borderRadius: 4, marginBottom: 4, fontSize: '0.85rem', borderLeft: '3px solid #1e3a8a', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
+              return ce('li', { key: i, style: { padding: '0.4rem 0.6rem', background: 'white', borderRadius: 4, marginBottom: 4, fontSize: '0.85rem', borderInlineStart: '3px solid #1e3a8a', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
                 ce('strong', { style: { color: '#1e3a8a' } }, r.codename),
                 ce('span', null, display),
-                r.routedToGroupId ? ce('span', { style: { marginLeft: 'auto', background: '#dcfce7', color: '#166534', padding: '0.1rem 0.5rem', borderRadius: 12, fontSize: '0.72rem', fontWeight: 700 } }, '-> ' + groupNameById(r.routedToGroupId)) : null
+                r.routedToGroupId ? ce('span', { style: { marginInlineStart: 'auto', background: '#dcfce7', color: '#166534', padding: '0.1rem 0.5rem', borderRadius: 12, fontSize: '0.72rem', fontWeight: 700 } }, '-> ' + groupNameById(r.routedToGroupId)) : null
               );
             })
           ) : null
@@ -6710,9 +6772,9 @@
           ce('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, flexWrap: 'wrap' } },
             ce('div', null,
               ce('h3', { id: 'live-session-wrap-up-title', style: { margin: 0, color: '#065f46', fontSize: '0.9rem' } }, tr('Session wrap-up')),
-              ce('p', { style: { margin: '0.2rem 0 0', color: '#047857', fontSize: '0.68rem' } }, tr('A content-free readiness check before you end the live session.'))
+              ce('p', { style: { margin: '0.2rem 0 0', color: '#047857', fontSize: '0.75rem' } }, tr('A content-free readiness check before you end the live session.'))
             ),
-            ce('button', { type: 'button', onClick: function () { setWrapUpExpanded(function (value) { return !value; }); }, 'aria-expanded': wrapUpExpanded, 'aria-controls': 'live-session-wrap-up-details', style: { minHeight: 40, padding: '0.35rem 0.55rem', border: '1px solid #059669', borderRadius: 6, background: 'white', color: '#047857', fontWeight: 850, fontSize: '0.68rem', cursor: 'pointer' } }, wrapUpExpanded ? tr('Hide wrap-up') : tr('Review and end'))
+            ce('button', { type: 'button', onClick: function () { setWrapUpExpanded(function (value) { return !value; }); }, 'aria-expanded': wrapUpExpanded, 'aria-controls': 'live-session-wrap-up-details', style: { minHeight: 40, padding: '0.35rem 0.55rem', border: '1px solid #059669', borderRadius: 6, background: 'white', color: '#047857', fontWeight: 850, fontSize: '0.75rem', cursor: 'pointer' } }, wrapUpExpanded ? tr('Hide wrap-up') : tr('Review and end'))
           ),
           ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 6, marginTop: 7 } },
             [
@@ -6720,16 +6782,16 @@
               [tr('Activities'), sessionWrapUp.activityCount],
               [tr('Poll response rate'), sessionWrapUp.responseRate + '%'],
               [tr('Needs attention'), sessionWrapUp.unresolvedCount],
-            ].map(function (metric) { return ce('div', { key: metric[0], style: { padding: '0.45rem', border: '1px solid #a7f3d0', borderRadius: 7, background: 'white' } }, ce('strong', { style: { display: 'block', color: '#064e3b', fontSize: '0.9rem' } }, metric[1]), ce('span', { style: { color: '#047857', fontSize: '0.64rem', fontWeight: 750 } }, metric[0])); })
+            ].map(function (metric) { return ce('div', { key: metric[0], style: { padding: '0.45rem', border: '1px solid #a7f3d0', borderRadius: 7, background: 'white' } }, ce('strong', { style: { display: 'block', color: '#064e3b', fontSize: '0.9rem' } }, metric[1]), ce('span', { style: { color: '#047857', fontSize: '0.75rem', fontWeight: 750 } }, metric[0])); })
           ),
           ce('div', { id: 'live-session-wrap-up-details', hidden: !wrapUpExpanded },
-            sessionWrapUp.unresolvedCount || sessionWrapUp.pendingQuestionCount || sessionWrapUp.incompleteUids.length ? ce('div', { role: 'status', style: { marginTop: 7, padding: '0.5rem', border: '1px solid #fcd34d', borderRadius: 7, background: '#fffbeb', color: '#78350f', fontSize: '0.68rem', lineHeight: 1.45 } },
+            sessionWrapUp.unresolvedCount || sessionWrapUp.pendingQuestionCount || sessionWrapUp.incompleteUids.length ? ce('div', { role: 'status', style: { marginTop: 7, padding: '0.5rem', border: '1px solid #fcd34d', borderRadius: 7, background: '#fffbeb', color: '#78350f', fontSize: '0.75rem', lineHeight: 1.45 } },
               sessionWrapUp.helpRequestCount ? sessionWrapUp.helpRequestCount + ' ' + tr('help requests') + '. ' : '',
               sessionWrapUp.deliveryFailureCount ? sessionWrapUp.deliveryFailureCount + ' ' + tr('delivery failures') + '. ' : '',
               sessionWrapUp.pendingQuestionCount ? sessionWrapUp.pendingQuestionCount + ' ' + tr('pending questions') + '. ' : '',
               sessionWrapUp.incompleteUids.length ? sessionWrapUp.incompleteUids.length + ' ' + tr('students incomplete across polls') + '.' : ''
             ) : ce('p', { role: 'status', style: { margin: '7px 0 0', color: '#166534', fontSize: '0.7rem', fontWeight: 850 } }, tr('No unresolved live-session follow-ups are visible.')),
-            sessionWrapUp.timeline.length ? ce('ol', { 'aria-label': tr('Live session activity timeline'), style: { margin: '7px 0 0', paddingLeft: '1.25rem', color: '#334155', fontSize: '0.68rem' } }, sessionWrapUp.timeline.slice(0, 8).map(function (item) { return ce('li', { key: item.id, style: { marginBottom: 3 } }, tr(item.kind) + ' · ' + item.responded + '/' + item.invited + ' ' + tr('completed') + ' · ' + tr(item.phase)); })) : null,
+            sessionWrapUp.timeline.length ? ce('ol', { 'aria-label': tr('Live session activity timeline'), style: { margin: '7px 0 0', paddingInlineStart: '1.25rem', color: '#334155', fontSize: '0.75rem' } }, sessionWrapUp.timeline.slice(0, 8).map(function (item) { return ce('li', { key: item.id, style: { marginBottom: 3 } }, tr(item.kind) + ' · ' + item.responded + '/' + item.invited + ' ' + tr('completed') + ' · ' + tr(item.phase)); })) : null,
             ce('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 } },
               sessionWrapUp.unresolvedCount ? ce('button', { type: 'button', onClick: function () { setStudentActivityExpanded(true); setStudentActivityFilter('attention'); setStudentActivityQuery(''); jumpToLiveWorkspaceSection('students'); }, style: { minHeight: 42, padding: '0.4rem 0.65rem', border: '1px solid #b45309', borderRadius: 6, background: 'white', color: '#92400e', fontWeight: 850, fontSize: '0.7rem', cursor: 'pointer' } }, tr('Review needs attention')) : null,
               ce('button', { type: 'button', onClick: openAlloSheetReview, disabled: !activePoll && completedPolls.length === 0, style: { minHeight: 42, padding: '0.4rem 0.65rem', border: '1px solid #2563eb', borderRadius: 6, background: 'white', color: (!activePoll && completedPolls.length === 0) ? '#94a3b8' : '#1d4ed8', fontWeight: 850, fontSize: '0.7rem', cursor: (!activePoll && completedPolls.length === 0) ? 'default' : 'pointer' } }, tr('Review aggregates')),
@@ -6740,7 +6802,7 @@
         completedPolls.length ? ce('section', { 'data-live-workspace-section': 'recent', tabIndex: -1, 'aria-labelledby': 'live-recent-polls-title', style: { scrollMarginTop: 76, marginTop: '0.8rem', padding: '0.7rem', border: '1px solid #e2e8f0', borderRadius: 9, background: '#f8fafc' } },
           ce('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'center', flexWrap: 'wrap' } },
             ce('h3', { id: 'live-recent-polls-title', style: { margin: 0, color: '#0f172a', fontSize: '0.9rem' } }, tr('Recent polls')),
-            ce('span', { style: { color: '#64748b', fontSize: '0.68rem', fontWeight: 750 } }, tr('Teacher-authored prompts and aggregate counts only'))
+            ce('span', { style: { color: '#64748b', fontSize: '0.75rem', fontWeight: 750 } }, tr('Teacher-authored prompts and aggregate counts only'))
           ),
           ce('div', { role: 'list', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 6, marginTop: 7 } },
             completedPolls.slice(-6).reverse().map(function (entry) {
@@ -6751,9 +6813,9 @@
               const connectedUidSet = new Set(guests.map(function (guest) { return String(guest && guest.uid || ''); }).filter(Boolean));
               const incompleteConnectedCount = (Array.isArray(entry.audienceUids) ? entry.audienceUids : []).map(String).filter(function (uid) { return uid && !completedUidSet.has(uid) && connectedUidSet.has(uid); }).length;
               return ce('div', { key: poll.id || String(entry.endedAt), role: 'listitem', style: { minWidth: 0, padding: '0.55rem', border: '1px solid #cbd5e1', borderRadius: 7, background: 'white' } },
-                ce('div', { style: { color: '#475569', fontSize: '0.65rem', fontWeight: 850, textTransform: 'uppercase' } }, tr(poll.type || 'poll')),
+                ce('div', { style: { color: '#475569', fontSize: '0.75rem', fontWeight: 850, textTransform: 'uppercase' } }, tr(poll.type || 'poll')),
                 ce('div', { title: poll.prompt || '', style: { marginTop: 2, color: '#0f172a', fontSize: '0.76rem', fontWeight: 750, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, poll.prompt || tr('Untitled poll')),
-                ce('div', { style: { marginTop: 4, color: '#64748b', fontSize: '0.68rem', fontVariantNumeric: 'tabular-nums' } }, responseCount + ' / ' + audienceCount + ' ' + tr('responded')),
+                ce('div', { style: { marginTop: 4, color: '#64748b', fontSize: '0.75rem', fontVariantNumeric: 'tabular-nums' } }, responseCount + ' / ' + audienceCount + ' ' + tr('responded')),
                 ce('button', { type: 'button', disabled: !!activePoll, onClick: function () { reuseCompletedPoll(entry); }, style: { width: '100%', minHeight: 40, marginTop: 6, padding: '0.35rem 0.55rem', border: '1px solid #2563eb', borderRadius: 6, background: 'white', color: activePoll ? '#94a3b8' : '#1d4ed8', cursor: activePoll ? 'default' : 'pointer', fontWeight: 850, fontSize: '0.7rem' } }, activePoll ? tr('Finish active poll first') : tr('Use again')),
                 incompleteConnectedCount ? ce('button', { type: 'button', disabled: !!activePoll, onClick: function () { relaunchCompletedPollForIncomplete(entry); }, style: { width: '100%', minHeight: 40, marginTop: 5, padding: '0.35rem 0.55rem', border: '1px solid #b45309', borderRadius: 6, background: '#fffbeb', color: activePoll ? '#94a3b8' : '#92400e', cursor: activePoll ? 'default' : 'pointer', fontWeight: 850, fontSize: '0.7rem' } }, tr('Relaunch for incomplete') + ' (' + incompleteConnectedCount + ')') : null
               );
@@ -7441,7 +7503,7 @@
             }, tr('Close'))
           ),
           packet.featuredQuestion ? ce('section', { 'aria-label': tr('Featured question'), style: { marginTop: 9, padding: '0.65rem', border: '1px solid #f59e0b', borderRadius: 8, background: '#fef3c7' } },
-            ce('strong', { style: { display: 'block', color: '#92400e', fontSize: '0.68rem', textTransform: 'uppercase' } }, tr('Teacher featured question')),
+            ce('strong', { style: { display: 'block', color: '#92400e', fontSize: '0.75rem', textTransform: 'uppercase' } }, tr('Teacher featured question')),
             ce('div', { style: { marginTop: 3, color: '#1e293b', fontSize: '0.86rem', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, packet.featuredQuestion.text),
             ce('span', { style: { display: 'block', marginTop: 4, color: '#92400e', fontSize: '0.7rem', fontWeight: 800 } }, '▲ ' + packet.featuredQuestion.upvoteCount)
           ) : null,
@@ -7491,7 +7553,7 @@
               return ce('div', { key: question.questionId, role: 'listitem', style: { padding: '0.65rem', border: '1px solid ' + (question.featured ? '#f59e0b' : '#e2e8f0'), borderRadius: 8, background: question.featured ? '#fffbeb' : 'white' } },
                 ce('div', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: '#1e293b', fontSize: '0.84rem' } }, question.text),
                 approved ? ce('div', { style: { marginTop: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 } },
-                  ce('span', { style: { color: '#475569', fontSize: '0.68rem', fontWeight: 800 } }, question.own ? tr('Your approved question') : tr('Anonymous class question')),
+                  ce('span', { style: { color: '#475569', fontSize: '0.75rem', fontWeight: 800 } }, question.own ? tr('Your approved question') : tr('Anonymous class question')),
                   ce('button', {
                     type: 'button',
                     disabled: question.own || connectionState !== 'connected',
@@ -7555,7 +7617,7 @@
     const renderStudentPrivacyNotice = function () {
       return ce('details', { style: { marginTop: 7, padding: '0.5rem 0.6rem', border: '1px solid #cbd5e1', borderRadius: 7, background: '#f8fafc', color: '#334155' } },
         ce('summary', { style: { minHeight: 32, display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', color: '#334155', fontSize: '0.7rem', fontWeight: 900 } }, ce('span', { 'aria-hidden': 'true' }, '🛡'), tr('What my teacher can see')),
-        ce('p', { style: { margin: '0.35rem 0 0', fontSize: '0.67rem', lineHeight: 1.45 } }, tr('Your teacher can see your session name or codename, connection, assigned activity, content-free progress counts, and help signals. Submitted poll responses are visible for review. Your screen, other tabs, and unsent drafts are not shared.'))
+        ce('p', { style: { margin: '0.35rem 0 0', fontSize: '0.75rem', lineHeight: 1.45 } }, tr('Your teacher can see your session name or codename, connection, assigned activity, content-free progress counts, and help signals. Submitted poll responses are visible for review. Your screen, other tabs, and unsent drafts are not shared.'))
       );
     };
     const renderConnectionRecovery = function () {
@@ -7591,36 +7653,36 @@
         ce('span', { 'data-live-polling-conn-dot': 'true', role: 'status', 'aria-label': connectionLabel, title: guestTransportLabel + ' - ' + connectionLabel, style: { width: 10, height: 10, flex: '0 0 10px', borderRadius: 999, background: connectionState === 'connected' ? '#16a34a' : connectionState === 'failed' ? '#dc2626' : '#f59e0b' } }),
         connectionState !== 'connected' ? ce('span', { style: { color: '#92400e', fontSize: '0.72rem', fontWeight: 850 } }, connectionLabel) : null,
         ce('strong', { style: { color: '#312e81', fontSize: '0.72rem' } }, activePoll ? (activePoll.submissionsLocked ? tr('Teacher reviewing') : confirmationPending ? tr('Awaiting confirmation') : submitted ? tr(deliveryState === 'confirmed' ? 'Received by teacher' : 'Response sent') : tr('Activity ready')) : tr('Live session')),
-        ce('span', { title: tr('Your teacher sees activity and progress signals, not your screen.'), style: { color: '#475569', fontSize: '0.61rem', fontWeight: 800 } }, tr('Activity visible · screen private')),
-        helpRequested ? ce('span', { style: { padding: '0.15rem 0.35rem', borderRadius: 999, background: '#fee2e2', color: '#991b1b', fontSize: '0.61rem', fontWeight: 900 } }, tr('Help requested')) : null,
+        ce('span', { title: tr('Your teacher sees activity and progress signals, not your screen.'), style: { color: '#475569', fontSize: '0.75rem', fontWeight: 800 } }, tr('Activity visible · screen private')),
+        helpRequested ? ce('span', { style: { padding: '0.15rem 0.35rem', borderRadius: 999, background: '#fee2e2', color: '#991b1b', fontSize: '0.75rem', fontWeight: 900 } }, tr('Help requested')) : null,
         connectionState !== 'connected' && connectionState !== 'offline' ? ce('button', { type: 'button', disabled: connectionState === 'connecting', onClick: retryConnection, style: { minHeight: 44, border: '1px solid #b45309', borderRadius: 999, color: '#92400e', background: 'white', padding: '0.3rem 0.6rem', fontWeight: 800 } }, tr('Retry connection')) : null,
         qaAvailable ? ce('button', {
           type: 'button',
           onClick: function () { setSessionQaViewOpen(true); setSessionQaNotice(null); },
           'aria-label': qaFeatured ? tr('Open featured live Q&A question') : tr('Open live questions and answers'),
-          style: { minHeight: 44, padding: '0.3rem 0.65rem', border: '1px solid ' + (qaFeatured ? '#d97706' : '#0284c7'), borderRadius: 999, background: qaFeatured ? '#fef3c7' : '#e0f2fe', color: qaFeatured ? '#92400e' : '#075985', fontWeight: 900, fontSize: '0.68rem', cursor: 'pointer' }
+          style: { minHeight: 44, padding: '0.3rem 0.65rem', border: '1px solid ' + (qaFeatured ? '#d97706' : '#0284c7'), borderRadius: 999, background: qaFeatured ? '#fef3c7' : '#e0f2fe', color: qaFeatured ? '#92400e' : '#075985', fontWeight: 900, fontSize: '0.75rem', cursor: 'pointer' }
         }, qaFeatured ? tr('★ Featured Q&A') : (tr('Ask / Q&A') + (qaApprovedCount ? ' · ' + qaApprovedCount : ''))) : null,
-        activePoll ? ce('button', { type: 'button', onClick: function () { setPollMinimized(false); }, style: { minHeight: 44, marginLeft: 'auto', padding: '0.3rem 0.6rem', border: '1px solid #2563eb', borderRadius: 999, background: 'white', color: '#1d4ed8', fontWeight: 900, fontSize: '0.68rem', cursor: 'pointer' } }, tr('Open activity')) : null,
-        ce('button', { type: 'button', onClick: function () { setSupportTrayExpanded(true); }, 'aria-expanded': false, style: { minWidth: 44, minHeight: 44, marginLeft: (activePoll || qaAvailable) ? 0 : 'auto', border: '1px solid #7c3aed', borderRadius: 999, background: '#f5f3ff', color: '#6d28d9', fontWeight: 900, fontSize: '0.68rem', cursor: 'pointer' } }, teacherCheckInForCurrentSupport ? tr('Check in') : tr('Support'))
+        activePoll ? ce('button', { type: 'button', onClick: function () { setPollMinimized(false); }, style: { minHeight: 44, marginInlineStart: 'auto', padding: '0.3rem 0.6rem', border: '1px solid #2563eb', borderRadius: 999, background: 'white', color: '#1d4ed8', fontWeight: 900, fontSize: '0.75rem', cursor: 'pointer' } }, tr('Open activity')) : null,
+        ce('button', { type: 'button', onClick: function () { setSupportTrayExpanded(true); }, 'aria-expanded': false, style: { minWidth: 44, minHeight: 44, marginInlineStart: (activePoll || qaAvailable) ? 0 : 'auto', border: '1px solid #7c3aed', borderRadius: 999, background: '#f5f3ff', color: '#6d28d9', fontWeight: 900, fontSize: '0.75rem', cursor: 'pointer' } }, teacherCheckInForCurrentSupport ? tr('Check in') : tr('Support'))
       );
       return ce('aside', { 'data-live-polling-root': 'true', 'aria-label': tr('Live session support'), style: { position: 'fixed', right: 'max(0.75rem, env(safe-area-inset-right))', bottom: 'max(0.75rem, env(safe-area-inset-bottom))', zIndex: 9998, width: 'min(360px, calc(100vw - 1.5rem))', boxSizing: 'border-box', padding: '0.75rem', border: '1px solid #c4b5fd', borderRadius: 12, background: 'rgba(255,255,255,0.98)', boxShadow: '0 14px 36px rgba(15,23,42,0.24)' } },
         ce('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 } },
           ce('div', null,
             ce('strong', { style: { display: 'block', color: '#312e81', fontSize: '0.82rem' } }, tr('Live session')),
-            ce('span', { role: 'status', 'aria-live': 'polite', style: { color: connectionState === 'connected' ? '#166534' : connectionState === 'failed' ? '#b91c1c' : '#b45309', fontSize: '0.63rem', fontWeight: 900 } }, guestTransportLabel + ' · ' + connectionLabel)
+            ce('span', { role: 'status', 'aria-live': 'polite', style: { color: connectionState === 'connected' ? '#166534' : connectionState === 'failed' ? '#b91c1c' : '#b45309', fontSize: '0.75rem', fontWeight: 900 } }, guestTransportLabel + ' · ' + connectionLabel)
           ),
           ce('button', { type: 'button', onClick: function () { setSupportTrayExpanded(false); }, 'aria-expanded': true, 'aria-label': tr('Collapse live session support'), style: { minWidth: 44, minHeight: 44, border: '1px solid #c4b5fd', borderRadius: 999, background: 'white', color: '#6d28d9', fontWeight: 900, cursor: 'pointer' } }, tr('Collapse'))
         ),
         renderConnectionRecovery(), renderResponseDelivery(),
         activePoll ? ce('section', { style: { marginTop: 7, padding: '0.55rem', border: '1px solid #bfdbfe', borderRadius: 7, background: '#eff6ff' } },
           ce('strong', { style: { display: 'block', color: '#1e3a8a', fontSize: '0.73rem' } }, activePoll.submissionsLocked ? tr('Teacher is reviewing') : confirmationPending ? tr('Awaiting confirmation') : submitted ? tr(deliveryState === 'confirmed' ? 'Received by teacher' : 'Response sent') : tr('Activity in progress')),
-          ce('span', { style: { display: 'block', marginTop: 2, color: '#475569', fontSize: '0.68rem', lineHeight: 1.35, overflowWrap: 'anywhere' } }, activePoll.prompt),
-          !submitted ? ce('span', { style: { display: 'block', marginTop: 3, color: '#1d4ed8', fontSize: '0.64rem', fontWeight: 800 } }, tr('Your draft is saved only in this browser session.')) : null,
+          ce('span', { style: { display: 'block', marginTop: 2, color: '#475569', fontSize: '0.75rem', lineHeight: 1.35, overflowWrap: 'anywhere' } }, activePoll.prompt),
+          !submitted ? ce('span', { style: { display: 'block', marginTop: 3, color: '#1d4ed8', fontSize: '0.75rem', fontWeight: 800 } }, tr('Your draft is saved only in this browser session.')) : null,
           ce('button', { type: 'button', onClick: function () { setPollMinimized(false); }, style: { minHeight: 44, width: '100%', marginTop: 6, padding: '0.4rem 0.6rem', border: '1px solid #2563eb', borderRadius: 6, background: 'white', color: '#1d4ed8', fontWeight: 900, cursor: 'pointer' } }, submitted ? tr('Return to activity') : tr('Continue activity'))
-        ) : ce('p', { style: { margin: '0.5rem 0 0', color: '#475569', fontSize: '0.68rem', lineHeight: 1.35 } }, tr('No poll is open. You can still request private support or respond to a teacher check-in.')),
+        ) : ce('p', { style: { margin: '0.5rem 0 0', color: '#475569', fontSize: '0.75rem', lineHeight: 1.35 } }, tr('No poll is open. You can still request private support or respond to a teacher check-in.')),
         teacherCheckInForCurrentSupport ? ce('section', { 'aria-label': tr('Private teacher check-in'), style: { marginTop: 7, padding: '0.55rem', border: '2px solid #7c3aed', borderRadius: 7, background: '#f5f3ff', color: '#4c1d95' } },
           ce('strong', { role: 'status', 'aria-live': 'assertive', style: { display: 'block', fontSize: '0.72rem' } }, tr('Your teacher is checking in privately.')),
-          ce('p', { style: { margin: '0.25rem 0 0', fontSize: '0.67rem', lineHeight: 1.35 } }, teacherCheckIn.status === 'received' ? tr('Share only whether you are continuing or would like support.') : teacherCheckIn.status === 'help' ? tr('Your teacher can see that you would like help.') : tr('Your teacher can see that you are working.')),
+          ce('p', { style: { margin: '0.25rem 0 0', fontSize: '0.75rem', lineHeight: 1.35 } }, teacherCheckIn.status === 'received' ? tr('Share only whether you are continuing or would like support.') : teacherCheckIn.status === 'help' ? tr('Your teacher can see that you would like help.') : tr('Your teacher can see that you are working.')),
           teacherCheckIn.status === 'received' ? ce('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5, marginTop: 6 } },
             ce('button', { type: 'button', onClick: function () { answerTeacherCheckIn('working'); }, disabled: connectionState !== 'connected', style: { minHeight: 44, padding: '0.35rem', border: '1px solid #16a34a', borderRadius: 6, background: 'white', color: '#166534', fontWeight: 850 } }, tr("I'm working")),
             ce('button', { type: 'button', onClick: function () { answerTeacherCheckIn('help'); }, disabled: connectionState !== 'connected', style: { minHeight: 44, padding: '0.35rem', border: '1px solid #dc2626', borderRadius: 6, background: 'white', color: '#b91c1c', fontWeight: 850 } }, tr('I need help'))
@@ -7631,7 +7693,7 @@
           ce('button', { type: 'button', onClick: toggleHelpRequest, disabled: connectionState !== 'connected', 'aria-pressed': helpRequested, style: { minHeight: 44, padding: '0.4rem', border: '1px solid ' + (helpRequested ? '#dc2626' : '#7c3aed'), borderRadius: 6, background: helpRequested ? '#fef2f2' : 'white', color: connectionState === 'connected' ? (helpRequested ? '#b91c1c' : '#6d28d9') : '#475569', fontWeight: 900, cursor: connectionState === 'connected' ? 'pointer' : 'default' } }, helpRequested ? tr('Cancel help request') : tr('Request help')),
           qaAvailable ? ce('button', { type: 'button', onClick: function () { setSessionQaViewOpen(true); setSessionQaNotice(null); }, style: { minHeight: 44, padding: '0.4rem', border: '1px solid #38bdf8', borderRadius: 6, background: 'white', color: '#075985', fontWeight: 900, cursor: 'pointer' } }, tr('Ask / Q&A')) : null
         ),
-        submitNotice ? ce('p', { role: 'status', 'aria-live': 'polite', style: { margin: '0.5rem 0 0', color: '#92400e', fontSize: '0.67rem', lineHeight: 1.35 } }, submitNotice) : null
+        submitNotice ? ce('p', { role: 'status', 'aria-live': 'polite', style: { margin: '0.5rem 0 0', color: '#92400e', fontSize: '0.75rem', lineHeight: 1.35 } }, submitNotice) : null
       );
     };
 
@@ -7739,7 +7801,7 @@
         ce('div', { style: { fontSize: '0.75rem', color: '#1e3a8a', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 } }, feedbackConfig.enabled ? tr('Feedback response') + ' · ' + tr('Attempt') + ' ' + currentAttempt : (activePoll.type === 'rating' && ratingScale ? tr('rating') + ' ' + ratingScale.min + '-' + ratingScale.max : activePoll.type)),
         ce('div', { style: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, marginBottom: '0.55rem' } },
           ce('h2', { style: { margin: 0, fontSize: '1.15rem', color: '#0f172a', minWidth: 0, overflowWrap: 'anywhere' } }, activePoll.prompt),
-          ce('button', { type: 'button', onClick: function () { setPollMinimized(true); }, 'aria-label': tr('Minimize activity and keep draft'), style: { minHeight: 44, flexShrink: 0, padding: '0.35rem 0.55rem', border: '1px solid #94a3b8', borderRadius: 6, background: 'white', color: '#334155', fontWeight: 850, cursor: 'pointer', fontSize: '0.68rem' } }, tr('Minimize'))
+          ce('button', { type: 'button', onClick: function () { setPollMinimized(true); }, 'aria-label': tr('Minimize activity and keep draft'), style: { minHeight: 44, flexShrink: 0, padding: '0.35rem 0.55rem', border: '1px solid #94a3b8', borderRadius: 6, background: 'white', color: '#334155', fontWeight: 850, cursor: 'pointer', fontSize: '0.75rem' } }, tr('Minimize'))
         ),
         ce('div', { role: 'status', 'aria-live': 'polite', style: { display: 'flex', alignItems: 'center', gap: 6, margin: '0 0 0.75rem', padding: '0.42rem 0.55rem', borderRadius: 7, background: connectionState === 'connected' ? '#f0fdf4' : connectionState === 'failed' ? '#fef2f2' : '#fff7ed', border: '1px solid ' + (connectionState === 'connected' ? '#bbf7d0' : connectionState === 'failed' ? '#fecaca' : '#fed7aa'), color: connectionState === 'connected' ? '#166534' : connectionState === 'failed' ? '#991b1b' : '#9a3412', fontSize: '0.72rem', fontWeight: 800 } },
           ce('span', { 'aria-hidden': 'true' }, connectionState === 'connected' ? '●' : connectionState === 'failed' ? '!' : '↻'),
@@ -7760,8 +7822,8 @@
             ce('button', { type: 'button', onClick: function () { answerTeacherCheckIn('help'); }, disabled: connectionState !== 'connected', style: { minHeight: 44, padding: '0.45rem 0.65rem', border: '1px solid #dc2626', borderRadius: 6, background: 'white', color: '#b91c1c', fontWeight: 850, cursor: connectionState === 'connected' ? 'pointer' : 'default' } }, tr('I need help'))
           ) : ce('button', { type: 'button', onClick: function () { setTeacherCheckIn(null); }, style: { minHeight: 44, width: '100%', marginTop: 8, padding: '0.4rem 0.65rem', border: '1px solid #7c3aed', borderRadius: 6, background: 'white', color: '#6d28d9', fontWeight: 850, cursor: 'pointer' } }, tr('Dismiss check-in'))
         ) : null,
-        feedbackConfig.enabled && feedbackConfig.criteria ? ce('div', { style: { margin: '0 0 0.8rem 0', padding: '0.55rem', background: '#f8fafc', borderLeft: '3px solid #6366f1', borderRadius: 6, color: '#475569', fontSize: '0.76rem', lineHeight: 1.4 } },
-          ce('strong', { style: { display: 'block', color: '#312e81', fontSize: '0.68rem', textTransform: 'uppercase', marginBottom: 2 } }, tr('Success criteria')),
+        feedbackConfig.enabled && feedbackConfig.criteria ? ce('div', { style: { margin: '0 0 0.8rem 0', padding: '0.55rem', background: '#f8fafc', borderInlineStart: '3px solid #6366f1', borderRadius: 6, color: '#475569', fontSize: '0.76rem', lineHeight: 1.4 } },
+          ce('strong', { style: { display: 'block', color: '#312e81', fontSize: '0.75rem', textTransform: 'uppercase', marginBottom: 2 } }, tr('Success criteria')),
           feedbackConfig.criteria
         ) : null,
         submitted ? (feedbackConfig.enabled ? ce('div', { style: { padding: '0.75rem', background: studentFeedback ? '#eef2ff' : '#dcfce7', color: studentFeedback ? '#312e81' : '#166534', borderRadius: 8 } },
@@ -7825,7 +7887,7 @@
               const label = ratingScale.labels[String(n)];
               return ce('button', { key: n, type: 'button', 'aria-pressed': selected, disabled: activePoll.submissionsLocked === true || confirmationPending, onClick: function () { setResponseValue(n); }, style: { minWidth: 54, minHeight: 52, borderRadius: 14, border: '2px solid ' + (selected ? '#1e3a8a' : '#cbd5e1'), background: selected ? '#1e3a8a' : 'white', color: selected ? 'white' : '#0f172a', fontWeight: 800, fontSize: '1rem', cursor: 'pointer', padding: '0.4rem 0.55rem' } },
                 ce('span', { style: { display: 'block' } }, n),
-                label ? ce('span', { style: { display: 'block', fontSize: '0.62rem', fontWeight: 600, marginTop: 2, maxWidth: 80, lineHeight: 1.15 } }, label) : null
+                label ? ce('span', { style: { display: 'block', fontSize: '0.75rem', fontWeight: 600, marginTop: 2, maxWidth: 80, lineHeight: 1.15 } }, label) : null
               );
             })
           ) :

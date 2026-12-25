@@ -7706,7 +7706,9 @@
     "simplified_reader_load_failed": "Le lecteur de texte adapté n'a pas pu se charger.",
     "video_transcript": "Transcription vidéo",
     "home": "Accueil",
-    "more": "Plus"
+    "more": "Plus",
+    "focus_mode": "Mode concentration",
+    "focus": "Concentration"
   },
   "meta": {
     "engagement_ideas": "Idées d'engagement",
@@ -9102,7 +9104,23 @@
     "voice_diagnostics_copy_failed": "Impossible de copier les diagnostics.",
     "voice_diagnostics_copy": "Copier les diagnostics",
     "personal_ai_available": "IA personnelle disponible",
-    "ai_tools_off": "Outils IA désactivés"
+    "ai_tools_off": "Outils IA désactivés",
+    "quick_jump": "Accès rapide",
+    "audio_cache_cleared": "Cache temporaire de lecture audio vidé. Les extraits de cours enregistrés et les voix téléchargées ont été conservés.",
+    "audio_cache_already_clear": "Aucun cache temporaire de lecture audio n'est actif en ce moment.",
+    "audio_cache_ready": "Prêt",
+    "audio_cache_saved": "Enregistré sur l'appareil",
+    "audio_cache_not_downloaded": "Non téléchargé",
+    "audio_cache_title": "Voix hors ligne et audio enregistré",
+    "audio_cache_lesson_clips": "Extraits de cours enregistrés",
+    "audio_cache_none": "Aucun pour le moment",
+    "audio_cache_fast_voice": "Voix rapide",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Voix Piper",
+    "audio_cache_saved_short": "enregistré",
+    "audio_cache_whisper": "Saisie Whisper",
+    "audio_cache_storage": "Stockage du navigateur",
+    "audio_cache_clear_buffer": "Vider le cache temporaire de lecture"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Salut ! Je suis AlloBot. Je te donnerai des conseils pendant que tu travailles.",
@@ -10486,7 +10504,7 @@
         "output_3": "Une réflexion privée facultative pour améliorer le prochain parcours"
       },
       "adventure": {
-        "example": "{\n  text: \"Vous êtes Dre Mira Solano, botaniste réduite à la taille d’un grain de pollen pour découvrir pourquoi les érables de la serre ont cessé de pousser...\",\n  options: [\n    \"Grimper vers un chloroplaste lumineux pour observer la chlorophylle\",\n    \"Passer par un stomate ouvert pour suivre le dioxyde de carbone\",\n    \"Suivre une nervure vers les racines pour vérifier l’eau\",\n    \"Examiner la zone pâle où aucune bulle d’oxygène ne monte\"\n  ],\n  inventoryUpdate: { add: { name: \"Scanner de botaniste\", type: \"permanent\" } },\n  voices: { \"Dr. Mira Solano\": \"Leda\", \"Guard Cell\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}",
+        "example": "{\n  text: \"Vous êtes Dre Mira Solano, une botaniste réduite à la taille d’un grain de pollen pour découvrir pourquoi les érables de la serre ont cessé de pousser. Vous atterrissez sur une large feuille verte où la lumière du soleil se déverse en rayons dorés et où la surface brille d’un vert émeraude là où la chlorophylle remplit les cellules sous vos pieds.\n\n  Un léger sifflement attire votre attention vers une paire de cellules de garde qui s’ouvrent et se ferment comme de petites bouches — les stomates — laissant entrer le dioxyde de carbone. Loin en dessous, vous sentez une fraîche montée d’eau venant des racines. L’usine tourne... mais une zone de la feuille est devenue pâle et immobile, sa chlorophylle estompée, et aucune bulle d’oxygène n’en remonte.\n\n  Votre scanneur de poignet clignote : PRODUCTION DE GLUCOSE EN BAISSE. Par où commencez-vous ?\",\n\n  options: [\n    \"Grimper vers un chloroplaste lumineux pour observer la chlorophylle capter la lumière\",\n    \"Passer par un stomate ouvert pour suivre le dioxyde de carbone entrant\",\n    \"Suivre une nervure vers les racines pour vérifier l’approvisionnement en eau\",\n    \"Examiner la zone pâle où aucune bulle d’oxygène ne monte\"\n  ],\n  inventoryUpdate: { add: { name: \"Scanneur de poignet de botaniste\", type: \"permanent\" } },\n  voices: { \"Dr. Mira Solano\": \"Leda\", \"Guard Cell\": \"Zephyr\" },\n  soundParams: { atmosphere: \"Ethereal\", element: \"Nature\" }\n}\n\nmetaInfo: \"Scène d’ouverture\". Un appel Imagen distinct remplit l’image de la scène ; les trois paragraphes se divisent en phrases à toucher pour la lecture à haute voix. Le premier choix renvoie un objet de tour, p. ex. { evaluation: \"Bien vu — la chlorophylle est exactement là où l’énergie lumineuse est captée.\", xpAwarded: 15, energyChange: -5, scene: {...} }.",
         "headline": "Transformer la leçon en histoire interactive à choix",
         "how": "Une invite de maître du jeu intègre la leçon, le niveau, le ton et les intérêts pour retourner une scène d’ouverture avec 4 choix, des voix et des paramètres sonores. Chaque choix suivant appelle l’IA pour le tour suivant.",
         "input_1": "Texte source (3 000 premiers caractères de textToProcess)",
@@ -12194,7 +12212,8 @@
     "remediation_recent_cleared": "Résultats récents effacés. Les caches de vérification, la progression par lots et par page et les fichiers exportés sont distincts.",
     "remediation_recent_clear_failed": "Certains résultats récents n'ont pas pu être retirés. Vérifiez l'accès au stockage et réessayez.",
     "remediation_recent_deleted": "Ce résultat a été retiré de Travaux récents.",
-    "remediation_no_recovery_download": "Le mode « Cet onglet seulement » est activé. Aucun fichier de récupération n'a été téléchargé. Laissez l'onglet ouvert pour réessayer."
+    "remediation_no_recovery_download": "Le mode « Cet onglet seulement » est activé. Aucun fichier de récupération n'a été téléchargé. Laissez l'onglet ouvert pour réessayer.",
+    "pop_up_blocked_downloaded": "Fenêtre contextuelle bloquée — batch-remediation-dashboard.html a été téléchargé pour que vous puissiez l'ouvrir et l'imprimer."
   },
   "word_sounds": {
     "voice_pack_ai_make": "Créer {label} avec une voix IA",
@@ -14666,7 +14685,35 @@
     "take_home_player_word_families_di_rime_cue": "Concentre-toi sur la finale -{rime} — les mots de la même famille partagent ce son final.",
     "take_home_player_word_families_di_sound_cue": "Écoute le son final de chaque mot avant de choisir.",
     "take_home_player_word_scramble_slow": "Écouter lentement",
-    "take_home_player_word_scramble_di_retry": "Les cases vertes sont au bon endroit. Dis le mot lentement pour placer les lettres restantes."
+    "take_home_player_word_scramble_di_retry": "Les cases vertes sont au bon endroit. Dis le mot lentement pour placer les lettres restantes.",
+    "live_pace_region_aria": "Cadence des questions de la session en direct",
+    "live_pace_on": "Rythmé par l'enseignant : ACTIVÉ",
+    "live_pace_start": "Rythmer la classe ensemble",
+    "live_pace_hint": "Garder tous les élèves connectés sur le même élément de Sons des mots.",
+    "live_pace_prev_aria": "Élément rythmé précédent",
+    "live_pace_select_aria": "Amener la classe à un mot précis",
+    "live_pace_next_aria": "Élément rythmé suivant",
+    "live_pace_answered": "ont répondu",
+    "live_pace_synced": "Synchronisé avec la classe",
+    "live_pace_release": "Laisser en rythme autonome",
+    "live_pace_released": "La classe peut maintenant travailler à son propre rythme.",
+    "live_pace_announced": "Classe placée à l'élément {n} sur {total}",
+    "live_pace_reveal": "Dévoiler ensemble",
+    "live_pace_revealed": "Dévoilé à la classe",
+    "live_pace_revealed_short": "Dévoilé",
+    "live_pace_revealed_announced": "Réponse dévoilée à la classe : {word}",
+    "live_pace_hidden_announced": "Réponse masquée sur les écrans des élèves.",
+    "present_pace_on": "Cadence de classe : ACTIVÉE",
+    "present_pace_start": "Rythmer la classe avec le tableau",
+    "student_paced_waiting": "Super travail! Attends que ton enseignant présente l'élément suivant…",
+    "student_paced_following": "Tu suis ton enseignant · Élément {n} sur {total}",
+    "student_paced_following_short": "Tu suis ton enseignant",
+    "student_paced_moved": "Ton enseignant est passé à l'élément {n} sur {total} dans {activity}",
+    "student_paced_moved_short": "Ton enseignant est passé à l'élément suivant",
+    "student_paced_check_together": "Vérifier ensemble",
+    "student_paced_check_together_aria": "Vérifier la réponse ensemble avec ton enseignant",
+    "student_paced_revealed_sr": "Ton enseignant a dévoilé la réponse : {word}",
+    "student_paced_revealed_sr_short": "Ton enseignant a dévoilé la réponse pour vérifier ensemble."
   },
   "adventure": {
     "offline": {
@@ -25563,7 +25610,8 @@
     "resource_default": "Ressource",
     "assign_student_group_aria": "Attribuer un groupe pour",
     "student_offline": "Déconnecté :",
-    "student_online": "Connecté :"
+    "student_online": "Connecté :",
+    "group_fallback": "Groupe"
   },
   "lesson_plan": {
     "toast_drafting_plan": "Rédaction du plan de cours...",
@@ -26058,7 +26106,12 @@
     "step": "Étape",
     "toolbar_aria": "Commandes de l’organisateur graphique",
     "zoom_in": "Zoom avant",
-    "zoom_out": "Zoom arrière"
+    "zoom_out": "Zoom arrière",
+    "add_step": "Ajouter une étape",
+    "flow_empty_hint": "Commence à créer ton organigramme en ajoutant la première étape.",
+    "remove_step": "Retirer l'étape",
+    "remove_detail": "Retirer le détail",
+    "add_detail": "Ajouter un détail"
   },
   "immersive": {
     "title": "Lecteur immersif",
@@ -26414,7 +26467,8 @@
       "remove_text_tooltip": "Retirer le texte/étiquettes de cette image",
       "refine_placeholder": "ex. rendre plus mignon",
       "remove_image_aria": "Retirer l’image pour",
-      "upload_image_title": "Téléverser une image depuis l’appareil"
+      "upload_image_title": "Téléverser une image depuis l’appareil",
+      "read_error": "Impossible de lire le fichier image."
     },
     "progression_label_default": "Ordre séquentiel",
     "order_by": "Trier par :",
@@ -35182,7 +35236,8 @@
     "starters_label": "Amorces de questions",
     "teachback_panel_aria": "Vérification de maîtrise — réexpliquer",
     "teachback_placeholder": "Dans mes propres mots, cela fonctionne parce que…",
-    "timeout_error": "La réponse a pris trop de temps. Réessayez."
+    "timeout_error": "La réponse a pris trop de temps. Réessayez.",
+    "teachback_input_label": "Explique l'idée principale dans tes propres mots"
   },
   "hints": {
     "title": "Astuces utiles et idées",
@@ -37413,7 +37468,7 @@
       "title": "Explorateur AlphaFold"
     },
     "astronomy": {
-      "night_sky_astronomy": "Night Sky & Astronomy"
+      "night_sky_astronomy": "Ciel nocturne et astronomie"
     },
     "autorepair": {
       "auto_repair_shop": "Auto Repair Shop"
@@ -37422,7 +37477,7 @@
       "bridge_engineering_lab": "Bridge Engineering Lab"
     },
     "cephalopodlab": {
-      "cephalopod_lab": "Cephalopod Lab"
+      "cephalopod_lab": "Labo des céphalopodes"
     },
     "companionplanting": {
       "companion_planting_lab_2": "Companion Planting Lab"
@@ -37446,22 +37501,22 @@
       "kitchen_lab": "Kitchen Lab"
     },
     "microbiology": {
-      "microbiology_lab": "Microbiology Lab"
+      "microbiology_lab": "Labo de microbiologie"
     },
     "platetectonics": {
-      "plate_tectonics": "Plate Tectonics"
+      "plate_tectonics": "Tectonique des plaques"
     },
     "playlab": {
       "play_catalog": "Play Catalog"
     },
     "raptorhunt": {
-      "raptor_hunt_predator_physics_biology": "Raptor Hunt: Predator Physics + Biology"
+      "raptor_hunt_predator_physics_biology": "Raptor Hunt : physique et biologie des prédateurs"
     },
     "renewables": {
       "energy_mastery": "Energy Mastery"
     },
     "roadready": {
-      "permit_mastery": "Permit Mastery"
+      "permit_mastery": "Maîtrise du permis"
     },
     "schoolbehaviortoolkit": {
       "school_behavior_toolkit": "School Behavior Toolkit"
@@ -37488,7 +37543,7 @@
       "title": "Science of Parenting Lab"
     },
     "treelab": {
-      "title": "Tree Life Lab"
+      "title": "Labo Vie des arbres"
     },
     "gisstudio": {
       "title": "GIS Studio"
@@ -37512,6 +37567,9 @@
       "hint": "Écouter : cliquez ou touchez le texte dans un outil pour l'entendre. Alt+R lit la sélection ou l'élément ciblé. Appuyez à nouveau sur Alt+R ou Esc pour arrêter.",
       "no_voice": "Aucune voix disponible pour cette langue sur cet appareil",
       "sr_note": "Utilisez-vous un lecteur d'écran ? Laissez « Écouter » désactivé."
+    },
+    "timeline": {
+      "blurb": "Collez une lecture — un document d'histoire, une biographie, le récit d'une découverte scientifique — et l'IA repère les événements datés et les présente sous forme de ligne du temps interactive que vous pouvez parcourir pas à pas. Idéal pour transformer un texte dense en une séquence claire."
     }
   },
   "a11y_lab": {
@@ -45534,7 +45592,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Avertissements, remise et mises à jour",
     "weight_in_final_evaluation_1uba7pk": "Pondération dans l'évaluation finale : ",
     "weight_in_final_evaluation_c37rky": "Pondération dans l'évaluation finale",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "Ce dont je suis fier cette année… le contexte que je souhaite joindre à mes évaluations…",
     "what_the_documentation_shows_5puljg": "Ce que montre la documentation",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "Qu'est-ce qui a fonctionné, quelles preuves l'étayent et que changeriez-vous?",
@@ -47035,7 +47093,27 @@
     "clear_student_signal": "Effacer le signal de {name}",
     "session_count": "Élèves dans la séance : {count}",
     "synced_seconds": "Dernière synchronisation il y a {count} s",
-    "synced_minutes": "Dernière synchronisation il y a {count} min"
+    "synced_minutes": "Dernière synchronisation il y a {count} min",
+    "code_copied": "Code de session copié :",
+    "copy_code_aria": "Copier le code de session",
+    "copy_code_title": "Copier le code de session sans fermer le Tableau de bord en direct",
+    "connection_qr": "Connexion et QR",
+    "resume_screens_title": "Reprendre les écrans des élèves",
+    "eyes_up_title": "Mettre les écrans des élèves en pause avec un avis Yeux à l'avant",
+    "unlock_room_title": "Permettre à de nouveaux élèves de se joindre",
+    "lock_room_title": "Verrouiller la salle pour empêcher de nouveaux élèves de se joindre",
+    "room_locked": "Verrouillée",
+    "lock_room": "Verrouiller la salle",
+    "hand_chime_on_title": "Une douce sonnette joue lorsqu'un élève lève la main",
+    "hand_chime_off_title": "Activer une douce sonnette lorsqu'un élève lève la main",
+    "hand_chime": "Sonnette main levée",
+    "forget_student_title": "Oublier l'élève déconnecté de la liste d'élèves",
+    "remove_student_title": "Retirer l'élève de cette session en direct",
+    "forget_student": "Oublier",
+    "remove_student": "Retirer",
+    "ws_paced_active": "Sons des mots rythmé",
+    "item_label": "Élément",
+    "open_word_sounds": "Ouvrir Sons des mots"
   },
   "live_lesson": {
     "activity_pulse": "Pouls de l'activité",
@@ -47188,7 +47266,16 @@
       "send_needs_time": "Envoyer aux élèves ayant besoin de temps ({count})",
       "groups_active_summary": "{count} groupes actifs",
       "saved_presets_count": "{count} préréglages enregistrés"
-    }
+    },
+    "debrief_saved_html": "Bilan de classe HTML respectueux de la vie privée enregistré.",
+    "debrief_save_failed": "Impossible d'enregistrer le bilan de classe HTML.",
+    "debrief_copied": "Résumé du bilan de classe respectueux de la vie privée copié.",
+    "debrief_copy_failed": "Impossible de copier le résumé du bilan de classe.",
+    "spoken_walkthrough": "Aperçu de la présentation vocale (privé)",
+    "save_debrief_html_aria": "Enregistrer le bilan de classe HTML respectueux de la vie privée",
+    "save_debrief_html": "📄 Enregistrer le bilan HTML",
+    "copy_debrief_aria": "Copier le résumé du bilan de classe respectueux de la vie privée",
+    "copy_debrief": "📋 Copier le bilan"
   },
   "live_signals": {
     "button": "✋ Signal",
@@ -47331,7 +47418,9 @@
     "results": "Résultats",
     "run": "Lancer la vérification de la plateforme",
     "storage_probe": "Tester le stockage de l'appareil",
-    "storage_probe_hint": "Tester le stockage de l'appareil vérifie seulement si ce navigateur peut conserver des données. Pour voir, restaurer ou effacer vos trousses de ressources enregistrés, utilisez Stockage local et téléchargements ci-dessus."
+    "storage_probe_hint": "Tester le stockage de l'appareil vérifie seulement si ce navigateur peut conserver des données. Pour voir, restaurer ou effacer vos trousses de ressources enregistrés, utilisez Stockage local et téléchargements ci-dessus.",
+    "copied": "Copié",
+    "copy_failed": "Échec de la copie"
   },
   "ptour": {
     "altformats_text": "Le même contenu accessible en texte prêt pour le braille, ePub pour liseuses, texte brut et Markdown.\n**Pourquoi c'est important :** l'accessibilité ne se résume pas à un seul format — un élève malvoyant peut préférer le texte adaptable d'ePub, tandis que le transcripteur braille de votre district a besoin du fichier prêt pour le braille comme point de départ. C'est fini pour la visite — le bouton? offre une aide par bouton partout.",
@@ -48764,7 +48853,11 @@
     "owner_admin_token_placeholder": "Jeton admin depuis les propriétés Apps Script",
     "owner_token_setup": "Copiez admin depuis Paramètres du projet > Propriétés du script dans le champ ci-dessous.",
     "pack_shared": "Votre enseignant a partagé {count} ressources — explorez-les dans votre trousse.",
-    "update_v30_fixes": "Mettez à jour vers v33 pour les correctifs de sécurité et confidentialité. Conservez la même URL :"
+    "update_v30_fixes": "Mettez à jour vers v33 pour les correctifs de sécurité et confidentialité. Conservez la même URL :",
+    "forget_student_title": "Oublier de la liste d'élèves",
+    "remove_student_title": "Retirer de la session en direct",
+    "forget_student": "Oublier",
+    "remove_student": "Retirer"
   },
   "standards_finder": {
     "ambiguous_framework": "Plusieurs correspondances exactes. Choisissez le cadre souhaité.",

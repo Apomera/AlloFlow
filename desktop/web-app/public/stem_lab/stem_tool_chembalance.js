@@ -372,6 +372,61 @@
     return m;
   })();
 
+  // ── 4-pillar UX navigation diet + Cross-Lab Bridges (all 39 sub-tools preserved) ──
+  var CHEM_CROSS_LAB_BRIDGES = [
+    { toolId: 'molecule', icon: '\u269B\uFE0F', label: 'Molecule Lab', desc: '3D VSEPR molecular geometry, bond energy & Le Chatelier' },
+    { toolId: 'titrationLab', icon: '\uD83E\uDDEA', label: 'Titration Lab', desc: 'Live burette titration curves, indicators & buffer equivalence' },
+    { toolId: 'nuclearLab', icon: '\u2622\uFE0F', label: 'Nuclear Lab', desc: 'Interactive decay chains, fission & binding energy' },
+    { toolId: 'particleLab3d', icon: '\u2728', label: 'Particle Lab 3D', desc: '3D kinetic molecular collisions, gas laws & phase states' }
+  ];
+
+  var CHEM_UX_PILLS = [
+    {
+      id: 'core_stoich',
+      icon: '\u2696\uFE0F',
+      label: 'Core Equations & Stoichiometry',
+      desc: 'Balancing, mole math, particulate limiting reagent & core safety',
+      color: 'lime',
+      defaultSubtool: 'balance',
+      sections: ['balance', 'stoich', 'reactions', 'gas_laws', 'thermo', 'challenge', 'safety', 'learn']
+    },
+    {
+      id: 'periodic_bonding',
+      icon: '\uD83D\uDD22',
+      label: 'Periodic Table & Bonding',
+      desc: '118-element atlas, molecular shapes, organic, nuclear & reference',
+      color: 'cyan',
+      defaultSubtool: 'periodic',
+      sections: ['periodic', 'elementdb', 'molecular', 'organic', 'biochem', 'materials', 'nuclear', 'battle', 'glossary', 'datatables', 'records', 'mythbusters']
+    },
+    {
+      id: 'reactions_solutions',
+      icon: '\uD83E\uDDEA',
+      label: 'Reactions & Solutions',
+      desc: 'Acids & bases, redox, kinetics, equilibrium & real-world chemistry',
+      color: 'indigo',
+      defaultSubtool: 'acids_bases',
+      sections: ['acids_bases', 'pHHunt', 'solutions', 'redox', 'kinetics', 'equilibrium', 'famous_reactions', 'industrial', 'environmental', 'pharma', 'food_chem', 'forensic', 'apchem', 'lab_techniques', 'careers', 'lab_kits', 'chemists', 'history', 'finale']
+    },
+    {
+      id: 'cross_lab',
+      icon: '\uD83D\uDD17',
+      label: 'Cross-Lab Bridges',
+      desc: 'Jump directly to 3D Molecule, Titration, Nuclear & Particle 3D labs',
+      color: 'purple',
+      defaultSubtool: null,
+      sections: []
+    }
+  ];
+
+  var CHEM_SUBTOOL_TO_UX_PILL = (function() {
+    var m = Object.create(null);
+    CHEM_UX_PILLS.forEach(function(p) {
+      p.sections.forEach(function(sid) { if (_isSafeKey(sid)) m[sid] = p.id; });
+    });
+    return m;
+  })();
+
 
 
   // ── Equation presets ──
@@ -2314,8 +2369,679 @@
     }
   };
 
+  // ── Particulate Reaction-Chamber Model & Animated HiDPI Canvas2D Visualizer ──
+  var PARTICULATE_REACTIONS = [
+    {
+      id: 'water',
+      name: 'Water Synthesis',
+      equation: '2 H\u2082 + O\u2082 \u2192 2 H\u2082O',
+      defaultCounts: [6, 4],
+      reactants: [
+        { formula: 'H2', label: 'H\u2082', coeff: 2, atoms: [{ el: 'H', dx: -7, dy: 0 }, { el: 'H', dx: 7, dy: 0 }], bonds: [[0, 1]] },
+        { formula: 'O2', label: 'O\u2082', coeff: 1, atoms: [{ el: 'O', dx: -9, dy: 0 }, { el: 'O', dx: 9, dy: 0 }], bonds: [[0, 1]] }
+      ],
+      products: [
+        { formula: 'H2O', label: 'H\u2082O', coeff: 2, atoms: [{ el: 'O', dx: 0, dy: -5 }, { el: 'H', dx: -10, dy: 6 }, { el: 'H', dx: 10, dy: 6 }], bonds: [[0, 1], [0, 2]] }
+      ]
+    },
+    {
+      id: 'ammonia',
+      name: 'Ammonia (Haber)',
+      equation: 'N\u2082 + 3 H\u2082 \u2192 2 NH\u2083',
+      defaultCounts: [3, 6],
+      reactants: [
+        { formula: 'N2', label: 'N\u2082', coeff: 1, atoms: [{ el: 'N', dx: -9, dy: 0 }, { el: 'N', dx: 9, dy: 0 }], bonds: [[0, 1]] },
+        { formula: 'H2', label: 'H\u2082', coeff: 3, atoms: [{ el: 'H', dx: -7, dy: 0 }, { el: 'H', dx: 7, dy: 0 }], bonds: [[0, 1]] }
+      ],
+      products: [
+        { formula: 'NH3', label: 'NH\u2083', coeff: 2, atoms: [{ el: 'N', dx: 0, dy: -4 }, { el: 'H', dx: -11, dy: 7 }, { el: 'H', dx: 0, dy: 10 }, { el: 'H', dx: 11, dy: 7 }], bonds: [[0, 1], [0, 2], [0, 3]] }
+      ]
+    },
+    {
+      id: 'methane',
+      name: 'Methane Combustion',
+      equation: 'CH\u2084 + 2 O\u2082 \u2192 CO\u2082 + 2 H\u2082O',
+      defaultCounts: [3, 4],
+      reactants: [
+        { formula: 'CH4', label: 'CH\u2084', coeff: 1, atoms: [{ el: 'C', dx: 0, dy: 0 }, { el: 'H', dx: -10, dy: -8 }, { el: 'H', dx: 10, dy: -8 }, { el: 'H', dx: -10, dy: 8 }, { el: 'H', dx: 10, dy: 8 }], bonds: [[0, 1], [0, 2], [0, 3], [0, 4]] },
+        { formula: 'O2', label: 'O\u2082', coeff: 2, atoms: [{ el: 'O', dx: -9, dy: 0 }, { el: 'O', dx: 9, dy: 0 }], bonds: [[0, 1]] }
+      ],
+      products: [
+        { formula: 'CO2', label: 'CO\u2082', coeff: 1, atoms: [{ el: 'C', dx: 0, dy: 0 }, { el: 'O', dx: -13, dy: 0 }, { el: 'O', dx: 13, dy: 0 }], bonds: [[0, 1], [0, 2]] },
+        { formula: 'H2O', label: 'H\u2082O', coeff: 2, atoms: [{ el: 'O', dx: 0, dy: -5 }, { el: 'H', dx: -10, dy: 6 }, { el: 'H', dx: 10, dy: 6 }], bonds: [[0, 1], [0, 2]] }
+      ]
+    },
+    {
+      id: 'salt',
+      name: 'Sodium Chloride',
+      equation: '2 Na + Cl\u2082 \u2192 2 NaCl',
+      defaultCounts: [6, 2],
+      reactants: [
+        { formula: 'Na', label: 'Na', coeff: 2, atoms: [{ el: 'Na', dx: 0, dy: 0 }], bonds: [] },
+        { formula: 'Cl2', label: 'Cl\u2082', coeff: 1, atoms: [{ el: 'Cl', dx: -10, dy: 0 }, { el: 'Cl', dx: 10, dy: 0 }], bonds: [[0, 1]] }
+      ],
+      products: [
+        { formula: 'NaCl', label: 'NaCl', coeff: 2, atoms: [{ el: 'Na', dx: -9, dy: 0 }, { el: 'Cl', dx: 9, dy: 0 }], bonds: [[0, 1]] }
+      ]
+    }
+  ];
+
+  function computeLimitingReagentMolecules(reactionOrId, reactantCounts) {
+    var spec = typeof reactionOrId === 'string'
+      ? (PARTICULATE_REACTIONS.find(function(r) { return r.id === reactionOrId; }) || PARTICULATE_REACTIONS[0])
+      : (reactionOrId && Array.isArray(reactionOrId.reactants) ? reactionOrId : PARTICULATE_REACTIONS[0]);
+    var counts = Array.isArray(reactantCounts) ? reactantCounts : (spec.defaultCounts || []);
+    var rList = spec.reactants || [];
+    var pList = spec.products || [];
+    var minEvents = Infinity;
+    var minExtent = Infinity;
+    var extents = [];
+    var eventsByR = [];
+    for (var i = 0; i < rList.length; i++) {
+      var coeff = Math.max(1, Math.floor(Number(rList[i].coeff) || 1));
+      var raw = counts[i] != null ? Number(counts[i]) : 0;
+      var initial = isFinite(raw) ? Math.max(0, Math.floor(raw)) : 0;
+      var possibleEvents = Math.floor(initial / coeff);
+      var extent = initial / coeff;
+      extents.push(extent);
+      eventsByR.push({ coeff: coeff, initial: initial, possibleEvents: possibleEvents, extent: extent });
+      if (possibleEvents < minEvents) minEvents = possibleEvents;
+      if (extent < minExtent) minExtent = extent;
+    }
+    var reactionEvents = rList.length && isFinite(minEvents) ? minEvents : 0;
+    var limitingIndices = [];
+    var limitingFormulas = [];
+    var excessIndices = [];
+    var excessFormulas = [];
+    var totalInitialMolecules = 0;
+    var totalExcessMolecules = 0;
+    var reactantsOut = [];
+    for (var ri = 0; ri < rList.length; ri++) {
+      var info = eventsByR[ri];
+      var consumed = reactionEvents * info.coeff;
+      var excess = info.initial - consumed;
+      var isLimiting = rList.length > 0 && Math.abs(info.extent - minExtent) < 1e-9;
+      if (isLimiting) {
+        limitingIndices.push(ri);
+        limitingFormulas.push(rList[ri].formula);
+      }
+      if (excess > 0) {
+        excessIndices.push(ri);
+        excessFormulas.push(rList[ri].formula);
+      }
+      totalInitialMolecules += info.initial;
+      totalExcessMolecules += excess;
+      reactantsOut.push({
+        formula: rList[ri].formula,
+        label: rList[ri].label || rList[ri].formula,
+        coeff: info.coeff,
+        initial: info.initial,
+        consumed: consumed,
+        excess: excess,
+        isLimiting: isLimiting,
+        possibleEvents: info.possibleEvents
+      });
+    }
+    var totalProductMolecules = 0;
+    var productsOut = pList.map(function(p) {
+      var pCoeff = Math.max(1, Math.floor(Number(p.coeff) || 1));
+      var produced = reactionEvents * pCoeff;
+      totalProductMolecules += produced;
+      return {
+        formula: p.formula,
+        label: p.label || p.formula,
+        coeff: pCoeff,
+        produced: produced
+      };
+    });
+    // Exact atom-conservation check using parsed formula counts
+    var initialAtoms = Object.create(null);
+    var finalAtoms = Object.create(null);
+    function tallyAtoms(targetMap, formula, molCount) {
+      if (!molCount) return;
+      var parsed = parseFormula(String(formula || ''));
+      var elems = parsed && parsed.elems ? parsed.elems : {};
+      Object.keys(elems).forEach(function(sym) {
+        if (!_isSafeKey(sym)) return;
+        targetMap[sym] = (targetMap[sym] || 0) + elems[sym] * molCount;
+      });
+    }
+    reactantsOut.forEach(function(r) {
+      tallyAtoms(initialAtoms, r.formula, r.initial);
+      tallyAtoms(finalAtoms, r.formula, r.excess);
+    });
+    productsOut.forEach(function(p) {
+      tallyAtoms(finalAtoms, p.formula, p.produced);
+    });
+    var allSyms = Object.keys(initialAtoms).concat(Object.keys(finalAtoms));
+    var atomsConserved = allSyms.every(function(sym) {
+      return (initialAtoms[sym] || 0) === (finalAtoms[sym] || 0);
+    });
+    return {
+      reactionId: spec.id || 'custom',
+      equation: spec.equation || '',
+      reactionEvents: reactionEvents,
+      limitingIndices: limitingIndices,
+      limitingFormulas: limitingFormulas,
+      excessIndices: excessIndices,
+      excessFormulas: excessFormulas,
+      isStoichiometric: totalExcessMolecules === 0 && reactionEvents > 0,
+      reactants: reactantsOut,
+      products: productsOut,
+      totalInitialMolecules: totalInitialMolecules,
+      totalProductMolecules: totalProductMolecules,
+      totalExcessMolecules: totalExcessMolecules,
+      initialAtoms: initialAtoms,
+      finalAtoms: finalAtoms,
+      atomsConserved: atomsConserved
+    };
+  }
+
+  function ChemParticulateChamber(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var scopeId = props.scopeId || 'stoich';
+    var isDark = !!props.isDark;
+    var isContrast = !!props.isContrast;
+    var reduceMotion = !!props.reduceMotion;
+
+    var rxnState = R.useState(PARTICULATE_REACTIONS[0].id);
+    var rxnId = rxnState[0], setRxnId = rxnState[1];
+    var spec = PARTICULATE_REACTIONS.find(function(r) { return r.id === rxnId; }) || PARTICULATE_REACTIONS[0];
+
+    var countsState = R.useState(function() { return PARTICULATE_REACTIONS[0].defaultCounts.slice(); });
+    var counts = countsState[0], setCounts = countsState[1];
+
+    var phaseState = R.useState('ready'); // 'ready' | 'reacting' | 'reacted'
+    var phase = phaseState[0], setPhase = phaseState[1];
+
+    var progressRef = R.useRef(0);
+    var phaseRef = R.useRef('ready');
+    var particlesRef = R.useRef(null);
+    var canvasRef = R.useRef(null);
+    var wrapRef = R.useRef(null);
+    var sizeRef = R.useRef({ w: 560, h: 250 });
+
+    var summary = computeLimitingReagentMolecules(spec, counts);
+
+    function pickReaction(nextId) {
+      var nextSpec = PARTICULATE_REACTIONS.find(function(r) { return r.id === nextId; }) || PARTICULATE_REACTIONS[0];
+      setRxnId(nextSpec.id);
+      setCounts(nextSpec.defaultCounts.slice());
+      progressRef.current = 0;
+      phaseRef.current = 'ready';
+      setPhase('ready');
+      particlesRef.current = null;
+    }
+
+    function updateCount(idx, nextVal) {
+      var clamped = Math.max(0, Math.min(12, Math.floor(Number(nextVal) || 0)));
+      setCounts(function(prev) {
+        var copy = prev.slice();
+        copy[idx] = clamped;
+        return copy;
+      });
+      progressRef.current = 0;
+      phaseRef.current = 'ready';
+      setPhase('ready');
+      particlesRef.current = null;
+    }
+
+    function triggerReaction() {
+      if (reduceMotion) {
+        progressRef.current = 1;
+        phaseRef.current = 'reacted';
+        setPhase('reacted');
+        return;
+      }
+      progressRef.current = 0;
+      phaseRef.current = 'reacting';
+      setPhase('reacting');
+    }
+
+    function resetChamber() {
+      progressRef.current = 0;
+      phaseRef.current = 'ready';
+      setPhase('ready');
+    }
+
+    // Build deterministic particle list whenever reaction or counts change
+    function buildParticles(w, h) {
+      var pad = 34;
+      var usableW = Math.max(120, w - pad * 2);
+      var usableH = Math.max(90, h - pad * 2);
+      var seed = 17 + rxnId.charCodeAt(0) * 31 + counts.reduce(function(a, b, i) { return a + (b + 1) * (i + 7); }, 0);
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return (seed & 0xfffffff) / 0x10000000;
+      }
+      var hubs = [];
+      for (var e = 0; e < summary.reactionEvents; e++) {
+        var frac = (e + 0.5) / Math.max(1, summary.reactionEvents);
+        hubs.push({
+          x: pad + usableW * (0.2 + 0.6 * frac),
+          y: pad + usableH * (0.28 + 0.44 * ((e % 2 === 0) ? 0.25 : 0.78))
+        });
+      }
+      var reactants = [];
+      spec.reactants.forEach(function(rSpec, rIdx) {
+        var total = summary.reactants[rIdx].initial;
+        var consumed = summary.reactants[rIdx].consumed;
+        for (var k = 0; k < total; k++) {
+          var isReacting = k < consumed;
+          var eventIdx = isReacting ? Math.floor(k / rSpec.coeff) : -1;
+          var angle = rand() * Math.PI * 2;
+          var speed = 26 + rand() * 24;
+          reactants.push({
+            kind: 'reactant',
+            rIdx: rIdx,
+            formula: rSpec.formula,
+            label: rSpec.label,
+            atoms: rSpec.atoms,
+            bonds: rSpec.bonds,
+            isReacting: isReacting,
+            eventIdx: eventIdx,
+            x: pad + rand() * usableW,
+            y: pad + rand() * usableH,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            rot: rand() * Math.PI * 2,
+            vrot: (rand() - 0.5) * 1.1
+          });
+        }
+      });
+      var products = [];
+      for (var pe = 0; pe < summary.reactionEvents; pe++) {
+        var hub = hubs[pe] || { x: w * 0.5, y: h * 0.5 };
+        spec.products.forEach(function(pSpec) {
+          for (var pc = 0; pc < pSpec.coeff; pc++) {
+            var a2 = rand() * Math.PI * 2;
+            var sp2 = 24 + rand() * 22;
+            products.push({
+              kind: 'product',
+              formula: pSpec.formula,
+              label: pSpec.label,
+              atoms: pSpec.atoms,
+              bonds: pSpec.bonds,
+              eventIdx: pe,
+              hubX: hub.x,
+              hubY: hub.y,
+              x: hub.x + Math.cos(a2) * 10,
+              y: hub.y + Math.sin(a2) * 10,
+              vx: Math.cos(a2) * sp2,
+              vy: Math.sin(a2) * sp2,
+              rot: rand() * Math.PI * 2,
+              vrot: (rand() - 0.5) * 0.9
+            });
+          }
+        });
+      }
+      return { reactants: reactants, products: products, hubs: hubs, w: w, h: h };
+    }
+
+    R.useEffect(function() {
+      var canvas = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!canvas) return;
+      var disposed = false;
+      var raf = 0;
+      var lastTs = 0;
+
+      function syncSize() {
+        if (!canvas || disposed) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (canvas.clientWidth || 560);
+        var cssW = Math.max(260, Math.round(rectW));
+        var cssH = cssW < 420 ? 220 : 256;
+        sizeRef.current = { w: cssW, h: cssH };
+        var dpr = Math.min(Math.max((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 1), 2.5);
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        canvas.style.width = cssW + 'px';
+        canvas.style.height = cssH + 'px';
+        if (!particlesRef.current) particlesRef.current = buildParticles(cssW, cssH);
+      }
+
+      function drawMolecule(ctx2d, x, y, rot, atoms, bonds, haloColor, badgeText) {
+        ctx2d.save();
+        ctx2d.translate(x, y);
+        if (haloColor) {
+          ctx2d.beginPath();
+          ctx2d.arc(0, 0, 21, 0, Math.PI * 2);
+          ctx2d.strokeStyle = haloColor;
+          ctx2d.lineWidth = 2;
+          ctx2d.setLineDash(badgeText === 'EXCESS' ? [4, 3] : []);
+          ctx2d.stroke();
+          ctx2d.setLineDash([]);
+        }
+        ctx2d.save();
+        ctx2d.rotate(rot);
+        if (bonds && bonds.length) {
+          ctx2d.strokeStyle = isContrast ? '#ffffff' : '#94a3b8';
+          ctx2d.lineWidth = 3.2;
+          ctx2d.lineCap = 'round';
+          for (var bi = 0; bi < bonds.length; bi++) {
+            var a0 = atoms[bonds[bi][0]], a1 = atoms[bonds[bi][1]];
+            if (!a0 || !a1) continue;
+            ctx2d.beginPath();
+            ctx2d.moveTo(a0.dx, a0.dy);
+            ctx2d.lineTo(a1.dx, a1.dy);
+            ctx2d.stroke();
+          }
+        }
+        for (var ai = 0; ai < atoms.length; ai++) {
+          var at = atoms[ai];
+          var r = at.el === 'H' ? 6.5 : 9.2;
+          var baseCol = _ownGet(ATOM_COLORS, at.el, '#94a3b8');
+          ctx2d.beginPath();
+          ctx2d.arc(at.dx, at.dy, r, 0, Math.PI * 2);
+          if (!isContrast && typeof ctx2d.createRadialGradient === 'function') {
+            var grad = ctx2d.createRadialGradient(at.dx - r * 0.32, at.dy - r * 0.32, r * 0.12, at.dx, at.dy, r);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.35, baseCol);
+            grad.addColorStop(1, '#0f172a');
+            ctx2d.fillStyle = grad;
+          } else {
+            ctx2d.fillStyle = baseCol;
+          }
+          ctx2d.fill();
+          ctx2d.strokeStyle = isContrast ? '#fde047' : 'rgba(15,23,42,0.55)';
+          ctx2d.lineWidth = 1;
+          ctx2d.stroke();
+          ctx2d.fillStyle = at.el === 'H' || at.el === 'S' || at.el === 'Ca' ? '#0f172a' : '#ffffff';
+          ctx2d.font = 'bold 8px system-ui, sans-serif';
+          ctx2d.textAlign = 'center';
+          ctx2d.textBaseline = 'middle';
+          ctx2d.fillText(at.el, at.dx, at.dy + 0.5);
+        }
+        ctx2d.restore();
+        if (badgeText) {
+          ctx2d.fillStyle = badgeText === 'EXCESS' ? '#f59e0b' : '#10b981';
+          ctx2d.font = 'bold 8px system-ui, sans-serif';
+          ctx2d.textAlign = 'center';
+          ctx2d.fillText(badgeText, 0, 29);
+        }
+        ctx2d.restore();
+      }
+
+      function stepAndDraw(ts) {
+        if (disposed || !canvas) return;
+        var ctx2d = canvas.getContext && canvas.getContext('2d');
+        if (!ctx2d) return;
+        var dt = lastTs ? Math.min(0.05, Math.max(0.004, (ts - lastTs) / 1000)) : 0.016;
+        lastTs = ts;
+        var dims = sizeRef.current;
+        var w = dims.w, h = dims.h;
+        var dpr = Math.min(Math.max((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 1), 2.5);
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!particlesRef.current) particlesRef.current = buildParticles(w, h);
+        var state = particlesRef.current;
+        var curPhase = phaseRef.current;
+
+        if (curPhase === 'reacting') {
+          progressRef.current = Math.min(1, progressRef.current + dt * 0.55);
+          if (progressRef.current >= 1) {
+            phaseRef.current = 'reacted';
+            setPhase('reacted');
+          }
+        }
+        var prog = progressRef.current;
+
+        // Clear chamber glass background
+        ctx2d.fillStyle = isContrast ? '#000000' : (isDark ? '#0b1322' : '#0f172a');
+        ctx2d.fillRect(0, 0, w, h);
+
+        // Subtle measurement grid
+        ctx2d.strokeStyle = isContrast ? 'rgba(255,255,255,0.22)' : 'rgba(148,163,184,0.12)';
+        ctx2d.lineWidth = 1;
+        for (var gx = 32; gx < w; gx += 40) {
+          ctx2d.beginPath(); ctx2d.moveTo(gx, 0); ctx2d.lineTo(gx, h); ctx2d.stroke();
+        }
+        for (var gy = 32; gy < h; gy += 40) {
+          ctx2d.beginPath(); ctx2d.moveTo(0, gy); ctx2d.lineTo(w, gy); ctx2d.stroke();
+        }
+
+        // Vessel border
+        ctx2d.strokeStyle = curPhase === 'reacted' ? '#10b981' : (curPhase === 'reacting' ? '#f59e0b' : '#38bdf8');
+        ctx2d.lineWidth = 2;
+        ctx2d.strokeRect(4, 4, w - 8, h - 8);
+
+        var pad = 26;
+        function advanceBounce(p) {
+          if (reduceMotion) return;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
+          if (p.x < pad) { p.x = pad; p.vx = Math.abs(p.vx); }
+          if (p.x > w - pad) { p.x = w - pad; p.vx = -Math.abs(p.vx); }
+          if (p.y < pad + 12) { p.y = pad + 12; p.vy = Math.abs(p.vy); }
+          if (p.y > h - pad) { p.y = h - pad; p.vy = -Math.abs(p.vy); }
+        }
+
+        // Draw reactants (all in 'ready'; reacting ones converge to hubs during 0..0.5; excess ALWAYS lingers!)
+        for (var ri = 0; ri < state.reactants.length; ri++) {
+          var rp = state.reactants[ri];
+          if (!rp.isReacting || curPhase === 'ready') {
+            advanceBounce(rp);
+            var showExcess = !rp.isReacting && (curPhase === 'reacted' || (curPhase === 'reacting' && prog > 0.55));
+            drawMolecule(ctx2d, rp.x, rp.y, rp.rot, rp.atoms, rp.bonds, showExcess ? '#f59e0b' : null, showExcess ? 'EXCESS' : null);
+          } else if (curPhase === 'reacting' && prog < 0.5) {
+            var hub = state.hubs[rp.eventIdx] || { x: w * 0.5, y: h * 0.5 };
+            var steer = Math.min(1, dt * 6.5);
+            rp.x += (hub.x - rp.x) * steer;
+            rp.y += (hub.y - rp.y) * steer;
+            rp.rot += rp.vrot * dt * 2;
+            drawMolecule(ctx2d, rp.x, rp.y, rp.rot, rp.atoms, rp.bonds, 'rgba(56,189,248,0.65)', null);
+          }
+        }
+
+        // Activation-energy collision sparks around prog ~ 0.42..0.72
+        if (curPhase === 'reacting' && prog >= 0.38 && prog <= 0.78) {
+          var sparkT = (prog - 0.38) / 0.40;
+          for (var hi = 0; hi < state.hubs.length; hi++) {
+            var hpt = state.hubs[hi];
+            ctx2d.save();
+            ctx2d.beginPath();
+            ctx2d.arc(hpt.x, hpt.y, 10 + sparkT * 26, 0, Math.PI * 2);
+            ctx2d.strokeStyle = 'rgba(251,191,36,' + (1 - sparkT).toFixed(2) + ')';
+            ctx2d.lineWidth = 3;
+            ctx2d.stroke();
+            ctx2d.restore();
+          }
+        }
+
+        // Draw products once collision completes (prog >= 0.5)
+        if (curPhase === 'reacted' || (curPhase === 'reacting' && prog >= 0.5)) {
+          for (var pi = 0; pi < state.products.length; pi++) {
+            var pp = state.products[pi];
+            advanceBounce(pp);
+            drawMolecule(ctx2d, pp.x, pp.y, pp.rot, pp.atoms, pp.bonds, 'rgba(16,185,129,0.75)', null);
+          }
+        }
+
+        // HUD ribbon inside top of chamber
+        ctx2d.fillStyle = 'rgba(15,23,42,0.82)';
+        ctx2d.fillRect(8, 8, w - 16, 22);
+        ctx2d.fillStyle = '#e2e8f0';
+        ctx2d.font = 'bold 11px system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        ctx2d.textBaseline = 'middle';
+        var hudStatus = curPhase === 'ready'
+          ? 'BEFORE REACTION \u00B7 ' + summary.totalInitialMolecules + ' reactant molecules'
+          : (curPhase === 'reacting'
+              ? 'COLLIDING & REARRANGING BONDS\u2026'
+              : 'AFTER REACTION \u00B7 ' + summary.totalProductMolecules + ' product(s) + ' + summary.totalExcessMolecules + ' excess lingering');
+        ctx2d.fillText(spec.equation + '   |   ' + hudStatus, 14, 19);
+
+        if (!reduceMotion && typeof requestAnimationFrame === 'function') {
+          raf = requestAnimationFrame(stepAndDraw);
+        }
+      }
+
+      syncSize();
+      stepAndDraw(0);
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && wrap) {
+        ro = new ResizeObserver(function() {
+          syncSize();
+          if (reduceMotion) stepAndDraw(0);
+        });
+        ro.observe(wrap);
+      } else if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('resize', syncSize);
+      }
+
+      return function() {
+        disposed = true;
+        if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
+        if (ro) ro.disconnect();
+        else if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('resize', syncSize);
+      };
+    }, [rxnId, counts.join(','), phase, isDark, isContrast, reduceMotion]);
+
+    var canvasAria = 'Particulate reaction chamber for ' + spec.equation + '. '
+      + 'Initial reactants: ' + summary.reactants.map(function(r) { return r.initial + ' ' + r.label; }).join(', ') + '. '
+      + 'Limiting reagent: ' + (summary.limitingFormulas.length ? summary.limitingFormulas.join(', ') : 'none') + '. '
+      + 'Products formed: ' + summary.products.map(function(p) { return p.produced + ' ' + p.label; }).join(', ') + '. '
+      + 'Excess lingering: ' + (summary.totalExcessMolecules > 0
+          ? summary.reactants.filter(function(r) { return r.excess > 0; }).map(function(r) { return r.excess + ' ' + r.label; }).join(', ')
+          : 'none (stoichiometric mix)') + '.';
+
+    return el('section', {
+      'data-chem-particulate-chamber': 'true',
+      'aria-label': 'Particulate Reaction Chamber',
+      className: 'rounded-xl border border-cyan-300 bg-white p-3.5 mt-3 mb-3 shadow-sm'
+    },
+      el('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
+        el('div', null,
+          el('h4', { className: 'text-sm font-black text-slate-900' }, '\uD83D\uDD2C Particulate Reaction Chamber (2D Collision Lab)'),
+          el('p', { className: 'text-xs text-slate-600' }, 'Pick reactant molecule counts, trigger collisions, and watch the limiting reagent run out while excess molecules linger.')
+        ),
+        el('span', { className: 'px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-cyan-50 text-cyan-900 border border-cyan-200' }, spec.equation)
+      ),
+      // Reaction preset pills (44px tap targets)
+      el('div', { className: 'flex flex-wrap gap-1.5 mb-3', role: 'group', 'aria-label': 'Particulate reaction presets' },
+        PARTICULATE_REACTIONS.map(function(r) {
+          var active = r.id === spec.id;
+          return el('button', {
+            key: r.id,
+            type: 'button',
+            'aria-pressed': active,
+            onClick: function() { pickReaction(r.id); },
+            style: { minHeight: 44 },
+            className: 'min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold border transition-colors ' +
+              (active ? 'bg-cyan-700 text-white border-cyan-800 shadow-sm' : 'bg-slate-50 text-slate-800 border-slate-300 hover:bg-cyan-50')
+          }, r.name + ' (' + r.equation + ')');
+        })
+      ),
+      // Reactant molecule counters (44px +/- buttons + accessible labeled sliders)
+      el('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3' },
+        spec.reactants.map(function(rSpec, rIdx) {
+          var rInfo = summary.reactants[rIdx];
+          var sliderId = 'chem-particulate-' + scopeId + '-r' + rIdx;
+          return el('div', { key: rSpec.formula, className: 'rounded-lg border border-slate-200 bg-slate-50 p-2.5' },
+            el('div', { className: 'flex items-center justify-between gap-2 mb-1.5' },
+              el('label', { htmlFor: sliderId, className: 'text-xs font-black text-slate-900' },
+                rSpec.label + ' reactant molecules (needs ' + rSpec.coeff + ' per reaction)'),
+              el('span', {
+                className: 'px-2 py-0.5 rounded-full text-[0.6875rem] font-bold ' +
+                  (rInfo.isLimiting ? 'bg-rose-100 text-rose-800 border border-rose-300' : 'bg-amber-100 text-amber-900 border border-amber-300')
+              }, rInfo.isLimiting ? 'Limiting' : ('Excess +' + rInfo.excess))
+            ),
+            el('div', { className: 'flex items-center gap-2' },
+              el('button', {
+                type: 'button',
+                'aria-label': 'Decrease ' + rSpec.label + ' molecules',
+                onClick: function() { updateCount(rIdx, rInfo.initial - 1); },
+                disabled: rInfo.initial <= 0,
+                style: { minHeight: 44, minWidth: 44 },
+                className: 'min-h-[44px] min-w-[44px] rounded-lg border border-slate-300 bg-white font-black text-slate-800 hover:bg-slate-100 disabled:opacity-40'
+              }, '\u2212'),
+              el('input', {
+                id: sliderId,
+                type: 'range',
+                min: 0,
+                max: 12,
+                step: 1,
+                value: rInfo.initial,
+                'aria-label': rSpec.label + ' reactant molecule count',
+                'aria-valuetext': rInfo.initial + ' ' + rSpec.label + ' molecules',
+                onChange: function(e) { updateCount(rIdx, Number(e.target.value)); },
+                className: 'flex-1 accent-cyan-700'
+              }),
+              el('button', {
+                type: 'button',
+                'aria-label': 'Increase ' + rSpec.label + ' molecules',
+                onClick: function() { updateCount(rIdx, rInfo.initial + 1); },
+                disabled: rInfo.initial >= 12,
+                style: { minHeight: 44, minWidth: 44 },
+                className: 'min-h-[44px] min-w-[44px] rounded-lg border border-slate-300 bg-white font-black text-slate-800 hover:bg-slate-100 disabled:opacity-40'
+              }, '+'),
+              el('span', { className: 'w-8 text-center font-mono text-sm font-black text-slate-900' }, String(rInfo.initial))
+            )
+          );
+        })
+      ),
+      // Trigger & Reset buttons (44px tap targets)
+      el('div', { className: 'flex flex-wrap items-center gap-2 mb-3' },
+        el('button', {
+          type: 'button',
+          'data-chem-particulate-react': 'true',
+          onClick: triggerReaction,
+          style: { minHeight: 44 },
+          className: 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-black bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm'
+        }, phase === 'reacted' ? '\u25B6 Replay Collision' : '\u25B6 React Molecules'),
+        el('button', {
+          type: 'button',
+          'data-chem-particulate-reset': 'true',
+          onClick: resetChamber,
+          style: { minHeight: 44 },
+          className: 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold bg-slate-100 text-slate-800 border border-slate-300 hover:bg-slate-200'
+        }, '\u21BA Reset Chamber'),
+        el('span', { className: 'text-xs font-bold text-slate-700 ml-auto' },
+          'Reaction events: ' + summary.reactionEvents + (summary.atomsConserved ? ' \u00B7 \u2713 Atoms conserved' : ''))
+      ),
+      // HiDPI Canvas2D stage
+      el('div', { ref: wrapRef, className: 'w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-950' },
+        el('canvas', {
+          ref: canvasRef,
+          'data-chem-particulate-canvas': 'true',
+          role: 'img',
+          'aria-label': canvasAria,
+          style: { display: 'block', width: '100%', height: '256px' }
+        })
+      ),
+      // Accessible quantitative readout cards
+      el('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2 mt-2.5 text-xs', 'aria-live': 'polite' },
+        el('div', { className: 'rounded-lg border border-rose-200 bg-rose-50 p-2' },
+          el('div', { className: 'font-black text-rose-900 uppercase text-[0.6875rem]' }, 'Limiting Reagent'),
+          el('div', { className: 'font-bold text-rose-800 mt-0.5' },
+            summary.limitingFormulas.length ? summary.limitingFormulas.join(' & ') + ' (runs out first)' : 'Add reactants')
+        ),
+        el('div', { className: 'rounded-lg border border-emerald-200 bg-emerald-50 p-2' },
+          el('div', { className: 'font-black text-emerald-900 uppercase text-[0.6875rem]' }, 'Products Formed'),
+          el('div', { className: 'font-bold text-emerald-800 mt-0.5' },
+            summary.products.map(function(p) { return p.produced + ' ' + p.label; }).join(' + '))
+        ),
+        el('div', { className: 'rounded-lg border border-amber-200 bg-amber-50 p-2' },
+          el('div', { className: 'font-black text-amber-900 uppercase text-[0.6875rem]' }, 'Excess Lingering'),
+          el('div', { className: 'font-bold text-amber-900 mt-0.5' },
+            summary.totalExcessMolecules > 0
+              ? summary.reactants.filter(function(r) { return r.excess > 0; }).map(function(r) { return r.excess + ' ' + r.label + ' left'; }).join(', ')
+              : (summary.reactionEvents > 0 ? 'None (exact stoichiometric mix)' : 'No reaction yet'))
+        )
+      )
+    );
+  }
+
+  CHEM_PURE.PARTICULATE_REACTIONS = PARTICULATE_REACTIONS;
+  CHEM_PURE.computeLimitingReagentMolecules = computeLimitingReagentMolecules;
+  CHEM_PURE.CHEM_UX_PILLS = CHEM_UX_PILLS;
+  CHEM_PURE.CHEM_CROSS_LAB_BRIDGES = CHEM_CROSS_LAB_BRIDGES;
+
   try {
     window.__alloChemPure = CHEM_PURE;
+    window.__alloChemBalancePure = CHEM_PURE;
   } catch (_e) {}
 
   // ── Molecule data for viewer ──
@@ -7741,8 +8467,10 @@
                 })
               : null;
 
-            function setCategory(cid) { upd('_activeCategory', cid); upd('_chemSearch', ''); }
+            function setCategory(cid) { upd('_activeCategory', cid); upd('_chemSearch', ''); upd('_uxPill', null); }
 
+            var resolvedUxPill = d._uxPill || (!atHub ? _ownGet(CHEM_SUBTOOL_TO_UX_PILL, subtool, 'core_stoich') : null);
+            var activeUxPillObj = CHEM_UX_PILLS.find(function(p) { return p.id === resolvedUxPill; }) || null;
             var elements = [];
 
             // Top bar
@@ -7751,7 +8479,8 @@
                 type: 'button',
                 onClick: function() { setCategory(null); upd('_everPicked', false); },
                 'aria-label': __alloT('stem.chembalance.return_to_chemistry_hub', 'Return to Chemistry Lab hub'),
-                className: 'px-3 py-1.5 rounded-lg text-xs font-bold ' + (atHub ? 'bg-lime-700 text-white' : 'transition-colors bg-slate-100 text-lime-700 hover:bg-lime-50 border border-lime-300')
+                style: { minHeight: 44 },
+                className: 'min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold ' + (atHub ? 'bg-lime-700 text-white' : 'transition-colors bg-slate-100 text-lime-700 hover:bg-lime-50 border border-lime-300')
               }, __alloT('stem.chembalance.hub', '🏠 Hub')),
               activeCat && !atHub && h('span', { className: 'text-xs text-slate-400' }, '/'),
               activeCat && !atHub && h('span', { className: 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-50 text-lime-700 border border-lime-200' }, activeCat.icon + ' ' + activeCat.label),
@@ -7768,6 +8497,67 @@
               )
             ));
 
+            // 44px Grouped Category Pills (39-subtool UX diet)
+            elements.push(h('div', {
+              key: 'ux-category-pills',
+              'data-chem-category-pills': 'true',
+              className: 'flex flex-wrap gap-1.5 mb-2'
+            },
+              CHEM_UX_PILLS.map(function(pill) {
+                var pal = catStyle(pill.color);
+                var isSelected = resolvedUxPill === pill.id;
+                return h('button', {
+                  key: pill.id,
+                  type: 'button',
+                  'data-chem-category-pill': pill.id,
+                  'aria-pressed': isSelected,
+                  onClick: function() {
+                    if (pill.id === 'cross_lab') {
+                      upd('_uxPill', resolvedUxPill === 'cross_lab' ? null : 'cross_lab');
+                      upd('_chemSearch', '');
+                    } else {
+                      updMulti({ _uxPill: pill.id, _chemSearch: '' });
+                      if (atHub || pill.sections.indexOf(subtool) === -1) {
+                        goSection(pill.defaultSubtool);
+                      }
+                    }
+                  },
+                  style: Object.assign(
+                    { minHeight: 44 },
+                    isSelected
+                      ? { background: pal.solid, color: '#ffffff', borderColor: pal.solid }
+                      : { background: pal.soft, color: pal.ink, borderColor: pal.border }
+                  ),
+                  className: 'min-h-[44px] px-3 py-2 rounded-full text-xs font-bold border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-1'
+                }, pill.icon + ' ' + pill.label + (pill.sections.length ? ' (' + pill.sections.length + ')' : ''));
+              })
+            ));
+
+            // Cross-Lab Bridges tray (shown on Hub or when Cross-Lab Bridges pill is active; hidden on individual subtool default renders)
+            if ((atHub || resolvedUxPill === 'cross_lab') && !searchTerm) {
+              elements.push(h('div', {
+                key: 'cross-lab-bridges',
+                'data-chem-bridges-panel': 'true',
+                className: 'flex flex-wrap items-center gap-2 mb-3 p-2.5 rounded-xl border border-purple-200 bg-purple-50/70'
+              },
+                h('span', { className: 'text-xs font-black text-purple-900 mr-1' }, '\uD83D\uDD17 Cross-Lab Bridges:'),
+                CHEM_CROSS_LAB_BRIDGES.map(function(bridge) {
+                  return h('button', {
+                    key: bridge.toolId,
+                    type: 'button',
+                    'data-chem-bridge': bridge.toolId,
+                    title: bridge.desc,
+                    onClick: function() {
+                      if (typeof setStemLabTool === 'function') setStemLabTool(bridge.toolId);
+                      if (typeof announceToSR === 'function') announceToSR('Opened ' + bridge.label);
+                    },
+                    style: { minHeight: 44 },
+                    className: 'min-h-[44px] px-3 py-2 rounded-lg text-xs font-bold bg-white text-purple-900 border border-purple-300 hover:bg-purple-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-700'
+                  }, bridge.icon + ' ' + bridge.label + ' \u2192');
+                })
+              ));
+            }
+
             // Search results
             if (searchResults) {
               elements.push(h('div', { key: 'search-results', className: 'flex flex-wrap gap-1 mb-3 p-2 bg-slate-50 rounded' },
@@ -7778,6 +8568,7 @@
                         type: 'button',
                         key: s.id,
                         onClick: function() { goSection(s.id); upd('_chemSearch', ''); },
+                        style: { minHeight: 44 },
                         className: 'min-h-[40px] transition-colors px-3 py-2 rounded text-xs font-bold bg-white border border-slate-400 text-slate-700 hover:bg-lime-50 hover:border-lime-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-700 focus-visible:ring-offset-2'
                       }, s.icon + ' ' + s.label);
                     })
@@ -7796,7 +8587,7 @@
                     title: c.desc,
                     'aria-label': t('stem.chembalance.open_category_aria', 'Open {label}').replace('{label}', c.label),
                     className: 'text-left p-3 rounded-xl bg-white border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-                    style: { borderColor: pal.border, background: pal.soft, boxShadow: '0 10px 22px rgba(15, 23, 42, 0.07)' }
+                    style: { minHeight: 44, borderColor: pal.border, background: pal.soft, boxShadow: '0 10px 22px rgba(15, 23, 42, 0.07)' }
                   },
                     h('div', { className: 'text-2xl mb-1' }, c.icon),
                     h('div', { className: 'text-sm font-bold mb-1', style: { color: pal.ink } }, c.label),
@@ -7807,29 +8598,38 @@
               ));
             }
 
-            // Category sub-tools
-            if (!atHub && activeCat && !searchTerm) {
-              var catSubs = activeCat.sections.map(function(sid) {
+            // Category sub-tools (grouped under active UX pillar or category)
+            if (!atHub && !searchTerm && resolvedUxPill !== 'cross_lab') {
+              var trayIds = (activeUxPillObj && activeUxPillObj.sections.length)
+                ? activeUxPillObj.sections
+                : (activeCat ? activeCat.sections : []);
+              var trayColor = activeUxPillObj ? activeUxPillObj.color : (activeCat ? activeCat.color : 'lime');
+              var catSubs = trayIds.map(function(sid) {
                 return SUBTOOLS.find(function(st) { return st.id === sid; });
               }).filter(Boolean);
-              elements.push(h('div', { key: 'cat-subs', className: 'flex flex-wrap gap-1 mb-3 p-2 bg-slate-50 rounded' },
-                catSubs.map(function(st) {
-                  var isActive = subtool === st.id;
-                  var pal = catStyle(activeCat.color);
-                  return h('button', { key: st.id,
-                    type: 'button',
-                    'aria-current': isActive ? 'page' : undefined,
-                    onClick: function() { goSection(st.id); },
-                    title: st.desc,
-                    className: 'min-h-[40px] min-w-[40px] px-3 py-2 rounded text-xs font-bold transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-1',
-                    style: isActive
-                      ? { background: pal.solid, color: '#fff', borderColor: pal.solid, boxShadow: '0 6px 14px rgba(15, 23, 42, 0.14)' }
-                      : (isDarkMode
-                          ? { background: '#1e293b', color: '#e2e8f0', borderColor: pal.border }
-                          : { background: '#fff', color: '#475569', borderColor: pal.border })
-                  }, st.icon + ' ' + st.label);
-                })
-              ));
+              if (catSubs.length) {
+                elements.push(h('div', { key: 'cat-subs', className: 'flex flex-wrap gap-1 mb-3 p-2 bg-slate-50 rounded' },
+                  catSubs.map(function(st) {
+                    var isActive = subtool === st.id;
+                    var pal = catStyle(trayColor);
+                    return h('button', { key: st.id,
+                      type: 'button',
+                      'aria-current': isActive ? 'page' : undefined,
+                      onClick: function() { goSection(st.id); },
+                      title: st.desc,
+                      className: 'min-h-[40px] min-w-[40px] px-3 py-2 rounded text-xs font-bold transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-1',
+                      style: Object.assign(
+                        { minHeight: 44 },
+                        isActive
+                          ? { background: pal.solid, color: '#fff', borderColor: pal.solid, boxShadow: '0 6px 14px rgba(15, 23, 42, 0.14)' }
+                          : (isDarkMode
+                              ? { background: '#1e293b', color: '#e2e8f0', borderColor: pal.border }
+                              : { background: '#fff', color: '#475569', borderColor: pal.border })
+                      )
+                    }, st.icon + ' ' + st.label);
+                  })
+                ));
+              }
             }
 
             return h('nav', { key: 'chem-nav', 'aria-label': __alloT('stem.chembalance.chemistry_sections', 'Chemistry Lab sections') }, elements);
@@ -8248,6 +9048,14 @@
                 })
               );
             })(),
+            // Collapsible Particulate Reaction-Chamber lab inside Balancing workspace
+            h('details', { 'data-chem-particulate-drawer': 'true', className: 'mb-3 rounded-xl border border-cyan-200 bg-cyan-50/40 px-3 py-1' },
+              h('summary', {
+                style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' },
+                className: 'text-xs font-black text-cyan-900 select-none'
+              }, '\uD83D\uDD2C Explore Particulate Limiting-Reagent Collisions (2D Chamber)'),
+              h(ChemParticulateChamber, { React: React, scopeId: 'balance', isDark: isDarkMode, isContrast: !!ctx.isContrast, reduceMotion: !!(ctx && ctx.reduceMotion) })
+            ),
             // Equation card
             h('div', { className: 'bg-white rounded-xl border-2 p-5 text-center transition-colors ' + (isBalanced ? 'border-emerald-300 bg-emerald-50/30' : 'border-lime-200') },
               // Name + tier + reaction-type header. Type chip renders only for presets
@@ -9118,6 +9926,8 @@
                 )
               );
             })(),
+            // Animated Particulate Reaction Chamber (HiDPI Canvas2D + ResizeObserver)
+            h(ChemParticulateChamber, { React: React, scopeId: 'stoich', isDark: isDarkMode, isContrast: !!ctx.isContrast, reduceMotion: !!(ctx && ctx.reduceMotion) }),
             // ── Interactive Atom-Ledger & Limiting-Reagent Particle Bench ──
             (function() {
               var benchOpen = !!d._showLimitingBench;

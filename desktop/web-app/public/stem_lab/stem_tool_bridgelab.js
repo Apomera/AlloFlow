@@ -572,6 +572,9 @@
     d.seismicPlaying = d.seismicPlaying === true;
     if (['warren', 'pratt', 'howe', 'ktruss'].indexOf(d.trussStyle) < 0) d.trussStyle = 'warren';
     if (['uniform', 'vehicle'].indexOf(d.loadMode) < 0) d.loadMode = 'uniform';
+    d.showElasticSag = d.showElasticSag === true;
+    d.showUtilizationScale = d.showUtilizationScale === true;
+    bounded('sagExaggeration', 40, 1, 200);
     if (['build', 'types', 'materials', 'forces', 'cases', 'cycle', 'quiz', 'print', 'inquiry'].indexOf(d.tab) < 0) d.tab = 'build';
     if (!MATERIALS.some(function(material) { return material.id === d.materialId; })) d.materialId = 'steel';
     if (typeof d.designName !== 'string') d.designName = '';
@@ -632,20 +635,388 @@
   }
 
   // ──────────────────────────────────────────────────────────────────
-  // Method-of-Joints solver. Given a list of joints + members + loads
-  // + supports, returns exact member forces (positive = tension) using
-  // 2D pin-jointed equilibrium. Solves Ax = b via Gaussian elimination
-  // with partial pivoting. ~120 lines including the linear solver.
+  // 2D Direct Stiffness Matrix FEA Solver (K * u = F)
+  //
+  // Solves both statically determinate (m + r = 2j) and statically
+  // indeterminate (m + r > 2j, including K-truss, X-braced panels, and
+  // multi-span continuous trusses) pin-jointed 2D trusses using exact
+  // elastic axial stiffness:
+  //   k_e = (E_e * A_e) / L_e  [kN/m]
+  //   N_e = k_e * ((u_x2 - u_x1) * c + (u_y2 - u_y1) * s)  [kN]
+  //
+  // Exports exact nodal displacements (ux, uy) in metres, max midspan
+  // vertical elastic sag, per-member axial forces (tension > 0), yield
+  // utilization, Euler buckling utilization ratio, support reactions,
+  // and an independent nodal equilibrium residual check.
+  // ──────────────────────────────────────────────────────────────────
+  function bridgeUtilizationColor(util) {
+    var u = typeof util === 'number' && isFinite(util) ? Math.max(0, util) : 0;
+    if (u <= 0.001) return '#94a3b8';
+    if (u < 0.5) return '#22c55e';
+    if (u < 0.75) return '#eab308';
+    if (u < 1.0) return '#f97316';
+    return '#ef4444';
+  }
+
+  function bridgeUtilizationRgb(util) {
+    var u = typeof util === 'number' && isFinite(util) ? Math.max(0, util) : 0;
+    if (u <= 0.001) return [148, 163, 184];
+    if (u < 0.5) {
+      var t1 = u / 0.5;
+      return [Math.round(34 + 98 * t1), Math.round(197 + 7 * t1), Math.round(94 - 72 * t1)];
+    }
+    if (u < 0.85) {
+      var t2 = (u - 0.5) / 0.35;
+      return [Math.round(234 + 15 * t2), Math.round(179 - 64 * t2), Math.round(8 + 14 * t2)];
+    }
+    var t3 = Math.min(1, (u - 0.85) / 0.3);
+    return [Math.round(249 - 10 * t3), Math.round(115 - 47 * t3), Math.round(22 + 46 * t3)];
+  }
+
+  function solveTrussFEA(joints, members, loads, supports, opts) {
+    function invalid(reason) { return { ok: false, reason: reason, solver: 'direct-stiffness-fea' }; }
+    function finite(value) { return typeof value === 'number' && isFinite(value); }
+    if (!Array.isArray(joints) || !Array.isArray(members) || joints.length < 2 || joints.length > 500 || members.length > 1500) {
+      return invalid('Invalid truss: provide 2–500 joints and at most 1500 members.');
+    }
+    loads = loads || {};
+    supports = supports || {};
+    opts = opts || {};
+    var E_GPa = (typeof opts.E_GPa === 'number' && isFinite(opts.E_GPa) && opts.E_GPa > 0) ? opts.E_GPa : 200;
+    var areaMm2 = (typeof opts.areaMm2 === 'number' && isFinite(opts.areaMm2) && opts.areaMm2 > 0) ? opts.areaMm2 : 5000;
+    var yieldMPa = (typeof opts.yieldMPa === 'number' && isFinite(opts.yieldMPa) && opts.yieldMPa > 0) ? opts.yieldMPa : 250;
+    var lateralBracing = opts.lateralBracing || null;
+
+    var j = joints.length;
+    var m = members.length;
+    var jointById = Object.create(null);
+    var jointIndex = Object.create(null);
+    var memberIds = Object.create(null);
+    var memberPairs = Object.create(null);
+    var minX = Infinity, maxX = -Infinity;
+    for (var i = 0; i < j; i++) {
+      var joint = joints[i];
+      if (!joint || typeof joint.id !== 'string' || !joint.id || jointById[joint.id] || !finite(joint.x) || !finite(joint.y)) {
+        return invalid('Invalid joint: IDs must be unique and coordinates finite.');
+      }
+      jointById[joint.id] = joint;
+      jointIndex[joint.id] = i;
+      if (joint.x < minX) minX = joint.x;
+      if (joint.x > maxX) maxX = joint.x;
+    }
+    var elemMeta = new Array(m);
+    for (var vm = 0; vm < m; vm++) {
+      var checkedMember = members[vm];
+      if (!checkedMember || typeof checkedMember.id !== 'string' || !checkedMember.id || memberIds[checkedMember.id] ||
+          !jointById[checkedMember.j1] || !jointById[checkedMember.j2]) {
+        return invalid('Invalid member: IDs must be unique and both joints must exist.');
+      }
+      var start = jointById[checkedMember.j1], end = jointById[checkedMember.j2];
+      var dx = end.x - start.x, dy = end.y - start.y;
+      var length = Math.hypot(dx, dy);
+      var pair = JSON.stringify([checkedMember.j1, checkedMember.j2].sort());
+      if (!(length > 0) || !isFinite(length) || memberPairs[pair]) {
+        return invalid('Invalid member: zero length or duplicate connection.');
+      }
+      memberIds[checkedMember.id] = true;
+      memberPairs[pair] = true;
+      var mE = (typeof checkedMember.E_GPa === 'number' && isFinite(checkedMember.E_GPa) && checkedMember.E_GPa > 0) ? checkedMember.E_GPa : E_GPa;
+      var mA = (typeof checkedMember.areaMm2 === 'number' && isFinite(checkedMember.areaMm2) && checkedMember.areaMm2 > 0) ? checkedMember.areaMm2 : areaMm2;
+      var mYield = (typeof checkedMember.yieldMPa === 'number' && isFinite(checkedMember.yieldMPa) && checkedMember.yieldMPa > 0) ? checkedMember.yieldMPa : yieldMPa;
+      elemMeta[vm] = {
+        id: checkedMember.id,
+        i1: jointIndex[checkedMember.j1],
+        i2: jointIndex[checkedMember.j2],
+        j1: checkedMember.j1,
+        j2: checkedMember.j2,
+        L: length,
+        c: dx / length,
+        s: dy / length,
+        E_GPa: mE,
+        areaMm2: mA,
+        yieldMPa: mYield,
+        ke: (mE * mA) / length // (GPa * 1e6 kN/m^2) * (mm^2 * 1e-6 m^2) / m = kN/m
+      };
+    }
+    var loadIds = Object.keys(loads);
+    for (var vl = 0; vl < loadIds.length; vl++) {
+      var checkedLoad = loads[loadIds[vl]];
+      if (!jointById[loadIds[vl]] || !checkedLoad ||
+          (checkedLoad.fx != null && !finite(checkedLoad.fx)) || (checkedLoad.fy != null && !finite(checkedLoad.fy))) {
+        return invalid('Invalid load: use finite force components at an existing joint.');
+      }
+    }
+    var supportIds = Object.keys(supports);
+    for (var vs = 0; vs < supportIds.length; vs++) {
+      if (!jointById[supportIds[vs]] || ['pin', 'roller'].indexOf(supports[supportIds[vs]]) < 0) {
+        return invalid('Invalid support: use a pin or vertical roller at an existing joint.');
+      }
+    }
+
+    var dof = 2 * j;
+    var constrained = new Array(dof);
+    var nR = 0;
+    for (var ci = 0; ci < dof; ci++) constrained[ci] = false;
+    for (var ji = 0; ji < j; ji++) {
+      var sup = supports[joints[ji].id];
+      if (sup === 'pin') {
+        constrained[2 * ji] = true;
+        constrained[2 * ji + 1] = true;
+        nR += 2;
+      } else if (sup === 'roller') {
+        constrained[2 * ji + 1] = true;
+        nR += 1;
+      }
+    }
+    var nStat = m + nR;
+    if (nStat < 2 * j) {
+      return invalid('unstable structure: m+r=' + nStat + ', 2j=' + (2 * j));
+    }
+
+    // Assemble global stiffness matrix K (dof x dof) and external force vector F (kN)
+    var K = new Array(dof);
+    var F = new Array(dof);
+    for (var r0 = 0; r0 < dof; r0++) {
+      K[r0] = new Float64Array(dof);
+      F[r0] = 0;
+    }
+    for (var li = 0; li < j; li++) {
+      var ld = loads[joints[li].id];
+      if (ld) {
+        F[2 * li] = ld.fx == null ? 0 : ld.fx;
+        F[2 * li + 1] = ld.fy == null ? 0 : ld.fy;
+      }
+    }
+    for (var ei = 0; ei < m; ei++) {
+      var el = elemMeta[ei];
+      var cc = el.c * el.c * el.ke;
+      var ss = el.s * el.s * el.ke;
+      var cs = el.c * el.s * el.ke;
+      var d0 = 2 * el.i1, d1 = d0 + 1, d2 = 2 * el.i2, d3 = d2 + 1;
+      K[d0][d0] += cc; K[d0][d1] += cs; K[d0][d2] -= cc; K[d0][d3] -= cs;
+      K[d1][d0] += cs; K[d1][d1] += ss; K[d1][d2] -= cs; K[d1][d3] -= ss;
+      K[d2][d0] -= cc; K[d2][d1] -= cs; K[d2][d2] += cc; K[d2][d3] += cs;
+      K[d3][d0] -= cs; K[d3][d1] -= ss; K[d3][d2] += cs; K[d3][d3] += ss;
+    }
+
+    // Partition free DOFs
+    var freeIdx = [];
+    for (var di = 0; di < dof; di++) {
+      if (!constrained[di]) freeIdx.push(di);
+    }
+    var nf = freeIdx.length;
+    var u = new Float64Array(dof);
+
+    if (nf > 0) {
+      var A = new Array(nf);
+      var rhs = new Float64Array(nf);
+      var maxDiag = 0;
+      for (var fi = 0; fi < nf; fi++) {
+        var row = new Float64Array(nf);
+        var gi = freeIdx[fi];
+        for (var fj = 0; fj < nf; fj++) row[fj] = K[gi][freeIdx[fj]];
+        if (Math.abs(row[fi]) > maxDiag) maxDiag = Math.abs(row[fi]);
+        A[fi] = row;
+        rhs[fi] = F[gi];
+      }
+      if (!(maxDiag > 0) || !isFinite(maxDiag)) {
+        return invalid('singular stiffness matrix: structure is geometrically unstable.');
+      }
+      var pivotTol = Math.max(1e-9, maxDiag * 1e-11);
+      for (var k = 0; k < nf; k++) {
+        var maxIdx = k, maxAbs = Math.abs(A[k][k]);
+        for (var ii = k + 1; ii < nf; ii++) {
+          var vv = Math.abs(A[ii][k]);
+          if (vv > maxAbs) { maxIdx = ii; maxAbs = vv; }
+        }
+        if (maxAbs < pivotTol || !isFinite(maxAbs)) {
+          return invalid('singular stiffness matrix (mechanism) at dof ' + k);
+        }
+        if (maxIdx !== k) {
+          var tmpRow = A[k]; A[k] = A[maxIdx]; A[maxIdx] = tmpRow;
+          var tmpRhs = rhs[k]; rhs[k] = rhs[maxIdx]; rhs[maxIdx] = tmpRhs;
+        }
+        var pivot = A[k][k];
+        for (var i2 = k + 1; i2 < nf; i2++) {
+          var factor = A[i2][k] / pivot;
+          if (factor === 0) continue;
+          A[i2][k] = 0;
+          for (var j2 = k + 1; j2 < nf; j2++) A[i2][j2] -= factor * A[k][j2];
+          rhs[i2] -= factor * rhs[k];
+        }
+      }
+      var uf = new Float64Array(nf);
+      for (var k2 = nf - 1; k2 >= 0; k2--) {
+        var sum = 0;
+        for (var jj = k2 + 1; jj < nf; jj++) sum += A[k2][jj] * uf[jj];
+        uf[k2] = (rhs[k2] - sum) / A[k2][k2];
+        if (!isFinite(uf[k2])) return invalid('The FEA displacement solution is not finite.');
+      }
+      for (var ufi = 0; ufi < nf; ufi++) u[freeIdx[ufi]] = uf[ufi];
+    }
+
+    // Extract support reactions R = K * u - F on constrained DOFs
+    var reactions = Object.create(null);
+    var forceScale = 0;
+    for (var fi2 = 0; fi2 < dof; fi2++) forceScale = Math.max(forceScale, Math.abs(F[fi2]));
+    for (var ji2 = 0; ji2 < j; ji2++) {
+      var jid2 = joints[ji2].id;
+      if (!supports[jid2]) continue;
+      var rx = 0, ry = 0;
+      if (constrained[2 * ji2]) {
+        var kuX = 0;
+        for (var qx = 0; qx < dof; qx++) kuX += K[2 * ji2][qx] * u[qx];
+        rx = kuX - F[2 * ji2];
+      }
+      if (constrained[2 * ji2 + 1]) {
+        var kuY = 0;
+        for (var qy = 0; qy < dof; qy++) kuY += K[2 * ji2 + 1][qy] * u[qx = qy];
+        ry = kuY - F[2 * ji2 + 1];
+      }
+      if (Math.abs(rx) <= forceScale * 1e-12) rx = 0;
+      if (Math.abs(ry) <= forceScale * 1e-12) ry = 0;
+      reactions[jid2] = { fx: rx, fy: ry };
+    }
+
+    // Extract member axial forces N_e = k_e * ((ux2 - ux1)*c + (uy2 - uy1)*s)
+    var memberForces = Object.create(null);
+    var memberStressMPa = Object.create(null);
+    var yieldUtilization = Object.create(null);
+    var eulerBucklingCapacityKN = Object.create(null);
+    var eulerUtilization = Object.create(null);
+    var memberUtilization = Object.create(null);
+    var maxUtilization = 0;
+    var maxEulerUtilization = 0;
+
+    for (var mi = 0; mi < m; mi++) {
+      var em = elemMeta[mi];
+      var dux = u[2 * em.i2] - u[2 * em.i1];
+      var duy = u[2 * em.i2 + 1] - u[2 * em.i1 + 1];
+      var axialKN = em.ke * (dux * em.c + duy * em.s);
+      if (Math.abs(axialKN) <= forceScale * 1e-12) axialKN = 0;
+      memberForces[em.id] = axialKN;
+      var stressMPa = (axialKN * 1000) / em.areaMm2;
+      memberStressMPa[em.id] = stressMPa;
+      var yUtil = Math.abs(stressMPa) / em.yieldMPa;
+      yieldUtilization[em.id] = yUtil;
+
+      // Euler buckling capacity P_cr = pi^2 * E * I / L_eff^2 (solid square section I = A^2 / 12)
+      var I_mm4 = (em.areaMm2 * em.areaMm2) / 12;
+      var effLenM = em.L;
+      if (lateralBracing && em.id.indexOf('TC') === 0) {
+        var jStart = jointById[em.j1], jEnd = jointById[em.j2];
+        var xMinM = Math.min(jStart.x, jEnd.x), xMaxM = Math.max(jStart.x, jEnd.x);
+        for (var bi = 0; bi < lateralBracing.intervals.length; bi++) {
+          var iv = lateralBracing.intervals[bi];
+          if (xMinM >= iv.startM - 1e-9 && xMaxM <= iv.endM + 1e-9) {
+            effLenM = Math.max(em.L, iv.lengthM);
+            break;
+          }
+        }
+      }
+      var effLenMm = effLenM * 1000;
+      var pcrKN = (Math.PI * Math.PI * (em.E_GPa * 1000) * I_mm4) / (effLenMm * effLenMm) / 1000;
+      eulerBucklingCapacityKN[em.id] = pcrKN;
+      var eUtil = axialKN < 0 && pcrKN > 0 ? Math.abs(axialKN) / pcrKN : 0;
+      eulerUtilization[em.id] = eUtil;
+      var combinedUtil = Math.max(yUtil, eUtil);
+      memberUtilization[em.id] = combinedUtil;
+      if (combinedUtil > maxUtilization) maxUtilization = combinedUtil;
+      if (eUtil > maxEulerUtilization) maxEulerUtilization = eUtil;
+    }
+
+    // Independent nodal equilibrium check across every joint
+    var maxResidualKN = 0;
+    for (var ji3 = 0; ji3 < j; ji3++) {
+      var jt = joints[ji3];
+      var resX = ((loads[jt.id] && loads[jt.id].fx) || 0) + ((reactions[jt.id] && reactions[jt.id].fx) || 0);
+      var resY = ((loads[jt.id] && loads[jt.id].fy) || 0) + ((reactions[jt.id] && reactions[jt.id].fy) || 0);
+      for (var emi = 0; emi < m; emi++) {
+        var em2 = elemMeta[emi];
+        if (em2.j1 === jt.id) {
+          resX += memberForces[em2.id] * em2.c;
+          resY += memberForces[em2.id] * em2.s;
+        } else if (em2.j2 === jt.id) {
+          resX -= memberForces[em2.id] * em2.c;
+          resY -= memberForces[em2.id] * em2.s;
+        }
+      }
+      maxResidualKN = Math.max(maxResidualKN, Math.abs(resX), Math.abs(resY));
+    }
+    if (maxResidualKN > Math.max(1, forceScale) * 1e-6) {
+      return invalid('The FEA equilibrium residual (' + maxResidualKN.toExponential(2) + ' kN) is too large.');
+    }
+
+    // Nodal displacements and midspan vertical elastic sag
+    var displacements = Object.create(null);
+    var maxDeflectionM = 0;
+    var maxVerticalSagM = 0;
+    var midX = 0.5 * (minX + maxX);
+    var bestMidDist = Infinity;
+    var midspanSagM = 0;
+    for (var ji4 = 0; ji4 < j; ji4++) {
+      var j4 = joints[ji4];
+      var ux = Math.abs(u[2 * ji4]) <= 1e-16 ? 0 : u[2 * ji4];
+      var uy = Math.abs(u[2 * ji4 + 1]) <= 1e-16 ? 0 : u[2 * ji4 + 1];
+      displacements[j4.id] = { ux: ux, uy: uy };
+      var mag = Math.hypot(ux, uy);
+      if (mag > maxDeflectionM) maxDeflectionM = mag;
+      var sag = Math.max(0, -uy);
+      if (sag > maxVerticalSagM) maxVerticalSagM = sag;
+      var distMid = Math.abs(j4.x - midX);
+      if (distMid < bestMidDist - 1e-9 || (Math.abs(distMid - bestMidDist) <= 1e-9 && sag > midspanSagM)) {
+        bestMidDist = distMid;
+        midspanSagM = sag;
+      }
+    }
+    var maxMidspanDeflectionM = Math.max(midspanSagM, maxVerticalSagM);
+    var spanM = Math.max(0, maxX - minX);
+    var spanOverDeflection = maxMidspanDeflectionM > 1e-12 ? spanM / maxMidspanDeflectionM : Infinity;
+
+    return {
+      ok: true,
+      solver: 'direct-stiffness-fea',
+      indeterminate: nStat > 2 * j,
+      degreeOfIndeterminacy: nStat - 2 * j,
+      memberForces: memberForces,
+      reactions: reactions,
+      displacements: displacements,
+      maxDeflectionM: maxDeflectionM,
+      maxVerticalSagM: maxVerticalSagM,
+      midspanDeflectionM: midspanSagM,
+      maxMidspanDeflectionM: maxMidspanDeflectionM,
+      maxMidspanDeflectionMm: maxMidspanDeflectionM * 1000,
+      spanOverDeflection: spanOverDeflection,
+      memberStressMPa: memberStressMPa,
+      yieldUtilization: yieldUtilization,
+      eulerBucklingCapacityKN: eulerBucklingCapacityKN,
+      eulerUtilization: eulerUtilization,
+      memberUtilization: memberUtilization,
+      maxUtilization: maxUtilization,
+      maxEulerUtilization: maxEulerUtilization,
+      maxResidualKN: maxResidualKN
+    };
+  }
+
+  // ──────────────────────────────────────────────────────────────────
+  // Method-of-Joints + Direct Stiffness FEA Truss Solver.
+  //
+  // - Statically determinate trusses (m + r = 2j): solved via exact
+  //   Method of Joints AND enriched with exact 2D Direct Stiffness FEA
+  //   nodal displacements (ux, uy), midspan sag, and Euler utilization.
+  // - Statically indeterminate trusses (m + r > 2j, e.g. K-truss,
+  //   X-braced bays, multi-span designs): solved directly by the 2D
+  //   Direct Stiffness Matrix FEA solver (K * u = F).
+  // - Unstable mechanisms (m + r < 2j or singular K): rejected safely.
   //
   // Inputs:
   //   joints   : [{id, x, y}]
   //   members  : [{id, j1, j2}]
   //   loads    : { jointId: {fx, fy} }   (kN; +y up, gravity loads negative)
   //   supports : { jointId: 'pin' | 'roller' }  (roller resists +y only)
-  //
-  // Returns: { memberForces: { mid: F_kN_tension_positive }, reactions: { jid: {fx, fy} }, ok: bool }
+  //   opts     : optional { E_GPa, areaMm2, yieldMPa, lateralBracing }
   // ──────────────────────────────────────────────────────────────────
-  function solveTrussMOJ(joints, members, loads, supports) {
+  function solveTrussMOJ(joints, members, loads, supports, opts) {
     function invalid(reason) { return { ok: false, reason: reason }; }
     function finite(value) { return typeof value === 'number' && isFinite(value); }
     if (!Array.isArray(joints) || !Array.isArray(members) || joints.length < 2 || joints.length > 500 || members.length > 1500) {
@@ -708,8 +1079,11 @@
     }
     var n = m + nR;
 
-    // 2j equations expected. For determinate: m + r = 2j.
-    if (n !== 2 * j) return { ok: false, reason: 'indeterminate or unstable: m+r=' + n + ', 2j=' + (2 * j) };
+    // 2j equations expected for determinate trusses (m + r = 2j).
+    // Statically indeterminate trusses (m + r > 2j, including K-truss & X-braced panels)
+    // delegate directly to the exact 2D Direct Stiffness Matrix FEA solver (K * u = F).
+    if (n < 2 * j) return { ok: false, reason: 'unstable structure: m+r=' + n + ', 2j=' + (2 * j) };
+    if (n > 2 * j) return solveTrussFEA(joints, members, loads, supports, opts);
 
     // Build A (2j × n) and b (2j)
     var A = [];
@@ -798,7 +1172,33 @@
       var ry = reactionCols[jid3 + '_fy'] != null ? x[reactionCols[jid3 + '_fy']] : 0;
       if (supports[jid3]) reactions[jid3] = { fx: rx, fy: ry };
     }
-    return { ok: true, memberForces: memberForces, reactions: reactions, maxResidualKN: maxResidualKN };
+    var feaMeta = solveTrussFEA(joints, members, loads, supports, opts);
+    var out = {
+      ok: true,
+      solver: feaMeta.ok ? 'moj+direct-stiffness-fea' : 'moj',
+      indeterminate: false,
+      degreeOfIndeterminacy: 0,
+      memberForces: memberForces,
+      reactions: reactions,
+      maxResidualKN: maxResidualKN
+    };
+    if (feaMeta.ok) {
+      out.displacements = feaMeta.displacements;
+      out.maxDeflectionM = feaMeta.maxDeflectionM;
+      out.maxVerticalSagM = feaMeta.maxVerticalSagM;
+      out.midspanDeflectionM = feaMeta.midspanDeflectionM;
+      out.maxMidspanDeflectionM = feaMeta.maxMidspanDeflectionM;
+      out.maxMidspanDeflectionMm = feaMeta.maxMidspanDeflectionMm;
+      out.spanOverDeflection = feaMeta.spanOverDeflection;
+      out.memberStressMPa = feaMeta.memberStressMPa;
+      out.yieldUtilization = feaMeta.yieldUtilization;
+      out.eulerBucklingCapacityKN = feaMeta.eulerBucklingCapacityKN;
+      out.eulerUtilization = feaMeta.eulerUtilization;
+      out.memberUtilization = feaMeta.memberUtilization;
+      out.maxUtilization = feaMeta.maxUtilization;
+      out.maxEulerUtilization = feaMeta.maxEulerUtilization;
+    }
+    return out;
   }
 
   // Build the truss geometry (joints + members + loads + supports) for a given style + parameters.
@@ -987,7 +1387,11 @@
       ? { mode: 'vehicle', position: d.vehiclePos, totalKN: d.vehicleLoad }
       : { mode: 'uniform', loadPerJoint: d.loadPerJoint };
     var spec = buildTrussSpec(trussStyle, d.span, d.nBays, d.height, loadOpts);
-    var moj = supportsMOJ ? solveTrussMOJ(spec.joints, spec.members, spec.loads, spec.supports) : { ok: false, reason: 'K-truss internal forces use a deep-beam approximation.' };
+    var braceEveryEarly = Math.max(1, Math.min(d.nBays, d.lateralBraceEvery || 1));
+    var lateralBracingEarly = bridgeLateralBracing(spec.joints, braceEveryEarly);
+    var feaOpts = { E_GPa: mat.modulusGPa, areaMm2: d.crossSectionMm2, yieldMPa: mat.yieldMPa, lateralBracing: lateralBracingEarly };
+    var fea = solveTrussFEA(spec.joints, spec.members, spec.loads, spec.supports, feaOpts);
+    var moj = supportsMOJ ? solveTrussMOJ(spec.joints, spec.members, spec.loads, spec.supports, feaOpts) : { ok: false, reason: 'K-truss internal forces use a deep-beam approximation.' };
     Object.assign(analysis, bridgeSummarizeTruss(spec, d.span));
     analysis.theta = Math.atan2(trussStyle === 'warren' ? 2 * d.height : d.height, analysis.a);
     analysis.diagAngleDeg = analysis.theta * 180 / Math.PI;
@@ -1080,7 +1484,15 @@
     var bucklingStatus = !buckles && !bucklingMarginal ? 'safe' : bucklingMarginal ? 'marginal' : 'failed';
     return {
       settings: d,
-      analysis: analysis, spec: spec, moj: moj, trussStyle: trussStyle,
+      analysis: analysis, spec: spec, moj: moj, fea: fea, trussStyle: trussStyle,
+      displacements: fea.ok ? fea.displacements : null,
+      maxMidspanDeflectionM: fea.ok ? fea.maxMidspanDeflectionM : 0,
+      maxMidspanDeflectionMm: fea.ok ? fea.maxMidspanDeflectionMm : 0,
+      spanOverDeflection: fea.ok ? fea.spanOverDeflection : Infinity,
+      memberUtilization: fea.ok ? fea.memberUtilization : null,
+      eulerUtilization: fea.ok ? fea.eulerUtilization : null,
+      maxUtilization: fea.ok ? fea.maxUtilization : 0,
+      maxEulerUtilization: fea.ok ? fea.maxEulerUtilization : 0,
       // The cost optimiser sweeps material and cross-section over these same member
       // forces and lengths, so it needs the list, not just the winner.
       compressionCases: compressionCases,
@@ -2370,6 +2782,30 @@
       var bowedMembers = [];
       var sectionUnit = Math.max(0.77, span / 31);
       var steelSection = !m.materialId || m.materialId === 'steel' || m.materialId === 'iron';
+      var showSag3d = !!(m.showElasticSag && m.displacements);
+      var sagExag3d = 0;
+      if (showSag3d) {
+        var maxDisp3d = 0;
+        for (var sdj = 0; sdj < m.joints.length; sdj++) {
+          var dispJ = m.displacements[m.joints[sdj].id];
+          if (dispJ) maxDisp3d = Math.max(maxDisp3d, Math.hypot(dispJ.ux || 0, dispJ.uy || 0));
+        }
+        var desiredExag = (typeof m.sagExaggeration === 'number' && isFinite(m.sagExaggeration)) ? m.sagExaggeration : 40;
+        var capScale = maxDisp3d > 1e-9 ? (height * 0.34) / maxDisp3d : 0;
+        sagExag3d = Math.min(desiredExag, capScale);
+        if (maxDisp3d > 1e-9 && maxDisp3d * sagExag3d < height * 0.08) {
+          sagExag3d = Math.min(capScale, (height * 0.14) / maxDisp3d);
+        }
+      }
+      function applyElasticSag3d(point, joint) {
+        if (!showSag3d || !sagExag3d) return;
+        var dj = m.displacements[joint.id];
+        if (!dj) return;
+        point.x += (dj.ux || 0) * sagExag3d;
+        point.y += (dj.uy || 0) * sagExag3d;
+      }
+      var showUtil3d = !!(m.showUtilizationScale && m.memberUtilization);
+      var ghostVerts3d = showSag3d ? [] : null;
 
       for (var pi = 0; pi < planes.length; pi++) {
         var z = planes[pi];
@@ -2378,15 +2814,23 @@
           var j1 = jointById[mem.j1], j2 = jointById[mem.j2];
           if (!j1 || !j2) continue;
           var f = m.forces[mem.id];
+          if (f == null && m.feaForces && m.feaForces[mem.id] != null && (showUtil3d || showSag3d)) f = m.feaForces[mem.id];
           var isTension = f == null ? true : f > 0;
           var ratio = f == null ? 0.4 : Math.max(0.22, Math.min(1, Math.abs(f) / maxF));
-          var rgb = f == null || Math.abs(f) < 0.001 ? [148, 163, 184] : isTension ? BRIDGE_TENSION_RGB : BRIDGE_COMPRESSION_RGB;
+          var utilVal = showUtil3d ? (m.memberUtilization[mem.id] || 0) : null;
+          var rgb = showUtil3d ? bridgeUtilizationRgb(utilVal)
+            : (f == null || Math.abs(f) < 0.001 ? [148, 163, 184] : isTension ? BRIDGE_TENSION_RGB : BRIDGE_COMPRESSION_RGB);
           // Retain a clear tension/compression hue even at low forces.
-          var mix = 0.74 + 0.26 * ratio;
+          var mix = showUtil3d ? 1 : (0.74 + 0.26 * ratio);
           var hex = (Math.round(rgb[0] * mix) << 16) | (Math.round(rgb[1] * mix) << 8) | Math.round(rgb[2] * mix);
           var thick = (0.126 + 0.18 * ratio) * sectionUnit;
           var a = new THREE.Vector3(j1.x - span / 2, j1.y, z);
           var b = new THREE.Vector3(j2.x - span / 2, j2.y, z);
+          if (ghostVerts3d) {
+            ghostVerts3d.push(a.x, a.y, a.z, b.x, b.y, b.z);
+            applyElasticSag3d(a, j1);
+            applyElasticSag3d(b, j2);
+          }
           var intervalChord = bowedInterval && mem.id.indexOf('TC') === 0
             && Math.min(j1.x, j2.x) >= bowedInterval.startM - 1e-9 && Math.max(j1.x, j2.x) <= bowedInterval.endM + 1e-9;
           var mesh;
@@ -2427,8 +2871,17 @@
           memberCount++;
         }
       }
+      if (ghostVerts3d && ghostVerts3d.length) {
+        var ghostGeo = new THREE.BufferGeometry();
+        ghostGeo.setAttribute('position', new THREE.Float32BufferAttribute(ghostVerts3d, 3));
+        var ghostMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.35 });
+        var ghostLines = new THREE.LineSegments(ghostGeo, ghostMat);
+        ghostLines.userData.undeformedGhost = true;
+        S.model.add(ghostLines);
+      }
       S.trussPlanes = 2;
       S.memberCount = memberCount;
+      S.elasticSagVisualScale = sagExag3d;
       S.bowedMember = m.bowedId || null;
       S.bowedAxis = m.bowedId ? (m.bowOutOfPlane ? 'out-of-plane' : 'in-plane') : null;
       S.bowedMembers = bowedMembers;
@@ -2442,6 +2895,7 @@
         m.joints.forEach(function(joint) {
           var plate = new THREE.Mesh(plateGeometry, plateMaterial);
           plate.position.set(joint.x - span / 2, joint.y, z);
+          applyElasticSag3d(plate.position, joint);
           moveTopJoint(plate.position, joint);
           S.model.add(plate);
         });
@@ -3072,6 +3526,230 @@
   var bridgeDrag = { current: null };
 
   if (typeof window !== 'undefined') window.__alloBridgeGL = BridgeGL;
+
+  // ──────────────────────────────────────────────────────────────────
+  // Pure FEA API export & HiDPI Elastic Sag / Utilization Canvas
+  // ──────────────────────────────────────────────────────────────────
+  if (typeof window !== 'undefined') {
+    window.__BridgeLabPure = {
+      solveTrussMOJ: solveTrussMOJ,
+      solveTrussFEA: solveTrussFEA,
+      buildTrussSpec: buildTrussSpec,
+      bridgeGoverningAnalysis: bridgeGoverningAnalysis,
+      bridgeLateralBracing: bridgeLateralBracing,
+      bridgeUtilizationColor: bridgeUtilizationColor,
+      bridgeUtilizationRgb: bridgeUtilizationRgb,
+      MATERIALS: MATERIALS
+    };
+  }
+
+  function BridgeFeaSagCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+    var sizeState = React.useState({ w: 640, h: 176 });
+    var dims = sizeState[0], setDims = sizeState[1];
+
+    React.useEffect(function() {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function measure() {
+        var rect = wrap.getBoundingClientRect ? wrap.getBoundingClientRect() : { width: 640 };
+        var nextW = Math.max(260, Math.round(rect.width || 640));
+        var nextH = Math.max(150, Math.min(210, Math.round(nextW * 0.28)));
+        setDims(function(prev) { return prev.w === nextW && prev.h === nextH ? prev : { w: nextW, h: nextH }; });
+      }
+      measure();
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function() { measure(); });
+        ro.observe(wrap);
+      } else if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('resize', measure);
+      }
+      return function() {
+        if (ro) { try { ro.disconnect(); } catch (e) {} }
+        else if (typeof window !== 'undefined' && window.removeEventListener) {
+          window.removeEventListener('resize', measure);
+        }
+      };
+    }, []);
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      var spec = props.spec;
+      var fea = props.fea;
+      if (!canvas || !spec || !fea || !fea.ok) return;
+      var g = canvas.getContext && canvas.getContext('2d');
+      if (!g) return;
+      var dpr = Math.min(typeof window !== 'undefined' && window.devicePixelRatio ? window.devicePixelRatio : 1, 2);
+      var W = dims.w, H = dims.h;
+      var bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+      if (canvas.width !== bw || canvas.height !== bh) {
+        canvas.width = bw;
+        canvas.height = bh;
+      }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+
+      var bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#071122');
+      bg.addColorStop(1, '#0b1628');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, W, H);
+
+      var span = Math.max(1, props.span || 30);
+      var height = Math.max(1, props.height || 6);
+      var padX = 28, padTop = 30, padBot = 36;
+      var scale = Math.min((W - padX * 2) / span, (H - padTop - padBot) / (height * 1.35));
+      var originX = (W - span * scale) / 2;
+      var originY = H - padBot;
+      var px = function(x) { return originX + x * scale; };
+      var py = function(y) { return originY - y * scale; };
+
+      var jointById = Object.create(null);
+      spec.joints.forEach(function(jt) { jointById[jt.id] = jt; });
+
+      // Compute visible elastic sag exaggeration bounded cleanly within canvas
+      var maxDisp = fea.maxDeflectionM || 0;
+      var exag = 0;
+      if (maxDisp > 1e-10) {
+        var desired = typeof props.sagExaggeration === 'number' && isFinite(props.sagExaggeration) ? props.sagExaggeration : 40;
+        var maxVisM = height * 0.34;
+        var minVisM = height * 0.14;
+        exag = Math.min(desired, maxVisM / maxDisp);
+        if (maxDisp * exag < minVisM) exag = Math.min(maxVisM / maxDisp, minVisM / maxDisp);
+      }
+
+      // 1. Undeformed dashed ghost truss
+      g.save();
+      g.strokeStyle = 'rgba(148,163,184,0.34)';
+      g.lineWidth = 1.25;
+      g.setLineDash([4, 4]);
+      spec.members.forEach(function(mem) {
+        var j1 = jointById[mem.j1], j2 = jointById[mem.j2];
+        if (!j1 || !j2) return;
+        g.beginPath();
+        g.moveTo(px(j1.x), py(j1.y));
+        g.lineTo(px(j2.x), py(j2.y));
+        g.stroke();
+      });
+      g.restore();
+
+      // 2. Deformed truss with live utilization or axial force coloring
+      var maxAbsF = 1;
+      spec.members.forEach(function(mem) {
+        var f = Math.abs((fea.memberForces && fea.memberForces[mem.id]) || 0);
+        if (f > maxAbsF) maxAbsF = f;
+      });
+      spec.members.forEach(function(mem) {
+        var j1 = jointById[mem.j1], j2 = jointById[mem.j2];
+        if (!j1 || !j2) return;
+        var u1 = (fea.displacements && fea.displacements[mem.j1]) || { ux: 0, uy: 0 };
+        var u2 = (fea.displacements && fea.displacements[mem.j2]) || { ux: 0, uy: 0 };
+        var x1 = px(j1.x + u1.ux * exag), y1 = py(j1.y + u1.uy * exag);
+        var x2 = px(j2.x + u2.ux * exag), y2 = py(j2.y + u2.uy * exag);
+        var util = (fea.memberUtilization && fea.memberUtilization[mem.id]) || 0;
+        var f = (fea.memberForces && fea.memberForces[mem.id]) || 0;
+        g.strokeStyle = bridgeUtilizationColor(util);
+        g.lineWidth = 2.2 + Math.min(1, Math.abs(f) / maxAbsF) * 3.0;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(x1, y1);
+        g.lineTo(x2, y2);
+        g.stroke();
+      });
+
+      // 3. Deflected joint dots + midspan sag arrow
+      var worstSagJt = null, worstSagVal = 0;
+      spec.joints.forEach(function(jt) {
+        var u = (fea.displacements && fea.displacements[jt.id]) || { ux: 0, uy: 0 };
+        var jx = px(jt.x + u.ux * exag), jy = py(jt.y + u.uy * exag);
+        g.fillStyle = '#fbbf24';
+        g.beginPath();
+        g.arc(jx, jy, 2.7, 0, Math.PI * 2);
+        g.fill();
+        if (-u.uy > worstSagVal) { worstSagVal = -u.uy; worstSagJt = jt; }
+      });
+      if (worstSagJt && exag > 0) {
+        var uW = fea.displacements[worstSagJt.id];
+        var sx0 = px(worstSagJt.x), sy0 = py(worstSagJt.y);
+        var sx1 = px(worstSagJt.x + uW.ux * exag), sy1 = py(worstSagJt.y + uW.uy * exag);
+        g.save();
+        g.strokeStyle = '#38bdf8';
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.moveTo(sx0, sy0);
+        g.lineTo(sx1, sy1);
+        g.stroke();
+        g.restore();
+      }
+
+      // 4. Live Utilization Color-Scale Legend Bar
+      var barW = Math.min(150, W * 0.28), barH = 7;
+      var barX = W - barW - 14, barY = 10;
+      var grad = g.createLinearGradient(barX, 0, barX + barW, 0);
+      grad.addColorStop(0, '#22c55e');
+      grad.addColorStop(0.5, '#eab308');
+      grad.addColorStop(0.85, '#f97316');
+      grad.addColorStop(1, '#ef4444');
+      g.fillStyle = grad;
+      g.fillRect(barX, barY, barW, barH);
+      g.strokeStyle = 'rgba(226,232,240,0.45)';
+      g.lineWidth = 0.8;
+      g.strokeRect(barX, barY, barW, barH);
+      g.fillStyle = '#cbd5e1';
+      g.font = '600 9.5px system-ui, sans-serif';
+      g.textAlign = 'left';
+      g.fillText('0%', barX, barY + 17);
+      g.textAlign = 'center';
+      g.fillText('Utilization', barX + barW / 2, barY + 17);
+      g.textAlign = 'right';
+      g.fillText('100%+', barX + barW, barY + 17);
+
+      // 5. Solver & Sag Summary Header
+      g.textAlign = 'left';
+      g.fillStyle = '#e2e8f0';
+      g.font = '700 10.5px system-ui, sans-serif';
+      var solverTag = fea.indeterminate
+        ? 'Direct Stiffness FEA (K·u = F) · Indeterminate (deg ' + fea.degreeOfIndeterminacy + ')'
+        : 'Direct Stiffness FEA (K·u = F) · Determinate';
+      g.fillText(solverTag, 12, 16);
+      g.fillStyle = '#7dd3fc';
+      g.font = '600 10px system-ui, sans-serif';
+      var sagText = 'Max elastic sag: ' + (fea.maxMidspanDeflectionMm || 0).toFixed(2) + ' mm' +
+        (isFinite(fea.spanOverDeflection) ? ' (L/' + Math.round(fea.spanOverDeflection) + ')' : ' (unloaded)') +
+        ' · Peak Euler util: ' + Math.round((fea.maxEulerUtilization || 0) * 100) + '%';
+      g.fillText(sagText, 12, H - 10);
+    }, [dims, props.spec, props.fea, props.span, props.height, props.sagExaggeration]);
+
+    var fea = props.fea;
+    var sagMm = fea && fea.ok ? (fea.maxMidspanDeflectionMm || 0) : 0;
+    var maxEulerPct = fea && fea.ok ? Math.round((fea.maxEulerUtilization || 0) * 100) : 0;
+    var maxUtilPct = fea && fea.ok ? Math.round((fea.maxUtilization || 0) * 100) : 0;
+    return h('div', {
+      ref: wrapRef,
+      'data-bridge-fea-panel': 'true',
+      style: {
+        marginTop: 8, marginBottom: 10, padding: '8px 10px', borderRadius: 10,
+        background: 'rgba(15,23,42,0.84)', border: '1px solid rgba(56,189,248,0.32)'
+      }
+    },
+      h('div', { id: 'bridge-fea-canvas-caption', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 6, fontSize: 11.5, color: '#e2e8f0' } },
+        h('strong', { style: { color: '#7dd3fc' } }, 'Elastic Deflection & Utilization (FEA)'),
+        h('span', { style: { color: '#cbd5e1', fontVariantNumeric: 'tabular-nums' } },
+          'Sag: ' + sagMm.toFixed(2) + ' mm · Max util: ' + maxUtilPct + '% · Euler buckling util: ' + maxEulerPct + '%')
+      ),
+      h('canvas', {
+        ref: canvasRef,
+        'data-bridge-fea-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': 'bridge-fea-canvas-caption',
+        style: { width: '100%', height: dims.h + 'px', display: 'block', borderRadius: 8, border: '1px solid rgba(148,163,184,0.22)' }
+      })
+    );
+  }
 
   // ──────────────────────────────────────────────────────────────────
   // Plugin registration
@@ -7229,6 +7907,7 @@
         var loadMode = gov.loadMode;
         var spec = gov.spec;
         var moj = gov.moj;
+        var fea = gov.fea;
 
         // Stress = force / cross-section, in MPa. Computed in bridgeGoverningAnalysis.
         var maxStress = gov.maxStress;
@@ -7332,22 +8011,43 @@
           }
           function tx(x) { return originX + x * scale; }
           function ty(y) { return originY - y * scale; }
+          var svgSagOn = !!(d.showElasticSag && fea && fea.ok && fea.displacements);
+          var svgUtilOn = !!(d.showUtilizationScale && fea && fea.ok && fea.memberUtilization);
+          var svgSagScale = 0;
+          if (svgSagOn && fea.maxDeflectionM > 1e-10) {
+            var desiredSvgSag = d.sagExaggeration || 40;
+            var capSvgSag = (d.height * 0.32) / fea.maxDeflectionM;
+            svgSagScale = Math.min(desiredSvgSag, capSvgSag);
+            if (fea.maxDeflectionM * svgSagScale < d.height * 0.12) {
+              svgSagScale = Math.min(capSvgSag, (d.height * 0.14) / fea.maxDeflectionM);
+            }
+          }
+          function dtx(j) {
+            var u = svgSagOn && j && j.id && fea.displacements[j.id];
+            return tx(j.x + (u ? u.ux * svgSagScale : 0));
+          }
+          function dty(j) {
+            var u = svgSagOn && j && j.id && fea.displacements[j.id];
+            return ty(j.y + (u ? u.uy * svgSagScale : 0));
+          }
 
           // If we have MOJ results AND a spec, color each member by its exact force.
           // Members in spec have ids that match positions in our rendered arrays.
           // For Warren: BC0..BCn-1 (bottom chord), TC0..TC{n-2} (top chord), DL0..DL{n-1} + DR0..DR{n-1} (diagonals).
           // For Pratt/Howe: BC, TC, V (verticals), ED0/ED1 (end diagonals), ID (interior diagonals).
           var useExact = moj && moj.ok && spec;
-          if (useExact) {
+          var activeForces = useExact ? moj.memberForces : ((svgUtilOn || svgSagOn) && fea && fea.ok ? fea.memberForces : null);
+          if ((useExact || ((svgUtilOn || svgSagOn) && fea && fea.ok)) && spec) {
             // Draw the solver's actual members. Independently authored Pratt/Howe
             // loops previously assigned ID forces to different diagonals.
             var drawJoints = {};
             spec.joints.forEach(function(j) { drawJoints[j.id] = j; });
             bottoms = spec.joints.filter(function(j) { return j.id.indexOf('B') === 0; });
-            tops = spec.joints.filter(function(j) { return j.id.indexOf('T') === 0; });
+            tops = spec.joints.filter(function(j) { return j.id.indexOf('T') === 0 || j.id.indexOf('M') === 0; });
             bottomChord = []; topChord = []; verticals = []; diagonals = [];
             spec.members.forEach(function(member) {
-              var drawn = { id: member.id, j1: drawJoints[member.j1], j2: drawJoints[member.j2], kind: moj.memberForces[member.id] > 0 ? 'tension' : 'compression' };
+              var fDraw = activeForces ? activeForces[member.id] : 0;
+              var drawn = { id: member.id, j1: drawJoints[member.j1], j2: drawJoints[member.j2], kind: fDraw > 0 ? 'tension' : 'compression' };
               if (member.id.indexOf('BC') === 0) bottomChord.push(drawn);
               else if (member.id.indexOf('TC') === 0) topChord.push(drawn);
               else if (member.id.indexOf('V') === 0) verticals.push(drawn);
@@ -7356,9 +8056,9 @@
           }
           // Find max absolute force for normalization
           var globalMaxF = 1;
-          if (useExact) {
-            for (var fkk in moj.memberForces) {
-              var fvv = Math.abs(moj.memberForces[fkk]);
+          if (activeForces) {
+            for (var fkk in activeForces) {
+              var fvv = Math.abs(activeForces[fkk]);
               if (fvv > globalMaxF) globalMaxF = fvv;
             }
           }
@@ -7389,31 +8089,34 @@
           var renderMember = function(m, idx, allLen, kindForStress, mid) {
             mid = m.id || mid;
             var ratio, forceKn = null;
-            if (useExact && mid && moj.memberForces[mid] != null) {
-              forceKn = moj.memberForces[mid];
+            if (activeForces && mid && activeForces[mid] != null) {
+              forceKn = activeForces[mid];
               ratio = Math.max(0.25, Math.min(1, Math.abs(forceKn) / globalMaxF));
             } else if (m.kind === 'tension' || m.kind === 'compression') {
               if (kindForStress === 'chord') ratio = chordStress(idx, allLen);
               else if (kindForStress === 'diag') ratio = diagStress(idx, allLen);
               else ratio = 0.6;
             } else ratio = 0.4;
-            var stroke = stressColor(forceKn, m.kind, ratio);
+            var utilVal = svgUtilOn && mid ? (fea.memberUtilization[mid] || 0) : null;
+            var stroke = svgUtilOn ? bridgeUtilizationColor(utilVal) : stressColor(forceKn, m.kind, ratio);
             var sw = 2 + ratio * 4;
             var isWoodMat = d.materialId === 'wood';
-            var glowCol = forceKn != null && Math.abs(forceKn) < 0.001 ? null : (forceKn != null ? forceKn > 0 : m.kind === 'tension') ? '#f87171' : '#38bdf8';
-            var ariaLabel = forceKn != null ? mid + ': ' + (Math.abs(forceKn) < 0.001 ? 'Zero force ' : forceKn > 0 ? 'Tension ' : 'Compression ') + Math.abs(forceKn).toFixed(2) + ' kN' : '';
+            var glowCol = svgUtilOn ? stroke : (forceKn != null && Math.abs(forceKn) < 0.001 ? null : (forceKn != null ? forceKn > 0 : m.kind === 'tension') ? '#f87171' : '#38bdf8');
+            var ariaLabel = forceKn != null ? mid + ': ' + (Math.abs(forceKn) < 0.001 ? 'Zero force ' : forceKn > 0 ? 'Tension ' : 'Compression ') + Math.abs(forceKn).toFixed(2) + ' kN' + (utilVal != null ? ' (Utilization ' + Math.round(utilVal * 100) + '%)' : '') : '';
             var selectedId = d.inspectedMember && spec && spec.members.some(function(member) { return member.id === d.inspectedMember; }) ? d.inspectedMember : governingCompression.id;
             if (useExact && !spec.members.some(function(member) { return member.id === selectedId; })) selectedId = spec.members[0].id;
             var selected = useExact && mid === selectedId;
+            var mx1 = dtx(m.j1), my1 = dty(m.j1), mx2 = dtx(m.j2), my2 = dty(m.j2);
             return h('g', { key: kindForStress + '_' + idx, 'data-bridge-member': mid || undefined },
-              selected ? h('line', { x1: tx(m.j1.x), y1: ty(m.j1.y), x2: tx(m.j2.x), y2: ty(m.j2.y), stroke: '#f8fafc', strokeWidth: sw + 5, strokeLinecap: 'round', opacity: 0.8 }) : null,
+              svgSagOn ? h('line', { x1: tx(m.j1.x), y1: ty(m.j1.y), x2: tx(m.j2.x), y2: ty(m.j2.y), stroke: 'rgba(148,163,184,0.34)', strokeWidth: 1.4, strokeDasharray: '4 4' }) : null,
+              selected ? h('line', { x1: mx1, y1: my1, x2: mx2, y2: my2, stroke: '#f8fafc', strokeWidth: sw + 5, strokeLinecap: 'round', opacity: 0.8 }) : null,
               glowCol && ratio > 0.35 ? h('line', {
-                x1: tx(m.j1.x), y1: ty(m.j1.y), x2: tx(m.j2.x), y2: ty(m.j2.y),
+                x1: mx1, y1: my1, x2: mx2, y2: my2,
                 stroke: glowCol, strokeWidth: sw + 4.5, strokeLinecap: 'round',
                 opacity: (0.08 + (ratio - 0.35) * 0.34).toFixed(3), filter: 'url(#stressGlow)'
               }) : null,
               h('line', {
-                x1: tx(m.j1.x), y1: ty(m.j1.y), x2: tx(m.j2.x), y2: ty(m.j2.y),
+                x1: mx1, y1: my1, x2: mx2, y2: my2,
                 stroke: stroke, strokeWidth: sw, strokeLinecap: 'round',
                 style: useExact && ratio >= 0.999 ? { filter: 'drop-shadow(0 0 4px ' + stroke + ')' } : undefined
               },
@@ -7421,11 +8124,11 @@
               ),
               // Metallic or timber centerline sheen highlight along each truss beam
               h('line', {
-                x1: tx(m.j1.x), y1: ty(m.j1.y), x2: tx(m.j2.x), y2: ty(m.j2.y),
+                x1: mx1, y1: my1, x2: mx2, y2: my2,
                 stroke: isWoodMat ? '#fde68a' : '#f8fafc', strokeWidth: Math.max(0.7, sw * 0.22), strokeLinecap: 'round',
                 opacity: isWoodMat ? 0.24 : 0.28, pointerEvents: 'none'
               }),
-              selected ? h('text', { x: (tx(m.j1.x) + tx(m.j2.x)) / 2, y: (ty(m.j1.y) + ty(m.j2.y)) / 2 - 10,
+              selected ? h('text', { x: (mx1 + mx2) / 2, y: (my1 + my2) / 2 - 10,
                 textAnchor: 'middle', fill: '#fff', stroke: '#0f172a', strokeWidth: 4, paintOrder: 'stroke', fontSize: 12, fontWeight: 800 }, mid) : null
             );
           };
@@ -7494,7 +8197,7 @@
             }),
             // Gusset-plate joints with metallic center pin & corner rivet studs
             bottoms.concat(tops).map(function(j, i) {
-              var jx = tx(j.x), jy = ty(j.y), gr = 6.2;
+              var jx = dtx(j), jy = dty(j), gr = 6.2;
               var hexPts = [0,1,2,3,4,5].map(function(k) {
                 var aHex = k * Math.PI / 3;
                 return (jx + Math.cos(aHex) * gr).toFixed(1) + ',' + (jy + Math.sin(aHex) * gr).toFixed(1);
@@ -7644,6 +8347,7 @@
                     d.loadPerJoint, d.vehiclePos, d.vehicleLoad, bowedId,
                     governingCompression.braceStartM, governingCompression.braceEndM,
                     bridgeHighContrast ? 'hc' : 'std',
+                    d.showElasticSag ? 'sag' : '', d.showUtilizationScale ? 'util' : '',
                     moj.ok ? Object.keys(moj.memberForces).map(function (k) {
                       return k + ':' + moj.memberForces[k].toFixed(1);
                     }).join(',') : 'approx'].join('|'),
@@ -7651,6 +8355,12 @@
               loadMode: loadMode, vehiclePos: d.vehiclePos, vehicleLoad: d.vehicleLoad,
               joints: spec ? spec.joints : [], members: spec ? spec.members : [],
               forces: moj.ok ? moj.memberForces : {},
+              feaForces: fea && fea.ok ? fea.memberForces : null,
+              displacements: fea && fea.ok ? fea.displacements : null,
+              memberUtilization: fea && fea.ok ? fea.memberUtilization : null,
+              showElasticSag: !!d.showElasticSag,
+              sagExaggeration: d.sagExaggeration || 40,
+              showUtilizationScale: !!d.showUtilizationScale,
               braceEvery: braceEvery, bowedId: bowedId,
               braceStartM: governingCompression.braceStartM, braceEndM: governingCompression.braceEndM,
               bowOutOfPlane: !!(bowedId && governingCompression.outOfPlane),
@@ -7679,6 +8389,12 @@
                 }, __alloT('stem.bridgelab.view_bank', 'From the riverbank')),
                 h('button', { type: 'button', 'aria-pressed': !show3d, style: bridgeActionStyle,
                   onClick: function() { upd({ bridgeView: '2d' }); } }, __alloT('stem.bridgelab.view_2d', 'Labelled 2D view')),
+                h('button', { type: 'button', 'data-bridge-sag-toggle': 'true', 'aria-pressed': !!d.showElasticSag,
+                  style: Object.assign({}, bridgeActionStyle, { minHeight: 44, borderColor: d.showElasticSag ? '#38bdf8' : undefined, background: d.showElasticSag ? 'rgba(56,189,248,0.18)' : undefined }),
+                  onClick: function() { upd({ showElasticSag: !d.showElasticSag }); } }, 'Elastic sag'),
+                h('button', { type: 'button', 'data-bridge-util-toggle': 'true', 'aria-pressed': !!d.showUtilizationScale,
+                  style: Object.assign({}, bridgeActionStyle, { minHeight: 44, borderColor: d.showUtilizationScale ? '#f59e0b' : undefined, background: d.showUtilizationScale ? 'rgba(245,158,11,0.18)' : undefined }),
+                  onClick: function() { upd({ showUtilizationScale: !d.showUtilizationScale }); } }, 'Utilization scale'),
                 show3d && !immersive ? h('button', { type: 'button', style: bridgeActionStyle, onClick: function() { upd({ rot3d: { rotY: 26, rotX: 14 }, zoom3d: 1 }); } }, __alloT('stem.bridgelab.reset_view', 'Reset view')) : null
               ),
               bridgeHadViewFailure.current ? h('div', { role: 'status', 'aria-live': 'polite', 'aria-atomic': true,
@@ -7864,6 +8580,10 @@
               !glLive ? renderBridgeEnergyOrbit(false) : null,
               !glLive ? renderBridgeEnergyFlow(false) : null,
               !glLive ? renderBridgeEnergyInterval(false) : null,
+              fea && fea.ok && spec ? h(BridgeFeaSagCanvas, {
+                React: React, spec: spec, fea: fea, span: d.span, height: d.height,
+                sagExaggeration: d.sagExaggeration || 40
+              }) : null,
               // WCAG 2.5.7: orbiting needed a drag and zooming a wheel. These buttons do the same with single presses.
               show3d && !immersive ? (function() {
                 var rot = d.rot3d || { rotY: 26, rotX: 14 }, zoom = d.zoom3d || 1;

@@ -10073,7 +10073,8 @@
         h('button', { type: 'button', 'aria-pressed': rescue ? 'false' : 'true', 'data-mdl-view': 'scenarios', style: btnStyle(P, !rescue), onClick: function () { pick('scenarios'); } }, __alloT('stem.coralreef.rc_view_scenarios', 'Scenarios')),
         h('button', { type: 'button', 'aria-pressed': rescue ? 'true' : 'false', 'data-mdl-view': 'rescue', style: btnStyle(P, rescue), onClick: function () { pick('rescue'); } }, __alloT('stem.coralreef.rc_rescue_title', 'Plan a reef rescue'))),
       h(Rl21Toggle, { env: env, where: 'model' }),
-      rescue ? h(RescueSection, { env: env }) : h(ModelSection, { env: env }));
+      rescue ? h(RescueSection, { env: env }) : h(ModelSection, { env: env }),
+      h(CoralCarbonateDhwCanvas, { React: env.React, theme: env.theme, isDark: env.theme === 'dark', isContrast: env.theme === 'contrast', reduceMotion: !!(env.ctx && env.ctx.reduceMotion), announceToSR: env.say }));
   }
 
   // ── Science text, model rules and sources ────────────────────────────────
@@ -13111,6 +13112,7 @@
       SCILAB_TOPICS.map(function (id) {
         return h.apply(null, ['div', { key: id, id: 'cr-scilab-panel-' + id, role: 'tabpanel', 'aria-labelledby': 'cr-scilab-tab-' + id, hidden: id !== topic, className: 'cr-scilab-panel' }].concat(body[id]));
       }),
+      topic !== 'web' ? h(CoralCarbonateDhwCanvas, { React: React, theme: env.theme, isDark: env.theme === 'dark', isContrast: env.theme === 'contrast', reduceMotion: !!(env.ctx && env.ctx.reduceMotion), announceToSR: env.say }) : null,
       h('details', { className: 'cr-scilab-sources', style: cardStyle(P) },
         h('summary', { style: { cursor: 'pointer' } }, h('span', { style: Object.assign(h3Style(P), { display: 'inline', margin: 0, fontSize: 18 }) }, __alloT('stem.coralreef.src_title', 'Sources')),
           ' ', h('span', { style: mutedStyle(P, { margin: 0 }) }, __alloFill(__alloT('stem.coralreef.sciLab_src_count', '({n} studies and reports)'), { n: sources.length }))),
@@ -22316,7 +22318,7 @@
     try {
       renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
       // Lane pf19u: Smoother draws at one pixel per CSS pixel with the model's low tier; Detailed is unchanged.
-      renderer.setPixelRatio(pf19uQuality === 'low' ? 1 : Math.min(1.5, window.devicePixelRatio || 1));
+      renderer.setPixelRatio(pf19uQuality === 'low' ? 1 : Math.max(1, Math.min(2.5, Math.min(1.5, Number(window.devicePixelRatio) || 1))));
       if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
       if (THREE.NoToneMapping != null) renderer.toneMapping = THREE.NoToneMapping;
       var derivatives = !!((renderer.capabilities && renderer.capabilities.isWebGL2) || (renderer.extensions && renderer.extensions.has && renderer.extensions.has('OES_standard_derivatives')));
@@ -24327,7 +24329,402 @@
   }
   // @@DIVE_TIPS_END
 
+  // ── Wave 9: Carbonate Chemistry & NOAA DHW Bleaching Pure Engine + CoralCarbonateDhwCanvas ──
+  function _crClamp(v, lo, hi, fb) {
+    var n = (typeof v === 'number') ? v : Number(v);
+    if (typeof v === 'boolean' || v === null || v === '' || !isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  var CORAL_CLIMATE_PRESETS = Object.freeze([
+    Object.freeze({ id: 'preindustrial', label: 'Pre-industrial', pCO2ppm: 280, tempAnomalyC: 0.0, durationWeeks: 0, lightStress: 0.35 }),
+    Object.freeze({ id: 'today', label: 'Today', pCO2ppm: 420, tempAnomalyC: 1.0, durationWeeks: 4, lightStress: 0.55 }),
+    Object.freeze({ id: 'plus15', label: '+1.5 \u00B0C', pCO2ppm: 460, tempAnomalyC: 1.5, durationWeeks: 5, lightStress: 0.65 }),
+    Object.freeze({ id: 'plus25', label: '+2.5 \u00B0C', pCO2ppm: 650, tempAnomalyC: 2.2, durationWeeks: 7, lightStress: 0.78 })
+  ]);
+
+  function computeCoralAcidificationAndBleaching(params) {
+    var o = (params && typeof params === 'object') ? params : {};
+    var pCO2ppm = _crClamp(o.pCO2ppm, 180, 4000, 420);
+    var tempAnomalyC = _crClamp(o.tempAnomalyC, -2, 8, 1.0);
+    var durationWeeks = _crClamp(o.durationWeeks, 0, 24, 4);
+    var lightStress = _crClamp(o.lightStress, 0, 1, 0.5);
+
+    // Tropical surface seawater carbonate proxy calibrated to pre-industrial (280 ppm -> pH 8.18, Omega_arag 4.20)
+    // and contemporary observations (~420 ppm -> pH 8.07, Omega_arag ~3.36).
+    var pH = 8.18 - 0.62 * Math.log10(pCO2ppm / 280);
+    var omegaArag = 4.20 * Math.pow(280 / pCO2ppm, 0.55);
+    var carbonateIonUmolKg = omegaArag * 63.5;
+
+    // Calcification scales linearly with (Omega_arag - 1) normalized to pre-industrial (4.20 - 1 = 3.20)
+    var calcificationRelative = (omegaArag - 1) / (4.20 - 1);
+    var calcificationRatePct = calcificationRelative * 100;
+    var netDissolution = omegaArag < 1;
+
+    // NOAA Coral Reef Watch Degree Heating Weeks (DHW = max(0, deltaT) * weeks)
+    var dhw = Math.max(0, tempAnomalyC) * durationWeeks;
+    var bleachingThresholdReached = dhw >= 4;
+    var mortalityThresholdReached = dhw >= 8;
+    var noaaAlertLevel = dhw >= 8 ? 2 : (dhw >= 4 ? 1 : (dhw > 0 ? 0.5 : 0));
+    var bleachingStatus = dhw >= 8
+      ? 'severe-mortality'
+      : (dhw >= 4 ? 'bleaching-likely' : (dhw > 0 ? 'watch' : 'no-stress'));
+
+    // Light/PAR photoinhibition amplifies reactive-oxygen stress during thermal anomalies
+    var effectiveDhw = dhw * (0.85 + 0.30 * lightStress);
+    var bleachingRisk = dhw <= 0 ? 0 : (1 - Math.exp(-Math.pow(effectiveDhw / 5.2, 1.45)));
+    var bleachingRiskPct = Math.max(0, Math.min(100, bleachingRisk * 100));
+    var acidificationStress = Math.max(0, Math.min(1, (4.20 - omegaArag) / 3.20));
+    var combinedStressIndex = Math.max(0, Math.min(1, 0.65 * bleachingRisk + 0.35 * acidificationStress));
+
+    return {
+      pCO2ppm: pCO2ppm,
+      tempAnomalyC: tempAnomalyC,
+      durationWeeks: durationWeeks,
+      lightStress: lightStress,
+      pH: pH,
+      omegaArag: omegaArag,
+      carbonateIonUmolKg: carbonateIonUmolKg,
+      calcificationRelative: calcificationRelative,
+      calcificationRatePct: calcificationRatePct,
+      netDissolution: netDissolution,
+      dhw: dhw,
+      effectiveDhw: effectiveDhw,
+      bleachingThresholdReached: bleachingThresholdReached,
+      mortalityThresholdReached: mortalityThresholdReached,
+      noaaAlertLevel: noaaAlertLevel,
+      bleachingStatus: bleachingStatus,
+      bleachingRisk: bleachingRisk,
+      bleachingRiskPct: bleachingRiskPct,
+      acidificationStress: acidificationStress,
+      combinedStressIndex: combinedStressIndex
+    };
+  }
+
+  function _crCheckReducedMotion(propFlag) {
+    if (propFlag === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function CoralCarbonateDhwCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'crdhw';
+
+    var themeName = (props && props.isContrast) || (props && props.theme === 'contrast')
+      ? 'contrast'
+      : (((props && props.isDark) || (props && props.theme === 'dark')) ? 'dark' : 'light');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+    var reduceMotionProp = !!(props && props.reduceMotion);
+
+    var stPreset = useState('today'), activePreset = stPreset[0], setActivePreset = stPreset[1];
+    var stCo2 = useState(420), pCO2ppm = stCo2[0], setPCO2ppm = stCo2[1];
+    var stTemp = useState(1.0), tempAnomalyC = stTemp[0], setTempAnomalyC = stTemp[1];
+    var stWeeks = useState(4), durationWeeks = stWeeks[0], setDurationWeeks = stWeeks[1];
+    var stLight = useState(0.55), lightStress = stLight[0], setLightStress = stLight[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(660), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var cur = computeCoralAcidificationAndBleaching({
+      pCO2ppm: pCO2ppm,
+      tempAnomalyC: tempAnomalyC,
+      durationWeeks: durationWeeks,
+      lightStress: lightStress
+    });
+
+    function applyPreset(preset) {
+      setActivePreset(preset.id);
+      setPCO2ppm(preset.pCO2ppm);
+      setTempAnomalyC(preset.tempAnomalyC);
+      setDurationWeeks(preset.durationWeeks);
+      setLightStress(preset.lightStress);
+    }
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function phaseSamples() {
+      var pts = [];
+      for (var p = 280; p <= 840; p += 40) {
+        var r = computeCoralAcidificationAndBleaching({ pCO2ppm: p, tempAnomalyC: tempAnomalyC, durationWeeks: durationWeeks, lightStress: lightStress });
+        pts.push({ x: Number(r.omegaArag.toFixed(2)), y: Number(r.calcificationRatePct.toFixed(1)) });
+      }
+      return pts;
+    }
+
+    function handleDescribeGraph() {
+      var ga = getGraphAccess();
+      var samples = phaseSamples();
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: 'Coral aragonite saturation vs calcification rate', xLabel: 'Omega aragonite', yLabel: 'calcification (%)' });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = 'At ' + Math.round(cur.pCO2ppm) + ' ppm CO2, pH is ' + cur.pH.toFixed(2) + ', Omega aragonite is ' + cur.omegaArag.toFixed(2) + ', calcification is ' + cur.calcificationRatePct.toFixed(0) + '%, and heat stress is ' + cur.dhw.toFixed(1) + ' DHW (' + cur.bleachingStatus + ').';
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonifyGraph() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'coral-carbonate-dhw';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(phaseSamples(), { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 660);
+        if (w >= 240) setCssWidth(Math.min(980, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, cssWidth);
+      var cssH = 270;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#081e25') : ((astPal && astPal.canvas) || '#ffffff'));
+      var panelBg = isContrast ? '#000000' : (isDark ? '#102e36' : '#f8fafc');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#31545c' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#ecf6f2' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#b3cecc' : '#475569');
+      var warnCol = isContrast ? '#ffff00' : '#f59e0b';
+      var dangerCol = isContrast ? '#ff66ff' : '#ef4444';
+      var okCol = isContrast ? '#00ff00' : '#10b981';
+      var accentCol = isContrast ? '#00ffff' : '#38bdf8';
+
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padL = 52, padR = 20, padT = 26, padB = 38;
+      var plotW = Math.max(120, cssW - padL - padR);
+      var plotH = Math.max(110, cssH - padT - padB);
+      ctx2.fillStyle = panelBg;
+      ctx2.fillRect(padL, padT, plotW, plotH);
+
+      var omegaMin = 0.5, omegaMax = 4.6, dhwMax = 16;
+      function sx(om) { return padL + ((omegaMax - Math.max(omegaMin, Math.min(omegaMax, om))) / (omegaMax - omegaMin)) * plotW; }
+      function sy(dv) { return padT + plotH - (Math.max(0, Math.min(dhwMax, dv)) / dhwMax) * plotH; }
+
+      // NOAA DHW risk zones (4 and 8 degC-weeks)
+      if (!isContrast) {
+        ctx2.fillStyle = isDark ? 'rgba(245,158,11,0.14)' : 'rgba(245,158,11,0.12)';
+        ctx2.fillRect(padL, sy(8), plotW, sy(4) - sy(8));
+        ctx2.fillStyle = isDark ? 'rgba(239,68,68,0.18)' : 'rgba(239,68,68,0.13)';
+        ctx2.fillRect(padL, padT, plotW, sy(8) - padT);
+        // Dissolution zone (Omega_arag < 1.0)
+        var xDiss = sx(1.0);
+        ctx2.fillStyle = isDark ? 'rgba(168,85,247,0.22)' : 'rgba(168,85,247,0.14)';
+        ctx2.fillRect(xDiss, padT, padL + plotW - xDiss, plotH);
+      }
+
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.strokeRect(padL, padT, plotW, plotH);
+
+      // Threshold lines: 4 DHW, 8 DHW, Omega = 1
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 4]);
+      ctx2.strokeStyle = warnCol;
+      ctx2.lineWidth = 1.5;
+      ctx2.beginPath(); ctx2.moveTo(padL, sy(4)); ctx2.lineTo(padL + plotW, sy(4)); ctx2.stroke();
+      ctx2.strokeStyle = dangerCol;
+      ctx2.beginPath(); ctx2.moveTo(padL, sy(8)); ctx2.lineTo(padL + plotW, sy(8)); ctx2.stroke();
+      ctx2.strokeStyle = accentCol;
+      ctx2.beginPath(); ctx2.moveTo(sx(1.0), padT); ctx2.lineTo(sx(1.0), padT + plotH); ctx2.stroke();
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+      // Climate pathway trajectory across the 4 presets
+      var presetPoints = CORAL_CLIMATE_PRESETS.map(function (pr) {
+        return { preset: pr, out: computeCoralAcidificationAndBleaching(pr) };
+      });
+      ctx2.strokeStyle = accentCol;
+      ctx2.lineWidth = 2.2;
+      ctx2.beginPath();
+      for (var pi = 0; pi < presetPoints.length; pi++) {
+        var ppx = sx(presetPoints[pi].out.omegaArag);
+        var ppy = sy(presetPoints[pi].out.dhw);
+        if (pi === 0) ctx2.moveTo(ppx, ppy);
+        else ctx2.lineTo(ppx, ppy);
+      }
+      ctx2.stroke();
+
+      for (var pj = 0; pj < presetPoints.length; pj++) {
+        var item = presetPoints[pj];
+        var px = sx(item.out.omegaArag), py = sy(item.out.dhw);
+        ctx2.fillStyle = item.preset.id === activePreset ? okCol : accentCol;
+        ctx2.beginPath(); ctx2.arc(px, py, 5, 0, Math.PI * 2); ctx2.fill();
+        ctx2.fillStyle = ink;
+        ctx2.font = '11px sans-serif';
+        ctx2.fillText(item.preset.label, Math.min(padL + plotW - 68, px + 7), Math.max(padT + 14, py - 6));
+      }
+
+      // Live current state marker
+      var curX = sx(cur.omegaArag);
+      var curY = sy(cur.dhw);
+      ctx2.fillStyle = cur.mortalityThresholdReached ? dangerCol : (cur.bleachingThresholdReached ? warnCol : okCol);
+      ctx2.beginPath(); ctx2.arc(curX, curY, 7.5, 0, Math.PI * 2); ctx2.fill();
+      ctx2.strokeStyle = ink;
+      ctx2.lineWidth = 2;
+      ctx2.stroke();
+
+      // Axis & threshold annotations
+      ctx2.fillStyle = warnCol;
+      ctx2.font = 'bold 11px sans-serif';
+      ctx2.fillText('4 DHW Bleaching', padL + 6, sy(4) - 5);
+      ctx2.fillStyle = dangerCol;
+      ctx2.fillText('8 DHW Mortality', padL + 6, sy(8) - 5);
+      ctx2.fillStyle = ink;
+      ctx2.font = 'bold 12px sans-serif';
+      ctx2.fillText('\u03A9_arag = ' + cur.omegaArag.toFixed(2) + ' | pH ' + cur.pH.toFixed(2) + ' | Calcification ' + cur.calcificationRatePct.toFixed(0) + '% | DHW ' + cur.dhw.toFixed(1), padL, padT - 8);
+      ctx2.fillStyle = muted;
+      ctx2.font = '11px sans-serif';
+      ctx2.fillText('Aragonite Saturation \u03A9_arag (4.6 \u2192 0.5; \u03A9<1 dissolution) | Y: NOAA DHW (\u00B0C-weeks)', padL, cssH - 12);
+    }, [cssWidth, pCO2ppm, tempAnomalyC, durationWeeks, lightStress, activePreset, themeName, reduceMotionProp]);
+
+    var astPanel = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    var cardBg = isContrast ? '#000000' : (isDark ? ((astPanel && astPanel.panel) || '#102e36') : '#ffffff');
+    var borderCol = isContrast ? '#fbbf24' : (isDark ? '#31545c' : '#cbd5e1');
+    var ink = isContrast ? '#ffffff' : (isDark ? '#ecf6f2' : '#0f172a');
+    var muted = isContrast ? '#fde047' : (isDark ? '#b3cecc' : '#475569');
+    var btnCss = {
+      minHeight: 44, padding: '8px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? '#163740' : '#f1f5f9'), color: ink, border: '1px solid ' + borderCol
+    };
+    var btnOn = Object.assign({}, btnCss, {
+      background: isContrast ? '#fbbf24' : '#0f766e', color: isContrast ? '#000000' : '#ffffff', border: '2px solid ' + (isContrast ? '#fbbf24' : '#5eead4')
+    });
+
+    var headingId = uid + '-coral-dhw-heading';
+    var summaryId = uid + '-coral-dhw-summary';
+
+    return h('section', {
+      'data-coral-carbonate-dhw': 'true',
+      'aria-labelledby': headingId,
+      style: { marginTop: 16, marginBottom: 16, padding: 16, borderRadius: 14, background: cardBg, color: ink, border: '1px solid ' + borderCol }
+    },
+      h('h3', { id: headingId, style: { margin: '0 0 6px', fontSize: 17, fontWeight: 800, color: ink } }, 'Aragonite Saturation (\u03A9_arag) vs. NOAA DHW Bleaching Risk Phase Map'),
+      h('p', { id: summaryId, style: { margin: '0 0 10px', fontSize: 13, lineHeight: 1.5, color: muted } },
+        'pCO2 ' + Math.round(cur.pCO2ppm) + ' ppm \u2192 pH ' + cur.pH.toFixed(2) + ', \u03A9_arag = ' + cur.omegaArag.toFixed(2) + ' (calcification ' + cur.calcificationRatePct.toFixed(0) + '% of pre-industrial), NOAA DHW = ' + cur.dhw.toFixed(1) + ' \u00B0C-weeks (' + cur.bleachingStatus + ', bleaching risk ' + cur.bleachingRiskPct.toFixed(0) + '%).'
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        CORAL_CLIMATE_PRESETS.map(function (pr) {
+          var on = activePreset === pr.id;
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'aria-pressed': on ? 'true' : 'false',
+            'data-coral-climate-preset': pr.id,
+            onClick: function () { applyPreset(pr); },
+            style: on ? btnOn : btnCss
+          }, pr.label);
+        }),
+        h('button', { type: 'button', 'data-coral-dhw-describe': 'true', onClick: handleDescribeGraph, style: btnCss }, 'Describe Phase Curve'),
+        h('button', { type: 'button', 'aria-pressed': sonifying ? 'true' : 'false', 'data-coral-dhw-sonify': 'true', onClick: handleSonifyGraph, style: sonifying ? btnOn : btnCss }, sonifying ? 'Stop Audio Graph' : 'Sonify Risk Curve')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10 } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-coral-carbonate-dhw-canvas': 'true',
+          style: { display: 'block', width: '100%', maxWidth: '100%', borderRadius: 10 }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: uid + '-cr-co2', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Atmospheric pCO2: ' + Math.round(pCO2ppm) + ' ppm'),
+          h('input', { id: uid + '-cr-co2', type: 'range', min: 240, max: 1200, step: 10, value: pCO2ppm, onChange: function (e) { setActivePreset('custom'); setPCO2ppm(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-cr-temp', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Heat anomaly \u0394T: +' + tempAnomalyC.toFixed(1) + ' \u00B0C'),
+          h('input', { id: uid + '-cr-temp', type: 'range', min: 0, max: 4, step: 0.1, value: tempAnomalyC, onChange: function (e) { setActivePreset('custom'); setTempAnomalyC(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-cr-weeks', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Heatwave duration: ' + durationWeeks + ' wk'),
+          h('input', { id: uid + '-cr-weeks', type: 'range', min: 0, max: 12, step: 1, value: durationWeeks, onChange: function (e) { setActivePreset('custom'); setDurationWeeks(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-cr-light', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Light / UV stress: ' + Math.round(lightStress * 100) + '%'),
+          h('input', { id: uid + '-cr-light', type: 'range', min: 0, max: 1, step: 0.05, value: lightStress, onChange: function (e) { setActivePreset('custom'); setLightStress(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      descText ? h('p', { role: 'status', 'data-coral-dhw-description': 'true', style: { margin: '10px 0 0', padding: 8, borderRadius: 8, fontSize: 12, border: '1px solid ' + borderCol, color: ink } }, descText) : null
+    );
+  }
+
+  var __alloCoralReefPureApi = Object.freeze({
+    CLIMATE_PATHWAY_PRESETS: CORAL_CLIMATE_PRESETS,
+    computeCoralAcidificationAndBleaching: computeCoralAcidificationAndBleaching,
+    CoralCarbonateDhwCanvas: CoralCarbonateDhwCanvas
+  });
+  if (typeof window !== 'undefined') {
+    try { window.__alloCoralReefPure = __alloCoralReefPureApi; } catch (_) {}
+  }
+
   window.StemLab.registerTool('coralReef', {
+    themeMode: 'native',
     label: 'Coral Reef Survey Lab', icon: '🪸',
     desc: 'Survey a reef the way reef monitors do, then model how heatwaves, fish and runoff change it over 30 years.',
     category: 'science', color: 'cyan',

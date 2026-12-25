@@ -45,8 +45,24 @@ function normalizeLanguage(value) {
   try { return new Intl.Locale(value.trim().replace(/_/g, '-')).toString(); }
   catch (_) { throw Error('Use a BCP-47 narration language such as es, fr-CA or en-US'); }
 }
+function readAssetTextBounded(filePath, maxBytes = 4 * 1024 * 1024) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw Error('Runtime voice asset is unsafe or exceeds size limit: ' + path.basename(filePath));
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw Error('Runtime voice asset is unsafe or exceeds size limit: ' + path.basename(filePath));
+    }
+    return fs.readFileSync(fd, 'utf8');
+  } finally {
+    fs.closeSync(fd);
+  }
+}
 function voiceCatalog(assetsRoot) {
-  const source = fs.readFileSync(path.join(assetsRoot, 'piper_tts_loader.js'), 'utf8');
+  const source = readAssetTextBounded(path.join(assetsRoot, 'piper_tts_loader.js'));
   const map = source.match(/const PIPER_VOICE_MAP = \{([\s\S]*?)\n    \};/);
   if (!map) throw Error('Piper voice catalog is unavailable; reinstall the connector');
   const voices = Array.from(map[1].matchAll(/'([a-z]+)'\s*:\s*\{\s*name:\s*'([^']+)',\s*voiceId:\s*'([^']+)'/g), m => {
@@ -101,10 +117,10 @@ function planDocument({html,mode,language='auto',labels={},repeatTableHeaders=fa
   const issue=value=>{contentCoverage.status='blocked';if(contentCoverage.issues.length<50)contentCoverage.issues.push(value);else contentCoverage.issuesTruncated++;};
   const TEACHER_ONLY_SEL='.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]';
   const excluded=node=>{
-    if(node.matches('script,style,template,annotation,annotation-xml,[data-allo-latex-src],[data-allo-footnote-backlink],[data-allo-review-chrome],details.allo-math-source,.allo-skip-link,a.skip-link,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,del[data-allo-change-id],[data-allo-change-kind="structure-delete"]'))return 'nonspoken_markup';
+    if(node.matches('script,style,template,annotation,annotation-xml,[data-allo-latex-src],[data-allo-footnote-backlink],[data-allo-review-chrome],[data-allo-nocost-qa],[data-allo-advisory-banner],[data-allo-review-banner],[data-allo-framing-banner],[data-allo-hotspot-overlay],.allo-translation-draft-banner,.allo-advisory-banner,.allo-qa-banner,.allo-review-banner,.allo-draft-banner,details.allo-math-source,.allo-skip-link,a.skip-link,.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,del[data-allo-change-id],[data-allo-change-kind="structure-delete"]'))return 'nonspoken_markup';
     if(mode==='natural'&&node.matches('details.allo-chart-data > summary, details.allo-image-desc > summary'))return 'nonspoken_markup';
     if(node.matches(TEACHER_ONLY_SEL))return 'teacher_only';
-    if(node.matches('button,input,select,textarea,audio,video,.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],#allo-reader-bar,#allo-reader-ruler,#allo-lv-bar,[data-allo-low-vision-bar],[data-allo-lang-switcher],[data-allo-bilingual-review],[data-allo-bi-en-pane]'))return 'interface_controls';
+    if(node.matches('button,input,select,textarea,audio,video,.allo-img-controls,[data-alloflow-picker],[data-alloflow-nomsg],#allo-reader-bar,#allo-reader-ruler,#allo-lv-bar,[data-allo-low-vision-bar],[data-allo-udl-bar],[data-allo-udl-mask],#allo-udl-mask,[data-allo-karaoke],[data-allo-lang-switcher],[data-allo-bilingual-review],[data-allo-bi-en-pane]'))return 'interface_controls';
     if(node.matches('[hidden],[aria-hidden="true"]')||node.style?.display==='none'||node.style?.visibility==='hidden')return 'hidden_content';
     return null;
   };
@@ -203,7 +219,7 @@ function routePlan(plan, options, catalog, kokoroVoices) {
   return {routes,voices:[...groups.values()],characters,estimatedSpokenMinutes:{min:Math.max(0.1,Math.round(characters/1200*10)/10),max:Math.max(0.1,Math.round(characters/500*10)/10),basis:'Rough character-count estimate; language, pronunciation and pauses vary. This is audio duration, not processing time.'}};
 }
 function kokoroVoiceIds(assetsRoot) {
-  const source=fs.readFileSync(path.join(assetsRoot,'kokoro_tts_loader.js'),'utf8');
+  const source=readAssetTextBounded(path.join(assetsRoot,'kokoro_tts_loader.js'));
   return [...source.matchAll(/\{ id: '([^']+)'[^\n]*lang: 'en'/g)].map(m=>m[1]);
 }
 // Runs in the existing remediation browser. This is a conservative lexical
@@ -1431,13 +1447,15 @@ function applyPronunciationLexicon(text, lexicon, { mode = 'plain' } = {}) {
   const escapeOut = (s) => (mode === 'ssml' ? xmlEscapeSsml(s) : s);
   if (!lexicon || typeof lexicon !== 'object') return { text: escapeOut(raw), replacements: 0 };
   const rawEntries = Array.isArray(lexicon)
-    ? lexicon.filter((e) => e && typeof e.term === 'string' && e.term.trim())
+    ? lexicon
+      .filter((e) => e && typeof e.term === 'string' && e.term.trim())
+      .map((e) => ({ ...e, term: e.term.trim() }))
     : Object.entries(lexicon)
       .filter(([k]) => typeof k === 'string' && k.trim() && k !== '__proto__' && k !== 'constructor' && k !== 'prototype')
       .map(([term, alias]) => (
         typeof alias === 'object' && alias !== null
-          ? { term, ...alias }
-          : { term, alias: String(alias) }
+          ? { ...alias, term: term.trim() }
+          : { term: term.trim(), alias: String(alias) }
       ));
   if (!rawEntries.length) return { text: escapeOut(raw), replacements: 0 };
 

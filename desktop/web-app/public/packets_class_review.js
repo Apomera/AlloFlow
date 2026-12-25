@@ -17,8 +17,12 @@
   // A one-lesson change can have a different activity or level. Match the marker
   // written by the class builder. Never infer a level from a score or a file name.
   const markers = new Map();
-  const isMathFocus = f => f === 'math_ccc' || f === 'math_rehearsal' || f === 'math_comp_practice' || f === 'missing_number';
-  const focusForActivity = act => act === 'math_computation' ? 'math_comp_practice' : act;
+  const isMathFocus = f => (kit && typeof kit.isMathFocus === 'function')
+    ? kit.isMathFocus(f)
+    : (f === 'math_ccc' || f === 'math_rehearsal' || f === 'math_comp_practice' || f === 'missing_number' || f === 'math_visual_routine' || f === 'math_secondary');
+  const focusForActivity = act => act === 'math_computation' ? 'math_comp_practice'
+    : (act === 'math_sec_rational' || act === 'math_sec_algebra' || act === 'math_sec_geometry') ? 'math_secondary'
+    : act;
   function recordedPractice(s, focus, current) {
     const resolvedFocus = focusForActivity(focus);
     if (s.integrity !== 'ok' || typeof resolvedFocus !== 'string' || !Object.prototype.hasOwnProperty.call(kit.focus, resolvedFocus)) return null;

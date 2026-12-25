@@ -1629,6 +1629,9 @@
               .lp-card, .lp-download-button, .lp-ai-settings, .lp-lang-trigger, .lp-voice-disclosure > summary, .lp-code-input { border: 1px solid ButtonText !important; }
               .lp-utility-btn, .lp-resume, .lp-extra-link, .lp-setup-panel, .lp-mic-panel, .lp-voice-option, #launch-pad-language-list { border: 1px solid ButtonText !important; }
             }
+            @media print {
+              [data-alloflow-launch-pad="true"], [data-launch-pad-companion] { display: none !important; }
+            }
           `), /*#__PURE__*/React.createElement("div", {
     className: "lp-utility-bar",
     role: "group",

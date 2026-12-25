@@ -96,6 +96,7 @@ const SCRIPT_UNICODE_RANGES = Object.freeze({
 const PAGE_CLASSIFICATIONS = Object.freeze([
   'BROKEN_CMAP_CID',
   'PURE_IMAGE_SCAN',
+  'OUTLINED_VECTOR_GRAPHICS',
   'KERNING_FAUX_BOLD',
   'TABLE_HEAVY_DIGITAL',
   'BORN_DIGITAL_CLEAN',
@@ -562,6 +563,33 @@ function classifyPdfPageSignals(signals = {}) {
     };
   }
 
+  // 2b. Zero-word / near-zero-text outlined-vector print flyers (e.g., typography converted to vector paths
+  // or QR-only print posters with imageCount === 0 and charCount === 0): never misclassify as a blank page!
+  const vectorPathCount = toNonNegInt(input.vectorPathCount);
+  const contentStreamBytes = toNonNegInt(input.contentStreamBytes);
+  const hasQrCode = input.hasQrCode === true;
+  const hasVectorArtwork = input.hasVectorGraphics === true
+    || vectorPathCount >= 25
+    || hasQrCode
+    || contentStreamBytes >= 2048;
+  if (imageCount === 0 && effectiveNonWsChars < 15 && hasVectorArtwork) {
+    return {
+      ...base,
+      classification: 'OUTLINED_VECTOR_GRAPHICS',
+      needsOcr: true,
+      needsDeKerning: false,
+      needsTablePreservation: tableCount > 0,
+      recommendedExtractor: 'ocr_escalation',
+      vectorFlyerSignals: {
+        vectorPathCount,
+        contentStreamBytes,
+        hasQrCode,
+        hasVectorGraphics: input.hasVectorGraphics === true,
+      },
+      reason: 'Zero-word outlined-vector print artwork' + (hasQrCode ? ' (with QR code)' : '') + ' detected; rasterize and route through the offline OCR confidence gate (>=75% draft / <75% human transcription hold) and verify any QR destination URLs visually.',
+    };
+  }
+
   // 3. Heavy non-calendar spaced-letter kerning or stacked faux-bold glyph runs
   if (
     spacedKerningRuns >= 3 ||
@@ -670,35 +698,43 @@ function planOcrEscalation(docSignals = {}, options = {}) {
   const counts = {
     BROKEN_CMAP_CID: 0,
     PURE_IMAGE_SCAN: 0,
+    OUTLINED_VECTOR_GRAPHICS: 0,
     KERNING_FAUX_BOLD: 0,
     TABLE_HEAVY_DIGITAL: 0,
     BORN_DIGITAL_CLEAN: 0,
   };
   let anyTables = false;
   let anyBrokenCmap = false;
+  let anyOutlinedVector = false;
+  let anyQrCode = doc.hasQrCode === true;
   let glyphOrderIssue = null;
 
   for (const p of pageResults) {
     counts[p.classification] = (counts[p.classification] || 0) + 1;
     if (p.needsTablePreservation || p.tableCount > 0) anyTables = true;
     if (p.classification === 'BROKEN_CMAP_CID') anyBrokenCmap = true;
+    if (p.classification === 'OUTLINED_VECTOR_GRAPHICS') anyOutlinedVector = true;
+    if (p.vectorFlyerSignals && p.vectorFlyerSignals.hasQrCode) anyQrCode = true;
     if (!glyphOrderIssue && p.glyphOrderIssue) glyphOrderIssue = p.glyphOrderIssue;
   }
 
   const ocrRequired =
     counts.BROKEN_CMAP_CID > 0 ||
     counts.PURE_IMAGE_SCAN > 0 ||
+    counts.OUTLINED_VECTOR_GRAPHICS > 0 ||
     doc.needsOcr === true;
 
   const dominantClassification =
     counts.BROKEN_CMAP_CID > 0 ? 'BROKEN_CMAP_CID'
       : counts.PURE_IMAGE_SCAN > 0 ? 'PURE_IMAGE_SCAN'
-        : counts.KERNING_FAUX_BOLD > 0 ? 'KERNING_FAUX_BOLD'
-          : counts.TABLE_HEAVY_DIGITAL > 0 ? 'TABLE_HEAVY_DIGITAL'
-            : 'BORN_DIGITAL_CLEAN';
+        : counts.OUTLINED_VECTOR_GRAPHICS > 0 ? 'OUTLINED_VECTOR_GRAPHICS'
+          : counts.KERNING_FAUX_BOLD > 0 ? 'KERNING_FAUX_BOLD'
+            : counts.TABLE_HEAVY_DIGITAL > 0 ? 'TABLE_HEAVY_DIGITAL'
+              : 'BORN_DIGITAL_CLEAN';
 
   const postOcrRequirements = [];
-  if (anyBrokenCmap) postOcrRequirements.push('render_pages_to_raster_before_ocr');
+  if (anyBrokenCmap || anyOutlinedVector) postOcrRequirements.push('render_pages_to_raster_before_ocr');
+  if (anyQrCode) postOcrRequirements.push('verify_qr_code_destination_urls');
   if (glyphOrderIssue) postOcrRequirements.push('discard_corrupted_pdf_text_layer');
   if (langInfo.dir === 'rtl' || glyphOrderIssue === 'REVERSED_RTL_GLYPH_ORDER') {
     postOcrRequirements.push('rtl_bidi_verification');
@@ -1200,7 +1236,21 @@ function rotateImageWithPython(srcPath, destPath, angle, pythonBin, timeoutMs) {
   });
 }
 
+function assertRegularOcrInputPath(filePath, label) {
+  if (typeof filePath !== 'string' || !filePath.trim() || filePath.includes('\0')) {
+    throw new Error('INVALID_' + label + '_PATH');
+  }
+  const abs = path.resolve(filePath);
+  const ls = fs.lstatSync(abs);
+  if (ls.isSymbolicLink() || !ls.isFile()) {
+    throw new Error('UNSAFE_' + label + '_PATH');
+  }
+  return abs;
+}
+
 function rasterizePdfWithPython(pdfPath, outDir, dpi, pythonBin, timeoutMs) {
+  if (!isSafeExecBin(pythonBin)) throw new Error('INVALID_PYTHON_BIN');
+  const absPdf = assertRegularOcrInputPath(pdfPath, 'PDF');
   const pyCode = [
     'import json, os, sys, pypdfium2 as pdfium',
     'pdf_path, out_dir, dpi = sys.argv[1], sys.argv[2], float(sys.argv[3])',
@@ -1217,9 +1267,10 @@ function rasterizePdfWithPython(pdfPath, outDir, dpi, pythonBin, timeoutMs) {
     'doc.close()',
     'print(json.dumps(pages))',
   ].join('\n');
-  const out = execFileSync(pythonBin, ['-c', pyCode, pdfPath, outDir, String(dpi)], {
+  const out = execFileSync(pythonBin, ['-c', pyCode, absPdf, outDir, String(dpi)], {
     encoding: 'utf8',
     timeout: timeoutMs,
+    maxBuffer: 16 * 1024 * 1024,
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
     shell: false,
@@ -1231,22 +1282,28 @@ function runLocalTesseractTsv({ imagePath, lang, tesseractBin, timeoutMs, angle 
   if (!isSafeExecBin(tesseractBin)) {
     throw new Error('INVALID_TESSERACT_BIN');
   }
-  let targetPath = imagePath;
+  if (typeof lang !== 'string' || !TESS_CODE_RE.test(lang.trim())) {
+    throw new Error('INVALID_TESSERACT_LANG');
+  }
+  const safeLang = lang.trim();
+  const absImage = assertRegularOcrInputPath(imagePath, 'IMAGE');
+  let targetPath = absImage;
   let tempFile = null;
   try {
     if (angle !== 0) {
       if (!isSafeExecBin(pythonBin)) throw new Error('INVALID_PYTHON_BIN');
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-ocr-rot-'));
       tempFile = path.join(tmpDir, `rot_${angle}.png`);
-      rotateImageWithPython(imagePath, tempFile, angle, pythonBin, timeoutMs);
+      rotateImageWithPython(absImage, tempFile, angle, pythonBin, timeoutMs);
       targetPath = tempFile;
     }
     const tsv = execFileSync(
       tesseractBin,
-      [targetPath, 'stdout', '-l', lang, '--dpi', String(dpi), 'tsv'],
+      [targetPath, 'stdout', '-l', safeLang, '--dpi', String(dpi), 'tsv'],
       {
         encoding: 'utf8',
         timeout: timeoutMs,
+        maxBuffer: 16 * 1024 * 1024,
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
         shell: false,
@@ -1312,6 +1369,8 @@ function buildDraftOcrHtml({
     `<meta charset="utf-8">\n` +
     `<meta name="viewport" content="width=device-width,initial-scale=1">\n` +
     `<meta name="robots" content="noindex, nofollow">\n` +
+    `<meta name="referrer" content="no-referrer">\n` +
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">\n` +
     `<title>${escapeHtml(title)}</title>\n` +
     `<style>` +
     `*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;color:#0f172a;background:#f8fafc;margin:0;padding:0}` +
@@ -1323,11 +1382,14 @@ function buildDraftOcrHtml({
     `h2{font-size:1.14rem;color:#0b2545;margin:18px 0 8px;break-after:avoid}` +
     `.allo-unsigned-banner{background:#fffbeb;border:1px solid #d97706;border-inline-start:5px solid #b45309;color:#451a03;padding:10px 14px;border-radius:6px;margin:0 0 16px}` +
     `.allo-unsigned-banner p{margin:0}` +
+    `.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}` +
     `table{width:100%;border-collapse:collapse;font-size:0.86rem;margin:10px 0 18px}` +
-    `caption{text-align:left;font-weight:700;color:#0b2545;margin-bottom:4px}` +
-    `th,td{border:1px solid #94a3b8;padding:5px 8px;text-align:left}` +
+    `caption{text-align:start;font-weight:700;color:#0b2545;margin-bottom:4px}` +
+    `th,td{border:1px solid #94a3b8;padding:5px 8px;text-align:start;overflow-wrap:anywhere}` +
     `thead th{background:#0b2545;color:#fff}` +
     `footer.doc-footer{border-top:1px solid #cbd5e1;font-size:0.84rem;color:#475569}` +
+    `@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}` +
+    `@media (forced-colors:active){.allo-unsigned-banner,table,th,td{border:1px solid CanvasText}}` +
     `@media print{.skip-link{display:none!important}header.doc-header,footer.doc-footer{border:none!important}}` +
     `</style>\n</head>\n<body>\n` +
     `<header class="doc-header"><a class="skip-link" href="#main">Skip to main content</a>` +
@@ -1336,9 +1398,9 @@ function buildDraftOcrHtml({
     `<div class="allo-unsigned-banner" role="note"><p><strong>${escapeHtml(bannerLabel)}:</strong> ` +
     `Human proofreading and assistive-technology review required before publication.${extraText} ` +
     `Automated OCR never certifies WCAG 2.2 AA or PDF/UA conformance.</p></div>\n` +
-    `<table><caption>Per-Page OCR Confidence and Orientation Audit</caption>` +
+    `<div class="table-wrap"><table><caption>Per-Page OCR Confidence and Orientation Audit</caption>` +
     `<thead><tr><th scope="col">Page</th><th scope="col">Initial Angle</th><th scope="col">Chosen Angle</th><th scope="col">Initial Conf.</th><th scope="col">Final Conf.</th><th scope="col">Status</th></tr></thead>` +
-    `<tbody>${auditRows}</tbody></table>\n` +
+    `<tbody>${auditRows}</tbody></table></div>\n` +
     `${sectionsHtml}\n` +
     `</main>\n` +
     `<footer class="doc-footer"><p>Unsigned OCR draft only &mdash; automated checks never certify conformance and no missing text has been fabricated.</p></footer>\n` +

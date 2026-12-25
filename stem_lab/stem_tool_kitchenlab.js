@@ -4320,6 +4320,534 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       S.fitPts = [new T.Vector3(-2.3, -0.3, -1.55), new T.Vector3(2.3, -0.3, 1.55), new T.Vector3(-2.2, 1.05, 1.45), new T.Vector3(2.2, 1.05, -1.45)];
     }
   };
+  // ═══════════════════════════════════════════════════════════════════
+  // Wave 7 — 1D Slab Thermal Conduction, Arrhenius Maillard & USDA Lethality
+  // ═══════════════════════════════════════════════════════════════════
+  var KITCHEN_THERMAL_FOODS = {
+    chicken: { id: 'chicken', name: 'Chicken Breast',  icon: '🍗', usdaTempF: 165, alphaM2S: 1.38e-7, dRefMin: 0.55, tRefF: 150, zF: 10.0, targetLog: 7.0, maillardK: 1.0,  baseMoisture: 0.14 },
+    steak:   { id: 'steak',   name: 'Beef Steak',      icon: '🥩', usdaTempF: 145, alphaM2S: 1.32e-7, dRefMin: 0.45, tRefF: 150, zF: 10.0, targetLog: 6.5, maillardK: 1.25, baseMoisture: 0.12 },
+    burger:  { id: 'burger',  name: 'Ground Burger',   icon: '🍔', usdaTempF: 160, alphaM2S: 1.26e-7, dRefMin: 0.50, tRefF: 150, zF: 10.0, targetLog: 6.5, maillardK: 1.15, baseMoisture: 0.14 },
+    salmon:  { id: 'salmon',  name: 'Salmon Fillet',   icon: '🐟', usdaTempF: 145, alphaM2S: 1.42e-7, dRefMin: 0.40, tRefF: 145, zF: 10.5, targetLog: 6.0, maillardK: 0.95, baseMoisture: 0.15 },
+    tofu:    { id: 'tofu',    name: 'Firm Tofu Slab',  icon: '🧈', usdaTempF: 165, alphaM2S: 1.45e-7, dRefMin: 0.55, tRefF: 150, zF: 10.0, targetLog: 6.5, maillardK: 0.85, baseMoisture: 0.22 }
+  };
+
+  function _klClamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+  function _klNum(v, fallback) {
+    var n = typeof v === 'number' ? v : Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function simulatePanSearAndSafety(params) {
+    var p = params && typeof params === 'object' ? params : {};
+    var foodId = _klHasOwn(KITCHEN_THERMAL_FOODS, p.foodId) ? p.foodId : 'chicken';
+    var food = KITCHEN_THERMAL_FOODS[foodId];
+    var thicknessCm = _klClamp(_klNum(p.thicknessCm, 2.2), 0.6, 6.0);
+    var panTempF = _klClamp(_klNum(p.panTempF, 400), 200, 525);
+    var minutes = _klClamp(_klNum(p.minutes, 8), 0.5, 30);
+    var surfaceWet = p.surfaceWet === true;
+    var initTempF = _klClamp(_klNum(p.initialTempF, 40), 34, 90);
+
+    // 1D finite-difference half-slab conduction (node 0 = sear surface, node N-1 = geometric core, symmetry dT/dx=0 at core)
+    var N = 12;
+    var halfThickM = (thicknessCm / 100) / 2;
+    var dx = halfThickM / (N - 1);
+    var alpha = food.alphaM2S;
+    var totalSec = minutes * 60;
+    // Choose dt respecting explicit FD stability criterion r = alpha * dt / dx^2 <= 0.32
+    var maxStableDt = (0.32 * dx * dx) / alpha;
+    var dt = Math.min(0.5, maxStableDt);
+    var steps = Math.max(1, Math.ceil(totalSec / dt));
+    dt = totalSec / steps;
+    var r = (alpha * dt) / (dx * dx);
+
+    var panC = (panTempF - 32) * 5 / 9;
+    var initC = (initTempF - 32) * 5 / 9;
+    var T = [];
+    for (var i = 0; i < N; i++) T.push(initC);
+
+    // Surface moisture film (g/cm^2): pat-dry leaves ~0.015 g/cm^2, wet surface holds ~0.165 g/cm^2
+    var initialWaterLoad = surfaceWet ? (0.145 + food.baseMoisture * 0.28) : 0.014;
+    var surfaceWater = initialWaterLoad;
+    var evaporationDoneMin = surfaceWater <= 0 ? 0 : null;
+    var maillard = 0;
+    var logReduction = 0;
+    var timeToSafeMin = null;
+    var dangerZoneSec = 0;
+    var kCond = 0.52; // W/(m*K) meat thermal conductivity
+    var hPan = 360;   // W/(m^2*K) pan-oil-surface contact heat transfer coefficient
+    var latentHeatJPerG = 2260;
+
+    // Sample ~48 points along time series
+    var sampleEvery = Math.max(1, Math.floor(steps / 48));
+    var series = [];
+
+    for (var step = 0; step <= steps; step++) {
+      var curSec = step * dt;
+      var surfF = T[0] * 9 / 5 + 32;
+      var coreF = T[N - 1] * 9 / 5 + 32;
+
+      if (step % sampleEvery === 0 || step === steps) {
+        series.push({
+          min: Math.round((curSec / 60) * 100) / 100,
+          surfaceTempF: Math.round(surfF * 10) / 10,
+          coreTempF: Math.round(coreF * 10) / 10,
+          maillardIndex: Math.round(_klClamp(maillard, 0, 100) * 10) / 10,
+          logReduction: Math.round(Math.min(12, logReduction) * 100) / 100,
+          surfaceWaterRemaining: Math.round(Math.max(0, surfaceWater) * 1000) / 1000
+        });
+      }
+      if (step === steps) break;
+
+      var nextT = T.slice();
+      // Interior conduction nodes
+      for (var ni = 1; ni < N - 1; ni++) {
+        nextT[ni] = T[ni] + r * (T[ni - 1] - 2 * T[ni] + T[ni + 1]);
+      }
+      // Core symmetry boundary (dT/dx = 0)
+      nextT[N - 1] = T[N - 1] + 2 * r * (T[N - 2] - T[N - 1]);
+
+      // Sear surface boundary (node 0) with latent heat evaporation pin at 100C (212F)
+      var qPanWPerCm2 = (hPan * Math.max(0, panC - T[0])) / 10000; // W/cm^2
+      if (surfaceWater > 0 && T[0] >= 99.2 && panC > 100) {
+        var evapG = (qPanWPerCm2 * dt) / latentHeatJPerG;
+        surfaceWater = Math.max(0, surfaceWater - evapG);
+        // Pin surface near boiling while water flashes to steam; heat still conducts inward
+        nextT[0] = Math.min(100.5, Math.max(99.5, T[0] + r * (T[1] - T[0]) + (qPanWPerCm2 > 0 ? 0.35 : 0)));
+        if (surfaceWater <= 0 && evaporationDoneMin === null) {
+          evaporationDoneMin = Math.round(((curSec + dt) / 60) * 100) / 100;
+        }
+      } else {
+        var biot = (hPan * dx) / kCond;
+        // Robin convective boundary at x=0 (clamped for stability)
+        var stepFactor = Math.min(0.45, 2 * r * biot);
+        nextT[0] = T[0] + 2 * r * (T[1] - T[0]) + stepFactor * (panC - T[0]);
+        if (surfaceWater > 0 && nextT[0] > 100) {
+          nextT[0] = 100;
+        }
+      }
+      T = nextT;
+
+      // Arrhenius Maillard browning kinetics (Ea/R = 12630 K, T_ref = 433.15 K = 320F), gated by dry surface > 250F
+      var newSurfC = T[0];
+      var newSurfF = newSurfC * 9 / 5 + 32;
+      if (surfaceWater <= 0.001 && newSurfF >= 250) {
+        var tK = newSurfC + 273.15;
+        var arrhenius = Math.exp(-12630 * (1 / tK - 1 / 433.15));
+        // Calibrated so dry surface @ 375-425F builds rich 55-82 golden-mahogany crust in 4-7 min
+        maillard += food.maillardK * 0.052 * arrhenius * dt;
+      }
+
+      // USDA D/z thermal death-time lethality integration at the core
+      var newCoreF = T[N - 1] * 9 / 5 + 32;
+      if (newCoreF > 40 && newCoreF < 140) dangerZoneSec += dt;
+      if (newCoreF >= 130) {
+        var dMin = food.dRefMin * Math.pow(10, (food.tRefF - newCoreF) / food.zF);
+        if (dMin > 0 && isFinite(dMin)) {
+          logReduction += (dt / 60) / dMin;
+        }
+      }
+      if (timeToSafeMin === null && (newCoreF >= food.usdaTempF || logReduction >= food.targetLog)) {
+        timeToSafeMin = Math.round(((curSec + dt) / 60) * 100) / 100;
+      }
+    }
+
+    var finalSurfF = Math.round((T[0] * 9 / 5 + 32) * 10) / 10;
+    var finalCoreF = Math.round((T[N - 1] * 9 / 5 + 32) * 10) / 10;
+    var maillardIndex = Math.round(_klClamp(maillard, 0, 100) * 10) / 10;
+    var usdaLogReduction = Math.round(Math.min(12, logReduction) * 100) / 100;
+    var usdaSafe = finalCoreF >= food.usdaTempF || usdaLogReduction >= food.targetLog;
+
+    var crustStage, crustHex;
+    if (maillardIndex < 14) { crustStage = 'pale-steamed'; crustHex = '#e6d6bc'; }
+    else if (maillardIndex < 38) { crustStage = 'light-tan'; crustHex = '#cfa467'; }
+    else if (maillardIndex < 72) { crustStage = 'golden-sear'; crustHex = '#a86424'; }
+    else if (maillardIndex < 92) { crustStage = 'deep-mahogany'; crustHex = '#5e3113'; }
+    else { crustStage = 'charred'; crustHex = '#1f1612'; }
+
+    var depthProfile = [];
+    for (var di = 0; di < N; di++) {
+      var tf = T[di] * 9 / 5 + 32;
+      depthProfile.push({
+        depthCm: Math.round(((di / (N - 1)) * (thicknessCm / 2)) * 100) / 100,
+        tempF: Math.round(tf * 10) / 10,
+        tempC: Math.round(T[di] * 10) / 10
+      });
+    }
+
+    var dangerZoneCurve = [];
+    for (var dtf = 35; dtf <= 165; dtf += 5) {
+      var dm = doublingMinutes(dtf);
+      var clk = dangerClock(dtf, 2, false);
+      dangerZoneCurve.push({
+        tempF: dtf,
+        doublingMin: dm === Infinity ? null : Math.round(dm * 10) / 10,
+        growthRateNorm: dm === Infinity ? 0 : Math.round((20 / dm) * 1000) / 1000,
+        twoHrMultiplier: Math.round(Math.min(1e6, clk.multiplier) * 10) / 10
+      });
+    }
+
+    return {
+      foodId: food.id,
+      foodName: food.name,
+      usdaTempF: food.usdaTempF,
+      targetLogReduction: food.targetLog,
+      thicknessCm: thicknessCm,
+      panTempF: panTempF,
+      minutes: minutes,
+      surfaceWet: surfaceWet,
+      surfaceTempF: finalSurfF,
+      coreTempF: finalCoreF,
+      maillardIndex: maillardIndex,
+      crustStage: crustStage,
+      crustHex: crustHex,
+      evaporationDoneMin: evaporationDoneMin,
+      surfaceWaterRemaining: Math.round(Math.max(0, surfaceWater) * 1000) / 1000,
+      usdaLogReduction: usdaLogReduction,
+      usdaSafe: usdaSafe,
+      timeToSafeMin: timeToSafeMin,
+      dangerZoneMinutes: Math.round((dangerZoneSec / 60) * 100) / 100,
+      depthProfile: depthProfile,
+      series: series,
+      dangerZoneCurve: dangerZoneCurve,
+      summary: food.name + ' (' + thicknessCm.toFixed(1) + ' cm, ' + (surfaceWet ? 'wet' : 'patted dry') + ') @ ' + Math.round(panTempF) + '°F for ' + minutes.toFixed(1) + ' min: Surface ' + finalSurfF + '°F, Core ' + finalCoreF + '°F, Maillard ' + maillardIndex + '/100 (' + crustStage + '), USDA ' + usdaLogReduction.toFixed(1) + '-log (' + (usdaSafe ? 'SAFE' : 'UNDERCOOKED') + ').'
+    };
+  }
+
+  function _klThermalColor(tempF) {
+    var f = _klClamp((tempF - 40) / 360, 0, 1);
+    if (f < 0.25) return '#38bdf8';
+    if (f < 0.45) return '#facc15';
+    if (f < 0.70) return '#fb923c';
+    return '#ef4444';
+  }
+
+  function drawKitchenThermalSafetyCanvas(canvas, sim, opts) {
+    if (!canvas || typeof canvas.getContext !== 'function') return null;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var data = sim && Array.isArray(sim.depthProfile) ? sim : simulatePanSearAndSafety(sim);
+    var useC = o.units === 'C';
+    var fmtTemp = function(f) { return useC ? Math.round((f - 32) * 5 / 9) + '°C' : Math.round(f) + '°F'; };
+
+    var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    var cssW = Math.max(300, Math.round(o.width || (rect && rect.width) || canvas.clientWidth || 640));
+    var cssH = Math.max(240, Math.round(o.height || (rect && rect.height) || canvas.clientHeight || 280));
+    var rawDpr = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    var dpr = _klClamp(rawDpr, 1, 2.5);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var W = cssW, H = cssH;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, W, H);
+
+    // Panel 1 (Left 38%): 1D Pan-to-Core Thermal Cross-Section
+    var leftW = Math.round(W * 0.37);
+    var pad = 12;
+    ctx.fillStyle = '#141e30';
+    ctx.strokeStyle = 'rgba(251,146,60,0.35)';
+    ctx.lineWidth = 1;
+    ctx.fillRect(pad, pad, leftW - pad * 1.5, H - pad * 2);
+    ctx.strokeRect(pad, pad, leftW - pad * 1.5, H - pad * 2);
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '800 11px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('1D Slab Conduction', pad + 10, pad + 18);
+
+    var slabX = pad + 20, slabW = leftW - pad * 1.5 - 40;
+    var slabTop = pad + 34, slabH = H - pad * 2 - 92;
+    var prof = data.depthProfile;
+    var sliceH = slabH / Math.max(1, prof.length);
+    // Draw from core (top) down to pan-contact sear surface (bottom)
+    for (var pi = 0; pi < prof.length; pi++) {
+      var idx = prof.length - 1 - pi;
+      ctx.fillStyle = _klThermalColor(prof[idx].tempF);
+      ctx.fillRect(slabX, slabTop + pi * sliceH, slabW, sliceH + 0.8);
+    }
+    // Maillard crust strip on sear face
+    var crustPx = Math.max(4, Math.round((data.maillardIndex / 100) * 14));
+    ctx.fillStyle = data.crustHex;
+    ctx.fillRect(slabX, slabTop + slabH - crustPx, slabW, crustPx);
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.strokeRect(slabX, slabTop, slabW, slabH);
+
+    // Steam wisps if surface moisture still evaporating
+    if (data.surfaceWet && data.surfaceWaterRemaining > 0.002) {
+      ctx.strokeStyle = 'rgba(226,232,240,0.75)';
+      ctx.lineWidth = 1.6;
+      for (var sw = 0; sw < 3; sw++) {
+        var sx = slabX + slabW * (0.25 + sw * 0.25);
+        ctx.beginPath();
+        ctx.moveTo(sx, slabTop - 2);
+        ctx.quadraticCurveTo(sx + 5, slabTop - 10, sx, slabTop - 18);
+        ctx.stroke();
+      }
+    }
+
+    // Cast-iron pan bar below slab
+    ctx.fillStyle = '#27272a';
+    ctx.fillRect(slabX - 8, slabTop + slabH + 4, slabW + 16, 10);
+    ctx.fillStyle = '#fb923c';
+    ctx.fillRect(slabX - 4, slabTop + slabH + 15, slabW + 8, 3);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('Core: ' + fmtTemp(data.coreTempF), slabX + slabW / 2, slabTop + 14);
+    ctx.fillText('Sear: ' + fmtTemp(data.surfaceTempF), slabX + slabW / 2, slabTop + slabH - crustPx - 4);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '700 9.5px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Maillard ' + data.maillardIndex + '/100 (' + data.crustStage + ')', slabX + slabW / 2, H - pad - 18);
+    ctx.fillStyle = data.usdaSafe ? '#4ade80' : '#fca5a5';
+    ctx.font = '800 10px ui-monospace, Menlo, monospace';
+    ctx.fillText('USDA ' + data.usdaLogReduction.toFixed(1) + '-log · ' + (data.usdaSafe ? 'SAFE' : 'BELOW TARGET'), slabX + slabW / 2, H - pad - 5);
+
+    // Panel 2 (Top-right): Time-Temperature & USDA Threshold Strip Chart
+    var rx = leftW + 4, rw = W - rx - pad;
+    var topH = Math.round((H - pad * 2 - 10) * 0.62);
+    ctx.fillStyle = '#141e30';
+    ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+    ctx.fillRect(rx, pad, rw, topH);
+    ctx.strokeRect(rx, pad, rw, topH);
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '800 10.5px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Surface vs Core Thermal Trajectory', rx + 10, pad + 16);
+
+    var gx = rx + 38, gy = pad + 24, gw = rw - 50, gh = topH - 42;
+    var maxT = Math.max(250, data.panTempF + 20);
+    var mapY = function(f) { return gy + gh - _klClamp((f - 32) / (maxT - 32), 0, 1) * gh; };
+
+    // 40-140F Danger Zone shaded band
+    var dzTop = mapY(140), dzBot = mapY(40);
+    ctx.fillStyle = 'rgba(220,38,38,0.18)';
+    ctx.fillRect(gx, dzTop, gw, Math.max(2, dzBot - dzTop));
+
+    // USDA target line
+    var usdaY = mapY(data.usdaTempF);
+    ctx.save();
+    ctx.strokeStyle = '#4ade80';
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(gx, usdaY); ctx.lineTo(gx + gw, usdaY); ctx.stroke();
+    ctx.restore();
+
+    // Surface & core curves
+    var ser = data.series;
+    var drawCurve = function(key, col) {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (var si = 0; si < ser.length; si++) {
+        var sx = gx + (ser[si].min / Math.max(0.1, data.minutes)) * gw;
+        var sy = mapY(ser[si][key]);
+        if (si === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawCurve('surfaceTempF', '#fb923c');
+    drawCurve('coreTempF', '#38bdf8');
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 9px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(fmtTemp(maxT), gx - 4, gy + 8);
+    ctx.fillText(fmtTemp(data.usdaTempF), gx - 4, usdaY + 3);
+    ctx.fillText(fmtTemp(40), gx - 4, dzBot + 3);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fb923c';
+    ctx.fillText('Surface', rx + rw - 62, pad + 16);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillText('Core', rx + rw - 10, pad + 16);
+
+    // Panel 3 (Bottom-right): 40-140F Danger-Zone Bacterial Doubling Rate Curve
+    var by0 = pad + topH + 10;
+    var bh = H - pad - by0;
+    ctx.fillStyle = '#141e30';
+    ctx.strokeStyle = 'rgba(248,113,113,0.35)';
+    ctx.fillRect(rx, by0, rw, bh);
+    ctx.strokeRect(rx, by0, rw, bh);
+
+    ctx.fillStyle = '#fca5a5';
+    ctx.font = '800 10px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText((useC ? '4-60°C' : '40-140°F') + ' Danger Zone Doubling Curve (Core spent ' + data.dangerZoneMinutes.toFixed(1) + ' min)', rx + 10, by0 + 15);
+
+    var dgx = rx + 16, dgy = by0 + 22, dgw = rw - 32, dgh = bh - 36;
+    var dzc = data.dangerZoneCurve;
+    ctx.save();
+    ctx.strokeStyle = '#f87171';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var ci = 0; ci < dzc.length; ci++) {
+      var cx = dgx + ((dzc[ci].tempF - 35) / 130) * dgw;
+      var cy = dgy + dgh - dzc[ci].growthRateNorm * dgh;
+      if (ci === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    }
+    ctx.stroke();
+    // Mark current core temperature along doubling curve
+    var coreMarkX = dgx + (_klClamp(data.coreTempF - 35, 0, 130) / 130) * dgw;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(coreMarkX, dgy); ctx.lineTo(coreMarkX, dgy + dgh); ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 9px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'left'; ctx.fillText(fmtTemp(40), dgx + (5 / 130) * dgw, by0 + bh - 4);
+    ctx.textAlign = 'center'; ctx.fillText(useC ? 'Peak 27-43°C' : 'Peak 80-110°F', dgx + (60 / 130) * dgw, by0 + bh - 4);
+    ctx.textAlign = 'right'; ctx.fillText(fmtTemp(165), dgx + dgw, by0 + bh - 4);
+
+    return { width: canvas.width, height: canvas.height, dpr: dpr };
+  }
+
+  function KitchenThermalSafetyCanvas(props) {
+    var p = props || {};
+    var ReactLib = p.React || (typeof window !== 'undefined' && window.React) || null;
+    if (!ReactLib || typeof ReactLib.createElement !== 'function') return null;
+    var h = ReactLib.createElement;
+    var useState = ReactLib.useState;
+    var useRef = ReactLib.useRef;
+    var useEffect = ReactLib.useEffect;
+
+    var foodState = useState(_klHasOwn(KITCHEN_THERMAL_FOODS, p.initialFoodId) ? p.initialFoodId : 'chicken');
+    var foodId = foodState[0], setFoodId = foodState[1];
+    var thickState = useState(2.2);
+    var thicknessCm = thickState[0], setThicknessCm = thickState[1];
+    var panState = useState(400);
+    var panTempF = panState[0], setPanTempF = panState[1];
+    var minState = useState(8);
+    var minutes = minState[0], setMinutes = minState[1];
+    var wetState = useState(false);
+    var surfaceWet = wetState[0], setSurfaceWet = wetState[1];
+
+    var units = p.units === 'C' ? 'C' : 'F';
+    var fmtU = function(f) { return units === 'C' ? Math.round((f - 32) * 5 / 9) + '°C' : Math.round(f) + '°F'; };
+    var sim = simulatePanSearAndSafety({ foodId: foodId, thicknessCm: thicknessCm, panTempF: panTempF, minutes: minutes, surfaceWet: surfaceWet });
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+    var headingId = (p.idPrefix || 'kl') + '-thermal-safety-heading';
+    var summaryId = headingId + '-summary';
+
+    useEffect(function() {
+      var cvs = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cvs) return undefined;
+      var redraw = function() {
+        var w = wrap ? Math.max(300, Math.round(wrap.clientWidth || 640)) : 640;
+        drawKitchenThermalSafetyCanvas(cvs, sim, { width: w, height: 280, units: units });
+      };
+      redraw();
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && wrap) {
+        ro = new ResizeObserver(function() { redraw(); });
+        ro.observe(wrap);
+      }
+      return function() { if (ro) ro.disconnect(); };
+    }, [foodId, thicknessCm, panTempF, minutes, surfaceWet, units]);
+
+    var foodList = ['chicken', 'steak', 'burger', 'salmon', 'tofu'];
+    return h('section', {
+      'data-kl-thermal-safety-lab': 'true',
+      'aria-labelledby': headingId,
+      style: {
+        background: 'rgba(15,23,42,0.72)',
+        border: '1px solid rgba(251,146,60,0.38)',
+        borderRadius: 14,
+        padding: 16,
+        marginBottom: 16
+      }
+    },
+      h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 10 } },
+        h('h3', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 900, color: '#fde68a' } },
+          'Pan-to-Core Thermal Conduction, Maillard & USDA Lethality Lab'
+        ),
+        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+          h('button', {
+            type: 'button',
+            'data-kl-surface-mode': 'dry',
+            'aria-pressed': !surfaceWet ? 'true' : 'false',
+            onClick: function() { setSurfaceWet(false); },
+            style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer',
+              background: !surfaceWet ? '#ea580c' : 'rgba(15,23,42,0.8)', color: !surfaceWet ? '#ffffff' : '#cbd5e1',
+              border: '1px solid ' + (!surfaceWet ? '#fb923c' : 'rgba(148,163,184,0.35)') }
+          }, 'Pat Dry (Fast Sear)'),
+          h('button', {
+            type: 'button',
+            'data-kl-surface-mode': 'wet',
+            'aria-pressed': surfaceWet ? 'true' : 'false',
+            onClick: function() { setSurfaceWet(true); },
+            style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer',
+              background: surfaceWet ? '#0284c7' : 'rgba(15,23,42,0.8)', color: surfaceWet ? '#ffffff' : '#cbd5e1',
+              border: '1px solid ' + (surfaceWet ? '#38bdf8' : 'rgba(148,163,184,0.35)') }
+          }, 'Wet Surface (Steams First)')
+        )
+      ),
+      h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 } },
+        foodList.map(function(fid) {
+          var f = KITCHEN_THERMAL_FOODS[fid];
+          var on = foodId === fid;
+          return h('button', {
+            key: fid,
+            type: 'button',
+            'data-kl-thermal-food': fid,
+            'aria-pressed': on ? 'true' : 'false',
+            onClick: function() { setFoodId(fid); },
+            style: { minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+              background: on ? 'rgba(251,146,60,0.28)' : 'rgba(15,23,42,0.75)', color: on ? '#fde68a' : '#cbd5e1',
+              border: '1px solid ' + (on ? '#fb923c' : 'rgba(148,163,184,0.35)') }
+          }, f.icon + ' ' + f.name);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 10, marginBottom: 12 } },
+        h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700, color: '#e2e8f0' } },
+          'Thickness: ' + thicknessCm.toFixed(1) + ' cm',
+          h('input', { type: 'range', min: 1.0, max: 5.0, step: 0.2, value: thicknessCm, onChange: function(e) { setThicknessCm(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+        ),
+        h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700, color: '#e2e8f0' } },
+          'Pan Temp: ' + fmtU(panTempF),
+          h('input', { type: 'range', min: 250, max: 475, step: 5, value: panTempF, onChange: function(e) { setPanTempF(parseInt(e.target.value, 10)); }, style: { width: '100%', minHeight: 44 } })
+        ),
+        h('label', { style: { display: 'block', fontSize: 12, fontWeight: 700, color: '#e2e8f0' } },
+          'Cook Time: ' + minutes.toFixed(1) + ' min',
+          h('input', { type: 'range', min: 1, max: 16, step: 0.5, value: minutes, onChange: function(e) { setMinutes(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(148,163,184,0.35)' } },
+        h('canvas', {
+          ref: canvasRef,
+          'data-kl-thermal-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          style: { display: 'block', width: '100%', height: '280px' }
+        })
+      ),
+      h('p', { id: summaryId, style: { margin: '10px 0 0', fontSize: 12, color: '#cbd5e1', lineHeight: 1.55 } },
+        units === 'C' ? localizeTemps(sim.summary) : sim.summary
+      )
+    );
+  }
+
+  try {
+    if (typeof window !== 'undefined') {
+      window.__alloKitchenLabPure = {
+        KITCHEN_THERMAL_FOODS: KITCHEN_THERMAL_FOODS,
+        simulatePanSearAndSafety: simulatePanSearAndSafety,
+        drawKitchenThermalSafetyCanvas: drawKitchenThermalSafetyCanvas,
+        KitchenThermalSafetyCanvas: KitchenThermalSafetyCanvas
+      };
+    }
+  } catch (_) {}
+
   window.StemLab.registerTool('kitchenLab', {
     icon: '🍳',
     label: 'Kitchen Lab',
@@ -4849,6 +5377,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 __alloT('stem.kitchenlab.danger_clock_curve_note', 'Doubling times are an illustrative curve shaped to food-safety guidance, not a lab count. The limits are the USDA rules.')))
           ),
 
+          // ─── Pan-to-Core Thermal Conduction & USDA Lethality Simulator ───
+          h(KitchenThermalSafetyCanvas, { React: React, units: units, initialFoodId: 'chicken', idPrefix: 'kl-safety' }),
+
           // ─── USDA Safe Temps ───
           h('div', { style: cardStyle() },
             h('h3', { style: subheaderStyle() }, __alloT('stem.kitchenlab.usda_safe_cooking_temperatures', '🔥 USDA Safe Cooking Temperatures')),
@@ -5373,6 +5904,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('li', null, h('b', { style: { color: '#fb923c' } }, __alloT('stem.kitchenlab.melanoidins', 'Melanoidins')), __alloT('stem.kitchenlab.the_brown_pigments_why_crust_is_brown', ' — the brown pigments. Why crust is brown.')),
               h('li', null, h('b', { style: { color: '#fb923c' } }, __alloT('stem.kitchenlab.1000_volatile_aroma_compounds', '1000+ volatile aroma compounds')), __alloT('stem.kitchenlab.pyrazines_nutty_roasty_furans_sweet_ca', ' — pyrazines (nutty/roasty), furans (sweet/caramel), thiophenes (meaty/sulfury). These don\'t exist in raw food at all.')),
               h('li', null, h('b', { style: { color: '#fb923c' } }, __alloT('stem.kitchenlab.complex_flavor', 'Complex flavor')), __alloT('stem.kitchenlab.maillard_is_why_seared_beef_tastes_lik', ' — Maillard is why seared beef tastes like more than the sum of "raw beef + salt." You\'re eating compounds that didn\'t exist 30 seconds earlier.')))),
+
+          // ─── Pan-to-Core Thermal Conduction, Arrhenius Maillard & USDA Lethality Lab ───
+          h(KitchenThermalSafetyCanvas, { React: React, units: units, initialFoodId: d.maillardFood || 'chicken', idPrefix: 'kl-maillard' }),
 
           // ─── Temperature explorer ───
           h('div', { style: cardStyle() },

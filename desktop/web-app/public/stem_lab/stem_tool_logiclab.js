@@ -2108,6 +2108,1073 @@ window.StemLab = window.StemLab || {
   })(LOGICLAB_ENGINE);
   if (typeof window !== 'undefined') window.LogicLabVisuals = LL_VIS;
 
+  // ── Sequential & Multi-Gate Digital Breadboard Engine (event-driven discrete-time, δ = 1 tick, cycle-safe) ──
+  var LL_BREADBOARD = (function(E) {
+    var HAS = Object.prototype.hasOwnProperty;
+    var GATE_TYPES = ['AND', 'OR', 'NAND', 'NOR', 'XOR', 'XNOR', 'NOT'];
+    var ALL_TYPES = ['INPUT', 'CLOCK', 'AND', 'OR', 'NAND', 'NOR', 'XOR', 'XNOR', 'NOT', 'LED', 'SEG7'];
+    // Standard 7-segment display patterns (segments a,b,c,d,e,f,g) for hex 0..F
+    var SEG7_HEX = [
+      [1,1,1,1,1,1,0], [0,1,1,0,0,0,0], [1,1,0,1,1,0,1], [1,1,1,1,0,0,1],
+      [0,1,1,0,0,1,1], [1,0,1,1,0,1,1], [1,0,1,1,1,1,1], [1,1,1,0,0,0,0],
+      [1,1,1,1,1,1,1], [1,1,1,1,0,1,1], [1,1,1,0,1,1,1], [0,0,1,1,1,1,1],
+      [1,0,0,1,1,1,0], [0,1,1,1,1,0,1], [1,0,0,1,1,1,1], [1,0,0,0,1,1,1]
+    ];
+    var HEX_CHARS = '0123456789ABCDEF';
+
+    function evalGateArray(type, vals) {
+      var a = !!(vals && vals[0]);
+      var b = !!(vals && vals[1]);
+      if (type === 'NOT') return a ? 0 : 1;
+      if (type === 'LED') return a ? 1 : 0;
+      if (type === 'AND') {
+        if (!vals || !vals.length) return 0;
+        for (var i = 0; i < vals.length; i++) if (!vals[i]) return 0;
+        return 1;
+      }
+      if (type === 'NAND') return evalGateArray('AND', vals) ? 0 : 1;
+      if (type === 'OR') {
+        if (!vals || !vals.length) return 0;
+        for (var j = 0; j < vals.length; j++) if (vals[j]) return 1;
+        return 0;
+      }
+      if (type === 'NOR') return evalGateArray('OR', vals) ? 0 : 1;
+      if (type === 'XOR') {
+        var parity = 0;
+        for (var k = 0; k < (vals ? vals.length : 0); k++) if (vals[k]) parity ^= 1;
+        return parity;
+      }
+      if (type === 'XNOR') return evalGateArray('XOR', vals) ? 0 : 1;
+      return E.evalGate(type, a, b) ? 1 : 0;
+    }
+
+    function decodeSeg7(vals) {
+      var arr = Array.isArray(vals) ? vals : [];
+      if (arr.length === 7) {
+        var direct = arr.map(function(v) { return v ? 1 : 0; });
+        return { segments: direct, digit: '?', value: 0, mode: 'direct' };
+      }
+      var num = 0;
+      for (var i = 0; i < Math.min(4, arr.length); i++) if (arr[i]) num |= (1 << i);
+      return { segments: SEG7_HEX[num & 15].slice(), digit: HEX_CHARS.charAt(num & 15), value: num & 15, mode: 'hex' };
+    }
+
+    function pinCountFor(type, inputs) {
+      if (type === 'INPUT' || type === 'CLOCK') return 0;
+      if (type === 'NOT' || type === 'LED') return 1;
+      if (type === 'SEG7') return Math.max(4, Array.isArray(inputs) ? inputs.length : 4);
+      return Math.max(2, Array.isArray(inputs) ? inputs.length : 2);
+    }
+
+    function cloneCircuit(c) {
+      var nodes = (c && Array.isArray(c.nodes) ? c.nodes : []).map(function(n) {
+        return {
+          id: String(n.id),
+          type: String(n.type),
+          label: n.label != null ? String(n.label) : String(n.id),
+          x: Number(n.x) || 0,
+          y: Number(n.y) || 0,
+          inputs: Array.isArray(n.inputs) ? n.inputs.slice() : [],
+          value: n.value ? 1 : 0,
+          delay: n.delay != null ? Math.max(0, Number(n.delay) || 0) : (GATE_TYPES.indexOf(n.type) >= 0 ? 1 : 0),
+          period: n.period != null ? Math.max(2, Number(n.period) || 12) : undefined,
+          watch: n.watch !== false,
+          hidden: !!n.hidden,
+          seg7: n.seg7 ? { segments: n.seg7.segments.slice(), digit: n.seg7.digit, value: n.seg7.value, mode: n.seg7.mode } : undefined
+        };
+      });
+      var pending = Object.create(null);
+      if (c && c.pending && typeof c.pending === 'object') {
+        Object.keys(c.pending).forEach(function(k) {
+          var ev = c.pending[k];
+          if (ev && typeof ev === 'object') pending[k] = { dueTick: Number(ev.dueTick) || 0, value: ev.value ? 1 : 0 };
+        });
+      }
+      return {
+        templateId: c && c.templateId ? String(c.templateId) : 'custom',
+        name: c && c.name ? String(c.name) : 'Custom Breadboard',
+        description: c && c.description ? String(c.description) : '',
+        tick: c && Number.isFinite(c.tick) ? c.tick : 0,
+        nodes: nodes,
+        pending: pending,
+        watchIds: c && Array.isArray(c.watchIds) ? c.watchIds.slice() : nodes.filter(function(n) { return n.watch && !n.hidden; }).map(function(n) { return n.id; }),
+        history: c && Array.isArray(c.history) ? c.history.map(function(h) { return { tick: h.tick, values: Object.assign({}, h.values) }; }) : [],
+        settled: !!(c && c.settled),
+        oscillating: !!(c && c.oscillating),
+        oscPeriod: c && Number.isFinite(c.oscPeriod) ? c.oscPeriod : 0,
+        oscNodes: c && Array.isArray(c.oscNodes) ? c.oscNodes.slice() : []
+      };
+    }
+
+    function snapshotValues(nodes) {
+      var vals = {};
+      for (var i = 0; i < nodes.length; i++) vals[nodes[i].id] = nodes[i].value ? 1 : 0;
+      return vals;
+    }
+
+    function updateProbes(nodes, valMap) {
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        if (n.type === 'LED') {
+          var src = n.inputs[0];
+          n.value = (src && valMap[src]) ? 1 : 0;
+          valMap[n.id] = n.value;
+        } else if (n.type === 'SEG7') {
+          var iv = n.inputs.map(function(sid) { return sid && valMap[sid] ? 1 : 0; });
+          n.seg7 = decodeSeg7(iv);
+          n.value = n.seg7.value;
+          valMap[n.id] = n.value;
+        }
+      }
+    }
+
+    function signatureOf(nodes) {
+      var parts = [];
+      for (var i = 0; i < nodes.length; i++) parts.push(nodes[i].value ? '1' : '0');
+      return parts.join('');
+    }
+
+    function appendHistory(circuit) {
+      var snap = {};
+      for (var i = 0; i < circuit.nodes.length; i++) {
+        var n = circuit.nodes[i];
+        snap[n.id] = n.type === 'SEG7' && n.seg7 ? n.seg7.value : (n.value ? 1 : 0);
+      }
+      circuit.history.push({ tick: circuit.tick, values: snap });
+      if (circuit.history.length > 64) circuit.history.shift();
+    }
+
+    function buildDffStage(prefix, clkId, dId, x0, y0, initQ, initMasterQ) {
+      var q = initQ ? 1 : 0;
+      var qn = q ? 0 : 1;
+      var mq = initMasterQ != null ? (initMasterQ ? 1 : 0) : q;
+      var mqn = mq ? 0 : 1;
+      var clkInit = (clkId === 'CLK') ? 0 : 1; // In ripple counter stage 1+, Q_prev_n starts at 1
+      var clkNInit = clkInit ? 0 : 1;
+      var dInit = (dId === prefix + '_QN') ? qn : 0;
+      var dNInit = dInit ? 0 : 1;
+      var msInit = (dInit && clkNInit) ? 0 : 1;
+      var mrInit = (dNInit && clkNInit) ? 0 : 1;
+      var ssInit = (mq && clkInit) ? 0 : 1;
+      var srInit = (mqn && clkInit) ? 0 : 1;
+      return [
+        { id: prefix + '_CLKN', type: 'NOT', label: prefix + ' !C', x: x0, y: y0, inputs: [clkId], value: clkNInit, delay: 1, hidden: true, watch: false },
+        { id: prefix + '_DN', type: 'NOT', label: prefix + ' !D', x: x0, y: y0 + 54, inputs: [dId], value: dNInit, delay: 1, hidden: true, watch: false },
+        { id: prefix + '_MS', type: 'NAND', label: prefix + ' MS', x: x0 + 68, y: y0, inputs: [dId, prefix + '_CLKN'], value: msInit, delay: 1, hidden: true, watch: false },
+        { id: prefix + '_MR', type: 'NAND', label: prefix + ' MR', x: x0 + 68, y: y0 + 54, inputs: [prefix + '_DN', prefix + '_CLKN'], value: mrInit, delay: 1, hidden: true, watch: false },
+        { id: prefix + '_MQ', type: 'NAND', label: prefix + ' MQ', x: x0 + 136, y: y0, inputs: [prefix + '_MS', prefix + '_MQN'], value: mq, delay: 1, hidden: true, watch: false },
+        { id: prefix + '_MQN', type: 'NAND', label: prefix + ' !MQ', x: x0 + 136, y: y0 + 54, inputs: [prefix + '_MR', prefix + '_MQ'], value: mqn, delay: 1, hidden: true, watch: false },
+        { id: prefix + '_SS', type: 'NAND', label: prefix + ' SS', x: x0 + 204, y: y0, inputs: [prefix + '_MQ', clkId], value: ssInit, delay: 1, hidden: true, watch: false },
+        { id: prefix + '_SR', type: 'NAND', label: prefix + ' SR', x: x0 + 204, y: y0 + 54, inputs: [prefix + '_MQN', clkId], value: srInit, delay: 1, hidden: true, watch: false },
+        { id: prefix + '_Q', type: 'NAND', label: prefix + ' Q', x: x0 + 272, y: y0, inputs: [prefix + '_SS', prefix + '_QN'], value: q, delay: 1, watch: true },
+        { id: prefix + '_QN', type: 'NAND', label: prefix + ' Q\u0304', x: x0 + 272, y: y0 + 54, inputs: [prefix + '_SR', prefix + '_Q'], value: qn, delay: 1, hidden: true, watch: false }
+      ];
+    }
+
+    var TEMPLATES = {
+      half_adder: {
+        id: 'half_adder',
+        name: 'Half Adder',
+        description: 'Adds two 1-bit inputs A and B using XOR (Sum) and AND (Carry) with \u03B4 = 1 tick gate delay.',
+        build: function() {
+          return {
+            templateId: 'half_adder',
+            name: 'Half Adder',
+            description: 'SUM = A \u2295 B, CARRY = A \u2227 B (1-tick propagation delay).',
+            nodes: [
+              { id: 'A', type: 'INPUT', label: 'A', x: 56, y: 78, inputs: [], value: 1, delay: 0 },
+              { id: 'B', type: 'INPUT', label: 'B', x: 56, y: 178, inputs: [], value: 1, delay: 0 },
+              { id: 'G_SUM', type: 'XOR', label: 'XOR (SUM)', x: 240, y: 78, inputs: ['A', 'B'], value: 0, delay: 1 },
+              { id: 'G_CARRY', type: 'AND', label: 'AND (CRY)', x: 240, y: 178, inputs: ['A', 'B'], value: 1, delay: 1 },
+              { id: 'LED_SUM', type: 'LED', label: 'SUM', x: 430, y: 78, inputs: ['G_SUM'], value: 0, delay: 0 },
+              { id: 'LED_CARRY', type: 'LED', label: 'CARRY', x: 430, y: 178, inputs: ['G_CARRY'], value: 1, delay: 0 },
+              { id: 'DISP', type: 'SEG7', label: 'HEX', x: 545, y: 128, inputs: ['G_SUM', 'G_CARRY', null, null], value: 2, delay: 0, watch: false }
+            ],
+            watchIds: ['A', 'B', 'G_SUM', 'G_CARRY']
+          };
+        }
+      },
+      full_adder: {
+        id: 'full_adder',
+        name: 'Full Adder',
+        description: 'Adds A + B + Cin through two cascading XOR/AND/OR stages (2\u03B4\u20133\u03B4 delay) into LEDs and a 7-Segment display.',
+        build: function() {
+          return {
+            templateId: 'full_adder',
+            name: 'Full Adder',
+            description: '2-stage binary adder: SUM = (A\u2295B)\u2295Cin, Cout = (A\u2227B) \u2228 ((A\u2295B)\u2227Cin).',
+            nodes: [
+              { id: 'A', type: 'INPUT', label: 'A', x: 44, y: 54, inputs: [], value: 1, delay: 0 },
+              { id: 'B', type: 'INPUT', label: 'B', x: 44, y: 132, inputs: [], value: 1, delay: 0 },
+              { id: 'CIN', type: 'INPUT', label: 'Cin', x: 44, y: 210, inputs: [], value: 1, delay: 0 },
+              { id: 'XOR1', type: 'XOR', label: 'XOR1', x: 175, y: 74, inputs: ['A', 'B'], value: 0, delay: 1 },
+              { id: 'AND1', type: 'AND', label: 'AND1', x: 175, y: 162, inputs: ['A', 'B'], value: 1, delay: 1 },
+              { id: 'XOR2', type: 'XOR', label: 'SUM', x: 315, y: 74, inputs: ['XOR1', 'CIN'], value: 1, delay: 1 },
+              { id: 'AND2', type: 'AND', label: 'AND2', x: 315, y: 196, inputs: ['XOR1', 'CIN'], value: 0, delay: 1 },
+              { id: 'OR1', type: 'OR', label: 'Cout', x: 440, y: 176, inputs: ['AND1', 'AND2'], value: 1, delay: 1 },
+              { id: 'LED_SUM', type: 'LED', label: 'SUM', x: 545, y: 74, inputs: ['XOR2'], value: 1, delay: 0 },
+              { id: 'LED_COUT', type: 'LED', label: 'Cout', x: 545, y: 176, inputs: ['OR1'], value: 1, delay: 0 },
+              { id: 'DISP', type: 'SEG7', label: 'VAL', x: 645, y: 125, inputs: ['XOR2', 'OR1', null, null], value: 3, delay: 0, watch: false }
+            ],
+            watchIds: ['A', 'B', 'CIN', 'XOR1', 'XOR2', 'OR1']
+          };
+        }
+      },
+      mux_2to1: {
+        id: 'mux_2to1',
+        name: '2:1 Mux',
+        description: 'Routes either D0 or D1 to output Y based on SEL. Watch the 1-tick inverter skew glitch when SEL flips while D0=D1=1!',
+        build: function() {
+          return {
+            templateId: 'mux_2to1',
+            name: '2:1 Mux',
+            description: 'Y = (D0 \u2227 \u00ACSEL) \u2228 (D1 \u2227 SEL). Flip SEL with D0=D1=1 to see a static-1 hazard glitch!',
+            nodes: [
+              { id: 'D0', type: 'INPUT', label: 'D0', x: 50, y: 60, inputs: [], value: 1, delay: 0 },
+              { id: 'SEL', type: 'INPUT', label: 'SEL', x: 50, y: 136, inputs: [], value: 0, delay: 0 },
+              { id: 'D1', type: 'INPUT', label: 'D1', x: 50, y: 212, inputs: [], value: 1, delay: 0 },
+              { id: 'NOT_S', type: 'NOT', label: '!SEL', x: 178, y: 112, inputs: ['SEL'], value: 1, delay: 1 },
+              { id: 'AND0', type: 'AND', label: 'CH0', x: 310, y: 76, inputs: ['D0', 'NOT_S'], value: 1, delay: 1 },
+              { id: 'AND1', type: 'AND', label: 'CH1', x: 310, y: 192, inputs: ['D1', 'SEL'], value: 0, delay: 1 },
+              { id: 'Y', type: 'OR', label: 'OUT Y', x: 455, y: 134, inputs: ['AND0', 'AND1'], value: 1, delay: 1 },
+              { id: 'LED_Y', type: 'LED', label: 'Y', x: 580, y: 134, inputs: ['Y'], value: 1, delay: 0 }
+            ],
+            watchIds: ['D0', 'D1', 'SEL', 'NOT_S', 'AND0', 'AND1', 'Y']
+          };
+        }
+      },
+      sr_nand_latch: {
+        id: 'sr_nand_latch',
+        name: 'SR NAND Latch',
+        description: 'Cross-coupled NAND feedback stores 1 bit of memory! Active-low S\u0304=0 sets Q=1; R\u0304=0 resets Q=0; S\u0304=R\u0304=1 holds.',
+        build: function() {
+          return {
+            templateId: 'sr_nand_latch',
+            name: 'SR NAND Latch',
+            description: 'Cross-coupled NAND bistable memory. Try S\u0304=0,R\u0304=1 (Set), S\u0304=1,R\u0304=1 (Hold), or S\u0304=0,R\u0304=0 \u2192 1,1 (Race Oscillation).',
+            nodes: [
+              { id: 'S_N', type: 'INPUT', label: 'S\u0304', x: 64, y: 76, inputs: [], value: 1, delay: 0 },
+              { id: 'R_N', type: 'INPUT', label: 'R\u0304', x: 64, y: 184, inputs: [], value: 1, delay: 0 },
+              { id: 'Q', type: 'NAND', label: 'NAND Q', x: 265, y: 76, inputs: ['S_N', 'QN'], value: 1, delay: 1 },
+              { id: 'QN', type: 'NAND', label: 'NAND Q\u0304', x: 265, y: 184, inputs: ['R_N', 'Q'], value: 0, delay: 1 },
+              { id: 'LED_Q', type: 'LED', label: 'Q', x: 465, y: 76, inputs: ['Q'], value: 1, delay: 0 },
+              { id: 'LED_QN', type: 'LED', label: 'Q\u0304', x: 465, y: 184, inputs: ['QN'], value: 0, delay: 0 }
+            ],
+            watchIds: ['S_N', 'R_N', 'Q', 'QN']
+          };
+        }
+      },
+      d_flipflop: {
+        id: 'd_flipflop',
+        name: 'D Flip-Flop',
+        description: 'Rising-edge-triggered Master-Slave D Flip-Flop built purely from 10 NAND/NOT gates. Q captures D on CLK 0\u21921.',
+        build: function() {
+          var stage = buildDffStage('FF', 'CLK', 'D', 155, 76, 0, 0);
+          // Show core Master/Slave gates cleanly on the breadboard
+          stage.forEach(function(n) { n.hidden = false; });
+          stage[0].x = 135; stage[0].y = 44;  // !C
+          stage[1].x = 135; stage[1].y = 210; // !D
+          stage[2].x = 228; stage[2].y = 76;  // MS
+          stage[3].x = 228; stage[3].y = 180; // MR
+          stage[4].x = 326; stage[4].y = 76;  // MQ
+          stage[5].x = 326; stage[5].y = 180; // !MQ
+          stage[6].x = 424; stage[6].y = 76;  // SS
+          stage[7].x = 424; stage[7].y = 180; // SR
+          stage[8].x = 524; stage[8].y = 76;  // Q
+          stage[9].x = 524; stage[9].y = 180; // Qn
+          var nodes = [
+            { id: 'D', type: 'INPUT', label: 'D', x: 44, y: 76, inputs: [], value: 1, delay: 0 },
+            { id: 'CLK', type: 'CLOCK', label: 'CLK', x: 44, y: 180, inputs: [], value: 0, delay: 0, period: 12 }
+          ].concat(stage).concat([
+            { id: 'LED_Q', type: 'LED', label: 'Q', x: 632, y: 76, inputs: ['FF_Q'], value: 0, delay: 0 },
+            { id: 'LED_QN', type: 'LED', label: 'Q\u0304', x: 632, y: 180, inputs: ['FF_QN'], value: 1, delay: 0 }
+          ]);
+          return {
+            templateId: 'd_flipflop',
+            name: 'D Flip-Flop',
+            description: 'Pure NAND/NOT Master-Slave D Flip-Flop. Master samples when CLK=0; Slave latches Q on rising edge CLK 0\u21921.',
+            nodes: nodes,
+            watchIds: ['CLK', 'D', 'FF_MQ', 'FF_Q', 'FF_QN']
+          };
+        }
+      },
+      ripple_counter_4bit: {
+        id: 'ripple_counter_4bit',
+        name: '4-bit Ripple Counter',
+        description: '4 cascading toggle flip-flops (40 NAND/NOT gates) counting 0\u2013F on a 7-Segment display with real ripple delay skew!',
+        build: function() {
+          // Stage 0 clocked by CLK (init 0), Stage 1 by B0_QN (init 1), Stage 2 by B1_QN (init 1), Stage 3 by B2_QN (init 1)
+          var s0 = buildDffStage('B0', 'CLK', 'B0_QN', 120, 48, 0, 1); // CLK=0 so Master loads B0_QN=1
+          var s1 = buildDffStage('B1', 'B0_QN', 'B1_QN', 225, 48, 0, 0); // B0_QN=1 so Slave holds 0
+          var s2 = buildDffStage('B2', 'B1_QN', 'B2_QN', 330, 48, 0, 0);
+          var s3 = buildDffStage('B3', 'B2_QN', 'B3_QN', 435, 48, 0, 0);
+          // Place visible Q latches neatly in a row for clear schematic visualization
+          s0[8].x = 165; s0[8].y = 115; s0[8].label = 'FF0 Q0';
+          s1[8].x = 270; s1[8].y = 115; s1[8].label = 'FF1 Q1';
+          s2[8].x = 375; s2[8].y = 115; s2[8].label = 'FF2 Q2';
+          s3[8].x = 480; s3[8].y = 115; s3[8].label = 'FF3 Q3';
+          var nodes = [
+            { id: 'CLK', type: 'CLOCK', label: 'CLK', x: 52, y: 115, inputs: [], value: 0, delay: 0, period: 24 }
+          ].concat(s0, s1, s2, s3, [
+            { id: 'LED_Q0', type: 'LED', label: 'Q0 (1)', x: 165, y: 205, inputs: ['B0_Q'], value: 0, delay: 0, watch: false },
+            { id: 'LED_Q1', type: 'LED', label: 'Q1 (2)', x: 270, y: 205, inputs: ['B1_Q'], value: 0, delay: 0, watch: false },
+            { id: 'LED_Q2', type: 'LED', label: 'Q2 (4)', x: 375, y: 205, inputs: ['B2_Q'], value: 0, delay: 0, watch: false },
+            { id: 'LED_Q3', type: 'LED', label: 'Q3 (8)', x: 480, y: 205, inputs: ['B3_Q'], value: 0, delay: 0, watch: false },
+            { id: 'DISP', type: 'SEG7', label: 'HEX', x: 605, y: 145, inputs: ['B0_Q', 'B1_Q', 'B2_Q', 'B3_Q'], value: 0, delay: 0, watch: false }
+          ]);
+          return {
+            templateId: 'ripple_counter_4bit',
+            name: '4-bit Ripple Counter',
+            description: '4 cascading toggle DFF stages driven by CLK \u2192 Q0\u0304 \u2192 Q1\u0304 \u2192 Q2\u0304. Watch propagation ripple delay across Q0..Q3!',
+            nodes: nodes,
+            watchIds: ['CLK', 'B0_Q', 'B1_Q', 'B2_Q', 'B3_Q']
+          };
+        }
+      }
+    };
+
+    var TEMPLATE_ORDER = ['half_adder', 'full_adder', 'mux_2to1', 'sr_nand_latch', 'd_flipflop', 'ripple_counter_4bit'];
+
+    function createCircuit(templateId) {
+      var tpl = HAS.call(TEMPLATES, templateId) ? TEMPLATES[templateId] : TEMPLATES.half_adder;
+      var c = cloneCircuit(tpl.build());
+      var vals = snapshotValues(c.nodes);
+      updateProbes(c.nodes, vals);
+      // For combinational templates (and DFF), settle once without advancing clock so initial readout is consistent
+      var initRun = runUntilSettled(c, 12, { advanceClock: false, recordHistory: false });
+      initRun.tick = 0;
+      initRun.history = [];
+      appendHistory(initRun);
+      return initRun;
+    }
+
+    function stepTick(circuit, opts) {
+      var o = opts || {};
+      var c = cloneCircuit(circuit);
+      var nextTick = c.tick + 1;
+      var prevVals = snapshotValues(c.nodes);
+      var nextVals = Object.assign({}, prevVals);
+      var anyChange = false;
+
+      // 1. Optional periodic clock progression
+      if (o.advanceClock) {
+        for (var ci = 0; ci < c.nodes.length; ci++) {
+          var cn = c.nodes[ci];
+          if (cn.type === 'CLOCK') {
+            var half = Math.max(1, Math.floor((cn.period || 12) / 2));
+            var clkVal = Math.floor(nextTick / half) % 2;
+            if (clkVal !== cn.value) {
+              cn.value = clkVal;
+              nextVals[cn.id] = clkVal;
+              anyChange = true;
+            }
+          }
+        }
+      }
+
+      // 2. Event-driven discrete-time propagation: evaluate gates from prevVals (δ = delay ticks)
+      for (var i = 0; i < c.nodes.length; i++) {
+        var n = c.nodes[i];
+        if (n.type === 'INPUT' || n.type === 'CLOCK' || n.type === 'LED' || n.type === 'SEG7') continue;
+        var inVals = n.inputs.map(function(sid) { return sid && prevVals[sid] ? 1 : 0; });
+        var target = evalGateArray(n.type, inVals) ? 1 : 0;
+        var delay = Math.max(1, n.delay || 1);
+        if (delay === 1) {
+          if (target !== n.value) {
+            n.value = target;
+            nextVals[n.id] = target;
+            anyChange = true;
+          }
+          delete c.pending[n.id];
+        } else {
+          var pend = c.pending[n.id];
+          if (pend && pend.dueTick <= nextTick) {
+            if (pend.value !== n.value) {
+              n.value = pend.value;
+              nextVals[n.id] = pend.value;
+              anyChange = true;
+            }
+            delete c.pending[n.id];
+          } else if (target !== n.value && (!pend || pend.value !== target)) {
+            c.pending[n.id] = { dueTick: nextTick + delay - 1, value: target };
+          }
+        }
+      }
+
+      // 3. Immediate probe evaluation (LED & 7-Segment)
+      updateProbes(c.nodes, nextVals);
+      c.tick = nextTick;
+      c.settled = !anyChange && Object.keys(c.pending).length === 0;
+      if (o.recordHistory !== false) appendHistory(c);
+      return c;
+    }
+
+    function runTicks(circuit, count, opts) {
+      var n = Math.max(0, Math.min(256, Number(count) || 0));
+      var cur = cloneCircuit(circuit);
+      for (var i = 0; i < n; i++) cur = stepTick(cur, opts);
+      return cur;
+    }
+
+    function runUntilSettled(circuit, maxTicks, opts) {
+      var limit = Math.max(1, Math.min(128, Number(maxTicks) || 32));
+      var o = Object.assign({ advanceClock: false, recordHistory: true }, opts || {});
+      var cur = cloneCircuit(circuit);
+      var seen = Object.create(null);
+      var snapList = [];
+      seen[signatureOf(cur.nodes)] = 0;
+      snapList.push(snapshotValues(cur.nodes));
+      cur.oscillating = false;
+      cur.oscPeriod = 0;
+      cur.oscNodes = [];
+
+      for (var step = 1; step <= limit; step++) {
+        var next = stepTick(cur, o);
+        if (next.settled) {
+          next.oscillating = false;
+          next.oscPeriod = 0;
+          next.oscNodes = [];
+          return next;
+        }
+        var sig = signatureOf(next.nodes);
+        if (HAS.call(seen, sig)) {
+          var firstIdx = seen[sig];
+          var period = step - firstIdx;
+          var oscNodes = [];
+          var cycleSnaps = snapList.slice(firstIdx);
+          cycleSnaps.push(snapshotValues(next.nodes));
+          for (var ni = 0; ni < next.nodes.length; ni++) {
+            var id = next.nodes[ni].id;
+            var v0 = cycleSnaps[0][id];
+            for (var si = 1; si < cycleSnaps.length; si++) {
+              if (cycleSnaps[si][id] !== v0) { oscNodes.push(id); break; }
+            }
+          }
+          next.settled = false;
+          next.oscillating = true;
+          next.oscPeriod = period;
+          next.oscNodes = oscNodes;
+          return next;
+        }
+        seen[sig] = step;
+        snapList.push(snapshotValues(next.nodes));
+        cur = next;
+      }
+      cur.settled = false;
+      return cur;
+    }
+
+    function setInput(circuit, nodeId, value) {
+      var c = cloneCircuit(circuit);
+      var v = value ? 1 : 0;
+      for (var i = 0; i < c.nodes.length; i++) {
+        if (c.nodes[i].id === nodeId && (c.nodes[i].type === 'INPUT' || c.nodes[i].type === 'CLOCK')) {
+          c.nodes[i].value = v;
+        }
+      }
+      var vals = snapshotValues(c.nodes);
+      updateProbes(c.nodes, vals);
+      c.settled = false;
+      c.oscillating = false;
+      c.oscPeriod = 0;
+      c.oscNodes = [];
+      appendHistory(c);
+      return c;
+    }
+
+    function toggleInput(circuit, nodeId) {
+      var curVal = 0;
+      if (circuit && Array.isArray(circuit.nodes)) {
+        for (var i = 0; i < circuit.nodes.length; i++) {
+          if (circuit.nodes[i].id === nodeId) { curVal = circuit.nodes[i].value ? 1 : 0; break; }
+        }
+      }
+      return setInput(circuit, nodeId, curVal ? 0 : 1);
+    }
+
+    function pulseClock(circuit, ticksPerHalf) {
+      var half = Math.max(4, Math.min(24, Number(ticksPerHalf) || 12));
+      var c = cloneCircuit(circuit);
+      var clkIds = c.nodes.filter(function(n) { return n.type === 'CLOCK'; }).map(function(n) { return n.id; });
+      if (!clkIds.length) return runUntilSettled(c, half);
+      // Rising edge: set CLK = 1 and propagate
+      clkIds.forEach(function(id) { c = setInput(c, id, 1); });
+      c = runTicks(c, half, { advanceClock: false });
+      // Falling edge: set CLK = 0 and propagate so master latches prepare next value
+      clkIds.forEach(function(id) { c = setInput(c, id, 0); });
+      c = runTicks(c, half, { advanceClock: false });
+      return c;
+    }
+
+    function addNode(circuit, spec) {
+      var c = cloneCircuit(circuit);
+      var type = ALL_TYPES.indexOf(spec && spec.type) >= 0 ? spec.type : 'NAND';
+      var baseId = (spec && spec.id) ? String(spec.id) : (type + '_' + (c.nodes.length + 1));
+      var id = baseId;
+      var suffix = 2;
+      while (c.nodes.some(function(n) { return n.id === id; })) { id = baseId + '_' + (suffix++); }
+      var pinN = pinCountFor(type, spec && spec.inputs);
+      var ins = Array.isArray(spec && spec.inputs) ? spec.inputs.slice() : [];
+      while (ins.length < pinN) ins.push(null);
+      var node = {
+        id: id,
+        type: type,
+        label: (spec && spec.label) ? String(spec.label) : id,
+        x: (spec && Number.isFinite(spec.x)) ? spec.x : (110 + (c.nodes.length % 5) * 115),
+        y: (spec && Number.isFinite(spec.y)) ? spec.y : (65 + Math.floor(c.nodes.length / 5) * 76),
+        inputs: ins,
+        value: (spec && spec.value) ? 1 : 0,
+        delay: (spec && spec.delay != null) ? Math.max(0, Number(spec.delay) || 0) : (GATE_TYPES.indexOf(type) >= 0 ? 1 : 0),
+        period: type === 'CLOCK' ? Math.max(4, Number(spec && spec.period) || 12) : undefined,
+        watch: true,
+        hidden: false
+      };
+      c.nodes.push(node);
+      if (c.watchIds.indexOf(id) < 0 && type !== 'SEG7') c.watchIds.push(id);
+      var vals = snapshotValues(c.nodes);
+      updateProbes(c.nodes, vals);
+      c.settled = false;
+      return c;
+    }
+
+    function removeNode(circuit, nodeId) {
+      var c = cloneCircuit(circuit);
+      c.nodes = c.nodes.filter(function(n) { return n.id !== nodeId; });
+      c.nodes.forEach(function(n) {
+        n.inputs = n.inputs.map(function(s) { return s === nodeId ? null : s; });
+      });
+      c.watchIds = c.watchIds.filter(function(id) { return id !== nodeId; });
+      delete c.pending[nodeId];
+      var vals = snapshotValues(c.nodes);
+      updateProbes(c.nodes, vals);
+      c.settled = false;
+      return c;
+    }
+
+    function connectWire(circuit, fromId, toId, toPin) {
+      var c = cloneCircuit(circuit);
+      var hasFrom = c.nodes.some(function(n) { return n.id === fromId; });
+      if (!hasFrom) return c;
+      var pin = Math.max(0, Number(toPin) || 0);
+      for (var i = 0; i < c.nodes.length; i++) {
+        var n = c.nodes[i];
+        if (n.id === toId && n.type !== 'INPUT' && n.type !== 'CLOCK') {
+          var maxPins = pinCountFor(n.type, n.inputs);
+          if (pin >= maxPins) pin = maxPins - 1;
+          while (n.inputs.length <= pin) n.inputs.push(null);
+          n.inputs[pin] = fromId;
+          break;
+        }
+      }
+      var vals = snapshotValues(c.nodes);
+      updateProbes(c.nodes, vals);
+      c.settled = false;
+      c.oscillating = false;
+      return c;
+    }
+
+    function disconnectWire(circuit, toId, toPin) {
+      var c = cloneCircuit(circuit);
+      var pin = Math.max(0, Number(toPin) || 0);
+      for (var i = 0; i < c.nodes.length; i++) {
+        if (c.nodes[i].id === toId && pin < c.nodes[i].inputs.length) {
+          c.nodes[i].inputs[pin] = null;
+          break;
+        }
+      }
+      var vals = snapshotValues(c.nodes);
+      updateProbes(c.nodes, vals);
+      c.settled = false;
+      return c;
+    }
+
+    function readOutputs(circuit) {
+      var out = {};
+      if (!circuit || !Array.isArray(circuit.nodes)) return out;
+      for (var i = 0; i < circuit.nodes.length; i++) {
+        var n = circuit.nodes[i];
+        out[n.id] = n.type === 'SEG7' && n.seg7 ? n.seg7.digit : (n.value ? 1 : 0);
+      }
+      return out;
+    }
+
+    return E.deepFreeze({
+      GATE_TYPES: GATE_TYPES,
+      ALL_TYPES: ALL_TYPES,
+      SEG7_HEX: SEG7_HEX,
+      TEMPLATE_ORDER: TEMPLATE_ORDER,
+      TEMPLATES: TEMPLATES,
+      evalGateArray: evalGateArray,
+      decodeSeg7: decodeSeg7,
+      createCircuit: createCircuit,
+      stepTick: stepTick,
+      runTicks: runTicks,
+      runUntilSettled: runUntilSettled,
+      setInput: setInput,
+      toggleInput: toggleInput,
+      pulseClock: pulseClock,
+      addNode: addNode,
+      removeNode: removeNode,
+      connectWire: connectWire,
+      disconnectWire: disconnectWire,
+      readOutputs: readOutputs
+    });
+  })(LOGICLAB_ENGINE);
+  if (typeof window !== 'undefined') window.__alloLogicBreadboard = LL_BREADBOARD;
+
+  // Interactive Digital Breadboard + HiDPI Multi-Channel Logic Timing Diagram UI
+  function LlBreadboardWorkspace(props) {
+    var React = props.React;
+    var isDark = !!props.isDark;
+    var isContrast = !!props.isContrast;
+    var llCardBg = props.llCardBg;
+    var llInk = props.llInk;
+    var llMuted = props.llMuted;
+    var llBorder = props.llBorder;
+    var reduceMotion = !!props.reduceMotion;
+
+    var _st = React.useState(function() { return LL_BREADBOARD.createCircuit(props.initialTemplate || 'sr_nand_latch'); });
+    var circuit = _st[0], setCircuit = _st[1];
+    var _auto = React.useState(false);
+    var autoRun = _auto[0], setAutoRun = _auto[1];
+    var _addType = React.useState('NAND');
+    var addType = _addType[0], setAddType = _addType[1];
+    var _wireSrc = React.useState('');
+    var wireSrc = _wireSrc[0], setWireSrc = _wireSrc[1];
+    var _wireDst = React.useState('');
+    var wireDst = _wireDst[0], setWireDst = _wireDst[1];
+    var _wirePin = React.useState(0);
+    var wirePin = _wirePin[0], setWirePin = _wirePin[1];
+
+    var waveCanvasRef = React.useRef(null);
+    var circuitRef = React.useRef(circuit);
+    circuitRef.current = circuit;
+
+    // Auto-clock step timer (pauses cleanly when hidden or reducedMotion)
+    React.useEffect(function() {
+      if (!autoRun || reduceMotion) return undefined;
+      var id = setInterval(function() {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        setCircuit(function(prev) { return LL_BREADBOARD.stepTick(prev, { advanceClock: true }); });
+      }, 280);
+      return function() { clearInterval(id); };
+    }, [autoRun, reduceMotion]);
+
+    // HiDPI Canvas2D Multi-Channel Logic Timing Diagram with clamped devicePixelRatio + ResizeObserver
+    React.useEffect(function() {
+      var cv = waveCanvasRef.current;
+      if (!cv || typeof cv.getContext !== 'function') return undefined;
+      var c2 = null;
+      try { c2 = cv.getContext('2d'); } catch (e) { return undefined; }
+      if (!c2) return undefined;
+
+      function drawTiming() {
+        var cur = circuitRef.current;
+        var cssW = Math.max(280, Math.round(cv.clientWidth || cv.offsetWidth || 640));
+        var watchIds = (cur.watchIds || []).slice(0, 7);
+        var laneH = 30;
+        var padTop = 24;
+        var padBot = 24;
+        var cssH = Math.max(130, padTop + watchIds.length * laneH + padBot);
+        var dpr = Math.min(Math.max((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 1), 2.5);
+        var bw = Math.round(cssW * dpr);
+        var bh = Math.round(cssH * dpr);
+        if (cv.width !== bw || cv.height !== bh) {
+          cv.width = bw;
+          cv.height = bh;
+          cv.style.height = cssH + 'px';
+        }
+        if (typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Background
+        c2.fillStyle = isContrast ? '#000000' : '#0b1220';
+        c2.fillRect(0, 0, cssW, cssH);
+
+        var leftM = 74;
+        var rightM = 16;
+        var plotW = Math.max(80, cssW - leftM - rightM);
+        var hist = cur.history || [];
+        var maxCols = Math.max(16, Math.min(40, hist.length));
+        var slice = hist.slice(Math.max(0, hist.length - maxCols));
+        var stepW = plotW / Math.max(1, maxCols);
+
+        // Vertical tick gridlines
+        c2.strokeStyle = isContrast ? 'rgba(255,255,0,0.22)' : 'rgba(148,163,184,0.18)';
+        c2.lineWidth = 1;
+        for (var col = 0; col <= maxCols; col++) {
+          var gx = leftM + col * stepW;
+          c2.beginPath(); c2.moveTo(gx, padTop - 4); c2.lineTo(gx, cssH - padBot + 4); c2.stroke();
+        }
+
+        // Header
+        c2.fillStyle = isContrast ? '#ffff00' : '#cbd5e1';
+        c2.font = 'bold 12px monospace';
+        c2.textAlign = 'left';
+        c2.fillText('TIMING DIAGRAM (\u03B4 = 1 tick)  tick=' + cur.tick, 10, 15);
+        if (cur.oscillating) {
+          c2.fillStyle = isContrast ? '#00ff00' : '#f87171';
+          c2.textAlign = 'right';
+          c2.fillText('OSCILLATION (T=' + cur.oscPeriod + ')', cssW - 10, 15);
+        }
+
+        var palette = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#22d3ee', '#f97316'];
+        var byId = Object.create(null);
+        cur.nodes.forEach(function(n) { byId[n.id] = n; });
+
+        for (var li = 0; li < watchIds.length; li++) {
+          var wid = watchIds[li];
+          var node = byId[wid];
+          var yTop = padTop + li * laneH + 4;
+          var yHi = yTop + 3;
+          var yLo = yTop + laneH - 9;
+          var chCol = isContrast ? (li % 2 === 0 ? '#00ff00' : '#ffff00') : palette[li % palette.length];
+
+          // Lane separator
+          c2.strokeStyle = isContrast ? 'rgba(255,255,0,0.25)' : 'rgba(51,65,85,0.6)';
+          c2.lineWidth = 1;
+          c2.beginPath(); c2.moveTo(leftM, yLo + 5); c2.lineTo(cssW - rightM, yLo + 5); c2.stroke();
+
+          // Channel label
+          c2.fillStyle = chCol;
+          c2.font = 'bold 11px monospace';
+          c2.textAlign = 'right';
+          c2.fillText((node ? node.label : wid).slice(0, 8), leftM - 8, yTop + 14);
+
+          if (!slice.length) continue;
+          c2.strokeStyle = chCol;
+          c2.lineWidth = 2.2;
+          c2.beginPath();
+          for (var si = 0; si < slice.length; si++) {
+            var val = slice[si].values[wid] ? 1 : 0;
+            var x0 = leftM + si * stepW;
+            var x1 = leftM + (si + 1) * stepW;
+            var y = val ? yHi : yLo;
+            if (si === 0) c2.moveTo(x0, y);
+            else {
+              var prevV = slice[si - 1].values[wid] ? 1 : 0;
+              if (prevV !== val) c2.lineTo(x0, y);
+            }
+            c2.lineTo(x1, y);
+          }
+          c2.stroke();
+        }
+
+        // Tick labels on footer axis
+        c2.fillStyle = isContrast ? '#ffff00' : '#94a3b8';
+        c2.font = '11px monospace';
+        c2.textAlign = 'center';
+        var stride = Math.max(1, Math.ceil(slice.length / 8));
+        for (var ti = 0; ti < slice.length; ti += stride) {
+          c2.fillText('t' + slice[ti].tick, leftM + (ti + 0.5) * stepW, cssH - 7);
+        }
+      }
+
+      drawTiming();
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function() { drawTiming(); });
+        ro.observe(cv);
+      }
+      return function() { if (ro) ro.disconnect(); };
+    }, [circuit, isDark, isContrast]);
+
+    var visibleNodes = circuit.nodes.filter(function(n) { return !n.hidden; });
+    var byId = Object.create(null);
+    circuit.nodes.forEach(function(n) { byId[n.id] = n; });
+    var inputNodes = circuit.nodes.filter(function(n) { return n.type === 'INPUT'; });
+    var clockNodes = circuit.nodes.filter(function(n) { return n.type === 'CLOCK'; });
+    var seg7Nodes = circuit.nodes.filter(function(n) { return n.type === 'SEG7'; });
+    var wireableTargets = visibleNodes.filter(function(n) { return n.type !== 'INPUT' && n.type !== 'CLOCK'; });
+    var btnStyle = function(active, bg, fg) {
+      return {
+        minHeight: 44,
+        background: isContrast ? (active ? '#00ff00' : '#000000') : (active ? (bg || '#5b21b6') : llCardBg),
+        color: isContrast ? (active ? '#000000' : '#ffff00') : (active ? (fg || '#ffffff') : llInk),
+        borderColor: isContrast ? '#ffff00' : (active ? (bg || '#5b21b6') : llBorder)
+      };
+    };
+
+    return React.createElement('div', {
+      'data-ll-breadboard': circuit.templateId,
+      'data-ll-panel': 'true',
+      className: 'p-4 rounded-2xl border-2 space-y-4',
+      style: { background: llCardBg, borderColor: llBorder, color: llInk }
+    },
+      React.createElement('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+        React.createElement('div', null,
+          React.createElement('h3', { id: 'll-bb-heading', className: 'font-black text-base', style: { color: llInk } }, 'Digital Breadboard & Sequential Logic Lab'),
+          React.createElement('p', { id: 'll-bb-desc', className: 'text-xs mt-0.5', style: { color: llMuted } }, circuit.description)
+        ),
+        React.createElement('div', { className: 'flex flex-wrap items-center gap-2' },
+          React.createElement('span', {
+            id: 'll-bb-status',
+            role: 'status',
+            'data-ll-bb-status': circuit.oscillating ? 'oscillating' : (circuit.settled ? 'settled' : 'propagating'),
+            className: 'px-2.5 py-1 rounded-lg text-xs font-black border',
+            style: {
+              borderColor: circuit.oscillating ? '#ef4444' : (circuit.settled ? '#10b981' : '#f59e0b'),
+              color: isContrast ? '#ffff00' : (circuit.oscillating ? '#f87171' : (circuit.settled ? '#10b981' : '#f59e0b'))
+            }
+          }, circuit.oscillating ? ('Oscillation detected (period ' + circuit.oscPeriod + ' ticks)') : (circuit.settled ? ('Settled · tick ' + circuit.tick) : ('Propagating · tick ' + circuit.tick)))
+        )
+      ),
+
+      // 6 Starter Templates
+      React.createElement('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-labelledby': 'll-bb-heading' },
+        LL_BREADBOARD.TEMPLATE_ORDER.map(function(tid) {
+          var tpl = LL_BREADBOARD.TEMPLATES[tid];
+          var active = circuit.templateId === tid;
+          return React.createElement('button', {
+            key: tid,
+            type: 'button',
+            'aria-pressed': active,
+            'data-ll-bb-template': tid,
+            onClick: function() {
+              sfxLogiclClick();
+              setAutoRun(false);
+              setCircuit(LL_BREADBOARD.createCircuit(tid));
+            },
+            className: 'px-3 py-2 rounded-xl text-xs font-black border cursor-pointer',
+            style: btnStyle(active, '#6d28d9', '#ffffff')
+          }, tpl.name);
+        })
+      ),
+
+      // Simulation Controls & Interactive Switches
+      React.createElement('div', { className: 'flex flex-wrap items-center gap-2 p-3 rounded-xl border', style: { borderColor: llBorder } },
+        inputNodes.map(function(inp) {
+          var hi = !!inp.value;
+          return React.createElement('button', {
+            key: inp.id,
+            type: 'button',
+            'aria-pressed': hi,
+            'data-ll-bb-input': inp.id,
+            onClick: function() {
+              sfxLogiclClick();
+              setCircuit(function(prev) { return LL_BREADBOARD.toggleInput(prev, inp.id); });
+            },
+            className: 'px-3 py-2 rounded-xl text-xs font-black font-mono border-2 cursor-pointer',
+            style: {
+              minHeight: 44,
+              minWidth: 74,
+              background: isContrast ? (hi ? '#00ff00' : '#000000') : (hi ? '#065f46' : (isDark ? '#1e293b' : '#f1f5f9')),
+              color: isContrast ? (hi ? '#000000' : '#ffff00') : (hi ? '#ecfdf5' : llInk),
+              borderColor: isContrast ? '#ffff00' : (hi ? '#10b981' : llBorder)
+            }
+          }, inp.label + ' = ' + (hi ? '1' : '0'));
+        }),
+        clockNodes.length > 0 && React.createElement('button', {
+          type: 'button',
+          'data-ll-bb-clock-pulse': 'true',
+          onClick: function() {
+            sfxLogiclClick();
+            setCircuit(function(prev) { return LL_BREADBOARD.pulseClock(prev, 10); });
+          },
+          className: 'px-3 py-2 rounded-xl text-xs font-black border cursor-pointer',
+          style: btnStyle(false, '#0284c7', '#ffffff')
+        }, 'Pulse Clock (0\u21921\u21920)'),
+        clockNodes.length > 0 && React.createElement('button', {
+          type: 'button',
+          'aria-pressed': autoRun,
+          'data-ll-bb-auto': 'true',
+          onClick: function() { sfxLogiclClick(); setAutoRun(function(a) { return !a; }); },
+          className: 'px-3 py-2 rounded-xl text-xs font-black border cursor-pointer',
+          style: btnStyle(autoRun, '#0284c7', '#ffffff')
+        }, autoRun ? 'Pause Auto-Clock' : 'Auto-Clock'),
+        React.createElement('button', {
+          type: 'button',
+          'data-ll-bb-step': 'true',
+          onClick: function() {
+            sfxLogiclClick();
+            setCircuit(function(prev) { return LL_BREADBOARD.stepTick(prev, { advanceClock: false }); });
+          },
+          className: 'px-3 py-2 rounded-xl text-xs font-black border cursor-pointer',
+          style: btnStyle(false)
+        }, 'Step +\u03B4 (1 tick)'),
+        React.createElement('button', {
+          type: 'button',
+          'data-ll-bb-settle': 'true',
+          onClick: function() {
+            sfxLogiclClick();
+            setCircuit(function(prev) { return LL_BREADBOARD.runUntilSettled(prev, 24, { advanceClock: false }); });
+          },
+          className: 'px-3 py-2 rounded-xl text-xs font-black border cursor-pointer',
+          style: btnStyle(false)
+        }, 'Settle Circuit'),
+        React.createElement('button', {
+          type: 'button',
+          'data-ll-bb-reset': 'true',
+          onClick: function() {
+            sfxLogiclClick();
+            setAutoRun(false);
+            setCircuit(LL_BREADBOARD.createCircuit(circuit.templateId));
+          },
+          className: 'px-3 py-2 rounded-xl text-xs font-black border cursor-pointer',
+          style: btnStyle(false)
+        }, 'Reset')
+      ),
+
+      // Interactive Breadboard Schematic SVG + 7-Segment Display
+      React.createElement('div', { className: 'grid grid-cols-1 lg:grid-cols-12 gap-3 items-start' },
+        React.createElement('div', { className: seg7Nodes.length ? 'lg:col-span-9' : 'lg:col-span-12' },
+          React.createElement('svg', {
+            viewBox: '0 0 700 265',
+            role: 'img',
+            'aria-labelledby': 'll-bb-heading ll-bb-status',
+            className: 'w-full rounded-xl border',
+            style: { background: isContrast ? '#000000' : '#0f172a', borderColor: llBorder, display: 'block' }
+          },
+            // Wires between visible nodes
+            visibleNodes.map(function(dst) {
+              return (dst.inputs || []).map(function(srcId, pi) {
+                if (!srcId || !byId[srcId]) return null;
+                var src = byId[srcId];
+                var sx = src.hidden ? Math.max(40, dst.x - 65) : (src.x + 28);
+                var sy = src.hidden ? dst.y : src.y;
+                var dx = dst.x - 28;
+                var dy = dst.y + (dst.inputs.length > 1 ? ((pi - (dst.inputs.length - 1) / 2) * 14) : 0);
+                var midX = (sx + dx) / 2;
+                var hi = !!src.value;
+                return React.createElement('path', {
+                  key: dst.id + '-' + pi + '-' + srcId,
+                  d: 'M ' + sx + ' ' + sy + ' L ' + midX + ' ' + sy + ' L ' + midX + ' ' + dy + ' L ' + dx + ' ' + dy,
+                  fill: 'none',
+                  stroke: isContrast ? (hi ? '#00ff00' : '#ffff00') : (hi ? '#34d399' : '#64748b'),
+                  strokeWidth: hi ? 2.6 : 1.5,
+                  strokeDasharray: hi ? undefined : '5 4'
+                });
+              });
+            }),
+            // Nodes
+            visibleNodes.map(function(nd) {
+              var hi = !!nd.value;
+              var isSwitch = nd.type === 'INPUT' || nd.type === 'CLOCK';
+              var fill = isContrast ? '#000000' : (nd.type === 'LED' ? (hi ? '#16a34a' : '#334155') : (isSwitch ? (hi ? '#065f46' : '#1e293b') : '#1e1b4b'));
+              var stroke = isContrast ? (hi ? '#00ff00' : '#ffff00') : (hi ? '#4ade80' : '#818cf8');
+              return React.createElement('g', {
+                key: nd.id,
+                transform: 'translate(' + nd.x + ',' + nd.y + ')',
+                style: isSwitch ? { cursor: 'pointer' } : undefined,
+                onClick: isSwitch ? function() {
+                  sfxLogiclClick();
+                  setCircuit(function(prev) { return LL_BREADBOARD.toggleInput(prev, nd.id); });
+                } : undefined
+              },
+                nd.type === 'LED'
+                  ? React.createElement('circle', { r: 18, fill: fill, stroke: stroke, strokeWidth: 2.4 })
+                  : React.createElement('rect', { x: -30, y: -19, width: 60, height: 38, rx: 8, fill: fill, stroke: stroke, strokeWidth: 2 }),
+                React.createElement('text', {
+                  y: -2, textAnchor: 'middle', fill: isContrast ? '#ffff00' : '#f8fafc', fontSize: 10, fontWeight: 800, fontFamily: 'monospace'
+                }, nd.label.slice(0, 9)),
+                React.createElement('text', {
+                  y: 12, textAnchor: 'middle', fill: isContrast ? (hi ? '#00ff00' : '#ffff00') : (hi ? '#86efac' : '#cbd5e1'), fontSize: 10, fontWeight: 700, fontFamily: 'monospace'
+                }, nd.type === 'SEG7' && nd.seg7 ? ('HEX ' + nd.seg7.digit) : (nd.type + ':' + (hi ? '1' : '0')))
+              );
+            })
+          )
+        ),
+        // 7-Segment LED Readout Card when present
+        seg7Nodes.length > 0 && React.createElement('div', {
+          className: 'lg:col-span-3 p-3 rounded-xl border flex flex-col items-center justify-center',
+          'data-ll-bb-seg7': seg7Nodes[0].seg7 ? seg7Nodes[0].seg7.digit : '0',
+          style: { background: isContrast ? '#000000' : '#020617', borderColor: llBorder }
+        },
+          (function() {
+            var seg = (seg7Nodes[0].seg7 && seg7Nodes[0].seg7.segments) || [1,1,1,1,1,1,0];
+            var onCol = isContrast ? '#00ff00' : '#34d399';
+            var offCol = isContrast ? '#333300' : '#1e293b';
+            return React.createElement(React.Fragment, null,
+              React.createElement('div', { id: 'll-bb-seg7-title', className: 'text-xs font-black mb-1', style: { color: isContrast ? '#ffff00' : '#94a3b8' } }, '7-SEGMENT DISPLAY'),
+              React.createElement('svg', { viewBox: '0 0 80 120', width: 76, height: 114, role: 'img', 'aria-labelledby': 'll-bb-seg7-title ll-bb-seg7-val' },
+                React.createElement('rect', { x: 16, y: 8, width: 48, height: 9, rx: 4, fill: seg[0] ? onCol : offCol }),
+                React.createElement('rect', { x: 60, y: 17, width: 9, height: 40, rx: 4, fill: seg[1] ? onCol : offCol }),
+                React.createElement('rect', { x: 60, y: 63, width: 9, height: 40, rx: 4, fill: seg[2] ? onCol : offCol }),
+                React.createElement('rect', { x: 16, y: 103, width: 48, height: 9, rx: 4, fill: seg[3] ? onCol : offCol }),
+                React.createElement('rect', { x: 11, y: 63, width: 9, height: 40, rx: 4, fill: seg[4] ? onCol : offCol }),
+                React.createElement('rect', { x: 11, y: 17, width: 9, height: 40, rx: 4, fill: seg[5] ? onCol : offCol }),
+                React.createElement('rect', { x: 16, y: 55, width: 48, height: 9, rx: 4, fill: seg[6] ? onCol : offCol })
+              ),
+              React.createElement('div', { id: 'll-bb-seg7-val', className: 'text-xs font-mono font-black mt-1', style: { color: onCol } }, 'HEX ' + (seg7Nodes[0].seg7 ? seg7Nodes[0].seg7.digit : '0') + ' (dec ' + (seg7Nodes[0].seg7 ? seg7Nodes[0].seg7.value : 0) + ')')
+            );
+          })()
+        )
+      ),
+
+      // Wireable Node Editor Bar
+      React.createElement('div', { className: 'flex flex-wrap items-center gap-2 p-3 rounded-xl border', style: { borderColor: llBorder } },
+        React.createElement('label', { className: 'text-xs font-black flex items-center gap-1.5', style: { color: llMuted } },
+          'Add Node:',
+          React.createElement('select', {
+            value: addType,
+            onChange: function(e) { setAddType(e.target.value); },
+            className: 'px-2 py-1.5 rounded-lg border text-xs font-bold',
+            style: { minHeight: 44, background: llCardBg, color: llInk, borderColor: llBorder }
+          }, LL_BREADBOARD.ALL_TYPES.map(function(tp) { return React.createElement('option', { key: tp, value: tp }, tp); }))
+        ),
+        React.createElement('button', {
+          type: 'button',
+          'data-ll-bb-add': 'true',
+          onClick: function() {
+            sfxLogiclClick();
+            setCircuit(function(prev) { return LL_BREADBOARD.addNode(prev, { type: addType }); });
+          },
+          className: 'px-3 py-2 rounded-xl text-xs font-black border cursor-pointer',
+          style: btnStyle(false)
+        }, '+ Add ' + addType),
+        React.createElement('label', { className: 'text-xs font-black flex items-center gap-1.5', style: { color: llMuted } },
+          'Wire From:',
+          React.createElement('select', {
+            value: wireSrc,
+            onChange: function(e) { setWireSrc(e.target.value); },
+            className: 'px-2 py-1.5 rounded-lg border text-xs font-bold',
+            style: { minHeight: 44, background: llCardBg, color: llInk, borderColor: llBorder }
+          }, [React.createElement('option', { key: '', value: '' }, '-- source --')].concat(visibleNodes.map(function(n) { return React.createElement('option', { key: n.id, value: n.id }, n.label + ' (' + n.id + ')'); })))
+        ),
+        React.createElement('label', { className: 'text-xs font-black flex items-center gap-1.5', style: { color: llMuted } },
+          'To:',
+          React.createElement('select', {
+            value: wireDst,
+            onChange: function(e) { setWireDst(e.target.value); },
+            className: 'px-2 py-1.5 rounded-lg border text-xs font-bold',
+            style: { minHeight: 44, background: llCardBg, color: llInk, borderColor: llBorder }
+          }, [React.createElement('option', { key: '', value: '' }, '-- target --')].concat(wireableTargets.map(function(n) { return React.createElement('option', { key: n.id, value: n.id }, n.label + ' (' + n.id + ')'); })))
+        ),
+        React.createElement('label', { className: 'text-xs font-black flex items-center gap-1.5', style: { color: llMuted } },
+          'Pin:',
+          React.createElement('select', {
+            value: wirePin,
+            onChange: function(e) { setWirePin(Number(e.target.value) || 0); },
+            className: 'px-2 py-1.5 rounded-lg border text-xs font-bold',
+            style: { minHeight: 44, background: llCardBg, color: llInk, borderColor: llBorder }
+          }, [0, 1, 2, 3].map(function(p) { return React.createElement('option', { key: p, value: p }, 'In ' + p); }))
+        ),
+        React.createElement('button', {
+          type: 'button',
+          'data-ll-bb-connect': 'true',
+          disabled: !wireSrc || !wireDst,
+          onClick: function() {
+            if (!wireSrc || !wireDst) return;
+            sfxLogiclClick();
+            setCircuit(function(prev) { return LL_BREADBOARD.connectWire(prev, wireSrc, wireDst, wirePin); });
+          },
+          className: 'px-3 py-2 rounded-xl text-xs font-black border cursor-pointer disabled:opacity-50',
+          style: btnStyle(false)
+        }, 'Connect Wire')
+      ),
+
+      // HiDPI Multi-Channel Logic Timing Diagram Canvas
+      React.createElement('div', { className: 'rounded-xl overflow-hidden border', style: { borderColor: llBorder } },
+        React.createElement('canvas', {
+          ref: waveCanvasRef,
+          'data-ll-bb-timing': 'true',
+          role: 'img',
+          'aria-labelledby': 'll-bb-heading ll-bb-desc',
+          style: { width: '100%', height: '180px', display: 'block' }
+        })
+      )
+    );
+  }
+
   // WCAG 4.1.3: Status live region for dynamic content announcements
   (function() {
     if (document.getElementById('allo-live-logiclab')) return;
@@ -2238,8 +3305,10 @@ window.StemLab = window.StemLab || {
     desc: 'Propositional Logic, Proofs & Reasoning',
     color: 'violet',
     category: 'math',
+    themeMode: 'native',
     _engine: LOGICLAB_ENGINE,
     _visuals: LL_VIS,
+    _breadboard: LL_BREADBOARD,
     questHooks: [
       { id: 'build_truth_table', label: 'Build a truth table for a logical expression', icon: '\uD83D\uDCCB', check: function(d) { return d.expression && d.expression !== 'P \u2192 Q'; }, progress: function(d) { return d.expression && d.expression !== 'P \u2192 Q' ? 'Built!' : 'Modify the expression'; } },
       { id: 'complete_challenge', label: 'Complete a logic challenge', icon: '\uD83C\uDFAF', check: function(d) { return _solvedProofCount(d) >= 1; }, progress: function(d) { return _solvedProofCount(d) >= 1 ? 'Done!' : 'Not yet'; } },
@@ -2321,10 +3390,13 @@ window.StemLab = window.StemLab || {
           if (_llCanvasRef.current) {
             try {
               if (_llCanvasRef.current._ttAnim) cancelAnimationFrame(_llCanvasRef.current._ttAnim);
+              if (_llCanvasRef.current._ttStepTimer) clearTimeout(_llCanvasRef.current._ttStepTimer);
               if (_llCanvasRef.current._ttRO) _llCanvasRef.current._ttRO.disconnect();
               if (_llCanvasRef.current._ttMqOff) _llCanvasRef.current._ttMqOff();
+              if (_llCanvasRef.current._ttVisOff) _llCanvasRef.current._ttVisOff();
             } catch (e) {}
             _llCanvasRef.current._ttAnim = null;
+            _llCanvasRef.current._ttStepTimer = null;
             _llCanvasRef.current._ttRO = null;
             _llCanvasRef.current._ttInit = false;
             _llCanvasRef.current = null;
@@ -6090,7 +7162,7 @@ window.StemLab = window.StemLab || {
 
             // ═══ MODE 4: LOGIC GATES & KARNAUGH MAP SIMPLIFIER ═══
             mode === 'gates' && (function() {
-              var gatesSubMode = d.gatesSubMode === 'kmap' ? 'kmap' : (d.gatesSubMode === 'circuit' ? 'circuit' : 'sim');
+              var gatesSubMode = d.gatesSubMode === 'kmap' ? 'kmap' : (d.gatesSubMode === 'circuit' ? 'circuit' : (d.gatesSubMode === 'breadboard' ? 'breadboard' : 'sim'));
               var kmapVars = (Array.isArray(d.kmapVars) && (d.kmapVars.length === 2 || d.kmapVars.length === 3)) ? d.kmapVars : ['P', 'Q'];
               var kmapTotal = kmapVars.length === 3 ? 8 : 4;
               var kmapMinterms = (Array.isArray(d.kmapMinterms) && d.kmapMinterms.length === kmapTotal)
@@ -6135,16 +7207,36 @@ window.StemLab = window.StemLab || {
                       onClick: function() { sfxLogiclClick(); upd({ gatesSubMode: 'circuit' }); },
                       className: "px-3.5 py-2 rounded-xl text-xs font-black border cursor-pointer transition-all " + (gatesSubMode === 'circuit' ? "bg-sky-800 text-white border-sky-900" : "bg-sky-50 text-sky-900 border-sky-300 hover:bg-sky-100"),
                       style: isContrast ? (gatesSubMode === 'circuit' ? { background: '#00ff00', color: '#000000', borderColor: '#00ff00' } : { background: '#000000', color: '#ffff00', borderColor: '#ffff00' }) : undefined
-                    }, t('stem.logiclab.circuit_subtab', "\uD83D\uDD0C Formula Circuit"))
+                    }, t('stem.logiclab.circuit_subtab', "\uD83D\uDD0C Formula Circuit")),
+                    React.createElement("button", {
+                      type: "button",
+                      "aria-pressed": gatesSubMode === 'breadboard',
+                      onClick: function() { sfxLogiclClick(); upd({ gatesSubMode: 'breadboard' }); },
+                      className: "px-3.5 py-2 rounded-xl text-xs font-black border cursor-pointer transition-all " + (gatesSubMode === 'breadboard' ? "bg-indigo-700 text-white border-indigo-800" : "bg-indigo-50 text-indigo-900 border-indigo-300 hover:bg-indigo-100"),
+                      style: Object.assign({ minHeight: 44 }, isContrast ? (gatesSubMode === 'breadboard' ? { background: '#00ff00', color: '#000000', borderColor: '#00ff00' } : { background: '#000000', color: '#ffff00', borderColor: '#ffff00' }) : {})
+                    }, "Digital Breadboard")
                   ),
                   React.createElement("span", { className: "text-xs font-bold", style: { color: llMuted } },
                     gatesSubMode === 'kmap'
                       ? t('stem.logiclab.kmap_mode_summary', "{n}-Variable Gray-Code K-Map").replace('{n}', kmapVars.length)
                       : (gatesSubMode === 'circuit'
                         ? t('stem.logiclab.circuit_mode_summary', "Circuit for: {expr}").replace('{expr}', expr || '')
-                        : t('stem.logiclab.gate_mode_summary', "Active Gate: {gate}").replace('{gate}', gateType))
+                        : (gatesSubMode === 'breadboard'
+                          ? "Sequential Multi-Gate Breadboard & Timing Diagram"
+                          : t('stem.logiclab.gate_mode_summary', "Active Gate: {gate}").replace('{gate}', gateType)))
                   )
                 ),
+
+                gatesSubMode === 'breadboard' && React.createElement(LlBreadboardWorkspace, {
+                  React: React,
+                  isDark: isDark,
+                  isContrast: isContrast,
+                  llCardBg: llCardBg,
+                  llInk: llInk,
+                  llMuted: llMuted,
+                  llBorder: llBorder,
+                  reduceMotion: reduceMotion
+                }),
 
                 // \u2500\u2500 FORMULA CIRCUIT: the current formula wired as gates, driven by input switches \u2500\u2500
                 gatesSubMode === 'circuit' && (function() {
@@ -7052,9 +8144,12 @@ window.StemLab = window.StemLab || {
                       var prevCv = _llCanvasRef.current;
                       if (prevCv) {
                         if (prevCv._ttAnim) cancelAnimationFrame(prevCv._ttAnim);
+                        if (prevCv._ttStepTimer) clearTimeout(prevCv._ttStepTimer);
                         if (prevCv._ttRO) prevCv._ttRO.disconnect();
                         if (prevCv._ttMqOff) { prevCv._ttMqOff(); prevCv._ttMqOff = null; }
+                        if (prevCv._ttVisOff) { prevCv._ttVisOff(); prevCv._ttVisOff = null; }
                         prevCv._ttAnim = null;
+                        prevCv._ttStepTimer = null;
                         prevCv._ttRO = null;
                         prevCv._ttInit = false;
                       }
@@ -7068,8 +8163,16 @@ window.StemLab = window.StemLab || {
                     if (!c2) return;
                     var W = cvEl.offsetWidth || 600;
                     var H = cvEl.offsetHeight || 180;
-                    cvEl.width = W * 2; cvEl.height = H * 2;
-                    c2.scale(2, 2);
+                    function syncTtCanvas() {
+                      W = cvEl.offsetWidth || 600;
+                      H = cvEl.offsetHeight || 180;
+                      var dpr = Math.min(Math.max((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 1), 2.5);
+                      cvEl.width = Math.round(W * dpr);
+                      cvEl.height = Math.round(H * dpr);
+                      if (typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+                      else if (typeof c2.scale === 'function') c2.scale(dpr, dpr);
+                    }
+                    syncTtCanvas();
                     var start = performance.now();
                     // Reduced motion is read live: a change of the OS setting stops or restarts the loop.
                     var _ttMq = null;
@@ -7082,6 +8185,7 @@ window.StemLab = window.StemLab || {
                       reducedMotion = nv;
                       lastFrameKey = '';
                       if (cvEl._ttAnim) { cancelAnimationFrame(cvEl._ttAnim); cvEl._ttAnim = null; }
+                      if (cvEl._ttStepTimer) { clearTimeout(cvEl._ttStepTimer); cvEl._ttStepTimer = null; }
                       if (cvEl.isConnected) drawTt();
                     };
                     if (_ttMq) { if (typeof _ttMq.addEventListener === 'function') _ttMq.addEventListener('change', onTtMotion); else if (typeof _ttMq.addListener === 'function') _ttMq.addListener(onTtMotion); }
@@ -7090,6 +8194,19 @@ window.StemLab = window.StemLab || {
                       try { if (typeof _ttMq.removeEventListener === 'function') _ttMq.removeEventListener('change', onTtMotion); else if (typeof _ttMq.removeListener === 'function') _ttMq.removeListener(onTtMotion); } catch (e) {}
                       _ttMq = null;
                     };
+                    var onTtVis = function() {
+                      if (typeof document !== 'undefined' && document.hidden) {
+                        if (cvEl._ttAnim) { cancelAnimationFrame(cvEl._ttAnim); cvEl._ttAnim = null; }
+                        if (cvEl._ttStepTimer) { clearTimeout(cvEl._ttStepTimer); cvEl._ttStepTimer = null; }
+                      } else if (cvEl.isConnected && !reducedMotion) {
+                        lastFrameKey = '';
+                        drawTt();
+                      }
+                    };
+                    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+                      document.addEventListener('visibilitychange', onTtVis);
+                      cvEl._ttVisOff = function() { try { document.removeEventListener('visibilitychange', onTtVis); } catch (e) {} };
+                    }
                     var lastFrameKey = '';
                     var ops = [
                       { name: 'AND', sym: '\u2227', fn: function(a,b){return a&&b;}, color: '#38bdf8' },
@@ -7410,14 +8527,25 @@ window.StemLab = window.StemLab || {
                       c2.fillRect(8, noteTop, W - 16, noteLines.length * 16 + 4);
                       c2.fillStyle = hc ? '#ffff00' : '#c4b5fd'; c2.textAlign = 'center';
                       for (var nl = 0; nl < noteLines.length; nl++) c2.fillText(noteLines[nl], W / 2, noteTop + 13 + nl * 16);
-                      if (!reducedMotion) cvEl._ttAnim = requestAnimationFrame(drawTt);
+                      // On-demand step scheduler: avoids burning 60fps rAF over 4 static truth-table rows and pauses when hidden
+                      if (!reducedMotion && !(typeof document !== 'undefined' && document.hidden)) {
+                        cvEl._ttAnim = requestAnimationFrame(function() {
+                          cvEl._ttAnim = null;
+                          if (!cvEl.isConnected || reducedMotion || (typeof document !== 'undefined' && document.hidden)) return;
+                          if (cvEl._ttStepTimer) clearTimeout(cvEl._ttStepTimer);
+                          cvEl._ttStepTimer = setTimeout(function() {
+                            cvEl._ttStepTimer = null;
+                            if (!cvEl.isConnected || reducedMotion || (typeof document !== 'undefined' && document.hidden)) return;
+                            drawTt();
+                          }, 950);
+                        });
+                      }
                     }
                     drawTt();
                     var ro = new ResizeObserver(function() {
-                      W = cvEl.offsetWidth || 600; H = cvEl.offsetHeight || 180;
-                      cvEl.width = W * 2; cvEl.height = H * 2; c2.scale(2, 2);
+                      syncTtCanvas();
                       lastFrameKey = '';
-                      if (reducedMotion) drawTt();
+                      drawTt();
                     });
                     cvEl._ttRO = ro;
                     ro.observe(cvEl);

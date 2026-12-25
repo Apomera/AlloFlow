@@ -12199,8 +12199,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('span', null, h('span', { style: { color: '#7dd3fc' } }, '\u25CF'), t('stem.migration.light_blue_slow_wind', ' Light blue = slow wind')),
               h('span', null, h('span', { style: { color: 'var(--allo-stem-text, #ffffff)' } }, '\u25CF'), t('stem.migration.white_moderate_wind', ' White = moderate wind')),
               h('span', null, h('span', { style: { color: '#fbbf24' } }, '\u25CF'), t('stem.migration.yellow_fast_wind', ' Yellow = fast wind')),
-              h('span', null, h('span', { style: { color: '#22c55e', fontSize: '8px' } }, '\u25CF'), t('stem.migration.green_zone_upwash_rising_air', ' Green zone = upwash (rising air)')),
-              h('span', null, h('span', { style: { color: '#ef4444', fontSize: '8px' } }, '\u25CF'), t('stem.migration.red_zone_downwash_sinking_air', ' Red zone = downwash (sinking air)'))
+              h('span', null, h('span', { style: { color: '#22c55e', fontSize: '0.75rem' } }, '\u25CF'), t('stem.migration.green_zone_upwash_rising_air', ' Green zone = upwash (rising air)')),
+              h('span', null, h('span', { style: { color: '#ef4444', fontSize: '0.75rem' } }, '\u25CF'), t('stem.migration.red_zone_downwash_sinking_air', ' Red zone = downwash (sinking air)'))
             )
           )
         );

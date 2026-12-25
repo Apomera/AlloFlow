@@ -693,7 +693,7 @@
   .rh-round-arrow{padding-right:9px;}
 }
 [data-raptor-flight-setup]{background:linear-gradient(125deg,#122937,#0e1b2d 68%)!important;border-color:#426274!important;}
-.rh-launch{display:grid;grid-template-columns:minmax(min(100%,260px),1fr) minmax(0,1.45fr);gap:12px 22px;align-items:center;padding-bottom:18px;margin-bottom:16px;border-bottom:1px solid #426274;scroll-margin-block-start:12px;}
+.rh-launch{display:grid;grid-template-columns:minmax(min(100%,240px),1fr) minmax(0,1.55fr);gap:10px 16px;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #426274;scroll-margin-block-start:12px;}
 .rh-launch-art{position:relative;overflow:hidden;grid-row:1/4;align-self:stretch;border-radius:14px;border:1px solid #577784;background:#193547;}
 .rh-launch-art svg{position:absolute;inset:0;}
 .rh-launch-art .rh-portrait-horizon,.rh-launch-art .rh-portrait,.rh-launch-art .rh-portrait-tip,.rh-launch-art .rh-portrait-switch{display:none;}
@@ -1352,8 +1352,15 @@
     '@media(prefers-reduced-motion:reduce){.rh-flight-attitude-horizon{transition:none;}.rh-flight-recorder[data-replay=\"true\"] .rh-flight-recorder-item{animation:none!important;opacity:1;transform:none;}}',
     '.rh-flight-attitude{position:absolute;z-index:13;top:150px;left:10px;display:inline-flex;align-items:center;gap:6px;min-height:24px;max-width:46%;padding:4px 7px;border:1px solid rgba(125,211,252,.48);border-radius:7px;background:rgba(2,6,23,.76);color:#cbd5e1;font:800 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.03em;box-shadow:0 4px 12px rgba(0,0,0,.2);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.rh-flight-attitude::before{content:"ATT";color:#67e8f9;font:900 8px/1 ui-sans-serif,system-ui;letter-spacing:.08em;}.rh-flight-attitude-track{position:relative;flex:0 0 45px;width:45px;height:15px;overflow:hidden;border:1px solid rgba(148,163,184,.62);border-radius:4px;background:linear-gradient(180deg,rgba(8,47,73,.72) 0 49%,rgba(120,53,15,.38) 50% 100%);}.rh-flight-attitude-track::before{content:"";position:absolute;left:4px;right:4px;top:50%;border-top:1px solid rgba(248,250,252,.82);box-shadow:0 0 3px rgba(0,0,0,.8);}.rh-flight-attitude-horizon{position:absolute;left:5px;right:5px;top:50%;height:2px;border-radius:99px;background:#fef3c7;box-shadow:0 0 5px rgba(251,191,36,.75);transform:translateY(0) rotate(0deg);transform-origin:center;transition:transform .16s linear,background-color .16s linear;}.rh-flight-attitude-value{min-width:78px;color:#e2e8f0;font:800 8px/1 ui-monospace,Menlo,monospace;text-align:left;white-space:nowrap;}.rh-flight-attitude[data-attitude-state="climb"]{border-color:rgba(74,222,128,.72);color:#dcfce7;}.rh-flight-attitude[data-attitude-state="dive"]{border-color:rgba(248,113,113,.78);color:#fee2e2;}.rh-flight-attitude[data-attitude-state="bank"]{border-color:rgba(251,191,36,.72);color:#fef3c7;}.rh-flight-attitude[data-attitude-state="climb"] .rh-flight-attitude-horizon{background:#4ade80;}.rh-flight-attitude[data-attitude-state="dive"] .rh-flight-attitude-horizon{background:#f87171;}.rh-flight-attitude[data-attitude-state="bank"] .rh-flight-attitude-horizon{background:#fbbf24;}',
     '@media(max-width:760px){.rh-flight-attitude{top:150px;max-width:calc(50% - 12px);}.rh-flight-attitude-value{min-width:68px;}}@media(max-width:430px){.rh-flight-attitude{top:154px;max-width:calc(50% - 10px);font-size:7px;letter-spacing:0;}.rh-flight-attitude::before{font-size:7px;}.rh-flight-attitude-track{flex-basis:38px;width:38px;height:14px;}.rh-flight-attitude-value{min-width:60px;font-size:7px;}}',
-    '[data-raptor-sim-shell="true"]{overflow:hidden;}',
-    '[data-raptor-flight-stage="true"]{position:relative;isolation:isolate;height:clamp(460px,62vh,760px);min-height:460px;background:linear-gradient(180deg,#0c4a6e,#0f172a);}',
+    '[data-raptor-sim-shell="true"]{overflow:hidden;scroll-margin-top:64px;}',
+    '[data-raptor-flight-stage="true"]{position:relative;isolation:isolate;height:clamp(320px,56vh,660px);min-height:320px;scroll-margin-top:64px;background:linear-gradient(180deg,#0c4a6e,#0f172a);}',
+    '@media(max-width:760px),(max-height:800px){[data-raptor-flight-stage="true"]{height:clamp(260px,46vh,420px);min-height:260px;}}',
+    '[data-raptor-active-section="hunt"][data-raptor-flight-active="true"] .rh-section-intro{padding:6px 10px;gap:6px;}[data-raptor-active-section="hunt"][data-raptor-flight-active="true"] .rh-section-intro-copy,[data-raptor-active-section="hunt"][data-raptor-flight-active="true"] .rh-section-visited,[data-raptor-active-section="hunt"][data-raptor-flight-active="true"] .rh-section-progress,[data-raptor-active-section="hunt"][data-raptor-flight-active="true"] .rh-section-progress-label{display:none;}',
+    '.rh-studio-drawer{border:1px solid rgba(100,116,139,.48);border-radius:12px;background:rgba(15,23,42,.58);padding:6px 12px;}',
+    '.rh-studio-drawer>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 2px;color:#e0f2fe;font:700 13px/1.35 ui-sans-serif,system-ui;cursor:pointer;list-style-position:inside;}',
+    '.rh-studio-drawer>summary:hover{color:#fde68a;}',
+    '.rh-studio-drawer>summary:focus-visible{outline:3px solid #67e8f9;outline-offset:2px;border-radius:8px;}',
+    '.rh-acuity-reconcile{border:1px solid rgba(56,189,248,.45);border-left:4px solid #38bdf8;border-radius:12px;background:linear-gradient(120deg,rgba(8,47,73,.65),rgba(15,23,42,.82));padding:12px 14px;color:#e2e8f0;}',
     '[data-raptor-sim-shell="true"],[data-raptor-flight-stage="true"]{min-width:0;max-width:100%;}[data-raptor-flight-stage="true"] canvas{touch-action:none;max-width:100%;}',
     '[data-raptor-flight-stage="true"] canvas:focus-visible{outline:3px solid #67e8f9!important;outline-offset:-5px!important;box-shadow:inset 0 0 0 6px rgba(8,47,73,.75);}',
     '.rh-flight-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(2,6,23,.96);border-top:1px solid #64748b;}',
@@ -1377,7 +1384,7 @@
     '.rh-flight-touch-hint{display:none;position:absolute;z-index:18;left:50%;bottom:22px;transform:translateX(-50%);align-items:center;gap:8px;padding:7px 10px;border:1px solid rgba(103,232,249,.58);border-radius:999px;background:rgba(2,6,23,.82);color:#ecfeff;box-shadow:0 8px 22px rgba(2,6,23,.28);font:900 9px/1 ui-sans-serif,system-ui;letter-spacing:.09em;text-transform:uppercase;pointer-events:none;white-space:nowrap;}.rh-flight-touch-hint::before{content:"↔";display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border:1px solid rgba(103,232,249,.72);border-radius:50%;color:#67e8f9;font:900 12px/1 ui-sans-serif,system-ui;}.rh-flight-touch-hint-detail{color:#bae6fd;font:700 8px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;text-transform:none;}.rh-flight-touch-hint[data-visible="true"]{display:inline-flex;}.rh-flight-touch-hint[data-visible="true"]::after{content:"";position:absolute;inset:-5px;border:1px solid rgba(103,232,249,.22);border-radius:inherit;animation:rhTouchHintPulse 2.2s ease-in-out infinite;}@keyframes rhTouchHintPulse{0%,100%{opacity:.25;transform:scale(.98);}50%{opacity:.7;transform:scale(1.02);}}',
     '@media(max-width:760px){.rh-flight-mission-hud{width:min(306px,64%);max-width:min(360px,64%);}.rh-flight-mission-route-step{font-size:6px;}}@media(max-width:430px){.rh-flight-mission-hud{right:7px;bottom:8px;width:calc(100% - 14px);max-width:calc(100% - 14px);padding:8px 9px;}.rh-flight-mission-route{gap:2px;}.rh-flight-mission-route-label{font-size:6px;}}',
     '@media(pointer:fine){.rh-flight-touch-hint{display:none!important;}}@media(prefers-reduced-motion:reduce){.rh-flight-touch-hint[data-visible="true"]::after{animation:none;}}',
-    '.rh-active-flight-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid #64748b;border-radius:12px;background:linear-gradient(100deg,rgba(15,23,42,.96),rgba(8,47,73,.78));}',
+    '.rh-active-flight-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;border:1px solid #64748b;border-radius:10px;background:linear-gradient(100deg,rgba(15,23,42,.96),rgba(8,47,73,.78));}',
     '.rh-flight-species-profile{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,2fr);gap:12px;align-items:center;margin-top:12px;padding:11px 12px;border:1px solid rgba(103,232,249,.48);border-radius:11px;background:linear-gradient(100deg,rgba(8,47,73,.52),rgba(15,23,42,.72));}',
     '.rh-flight-species-profile-head{display:flex;align-items:center;gap:10px;min-width:0;}',
     '.rh-flight-species-profile-emoji{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(251,191,36,.7);border-radius:10px;background:rgba(120,53,15,.5);font-size:23px;}',
@@ -3183,6 +3190,37 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       { name: 'Golden eagle', acuity: 5.5, fovea: 2, fieldDeg: 220, binocularDeg: 35, color: 'red' }
     ]
   };
+
+  // Reconciled visual-acuity evidence table distinguishing measured angular resolving power
+  // (cycles/degree vs human ~55-60 cpd, ~2.5-3x in top diurnal raptors) from popular "4-8x"
+  // summaries, foveal magnification, and relative in-sim zoom ordering.
+  var RAPTOR_VISION_ACUITY = (function() {
+    var HUMAN_CPD = 58;
+    var RECORDS = [
+      { id: 'human', name: 'Human', cyclesPerDeg: 58, resolvingRatioVsHuman: 1.0, foveae: 1, simScaleX: 1.0, note: 'Reference baseline (~55–60 cycles/deg in bright daylight).' },
+      { id: 'cat', name: 'Domestic cat', cyclesPerDeg: 8, resolvingRatioVsHuman: 0.14, foveae: 1, simScaleX: 0.4, note: 'Low daylight resolving power (~6–9 cpd); rod-rich night/motion specialist.' },
+      { id: 'greatHorned', name: 'Great Horned Owl', cyclesPerDeg: 28, resolvingRatioVsHuman: 0.48, foveae: 1, simScaleX: 2.0, note: '1 central fovea; trades daytime resolution for ~100x rod-rich low-light sensitivity.' },
+      { id: 'kestrel', name: 'American Kestrel', cyclesPerDeg: 46, resolvingRatioVsHuman: 0.79, foveae: 2, simScaleX: 2.0, note: '2 foveae (Gaffney & Hodos 2003); UV vole-urine trail hypothesis has weak optical support (Lind et al. 2013).' },
+      { id: 'redTail', name: 'Red-tailed Hawk', cyclesPerDeg: 85, resolvingRatioVsHuman: 1.5, foveae: 2, simScaleX: 4.0, note: '2 foveae; deep-fovea optical magnification + motion detection aid long-distance spotting.' },
+      { id: 'peregrine', name: 'Peregrine Falcon', cyclesPerDeg: 140, resolvingRatioVsHuman: 2.4, foveae: 2, simScaleX: 2.6, note: '2 foveae; ~2.4–2.6x human resolving power in bright daylight, paired with high-speed optic-flow tracking.' },
+      { id: 'eagle', name: 'Wedge-tailed / Golden Eagle', cyclesPerDeg: 142, resolvingRatioVsHuman: 2.5, foveae: 2, simScaleX: 5.5, note: 'Highest directly measured avian resolving power (~138–143 cpd, Reymond 1985; ~2.5–3x human, not a flat 8x).' }
+    ];
+    function reconcileSpecies(id) {
+      var match = RECORDS.filter(function(r) { return r.id === id; })[0] || RECORDS[5];
+      return Object.assign({}, match, {
+        humanBaselineCpd: HUMAN_CPD,
+        resolvingBandLabel: '2.5–3× human resolving power (cycles/deg)',
+        popularMythExplanation: 'Popular "4–8×" claims conflate angular resolving power (~2.5–3× human in cycles/deg) with deep-fovea optical magnification, contrast/motion detection, or eye-size ratios.'
+      });
+    }
+    return {
+      HUMAN_BASELINE_CPD: HUMAN_CPD,
+      RESOLVING_BAND_HUMAN_X: [2.4, 3.0],
+      RECORDS: RECORDS,
+      reconcileSpecies: reconcileSpecies
+    };
+  })();
+  if (typeof window !== 'undefined') window.__alloRaptorVisionAcuity = RAPTOR_VISION_ACUITY;
 
   // ── Flight Physics ──
   var FLIGHT_FACTS = {
@@ -8690,7 +8728,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       { category: '🏋 Heaviest flying eagle', record: 'Steller\'s sea eagle', value: '6-9 kg (13-20 lb)', notes: 'Largest eagle by mass. Coastal Asia.', source: 'BirdLife International' },
       { category: '🏋 Heaviest in flight', record: 'Andean condor', value: '11-15 kg (24-33 lb)', notes: 'Largest flying bird by mass + wingspan (3 m).', source: 'BirdLife International' },
       { category: '📏 Longest wingspan', record: 'Wandering albatross (not raptor) or Andean condor', value: '3.5 m / 11.5 ft', notes: 'Of raptors, Andean condor is longest at ~3 m.', source: 'Smithsonian' },
-      { category: '🔍 Best vision', record: 'Wedge-tailed eagle (or some falcons)', value: '8 cycles/degree (vs human 1-2)', notes: 'Highest documented visual acuity in nature. Likely peregrine ranks similar.', source: 'Various' },
+      { category: '🔍 Best vision', record: 'Wedge-tailed eagle (and large eagles / peregrines)', value: '~138–143 cycles/degree (vs human ~55–60 cpd; ~2.5–2.8× resolving power)', notes: 'Highest directly measured angular resolving power in nature (Reymond 1985). Popular "4–8×" claims conflate cycles/deg resolving power with deep-fovea magnification and long-distance motion detection.', source: 'Reymond 1985; Potier et al. 2020 (PMID 32654971)' },
       { category: '👶 Largest egg (raptor)', record: 'White-tailed sea eagle / Steller\'s sea eagle', value: '~75 mm × 60 mm', notes: 'Compare to chicken egg ~60 × 45 mm.', source: 'Various' },
       { category: '🛏 Most chicks per clutch', record: 'Snowy owl', value: 'Up to 11 in good lemming year', notes: 'Variable with prey abundance.', source: 'Various' },
       { category: '🌍 Longest migration', record: 'Steppe eagle', value: '~6,000 km one-way Mongolia → East Africa', notes: 'Annual one-way migration. Tracked via Argos.', source: 'Various' },
@@ -10500,15 +10538,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       },
       {
         title: 'Visual Acuity Comparison',
-        columns: ['Species', 'Acuity (cycles/deg)', 'vs Human', 'Foveas/eye'],
+        columns: ['Species', 'Resolving power (cycles/deg)', 'vs Human (cpd)', 'Foveae/eye & notes'],
         rows: [
-          ['Human', '1.5', '1×', '1'],
-          ['Cat', '5', '3.3×', '1'],
-          ['Dog', '4', '2.7×', '1'],
-          ['Most diurnal raptors', '3-4', '2-2.7×', '2'],
-          ['Wedge-tailed eagle', '8', '5.3×', '2'],
-          ['Peregrine falcon', '~7', '4.7×', '2'],
-          ['American kestrel', '~5', '3.3×', '1 (UV sensitive)']
+          ['Human (reference)', '~55–60', '1.0×', '1 (baseline)'],
+          ['Domestic cat', '~6–9', '~0.15–0.4×', '1 (low-light motion specialist)'],
+          ['Great horned owl', '~25–30', '~0.5× daylight', '1 (rod-rich; ~100× dim-light sensitivity)'],
+          ['American kestrel', '~46–50', '~0.8–1.0×', '2 (UV vole-trail claim debated, Lind et al. 2013)'],
+          ['Red-tailed hawk', '~75–90', '~1.5–2.0×', '2 (central + temporal foveae)'],
+          ['Peregrine falcon', '~130–145', '~2.4–2.6×', '2 (matches 2.6× chart; high-speed tracking)'],
+          ['Wedge-tailed / Golden eagle', '~138–143', '~2.5–3.0×', '2 (highest measured cpd; popular "4–8×" overstates cpd)']
         ]
       },
       {
@@ -14522,7 +14560,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var launchControl = explicitLaunch ? document.activeElement : null;
         if (revealFlightRef.current) {
           revealFlightRef.current = false;
-          canvas.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' });
+          var revealTarget = (canvas.closest && canvas.closest('[data-raptor-sim-shell]')) || canvas;
+          var scrollFlightIntoView = function() {
+            if (revealTarget && revealTarget.isConnected && revealTarget.scrollIntoView) {
+              revealTarget.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' });
+            }
+          };
+          scrollFlightIntoView();
+          if (typeof window !== 'undefined' && window.requestAnimationFrame) {
+            window.requestAnimationFrame(scrollFlightIntoView);
+          }
           var controls = canvas.closest('[data-raptor-sim-shell]').querySelector('[data-raptor-controls]');
           if (controls) controls.scrollTop = 0;
         }
@@ -17412,51 +17459,54 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             flightButtonPreference(),
             renderHuntModePicker(mission),
-            h('div', {
-              className: 'rh-flight-species-profile',
-              'data-raptor-selected-profile': 'true',
-              'data-raptor-flight-profile': setupSpecies.id,
-              role: 'group',
-              'aria-live': 'polite',
-              'aria-atomic': 'true',
-              'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_flight_profile', '{name} flight profile'), { name: setupSpecies.name })
-            },
-              h('div', { className: 'rh-flight-species-profile-head' },
-                h('span', { className: 'rh-flight-species-profile-emoji', 'aria-hidden': 'true' }, setupSpecies.emoji),
-                h('div', { className: 'min-w-0' },
-                  h('div', { className: 'rh-flight-species-profile-name' }, setupSpecies.name),
-                  h('span', { className: 'rh-flight-species-profile-style', title: setupSpecies.huntStyle || '' }, setupSpecies.huntStyle || 'Generalist hunting strategy')
+            h('details', { className: 'rh-studio-drawer mt-3', 'data-raptor-studio-drawer': 'flight-briefing' },
+              h('summary', { style: { minHeight: 44 } }, 'Flight profile, controls & mission route (' + setupSpecies.name + ')'),
+              h('div', {
+                className: 'rh-flight-species-profile',
+                'data-raptor-selected-profile': 'true',
+                'data-raptor-flight-profile': setupSpecies.id,
+                role: 'group',
+                'aria-live': 'polite',
+                'aria-atomic': 'true',
+                'aria-label': __alloFill(__alloT('stem.raptorhunt.a11y_flight_profile', '{name} flight profile'), { name: setupSpecies.name })
+              },
+                h('div', { className: 'rh-flight-species-profile-head' },
+                  h('span', { className: 'rh-flight-species-profile-emoji', 'aria-hidden': 'true' }, setupSpecies.emoji),
+                  h('div', { className: 'min-w-0' },
+                    h('div', { className: 'rh-flight-species-profile-name' }, setupSpecies.name),
+                    h('span', { className: 'rh-flight-species-profile-style', title: setupSpecies.huntStyle || '' }, setupSpecies.huntStyle || 'Generalist hunting strategy')
+                  )
+                ),
+                h('div', { className: 'rh-flight-species-profile-grid' },
+                  [
+                    ['Stoop', (setupSpecies.stoopMph || 0) + ' mph'],
+                    ['Span', (setupSpecies.wingspanM || 0) + ' m'],
+                    ['Acuity', (setupSpecies.visualAcuityX || 1) + 'x human']
+                  ].map(function(stat) {
+                    return h('div', { key: stat[0], className: 'rh-flight-species-profile-stat' },
+                      h('span', { className: 'rh-flight-species-profile-label' }, stat[0]),
+                      h('strong', { className: 'rh-flight-species-profile-value' }, stat[1])
+                    );
+                  })
                 )
               ),
-              h('div', { className: 'rh-flight-species-profile-grid' },
-                [
-                  ['Stoop', (setupSpecies.stoopMph || 0) + ' mph'],
-                  ['Span', (setupSpecies.wingspanM || 0) + ' m'],
-                  ['Acuity', (setupSpecies.visualAcuityX || 1) + 'x human']
-                ].map(function(stat) {
-                  return h('div', { key: stat[0], className: 'rh-flight-species-profile-stat' },
-                    h('span', { className: 'rh-flight-species-profile-label' }, stat[0]),
-                    h('strong', { className: 'rh-flight-species-profile-value' }, stat[1])
-                  );
-                })
-              )
-            ),
-            h('div', { className: 'mt-3 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-3 items-start' },
-              h('div', { className: 'bg-slate-950/65 border border-amber-500/50 rounded-lg p-3' },
-                h('div', { className: 'text-xs uppercase tracking-wider font-bold text-amber-300 mb-1' }, 'Objective'),
-                h('div', { className: 'text-sm text-slate-100 leading-relaxed' }, mission.objective),
-                mission.intro && h('div', { className: 'text-xs text-amber-100/80 mt-2 leading-relaxed' }, mission.intro)
-              ),
-              h('details', { className: 'bg-slate-950/65 border border-cyan-500/50 rounded-lg p-3 text-xs text-slate-200 lg:max-w-sm' },
-                h('summary', { className: 'font-bold text-cyan-200 cursor-pointer' }, 'Controls'),
-                h('div', { id: 'rh-flight-instructions', className: 'mt-2 leading-relaxed' },
-                  h('div', { className: 'font-mono text-amber-200 mb-1' }, raptorSchemeBindings(activeScheme).slice(0, 6).map(function(row) { return row.keys.join('/') + ' ' + row.label.toLowerCase(); }).join(' - ')),
-                  h('div', { className: 'font-mono text-amber-200 mb-2' }, raptorSchemeBindings(activeScheme).slice(6).map(function(row) { return row.keys[0] + ' ' + row.label.toLowerCase(); }).join(' - ') + ' - change presets in Settings'),
-                  h('div', { className: 'text-slate-300 mb-1', 'data-raptor-click-strike-hint': 'true' }, 'Click or tap prey within reach to strike. Pressing Strike a moment early still counts: the talons stay out for about half a second.')
+              h('div', { className: 'mt-3 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] gap-3 items-start' },
+                h('div', { className: 'bg-slate-950/65 border border-amber-500/50 rounded-lg p-3' },
+                  h('div', { className: 'text-xs uppercase tracking-wider font-bold text-amber-300 mb-1' }, 'Objective'),
+                  h('div', { className: 'text-sm text-slate-100 leading-relaxed' }, mission.objective),
+                  mission.intro && h('div', { className: 'text-xs text-amber-100/80 mt-2 leading-relaxed' }, mission.intro)
+                ),
+                h('details', { className: 'bg-slate-950/65 border border-cyan-500/50 rounded-lg p-3 text-xs text-slate-200 lg:max-w-sm' },
+                  h('summary', { className: 'font-bold text-cyan-200 cursor-pointer', style: { minHeight: 44, display: 'flex', alignItems: 'center' } }, 'Controls'),
+                  h('div', { id: 'rh-flight-instructions', className: 'mt-2 leading-relaxed' },
+                    h('div', { className: 'font-mono text-amber-200 mb-1' }, raptorSchemeBindings(activeScheme).slice(0, 6).map(function(row) { return row.keys.join('/') + ' ' + row.label.toLowerCase(); }).join(' - ')),
+                    h('div', { className: 'font-mono text-amber-200 mb-2' }, raptorSchemeBindings(activeScheme).slice(6).map(function(row) { return row.keys[0] + ' ' + row.label.toLowerCase(); }).join(' - ') + ' - change presets in Settings'),
+                    h('div', { className: 'text-slate-300 mb-1', 'data-raptor-click-strike-hint': 'true' }, 'Click or tap prey within reach to strike. Pressing Strike a moment early still counts: the talons stay out for about half a second.')
+                  )
                 )
-              )
+              ),
+              renderMissionRoutePreview(mission)
             ),
-            renderMissionRoutePreview(mission),
             h('div', { className: 'rh-launch-footer' },
               h('div', { className: 'flex gap-2 text-xs flex-wrap' },
                 h('span', { className: 'px-2 py-1 rounded bg-emerald-950/70 border border-emerald-500/60 text-emerald-100' }, 'Catches ' + allStats.catches),
@@ -36499,38 +36549,55 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }),
             h('div', { className: 'rh-vision-field-note' }, 'The full bar shows the field of view. The bright center marks the part seen by both eyes.')
           ),
-          // Key points
-          h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
-            VISION_FACTS.keyPoints.map(function(kp, i) {
-              return h('div', { key: i, className: 'bg-slate-800/40 border border-slate-700/50 rounded-lg p-3' },
-                h('div', { className: 'text-sm font-bold text-indigo-300 mb-1' }, kp.title),
-                h('div', { className: 'text-xs text-slate-200 leading-relaxed' }, kp.text)
-              );
-            })
+          // Scientific Acuity Reconciliation panel: resolving power (cycles/deg) vs popular 4-8x headlines & UV kestrel evidence
+          h('section', { className: 'rh-acuity-reconcile', 'data-raptor-acuity-reconciliation': 'true', 'aria-labelledby': 'rh-acuity-reconcile-title' },
+            h('div', { id: 'rh-acuity-reconcile-title', className: 'text-sm font-bold text-cyan-200 mb-1' }, 'Resolving Power (~2.5–3× Human) vs. Popular "4–8×" Headlines'),
+            h('p', { className: 'text-xs text-slate-200 leading-relaxed mb-2' },
+              'Measured angular resolving power in cycles per degree (cpd) reaches ~130–145 cpd in Peregrine Falcons (~2.4–2.6× human ~55–60 cpd) and ~138–143 cpd in Wedge-tailed/Golden Eagles (~2.5–3× human, Reymond 1985). Popular "4–8×" claims mix resolving power with deep-fovea optical magnification, contrast/motion detection, or relative simulation zoom scaling. Most diurnal raptors carry 2 foveae per eye, whereas owls carry 1 fovea and prioritize dim-light sensitivity.'
+            ),
+            h('p', { className: 'text-xs text-cyan-100/90 leading-relaxed' },
+              'Kestrel UV vision: While some diurnal birds detect near-UV wavelengths, Lind et al. (2013) found limited UV transmittance through raptor eyes and weak evidence that kestrels track vole urine trails purely by UV.'
+            )
           ),
-          // UV vision callout
-          h('div', { className: 'bg-violet-900/30 border border-violet-700/40 rounded-xl p-4' },
-            h('div', { className: 'flex items-start gap-3' },
-              h('div', { className: 'text-3xl' }, '🦅'),
-              h('div', null,
-                h('div', { className: 'text-sm font-bold text-violet-300 mb-1' }, __alloT('stem.raptorhunt.kestrels_see_vole_urine_trails_in_uv_l', 'Kestrels + UV vole trails — a famous, now-debated study')),
-                h('div', { className: 'text-xs text-violet-100/90 leading-relaxed' },
-                  __alloT('stem.raptorhunt.uv_evidence', 'An early study suggested that kestrels might locate voles by ultraviolet reflections from scent marks. Lind and colleagues tested the light reflected by vole urine and how much UV passes through raptor eyes. They found little support for that explanation. What else could reveal a vole in tall grass? (2013, PMID 23785106)')
+          // Progressive disclosure: group reference vision cards & top-down diagram in studio drawers
+          h('details', { className: 'rh-studio-drawer', 'data-raptor-studio-drawer': 'vision-principles' },
+            h('summary', { style: { minHeight: 44 } }, 'Vision principles & kestrel UV evidence (' + VISION_FACTS.keyPoints.length + ' notes)'),
+            h('div', { className: 'space-y-3 pt-2' },
+              h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
+                VISION_FACTS.keyPoints.map(function(kp, i) {
+                  return h('div', { key: i, className: 'bg-slate-800/40 border border-slate-700/50 rounded-lg p-3' },
+                    h('div', { className: 'text-sm font-bold text-indigo-300 mb-1' }, kp.title),
+                    h('div', { className: 'text-xs text-slate-200 leading-relaxed' }, kp.text)
+                  );
+                })
+              ),
+              // UV vision callout
+              h('div', { className: 'bg-violet-900/30 border border-violet-700/40 rounded-xl p-4' },
+                h('div', { className: 'flex items-start gap-3' },
+                  h('div', { className: 'text-3xl' }, '🦅'),
+                  h('div', null,
+                    h('div', { className: 'text-sm font-bold text-violet-300 mb-1' }, __alloT('stem.raptorhunt.kestrels_see_vole_urine_trails_in_uv_l', 'Kestrels + UV vole trails — a famous, now-debated study')),
+                    h('div', { className: 'text-xs text-violet-100/90 leading-relaxed' },
+                      __alloT('stem.raptorhunt.uv_evidence', 'An early study suggested that kestrels might locate voles by ultraviolet reflections from scent marks. Lind and colleagues tested the light reflected by vole urine and how much UV passes through raptor eyes. They found little support for that explanation. What else could reveal a vole in tall grass? (2013, PMID 23785106)')
+                    )
+                  )
                 )
               )
             )
           ),
 
-          // ── NEW v0.8: Visual-field SVG diagram ──
-          h('div', { className: 'bg-slate-900/40 border border-slate-700/40 rounded-xl p-4' },
+          // ── NEW v0.8: Visual-field SVG diagram (collapsible studio drawer) ──
+          h('details', { className: 'rh-studio-drawer', 'data-raptor-studio-drawer': 'vision-field-diagram' },
+            h('summary', { style: { minHeight: 44 } }, 'Top-down visual field geometry (Human vs. Hawk/Eagle vs. Owl)'),
+            h('div', { className: 'bg-slate-900/40 border border-slate-700/40 rounded-xl p-4 mt-2' },
             h('div', { className: 'text-sm font-bold text-indigo-300 mb-2' }, __alloT('stem.raptorhunt.visual_field_top_down_view', '🎯 Visual Field — Top-Down View')),
             h('div', { className: 'text-xs text-slate-400 mb-3 italic' }, __alloT('stem.raptorhunt.eye_view_zones', 'Each head faces the top of the page. Yellow shows what both eyes see, orange shows what one eye sees, and gray marks the blind spot. Angles are simplified model values.')),
             h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3' },
               // Helper to draw a head-from-above with field cones
               [
-                { label: __alloT('stem.raptorhunt.human', 'Human'), acuity: '1×', totalField: 180, binocular: 120, eyePosition: 'forward', color: 'slate' },
-                { label: __alloT('stem.raptorhunt.hawk_eagle', 'Hawk / Eagle'), acuity: '4-5×', totalField: 220, binocular: 35, eyePosition: 'lateral-forward', color: 'amber' },
-                { label: 'Owl', acuity: '2×', totalField: 110, binocular: 70, eyePosition: 'forward-flat', color: 'indigo' }
+                { label: __alloT('stem.raptorhunt.human', 'Human'), acuity: '1× (~58 cpd)', totalField: 180, binocular: 120, eyePosition: 'forward', color: 'slate' },
+                { label: __alloT('stem.raptorhunt.hawk_eagle', 'Hawk / Eagle'), acuity: '~2.5–3× cpd', totalField: 220, binocular: 35, eyePosition: 'lateral-forward', color: 'amber' },
+                { label: 'Owl', acuity: 'Low-light (1 fovea)', totalField: 110, binocular: 70, eyePosition: 'forward-flat', color: 'indigo' }
               ].map(function(v, i) {
                 // Compute SVG: head at (100,100) viewBox 200x180; bird is "looking up the screen" (north)
                 var headR = 30;
@@ -36603,6 +36670,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { className: 'text-xs text-slate-500 italic mt-2' },
               __alloT('stem.raptorhunt.hawk_eyes_are_set_on_the_sides_total_f', 'Hawk eyes are set on the sides — total field 220°, but binocular zone is just 35° (narrow forward overlap). Owls have eyes on the front of the face — total field only 110° but binocular zone 70° (twice that of hawks). Humans are intermediate. Tradeoff: wide field of view (hawk) vs deep binocular depth perception (owl).')
             )
+          )
           )
         );
       }
@@ -45219,16 +45287,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             )
           ),
-          h('div', { className: 'grid md:grid-cols-2 gap-3' },
-            RAPTOR_RECORDS.records.map(function(r, i) {
-              return h('div', { key: i, className: 'bg-slate-800/40 border border-yellow-700/30 rounded-lg p-3' },
-                h('div', { className: 'text-sm font-bold text-yellow-300 mb-1' }, r.category),
-                h('div', { className: 'text-sm text-amber-200 font-bold mb-1' }, '👑 ' + r.record),
-                h('div', { className: 'text-xs text-cyan-300 font-mono mb-1' }, '📐 ' + r.value),
-                h('div', { className: 'text-xs text-slate-200 leading-relaxed mb-1' }, r.notes),
-                h('div', { className: 'text-xs italic text-slate-500' }, '📚 ' + r.source)
-              );
-            })
+          h('details', { className: 'rh-studio-drawer', 'data-raptor-studio-drawer': 'records', open: true },
+            h('summary', { style: { minHeight: 44 } }, 'Browse all ' + RAPTOR_RECORDS.records.length + ' verified raptor superlatives'),
+            h('div', { className: 'grid md:grid-cols-2 gap-3 pt-2' },
+              RAPTOR_RECORDS.records.map(function(r, i) {
+                return h('div', { key: i, className: 'bg-slate-800/40 border border-yellow-700/30 rounded-lg p-3' },
+                  h('div', { className: 'text-sm font-bold text-yellow-300 mb-1' }, r.category),
+                  h('div', { className: 'text-sm text-amber-200 font-bold mb-1' }, '👑 ' + r.record),
+                  h('div', { className: 'text-xs text-cyan-300 font-mono mb-1' }, '📐 ' + r.value),
+                  h('div', { className: 'text-xs text-slate-200 leading-relaxed mb-1' }, r.notes),
+                  h('div', { className: 'text-xs italic text-slate-500' }, '📚 ' + r.source)
+                );
+              })
+            )
           )
         );
       }
@@ -49134,7 +49205,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       // RENDER: DATA TABLES (v0.46)
       // ────────────────────────────────────────────────────────
       function renderDataTables() {
-        return h('div',{className:'space-y-4'},h(RaptorSummaryStudy,{ translateStudy: __alloT,React:React,value:rh.summaryStudy,onChange:function(value){setRH({summaryStudy:value});}}),renderDataTablesReference());
+        return h('div',{className:'space-y-4'},
+          h(RaptorSummaryStudy,{ translateStudy: __alloT,React:React,value:rh.summaryStudy,onChange:function(value){setRH({summaryStudy:value});}}),
+          h('details',{className:'rh-studio-drawer','data-raptor-studio-drawer':'data-tables'},
+            h('summary',{style:{minHeight:44}},'Open reference data tables (' + DATA_TABLES.tables.length + ' tables)'),
+            h('div',{className:'pt-2'},renderDataTablesReference())
+          )
+        );
       }
       function renderDataTablesReference() {
         var tableIdx = rh.tableIdx == null ? 0 : rh.tableIdx;
@@ -51408,8 +51485,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
               {
                 id: 'mp5', topic: '👁 Acuity at distance',
-                problem: 'A human reads a newspaper headline at 25 feet. A red-tailed hawk has 4× human visual acuity. At what distance can the red-tail read the same headline?',
-                solution: 'Distance ratio scales linearly with acuity: 25 ft × 4 = 100 ft. (This is where the famous "red-tail reads a newspaper at 100 feet" claim comes from.) A golden eagle at 5.5× would read it at ~138 ft. A peregrine at 2.6× would read it at ~65 ft.'
+                problem: 'A human reads a headline at 25 feet (~55–60 cycles/deg). A peregrine falcon has ~2.6× human angular resolving power (~140 cycles/deg). At what distance can the peregrine resolve the same spacing?',
+                solution: 'Angular resolution distance scales linearly with resolving power: 25 ft × 2.6 = 65 ft. Large eagles (~2.5–3× measured resolving power, ~138–143 cpd) resolve it around 63–75 ft. Popular "4–8×" stories overstate measured cycles/deg resolving power by mixing in foveal magnification and motion detection.'
               },
               {
                 id: 'mp6', topic: '🐣 Population λ',
@@ -51510,8 +51587,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
               {
                 id: 'mp25', topic: '🔬 Acuity at Distance',
-                problem: 'A bald eagle has 5× human visual acuity. If a human can resolve a 5 cm object at 100 m, at what distance can the eagle resolve the same object?',
-                solution: 'Distance ratio scales with acuity: 100 × 5 = 500 m. The eagle can spot a 5 cm prey item from half a kilometer. For context: 5 cm is roughly the size of a vole. Eagle spotting a vole at 500m = soaring at altitude + scanning a wide territory simultaneously.'
+                problem: 'An eagle has ~2.5× human angular resolving power (~140 vs ~58 cycles/deg). If a human resolves a 5 cm object at 100 m, at what distance can the eagle resolve the same spatial detail?',
+                solution: 'Resolving distance scales with angular resolving power: 100 m × 2.5 = 250 m (up to ~300 m at 3×). Motion, contrast, and deep-fovea magnification let eagles detect larger or moving prey much farther away, which is why popular headlines often cite higher 4–8× numbers.'
               },
               {
                 id: 'mp26', topic: '📐 Glide Range Math',
@@ -52096,8 +52173,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ]
                 }
               ].map(function(group, gi) {
-                return h('details', { key: gi, className: 'bg-slate-800/40 rounded p-2' },
-                  h('summary', { className: 'text-xs font-bold text-amber-300 cursor-pointer' }, group.topic + ' (' + group.refs.length + ' sources)'),
+                return h('details', { key: gi, className: 'rh-studio-drawer bg-slate-800/40 rounded p-2' },
+                  h('summary', { className: 'text-xs font-bold text-amber-300 cursor-pointer', style: { minHeight: 44, display: 'flex', alignItems: 'center' } }, group.topic + ' (' + group.refs.length + ' sources)'),
                   h('div', { className: 'mt-2 space-y-2' },
                     group.refs.map(function(r, ri) {
                       return h('div', { key: ri, className: 'bg-slate-900/40 rounded p-2.5 border-l-2 border-amber-700/40' },
@@ -52157,7 +52234,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         setRH(function(cur) { return Object.assign({}, cur, { activeSection: 'hub', activeCategory: activeCategoryMeta ? activeCategoryMeta.id : null, sectionSearch: '' }); });
         rhAnnounce(activeCategoryMeta ? activeCategoryMeta.label + ' collection' : 'Hub');
       }
-      return h('div', { className: 'space-y-4 text-slate-200', 'data-raptorhunt-root': 'true', 'data-raptor-active-section': activeSection, role: 'region', 'aria-label': __alloT('stem.raptorhunt.raptor_hunt_tool', 'Raptor Hunt tool') },
+      return h('div', { className: 'space-y-4 text-slate-200', 'data-raptorhunt-root': 'true', 'data-raptor-active-section': activeSection, 'data-raptor-flight-active': flightSession ? 'true' : 'false', role: 'region', 'aria-label': __alloT('stem.raptorhunt.raptor_hunt_tool', 'Raptor Hunt tool') },
         // Category-aware navigation
         (function() {
           var activeCategoryId = rh.activeCategory || null;

@@ -1,4 +1,32 @@
 document.body.className='teacher';
+(function mountWave7Style(){
+ if(document.getElementById('studio-w7-css'))return;
+ const st=document.createElement('style');
+ st.id='studio-w7-css';
+ st.textContent=
+  '.mastery-heatmap{margin-top:20px}'+
+  '.heatmap-summary{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}'+
+  '.heatmap-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700;border:1px solid #8ea69c;background:#f4f7f5;color:#143832}'+
+  '.heatmap-pill[data-state="mastered"]{background:#d4efe0;border-color:#0e6452;color:#0b4236}'+
+  '.heatmap-pill[data-state="check1"]{background:#e4edfb;border-color:#2a5899;color:#173766}'+
+  '.heatmap-pill[data-state="practicing"]{background:#fff0d4;border-color:#a85814;color:#683307}'+
+  '.heatmap-strand{margin-top:14px}'+
+  '.heatmap-strand h4{margin:0 0 8px;font-size:15px;color:#174c42;text-transform:uppercase;letter-spacing:.05em}'+
+  '.heatmap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:8px}'+
+  '.heatmap-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;width:100%;min-height:66px;padding:10px 12px;text-align:left;border-radius:10px;border:1.5px solid #9bb0a7;background:#ffffff;color:#143832;font-size:15px;font-weight:650;cursor:pointer}'+
+  '.heatmap-tile:hover{border-color:#0c6053;background:#eef6f1}'+
+  '.heatmap-tile[data-mastery-state="mastered"]{background:#daf2e4;border-color:#0e6452;border-left-width:5px;color:#0b3f34}'+
+  '.heatmap-tile[data-mastery-state="check1"]{background:#e7f0fc;border-color:#2a5899;border-left-width:5px;color:#173766}'+
+  '.heatmap-tile[data-mastery-state="practicing"]{background:#fff3dc;border-color:#b25d15;border-left-width:5px;color:#643106}'+
+  '.heatmap-tile[aria-current="true"]{outline:3px solid #0c6053;outline-offset:1px}'+
+  '.heatmap-badge{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;opacity:.92}'+
+  '.three-session-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:12px 0}'+
+  '.three-session-card{background:#ffffff;border:1px solid #b5c7be;border-radius:12px;padding:14px}'+
+  '.three-session-card h4{margin:0 0 6px;font-size:16px;color:#124e45}'+
+  '.three-session-card p{margin:0;font-size:15px;line-height:1.45}'+
+  '@media(forced-colors:active){.heatmap-tile{border:2px solid ButtonText}.heatmap-tile[data-mastery-state="mastered"]{border-left-width:6px}}';
+ (document.head||document.documentElement).appendChild(st);
+})();
 let current=0,tab=0,step=0,promptIndex=0,repair=false,revision=0;
 const progress=data.map(ev.fresh);
 const names=['Find a start','Teach','Student files','Review results','Small group','Next steps','Reteach','Progress','Mixed review','Story lab'];
@@ -22,22 +50,124 @@ function render(){
   '<a class="link" href="'+(tab===9?storyLink(l.id):tab===8?mixBoardLink():tab===6&&p.round?projectPair(l,p.round.path):'Board.html#'+l.id+(p.formSet==='B'?'/b':''))+'" target="_blank" rel="noopener">Class board ↗</a>',
   button('Save record','t-download'),
   '<button type="button" class="more-tools" aria-expanded="false" aria-controls="more-actions" data-act="t-more">More ▾</button>',
-  '<div id="more-actions">'+button('Print guide','t-print')+
+  '<div id="more-actions">'+button('Export Results CSV','t-export-csv')+
+  button('Print guide','t-print')+
   button('Resume record','t-resume-click')+
   button('Clear session','t-reset')+'</div>',
   '<input id="resume" hidden type="file" accept=".json" data-chg="t-resume">');
  el('top').innerHTML='<div class="tools"><div><small>Teacher guide · '+l.strand+' · Series '+p.formSet+'</small><h1>'+l.title+'</h1></div><div class="lesson-tools"><div><label for="pick">Choose a lesson</label><select id="pick" data-chg="t-pick">'+choices(data.map((s,i)=>(i+1)+' · '+s.title),current)+'</select></div>'+seriesPicker(p)+'</div></div><nav aria-label="Studio">'+[0,1,9,2,3,6,4,8,7,5].map(i=>'<button type="button" '+(tab===i?'aria-current="page"':'')+' data-act="t-tab" data-arg="'+i+'">'+names[i]+'</button>').join('')+'</nav>';
  el('live').textContent='';
  el('view').innerHTML=[placement,teach,files,results,conference,planner,reteach,progressView,mixView,storyLab][tab](l,p)+(tab===2?printTools():'');
+ if(tab===7)mountMasteryHeatmap(el('view'));
+ if((tab===5||tab===4)&&typeof mountThreeSessionPlan==='function')mountThreeSessionPlan(el('view'),l,p);
  if(returnPath.length)el('view').insertAdjacentHTML('afterbegin','<div class="route">'+button('← Return to '+data[returnPath.at(-1)].title,'t-back')+'</div>');
  el('foot').innerHTML='Teacher copy · One student per tab · English · Offline · Save a record before closing. This tab clears on reload. Records contain private, unencrypted learning data.'+
  '<details><summary>Instructional approach and limits</summary>Use a short model, precise math language, guided responses, concrete representations and a new example. Accept other valid methods. These choices draw on the <a href="https://ies.ed.gov/ncee/WWC/PracticeGuide/26/Published" target="_blank" rel="noopener noreferrer">What Works Clearinghouse elementary math guide</a> (online). This pilot has not been evaluated by the Clearinghouse. The lessons sample selected skills. They do not provide grade placement or a diagnosis.</details>';
  el('paper').innerHTML=paper(l,p);
 }
+function skillMasteryState(l,p){
+ const task=ev.plan(l,p,data,undefined,profile);
+ if(task.kind==='extend'||task.kind==='later')return 'mastered';
+ if(p.check||p.review||p.other?.check||p.other?.review)return 'check1';
+ if(ev.started(p))return 'practicing';
+ return 'not-started';
+}
+const MASTERY_LABELS={
+ 'not-started':'Not started',
+ practicing:'Practicing',
+ check1:'Check 1',
+ mastered:'Mastered'
+};
+function mountMasteryHeatmap(host){
+ if(!host||typeof document==='undefined')return;
+ const old=host.querySelector('#studio-mastery-heatmap');
+ if(old)old.remove();
+ const section=document.createElement('section');
+ section.id='studio-mastery-heatmap';
+ section.className='gap mastery-heatmap';
+ section.setAttribute('aria-labelledby','heatmap-title');
+
+ const h3=document.createElement('h3');
+ h3.id='heatmap-title';
+ h3.textContent='50-skill strand mastery heatmap';
+ section.appendChild(h3);
+
+ const intro=document.createElement('p');
+ intro.className='muted';
+ intro.textContent='Track this student across all '+data.length+' skills by strand. Select any skill tile to jump directly to that lesson.';
+ section.appendChild(intro);
+
+ const counts={mastered:0,check1:0,practicing:0,'not-started':0};
+ const byStrand=new Map();
+ data.forEach((lesson,idx)=>{
+  const p=progress[idx];
+  const st=skillMasteryState(lesson,p);
+  counts[st]=(counts[st]||0)+1;
+  const key=lesson.strand||'Other';
+  if(!byStrand.has(key))byStrand.set(key,[]);
+  byStrand.get(key).push({lesson,idx,state:st});
+ });
+
+ const summary=document.createElement('div');
+ summary.className='heatmap-summary';
+ summary.setAttribute('role','status');
+ ['mastered','check1','practicing','not-started'].forEach(st=>{
+  const pill=document.createElement('span');
+  pill.className='heatmap-pill';
+  pill.setAttribute('data-state',st);
+  pill.textContent=MASTERY_LABELS[st]+': '+counts[st];
+  summary.appendChild(pill);
+ });
+ section.appendChild(summary);
+
+ byStrand.forEach((items,strand)=>{
+  const group=document.createElement('div');
+  group.className='heatmap-strand';
+  const heading=document.createElement('h4');
+  heading.textContent=strand+' ('+items.length+')';
+  group.appendChild(heading);
+
+  const grid=document.createElement('div');
+  grid.className='heatmap-grid';
+  items.forEach(({lesson,idx,state})=>{
+   const btn=document.createElement('button');
+   btn.type='button';
+   btn.className='heatmap-tile';
+   btn.setAttribute('data-act','t-card');
+   btn.setAttribute('data-arg',String(idx));
+   btn.setAttribute('data-skill-id',lesson.id);
+   btn.setAttribute('data-mastery-state',state);
+   if(idx===current)btn.setAttribute('aria-current','true');
+   btn.setAttribute('aria-label',lesson.title+' — '+strand+' — '+MASTERY_LABELS[state]);
+
+   const titleSpan=document.createElement('span');
+   titleSpan.textContent=lesson.title;
+   const badge=document.createElement('span');
+   badge.className='heatmap-badge';
+   badge.textContent=MASTERY_LABELS[state];
+   btn.append(titleSpan,badge);
+   grid.appendChild(btn);
+  });
+  group.appendChild(grid);
+  section.appendChild(group);
+ });
+
+ host.appendChild(section);
+}
 function placement(l,p){
- return skillChecks(l,p)+'<section class="gap"><div class="tools"><h2 id="library" tabindex="-1">Lesson library</h2>'+worksheetLink(l)+'</div><div class="cards gap">'+
-  data.map((x,i)=>'<button type="button" data-act="t-card" data-arg="'+i+'"><small>'+x.strand+'</small>'+x.title+
-   (ev.started(progress[i])?'<span class="next-label">'+ev.plan(x,progress[i],data,undefined,profile).title+'</span>':'')+'</button>').join('')+'</div></section>';
+ const byStrand=new Map();
+ data.forEach((x,i)=>{
+  const key=x.strand||'Other';
+  if(!byStrand.has(key))byStrand.set(key,[]);
+  byStrand.get(key).push({x,i});
+ });
+ const sections=[...byStrand.entries()].map(([strand,list])=>
+  '<div class="strand-group"><h3>'+strand+' ('+list.length+')</h3><div class="cards">'+
+  list.map(({x,i})=>'<button type="button" data-act="t-card" data-arg="'+i+'"><small>'+x.strand+'</small>'+x.title+
+   (ev.started(progress[i])?'<span class="next-label">'+ev.plan(x,progress[i],data,undefined,profile).title+'</span>':'')+'</button>').join('')+
+  '</div></div>'
+ ).join('');
+ return skillChecks(l,p)+'<section class="gap"><div class="tools"><h2 id="library" tabindex="-1">Lesson library ('+data.length+' skills)</h2>'+worksheetLink(l)+'</div>'+sections+'</section>';
 }
 function observe(v){progress[current].demo=v;stage(3)}
 function teach(l,p){
@@ -65,9 +195,40 @@ function teach(l,p){
  if(c)visual=equation(c.q)+(step===0?workedPicture(c):step===1?workbench(l.id,c):'');
  return '<div class="row step">'+steps.map((a,i)=>'<button type="button" '+(step===i?'aria-current="step"':'')+' data-act="t-stage" data-arg="'+i+'">'+a+'</button>').join('')+'</div><div class="grid"><article>'+visual+'</article><aside><small>Teacher script</small><h2 tabindex="-1">'+title+'</h2><blockquote>'+words+'</blockquote><p>'+note+'</p>'+actions+'</aside></div>';
 }
+const SECONDARY_BRIDGES={
+ signedOps:{strand:'rational',unit:'ms_rat_u1',title:'Signed Integer Sums & Differences on an Open Number Line'},
+ shareRemainders:{strand:'rational',unit:'ms_rat_u2',title:'Integer Multiplication & Division Sign Rules'},
+ shareThreeDigit:{strand:'rational',unit:'ms_rat_u2',title:'Integer Multiplication & Division Sign Rules'},
+ tenths:{strand:'rational',unit:'ms_rat_u3',title:'Fraction, Decimal & Percent Equivalence Table'},
+ equivalentScale:{strand:'rational',unit:'ms_rat_u3',title:'Fraction, Decimal & Percent Equivalence Table'},
+ mixedImproper:{strand:'rational',unit:'ms_rat_u4',title:'Adding & Subtracting Unlike & Mixed Rational Numbers'},
+ decimalAdd:{strand:'rational',unit:'ms_rat_u4',title:'Adding & Subtracting Unlike & Mixed Rational Numbers'},
+ decimalSubtract:{strand:'rational',unit:'ms_rat_u4',title:'Adding & Subtracting Unlike & Mixed Rational Numbers'},
+ fractionOps:{strand:'rational',unit:'ms_rat_u5',title:'Multiplying & Dividing Signed Fractions & Decimals'},
+ ratioRate:{strand:'algebra',unit:'ms_alg_u1',title:'Unit Rates & Interactive Ratio Table / Double Number Line'},
+ areaTwoDigit:{strand:'algebra',unit:'ms_alg_u4',title:'Distributive Property with Interactive Area-Model Box'},
+ linearEq:{strand:'algebra',unit:'ms_alg_u5',title:'Line-by-Line 1- & 2-Step Equation Solver'},
+ box:{strand:'algebra',unit:'ms_alg_u5',title:'Line-by-Line 1- & 2-Step Equation Solver'},
+ factor:{strand:'algebra',unit:'ms_alg_u5',title:'Line-by-Line 1- & 2-Step Equation Solver'}
+};
+function secondaryBridge(l){return l&&SECONDARY_BRIDGES[l.id]||null}
+function secondaryBridgeHref(l){
+ const b=secondaryBridge(l);
+ return b?'../packets-math-secondary.html#strand='+b.strand+'&unit='+b.unit:'';
+}
+function secondaryBridgeCard(l){
+ const b=secondaryBridge(l);
+ if(!b)return '';
+ return '<div class="focusBox secondary-bridge" data-secondary-bridge="'+l.id+'">'+
+  '<small>Continue in Secondary Math (Grades 6–12)</small>'+
+  '<p>Ready to extend <b>'+l.title+'</b> with this student? Open the interactive Secondary Math maker pre-selected to <b>'+b.title+'</b>.</p>'+
+  '<div class="row"><a class="link main" href="'+secondaryBridgeHref(l)+'" target="_blank" rel="noopener">Continue in Secondary Math ↗</a></div></div>';
+}
 function worksheetLink(l){
+ const secHref=secondaryBridgeHref(l);
  return '<div class="row"><a class="link main" href="Worksheets.html#'+l.id+'/plan" target="_blank" rel="noopener">Plan a lesson ↗</a>'+
-  '<a class="link" href="Worksheets.html#'+l.id+'" target="_blank" rel="noopener">Build a worksheet ↗</a></div>';
+  '<a class="link" href="Worksheets.html#'+l.id+'" target="_blank" rel="noopener">Build a worksheet ↗</a>'+
+  (secHref?'<a class="link" href="'+secHref+'" target="_blank" rel="noopener">Secondary Math ↗</a>':'')+'</div>';
 }
 function files(l,p){
  const suffix=p.formSet==='B'?'-b':'';
@@ -87,7 +248,8 @@ function results(l,p){
  '<label><input type="checkbox" '+(p.assisted?'checked':'')+' data-chg="t-flag" data-arg="0"> Teaching help was given during a check</label>'+
  '<label><input type="checkbox" '+(!ev.canConfirm(p)?'disabled ':'')+(p.confirmed?'checked':'')+' data-chg="t-flag" data-arg="1"> Same student, both completed independently, review on a later day</label>'+
  '<label for="ready-target">Ready-to-move-on check threshold (you can change this)</label><select id="ready-target" data-chg="t-ready">'+[3,4,5].map(n=>'<option value="'+n+'" '+(readyTarget()===n?'selected':'')+'>'+n+' of 5'+(n===4?' (default)':'')+'</option>').join('')+'</select>'+
- '<div class="note" id="advice" role="status">'+recommend(l,p)+'</div><p class="muted">Ready to move on · Default is '+readyTarget()+' of 5 on two independent checks on different days plus an independent strategy explanation (you can adjust this above). A number alone is not enough — inspect the actual errors and decide. These short forms are informal checks, not a standardized test.</p>'+row(button('Choose a step to reteach','t-tab',true,'6'),button('Plan small-group practice','t-tab',false,'4'),button('Revisit lesson','t-tab',false,'1'),button('Compare both series','t-tab',false,'7'),children)+guideNote(l,p)+historyList(p)+'</section>';
+ '<label for="student-code">Student code for Results CSV (optional, no full names)</label><input id="student-code" type="text" maxlength="40" autocomplete="off" value="'+escAttr(profile.studentCode||'')+'" placeholder="For example, Studio-'+profile.series.slice(0,6)+'" data-chg="t-student-code">'+
+ '<div class="note" id="advice" role="status">'+recommend(l,p)+'</div><p class="muted">Ready to move on · Default is '+readyTarget()+' of 5 on two independent checks on different days plus an independent strategy explanation (you can adjust this above). A number alone is not enough — inspect the actual errors and decide. These short forms are informal checks, not a standardized test.</p>'+row(button('Choose a step to reteach','t-tab',true,'6'),button('Plan small-group practice','t-tab',false,'4'),button('Revisit lesson','t-tab',false,'1'),button('Compare both series','t-tab',false,'7'),button('Export Results CSV','t-export-csv'),children)+guideNote(l,p)+historyList(p)+'</section>';
 }
 function updateAdvice(){
  const l=activeLesson(),p=progress[current];
@@ -107,6 +269,8 @@ function paper(l,p){
 function printLesson(){el('paper').innerHTML=paper(activeLesson(),progress[current]);window.print()}
 registerActions({
  't-download':()=>downloadRecord(),
+ 't-export-csv':()=>exportResultsCsv(),
+ 't-student-code':node=>{profile.studentCode=String(node.value||'').trim().slice(0,40)},
  't-more':btn=>toggleTools(btn),
  't-print':()=>printLesson(),
  't-resume-click':()=>el('resume')?.click(),

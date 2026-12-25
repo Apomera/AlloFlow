@@ -7610,7 +7610,9 @@
       "move_right": "تحريك لليمين"
     },
     "home": "الرئيسية",
-    "more": "المزيد"
+    "more": "المزيد",
+    "focus_mode": "وضع التركيز",
+    "focus": "تركيز"
   },
   "header": {
     "accessible": "ميسّر الوصول",
@@ -7897,7 +7899,23 @@
     "voice_fast_model_preparing": "جارٍ تجهيز الصوت السريع على الجهاز. لن يستغرق الأمر سوى لحظات.",
     "voice_fast_model_saved": "الصوت السريع على الجهاز محفوظ على هذا الجهاز. سيبدأ عند بدء القراءة.",
     "voice_fast_model_missing": "الأصوات السريعة على الجهاز (~2.3–6.5 MB لكل منها) تعمل محلياً وتوفر حصة Gemini للغات الأخرى.",
-    "voice_fast_model_get": "تجهيز الصوت السريع"
+    "voice_fast_model_get": "تجهيز الصوت السريع",
+    "quick_jump": "انتقال سريع",
+    "audio_cache_cleared": "تم مسح ذاكرة التخزين المؤقت للصوت. تم الاحتفاظ بمقاطع الدروس المحفوظة والأصوات المنزلة.",
+    "audio_cache_already_clear": "لا توجد ذاكرة تخزين مؤقت للصوت نشطة حالياً.",
+    "audio_cache_ready": "جاهز",
+    "audio_cache_saved": "محفوظ على الجهاز",
+    "audio_cache_not_downloaded": "غير مُنزَّل",
+    "audio_cache_title": "الأصوات دون اتصال والصوت المحفوظ",
+    "audio_cache_lesson_clips": "مقاطع الدروس المحفوظة",
+    "audio_cache_none": "لا يوجد بعد",
+    "audio_cache_fast_voice": "صوت سريع",
+    "audio_cache_kokoro_full": "Kokoro (~88 م.ب)",
+    "audio_cache_piper": "أصوات Piper",
+    "audio_cache_saved_short": "محفوظة",
+    "audio_cache_whisper": "إدخال Whisper",
+    "audio_cache_storage": "تخزين المتصفح",
+    "audio_cache_clear_buffer": "مسح ذاكرة التخزين المؤقت للصوت"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "مرحبًا! أنا AlloBot. سأشاركك نصائح أثناء عملك.",
@@ -12784,7 +12802,8 @@
     "remediation_recent_cleared": "تم مسح النتائج الأخيرة. تظل ذاكرة التخزين المؤقت للتدقيق وتقدم الدفعات والصفحات والملفات المصدّرة منفصلة.",
     "remediation_recent_clear_failed": "تعذّرت إزالة بعض النتائج الأخيرة. تحقّق من صلاحية التخزين وحاول مرة أخرى.",
     "remediation_recent_deleted": "تمت إزالة هذه النتيجة من الأعمال الأخيرة.",
-    "remediation_no_recovery_download": "وضع «هذه العلامة التبويبية فقط» قيد التشغيل. لم يتم تنزيل أي ملف استرداد. أبقِ علامة التبويب مفتوحة لإعادة المحاولة."
+    "remediation_no_recovery_download": "وضع «هذه العلامة التبويبية فقط» قيد التشغيل. لم يتم تنزيل أي ملف استرداد. أبقِ علامة التبويب مفتوحة لإعادة المحاولة.",
+    "pop_up_blocked_downloaded": "تم حظر النافذة المنبثقة — تم تنزيل batch-remediation-dashboard.html لتتمكن من فتحه وطباعته."
   },
   "process": {
     "source_missing": "يُرجى تقديم نص المصدر أولًا.",
@@ -14463,7 +14482,12 @@
     "zoom_in": "تكبير",
     "zoom_out": "تصغير",
     "blank_empty_hint": "أضف عنوان موضوع أعلاه، ثم اختر «إضافة قسم» لبناء المنظّم البصري.",
-    "placeholder_main_title": "عنوان الموضوع أو المنظّم..."
+    "placeholder_main_title": "عنوان الموضوع أو المنظّم...",
+    "add_step": "إضافة خطوة",
+    "flow_empty_hint": "ابدأ ببناء مخطط التدفق بإضافة الخطوة الأولى.",
+    "remove_step": "إزالة الخطوة",
+    "remove_detail": "إزالة التفصيل",
+    "add_detail": "إضافة تفصيل"
   },
   "scaffolds": {
     "title": "دعامات الكتابة",
@@ -20765,7 +20789,8 @@
       "remove_text_tooltip": "إزالة النص/التسميات من هذه الصورة",
       "refine_placeholder": "مثل: اجعلها أظرف",
       "remove_image_aria": "إزالة الصورة لـ",
-      "upload_image_title": "رفع صورة من الجهاز"
+      "upload_image_title": "رفع صورة من الجهاز",
+      "read_error": "تعذّرت قراءة ملف الصورة."
     },
     "progression_label_default": "ترتيب متسلسل",
     "order_by": "ترتيب حسب:",
@@ -21229,7 +21254,8 @@
     "student_online": "متصل:",
     "moved_earlier": " نُقل إلى وقت أبكر",
     "moved_later": " نُقل إلى وقت لاحق",
-    "resource_default": "مورد"
+    "resource_default": "مورد",
+    "group_fallback": "مجموعة"
   },
   "roster": {
     "title": "مفتاح قائمة الصف",
@@ -27364,7 +27390,35 @@
     "take_home_player_word_families_di_rime_cue": "ركّز على النهاية -{rime} — فكلمات العائلة الواحدة تشترك في الصوت الأخير نفسه.",
     "take_home_player_word_families_di_sound_cue": "استمع إلى الصوت الأخير في كل كلمة قبل الاختيار.",
     "take_home_player_word_scramble_slow": "استمع ببطء",
-    "take_home_player_word_scramble_di_retry": "المربعات الخضراء في مكانها الصحيح. انطق الكلمة ببطء لترتيب الحروف المتبقية."
+    "take_home_player_word_scramble_di_retry": "المربعات الخضراء في مكانها الصحيح. انطق الكلمة ببطء لترتيب الحروف المتبقية.",
+    "live_pace_region_aria": "وتيرة عناصر الجلسة المباشرة",
+    "live_pace_on": "بوتيرة المعلم: مفعّل",
+    "live_pace_start": "توحيد وتيرة الصف معًا",
+    "live_pace_hint": "ابقِ جميع الطلاب المتصلين على العنصر نفسه في أصوات الكلمات.",
+    "live_pace_prev_aria": "العنصر السابق في الوتيرة",
+    "live_pace_select_aria": "الانتقال بالصف إلى عنصر الكلمة",
+    "live_pace_next_aria": "العنصر التالي في الوتيرة",
+    "live_pace_answered": "أجاب",
+    "live_pace_synced": "متزامن مع الصف",
+    "live_pace_release": "التحرير إلى الوتيرة الذاتية",
+    "live_pace_released": "تم تحرير الصف للتدريب بالوتيرة الذاتية.",
+    "live_pace_announced": "تم ضبط وتيرة الصف على العنصر {n} من {total}",
+    "live_pace_reveal": "الكشف معًا",
+    "live_pace_revealed": "تم الكشف للصف",
+    "live_pace_revealed_short": "مكشوف",
+    "live_pace_revealed_announced": "تم كشف الإجابة للصف: {word}",
+    "live_pace_hidden_announced": "تم إخفاء الإجابة عن شاشات الطلاب.",
+    "present_pace_on": "ضبط وتيرة الصف: مفعّل",
+    "present_pace_start": "ضبط وتيرة الصف مع اللوحة",
+    "student_paced_waiting": "عمل رائع! بانتظار أن يعرض المعلم العنصر التالي…",
+    "student_paced_following": "بمتابعة المعلم · العنصر {n} من {total}",
+    "student_paced_following_short": "بمتابعة المعلم",
+    "student_paced_moved": "انتقل المعلم إلى العنصر {n} من {total} في {activity}",
+    "student_paced_moved_short": "انتقل المعلم إلى العنصر التالي",
+    "student_paced_check_together": "التحقق معًا",
+    "student_paced_check_together_aria": "التحقق من الإجابة معًا برفقة المعلم",
+    "student_paced_revealed_sr": "كشف المعلم الإجابة: {word}",
+    "student_paced_revealed_sr_short": "كشف المعلم الإجابة للتحقق منها معًا."
   },
   "escape_room": {
     "save_config": "حفظ الإعدادات",
@@ -32477,7 +32531,8 @@
     "offline_note_placeholder": "اكتب خلاصتك الرئيسة واستشهد بتفصيل من [¶1]...",
     "source_passage_aria": "فقرة مصدر الدرس",
     "teachback_panel_aria": "فحص الإتقان عبر إعادة الشرح",
-    "teachback_placeholder": "بأسلوبي الخاص، يحدث هذا لأن..."
+    "teachback_placeholder": "بأسلوبي الخاص، يحدث هذا لأن...",
+    "teachback_input_label": "اشرح الفكرة الرئيسية بأسلوبك الخاص"
   },
   "blueprint": {
     "header": "مخطط الدرس",
@@ -33360,6 +33415,9 @@
     },
     "narration": {
       "tool_voice_title": "تقرأ هذه الأداة بصوت عالٍ افتراضيًا — انقر لإيقاف السرد الصوتي"
+    },
+    "timeline": {
+      "blurb": "الصق نصًا — ورقة تاريخ، سيرة ذاتية، قصة اكتشاف علمي — فيجد الذكاء الاصطناعي الأحداث المؤرَّخة ويرتبها في خط زمني تفاعلي يمكنك تصفحه خطوة بخطوة. ممتاز لتحويل نص كثيف إلى تسلسل واضح."
     }
   },
   "resource_builder": {
@@ -45430,7 +45488,7 @@
     "warnings_delivery_and_updates_1tlwvof": "التحذيرات والتسليم والتحديثات",
     "weight_in_final_evaluation_1uba7pk": "الوزن في التقييم النهائي: ",
     "weight_in_final_evaluation_c37rky": "الوزن في التقييم النهائي",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "ما أفخر به هذا العام… سياق أود إضافته إلى جانب تقديراتي…",
     "what_the_documentation_shows_5puljg": "ما يُظهره التوثيق",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "ما الذي نجح، وما الأدلة التي تدعم ذلك، وما الذي قد تغيّره؟",
@@ -46931,7 +46989,27 @@
     "clear_student_signal": "مسح الإشارة الواردة من {name}",
     "session_count": "عدد الطلاب في الجلسة: {count}",
     "synced_seconds": "آخر مزامنة قبل {count} ثانية",
-    "synced_minutes": "آخر مزامنة قبل {count} دقيقة"
+    "synced_minutes": "آخر مزامنة قبل {count} دقيقة",
+    "code_copied": "تم نسخ رمز الجلسة:",
+    "copy_code_aria": "نسخ رمز الجلسة",
+    "copy_code_title": "نسخ رمز الجلسة دون إغلاق اللوحة المباشرة",
+    "connection_qr": "الاتصال و QR",
+    "resume_screens_title": "استئناف شاشات الطلاب",
+    "eyes_up_title": "إيقاف شاشات الطلاب مؤقتًا مع تنبيه «الانتباه للأمام»",
+    "unlock_room_title": "السماح للطلاب الجدد بالانضمام",
+    "lock_room_title": "قفل الغرفة لمنع انضمام طلاب جدد",
+    "room_locked": "مقفلة",
+    "lock_room": "قفل الغرفة",
+    "hand_chime_on_title": "يصدر رنين هادئ عندما يرفع طالب يده",
+    "hand_chime_off_title": "تفعيل رنين هادئ عندما يرفع طالب يده",
+    "hand_chime": "رنين رفع اليد",
+    "forget_student_title": "نسيان الطالب غير المتصل من قائمة الصف",
+    "remove_student_title": "إزالة الطالب من هذه الجلسة المباشرة",
+    "forget_student": "نسيان",
+    "remove_student": "إزالة",
+    "ws_paced_active": "أصوات الكلمات بوتيرة المعلم",
+    "item_label": "العنصر",
+    "open_word_sounds": "فتح أصوات الكلمات"
   },
   "live_lesson": {
     "activity_pulse": "نبض النشاط",
@@ -47084,7 +47162,16 @@
       "send_needs_time": "إرسال إلى الطلاب المحتاجين لوقت إضافي ({count})",
       "groups_active_summary": "{count} مجموعات نشطة",
       "saved_presets_count": "{count} إعدادات مسبقة محفوظة"
-    }
+    },
+    "debrief_saved_html": "تم حفظ ملخص مراجعة الصف بتنسيق HTML آمن للخصوصية.",
+    "debrief_save_failed": "تعذّر حفظ ملخص مراجعة الصف بتنسيق HTML.",
+    "debrief_copied": "تم نسخ ملخص مراجعة الصف الآمن للخصوصية.",
+    "debrief_copy_failed": "تعذّر نسخ ملخص مراجعة الصف.",
+    "spoken_walkthrough": "معاينة الشرح الصوتي (خاص)",
+    "save_debrief_html_aria": "حفظ ملخص مراجعة الصف بتنسيق HTML آمن للخصوصية",
+    "save_debrief_html": "📄 حفظ الملخص HTML",
+    "copy_debrief_aria": "نسخ ملخص مراجعة الصف الآمن للخصوصية",
+    "copy_debrief": "📋 نسخ الملخص"
   },
   "live_signals": {
     "button": "✋ إشارة",
@@ -47227,7 +47314,9 @@
     "results": "النتائج",
     "run": "تشغيل فحص المنصة",
     "storage_probe": "اختبار تخزين الجهاز",
-    "storage_probe_hint": "يتحقّق اختبار تخزين الجهاز فقط ممّا إذا كان هذا المتصفح يستطيع حفظ البيانات. ولعرض حزم الموارد المحفوظة أو استعادتها أو مسحها، استخدم «التخزين المحلي والتنزيلات» أعلاه."
+    "storage_probe_hint": "يتحقّق اختبار تخزين الجهاز فقط ممّا إذا كان هذا المتصفح يستطيع حفظ البيانات. ولعرض حزم الموارد المحفوظة أو استعادتها أو مسحها، استخدم «التخزين المحلي والتنزيلات» أعلاه.",
+    "copied": "تم النسخ",
+    "copy_failed": "فشل النسخ"
   },
   "ptour": {
     "altformats_text": "المحتوى الميسّر نفسه بصيغ نص جاهز لطريقة برايل، وePub لأجهزة القراءة الإلكترونية، ونص عادي، وMarkdown.\n**لماذا يهمّ ذلك:** ليست إمكانية الوصول صيغة واحدة — فقد يحتاج طالب ضعيف البصر إلى نص ePub قابل لإعادة التدفق، بينما يحتاج ناسخ برايل في منطقتك إلى الملف الجاهز لبرايل كنقطة بداية. هذه نهاية الجولة — يمنحك الزر ? مساعدة لكل زر في أي مكان.",
@@ -48660,7 +48749,11 @@
     "admin_autofill": "رمز المشرف (يُملأ عند نسخ النص البرمجي، أو يمكنك لصق رمز موجود)",
     "update_setup_notice": "حدّث إلى v{version} لتبسيط إعداد المشرف وإصلاح مشكلات الأمان والخصوصية. ستُحفظ الرموز الحالية وملفات Drive وبيانات الصف. احتفظ بعنوان URL نفسه للنشر.",
     "live_retry": "تعذّر تحميل صندوق البريد المباشر. جارٍ إعادة المحاولة تلقائيًا.",
-    "pack_shared": "شارك معلّمك {count} موارد — استكشفها داخل حزمتك."
+    "pack_shared": "شارك معلّمك {count} موارد — استكشفها داخل حزمتك.",
+    "forget_student_title": "إزالة من قائمة الصف نهائيًا",
+    "remove_student_title": "إزالة من الجلسة المباشرة",
+    "forget_student": "نسيان",
+    "remove_student": "إزالة"
   },
   "standards_finder": {
     "ambiguous_framework": "عدة مطابقات دقيقة. اختر الإطار المقصود.",

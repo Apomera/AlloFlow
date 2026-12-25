@@ -637,11 +637,11 @@ window.SelHub = window.SelHub || {
           (toolData._totalTrials || 0) > 0 && h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'center', marginBottom: '20px' } },
             h('div', { style: { background: _vdC('#f0fdf4'), borderRadius: '10px', padding: '10px 16px', textAlign: 'center', border: _vdHC ? '1px solid #ffff00' : 'none' } },
               h('div', { style: { fontSize: '20px', fontWeight: 900, color: _vdC('#16a34a') } }, toolData._totalCorrect || 0),
-              h('div', { style: { fontSize: '10px', color: _vdC('#94a3b8') } }, 'all-time correct')
+              h('div', { style: { fontSize: '0.75rem', color: _vdC('#94a3b8') } }, 'all-time correct')
             ),
             h('div', { style: { background: _vdC('#f5f3ff'), borderRadius: '10px', padding: '10px 16px', textAlign: 'center', border: _vdHC ? '1px solid #ffff00' : 'none' } },
               h('div', { style: { fontSize: '20px', fontWeight: 900, color: _vdInk(PURPLE) } }, allTimeAcc + '%'),
-              h('div', { style: { fontSize: '10px', color: _vdC('#94a3b8') } }, 'accuracy')
+              h('div', { style: { fontSize: '0.75rem', color: _vdC('#94a3b8') } }, 'accuracy')
             )
           ),
           // Badges
@@ -649,7 +649,7 @@ window.SelHub = window.SelHub || {
             earnedBadges.map(function(b) {
               return h('div', { key: b.id, title: b.desc, style: { background: _vdC('#fef3c7'), borderRadius: '10px', padding: '4px 10px', border: '1px solid #fde68a', display: 'flex', alignItems: 'center', gap: '4px' } },
                 h('span', { style: { fontSize: '16px' }, 'aria-hidden': 'true' }, b.emoji),
-                h('span', { style: { fontSize: '10px', fontWeight: 700, color: _vdC('#92400e') } }, b.label)
+                h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: _vdC('#92400e') } }, b.label)
               );
             })
           ),
@@ -660,8 +660,8 @@ window.SelHub = window.SelHub || {
               emotions.map(function(em) {
                 return h('div', { key: em.id, style: { background: _vdC('#fff'), borderRadius: '10px', padding: '8px', border: '2px solid ' + em.color + '33', textAlign: 'center' } },
                   h('div', { style: { fontSize: '24px', marginBottom: '2px' } }, em.emoji),
-                  h('div', { style: { fontSize: '11px', fontWeight: 700, color: _vdInk(em.color) } }, em.label),
-                  h('div', { style: { fontSize: '9px', color: _vdC('#94a3b8'), lineHeight: 1.3 } },
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: _vdInk(em.color) } }, em.label),
+                  h('div', { style: { fontSize: '0.75rem', color: _vdC('#94a3b8'), lineHeight: 1.3 } },
                     em.id === 'happy' ? 'Voice goes UP. Fast & bright. Smiling sound.' :
                     em.id === 'sad' ? 'Voice goes DOWN. Slow & quiet. Like sighing.' :
                     em.id === 'angry' ? 'LOUD & sharp. Words come fast. Tight sound.' :
@@ -681,12 +681,12 @@ window.SelHub = window.SelHub || {
           // Confusion Matrix (if has data)
           Object.keys(confusionMatrix).length > 5 && h('div', { style: { marginBottom: '20px', background: _vdC('#fff'), border: '1px solid ' + _vdC('#e5e7eb'), borderRadius: '14px', padding: '14px' } },
             h('div', { style: { fontSize: '12px', fontWeight: 700, color: _vdC('#374151'), marginBottom: '8px' } }, '📊 Your Emotion Confusion Patterns'),
-            h('p', { style: { fontSize: '10px', color: _vdC('#94a3b8'), marginBottom: '8px' } }, 'Shows which emotions you mix up most often. Brighter = more frequent.'),
+            h('p', { style: { fontSize: '0.75rem', color: _vdC('#94a3b8'), marginBottom: '8px' } }, 'Shows which emotions you mix up most often. Brighter = more frequent.'),
             h('div', { style: { overflowX: 'auto' } },
-              h('table', { 'aria-label': __alloT('sel.voicedetective.a11y_emotion_confusion_matrix_target_emotion_by_picked_emotio', "Emotion confusion matrix: target emotion by picked emotion"), style: { borderCollapse: 'collapse', fontSize: '10px', width: '100%' } },
+              h('table', { 'aria-label': __alloT('sel.voicedetective.a11y_emotion_confusion_matrix_target_emotion_by_picked_emotio', "Emotion confusion matrix: target emotion by picked emotion"), style: { borderCollapse: 'collapse', fontSize: '0.75rem', width: '100%' } },
                 h('thead', null,
                   h('tr', null,
-                    h('th', { scope: 'col', style: { padding: '4px 6px', border: '1px solid ' + _vdC('#e5e7eb'), background: _vdC('#f8fafc'), fontSize: '9px' } }, 'Target ↓ / Picked →'),
+                    h('th', { scope: 'col', style: { padding: '4px 6px', border: '1px solid ' + _vdC('#e5e7eb'), background: _vdC('#f8fafc'), fontSize: '0.75rem' } }, 'Target ↓ / Picked →'),
                     emotions.map(function(em) { return h('th', { key: em.id, scope: 'col', 'aria-label': 'Picked ' + em.label, style: { padding: '4px', border: '1px solid ' + _vdC('#e5e7eb'), background: _vdC('#f8fafc'), textAlign: 'center' } }, em.emoji); })
                   )
                 ),
@@ -711,7 +711,7 @@ window.SelHub = window.SelHub || {
             (() => {
               var confusions = Object.entries(confusionMatrix).filter(function(p) { var parts = p[0].split('→'); return parts.length === 2 && parts[0] !== parts[1] && p[1] > 0; }).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 3);
               if (confusions.length === 0) return null;
-              return h('div', { style: { marginTop: '8px', fontSize: '10px', color: _vdC('#94a3b8') } },
+              return h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: _vdC('#94a3b8') } },
                 h('strong', null, 'Most common mix-ups: '),
                 confusions.map(function(c, i) {
                   var parts = c[0].split('→');
@@ -751,7 +751,7 @@ window.SelHub = window.SelHub || {
             })
           ),
           // Clinical note
-          h('div', { style: { marginTop: '20px', background: _vdC('#eff6ff'), border: '1px solid ' + (_vdHC ? '#ffff00' : '#bfdbfe'), borderRadius: '10px', padding: '12px', fontSize: '11px', color: _vdC('#1e40af') } },
+          h('div', { style: { marginTop: '20px', background: _vdC('#eff6ff'), border: '1px solid ' + (_vdHC ? '#ffff00' : '#bfdbfe'), borderRadius: '10px', padding: '12px', fontSize: '0.75rem', color: _vdC('#1e40af') } },
             h('strong', null, 'Clinical note: '),
             'Voice Detective trains vocal prosody recognition — the ability to identify emotions from tone of voice. ',
             'This is a core social communication skill targeted in ASD intervention (CASEL Social Awareness). ',
@@ -780,7 +780,7 @@ window.SelHub = window.SelHub || {
           scoreBar,
           // Audio prompt
           h('div', { style: { textAlign: 'center', padding: '24px', background: _vdHC ? '#000000' : 'linear-gradient(135deg, ' + _vdC('#f5f3ff') + ', ' + _vdC('#ede9fe') + ')', borderRadius: '16px', border: '2px solid ' + (_vdHC ? '#ffff00' : '#c4b5fd'), marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 600, color: _vdC('#94a3b8'), marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '1px' } }, 'Listen carefully...'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: _vdC('#94a3b8'), marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '1px' } }, 'Listen carefully...'),
             h('button', { type: 'button', onClick: function() { speakEmotion(target.sentence, target.emotion.id, target.voice); }, disabled: speaking, 'aria-label': __alloT('sel.voicedetective.a11y_play_voice_clip', "Play voice clip"),
               style: { padding: '16px 32px', fontSize: '28px', background: _vdHC ? '#000000' : (speaking ? _vdC('#e5e7eb') : PURPLE), color: _vdHC ? '#ffff00' : (speaking ? _vdC('#475569') : '#fff'), border: _vdHC ? '2px solid #ffff00' : 'none', borderRadius: '50%', cursor: speaking ? 'wait' : 'pointer', boxShadow: (speaking || _vdHC) ? 'none' : '0 4px 16px rgba(124,58,237,0.3)', width: '80px', height: '80px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }
             }, speaking ? '🔊' : '▶'),
@@ -789,7 +789,7 @@ window.SelHub = window.SelHub || {
             speaking && h('div', { style: { marginTop: '10px', fontSize: '48px', animation: 'pulse 1s infinite' }, 'aria-hidden': 'true' }, '🗣️'),
             h('p', { style: { marginTop: '6px', fontSize: '13px', color: _vdC('#475569'), fontStyle: 'italic' } }, '"' + target.sentence + '"'),
             // Listening tip for current emotion (shown after first wrong answer)
-            total > 0 && score < total && h('div', { style: { marginTop: '8px', background: _vdC('#fef3c7'), borderRadius: '8px', padding: '8px 12px', fontSize: '11px', color: _vdC('#92400e'), border: '1px solid ' + (_vdHC ? '#ffff00' : '#fde68a') } },
+            total > 0 && score < total && h('div', { style: { marginTop: '8px', background: _vdC('#fef3c7'), borderRadius: '8px', padding: '8px 12px', fontSize: '0.75rem', color: _vdC('#92400e'), border: '1px solid ' + (_vdHC ? '#ffff00' : '#fde68a') } },
               h('strong', null, '💡 Listening tip: '),
               'Focus on the SPEED (fast or slow?), PITCH (high or low?), and VOLUME (loud or quiet?) of the voice.'
             )
@@ -810,9 +810,9 @@ window.SelHub = window.SelHub || {
                 h('span', { style: { fontSize: '32px' }, 'aria-hidden': 'true' }, em.emoji),
                 h('span', { style: { fontSize: '13px', fontWeight: 700, color: _vdInk(em.color) } }, em.label),
                 // Text label for correct/wrong (non-color indicator)
-                isCorrect && h('span', { style: { fontSize: '10px', fontWeight: 700, color: _vdC('#16a34a') } }, '✓ Correct'),
-                isAnswer && h('span', { style: { fontSize: '10px', fontWeight: 700, color: _vdC('#16a34a') } }, '← Answer'),
-                gradeBand !== 'elementary' && !isCorrect && !isAnswer && h('span', { style: { fontSize: '10px', color: _vdC('#9ca3af') } }, em.desc)
+                isCorrect && h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: _vdC('#16a34a') } }, '✓ Correct'),
+                isAnswer && h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: _vdC('#16a34a') } }, '← Answer'),
+                gradeBand !== 'elementary' && !isCorrect && !isAnswer && h('span', { style: { fontSize: '0.75rem', color: _vdC('#9ca3af') } }, em.desc)
               );
             })
           )
@@ -864,7 +864,7 @@ window.SelHub = window.SelHub || {
           ),
           // Scene description
           h('div', { style: { background: _vdHC ? '#000000' : 'linear-gradient(135deg, ' + _vdC('#fef3c7') + ', ' + _vdC('#fef9c3') + ')', border: '2px solid ' + (_vdHC ? '#ffff00' : '#fde68a'), borderRadius: '14px', padding: '20px', marginBottom: '16px', textAlign: 'center' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: _vdC('#92400e'), textTransform: 'uppercase', marginBottom: '6px' } }, 'The Scenario'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: _vdC('#92400e'), textTransform: 'uppercase', marginBottom: '6px' } }, 'The Scenario'),
             h('p', { style: { fontSize: '15px', color: _vdC('#1e293b'), lineHeight: 1.6, fontWeight: 500 } }, scene.text)
           ),
           feedbackBar,

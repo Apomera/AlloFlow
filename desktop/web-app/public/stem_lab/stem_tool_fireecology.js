@@ -1571,6 +1571,143 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   }
 
   // ═══════════════════════════════════════════
+  // BIOME-SPECIFIC FIRE RETURN INTERVAL (FRI) RESPONSE CURVES
+  // Penalizes BOTH fire-exclusion fuel buildup AND too-frequent reburning
+  // (obligate-seeder immaturity risk in Chaparral & Boreal), plus drought,
+  // dead fuel moisture, and managed-smoke vs megafire PM2.5 tradeoffs.
+  // ═══════════════════════════════════════════
+  var FIRE_BIOMES = {
+    longleaf: {
+      id: 'longleaf', name: 'Longleaf Pine', friMin: 2, friMax: 5,
+      minSeedAge: 2, optimalMaxYr: 10, exclusionYr: 15,
+      fuelAccumRate: 11, understoryAccumRate: 16, crownThreshold: 50,
+      obligateSeeders: false, carbonCap: 120,
+      summary: 'Frequent surface-fire savanna (FRI 2–5 yr). Exclusion rapidly lets hardwoods shade out wiregrass.'
+    },
+    ponderosa: {
+      id: 'ponderosa', name: 'Ponderosa Pine', friMin: 5, friMax: 15,
+      minSeedAge: 5, optimalMaxYr: 20, exclusionYr: 30,
+      fuelAccumRate: 12, understoryAccumRate: 18, crownThreshold: 55,
+      obligateSeeders: false, carbonCap: 150,
+      summary: 'Frequent low-to-moderate surface regime (FRI 5–15 yr). Exclusion grows ladder fuels toward crown fire.'
+    },
+    chaparral: {
+      id: 'chaparral', name: 'Chaparral Shrubland', friMin: 30, friMax: 60,
+      minSeedAge: 30, optimalMaxYr: 65, exclusionYr: 90,
+      fuelAccumRate: 9, understoryAccumRate: 14, crownThreshold: 58,
+      obligateSeeders: true, carbonCap: 95,
+      summary: 'Moderate-interval crown-fire shrubland (FRI 30–60 yr). Reburning <30 yr triggers obligate-seeder immaturity collapse!'
+    },
+    boreal: {
+      id: 'boreal', name: 'Boreal Spruce', friMin: 60, friMax: 150,
+      minSeedAge: 60, optimalMaxYr: 150, exclusionYr: 180,
+      fuelAccumRate: 8, understoryAccumRate: 12, crownThreshold: 62,
+      obligateSeeders: true, carbonCap: 185,
+      summary: 'Long-interval conifer regime (FRI 60–150 yr). Frequent burning depletes slow-maturing serotinous seed banks and soil carbon.'
+    }
+  };
+
+  function fireBiomeFriResponse(biomeId, effectiveIntervalYr, action, opts) {
+    opts = opts || {};
+    var biome = FIRE_BIOMES[biomeId] || FIRE_BIOMES.ponderosa;
+    var interval = Math.max(1, Number(effectiveIntervalYr) || 10);
+    var drought = fireSimClamp(Number(opts.droughtIndex) || 0, 0, 1);
+    var moisturePct = opts.fuelMoisturePct != null ? fireSimClamp(Number(opts.fuelMoisturePct), 3, 35) : (18 - drought * 10);
+    var curBio = opts.biodiversity != null ? Number(opts.biodiversity) : 70;
+    var curSoil = opts.soilHealth != null ? Number(opts.soilHealth) : 75;
+    var curCarbon = opts.carbonStored != null ? Number(opts.carbonStored) : 50;
+    var curFuel = opts.fuelLoad != null ? Number(opts.fuelLoad) : 20;
+    var isBurn = action === 'culturalBurn' || action === 'prescribe';
+    var headroomBio = fireSimClamp((96 - curBio) / 36, 0, 1);
+    var headroomSoil = fireSimClamp((96 - curSoil) / 32, 0, 1);
+    var headroomCarbon = fireSimClamp((biome.carbonCap - curCarbon) / 60, 0, 1);
+    var drySeverity = fireSimClamp(drought * 0.65 + Math.max(0, (14 - moisturePct) / 14) * 0.55, 0, 1.35);
+
+    var friStatus = 'optimal';
+    var immaturityRisk = 0;
+    var immaturityPenalty = false;
+    var bioDelta = 0, soilDelta = 0, waterDelta = 0, carbonDelta = 0;
+    var fuelDelta = 0, understoryDelta = 0;
+    var pm25UgM3 = 8;
+
+    if (isBurn) {
+      var burnEffectiveness = action === 'culturalBurn' ? 1.0 : 0.72;
+      fuelDelta = -Math.round((5 + 4 * burnEffectiveness) * (0.75 + drySeverity * 0.35));
+      understoryDelta = -Math.round((10 + 6 * burnEffectiveness) * (0.8 + drySeverity * 0.25));
+      if (interval < biome.minSeedAge) {
+        // Obligate-seeder immaturity risk: burning again before seedlings mature & replenish seed bank
+        friStatus = 'too-frequent';
+        immaturityRisk = fireSimClamp((biome.minSeedAge - interval) / biome.minSeedAge, 0.15, 1);
+        immaturityPenalty = true;
+        var sevScale = biome.obligateSeeders ? 1.0 : 0.55;
+        bioDelta = -Math.round((8 + 16 * immaturityRisk) * sevScale);
+        soilDelta = -Math.round((3 + 7 * immaturityRisk) * sevScale);
+        waterDelta = -Math.round(3 * immaturityRisk * sevScale);
+        carbonDelta = -Math.round((3 + 7 * immaturityRisk) * sevScale);
+      } else {
+        // Inside or above minimum FRI: logistic diminishing returns (never rises linearly forever)
+        friStatus = interval <= biome.optimalMaxYr ? 'optimal' : 'restorative';
+        var droughtStress = drySeverity > 0.7 ? (drySeverity - 0.7) * 5 : 0;
+        bioDelta = Math.round((action === 'culturalBurn' ? 7 : 4) * headroomBio - droughtStress);
+        soilDelta = Math.round((action === 'culturalBurn' ? 5 : 2) * headroomSoil - droughtStress * 0.5);
+        waterDelta = Math.round((action === 'culturalBurn' ? 5 : 3) * fireSimClamp((95 - (opts.waterYield || 75)) / 30, 0.15, 1));
+        carbonDelta = action === 'culturalBurn' ? Math.round(2 * headroomCarbon - (drySeverity > 0.85 ? 2 : 0)) : Math.round(-drySeverity * 1.5);
+      }
+      // Episodic managed-smoke PM2.5 tradeoff (modest, controlled vs wildfire spike)
+      pm25UgM3 = Math.round((action === 'culturalBurn' ? 18 : 28) + curFuel * 0.32 + Math.max(0, moisturePct - 14) * 0.65);
+    } else {
+      var nextInterval = interval;
+      fuelDelta = Math.round(biome.fuelAccumRate * (1 + drought * 0.25));
+      understoryDelta = Math.round(biome.understoryAccumRate * (1 - drought * 0.1));
+      if (nextInterval > biome.exclusionYr) {
+        friStatus = 'fire-excluded';
+        var exclRatio = fireSimClamp((nextInterval - biome.exclusionYr) / Math.max(15, biome.exclusionYr), 0.15, 1.2);
+        bioDelta = -Math.round(5 + 9 * exclRatio);
+        soilDelta = -Math.round(2 + 4 * exclRatio);
+        waterDelta = -Math.round(4 + 6 * exclRatio);
+      } else {
+        // Within normal inter-fire maturation window (e.g. chaparral/boreal recovering between burns!)
+        friStatus = 'maturing';
+        bioDelta = biome.obligateSeeders ? Math.round(4 * headroomBio) : -Math.round(3 * (1 - headroomBio * 0.3));
+        soilDelta = Math.round(1.5 * headroomSoil);
+        waterDelta = -2;
+      }
+      carbonDelta = Math.round(5 * headroomCarbon);
+      pm25UgM3 = Math.round(7 + drought * 4);
+    }
+
+    var fuelAfter = fireSimClamp(curFuel + fuelDelta, 3, 100);
+    var crownChance = 0;
+    if (!isBurn) {
+      var effThresh = Math.max(32, biome.crownThreshold - drought * 14 - Math.max(0, 14 - moisturePct) * 0.8);
+      if (fuelAfter > effThresh) {
+        crownChance = fireSimClamp(((fuelAfter - (effThresh - 15)) / 75) * (1 + drySeverity * 0.45), 0, 0.96);
+      }
+    }
+    var wildfirePm25UgM3 = Math.round(185 + fuelAfter * 1.9 + drySeverity * 65);
+
+    return {
+      biome: biome,
+      friStatus: friStatus,
+      effectiveIntervalYr: interval,
+      immaturityRisk: immaturityRisk,
+      immaturityPenalty: immaturityPenalty,
+      droughtIndex: drought,
+      fuelMoisturePct: moisturePct,
+      drySeverity: drySeverity,
+      bioDelta: bioDelta,
+      soilDelta: soilDelta,
+      waterDelta: waterDelta,
+      carbonDelta: carbonDelta,
+      fuelDelta: fuelDelta,
+      understoryDelta: understoryDelta,
+      crownChance: crownChance,
+      pm25UgM3: pm25UgM3,
+      wildfirePm25UgM3: wildfirePm25UgM3
+    };
+  }
+
+  // ═══════════════════════════════════════════
   // ONE FOREST SIMULATOR MODEL
   // The main simulator and the side-by-side comparison both step through this function, so
   // the gauges, the event text, the risk readout and the chart read one set of rules. It is
@@ -1587,6 +1724,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // The same chance, looked ahead from today's fuel: what keeping fire out for the next
   // decade would risk.
   function fireSimNextDecadeRisk(s) {
+    if (s && ((s.biome && FIRE_BIOMES[s.biome]) || (Number(s.droughtIndex) || 0) > 0 || s.fuelMoisturePct != null)) {
+      var preview = fireBiomeFriResponse(s.biome || 'ponderosa', (Number(s.yearsSinceLastBurn) || 0) + 10, 'suppress', s);
+      return preview.crownChance;
+    }
     return fireSimCrownChance(fireSimClamp((Number(s && s.fuelLoad) || 0) + 12, 0, 100));
   }
   function fireSimAdvance(s, action, rollPurpose) {
@@ -1642,23 +1783,86 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }
     // Natural recovery: canopy regrows, faster when it is open.
     n.canopyCover = c(n.canopyCover + (n.canopyCover < 40 ? 8 : 2), 0, 95);
+
+    // Biome-specific FRI response curves, obligate-seeder immaturity penalty,
+    // drought/fuel-moisture coupling, and managed-smoke vs wildfire PM2.5 tradeoff.
+    var hasBiomeOverride = !!(s.biome && FIRE_BIOMES[s.biome]);
+    var droughtIdx = fireSimClamp(Number(s.droughtIndex) || 0, 0, 1);
+    var moistureOverride = s.fuelMoisturePct != null ? fireSimClamp(Number(s.fuelMoisturePct), 3, 35) : null;
+    var effectiveInterval = (action === 'culturalBurn' || action === 'prescribe')
+      ? Math.max(10, (s.yearsSinceLastBurn || 0) + 10)
+      : ((s.yearsSinceLastBurn || 0) + 10);
+    var friResp = fireBiomeFriResponse(hasBiomeOverride ? s.biome : 'ponderosa', effectiveInterval, action, {
+      droughtIndex: droughtIdx,
+      fuelMoisturePct: moistureOverride,
+      biodiversity: s.biodiversity,
+      soilHealth: s.soilHealth,
+      waterYield: s.waterYield,
+      carbonStored: s.carbonStored,
+      fuelLoad: s.fuelLoad
+    });
+    if (hasBiomeOverride || droughtIdx > 0 || moistureOverride !== null) {
+      wildfire = false;
+      chance = friResp.crownChance;
+      n.fuelLoad = c(s.fuelLoad + friResp.fuelDelta, 3, 100);
+      n.understoryDensity = c(s.understoryDensity + friResp.understoryDelta, 5, 100);
+      n.biodiversity = c(s.biodiversity + friResp.bioDelta, 0, 100);
+      n.soilHealth = c(s.soilHealth + friResp.soilDelta, 0, 100);
+      n.waterYield = c(s.waterYield + friResp.waterDelta, 0, 100);
+      n.carbonStored = c(s.carbonStored + friResp.carbonDelta, 0, 200);
+      n.canopyCover = c(s.canopyCover + (s.canopyCover < 40 ? 8 : 2), 0, 95);
+      n.wildfires = s.wildfires || 0;
+      kind = action === 'culturalBurn' ? 'culturalBurn' : (action === 'prescribe' ? 'prescribedBurn' : 'suppression');
+      if (action !== 'culturalBurn' && action !== 'prescribe') {
+        n.yearsSinceLastBurn = (s.yearsSinceLastBurn || 0) + 10;
+        fuelPeak = n.fuelLoad;
+        if (chance > 0 && fireSimRoll(s, rollPurpose || 'suppression-wildfire') < chance) {
+          var sevB = fireSimClamp((n.fuelLoad / 100) * (1 + friResp.drySeverity * 0.25), 0.3, 1.25);
+          n.canopyCover = c(s.canopyCover - Math.round(sevB * 58), 0, 100);
+          n.fuelLoad = c(n.fuelLoad - 30, 3, 100);
+          n.biodiversity = c(n.biodiversity - Math.round(22 + 8 * droughtIdx), 0, 100);
+          n.soilHealth = c(n.soilHealth - Math.round(18 + 6 * droughtIdx), 0, 100);
+          n.waterYield = c(n.waterYield - Math.round(14 + 5 * droughtIdx), 0, 100);
+          n.carbonStored = c(n.carbonStored - Math.round(28 + 10 * droughtIdx), 0, 200);
+          n.wildfires = (s.wildfires || 0) + 1;
+          n.yearsSinceLastBurn = 0;
+          kind = 'wildfire';
+          wildfire = true;
+        }
+      } else {
+        n.yearsSinceLastBurn = 0;
+      }
+      n.biome = hasBiomeOverride ? s.biome : 'ponderosa';
+    }
+    n.droughtIndex = droughtIdx;
+    n.fuelMoisturePct = friResp.fuelMoisturePct;
+    n.friStatus = friResp.friStatus;
+    n.immaturityRisk = friResp.immaturityRisk;
+    n.immaturityPenalty = friResp.immaturityPenalty;
+    n.pm25UgM3 = wildfire ? friResp.wildfirePm25UgM3 : friResp.pm25UgM3;
+
     n.year = (s.year || 0) + 10;
     n.visualSequence = (s.visualSequence || 0) + 1;
     n.visualEvent = makeFireSimVisualEvent(kind, s, n, n.year, n.visualSequence);
     n.decade = (s.decade || []).concat([{
       year: n.year, fuel: n.fuelLoad, biodiversity: n.biodiversity, canopy: n.canopyCover,
-      carbon: n.carbonStored, water: n.waterYield, soil: n.soilHealth
+      carbon: n.carbonStored, water: n.waterYield, soil: n.soilHealth, pm25: n.pm25UgM3,
+      friStatus: n.friStatus, immaturityRisk: n.immaturityRisk
     }]);
     var pct = function (p) { return Math.round(p * 100) + '%'; };
     var fuelNow = Math.round(n.fuelLoad);
     if (kind === 'culturalBurn') {
-      event = '🔥 Cultural burn modeled. Fuel fell to ' + fuelNow + ' tons per acre, the understory opened, biodiversity rose, and the surviving trees kept storing carbon.';
+      event = friResp.immaturityPenalty && (hasBiomeOverride || droughtIdx > 0 || moistureOverride !== null)
+        ? '⚠️ Too-frequent burn in ' + friResp.biome.name + ' (FRI ' + friResp.biome.friMin + '–' + friResp.biome.friMax + ' yr). Reburning after ' + effectiveInterval + ' yr triggered obligate-seeder immaturity risk: biodiversity fell to ' + Math.round(n.biodiversity) + ' (PM2.5 ~' + n.pm25UgM3 + ' µg/m³).'
+        : '🔥 Cultural burn modeled. Fuel fell to ' + fuelNow + ' tons per acre, the understory opened, biodiversity rose, and the surviving trees kept storing carbon.' + (hasBiomeOverride ? ' (Managed smoke PM2.5 ~' + n.pm25UgM3 + ' µg/m³.)' : '');
     } else if (kind === 'prescribedBurn') {
-      event = '📋 Prescribed burn modeled. Fuel fell to ' + fuelNow + ' tons per acre and the understory thinned, a little less than a cultural burn does in this model.';
+      event = friResp.immaturityPenalty && (hasBiomeOverride || droughtIdx > 0 || moistureOverride !== null)
+        ? '⚠️ Too-frequent prescribed burn in ' + friResp.biome.name + ' (FRI ' + friResp.biome.friMin + '–' + friResp.biome.friMax + ' yr). Immature obligate seeders lost seed bank: biodiversity fell to ' + Math.round(n.biodiversity) + ' (PM2.5 ~' + n.pm25UgM3 + ' µg/m³).'
+        : '📋 Prescribed burn modeled. Fuel fell to ' + fuelNow + ' tons per acre and the understory thinned, a little less than a cultural burn does in this model.' + (hasBiomeOverride ? ' (Managed smoke PM2.5 ~' + n.pm25UgM3 + ' µg/m³.)' : '');
     } else if (kind === 'wildfire') {
-      event = '🔥 Crown fire. Fuel had built up to ' + Math.round(fuelPeak) + ' tons per acre, over the ' + FIRE_SIM_CROWN_FUEL +
+      event = '🔥 Crown fire. Fuel had built up to ' + Math.round(fuelPeak) + ' tons per acre, over the ' + (hasBiomeOverride ? friResp.biome.crownThreshold : FIRE_SIM_CROWN_FUEL) +
         ' where this model allows a crown fire (chance this decade: ' + pct(chance) + '). Flames climbed the thick understory into the canopy, so canopy fell to ' +
-        Math.round(n.canopyCover) + '% and biodiversity to ' + Math.round(n.biodiversity) + '.';
+        Math.round(n.canopyCover) + '% and biodiversity to ' + Math.round(n.biodiversity) + '.' + (hasBiomeOverride ? ' Severe wildfire smoke PM2.5 spiked to ~' + n.pm25UgM3 + ' µg/m³.' : '');
     } else if (chance > 0) {
       event = '⛔ Fire kept out. Fuel rose to ' + fuelNow + ' tons per acre, over the ' + FIRE_SIM_CROWN_FUEL +
         ' where this model allows a crown fire. The chance this decade was ' + pct(chance) + ', and no fire started this time.';
@@ -1667,60 +1871,167 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         FIRE_SIM_CROWN_FUEL + ' tons per acre in this model.';
     }
     n.eventLog = (s.eventLog || []).concat([{ year: n.year, event: event }]);
-    return { next: n, kind: kind, wildfire: wildfire, chance: chance, event: event };
+    return {
+      next: n, kind: kind, wildfire: wildfire, chance: chance, event: event,
+      friResponse: friResp, pm25UgM3: n.pm25UgM3, immaturityRisk: n.immaturityRisk, immaturityPenalty: n.immaturityPenalty
+    };
   }
 
   // ═══════════════════════════════════════════
-  // FIRE SPREAD MODEL (Fire Science: "Where will the fire go?")
+  // FIRE SPREAD MODEL (Alexandridis et al. 2008 + Moisture / 360° Wind / Wetlands / Crown Torching)
   // A probabilistic cellular automaton after Alexandridis, Vakalis, Siettos & Bafas (2008),
   // "A cellular automata model for forest fire spread prediction: the case of the wildfire
   // that swept through Spetses Island in 1990", Applied Mathematics and Computation 204:191-201.
-  // Each step, every burning cell tries once to light each of its 8 neighbours with
-  //   p = p0 * pw * ps   (capped at 1), then burns out.
-  //   p0 = 0.58 for the paper's reference vegetation and density (pveg = pden = 0 here);
-  //   pw = exp(c1 V) * exp(V c2 (cos theta - 1)), c1 = 0.045, c2 = 0.131 (V in m/s),
-  //        theta = angle between the wind and the direction of spread;
-  //   ps = exp(a thetaS), a = 0.078 per degree, thetaS = slope angle from the burning cell
-  //        to the neighbour (uphill +, downhill -; diagonal run is sqrt(2) cells).
-  // Bare cells (no fuel) never burn. The grid is a classroom landscape, not a real place.
+  //   p = p0 * (1 + pveg) * (1 + pden) * eta_M * pw * ps   (capped at 1)
+  //   p0 = 0.58; pveg from vegetation type; pden from fuel density;
+  //   eta_M = Rothermel dead-fuel moisture damping from 1-hr / 10-hr / 100-hr timelag fuels;
+  //   pw = exp(c1 V) * exp(V c2 (cos theta - 1)), full 360° wind direction (default 90° East);
+  //   ps = exp(a thetaS), a = 0.078/deg, full 360° slope aspect (default 0° North).
+  // Supports beaver-wetland riparian firebreaks, continuous stepping (>8 steps), and crown torching.
   // ═══════════════════════════════════════════
-  var FIRE_SPREAD = { p0: 0.58, c1: 0.045, c2: 0.131, a: 0.078, W: 21, H: 21, steps: 8 };
+  var FIRE_SPREAD = { p0: 0.58, c1: 0.045, c2: 0.131, a: 0.078, W: 21, H: 21, steps: 8, maxStepsLimit: 48 };
   var FIRE_SPREAD_WIND = { none: 0, light: 3, strong: 8 };      // m/s, blowing toward the east
   var FIRE_SPREAD_SLOPE = { flat: 0, moderate: 15, steep: 30 };  // degrees, rising toward the north
   var FIRE_SPREAD_FUEL = { continuous: 1, patchy: 0.6 };         // share of cells with fuel
+  var FIRE_SPREAD_VEG = { grass: 0.4, chaparral: 0.15, pine: 0.0, broadleaf: -0.3, wetland: -0.95 };
+  var FIRE_SPREAD_DEN = { sparse: -0.3, normal: 0.0, dense: 0.3 };
 
-  // dx > 0 is east, dy < 0 is north (screen rows grow downward). Wind blows toward +x.
-  function fireSpreadNeighborChance(dx, dy, windSpeed, slopeDeg) {
+  // Weighted Rothermel moisture damping coefficient from 1-hr / 10-hr / 100-hr dead fuel moistures (%)
+  function fireFuelMoistureFactor(m1h, m10h, m100h) {
+    var f1 = fireSimClamp(m1h == null ? 8 : Number(m1h), 2, 40);
+    var f10 = fireSimClamp(m10h == null ? 10 : Number(m10h), 3, 45);
+    var f100 = fireSimClamp(m100h == null ? 14 : Number(m100h), 5, 50);
+    var mEff = 0.60 * f1 + 0.25 * f10 + 0.15 * f100;
+    var r = fireSimClamp(mEff / 32, 0, 1);
+    return fireSimClamp(1 - 2.59 * r + 5.11 * r * r - 3.52 * r * r * r, 0.04, 1);
+  }
+
+  // dx > 0 is east, dy < 0 is north (screen rows grow downward).
+  // Legacy 4-arg calls keep exact East wind (90°), North slope (0°), pveg=0, pden=0, moistureFactor=1.
+  function fireSpreadNeighborChance(dx, dy, windSpeed, slopeDeg, opts) {
     var F = FIRE_SPREAD;
     var run = Math.sqrt(dx * dx + dy * dy);
-    var cosT = dx / run;
+    if (!(run > 0)) return 0;
+    var windDirDeg = (opts && typeof opts.windDirDeg === 'number' && isFinite(opts.windDirDeg)) ? opts.windDirDeg : 90;
+    var slopeAspectDeg = (opts && typeof opts.slopeAspectDeg === 'number' && isFinite(opts.slopeAspectDeg)) ? opts.slopeAspectDeg : 0;
+    var wRad = windDirDeg * Math.PI / 180;
+    var sRad = slopeAspectDeg * Math.PI / 180;
+    // Compass direction toward which wind blows / hill rises: 0°=N(0,-1), 90°=E(1,0), 180°=S(0,1), 270°=W(-1,0)
+    var wx = Math.sin(wRad), wy = -Math.cos(wRad);
+    var sx = Math.sin(sRad), sy = -Math.cos(sRad);
+    var cosT = (dx * wx + dy * wy) / run;
     var pw = Math.exp(F.c1 * windSpeed) * Math.exp(windSpeed * F.c2 * (cosT - 1));
-    var rise = -dy * Math.tan(slopeDeg * Math.PI / 180);
+    var rise = (dx * sx + dy * sy) * Math.tan(slopeDeg * Math.PI / 180);
     var thetaS = Math.atan(rise / run) * 180 / Math.PI;
     var ps = Math.exp(F.a * thetaS);
-    return Math.min(1, F.p0 * pw * ps);
+
+    var pveg = 0, pden = 0, moistureFactor = 1;
+    if (opts) {
+      if (typeof opts.pveg === 'number' && isFinite(opts.pveg)) pveg = opts.pveg;
+      else if (opts.vegetation && FIRE_SPREAD_VEG[opts.vegetation] != null) pveg = FIRE_SPREAD_VEG[opts.vegetation];
+      if (typeof opts.pden === 'number' && isFinite(opts.pden)) pden = opts.pden;
+      else if (opts.density && FIRE_SPREAD_DEN[opts.density] != null) pden = FIRE_SPREAD_DEN[opts.density];
+      if (opts.moisture1h != null || opts.moisture10h != null || opts.moisture100h != null) {
+        moistureFactor = fireFuelMoistureFactor(opts.moisture1h, opts.moisture10h, opts.moisture100h);
+      } else if (typeof opts.moistureFactor === 'number' && isFinite(opts.moistureFactor)) {
+        moistureFactor = fireSimClamp(opts.moistureFactor, 0.04, 1);
+      }
+    }
+    var baseP = F.p0 * Math.max(0.02, 1 + pveg) * Math.max(0.1, 1 + pden) * moistureFactor;
+    return fireSimClamp(baseP * pw * ps, 0, 1);
   }
 
   function fireSpreadRun(opts) {
     opts = opts || {};
     var F = FIRE_SPREAD, W = F.W, H = F.H;
-    var windSpeed = FIRE_SPREAD_WIND[opts.wind] != null ? FIRE_SPREAD_WIND[opts.wind] : 0;
-    var slopeDeg = FIRE_SPREAD_SLOPE[opts.slope] != null ? FIRE_SPREAD_SLOPE[opts.slope] : 0;
-    var fuelShare = FIRE_SPREAD_FUEL[opts.fuel] != null ? FIRE_SPREAD_FUEL[opts.fuel] : 1;
-    var key = ['spread', opts.wind || 'none', opts.slope || 'flat', opts.fuel || 'continuous', opts.run || 0].join(':');
+    var windSpeed = (typeof opts.windSpeedMs === 'number' && isFinite(opts.windSpeedMs))
+      ? fireSimClamp(opts.windSpeedMs, 0, 25)
+      : (FIRE_SPREAD_WIND[opts.wind] != null ? FIRE_SPREAD_WIND[opts.wind] : 0);
+    var windDirDeg = (typeof opts.windDirDeg === 'number' && isFinite(opts.windDirDeg)) ? ((opts.windDirDeg % 360) + 360) % 360 : 90;
+    var slopeDeg = (typeof opts.slopeDeg === 'number' && isFinite(opts.slopeDeg))
+      ? fireSimClamp(opts.slopeDeg, 0, 45)
+      : (FIRE_SPREAD_SLOPE[opts.slope] != null ? FIRE_SPREAD_SLOPE[opts.slope] : 0);
+    var slopeAspectDeg = (typeof opts.slopeAspectDeg === 'number' && isFinite(opts.slopeAspectDeg)) ? ((opts.slopeAspectDeg % 360) + 360) % 360 : 0;
+    var fuelShare = FIRE_SPREAD_FUEL[opts.fuel] != null ? FIRE_SPREAD_FUEL[opts.fuel] : (typeof opts.fuelShare === 'number' ? fireSimClamp(opts.fuelShare, 0.2, 1) : 1);
+    var maxSteps = (typeof opts.maxSteps === 'number' && isFinite(opts.maxSteps)) ? Math.max(1, Math.min(F.maxStepsLimit, Math.round(opts.maxSteps))) : F.steps;
+    var useExtended = opts.vegetation != null || opts.density != null || opts.pveg != null || opts.pden != null ||
+      opts.moisture1h != null || opts.moisture10h != null || opts.moisture100h != null ||
+      opts.windDirDeg != null || opts.windSpeedMs != null || opts.slopeDeg != null ||
+      opts.beaverWetland != null || opts.maxSteps != null || opts.crownTorching != null;
+
+    var vegKey = opts.vegetation || 'pine';
+    var denKey = opts.density || 'normal';
+    var pveg = typeof opts.pveg === 'number' ? opts.pveg : (FIRE_SPREAD_VEG[vegKey] != null ? FIRE_SPREAD_VEG[vegKey] : 0);
+    var pden = typeof opts.pden === 'number' ? opts.pden : (FIRE_SPREAD_DEN[denKey] != null ? FIRE_SPREAD_DEN[denKey] : 0);
+    var m1h = opts.moisture1h != null ? fireSimClamp(Number(opts.moisture1h), 2, 40) : null;
+    var m10h = opts.moisture10h != null ? fireSimClamp(Number(opts.moisture10h), 3, 45) : null;
+    var m100h = opts.moisture100h != null ? fireSimClamp(Number(opts.moisture100h), 5, 50) : null;
+    var moistureFactor = (m1h != null || m10h != null || m100h != null) ? fireFuelMoistureFactor(m1h, m10h, m100h) : 1;
+
+    var key = useExtended
+      ? ['spread-ext', windSpeed.toFixed(1), Math.round(windDirDeg), slopeDeg.toFixed(1), Math.round(slopeAspectDeg), fuelShare.toFixed(2), vegKey, denKey, m1h, m10h, m100h, opts.beaverWetland ? 1 : 0, maxSteps, opts.run || 0].join(':')
+      : ['spread', opts.wind || 'none', opts.slope || 'flat', opts.fuel || 'continuous', opts.run || 0].join(':');
     var rand = mosaicMulberry32(mosaicHash(key));
     var cx = Math.floor(W / 2), cy = Math.floor(H / 2);
-    var fuel = new Array(W * H), ignitedAt = new Array(W * H);
-    for (var i = 0; i < W * H; i++) { fuel[i] = rand() < fuelShare; ignitedAt[i] = -1; }
-    fuel[cy * W + cx] = true;
-    var chance = {};
-    for (var ddy = -1; ddy <= 1; ddy++) for (var ddx = -1; ddx <= 1; ddx++) {
-      if (ddx || ddy) chance[ddx + ',' + ddy] = fireSpreadNeighborChance(ddx, ddy, windSpeed, slopeDeg);
+    var fuel = new Array(W * H), ignitedAt = new Array(W * H), wetland = new Array(W * H), crownIgnited = new Array(W * H), elevation = new Array(W * H);
+    var sRad = slopeAspectDeg * Math.PI / 180;
+    var sx = Math.sin(sRad), sy = -Math.cos(sRad);
+    var slopeTan = Math.tan(slopeDeg * Math.PI / 180);
+
+    for (var i = 0; i < W * H; i++) {
+      var gx = i % W, gy = Math.floor(i / W);
+      fuel[i] = rand() < fuelShare;
+      ignitedAt[i] = -1;
+      wetland[i] = false;
+      crownIgnited[i] = false;
+      elevation[i] = (gx - cx) * sx * slopeTan + (gy - cy) * sy * slopeTan;
     }
+
+    // Optional Beaver-Wetland riparian firebreak corridor (meandering verdant valley across downwind flank)
+    if (opts.beaverWetland) {
+      var wbCol = typeof opts.beaverWetland === 'object' && opts.beaverWetland.x != null ? opts.beaverWetland.x : Math.min(W - 4, cx + 3);
+      var wbHalfW = typeof opts.beaverWetland === 'object' && opts.beaverWetland.halfWidth != null ? opts.beaverWetland.halfWidth : 1;
+      for (var wy0 = 0; wy0 < H; wy0++) {
+        var meander = Math.round(Math.sin(wy0 * 0.45) * 1.1);
+        for (var dw = -wbHalfW; dw <= wbHalfW; dw++) {
+          var wx0 = wbCol + meander + dw;
+          if (wx0 >= 0 && wx0 < W && !(wx0 === cx && wy0 === cy)) {
+            wetland[wy0 * W + wx0] = true;
+          }
+        }
+      }
+    }
+
+    fuel[cy * W + cx] = true;
+    wetland[cy * W + cx] = false;
+
+    var probOpts = useExtended ? {
+      windDirDeg: windDirDeg, slopeAspectDeg: slopeAspectDeg,
+      pveg: pveg, pden: pden, moistureFactor: moistureFactor
+    } : null;
+    var wetlandOpts = useExtended ? {
+      windDirDeg: windDirDeg, slopeAspectDeg: slopeAspectDeg,
+      pveg: FIRE_SPREAD_VEG.wetland, pden: -0.5, moistureFactor: 0.12
+    } : null;
+
+    var chance = {}, wetlandChance = {};
+    for (var ddy = -1; ddy <= 1; ddy++) for (var ddx = -1; ddx <= 1; ddx++) {
+      if (ddx || ddy) {
+        chance[ddx + ',' + ddy] = fireSpreadNeighborChance(ddx, ddy, windSpeed, slopeDeg, probOpts);
+        if (wetlandOpts) wetlandChance[ddx + ',' + ddy] = fireSpreadNeighborChance(ddx, ddy, windSpeed, slopeDeg, wetlandOpts);
+      }
+    }
+
+    var enableCrown = useExtended && opts.crownTorching !== false && vegKey !== 'grass';
+    var wRad = windDirDeg * Math.PI / 180;
+    var spotDx = Math.round(Math.sin(wRad) * 2), spotDy = Math.round(-Math.cos(wRad) * 2);
+
     var burning = [cy * W + cx];
     ignitedAt[cy * W + cx] = 0;
     var step = 0;
-    while (burning.length && step < F.steps) {
+    var crownBurned = 0;
+    var wetlandBlocked = 0;
+    while (burning.length && step < maxSteps) {
       step++;
       var next = [];
       for (var b = 0; b < burning.length; b++) {
@@ -1731,32 +2042,68 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
           var j = ny * W + nx;
           if (!fuel[j] || ignitedAt[j] !== -1) continue;
-          if (rand() < chance[dx + ',' + dy]) { ignitedAt[j] = step; next.push(j); }
+          var cellProb = wetland[j] && wetlandOpts ? wetlandChance[dx + ',' + dy] : chance[dx + ',' + dy];
+          if (rand() < cellProb) {
+            ignitedAt[j] = step;
+            next.push(j);
+            // Crown-fire torching when dry fuel + high local spread intensity + ladder fuel align
+            if (enableCrown && !wetland[j] && cellProb > 0.72 && moistureFactor > 0.45 && (windSpeed >= 5 || slopeDeg >= 15 || pden > 0)) {
+              var torchProb = fireSimClamp((cellProb - 0.65) * 1.4 + (pden > 0 ? 0.22 : 0) + (windSpeed / 20), 0.12, 0.85);
+              if (rand() < torchProb) {
+                crownIgnited[j] = true;
+                crownBurned++;
+                // Short-range ember spotting downwind from torching crowns
+                if (windSpeed >= 7 && (spotDx || spotDy)) {
+                  var sxp = nx + spotDx, syp = ny + spotDy;
+                  if (sxp >= 0 && syp >= 0 && sxp < W && syp < H) {
+                    var sj = syp * W + sxp;
+                    if (fuel[sj] && !wetland[sj] && ignitedAt[sj] === -1 && rand() < 0.16 * moistureFactor) {
+                      ignitedAt[sj] = step;
+                      next.push(sj);
+                    }
+                  }
+                }
+              }
+            }
+          } else if (wetland[j]) {
+            wetlandBlocked++;
+          }
         }
       }
       burning = next;
     }
-    var sides = { east: 0, west: 0, north: 0, south: 0 }, burned = 0, fuelCells = 0;
+    var sides = { east: 0, west: 0, north: 0, south: 0 }, burned = 0, fuelCells = 0, wetlandCells = 0, wetlandBurned = 0;
     for (var k = 0; k < W * H; k++) {
       if (fuel[k]) fuelCells++;
+      if (wetland[k]) wetlandCells++;
       if (ignitedAt[k] < 0) continue;
       burned++;
+      if (wetland[k]) wetlandBurned++;
       var kx = k % W, ky = Math.floor(k / W);
       if (kx > cx) sides.east++; else if (kx < cx) sides.west++;
       if (ky < cy) sides.north++; else if (ky > cy) sides.south++;
     }
     var counts = [sides.east, sides.west, sides.north, sides.south];
     var max = Math.max.apply(null, counts), min = Math.min.apply(null, counts);
-    var share = burned / fuelCells;
+    var share = fuelCells > 0 ? burned / fuelCells : 0;
     var answer;
     if (!burning.length && burned < 20) answer = 'small';
     else if (min > 0 && max / min < 1.25) answer = 'even';
     else answer = ['east', 'west', 'north', 'south'][counts.indexOf(max)];
+    var aheadDx = Math.round(Math.sin(wRad)), aheadDy = Math.round(-Math.cos(wRad));
+    var aheadKey = (aheadDx || aheadDy ? aheadDx + ',' + aheadDy : '1,0');
+    var behindKey = (aheadDx || aheadDy ? (-aheadDx) + ',' + (-aheadDy) : '-1,0');
     return {
-      W: W, H: H, cx: cx, cy: cy, fuel: fuel, ignitedAt: ignitedAt, steps: step, wentOut: !burning.length,
-      burned: burned, fuelCells: fuelCells, share: share, sides: sides, answer: answer,
-      windSpeed: windSpeed, slopeDeg: slopeDeg, fuelShare: fuelShare,
-      ahead: chance['1,0'], behind: chance['-1,0'], uphill: chance['0,-1'], downhill: chance['0,1']
+      W: W, H: H, cx: cx, cy: cy, fuel: fuel, wetland: wetland, elevation: elevation,
+      ignitedAt: ignitedAt, crownIgnited: crownIgnited, steps: step, maxSteps: maxSteps, wentOut: !burning.length,
+      burned: burned, crownBurned: crownBurned, wetlandCells: wetlandCells, wetlandBurned: wetlandBurned, wetlandBlocked: wetlandBlocked,
+      fuelCells: fuelCells, share: share, sides: sides, answer: answer,
+      windSpeed: windSpeed, windDirDeg: windDirDeg, slopeDeg: slopeDeg, slopeAspectDeg: slopeAspectDeg,
+      fuelShare: fuelShare, vegetation: vegKey, density: denKey, pveg: pveg, pden: pden,
+      moisture1h: m1h, moisture10h: m10h, moisture100h: m100h, moistureFactor: moistureFactor,
+      ahead: chance[aheadKey] != null ? chance[aheadKey] : chance['1,0'],
+      behind: chance[behindKey] != null ? chance[behindKey] : chance['-1,0'],
+      uphill: chance['0,-1'], downhill: chance['0,1']
     };
   }
 
@@ -1806,7 +2153,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       function unit(v) { return Math.max(0, Math.min(1, v)); }
       function mix(a, b, t) { return a + (b - a) * t; }
       function smooth(v) { v = unit(v); return v * v * (3 - 2 * v); }
-      function groundY(x, z) { return Math.sin((x || 0) * 0.34) * 0.14 + Math.cos((z || 0) * 0.48) * 0.08 - 0.08; }
+      function groundY(x, z) {
+        var base = Math.sin((x || 0) * 0.34) * 0.14 + Math.cos((z || 0) * 0.48) * 0.08 - 0.08;
+        if (model && model.spatialCa && model.spatialCa.slopeDeg) {
+          var sRad = ((model.spatialCa.slopeAspectDeg || 0) * Math.PI) / 180;
+          var rise = Math.tan(Math.min(35, model.spatialCa.slopeDeg) * Math.PI / 180) * 0.22;
+          base += ((x || 0) * Math.sin(sRad) - (z || 0) * Math.cos(sRad)) * rise;
+        }
+        return base;
+      }
       function add(mesh) { S.model.add(mesh); return mesh; }
       function makePuffTex(innerRgba, midRgba) {
         try {
@@ -1871,8 +2226,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       for (var p = 0; p < positions.count; p++) positions.setZ(p, groundY(positions.getX(p), -positions.getY(p)));
       terrainGeo.rotateX(-Math.PI / 2);
       terrainGeo.computeVertexNormals();
+      var terrainColors = new Float32Array(positions.count * 3);
+      var baseTerrainCol = new THREE.Color(0x506b37);
+      for (var tc = 0; tc < positions.count; tc++) {
+        terrainColors[tc * 3] = baseTerrainCol.r;
+        terrainColors[tc * 3 + 1] = baseTerrainCol.g;
+        terrainColors[tc * 3 + 2] = baseTerrainCol.b;
+      }
+      terrainGeo.setAttribute('color', new THREE.BufferAttribute(terrainColors, 3));
       var terrain = add(new THREE.Mesh(terrainGeo,
-        new THREE.MeshStandardMaterial({ color: 0x506b37, roughness: 0.98, flatShading: true })));
+        new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.96, flatShading: true })));
 
       // Shared WebGL1/GLSL ES 1.00 uniforms driving wildfire flame-front FBM curtain,
       // crackling smoldering coal-bed, under-lit volumetric smoke, and canopy firelight rim.
@@ -2318,6 +2681,109 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var isBurn = kind === 'culturalBurn' || kind === 'prescribedBurn' || kind === 'wildfire';
         var active = isBurn && progress >= 0.11 && progress < 0.68;
         var front = unit((progress - 0.11) / 0.57);
+        var spatialCa = (S.data && S.data.spatialCa) || model.spatialCa || null;
+        if (spatialCa && Array.isArray(spatialCa.ignitedAt) && spatialCa.W && spatialCa.H) {
+          var caW = spatialCa.W, caH = spatialCa.H;
+          var caStep = typeof spatialCa.currentStep === 'number' ? spatialCa.currentStep : spatialCa.steps;
+          var wRad3 = ((spatialCa.windDirDeg != null ? spatialCa.windDirDeg : 90) * Math.PI) / 180;
+          var wTiltMag = Math.min(0.62, (spatialCa.windSpeed || 0) * 0.045);
+          var tiltZ = -Math.sin(wRad3) * wTiltMag;
+          var tiltX = Math.cos(wRad3) * wTiltMag;
+          var posAttr = terrainGeo.attributes.position;
+          var colAttr = terrainGeo.attributes.color;
+          var cGreen = new THREE.Color(0x3f6e33), cChar = new THREE.Color(0x231f1e), cWet = new THREE.Color(0x168077);
+          var cBare = new THREE.Color(0x7c6f5b), cFlame = new THREE.Color(0xf97316), cCrown = new THREE.Color(0xdc2626);
+          for (var vi = 0; vi < posAttr.count; vi++) {
+            var vx = posAttr.getX(vi), vz = posAttr.getZ(vi);
+            var gx = Math.max(0, Math.min(caW - 1, Math.floor(((vx + 8) / 16) * caW)));
+            var gz = Math.max(0, Math.min(caH - 1, Math.floor(((vz + 5) / 10) * caH)));
+            var ciCa = gz * caW + gx;
+            var ignAt = spatialCa.ignitedAt[ciCa];
+            var colPick = cGreen;
+            if (spatialCa.wetland && spatialCa.wetland[ciCa]) colPick = cWet;
+            else if (spatialCa.fuel && !spatialCa.fuel[ciCa]) colPick = cBare;
+            if (ignAt >= 0 && ignAt <= caStep) {
+              if (ignAt === caStep) colPick = (spatialCa.crownIgnited && spatialCa.crownIgnited[ciCa]) ? cCrown : cFlame;
+              else colPick = cChar;
+            }
+            colAttr.setXYZ(vi, colPick.r, colPick.g, colPick.b);
+          }
+          colAttr.needsUpdate = true;
+          terrain.material.color.setHex(0xffffff);
+
+          // Place live wind-tilted flames & crown torches directly on burning CA frontier cells
+          var activeFlames = [], activeCrowns = [];
+          for (var cy0 = 0; cy0 < caH; cy0++) {
+            for (var cx0 = 0; cx0 < caW; cx0++) {
+              var idx0 = cy0 * caW + cx0;
+              if (spatialCa.ignitedAt[idx0] === caStep) {
+                var wx3 = ((cx0 + 0.5) / caW - 0.5) * 15.2;
+                var wz3 = ((cy0 + 0.5) / caH - 0.5) * 9.4;
+                if (spatialCa.crownIgnited && spatialCa.crownIgnited[idx0]) activeCrowns.push({ x: wx3, z: wz3 });
+                else activeFlames.push({ x: wx3, z: wz3 });
+              }
+            }
+          }
+          var fCountCa = Math.min(FLAME_MAX, activeFlames.length);
+          for (var flc = 0; flc < fCountCa; flc++) {
+            var fcPt = activeFlames[Math.floor((flc / Math.max(1, fCountCa)) * activeFlames.length)];
+            var flH = (0.72 + 0.35 * Math.sin(now * 0.012 + flc * 1.9)) * (1 + wTiltMag * 0.45);
+            dummy.position.set(fcPt.x, groundY(fcPt.x, fcPt.z) + flH * 0.36, fcPt.z);
+            dummy.rotation.set(tiltX, 0, tiltZ);
+            dummy.scale.set(0.85, flH, 0.85);
+            dummy.updateMatrix();
+            flames.setMatrixAt(flc, dummy.matrix);
+            dummy.scale.set(0.6, flH * 0.72, 0.6);
+            dummy.updateMatrix();
+            cores.setMatrixAt(flc, dummy.matrix);
+          }
+          hide(flames, fCountCa, FLAME_MAX); hide(cores, fCountCa, FLAME_MAX);
+
+          var cCountCa = Math.min(18, activeCrowns.length);
+          for (var crc = 0; crc < cCountCa; crc++) {
+            var crPt = activeCrowns[Math.floor((crc / Math.max(1, cCountCa)) * activeCrowns.length)];
+            var crH = 1.45 + 0.3 * Math.sin(now * 0.014 + crc * 2.1);
+            dummy.position.set(crPt.x, groundY(crPt.x, crPt.z) + 1.55, crPt.z);
+            dummy.rotation.set(tiltX * 0.7, 0, tiltZ * 0.7);
+            dummy.scale.set(1.1, crH, 1.1);
+            dummy.updateMatrix();
+            crownFire.setMatrixAt(crc, dummy.matrix);
+          }
+          hide(crownFire, cCountCa, 18);
+
+          // Mosaic canopy trees: hide or shrink trees in burned CA cells, show verdant canopy in unburned & wetland refugia
+          var caTreeShown = 0;
+          for (var tiCa = 0; tiCa < TREE_MAX; tiCa++) {
+            var tpCa = treePos(tiCa);
+            var tgx = Math.max(0, Math.min(caW - 1, Math.floor(((tpCa.x + 8) / 16) * caW)));
+            var tgz = Math.max(0, Math.min(caH - 1, Math.floor(((tpCa.z + 5) / 10) * caH)));
+            var tIdx = tgz * caW + tgx;
+            var tBurned = spatialCa.ignitedAt[tIdx] >= 0 && spatialCa.ignitedAt[tIdx] <= caStep;
+            var tCrownKilled = tBurned && spatialCa.crownIgnited && spatialCa.crownIgnited[tIdx];
+            var tyCa = groundY(tpCa.x, tpCa.z);
+            place(trunks, tiCa, tpCa.x, tyCa + tpCa.h * 0.5, tpCa.z, 1, tpCa.h, 1, tpCa.turn);
+            if (!tCrownKilled) {
+              var cScale = tBurned ? 0.55 : 1.0;
+              place(crowns, caTreeShown++, tpCa.x, tyCa + tpCa.h + 0.72 * cScale, tpCa.z, 0.9 * cScale, 0.95 * cScale, 0.9 * cScale, tpCa.turn);
+            }
+          }
+          trunks.instanceMatrix.needsUpdate = true;
+          hide(crowns, caTreeShown, TREE_MAX);
+          hide(shrubs, 0, SHRUB_MAX);
+          hide(litter, 0, FUEL_MAX);
+          hide(ash, 0, 48);
+          hide(sprouts, 0, SPROUT_MAX);
+          hide(refugia, 0, 3);
+          if (flameCurtain) flameCurtain.visible = false;
+          if (flameCurtainBack) flameCurtainBack.visible = false;
+          if (coalBed) coalBed.visible = false;
+          if (smokeCurtain) smokeCurtain.visible = false;
+          smoke.material.opacity = (fCountCa + cCountCa) > 0 ? 0.45 : 0;
+          embers.material.opacity = (fCountCa + cCountCa) > 0 ? 0.85 : 0;
+          if (fireFrontLight) fireFrontLight.intensity = (fCountCa + cCountCa) > 0 ? 2.4 : 0;
+          phaseNode.textContent = 'Live 3D Hillside Fire Spread — Step ' + caStep + ' of ' + spatialCa.steps + ' (' + spatialCa.burned + ' burned, ' + (spatialCa.crownBurned || 0) + ' crown torching)';
+          return;
+        }
         var severity = kind === 'wildfire' ? 2.15 : (kind === 'prescribedBurn' ? 0.82 : 0.58);
         var treeCount = Math.max(2, Math.round(unit(values.canopyCover / 100) * TREE_MAX));
         var shrubCount = Math.max(2, Math.round(unit(values.understoryDensity / 100) * SHRUB_MAX));
@@ -4119,11 +4585,145 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     evaluateWatershedRecovery: _feEvaluateWatershedRecovery,
     evaluateCoachResponse: _feEvaluateCoachResponse,
     screenCrisisText: _feScreenCrisisL4,
-    fenceUntrustedInput: _feFenceUntrusted
+    fenceUntrustedInput: _feFenceUntrusted,
+    FIRE_BIOMES: FIRE_BIOMES,
+    FIRE_SPREAD_VEG: FIRE_SPREAD_VEG,
+    FIRE_SPREAD_DEN: FIRE_SPREAD_DEN,
+    fireBiomeFriResponse: fireBiomeFriResponse,
+    fireFuelMoistureFactor: fireFuelMoistureFactor,
+    fireSimAdvance: fireSimAdvance,
+    fireSpreadNeighborChance: fireSpreadNeighborChance,
+    fireSpreadRun: fireSpreadRun
   });
 
   if (typeof window !== 'undefined') {
     window.__fireEcologyPure = _fireEcologyEngine;
+  }
+
+  // Dedicated HiDPI Canvas2D Contoured Spatial Fire Spread Map with ResizeObserver + clamped DPR
+  function FireSpatialSpreadCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+    var sizeSt = React.useState({ w: 380, h: 320 });
+    var dims = sizeSt[0], setDims = sizeSt[1];
+
+    React.useEffect(function() {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function measure() {
+        var r = wrap.getBoundingClientRect ? wrap.getBoundingClientRect() : { width: 380 };
+        var nw = Math.max(240, Math.min(520, Math.round(r.width || 380)));
+        var nh = Math.max(220, Math.round(nw * 0.84));
+        setDims(function(prev) { return prev.w === nw && prev.h === nh ? prev : { w: nw, h: nh }; });
+      }
+      measure();
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function() { measure(); });
+        ro.observe(wrap);
+      } else if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('resize', measure);
+      }
+      return function() {
+        if (ro) { try { ro.disconnect(); } catch (e) {} }
+        else if (typeof window !== 'undefined' && window.removeEventListener) window.removeEventListener('resize', measure);
+      };
+    }, []);
+
+    React.useEffect(function() {
+      var cv = canvasRef.current;
+      var res = props.result;
+      if (!cv || !res) return;
+      var g = cv.getContext && cv.getContext('2d');
+      if (!g) return;
+      var dpr = Math.min(typeof window !== 'undefined' && window.devicePixelRatio ? window.devicePixelRatio : 1, 2);
+      var W = dims.w, H = dims.h;
+      var bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+      if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = '#09111f';
+      g.fillRect(0, 0, W, H);
+
+      var pad = 26;
+      var gridPx = Math.min(W - pad * 2, H - pad * 2 - 14);
+      var ox = (W - gridPx) / 2, oy = pad + 8;
+      var cell = gridPx / res.W;
+      var stepView = typeof props.stepView === 'number' ? props.stepView : res.steps;
+
+      for (var gy = 0; gy < res.H; gy++) {
+        for (var gx = 0; gx < res.W; gx++) {
+          var idx = gy * res.W + gx;
+          var ign = res.ignitedAt[idx];
+          var isWet = res.wetland && res.wetland[idx];
+          var isCrown = res.crownIgnited && res.crownIgnited[idx];
+          var col = isWet ? '#0f766e' : (!res.fuel[idx] ? '#b8a989' : '#3f6212');
+          if (ign >= 0 && ign <= stepView) {
+            if (ign === stepView) col = isCrown ? '#ef4444' : '#f97316';
+            else col = isCrown ? '#451a1a' : '#44403c';
+          }
+          g.fillStyle = col;
+          g.fillRect(ox + gx * cell + 0.5, oy + gy * cell + 0.5, Math.max(1, cell - 1), Math.max(1, cell - 1));
+          if (isWet && (ign < 0 || ign > stepView)) {
+            g.fillStyle = 'rgba(56,189,248,0.35)';
+            g.fillRect(ox + gx * cell + 2, oy + gy * cell + 2, Math.max(1, cell - 4), Math.max(1, cell - 4));
+          }
+        }
+      }
+
+      // Contoured hillside elevation isolines when slope > 0
+      if (res.slopeDeg > 0) {
+        g.save();
+        g.strokeStyle = 'rgba(253,230,138,0.22)';
+        g.lineWidth = 1;
+        var sRad = ((res.slopeAspectDeg || 0) * Math.PI) / 180;
+        var nx = Math.sin(sRad), ny = -Math.cos(sRad);
+        var tx = -ny, ty = nx;
+        var midX = ox + gridPx / 2, midY = oy + gridPx / 2;
+        for (var k = -3; k <= 3; k++) {
+          var off = k * (gridPx / 7);
+          g.beginPath();
+          g.moveTo(midX + nx * off - tx * gridPx * 0.5, midY + ny * off - ty * gridPx * 0.5);
+          g.lineTo(midX + nx * off + tx * gridPx * 0.5, midY + ny * off + ty * gridPx * 0.5);
+          g.stroke();
+        }
+        g.restore();
+      }
+
+      // 360-degree wind direction compass arrow
+      var wRad = ((res.windDirDeg != null ? res.windDirDeg : 90) * Math.PI) / 180;
+      var cxA = W - 26, cyA = 26, ar = 14;
+      g.save();
+      g.strokeStyle = '#38bdf8';
+      g.fillStyle = '#38bdf8';
+      g.lineWidth = 2;
+      g.beginPath(); g.arc(cxA, cyA, ar + 3, 0, Math.PI * 2); g.stroke();
+      if (res.windSpeed > 0) {
+        var wx = Math.sin(wRad) * ar, wy = -Math.cos(wRad) * ar;
+        g.beginPath(); g.moveTo(cxA - wx * 0.6, cyA - wy * 0.6); g.lineTo(cxA + wx * 0.85, cyA + wy * 0.85); g.stroke();
+        g.beginPath(); g.arc(cxA + wx * 0.85, cyA + wy * 0.85, 3, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+
+      g.fillStyle = '#e2e8f0';
+      g.font = '700 11px system-ui, sans-serif';
+      g.fillText('Wind ' + Math.round(res.windSpeed) + ' m/s @ ' + Math.round(res.windDirDeg) + '° · Slope ' + Math.round(res.slopeDeg) + '° · Step ' + stepView + '/' + res.steps, 10, 17);
+      g.fillStyle = '#cbd5e1';
+      g.font = '600 10.5px system-ui, sans-serif';
+      g.fillText('Burned: ' + res.burned + ' · Crown torching: ' + (res.crownBurned || 0) + (res.wetlandCells ? ' · Wetland cells: ' + res.wetlandCells : ''), 10, H - 8);
+    }, [dims, props.result, props.stepView]);
+
+    return h('div', { ref: wrapRef, style: { width: '100%' } },
+      h('canvas', {
+        ref: canvasRef,
+        'data-fe-spatial-ca-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': props.labelledBy || 'fe-spatial-studio-heading',
+        style: { width: '100%', height: dims.h + 'px', display: 'block', borderRadius: 10, border: '1px solid rgba(249,115,22,0.35)' }
+      })
+    );
   }
 
   window.StemLab.registerTool('fireEcology', {
@@ -4133,7 +4733,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     color: 'orange',
     _engine: _fireEcologyEngine,
     cleanup: _fireCleanupAll,
-    model: { advance: fireSimAdvance, crownChance: fireSimCrownChance, nextDecadeRisk: fireSimNextDecadeRisk, crownFuel: FIRE_SIM_CROWN_FUEL, spreadRun: fireSpreadRun, spreadChance: fireSpreadNeighborChance, spreadHit: fireSpreadPredictionHit, quiz: QUIZ_QUESTIONS, nations: INDIGENOUS_FIRE_NATIONS, nationSinceLabel: nationSinceLabel },
+    model: { advance: fireSimAdvance, crownChance: fireSimCrownChance, nextDecadeRisk: fireSimNextDecadeRisk, crownFuel: FIRE_SIM_CROWN_FUEL, spreadRun: fireSpreadRun, spreadChance: fireSpreadNeighborChance, spreadHit: fireSpreadPredictionHit, biomes: FIRE_BIOMES, friResponse: fireBiomeFriResponse, fuelMoistureFactor: fireFuelMoistureFactor, spreadVeg: FIRE_SPREAD_VEG, spreadDen: FIRE_SPREAD_DEN, quiz: QUIZ_QUESTIONS, nations: INDIGENOUS_FIRE_NATIONS, nationSinceLabel: nationSinceLabel },
     category: 'science',
     gradeRange: '5-12',
     questHooks: [
@@ -4615,19 +5215,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             quiz: { accent: '#10b981', soft: 'rgba(16,185,129,0.10)', icon: '\uD83C\uDFC6', title: t('stem.fireecology.fire_ecology_quiz', 'Fire ecology quiz'), hint: t('stem.fireecology.multi_choice_items_spanning_ecology_ch', 'Check understanding across ecology, chemistry, stewardship, watersheds, and policy.') },
             regimeHunt: { accent: '#ea580c', soft: 'rgba(234,88,12,0.10)', icon: '\uD83D\uDD25', title: t('stem.fireecology.fire_regime_discovery', 'Fire regime discovery'), hint: t('stem.fireecology.sliders_for_fuel_accumulation_fire_ret', 'Form a hypothesis, then test how fuel accumulation, return interval, and drought interact.') }
           };
-          var ROUTE_GROUPS = [
-            { id: 'learn', icon: '\uD83C\uDF3F', label: t('stem.fireecology.learn_route', 'Learn'), tabs: ['indigenous', 'ecosystems', 'science', 'smokeSeeds'] },
-            { id: 'investigate', icon: '\uD83D\uDD2D', label: t('stem.fireecology.investigate_route', 'Investigate'), tabs: ['simulator', 'mosaic', 'burnPlan', 'watershed', 'carbon', 'beavers', 'caseStudies', 'regimeHunt'] },
-            { id: 'apply', icon: '\uD83C\uDFAF', label: t('stem.fireecology.apply_route', 'Apply'), tabs: ['game', 'quiz'] }
+          var STUDIO_GROUPS = [
+            { id: 'spatial', label: 'Spatial Fire Spread', icon: '\uD83D\uDD25', defaultTab: 'science', defaultScience: 'fireSpread', tabs: ['science', 'burnPlan', 'regimeHunt'] },
+            { id: 'decadal', label: 'Decadal Biome Sim', icon: '\uD83C\uDF32', defaultTab: 'simulator', tabs: ['simulator', 'carbon', 'game'] },
+            { id: 'mosaic', label: 'Cultural Mosaic', icon: '\uD83E\uDDE9', defaultTab: 'mosaic', tabs: ['mosaic', 'indigenous'] },
+            { id: 'watersheds', label: 'Smoke & Watersheds', icon: '\uD83D\uDCA7', defaultTab: 'watershed', tabs: ['watershed', 'smokeSeeds', 'beavers'] },
+            { id: 'reference', label: 'Reference & Quiz', icon: '\uD83C\uDFC6', defaultTab: 'quiz', tabs: ['ecosystems', 'caseStudies', 'quiz'] }
           ];
+          var activeStudio = STUDIO_GROUPS.filter(function(g) { return g.tabs.indexOf(tab) !== -1; })[0] || STUDIO_GROUPS[0];
           var meta = TAB_META[tab] || TAB_META.indigenous;
           var activeIndex = TABS.map(function(item) { return item.id; }).indexOf(tab);
 
-          function chooseTab(id) {
+          function chooseTab(id, extraPatch) {
             var seen = Object.assign({}, d.activitiesSeen || {});
             seen[id] = true;
             seen[tab] = true;
-            updMulti({ tab: id, activitiesSeen: seen });
+            updMulti(Object.assign({ tab: id, activitiesSeen: seen }, extraPatch || {}));
             if (Object.keys(seen).length >= TABS.length) { checkBadge('knowledgeKeeper'); }
             if (announceToSR) {
               var chosen = TABS.filter(function(item) { return item.id === id; })[0];
@@ -4652,37 +5255,65 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           return h('nav', { className: 'fireecology-route-board', 'data-fireecology-route-board': 'true', 'aria-label': t('stem.fireecology.fire_ecology_sections', 'Fire Ecology sections') },
             h('div', { className: 'fireecology-route-heading' },
               h('div', null,
-                h('h3', null, t('stem.fireecology.choose_learning_route', 'Choose a learning route')),
+                h('h3', { id: 'fireecology-route-heading' }, t('stem.fireecology.choose_learning_route', 'Choose a learning route')),
                 h('p', null, t('stem.fireecology.route_help', 'Move from knowledge to investigation, then apply what you discover.'))
               ),
               h('span', { className: 'fireecology-route-step', style: { color: tint('#fb923c') } }, t('stem.fireecology.activity_progress', 'Activity') + ' ' + (activeIndex + 1) + ' / ' + TABS.length)
             ),
-            h('div', { className: 'fireecology-route-groups', role: 'tablist' },
-              ROUTE_GROUPS.map(function(group) {
-                return h('section', { key: group.id, className: 'fireecology-route-group', role: 'presentation' },
-                  h('div', { className: 'fireecology-route-group-label' }, h('span', { 'aria-hidden': 'true' }, group.icon), group.label),
-                  h('div', { className: 'fireecology-route-list', role: 'presentation' },
-                    group.tabs.map(function(id) {
-                      var tt = TABS.filter(function(item) { return item.id === id; })[0];
-                      if (!tt) return null;
-                      var active = tab === tt.id;
-                      return h('button', {
-                        key: tt.id,
-                        id: 'fireecology-tab-' + tt.id,
-                        type: 'button',
-                        className: 'fireecology-route-tab',
-                        onClick: function() { chooseTab(tt.id); },
-                        onKeyDown: handleTabKey,
-                        role: 'tab',
-                        'aria-selected': active,
-                        'aria-controls': 'fireecology-active-panel',
-                        tabIndex: active ? 0 : -1
-                      },
-                        h('span', { className: 'fireecology-route-icon', 'aria-hidden': 'true' }, tt.icon),
-                        h('span', { className: 'fireecology-route-label' }, tt.label)
-                      );
-                    })
-                  )
+            // 5 Grouped 44px Studio Navigation Pills
+            h('div', {
+              'data-fireecology-studio-pills': 'true',
+              role: 'group',
+              'aria-labelledby': 'fireecology-route-heading',
+              style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }
+            },
+              STUDIO_GROUPS.map(function(group) {
+                var isGroupActive = activeStudio.id === group.id;
+                return h('button', {
+                  key: group.id,
+                  type: 'button',
+                  'data-studio-pill': group.id,
+                  'aria-pressed': isGroupActive ? 'true' : 'false',
+                  onClick: function() {
+                    var targetId = isGroupActive ? tab : group.defaultTab;
+                    var extra = group.defaultScience && targetId === 'science' ? { selectedScience: group.defaultScience } : null;
+                    chooseTab(targetId, extra);
+                  },
+                  style: {
+                    minHeight: 44, padding: '8px 14px', borderRadius: 999,
+                    display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer',
+                    fontWeight: 800, fontSize: 13,
+                    border: '1.5px solid ' + (isGroupActive ? '#f97316' : 'var(--allo-stem-border, #334155)'),
+                    background: isGroupActive ? 'rgba(249,115,22,0.20)' : 'var(--allo-stem-canvas, #0f172a)',
+                    color: isGroupActive ? tint('#fdba74') : 'var(--allo-stem-text, #e2e8f0)'
+                  }
+                },
+                  h('span', { 'aria-hidden': 'true' }, group.icon),
+                  h('span', null, group.label)
+                );
+              })
+            ),
+            // Sub-activity tabs inside the active studio (all existing tab IDs & arrow navigation preserved)
+            h('div', { className: 'fireecology-route-list', role: 'tablist', 'aria-label': activeStudio.label, style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+              activeStudio.tabs.map(function(id) {
+                var tt = TABS.filter(function(item) { return item.id === id; })[0];
+                if (!tt) return null;
+                var active = tab === tt.id;
+                return h('button', {
+                  key: tt.id,
+                  id: 'fireecology-tab-' + tt.id,
+                  type: 'button',
+                  className: 'fireecology-route-tab',
+                  onClick: function() { chooseTab(tt.id); },
+                  onKeyDown: handleTabKey,
+                  role: 'tab',
+                  'aria-selected': active,
+                  'aria-controls': 'fireecology-active-panel',
+                  tabIndex: active ? 0 : -1,
+                  style: { minHeight: 44 }
+                },
+                  h('span', { className: 'fireecology-route-icon', 'aria-hidden': 'true' }, tt.icon),
+                  h('span', { className: 'fireecology-route-label' }, tt.label)
                 );
               })
             ),
@@ -5524,6 +6155,59 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               'Replay seed: ' + (s.seed || SIM_DEFAULTS.seed) + ' - Repeat the same choices to reproduce the same classroom event path.'
             ),
 
+            // Biome FRI selector + Drought / Fuel Moisture & Smoke PM2.5 controls
+            h('div', {
+              'data-fe-biome-panel': 'true',
+              style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: 10, padding: 12, marginBottom: 14, border: '1px solid var(--allo-stem-border, #334155)' }
+            },
+              h('div', { id: 'fe-biome-fri-heading', style: { fontSize: 13, fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', marginBottom: 8 } },
+                'Biome Fire Return Interval (FRI) & Climate Controls'),
+              h('div', { role: 'group', 'aria-labelledby': 'fe-biome-fri-heading', style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+                ['longleaf', 'ponderosa', 'chaparral', 'boreal'].map(function(bId) {
+                  var bm = FIRE_BIOMES[bId];
+                  var activeBm = s.biome === bId;
+                  return h('button', {
+                    key: bId, type: 'button', 'aria-pressed': activeBm ? 'true' : 'false',
+                    onClick: function() {
+                      upd('sim', Object.assign({}, s, { biome: activeBm ? null : bId }));
+                    },
+                    style: {
+                      minHeight: 44, padding: '6px 12px', borderRadius: 8, cursor: 'pointer', fontSize: 12.5, fontWeight: 700,
+                      border: '1px solid ' + (activeBm ? '#f97316' : 'var(--allo-stem-border, #334155)'),
+                      background: activeBm ? 'rgba(249,115,22,0.22)' : 'transparent',
+                      color: activeBm ? tint('#fdba74') : 'var(--allo-stem-text, #e2e8f0)'
+                    }
+                  }, bm.name + ' (' + bm.friMin + '–' + bm.friMax + ' yr)');
+                })
+              ),
+              s.biome && FIRE_BIOMES[s.biome] ? h('p', { style: { margin: '0 0 8px', fontSize: 12.5, color: tint('#fde68a'), lineHeight: 1.45 } },
+                FIRE_BIOMES[s.biome].summary) : null,
+              h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, alignItems: 'center' } },
+                h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)' } },
+                  'Drought severity: ' + Math.round((Number(s.droughtIndex) || 0) * 100) + '%',
+                  h('input', {
+                    type: 'range', min: 0, max: 100, step: 10, value: Math.round((Number(s.droughtIndex) || 0) * 100),
+                    onChange: function(e) { upd('sim', Object.assign({}, s, { droughtIndex: (parseInt(e.target.value, 10) || 0) / 100 })); },
+                    style: { width: '100%', accentColor: '#f97316' }
+                  })
+                ),
+                h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)' } },
+                  'Dead fuel moisture: ' + Math.round(s.fuelMoisturePct != null ? s.fuelMoisturePct : 18) + '%',
+                  h('input', {
+                    type: 'range', min: 5, max: 30, step: 1, value: Math.round(s.fuelMoisturePct != null ? s.fuelMoisturePct : 18),
+                    onChange: function(e) { upd('sim', Object.assign({}, s, { fuelMoisturePct: parseInt(e.target.value, 10) || 18 })); },
+                    style: { width: '100%', accentColor: '#38bdf8' }
+                  })
+                ),
+                h('div', { style: { fontSize: 12, color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.45 } },
+                  'Air quality tradeoff: ',
+                  h('strong', { style: { color: (s.pm25UgM3 || 8) > 100 ? '#f87171' : (s.pm25UgM3 || 8) > 35 ? '#fbbf24' : '#4ade80' } },
+                    'PM2.5 ' + Math.round(s.pm25UgM3 || 8) + ' µg/m³'),
+                  s.immaturityPenalty ? ' · Obligate-seeder immaturity penalty active' : ''
+                )
+              )
+            ),
+
             // Canvas visualization
             renderCanvas(),
 
@@ -6311,7 +6995,103 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         h('div', { style: { marginTop: 4 } }, whyText),
                         h('div', { style: { marginTop: 4, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'This model rolls dice, so a new random draw can come out a little differently. Try changing one setting at a time.')) : null,
                       spLog.length ? h('p', { 'data-fe-spread-score': hits + '/' + spLog.length, style: { margin: '8px 2px 0', fontSize: 13, color: 'var(--allo-stem-text, #e2e8f0)' } },
-                        'Your predictions so far: ' + hits + ' of ' + spLog.length + ' matched.') : null
+                        'Your predictions so far: ' + hits + ' of ' + spLog.length + ' matched.') : null,
+
+                      // Extended Spatial Fire Spread Studio: 360° Wind, Vegetation/Density (pveg/pden),
+                      // 1h/10h/100h Moisture, Beaver-Wetland Firebreaks, Continuous Stepping (>8), Crown Torching + 3D Hillside
+                      (function() {
+                        var extWindMs = typeof d.extWindMs === 'number' ? d.extWindMs : 7;
+                        var extWindDir = typeof d.extWindDir === 'number' ? d.extWindDir : 90;
+                        var extSlopeDeg = typeof d.extSlopeDeg === 'number' ? d.extSlopeDeg : 18;
+                        var extVeg = d.extVeg || 'pine';
+                        var extDen = d.extDen || 'dense';
+                        var extM1 = typeof d.extM1 === 'number' ? d.extM1 : 7;
+                        var extM10 = typeof d.extM10 === 'number' ? d.extM10 : 10;
+                        var extM100 = typeof d.extM100 === 'number' ? d.extM100 : 14;
+                        var extWetland = d.extWetland !== false;
+                        var extMaxSteps = typeof d.extMaxSteps === 'number' ? d.extMaxSteps : 20;
+                        var extRes = fireSpreadRun({
+                          windSpeedMs: extWindMs, windDirDeg: extWindDir, slopeDeg: extSlopeDeg,
+                          vegetation: extVeg, density: extDen,
+                          moisture1h: extM1, moisture10h: extM10, moisture100h: extM100,
+                          beaverWetland: extWetland, maxSteps: extMaxSteps, run: spRunNo
+                        });
+                        var extStep = typeof d.extStepView === 'number' ? Math.max(0, Math.min(extRes.steps, d.extStepView)) : extRes.steps;
+                        if (fireEcologyHas3DViewer && d.extShow3D !== false) {
+                          fireEcology3DViewer.push({
+                            sig: ['ca3d', extWindMs, extWindDir, extSlopeDeg, extVeg, extDen, extM1, extM10, extM100, extWetland ? 1 : 0, extMaxSteps, extStep, spRunNo].join(':'),
+                            current: fireSimVisualSnapshot(sim),
+                            visualEvent: null,
+                            spatialCa: Object.assign({}, extRes, { currentStep: extStep }),
+                            static: true,
+                            rotY: typeof d.sim3dRotY === 'number' ? d.sim3dRotY : -34,
+                            rotX: typeof d.sim3dRotX === 'number' ? d.sim3dRotX : 32,
+                            zoom: 1.35
+                          });
+                        }
+                        return h('div', {
+                          'data-fe-spatial-studio': 'true',
+                          style: { marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--allo-stem-border, #334155)' }
+                        },
+                          h('div', { id: 'fe-spatial-studio-heading', style: { fontWeight: 800, fontSize: 15, color: tint('#fdba74'), marginBottom: 6 } },
+                            'Spatial Hillside Fire-Front Studio (360° Wind · Moisture · Beaver Firebreak · Crown Torching)'),
+                          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 10 } },
+                            h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)' } },
+                              'Wind speed: ' + extWindMs + ' m/s',
+                              h('input', { type: 'range', min: 0, max: 16, step: 1, value: extWindMs,
+                                onChange: function(e) { upd('extWindMs', parseInt(e.target.value, 10) || 0); }, style: { width: '100%', accentColor: '#38bdf8' } })
+                            ),
+                            h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)' } },
+                              'Wind direction: ' + extWindDir + '°',
+                              h('input', { type: 'range', min: 0, max: 350, step: 15, value: extWindDir,
+                                onChange: function(e) { upd('extWindDir', parseInt(e.target.value, 10) || 0); }, style: { width: '100%', accentColor: '#38bdf8' } })
+                            ),
+                            h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)' } },
+                              'Hillside slope: ' + extSlopeDeg + '°',
+                              h('input', { type: 'range', min: 0, max: 35, step: 5, value: extSlopeDeg,
+                                onChange: function(e) { upd('extSlopeDeg', parseInt(e.target.value, 10) || 0); }, style: { width: '100%', accentColor: '#f59e0b' } })
+                            ),
+                            h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)' } },
+                              '1-hr fine fuel moisture: ' + extM1 + '%',
+                              h('input', { type: 'range', min: 3, max: 28, step: 1, value: extM1,
+                                onChange: function(e) { upd('extM1', parseInt(e.target.value, 10) || 3); }, style: { width: '100%', accentColor: '#22c55e' } })
+                            ),
+                            h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)' } },
+                              '10-hr twig moisture: ' + extM10 + '%',
+                              h('input', { type: 'range', min: 4, max: 30, step: 1, value: extM10,
+                                onChange: function(e) { upd('extM10', parseInt(e.target.value, 10) || 4); }, style: { width: '100%', accentColor: '#22c55e' } })
+                            ),
+                            h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #e2e8f0)' } },
+                              '100-hr log moisture: ' + extM100 + '%',
+                              h('input', { type: 'range', min: 6, max: 35, step: 1, value: extM100,
+                                onChange: function(e) { upd('extM100', parseInt(e.target.value, 10) || 6); }, style: { width: '100%', accentColor: '#22c55e' } })
+                            )
+                          ),
+                          h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+                            ['grass', 'pine', 'chaparral', 'broadleaf'].map(function(vk) {
+                              return segBtn('ev', vk, vk.charAt(0).toUpperCase() + vk.slice(1) + ' (pveg ' + (FIRE_SPREAD_VEG[vk] >= 0 ? '+' : '') + FIRE_SPREAD_VEG[vk] + ')', extVeg === vk, function() { upd('extVeg', vk); });
+                            }),
+                            ['sparse', 'normal', 'dense'].map(function(dk) {
+                              return segBtn('ed', dk, dk.charAt(0).toUpperCase() + dk.slice(1), extDen === dk, function() { upd('extDen', dk); });
+                            }),
+                            segBtn('ew', 'wet', extWetland ? 'Beaver wetland firebreak: ON' : 'Beaver wetland firebreak: OFF', extWetland, function() { upd('extWetland', !extWetland); }),
+                            segBtn('es', 'step', 'Step +1 (' + extStep + '/' + extRes.steps + ')', false, function() { upd('extStepView', extStep >= extRes.steps ? 1 : extStep + 1); })
+                          ),
+                          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12, alignItems: 'start' } },
+                            h(FireSpatialSpreadCanvas, { React: React, result: extRes, stepView: extStep }),
+                            fireEcologyHas3DViewer ? h('div', null,
+                              h('div', {
+                                ref: fireEcology3DViewer.attach,
+                                className: 'fireecology-sim-viewer',
+                                'data-fe-spatial-3d': 'true',
+                                role: 'img',
+                                'aria-labelledby': 'fe-spatial-studio-heading',
+                                style: { minHeight: 260, borderRadius: 10 }
+                              })
+                            ) : null
+                          )
+                        );
+                      })()
                     );
                   }
 
@@ -7642,6 +8422,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (!canvasEl) {
             if (_lastForestCanvas) {
               if (_lastForestCanvas._fireAnim) cancelAnimationFrame(_lastForestCanvas._fireAnim);
+              if (_lastForestCanvas._fireRO) { try { _lastForestCanvas._fireRO.disconnect(); } catch (e) {} _lastForestCanvas._fireRO = null; }
               _lastForestCanvas._fireAnim = 0;
               _lastForestCanvas._fireDraw = null;
               _lastForestCanvas._fireInit = false;
@@ -7653,11 +8434,25 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (canvasEl._fireInit) return;
           canvasEl._fireInit = true;
 
-          var cW = canvasEl.width = canvasEl.offsetWidth * 2;
-          var cH = canvasEl.height = canvasEl.offsetHeight * 2;
+          var dpr = Math.min(typeof window !== 'undefined' && window.devicePixelRatio ? window.devicePixelRatio : 1, 2);
+          var cW = canvasEl.width = Math.max(1, Math.round((canvasEl.offsetWidth || 600) * dpr));
+          var cH = canvasEl.height = Math.max(1, Math.round((canvasEl.offsetHeight || 280) * dpr));
           var cx = canvasEl.getContext('2d');
           if (!cx) { canvasEl._fireInit = false; return; }
-          var dpr = 2;
+          if (typeof ResizeObserver === 'function' && !canvasEl._fireRO) {
+            canvasEl._fireRO = new ResizeObserver(function() {
+              if (!canvasEl.isConnected) return;
+              dpr = Math.min(typeof window !== 'undefined' && window.devicePixelRatio ? window.devicePixelRatio : 1, 2);
+              var nw = Math.max(1, Math.round((canvasEl.offsetWidth || 600) * dpr));
+              var nh = Math.max(1, Math.round((canvasEl.offsetHeight || 280) * dpr));
+              if (nw !== cW || nh !== cH) {
+                cW = canvasEl.width = nw;
+                cH = canvasEl.height = nh;
+                if (canvasEl._fireDraw) canvasEl._fireDraw();
+              }
+            });
+            canvasEl._fireRO.observe(canvasEl);
+          }
           var tick = 0;
 
           // Parse state from data attributes

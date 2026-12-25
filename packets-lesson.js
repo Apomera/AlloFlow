@@ -34,6 +34,9 @@
     if (id === 'math_ccc') {
       await needScript('packet_math_practice_builder.js', () => !!w.AlloPacketMathPractice);
       html = w.AlloPacketMathPractice.buildMathPracticePacket({ ...opts, lesson }).html;
+    } else if (id && id.indexOf('manip_') === 0) {
+      await needScript('packet_manipulative_builder.js', () => !!w.AlloPacketManipulatives);
+      html = w.AlloPacketManipulatives.buildManipulativePacket({ ...opts, lesson }).html;
     } else if (id === 'read_along') {
       await Promise.all([
         needScript('packet_read_along_builder.js', () => !!w.AlloPacketReadAlong),

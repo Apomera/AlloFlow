@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "Fokus pada bagian akhir -{rime} — keluarga kata memiliki bunyi akhir yang sama.",
     "take_home_player_word_families_di_sound_cue": "Dengarkan bunyi akhir setiap kata sebelum memilih.",
     "take_home_player_word_scramble_slow": "Dengar perlahan",
-    "take_home_player_word_scramble_di_retry": "Kotak hijau sudah di tempat yang tepat. Ucapkan kata perlahan untuk menempatkan huruf yang tersisa."
+    "take_home_player_word_scramble_di_retry": "Kotak hijau sudah di tempat yang tepat. Ucapkan kata perlahan untuk menempatkan huruf yang tersisa.",
+    "live_pace_region_aria": "Pengaturan tempo butir sesi langsung",
+    "live_pace_on": "Tempo Guru: AKTIF",
+    "live_pace_start": "Atur tempo kelas bersama",
+    "live_pace_hint": "Pastikan setiap siswa yang terhubung berada di butir Bunyi Kata yang sama.",
+    "live_pace_prev_aria": "Butir sebelumnya",
+    "live_pace_select_aria": "Pindahkan kelas ke butir kata",
+    "live_pace_next_aria": "Butir berikutnya",
+    "live_pace_answered": "terjawab",
+    "live_pace_synced": "Tersinkron dengan kelas",
+    "live_pace_release": "Lepas ke tempo mandiri",
+    "live_pace_released": "Kelas dilepas ke latihan tempo mandiri.",
+    "live_pace_announced": "Kelas berada di butir {n} dari {total}",
+    "live_pace_reveal": "Tampilkan bersama",
+    "live_pace_revealed": "Ditampilkan ke kelas",
+    "live_pace_revealed_short": "Ditampilkan",
+    "live_pace_revealed_announced": "Jawaban ditampilkan ke kelas: {word}",
+    "live_pace_hidden_announced": "Jawaban disembunyikan di layar siswa.",
+    "present_pace_on": "Tempo kelas: AKTIF",
+    "present_pace_start": "Atur tempo kelas dengan papan",
+    "student_paced_waiting": "Bagus sekali! Menunggu guru menampilkan butir berikutnya…",
+    "student_paced_following": "Mengikuti guru · Butir {n} dari {total}",
+    "student_paced_following_short": "Mengikuti guru",
+    "student_paced_moved": "Guru pindah ke butir {n} dari {total} di {activity}",
+    "student_paced_moved_short": "Guru pindah ke butir berikutnya",
+    "student_paced_check_together": "Periksa bersama",
+    "student_paced_check_together_aria": "Periksa jawaban bersama guru",
+    "student_paced_revealed_sr": "Guru menampilkan jawaban: {word}",
+    "student_paced_revealed_sr_short": "Guru menampilkan jawaban untuk diperiksa bersama."
   },
   "common": {
     "audio_device_voice_no_file": "Suara perangkat dapat membacakan teks, tetapi tidak bisa disimpan sebagai file. Untuk mengunduh audio, pilih suara cloud atau suara lokal di pengaturan narator.",
@@ -11264,7 +11292,9 @@
     "simplified_reader_load_failed": "Pembaca teks bertingkat tidak dapat dimuat.",
     "video_transcript": "Transkrip Video",
     "home": "Beranda",
-    "more": "Lainnya"
+    "more": "Lainnya",
+    "focus_mode": "Mode fokus",
+    "focus": "Fokus"
   },
   "meta": {
     "engagement_ideas": "Keterlibatan Ideas",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "Hasil terbaru dibersihkan. Cache audit, progres batch dan halaman, serta file yang diekspor terpisah.",
     "remediation_recent_clear_failed": "Sebagian hasil terbaru tidak dapat dihapus. Periksa akses penyimpanan lalu coba lagi.",
     "remediation_recent_deleted": "Hasil ini dihapus dari Pekerjaan terbaru.",
-    "remediation_no_recovery_download": "Mode «Hanya tab ini» aktif. Tidak ada file pemulihan yang diunduh. Biarkan tab tetap terbuka untuk mencoba lagi."
+    "remediation_no_recovery_download": "Mode «Hanya tab ini» aktif. Tidak ada file pemulihan yang diunduh. Biarkan tab tetap terbuka untuk mencoba lagi.",
+    "pop_up_blocked_downloaded": "Pop-up diblokir — batch-remediation-dashboard.html diunduh agar dapat Anda buka dan cetak."
   },
   "large_file": {
     "modal_title": "Impor Large audio berkas",
@@ -12920,7 +12951,23 @@
     "voice_diagnostics_copy_failed": "Tidak dapat menyalin diagnostik.",
     "voice_diagnostics_copy": "Salin diagnostik",
     "personal_ai_available": "AI pribadi tersedia",
-    "ai_tools_off": "Alat AI mati"
+    "ai_tools_off": "Alat AI mati",
+    "quick_jump": "Lompat cepat",
+    "audio_cache_cleared": "Cache pemutaran audio sementara telah dibersihkan. Klip pelajaran tersimpan dan suara yang diunduh tetap dipertahankan.",
+    "audio_cache_already_clear": "Tidak ada cache pemutaran audio sementara yang aktif saat ini.",
+    "audio_cache_ready": "Siap",
+    "audio_cache_saved": "Tersimpan di perangkat",
+    "audio_cache_not_downloaded": "Belum diunduh",
+    "audio_cache_title": "Suara luring & audio tersimpan",
+    "audio_cache_lesson_clips": "Klip pelajaran tersimpan",
+    "audio_cache_none": "Belum ada",
+    "audio_cache_fast_voice": "Suara cepat",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Suara Piper",
+    "audio_cache_saved_short": "tersimpan",
+    "audio_cache_whisper": "Masukan Whisper",
+    "audio_cache_storage": "Penyimpanan peramban",
+    "audio_cache_clear_buffer": "Bersihkan cache pemutaran sementara"
   },
   "translate": {
     "target_label": "Terjemahkan ke",
@@ -19065,7 +19112,12 @@
     "live_need_two_sections_four_cards": "Tambahkan kartu ke minimal dua bagian, dengan total empat kartu aktivitas, sebelum memulai aktivitas siswa.",
     "live_open_and_save": "Buka dan simpan pengatur visual sebelum memulai aktivitas siswanya.",
     "live_open_diagram_reflection": "Buka diagram lengkap sebelum memulai refleksinya.",
-    "live_unsupported": "Aktivitas pengatur visual tidak didukung."
+    "live_unsupported": "Aktivitas pengatur visual tidak didukung.",
+    "add_step": "Tambah langkah",
+    "flow_empty_hint": "Mulai buat bagan alur Anda dengan menambahkan langkah pertama.",
+    "remove_step": "Hapus langkah",
+    "remove_detail": "Hapus detail",
+    "add_detail": "Tambah detail"
   },
   "visuals": {
     "title": "visual dukungan",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "Hapus teks/labels dari ini gambar",
       "refine_placeholder": "e.g., make it cuter",
       "remove_image_aria": "Hapus gambar untuk",
-      "upload_image_title": "Unggah gambar dari perangkat"
+      "upload_image_title": "Unggah gambar dari perangkat",
+      "read_error": "Tidak dapat membaca berkas gambar."
     },
     "progression_label_default": "Urutan Berurutan",
     "order_by": "Urutkan:",
@@ -27895,7 +27948,8 @@
     "resource_default": "Sumber daya",
     "assign_student_group_aria": "Tentukan kelompok untuk",
     "student_offline": "Terputus:",
-    "student_online": "Terhubung:"
+    "student_online": "Terhubung:",
+    "group_fallback": "Kelompok"
   },
   "roster": {
     "title": "kelas Roster Kunci",
@@ -31431,7 +31485,8 @@
     "offline_note_placeholder": "Tulis kesimpulan utama Anda dan kutip detail [¶1]...",
     "source_passage_aria": "Kutipan sumber pelajaran",
     "teachback_panel_aria": "Pemeriksaan penguasaan dengan menjelaskan ulang",
-    "teachback_placeholder": "Dengan kata-kata saya sendiri, ini bekerja karena..."
+    "teachback_placeholder": "Dengan kata-kata saya sendiri, ini bekerja karena...",
+    "teachback_input_label": "Jelaskan gagasan utama dengan kata-kata Anda sendiri"
   },
   "hints": {
     "title": "Bantuanful petunjuk & Ideas",
@@ -32481,6 +32536,9 @@
       "hint": "Dengarkan: klik atau ketuk teks di alat untuk mendengarnya. Alt+R membaca pilihan atau item yang difokuskan. Tekan Alt+R lagi atau Esc untuk berhenti.",
       "no_voice": "Tidak ada suara untuk bahasa ini di perangkat ini",
       "sr_note": "Menggunakan pembaca layar? Biarkan Dengarkan mati."
+    },
+    "timeline": {
+      "blurb": "Tempelkan sebuah bacaan — lembar sejarah, biografi, kisah sebuah penemuan ilmiah — lalu AI menemukan peristiwa bertanggal dan menatanya sebagai garis waktu interaktif yang bisa Anda gulir dan telusuri langkah demi langkah. Bagus untuk mengubah teks padat menjadi urutan yang jelas."
     }
   },
   "glossary_health": {
@@ -47243,7 +47301,27 @@
     "clear_student_signal": "Hapus sinyal dari {name}",
     "session_count": "Siswa dalam sesi: {count}",
     "synced_seconds": "Sinkronisasi terakhir {count} detik lalu",
-    "synced_minutes": "Sinkronisasi terakhir {count} menit lalu"
+    "synced_minutes": "Sinkronisasi terakhir {count} menit lalu",
+    "code_copied": "Kode sesi disalin:",
+    "copy_code_aria": "Salin kode sesi",
+    "copy_code_title": "Salin kode sesi tanpa menutup Dasbor Langsung",
+    "connection_qr": "Koneksi & QR",
+    "resume_screens_title": "Lanjutkan layar siswa",
+    "eyes_up_title": "Jeda layar siswa dengan pemberitahuan Lihat ke Depan",
+    "unlock_room_title": "Izinkan siswa baru bergabung",
+    "lock_room_title": "Kunci ruang agar siswa baru tidak dapat bergabung",
+    "room_locked": "Terkunci",
+    "lock_room": "Kunci ruang",
+    "hand_chime_on_title": "Lonceng lembut berbunyi saat siswa mengangkat tangan",
+    "hand_chime_off_title": "Aktifkan lonceng lembut saat siswa mengangkat tangan",
+    "hand_chime": "Lonceng tangan",
+    "forget_student_title": "Hapus siswa terputus dari daftar",
+    "remove_student_title": "Keluarkan siswa dari sesi langsung ini",
+    "forget_student": "Lupakan",
+    "remove_student": "Keluarkan",
+    "ws_paced_active": "Bunyi Kata Tempo Guru",
+    "item_label": "Butir",
+    "open_word_sounds": "Buka Bunyi Kata"
   },
   "live_lesson": {
     "activity_pulse": "Denyut aktivitas",
@@ -47396,7 +47474,16 @@
       "send_needs_time": "Kirim ke siswa yang butuh waktu ({count})",
       "groups_active_summary": "{count} kelompok aktif",
       "saved_presets_count": "{count} prasetel tersimpan"
-    }
+    },
+    "debrief_saved_html": "HTML ringkasan kelas ramah privasi berhasil disimpan.",
+    "debrief_save_failed": "Tidak dapat menyimpan HTML ringkasan kelas.",
+    "debrief_copied": "Ringkasan kelas ramah privasi berhasil disalin.",
+    "debrief_copy_failed": "Tidak dapat menyalin ringkasan kelas.",
+    "spoken_walkthrough": "Pratinjau Panduan Lisan (Pribadi)",
+    "save_debrief_html_aria": "Simpan HTML ringkasan kelas ramah privasi",
+    "save_debrief_html": "📄 Simpan Ringkasan HTML",
+    "copy_debrief_aria": "Salin ringkasan kelas ramah privasi",
+    "copy_debrief": "📋 Salin Ringkasan"
   },
   "live_signals": {
     "button": "✋ Sinyal",
@@ -47539,7 +47626,9 @@
     "results": "Hasil",
     "run": "Jalankan pemeriksaan platform",
     "storage_probe": "Uji penyimpanan perangkat",
-    "storage_probe_hint": "Uji penyimpanan perangkat hanya memeriksa apakah peramban ini dapat menyimpan data. Untuk melihat, memulihkan, atau menghapus paket sumber belajar tersimpan, gunakan Penyimpanan lokal dan unduhan di atas."
+    "storage_probe_hint": "Uji penyimpanan perangkat hanya memeriksa apakah peramban ini dapat menyimpan data. Untuk melihat, memulihkan, atau menghapus paket sumber belajar tersimpan, gunakan Penyimpanan lokal dan unduhan di atas.",
+    "copied": "Disalin",
+    "copy_failed": "Gagal menyalin"
   },
   "ptour": {
     "altformats_text": "Konten aksesibel yang sama dalam bentuk teks siap Braille, EPUB untuk pembaca elektronik, teks biasa, dan Markdown.\n**Mengapa ini penting:** aksesibilitas tidak hanya satu format — siswa dengan penglihatan rendah mungkin menginginkan teks alir ulang EPUB, sedangkan penyalin Braille distrik Anda memerlukan berkas siap Braille sebagai titik awal. Demikian turnya — tombol ? menyediakan bantuan per tombol di mana saja.",
@@ -48972,7 +49061,11 @@
     "owner_admin_token_placeholder": "Token admin dari properti Apps Script",
     "owner_token_setup": "Salin \"admin\" dari Pengaturan Proyek > Properti skrip ke kolom Token admin di bawah. Jaga kerahasiaannya. Permintaan web publik tidak dapat membuat token.",
     "update_v30_fixes": "Perbarui ke v33 untuk perbaikan keamanan dan privasi: pemeriksaan masuk lebih ketat, pendaftaran dan jajak ketersediaan terhapus pada tanggal penghapusannya, serta pembaca halaman yang menolak alamat jaringan pribadi. Token yang ada, berkas Drive, dan data kelas tetap aman. Pertahankan URL penerapan yang sama:",
-    "pack_shared": "Gurumu membagikan {count} sumber — jelajahi di paketmu."
+    "pack_shared": "Gurumu membagikan {count} sumber — jelajahi di paketmu.",
+    "forget_student_title": "Hapus dari daftar",
+    "remove_student_title": "Keluarkan dari sesi langsung",
+    "forget_student": "Lupakan",
+    "remove_student": "Keluarkan"
   },
   "standards_finder": {
     "ambiguous_framework": "Beberapa kecocokan persis. Pilih kerangka yang dimaksud.",

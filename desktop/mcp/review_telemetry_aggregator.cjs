@@ -15,8 +15,47 @@
  *   node dev-tools/aggregate_review_telemetry.cjs --in <folder> --out <summary.csv> [--json <summary.json>]
  */
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+
+const MAX_TELEMETRY_FILES = 5000;
+const MAX_TELEMETRY_DEPTH = 12;
+const MAX_TELEMETRY_FILE_BYTES = 25 * 1024 * 1024;
+
+function safeJsonReviver(k, v) {
+  return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+}
+
+function readBoundedJsonNoFollow(filePath, maxBytes = MAX_TELEMETRY_FILE_BYTES) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) return null;
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) return null;
+    const raw = fs.readFileSync(fd, 'utf8');
+    return JSON.parse(raw, safeJsonReviver);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function writeFileAtomic(targetPath, content) {
+  const abs = path.resolve(targetPath);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  const tmp = `${abs}.${process.pid}-${crypto.randomBytes(6).toString('hex')}.tmp`;
+  let renamed = false;
+  try {
+    fs.writeFileSync(tmp, content, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+    fs.renameSync(tmp, abs);
+    renamed = true;
+  } finally {
+    if (!renamed) {
+      try { fs.unlinkSync(tmp); } catch (_) {}
+    }
+  }
+}
 
 const CSV_COLUMNS = Object.freeze([
   'source_file',
@@ -54,15 +93,18 @@ const CSV_COLUMNS = Object.freeze([
 
 function csvSafeCell(v) {
   let s = String(v == null ? '' : v);
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  if (/^[ \t]*[=+\-@\t\r]/.test(s)) s = "'" + s;
   return '"' + s.replace(/"/g, '""') + '"';
 }
 
-function walkJsonFiles(dir, out = []) {
+function walkJsonFiles(dir, out = [], depth = 0) {
+  if (depth >= MAX_TELEMETRY_DEPTH || out.length >= MAX_TELEMETRY_FILES) return out;
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (out.length >= MAX_TELEMETRY_FILES) break;
+    if (ent.isSymbolicLink()) continue;
     const p = path.join(dir, ent.name);
-    if (ent.isDirectory()) walkJsonFiles(p, out);
-    else if (/\.json$/i.test(ent.name)) out.push(p);
+    if (ent.isDirectory()) walkJsonFiles(p, out, depth + 1);
+    else if (ent.isFile() && /\.json$/i.test(ent.name)) out.push(p);
   }
   return out;
 }
@@ -259,7 +301,7 @@ function runCli(argv = process.argv.slice(2)) {
   const ttsRecords = [];
   for (const f of files) {
     try {
-      const data = JSON.parse(fs.readFileSync(f, 'utf8'));
+      const data = readBoundedJsonNoFollow(f);
       if (data?.schema === 'alloflow.human_review_telemetry.v1') {
         telemetryRecords.push({ file: path.relative(args.inDir, f).replace(/\\/g, '/'), data });
       } else if (data?.schema === 'alloflow.tts_audio_flags.v1') {
@@ -271,12 +313,10 @@ function runCli(argv = process.argv.slice(2)) {
   }
   const result = aggregateTelemetryRecords(telemetryRecords, ttsRecords);
   if (args.outCsv) {
-    fs.mkdirSync(path.dirname(path.resolve(args.outCsv)), { recursive: true });
-    fs.writeFileSync(args.outCsv, result.csv, 'utf8');
+    writeFileAtomic(args.outCsv, result.csv);
   }
   if (args.outJson) {
-    fs.mkdirSync(path.dirname(path.resolve(args.outJson)), { recursive: true });
-    fs.writeFileSync(args.outJson, JSON.stringify(result.summary, null, 2) + '\n', 'utf8');
+    writeFileAtomic(args.outJson, JSON.stringify(result.summary, null, 2) + '\n');
   }
   console.log(JSON.stringify(result.summary, null, 2));
 }

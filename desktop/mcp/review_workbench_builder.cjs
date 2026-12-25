@@ -1833,7 +1833,7 @@ function buildReviewWorkbenchHtml(queueState, options) {
   .queue-item-btn {
     width: 100%;
     min-height: 54px;
-    text-align: left;
+    text-align: start;
     padding: 10px 12px;
     border-radius: 8px;
     border: 1px solid var(--line);
@@ -1872,7 +1872,7 @@ function buildReviewWorkbenchHtml(queueState, options) {
   .badge-rej { background: #e2e8f0; color: #1e293b; border-color: #94a3b8; }
   .badge-draft { background: #ccfbf1; color: #134e4a; border-color: #5eead4; }
   .doc-meta { font-size: 0.84rem; color: var(--muted); margin: 4px 0 8px; word-break: break-word; }
-  .reasons-list { margin: 6px 0 10px 18px; padding: 0; font-size: 0.86rem; }
+  .reasons-list { margin-block: 6px 10px; margin-inline: 18px 0; padding: 0; font-size: 0.86rem; }
   .alert-box {
     background: #fee2e2;
     border: 1px solid #b91c1c;
@@ -1973,8 +1973,8 @@ function buildReviewWorkbenchHtml(queueState, options) {
   }
   .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-  caption { caption-side: top; text-align: left; font-weight: 700; padding: 8px 10px; background: #f1f5f9; color: var(--navy); border-bottom: 1px solid var(--line); }
-  th, td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+  caption { caption-side: top; text-align: start; font-weight: 700; padding: 8px 10px; background: #f1f5f9; color: var(--navy); border-bottom: 1px solid var(--line); }
+  th, td { padding: 8px 9px; border-bottom: 1px solid #e2e8f0; text-align: start; vertical-align: top; }
   thead th { background: var(--navy); color: #fff; }
   footer {
     background: var(--navy);

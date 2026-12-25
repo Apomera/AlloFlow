@@ -12026,7 +12026,7 @@ var TRAUMA_INFORMED_ADVOCACY = [
         if (!copy) return null;
         return h('div', {
           id: 'adv-destructive-confirm',
-          className: 'fixed inset-0 z-[10003] flex items-center justify-center bg-slate-950/80 p-4',
+          className: 'no-print print:hidden fixed inset-0 z-[10003] flex items-center justify-center bg-slate-950/80 p-4',
           role: 'alertdialog',
           'aria-modal': 'true',
           'aria-labelledby': 'adv-confirm-title',

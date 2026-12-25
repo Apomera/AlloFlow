@@ -121,6 +121,9 @@
       homeLanguage: typeof opts.homeLanguage === 'string' && opts.homeLanguage ? opts.homeLanguage.slice(0, 12) : 'en',
       untimedMode: Boolean(opts.untimedMode),
       strictUnitGates: Boolean(opts.strictUnitGates),
+      naturalVoice: Boolean(opts.naturalVoice),
+      autoRead: Boolean(opts.autoRead),
+      slowPace: Boolean(opts.slowPace),
       weeklyGoalMin: Math.max(15, Math.min(120, Number(opts.weeklyGoalMin) || 45)),
       activeMinutes: 0,
       activeSeconds: 0,
@@ -1523,6 +1526,8 @@
     base.warmUpHistory = Array.isArray(parsed.warmUpHistory) ? parsed.warmUpHistory.slice(-20) : [];
     base.strictUnitGates = Boolean(parsed.strictUnitGates);
     base.naturalVoice = Boolean(parsed.naturalVoice);
+    base.autoRead = Boolean(parsed.autoRead);
+    base.slowPace = Boolean(parsed.slowPace);
     base.strandStepMastery = parsed.strandStepMastery && typeof parsed.strandStepMastery === 'object' ? parsed.strandStepMastery : {};
     base.skillRetention = parsed.skillRetention && typeof parsed.skillRetention === 'object' ? parsed.skillRetention : {};
     base.fluencyFastCount = Math.max(0, Number(parsed.fluencyFastCount) || 0);

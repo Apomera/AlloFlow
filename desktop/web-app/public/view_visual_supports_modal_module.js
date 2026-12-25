@@ -34,6 +34,7 @@ function _ensureVisualSupportsA11yCss() {
     '@media (forced-colors: active){[data-visual-supports-modal="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}',
     '[data-visual-supports-modal="true"] .vs-modal-header{background-color:#5b21b6;background-image:linear-gradient(135deg,#7c3aed 0%,#4338ca 100%)}',
     '@media (prefers-reduced-motion: reduce){[data-visual-supports-modal="true"],[data-visual-supports-modal="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}',
+    '@media print{[data-visual-supports-modal="true"],div.fixed:has(>[data-visual-supports-modal="true"]){display:none !important}}',
     "@media screen {",
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-visual-supports-modal="true"], [data-visual-supports-modal="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-visual-supports-modal="true"] :where(div,section,article,aside,footer)[class*="bg-"]:not(.vs-modal-header):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-violet-700"]):not([class*="bg-purple-700"]):not([class*="bg-emerald-700"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -1122,7 +1123,7 @@ function VisualSupportsModal(props) {
   return /* @__PURE__ */ React.createElement(
     "div",
     {
-      className: "fixed inset-0 z-[9000] bg-black/70 backdrop-blur-sm flex items-stretch justify-center p-3",
+      className: "no-print print:hidden fixed inset-0 z-[9000] bg-black/70 backdrop-blur-sm flex items-stretch justify-center p-3",
       role: "presentation",
       onMouseDown: (e) => {
         backdropDownRef.current = e.target === e.currentTarget;

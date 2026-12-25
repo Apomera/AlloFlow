@@ -1260,7 +1260,7 @@ function prepareHtmlForChromiumPdf(rawHtml, opts) {
       let next = attrs || '';
       if (!existingLang) {
         if (/(?:^|\s)lang\s*=/i.test(next)) {
-          next = next.replace(/(^|\s)lang\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i, `$1lang="${xmlEscape(finalLang)}"`);
+          next = next.replace(/(^|\s)lang\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i, (_m, pre) => `${pre}lang="${xmlEscape(finalLang)}"`);
         } else {
           next += ` lang="${xmlEscape(finalLang)}"`;
         }
@@ -2705,21 +2705,21 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
       let updated;
       const indA = /\/A\s+(\d+)\s+0\s+R\b/.exec(cellBody);
       if (indA) {
-        updated = cellBody.replace(/\/A\s+(\d+)\s+0\s+R\b/, `/A [$1 0 R <</O /Table /Headers ${hdrArr}>>]`);
+        updated = cellBody.replace(/\/A\s+(\d+)\s+0\s+R\b/, (_m, refId) => `/A [${refId} 0 R <</O /Table /Headers ${hdrArr}>>]`);
       } else if (/\/A\s*\[/.test(cellBody)) {
         if (/\/O\s*\/Table\b/.test(cellBody)) {
-          updated = cellBody.replace(/\/O\s*\/Table\b/, `/O /Table /Headers ${hdrArr}`);
+          updated = cellBody.replace(/\/O\s*\/Table\b/, () => `/O /Table /Headers ${hdrArr}`);
         } else {
-          updated = cellBody.replace(/\/A\s*\[/, `/A [<</O /Table /Headers ${hdrArr}>> `);
+          updated = cellBody.replace(/\/A\s*\[/, () => `/A [<</O /Table /Headers ${hdrArr}>> `);
         }
       } else if (/\/A\s*<<[\s\S]*?>>/.test(cellBody)) {
         if (/\/O\s*\/Table\b/.test(cellBody)) {
-          updated = cellBody.replace(/\/O\s*\/Table\b/, `/O /Table /Headers ${hdrArr}`);
+          updated = cellBody.replace(/\/O\s*\/Table\b/, () => `/O /Table /Headers ${hdrArr}`);
         } else {
-          updated = cellBody.replace(/\/A\s*(<<[\s\S]*?>>)/, `/A [$1 <</O /Table /Headers ${hdrArr}>>]`);
+          updated = cellBody.replace(/\/A\s*(<<[\s\S]*?>>)/, (_m, dict) => `/A [${dict} <</O /Table /Headers ${hdrArr}>>]`);
         }
       } else {
-        updated = cellBody.replace(/(\/S\s*\/(?:TD|TH)\b)/, `$1\n/A <</O /Table /Headers ${hdrArr}>>`);
+        updated = cellBody.replace(/(\/S\s*\/(?:TD|TH)\b)/, (_m, sTag) => `${sTag}\n/A <</O /Table /Headers ${hdrArr}>>`);
       }
       setReplacement(cellNum, Buffer.from(updated + '\n', 'latin1'));
       complexTableHeaderLinksAdded += 1;
@@ -2802,7 +2802,7 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
               cell.id = cand;
               const curTh = getObjectText(cell.num);
               if (curTh && !/\/ID\b/.test(curTh)) {
-                setReplacement(cell.num, Buffer.from(curTh.replace(/\/S\s*\/TH\b/, `/S /TH\n/ID (${cand})`) + '\n', 'latin1'));
+                setReplacement(cell.num, Buffer.from(curTh.replace(/\/S\s*\/TH\b/, () => `/S /TH\n/ID (${cand})`) + '\n', 'latin1'));
               }
             }
             idTreePairs.push({ id: cell.id, num: cell.num });
@@ -3528,7 +3528,7 @@ function finalizeTaggedPdfBytes(originalBuffer, opts) {
     const fallbackLang = (typeof o.lang === 'string' && /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i.test(o.lang.trim()))
       ? o.lang.trim()
       : 'en';
-    updatedCatalog = updatedCatalog.replace('/Type /Catalog', `/Type /Catalog\n/Lang (${fallbackLang})`);
+    updatedCatalog = updatedCatalog.replace('/Type /Catalog', () => `/Type /Catalog\n/Lang (${fallbackLang})`);
     catalogLangAdded = true;
   }
   if (effectivePdfuaPart === 2 && !/\/Version\s*\/2\.0\b/.test(updatedCatalog)) {
@@ -3858,8 +3858,20 @@ function inspectPdfTagTreeMatterhorn(pdfBuffer) {
   const metaBody = metaRef ? getObj(Number(metaRef[1])) : '';
   const hasXmpTitle = /<dc:title\b/i.test(metaBody);
 
-  // Check 3: Catalog /Lang
-  const hasLang = /\/Lang\s*(?:\([^)]+\)|<[0-9A-Fa-f]+>)/.test(catalogBody);
+  // Check 3: Catalog /Lang (+ advisory RTL /ViewerPreferences /Direction /R2L check)
+  const langMatch = /\/Lang\s*\(([^)]+)\)/.exec(catalogBody);
+  const catalogLangValue = langMatch ? langMatch[1].trim() : '';
+  const hasLang = Boolean(catalogLangValue) || /\/Lang\s*<[0-9A-Fa-f]+>/.test(catalogBody);
+  const vpRefForDir = /\/ViewerPreferences\s+(\d+)\s+0\s+R\b/.exec(catalogBody);
+  const vpDirBody = vpRefForDir ? getObj(Number(vpRefForDir[1])) : catalogBody;
+  const hasDirectionR2L = /\/Direction\s*\/R2L\b/.test(vpDirBody);
+  const isRtlCatalogLang = Boolean(catalogLangValue && isRtlLanguage(catalogLangValue));
+  const rtlDirection = {
+    catalogLang: catalogLangValue || null,
+    isRtlLang: isRtlCatalogLang,
+    hasDirectionR2L,
+    needsR2L: isRtlCatalogLang && !hasDirectionR2L,
+  };
 
   // Check 4: Pages with /Annots must have /Tabs /S
   const pagesWithAnnots = pages.filter((p) => /\/Annots\b/.test(p.body));
@@ -4103,6 +4115,7 @@ function inspectPdfTagTreeMatterhorn(pdfBuffer) {
     wtpdfDeclarations,
     hasBookmarksForLongDoc,
     wtpdfReady,
+    rtlDirection,
     ...(hasXRefStream ? { compressedXRefNote: 'PDF uses a PDF 1.5+ compressed /XRef stream; read-only inspection succeeded, while incremental Matterhorn patching requires classic xref tables.' } : {}),
     ...(roleMapCycles.length ? { roleMapCycles } : {}),
     checkpoints,
@@ -4355,8 +4368,8 @@ function patchPdfMatterhornAttributes(pdfBuffer, opts = {}) {
       if (label) {
         const encoded = pdfTextString(label.slice(0, 240));
         nextBody = /\/Contents\s*(?:\(\)|<>|<FEFF>)/i.test(nextBody)
-          ? nextBody.replace(/\/Contents\s*(?:\(\)|<>|<FEFF>)/i, `/Contents ${encoded}`)
-          : nextBody.replace(/\/Subtype\s*\/Link\b/, `/Subtype /Link\n/Contents ${encoded}`);
+          ? nextBody.replace(/\/Contents\s*(?:\(\)|<>|<FEFF>)/i, () => `/Contents ${encoded}`)
+          : nextBody.replace(/\/Subtype\s*\/Link\b/, (m) => `${m}\n/Contents ${encoded}`);
         linkContentsAdded += 1;
         changed = true;
       }
@@ -4419,50 +4432,73 @@ function patchPdfMatterhornAttributes(pdfBuffer, opts = {}) {
     if (!thSeen.has(objNum) && structTypeOf(objNum) === 'TH') injectThScope(objNum, 'Column');
   }
 
-  // 4. Catalog /Lang & /ViewerPreferences /DisplayDocTitle true
+  // 4. Catalog /Lang & /ViewerPreferences /DisplayDocTitle true (+ /Direction /R2L for RTL languages)
+  let rtlDirectionAdded = false;
   let catBody = getObjectText(rootNum);
   if (catBody) {
     let catChanged = false;
+    const existingLangM = /\/Lang\s*\(([^)]+)\)/.exec(catBody);
+    let effectiveLang = existingLangM ? existingLangM[1].trim() : '';
     if (!/\/Lang\s*(?:\([^)]+\)|<[0-9A-Fa-f]+>)/.test(catBody)) {
       const langVal = (typeof opts.lang === 'string' && /^[a-z]{2,3}(?:-[a-z0-9]{1,8})*$/i.test(opts.lang.trim()))
         ? opts.lang.trim()
         : 'en';
-      catBody = catBody.replace(/\/Type\s*\/Catalog\b/, `/Type /Catalog\n/Lang (${langVal})`);
+      catBody = catBody.replace(/\/Type\s*\/Catalog\b/, (m) => `${m}\n/Lang (${langVal})`);
+      effectiveLang = langVal;
       catalogLangAdded = true;
       catChanged = true;
+    } else if (!effectiveLang && typeof opts.lang === 'string') {
+      effectiveLang = opts.lang.trim();
     }
+    const wantR2L = isRtlLanguage(effectiveLang) || String(opts.direction || '').toLowerCase() === 'rtl';
+    const patchVpInner = (inner) => {
+      let next = String(inner || '').trim();
+      let changedVp = false;
+      if (!/\/DisplayDocTitle\s+true\b/.test(next)) {
+        next = /\/DisplayDocTitle\s+false\b/.test(next)
+          ? next.replace(/\/DisplayDocTitle\s+false\b/g, '/DisplayDocTitle true')
+          : `${next}${next ? ' ' : ''}/DisplayDocTitle true`;
+        displayDocTitleFixed = true;
+        changedVp = true;
+      }
+      if (wantR2L && !/\/Direction\s*\/R2L\b/.test(next)) {
+        next = /\/Direction\s*\/L2R\b/.test(next)
+          ? next.replace(/\/Direction\s*\/L2R\b/g, '/Direction /R2L')
+          : `${next}${next ? ' ' : ''}/Direction /R2L`;
+        rtlDirectionAdded = true;
+        changedVp = true;
+      }
+      return { next, changedVp };
+    };
     const indVp = /\/ViewerPreferences\s+(\d+)\s+0\s+R\b/.exec(catBody);
     const inlVp = !indVp ? /\/ViewerPreferences\s*<<([\s\S]*?)>>/.exec(catBody) : null;
     if (indVp) {
       const vpNum = Number(indVp[1]);
       const vpSrc = getObjectText(vpNum);
-      if (vpSrc && !/\/DisplayDocTitle\s+true\b/.test(vpSrc)) {
-        const nextVp = /\/DisplayDocTitle\s+false\b/.test(vpSrc)
-          ? vpSrc.replace(/\/DisplayDocTitle\s+false\b/g, '/DisplayDocTitle true')
-          : vpSrc.replace(/<<([\s\S]*?)>>/, (_m, inner) => `<<${inner.trim()} /DisplayDocTitle true>>`);
-        setReplacement(vpNum, nextVp + '\n');
-        displayDocTitleFixed = true;
+      if (vpSrc) {
+        let didChange = false;
+        const nextVp = vpSrc.replace(/<<([\s\S]*?)>>/, (_m, inner) => {
+          const patched = patchVpInner(inner);
+          didChange = patched.changedVp;
+          return `<<${patched.next}>>`;
+        });
+        if (didChange) setReplacement(vpNum, nextVp + '\n');
       }
     } else if (inlVp) {
-      if (!/\/DisplayDocTitle\s+true\b/.test(inlVp[1])) {
-        catBody = catBody.replace(/\/ViewerPreferences\s*<<([\s\S]*?)>>/, (_m, inner) => {
-          const fixedInner = /\/DisplayDocTitle\s+false\b/.test(inner)
-            ? inner.replace(/\/DisplayDocTitle\s+false\b/g, '/DisplayDocTitle true')
-            : `${inner.trim()} /DisplayDocTitle true`;
-          return `/ViewerPreferences <<${fixedInner}>>`;
-        });
-        displayDocTitleFixed = true;
+      const patched = patchVpInner(inlVp[1]);
+      if (patched.changedVp) {
+        catBody = catBody.replace(/\/ViewerPreferences\s*<<([\s\S]*?)>>/, () => `/ViewerPreferences <<${patched.next}>>`);
         catChanged = true;
       }
     } else {
-      catBody = catBody.replace(/\/Type\s*\/Catalog\b/, '/Type /Catalog\n/ViewerPreferences <</DisplayDocTitle true>>');
-      displayDocTitleFixed = true;
+      const patched = patchVpInner('');
+      catBody = catBody.replace(/\/Type\s*\/Catalog\b/, () => `/Type /Catalog\n/ViewerPreferences <<${patched.next}>>`);
       catChanged = true;
     }
     if (catChanged) setReplacement(rootNum, catBody + '\n');
   }
 
-  const summary = { pageTabOrdersFixed, linkFlagsFixed, linkContentsAdded, tableHeaderScopesAdded, catalogLangAdded, displayDocTitleFixed };
+  const summary = { pageTabOrdersFixed, linkFlagsFixed, linkContentsAdded, tableHeaderScopesAdded, catalogLangAdded, displayDocTitleFixed, rtlDirectionAdded };
   if (replacementMap.size === 0) {
     return { modified: false, bytes: original, summary };
   }
@@ -4688,13 +4724,13 @@ function preserveCoverPageArtworkInHtml(html, opts) {
 
   let out = src;
   if (!out.includes('data-allo-exec-cover="1"')) {
-    out = out.replace(/<\/head>/i, `${coverCss}\n</head>`);
+    out = out.replace(/<\/head>/i, () => `${coverCss}\n</head>`);
   }
   out = out.replace(/<header\b[^>]*class=["'][^"']*doc-header[^"']*["'][^>]*>([\s\S]*?)<\/header>\s*/i, (_hdr, hdrInner) => {
     const skipM = /<a\b[^>]*class=["'][^"']*skip-link[^"']*["'][^>]*>[\s\S]*?<\/a>/i.exec(hdrInner || '');
     return skipM ? `${skipM[0]}\n` : '';
   });
-  out = out.replace(page1Re, coverSection);
+  out = out.replace(page1Re, () => coverSection);
   return {
     html: out,
     applied: true,
@@ -4761,5 +4797,4 @@ module.exports = {
   structuralMarkersFromBuffer,
   inspectPdfTagTreeMatterhorn,
   inspectPdfStructureLimits,
-  preserveCoverPageArtworkInHtml,
 };

@@ -2455,7 +2455,7 @@ window.SelHub = window.SelHub || {
             return h('article', { key: card.id, 'data-ce-teacher-card': card.id, 'aria-label': tcFromLabel + ': ' + card.subject, className: 'bg-white rounded-xl border-2 border-cyan-700 p-4 space-y-2' },
               h('div', { className: 'flex items-start gap-2' },
                 h('h4', { className: 'flex-1 text-sm font-black text-slate-800' }, card.subject),
-                h('span', { className: 'bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full text-[11px] font-bold' }, tcFromLabel)
+                h('span', { className: 'bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full text-xs font-bold' }, tcFromLabel)
               ),
               renderTeacherCardBody(card)
             );

@@ -31,19 +31,61 @@ function compareSemver(actual, minMajor, minMinor, minPatch) {
   return true;
 }
 
-function sha256File(filePath) {
-  const hash = crypto.createHash('sha256');
-  const fd = fs.openSync(filePath, 'r');
+const MAX_DOCTOR_TEXT_BYTES = 4 * 1024 * 1024;
+const MAX_DOCTOR_MCPB_BYTES = 512 * 1024 * 1024;
+
+function safeJsonReviver(key, value) {
+  if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+  return value;
+}
+
+function readBoundedUtf8NoFollow(filePath, maxBytes = MAX_DOCTOR_TEXT_BYTES) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error(`Unsafe, non-regular, or oversized file: ${filePath}`);
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
   try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error(`Unsafe, non-regular, or oversized file after open: ${filePath}`);
+    }
+    return fs.readFileSync(fd, 'utf8');
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function sha256FileWithSize(filePath, maxBytes = MAX_DOCTOR_MCPB_BYTES) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error(`Unsafe, non-regular, or oversized file: ${filePath}`);
+  }
+  const hash = crypto.createHash('sha256');
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  let totalBytes = 0;
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error(`Unsafe, non-regular, or oversized file after open: ${filePath}`);
+    }
     const buf = Buffer.allocUnsafe(1024 * 1024);
     let bytesRead;
     while ((bytesRead = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
+      totalBytes += bytesRead;
+      if (totalBytes > maxBytes) {
+        throw new Error(`File exceeded size bound while hashing: ${filePath}`);
+      }
       hash.update(buf.subarray(0, bytesRead));
     }
   } finally {
     fs.closeSync(fd);
   }
-  return hash.digest('hex');
+  return { sha256: hash.digest('hex'), bytes: totalBytes };
+}
+
+function sha256File(filePath) {
+  return sha256FileWithSize(filePath).sha256;
 }
 
 function checkNodeVersion() {
@@ -59,48 +101,74 @@ function checkNodeVersion() {
 }
 
 function checkJava() {
-  try {
-    // java -version typically prints to stderr; capture both via stdio pipe + error object
-    const out = execFileSync('java', ['-version'], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-      shell: false,
-      timeout: 5000,
-    });
-    const first = String(out || '').split(/\r?\n/)[0].trim();
-    return {
-      id: 'java',
-      label: 'Java runtime (for veraPDF / epubcheck)',
-      status: 'pass',
-      detail: first || 'java available on PATH',
-    };
-  } catch (err) {
-    const stderr = err && err.stderr ? String(err.stderr).trim() : '';
-    if (stderr && /version/i.test(stderr)) {
+  const candidates = ['java'];
+  const javaHome = String(process.env.JAVA_HOME || '').trim();
+  if (javaHome) {
+    const homeBin = path.join(javaHome, 'bin', process.platform === 'win32' ? 'java.exe' : 'java');
+    try {
+      const st = fs.lstatSync(homeBin);
+      if (!st.isSymbolicLink() && st.isFile()) candidates.push(homeBin);
+    } catch (_) {}
+  }
+  for (const javaBin of candidates) {
+    try {
+      // java -version typically prints to stderr; capture both via stdio pipe + error object
+      const out = execFileSync(javaBin, ['-version'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        shell: false,
+        timeout: 5000,
+      });
+      const first = String(out || '').split(/\r?\n/)[0].trim();
       return {
         id: 'java',
         label: 'Java runtime (for veraPDF / epubcheck)',
         status: 'pass',
-        detail: stderr.split(/\r?\n/)[0].trim(),
+        detail: first || `${javaBin} available`,
       };
+    } catch (err) {
+      const stderr = err && err.stderr ? String(err.stderr).trim() : '';
+      if (stderr && /version/i.test(stderr)) {
+        return {
+          id: 'java',
+          label: 'Java runtime (for veraPDF / epubcheck)',
+          status: 'pass',
+          detail: stderr.split(/\r?\n/)[0].trim(),
+        };
+      }
     }
-    return {
-      id: 'java',
-      label: 'Java runtime (for veraPDF / epubcheck)',
-      status: 'fail',
-      detail: 'java executable not found on PATH',
-      fix: process.platform === 'win32'
-        ? 'winget install EclipseAdoptium.Temurin.21.JDK'
-        : 'Install OpenJDK 17+ (e.g., brew install openjdk@21 or apt-get install -y default-jre-headless).',
-    };
   }
+  return {
+    id: 'java',
+    label: 'Java runtime (for veraPDF / epubcheck)',
+    status: 'fail',
+    detail: 'java executable not found on PATH',
+    fix: process.platform === 'win32'
+      ? 'winget install EclipseAdoptium.Temurin.21.JDK'
+      : 'Install OpenJDK 17+ (e.g., brew install openjdk@21 or apt-get install -y default-jre-headless).',
+  };
 }
 
 function checkJar(id, label, candidates, fix) {
   for (const rel of candidates) {
     const abs = path.resolve(REPO_ROOT, rel);
-    if (fs.existsSync(abs)) {
-      const bytes = fs.statSync(abs).size;
+    let ls = null;
+    try {
+      ls = fs.lstatSync(abs);
+    } catch (_) {
+      ls = null;
+    }
+    if (ls) {
+      if (ls.isSymbolicLink() || !ls.isFile()) {
+        return {
+          id,
+          label,
+          status: 'fail',
+          detail: `${rel} is a symlink or non-regular file`,
+          fix,
+        };
+      }
+      const bytes = ls.size;
       return {
         id,
         label,
@@ -228,7 +296,7 @@ function checkPythonPdfLibs() {
       ],
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], shell: false, timeout: 10000 }
     ).trim();
-    const statusMap = JSON.parse(out);
+    const statusMap = JSON.parse(out, safeJsonReviver);
     const missing = libs.filter((l) => !statusMap[l]);
     return {
       id: 'python_pdf_libs',
@@ -271,7 +339,18 @@ function checkMcpbSha256(rootDir) {
       fix: 'node desktop/mcp/build_mcpb.cjs (to regenerate SHA256SUMS.txt)',
     };
   }
-  const lines = fs.readFileSync(sumsPath, 'utf8').split(/\r?\n/).filter(Boolean);
+  let lines;
+  try {
+    lines = readBoundedUtf8NoFollow(sumsPath).split(/\r?\n/).filter(Boolean);
+  } catch (_) {
+    return {
+      id: 'mcpb_artifact_sha256',
+      label: '.mcpb bundle & SHA-256 verification',
+      status: 'fail',
+      detail: 'SHA256SUMS.txt is unreadable, symlinked, or oversized',
+      fix: 'node desktop/mcp/build_mcpb.cjs',
+    };
+  }
   const entry = lines.find((l) => /alloflow-remediation\.mcpb\s*$/i.test(l));
   const expected = entry ? entry.trim().split(/\s+/)[0].toLowerCase() : '';
   if (!/^[a-f0-9]{64}$/.test(expected)) {
@@ -283,9 +362,21 @@ function checkMcpbSha256(rootDir) {
       fix: 'node desktop/mcp/build_mcpb.cjs',
     };
   }
-  const actual = sha256File(mcpbPath).toLowerCase();
+  let digestInfo;
+  try {
+    digestInfo = sha256FileWithSize(mcpbPath);
+  } catch (_) {
+    return {
+      id: 'mcpb_artifact_sha256',
+      label: '.mcpb bundle & SHA-256 verification',
+      status: 'fail',
+      detail: 'alloflow-remediation.mcpb is unreadable, symlinked, or oversized',
+      fix: 'node desktop/mcp/build_mcpb.cjs',
+    };
+  }
+  const actual = digestInfo.sha256.toLowerCase();
   const match = actual === expected;
-  const bytes = fs.statSync(mcpbPath).size;
+  const bytes = digestInfo.bytes;
   return {
     id: 'mcpb_artifact_sha256',
     label: '.mcpb bundle & SHA-256 verification',
@@ -310,12 +401,12 @@ function checkRemoteMcpRunnerManifest(rootDir) {
     };
   }
   try {
-    const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    const parsed = JSON.parse(readBoundedUtf8NoFollow(manifestPath), safeJsonReviver);
     const toolCount = Array.isArray(parsed.tools) ? parsed.tools.length : null;
     let version = parsed.version || parsed.manifest_version || '';
     if (!version && fs.existsSync(pkgPath)) {
       try {
-        const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+        const pkg = JSON.parse(readBoundedUtf8NoFollow(pkgPath), safeJsonReviver);
         version = pkg && pkg.version ? String(pkg.version) : '';
       } catch (_) {
         version = '';

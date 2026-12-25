@@ -323,7 +323,7 @@ try {
     saA11yStyle.textContent = [
       '@media (prefers-reduced-motion: reduce) { .fixed.inset-0 *, .fixed.inset-0 *::before, .fixed.inset-0 *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
       '.fixed.inset-0 button:focus-visible, .fixed.inset-0 input:focus-visible, .fixed.inset-0 select:focus-visible, .fixed.inset-0 textarea:focus-visible, .fixed.inset-0 [tabindex]:focus-visible { outline: 2px solid #6366f1 !important; outline-offset: 2px !important; border-radius: 4px; }',
-      '@media (forced-colors: active) { .fixed.inset-0 :where(button, input, select, textarea, a, [tabindex]):focus-visible, .allo-docsuite :where(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media (forced-colors: active) { .fixed.inset-0 :where(button, input, select, textarea, a, [tabindex]):focus-visible, .allo-docsuite :where(button, input, select, textarea, a, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } .allo-docsuite button:is([aria-pressed="true"], [aria-selected="true"]) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; } }',
       '.fixed.inset-0 :where(button, input, select, textarea, a, [role="button"], [role="tab"]), .allo-docsuite :where(button, input, select, textarea, a, [role="button"], [role="tab"]) { touch-action: manipulation; }',
       '.fixed.inset-0 :focus:not(:focus-visible) { outline: none !important; }',
       // Light-mode-only text tweak — scoped off dark/contrast so it does not fight the
@@ -331,31 +331,33 @@ try {
       // root, so :not() on the overlay alone matched every theme: every modal's slate-600 text
       // became #64748b on dark panels (3.1:1). A slate-600 -> slate-500 "tweak" only lowered
       // contrast, so it is gone; gray-400 -> gray-500 raises it.
-      '.fixed.inset-0:not(.theme-dark):not(.theme-contrast):not(:is(.theme-dark, .theme-contrast) *) .text-gray-400 { color: #6b7280 !important; }',
+      '@media screen {',
+      '.fixed.inset-0:not(.theme-dark):not(.theme-contrast):not(:is(.theme-dark, html.dark, [data-reading-theme="dark"], .theme-contrast, [data-reading-theme="highContrast"]) *) .text-gray-400 { color: #6b7280 !important; }',
       // Supplementary theme remaps for the 15 Assessment Center Tailwind tokens not
       // in the shared docsuite union (values mirror dev-tools/gen_docsuite_theme.cjs
       // DARK/CONTRAST; the 232 common tokens are covered by the host docsuite block).
-      '.theme-dark .allo-docsuite .ring-blue-300 { --tw-ring-color:#1d4ed8 !important; }',
-      '.theme-dark .allo-docsuite .via-teal-50 { background-image:none !important;background-color:#042f2e !important; }',
-      '.theme-dark .allo-docsuite [class~="to-indigo-50/50"] { background-image:none !important;background-color:#1e1b4b !important; }',
-      '.theme-dark .allo-docsuite .via-violet-50 { background-image:none !important;background-color:#2e1065 !important; }',
-      '.theme-dark .allo-docsuite .via-purple-50 { background-image:none !important;background-color:#3b0764 !important; }',
-      '.theme-dark .allo-docsuite .from-orange-50 { background-image:none !important;background-color:#431407 !important; }',
-      '.theme-dark .allo-docsuite .border-pink-100 { border-color:#9d174d !important; }',
-      '.theme-dark .allo-docsuite .text-gray-400 { color:#a3b1c2 !important; }',
-      '.theme-contrast .allo-docsuite .ring-blue-300 { --tw-ring-color:#ffff00 !important; }',
-      '.theme-contrast .allo-docsuite .bg-blue-500, .theme-contrast .allo-docsuite .bg-slate-500 { background-color:#000000 !important; }',
-      '.theme-contrast .allo-docsuite .from-orange-50, .theme-contrast .allo-docsuite .from-orange-600, .theme-contrast .allo-docsuite .from-purple-500, .theme-contrast .allo-docsuite .from-red-600, .theme-contrast .allo-docsuite [class~="to-indigo-50/50"], .theme-contrast .allo-docsuite .to-sky-500, .theme-contrast .allo-docsuite .via-purple-50, .theme-contrast .allo-docsuite .via-teal-50, .theme-contrast .allo-docsuite .via-violet-50 { background-image:none !important;background-color:#000000 !important; }',
-      '.theme-contrast .allo-docsuite .border-pink-100 { border-color:#ffff00 !important; }',
-      '.theme-contrast .allo-docsuite .text-gray-400, .theme-contrast .allo-docsuite [class~="text-white/60"] { color:#ffff00 !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .allo-docsuite .ring-blue-300 { --tw-ring-color:#1d4ed8 !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .allo-docsuite .via-teal-50 { background-image:none !important;background-color:#042f2e !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .allo-docsuite [class~="to-indigo-50/50"] { background-image:none !important;background-color:#1e1b4b !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .allo-docsuite .via-violet-50 { background-image:none !important;background-color:#2e1065 !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .allo-docsuite .via-purple-50 { background-image:none !important;background-color:#3b0764 !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .allo-docsuite .from-orange-50 { background-image:none !important;background-color:#431407 !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .allo-docsuite .border-pink-100 { border-color:#9d174d !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .allo-docsuite .text-gray-400 { color:#a3b1c2 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .ring-blue-300 { --tw-ring-color:#ffff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .bg-blue-500, :is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .bg-slate-500 { background-color:#000000 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .from-orange-50, :is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .from-orange-600, :is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .from-purple-500, :is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .from-red-600, :is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite [class~="to-indigo-50/50"], :is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .to-sky-500, :is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .via-purple-50, :is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .via-teal-50, :is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .via-violet-50 { background-image:none !important;background-color:#000000 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .border-pink-100 { border-color:#ffff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite .text-gray-400, :is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite [class~="text-white/60"] { color:#ffff00 !important; }',
       // Safety net: callout tints (bg-<color>-50) that the remap darkens often carry
       // an inline dark text color that the class remap cannot reach. Force the
       // container text readable in dark/contrast (child elements with their own
       // .text-* class keep their higher-specificity remap; !important beats the
       // non-important inline color). Neutral panels (slate/gray) are excluded — the
       // remap + the light-only rules above already handle those.
-      '.theme-dark .allo-docsuite .bg-amber-50, .theme-dark .allo-docsuite .bg-yellow-50, .theme-dark .allo-docsuite .bg-orange-50, .theme-dark .allo-docsuite .bg-red-50, .theme-dark .allo-docsuite .bg-rose-50, .theme-dark .allo-docsuite .bg-green-50, .theme-dark .allo-docsuite .bg-emerald-50, .theme-dark .allo-docsuite .bg-teal-50, .theme-dark .allo-docsuite .bg-sky-50, .theme-dark .allo-docsuite .bg-blue-50, .theme-dark .allo-docsuite .bg-indigo-50, .theme-dark .allo-docsuite .bg-violet-50, .theme-dark .allo-docsuite .bg-purple-50, .theme-dark .allo-docsuite .bg-pink-50 { color:#e2e8f0 !important; }',
-      '.theme-contrast .allo-docsuite .bg-amber-50, .theme-contrast .allo-docsuite .bg-yellow-50, .theme-contrast .allo-docsuite .bg-orange-50, .theme-contrast .allo-docsuite .bg-red-50, .theme-contrast .allo-docsuite .bg-rose-50, .theme-contrast .allo-docsuite .bg-green-50, .theme-contrast .allo-docsuite .bg-emerald-50, .theme-contrast .allo-docsuite .bg-teal-50, .theme-contrast .allo-docsuite .bg-sky-50, .theme-contrast .allo-docsuite .bg-blue-50, .theme-contrast .allo-docsuite .bg-indigo-50, .theme-contrast .allo-docsuite .bg-violet-50, .theme-contrast .allo-docsuite .bg-purple-50, .theme-contrast .allo-docsuite .bg-pink-50 { color:#ffff00 !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .allo-docsuite :is(.bg-amber-50, .bg-yellow-50, .bg-orange-50, .bg-red-50, .bg-rose-50, .bg-green-50, .bg-emerald-50, .bg-teal-50, .bg-sky-50, .bg-blue-50, .bg-indigo-50, .bg-violet-50, .bg-purple-50, .bg-pink-50) { color:#e2e8f0 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .allo-docsuite :is(.bg-amber-50, .bg-yellow-50, .bg-orange-50, .bg-red-50, .bg-rose-50, .bg-green-50, .bg-emerald-50, .bg-teal-50, .bg-sky-50, .bg-blue-50, .bg-indigo-50, .bg-violet-50, .bg-purple-50, .bg-pink-50) { color:#ffff00 !important; }',
+      '}',
     ].join('\n');
     document.head.appendChild(saA11yStyle);
   }
@@ -9861,7 +9863,7 @@ try {
       "aria-label": t('common.download'),
       "data-help-key": "dashboard_export_csv",
       onClick: handleExportCSV,
-      className: "bg-emerald-700 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+      className: "min-h-11 bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
     }, /*#__PURE__*/React.createElement(Download, {
       size: 16
     }), t('class_analytics.export_csv')), !isParentMode && renderWordSoundsExportButtons()
@@ -10653,7 +10655,7 @@ try {
             setNwfProbeActive(false);
           }
         },
-        className: "text-sm text-slate-600 hover:text-slate-600 font-bold px-4 py-2"
+        className: "min-h-11 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 font-bold px-4 py-2"
       }, "Skip \u2192")), /*#__PURE__*/React.createElement("div", {
         className: "mt-4 flex items-center justify-center gap-2 text-xs text-slate-600"
       }, /*#__PURE__*/React.createElement("span", {
@@ -10832,7 +10834,7 @@ try {
             setLnfProbeActive(false);
           }
         },
-        className: "text-sm text-slate-600 hover:text-slate-600 font-bold px-4 py-2"
+        className: "min-h-11 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 font-bold px-4 py-2"
       }, "Skip \u2192")), /*#__PURE__*/React.createElement("div", {
         className: "mt-4 flex items-center justify-center gap-2 text-xs text-slate-600"
       }, /*#__PURE__*/React.createElement("span", {
@@ -11030,7 +11032,7 @@ try {
             setRanProbeActive(false);
           }
         },
-        className: "text-sm text-slate-600 hover:text-slate-600 font-bold px-4 py-2"
+        className: "min-h-11 text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 font-bold px-4 py-2"
       }, "Skip \u2192")), /*#__PURE__*/React.createElement("div", {
         className: "mt-4 flex items-center justify-center gap-2 text-xs text-slate-600"
       }, /*#__PURE__*/React.createElement("span", {
@@ -12070,11 +12072,11 @@ try {
         importedStudents.length > 0 && React.createElement(React.Fragment, null,
           React.createElement("button", { type: 'button',
             onClick: handleExportCSV,
-            className: "bg-emerald-700 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+            className: "min-h-11 bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
           }, React.createElement(Download, { size: 16 }), t('class_analytics.export_csv')),
           React.createElement("button", { type: 'button',
             onClick: exportScreeningCSV,
-            className: "bg-teal-700 hover:bg-teal-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
+            className: "min-h-11 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
           }, React.createElement(Download, { size: 16 }), "Screening CSV"),
           renderWordSoundsExportButtons(),
           React.createElement("button", { type: 'button',

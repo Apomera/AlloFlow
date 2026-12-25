@@ -27,12 +27,57 @@ function geminiBase() {
   return process.env.ALLOFLOW_MCP_GEMINI_BASE || 'https://generativelanguage.googleapis.com/v1beta/models';
 }
 
+const MAX_PROVIDER_RESPONSE_BYTES = 16 * 1024 * 1024;
+const MAX_PROVIDER_ERROR_BYTES = 256 * 1024;
+
+async function readBoundedResponseText(res, maxBytes = MAX_PROVIDER_RESPONSE_BYTES) {
+  if (!res) return '';
+  const cl = res.headers && typeof res.headers.get === 'function' ? Number(res.headers.get('content-length') || 0) : 0;
+  if (Number.isFinite(cl) && cl > maxBytes) {
+    if (res.body && typeof res.body.cancel === 'function') { try { await res.body.cancel(); } catch (_) {} }
+    throw Object.assign(new Error(`Provider response exceeded safety limit (${cl} > ${maxBytes} bytes).`), { code: 'RESPONSE_TOO_LARGE' });
+  }
+  if (res.body && typeof res.body.getReader === 'function') {
+    const reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const piece = Buffer.from(value);
+        total += piece.length;
+        if (total > maxBytes) {
+          try { await reader.cancel(); } catch (_) {}
+          throw Object.assign(new Error(`Provider response exceeded safety limit (> ${maxBytes} bytes).`), { code: 'RESPONSE_TOO_LARGE' });
+        }
+        chunks.push(piece);
+      }
+    } finally {
+      try { reader.releaseLock(); } catch (_) {}
+    }
+    return Buffer.concat(chunks, total).toString('utf8');
+  }
+  const text = typeof res.text === 'function' ? await res.text() : '';
+  if (Buffer.byteLength(text, 'utf8') > maxBytes) {
+    throw Object.assign(new Error(`Provider response exceeded safety limit (> ${maxBytes} bytes).`), { code: 'RESPONSE_TOO_LARGE' });
+  }
+  return text;
+}
+
 function readKeyFromEnvFile(p) {
   let text;
   try {
     const st = fs.lstatSync(p);
     if (st.isSymbolicLink() || !st.isFile() || st.size > 256 * 1024) return null;
-    text = fs.readFileSync(p, 'utf8');
+    const fd = fs.openSync(p, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+    try {
+      const fst = fs.fstatSync(fd);
+      if (!fst.isFile() || fst.size > 256 * 1024) return null;
+      text = fs.readFileSync(fd, 'utf8');
+    } finally {
+      fs.closeSync(fd);
+    }
   } catch (_) { return null; }
   for (const name of ['GEMINI_API_KEY', 'REACT_APP_GEMINI_API_KEY']) {
     const m = text.match(new RegExp('^\\s*(?:export\\s+)?' + name + '\\s*=\\s*(["\']?)([^"\'\\r\\n]+)\\1\\s*$', 'm'));
@@ -253,13 +298,23 @@ async function geminiGenerateLocked({ apiKey, model, parts, log, signal, transpo
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify(payload),
       redirect: 'error',
+      credentials: 'omit',
       signal,
     });
   } catch (e) {
     if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
     return { ok: false, error: { message: 'Network error calling Gemini: ' + (e && e.message ? e.message : 'fetch failed'), classification: { kind: 'transient' } } };
   }
-  const bodyText = await res.text().catch(() => '');
+  let bodyText = '';
+  try {
+    bodyText = await readBoundedResponseText(res, res.ok ? MAX_PROVIDER_RESPONSE_BYTES : MAX_PROVIDER_ERROR_BYTES);
+  } catch (e) {
+    if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
+    if (e && e.code === 'RESPONSE_TOO_LARGE') {
+      return { ok: false, error: { message: e.message, code: 'response_too_large', classification: { kind: 'transient' } } };
+    }
+    bodyText = '';
+  }
   if (signal && signal.aborted) return { ok: false, error: abortEnvelope() };
   if (!res.ok) {
     const safeErrBody = (apiKey ? bodyText.split(apiKey).join('[REDACTED_KEY]') : bodyText)
@@ -462,7 +517,7 @@ function createDriverProviderTransport({ assetsRoot, repoRoot, defaultLog, pageI
       const reqInit = Object.assign({}, init || {}, { redirect: 'error', credentials: 'omit' });
       const res = await fetchImpl(url, reqInit);
       if (!res || !res.ok) {
-        const rawBodyText = res ? await res.text().catch(() => '') : '';
+        const rawBodyText = res ? await readBoundedResponseText(res, MAX_PROVIDER_ERROR_BYTES).catch(() => '') : '';
         const bodyText = scrubSecretText(rawBodyText, config.key);
         throw Object.assign(new Error('HTTP ' + (res ? res.status : 0)), { httpStatus: res ? res.status : 0, bodyText, headers: res ? res.headers : null });
       }
@@ -608,7 +663,7 @@ function createDriverProviderTransport({ assetsRoot, repoRoot, defaultLog, pageI
         'https://generativelanguage.googleapis.com/v1beta/models?pageSize=1',
         { headers: { 'x-goog-api-key': info.key }, redirect: 'error', credentials: 'omit', signal: controller.signal },
       );
-      const body = scrubKey(await response.text());
+      const body = scrubKey(await readBoundedResponseText(response, MAX_PROVIDER_ERROR_BYTES).catch(() => ''));
       if (response.ok) return { state: 'valid', source: info.source, checked: true };
       const classified = classifyHttpFailure(response.status, body);
       if (classified.isQuota) {

@@ -137,6 +137,7 @@ function _ensureStudentInteractionA11yCss() {
     '@media (prefers-reduced-motion: reduce) {',
     `  ${R}, ${R} * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }`,
     '}',
+    `@media print { ${R} { display: none !important; } }`,
   ].join('\n');
   document.head.appendChild(style);
 }

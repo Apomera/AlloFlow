@@ -2725,7 +2725,7 @@ window.StemLab = window.StemLab || {
                           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                           width: '20px', height: '20px', borderRadius: '50%',
                           background: elColor(sym), color: '#fff',
-                          fontSize: '9px', fontWeight: 'bold',
+                          fontSize: '0.75rem', fontWeight: 'bold',
                           border: '1.5px solid ' + (isDark ? '#0f172a' : '#fff'),
                           boxShadow: '0 1px 2px rgba(0,0,0,0.25)'
                         }

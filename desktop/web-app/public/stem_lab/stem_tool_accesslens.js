@@ -1538,10 +1538,10 @@
           }),
           h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', flex: '1 1 200px', minWidth: 0 } },
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-              h('span', { style: { fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: C.okBg, border: '1px solid ' + C.okBorder, color: C.text } },
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: C.okBg, border: '1px solid ' + C.okBorder, color: C.text } },
                 _t('stem.accessLens.badge_in_memory', 'In-Memory Only')),
-              (photo.width && photo.height) ? h('span', { style: { fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: C.panel, border: '1px solid ' + C.border, color: C.sub } }, photo.width + ' × ' + photo.height + ' px') : null,
-              describeOut ? h('span', { style: { fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: describeOut.usable ? C.okBg : C.warnBg, border: '1px solid ' + (describeOut.usable ? C.okBorder : C.warnBorder), color: C.text } },
+              (photo.width && photo.height) ? h('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: C.panel, border: '1px solid ' + C.border, color: C.sub } }, photo.width + ' × ' + photo.height + ' px') : null,
+              describeOut ? h('span', { style: { fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: describeOut.usable ? C.okBg : C.warnBg, border: '1px solid ' + (describeOut.usable ? C.okBorder : C.warnBorder), color: C.text } },
                 describeOut.usable ? _t('stem.accessLens.shot_clear', 'Shot Clear') : _t('stem.accessLens.shot_retake', 'Retake Suggested')) : null
             ),
             h('div', { style: { fontSize: '12.5px', color: C.text, lineHeight: 1.45 } }, _t('stem.accessLens.photo_ready', 'Photo ready. Pick a mode below, then press Analyze.')),
@@ -1796,16 +1796,16 @@
         body = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
           card([
             resultHeading(_t('stem.accessLens.result_inquire', 'Your investigation')),
-            h('div', { key: 'hd', style: { fontSize: '11px', fontWeight: 800, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } },
+            h('div', { key: 'hd', style: { fontSize: '0.75rem', fontWeight: 800, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } },
               h('span', { 'aria-hidden': 'true' }, '👀 '), _t('stem.accessLens.observations', 'What the AI can see')),
             h('ul', { key: 'ls', style: { margin: 0, paddingLeft: '18px', fontSize: '13.5px', lineHeight: 1.7, color: C.text } },
               out.observations.map(function (o, i) { return h('li', { key: i }, o); }))
           ]),
           card([
             h('div', { key: 'hd', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.05em' } },
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: C.accent, textTransform: 'uppercase', letterSpacing: '0.05em' } },
                 h('span', { 'aria-hidden': 'true' }, '🤔 '), _t('stem.accessLens.questions', 'Your investigation questions')),
-              h('span', { style: { fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: C.accentBg, border: '1px solid ' + C.accent, color: C.accent } },
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', background: C.accentBg, border: '1px solid ' + C.accent, color: C.accent } },
                 answeredCnt + ' / ' + out.questions.length + ' ' + _t('stem.accessLens.answered_count', 'answered'))),
             h('div', { key: 'qs', style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
               out.questions.map(function (q, i) {
@@ -1826,7 +1826,7 @@
           // The guess sat beside the questions, so it was read before the
           // student had thought about any of them. It now waits behind a button.
           card([
-            h('div', { key: 'hd', style: { fontSize: '11px', fontWeight: 800, color: C.sub, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } },
+            h('div', { key: 'hd', style: { fontSize: '0.75rem', fontWeight: 800, color: C.sub, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } },
               h('span', { 'aria-hidden': 'true' }, '🧪 '), _t('stem.accessLens.guess_title', 'The AI\'s guess (not a fact)')),
             h('div', { key: 'tog', style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
               btn(guessShown ? _t('stem.accessLens.hide_guess', 'Hide the AI\'s guess') : _t('stem.accessLens.show_guess', 'Show the AI\'s guess'),
@@ -1841,7 +1841,7 @@
               guessShown ? [
                 h('div', { key: 'what', dir: 'auto', style: { marginTop: '10px', fontSize: '15px', fontWeight: 800, color: C.text } }, out.guess.what),
                 h('div', { key: 'confrow', style: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginTop: '6px' } },
-                  h('div', { key: 'conf', style: { display: 'inline-block', fontSize: '11px', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', background: C.warnBg, border: '1px solid ' + C.warnBorder, color: C.text } },
+                  h('div', { key: 'conf', style: { display: 'inline-block', fontSize: '0.75rem', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', background: C.warnBg, border: '1px solid ' + C.warnBorder, color: C.text } },
                     confidenceLabel(out.guess.confidence, _t)),
                   h('div', { key: 'meter', 'aria-hidden': 'true', style: { display: 'flex', gap: '4px', alignItems: 'center' } },
                     [1, 2, 3].map(function (seg) {
@@ -1903,8 +1903,8 @@
       ? { padding: '14px 16px', borderRadius: '14px', background: '#000000', border: '2px solid #ffff00', color: '#ffff00' }
       : { padding: '14px 16px', borderRadius: '14px', background: dark ? 'linear-gradient(135deg, #082f49 0%, #0c4a6e 55%, #0b1220 100%)' : 'linear-gradient(135deg, #0c4a6e 0%, #0369a1 55%, #0f172a 100%)', border: '1px solid rgba(125,211,252,0.32)', color: '#ffffff', boxShadow: '0 8px 24px rgba(3,105,161,0.22)' };
     var pillStyle = contrast
-      ? { fontSize: '11px', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', background: '#000000', border: '1px solid #ffff00', color: '#ffff00' }
-      : { fontSize: '11px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', background: 'rgba(15,23,42,0.48)', border: '1px solid rgba(186,230,253,0.35)', color: '#f0f9ff' };
+      ? { fontSize: '0.75rem', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', background: '#000000', border: '1px solid #ffff00', color: '#ffff00' }
+      : { fontSize: '0.75rem', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', background: 'rgba(15,23,42,0.48)', border: '1px solid rgba(186,230,253,0.35)', color: '#f0f9ff' };
 
     return h('div', { 'data-accesslens-tool': 'true', 'data-accesslens-theme': contrast ? 'contrast' : (dark ? 'dark' : 'light'), style: { display: 'flex', flexDirection: 'column', gap: '14px', color: C.text, fontFamily: 'inherit', background: C.bg, borderRadius: '16px', padding: '14px', border: (contrast ? '2px solid ' : '1px solid ') + C.border, minWidth: 0 } },
       // Bespoke Optical / Sensory Lens Hero Workbench Header
@@ -1930,7 +1930,7 @@
               )
             ),
             h('div', { style: { minWidth: 0 } },
-              h('div', { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: contrast ? '#00ff00' : '#bae6fd', marginBottom: '2px' } },
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: contrast ? '#00ff00' : '#bae6fd', marginBottom: '2px' } },
                 _t('stem.accessLens.badge_subject', 'Technology • Assistive Sensory Lens')),
               h('h2', { style: { margin: 0, fontSize: '18px', fontWeight: 800, color: contrast ? '#ffff00' : '#ffffff', lineHeight: 1.2 } }, _t('stem.accessLens.title', 'Access Lens')),
               h('div', { style: { fontSize: '12px', color: contrast ? '#ffffff' : '#e0f2fe', marginTop: '2px', lineHeight: 1.4 } }, _t('stem.accessLens.subtitle', 'Point, snap, and understand: describe, read, translate, investigate')))),
@@ -1971,7 +1971,7 @@
               color: active ? (contrast ? '#00ff00' : '#ffffff') : C.text
             }
           }, h('span', { 'aria-hidden': 'true' }, m.icon + ' '), m.label,
-             hasDone ? h('span', { 'aria-hidden': 'true', style: { marginLeft: '5px', fontSize: '11px', opacity: 0.9 } }, '•') : null);
+             hasDone ? h('span', { 'aria-hidden': 'true', style: { marginLeft: '5px', fontSize: '0.75rem', opacity: 0.9 } }, '•') : null);
         })),
       h('div', { id: 'accesslens-panel', role: 'tabpanel', tabIndex: 0, 'aria-labelledby': 'accesslens-tab-' + mode, 'aria-busy': busy ? 'true' : 'false', className: busy ? 'accesslens-busy' : undefined }, panel),
       err ? h('div', { role: 'alert', style: { fontSize: '12.5px', color: C.text, background: C.warnBg, border: '1px solid ' + C.warnBorder, borderRadius: '10px', padding: '9px 12px', lineHeight: 1.5 } }, err) : null,

@@ -40,6 +40,12 @@ const _STORYBOOK_EXPORT_MODAL_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-storybook-export-modal="true"],
+  div.fixed:has(> [data-storybook-export-modal="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-storybook-export-modal="true"] .allo-docsuite,
   [data-storybook-export-modal="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -406,7 +412,7 @@ function StorybookExportModal({
     {
       "data-storybook-export-modal": "true",
       role: "presentation",
-      className: "fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[300] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none",
+      className: "no-print print:hidden fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[300] flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none",
       onMouseDown: (event) => {
         pointerStartedInsideRef.current = event.target !== event.currentTarget;
       },

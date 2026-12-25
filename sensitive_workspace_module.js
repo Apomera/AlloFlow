@@ -30,6 +30,7 @@
       SC + ' :where(button, input, select, summary, a, [tabindex]):focus-visible { outline: 3px solid #2563eb !important; outline-offset: 2px !important; }',
       '@media (prefers-reduced-motion: reduce) { ' + SC + ', ' + SC + ' * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
       '@media (forced-colors: active) { ' + SC + ', ' + SC + ' [data-sw-practice-door] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + SC + ' :where(button, input, select) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + SC + ' :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media print { [data-sensitive-workspace-chrome="true"], aside' + SC + ' { display: none !important; } }',
       '@media screen {',
       RT + ' ' + SC + ', ' + RT + ' ' + SC + ' :where(div[style*="background"], [data-sw-practice-door]) { background: var(--allo-rt-surface, #faf5eb) !important; background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #64748b) !important; }',
       RT + ' ' + SC + ' :where(h1, h2, h3, p, span, label, li, strong, summary, code, div):not(button):not(button *) { color: var(--allo-rt-fg, #1f2937) !important; }',
@@ -1000,7 +1001,10 @@
             ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-sensitive-workspace="true"], :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-sensitive-workspace="true"] [data-sw-practice-door] { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
             ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-sensitive-workspace="true"] :where(input, select, button) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
             ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-sensitive-workspace="true"] [role="alert"] { color: #ff8080 !important; }',
-            ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-sensitive-workspace="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }'
+            ':is(.theme-contrast, [data-reading-theme="highContrast"]) [data-sensitive-workspace="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+            '@media (prefers-reduced-motion: reduce) { [data-sensitive-workspace="true"], [data-sensitive-workspace="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
+            '@media (forced-colors: active) { [data-sensitive-workspace="true"], [data-sensitive-workspace="true"] [data-sw-practice-door] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } [data-sensitive-workspace="true"] :where(button, input, select) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } [data-sensitive-workspace="true"] :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+            '@media print { [data-sensitive-workspace-chrome="true"], aside[data-sensitive-workspace="true"] { display: none !important; } }'
           ].join('\n');
           root.document.head.appendChild(st);
         } catch (_) {}
@@ -1037,7 +1041,7 @@
     };
     var title = own(titleMap, feature) ? titleMap[feature] : feature;
     var warning = error || status.error;
-    if (service && status.phase === 'deletion-unverified') return h('section', { ref: deletionPanelRef, 'data-sensitive-workspace': 'true', 'aria-label': __alloT("sensitive_workspace.a11y_unverified_clinical_deletion", 'Unverified clinical deletion'), style: { maxWidth: 760, margin: '24px auto', padding: 24, color: '#0f172a', background: '#fff', border: '2px solid #991b1b', borderRadius: 12 } },
+    if (service && status.phase === 'deletion-unverified') return h('section', { ref: deletionPanelRef, 'data-sensitive-workspace': 'true', 'data-sensitive-workspace-chrome': 'true', 'aria-label': __alloT("sensitive_workspace.a11y_unverified_clinical_deletion", 'Unverified clinical deletion'), style: { maxWidth: 760, margin: '24px auto', padding: 24, color: '#0f172a', background: '#fff', border: '2px solid #991b1b', borderRadius: 12 } },
       h('h2', { tabIndex: -1 }, 'Deletion status is not verified'),
       h('p', null, 'This paused copy cannot resume saving until connected storage is checked. A deletion may already have committed. Keep this window secure; it will not automatically put the paused records back.'),
       warning ? h('p', { role: 'alert', style: { color: '#991b1b' } }, warning) : null,
@@ -1046,7 +1050,7 @@
     if (service && ['deletion-review', 'deleting'].includes(status.phase) && status.deletionReview) {
       var deletion = status.deletionReview;
       function deletionAck(name, text) { return h('label', { style: { display: 'flex', alignItems: 'flex-start', gap: 10, minHeight: 44, margin: '8px 0' } }, h('input', { type: 'checkbox', checked: form[name], disabled: busy || status.phase === 'deleting', onChange: function (e) { var checked = e.target.checked; setForm(function (f) { var next = Object.assign({}, f); next[name] = checked; return next; }); } }), ' ', text); }
-      return h('section', { ref: deletionPanelRef, 'data-sensitive-workspace': 'true', 'aria-label': __alloT("sensitive_workspace.a11y_review_protected_clinical_record_deletion", 'Review protected clinical record deletion'), style: { maxWidth: 760, margin: '24px auto', padding: 24, color: '#0f172a', background: '#fff', border: '2px solid #991b1b', borderRadius: 12 } },
+      return h('section', { ref: deletionPanelRef, 'data-sensitive-workspace': 'true', 'data-sensitive-workspace-chrome': 'true', 'aria-label': __alloT("sensitive_workspace.a11y_review_protected_clinical_record_deletion", 'Review protected clinical record deletion'), style: { maxWidth: 760, margin: '24px auto', padding: 24, color: '#0f172a', background: '#fff', border: '2px solid #991b1b', borderRadius: 12 } },
         h('h2', { tabIndex: -1 }, 'Review deletion of all protected clinical records'),
         h('p', null, 'This removes every saved BehaviorLens, Dynamic Assessment, Report Writer, Educator Evaluation, SPED Timelines, and MTSS Triage record in this device’s currently connected encrypted clinical store, including preserved older copies and pending transfers. This does not select an individual student.'),
         h('ul', null, deletion.features.map(function (item) { return h('li', { key: item.feature }, item.feature + ': ' + item.storedKeys + ' stored entries; ' + item.preservedCopies + ' preserved older copies.'); })),
@@ -1070,7 +1074,7 @@
       if (protectedSession && protectedSession.feature === feature) {
         if (status.phase === 'ready') renderedChildRef.current = typeof props.children === 'function' ? props.children(protectedSession) : props.children;
         return h('section', { 'data-sensitive-workspace': 'true', 'aria-label': title + ' protected workspace' },
-        h('div', { style: { padding: 12, borderBottom: '1px solid #64748b', background: '#eff6ff', color: '#0f172a' } },
+        h('div', { 'data-sensitive-workspace-chrome': 'true', style: { padding: 12, borderBottom: '1px solid #64748b', background: '#eff6ff', color: '#0f172a' } },
           h('strong', null, 'Protected records'), ' — saved with encryption on this device. ',
           status.pending ? h('span', { role: 'status' }, 'Saving… ') : h('span', { role: 'status' }, 'Encrypted storage active. '),
           button('Encrypted saved-records backup', function () { act(async function (assertContext) { var value = await service.exportBackup(); assertContext(); downloadJSON(value); }); }, status.phase === 'locking'),
@@ -1084,7 +1088,7 @@
         h('div', { ref: childRef, 'aria-busy': status.phase === 'locking', hidden: status.phase === 'locking', 'aria-hidden': status.phase === 'locking' ? true : undefined }, renderedChildRef.current));
       }
     }
-    return h('section', { ref: gateRef, tabIndex: -1, 'data-sensitive-workspace': 'true', 'aria-label': title + ' record protection', style: { boxSizing: 'border-box', width: '100%', maxWidth: 'min(760px, 100%)', margin: '24px auto', padding: 16, color: '#0f172a', background: '#fff', border: '1px solid #64748b', borderRadius: 12, overflowX: 'hidden' } },
+    return h('section', { ref: gateRef, tabIndex: -1, 'data-sensitive-workspace': 'true', 'data-sensitive-workspace-chrome': 'true', 'aria-label': title + ' record protection', style: { boxSizing: 'border-box', width: '100%', maxWidth: 'min(760px, 100%)', margin: '24px auto', padding: 16, color: '#0f172a', background: '#fff', border: '1px solid #64748b', borderRadius: 12, overflowX: 'hidden' } },
       h('h2', null, title + ': protect student records'),
       h('p', null, 'Ordinary teaching tools and student activities do not need this password. Real clinical records use a separate encrypted workspace.'),
       h('details', { open: true }, h('summary', null, 'View a synthetic example'),
@@ -1177,7 +1181,7 @@
     }, [service]);
     var status = service && service.getStatus();
     if (!status || !['ready', 'locking', 'deletion-review', 'deleting', 'deletion-unverified'].includes(status.phase) || status.activeViews > 0) return null;
-    return h('aside', { 'data-sensitive-workspace': 'true', 'aria-label': __alloT("sensitive_workspace.a11y_protected_record_security", 'Protected record security'), style: { position: 'fixed', bottom: 16, left: 16, zIndex: 1400, maxWidth: 'calc(100vw - 32px)', padding: 12, color: '#0f172a', background: '#eff6ff', border: '2px solid #1e40af', borderRadius: 8 } },
+    return h('aside', { 'data-sensitive-workspace': 'true', 'data-sensitive-workspace-chrome': 'true', 'aria-label': __alloT("sensitive_workspace.a11y_protected_record_security", 'Protected record security'), style: { position: 'fixed', bottom: 16, left: 16, zIndex: 1400, maxWidth: 'calc(100vw - 32px)', padding: 12, color: '#0f172a', background: '#eff6ff', border: '2px solid #1e40af', borderRadius: 8 } },
       h('span', { role: 'status' }, status.phase === 'locking' ? 'Saving before locking… ' : status.phase === 'deletion-review' ? 'Protected records are unlocked for deletion review. ' : status.phase === 'deletion-unverified' ? 'Clinical deletion is unverified; this copy is paused. ' : status.phase === 'deleting' ? 'Verifying clinical-record deletion… ' : 'Protected records are unlocked. '),
       h('button', { type: 'button', disabled: status.phase === 'locking' || status.phase === 'deleting', onClick: function () { errorState[1](''); service.lock('manual').catch(function (e) { if (mountedRef.current) errorState[1]((e && e.message) || 'Could not lock protected records.'); }); }, style: { minHeight: 44, padding: '10px 14px', fontSize: 16, fontWeight: 'bold', textDecoration: 'underline', color: '#1e3a8a', background: '#ffffff', border: '1px solid #1e40af', borderRadius: 6, cursor: 'pointer' } }, 'Lock records'),
       status.error || errorState[0] ? h('p', { role: 'alert', style: { color: '#991b1b' } }, status.error || errorState[0]) : null);

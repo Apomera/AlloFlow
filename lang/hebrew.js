@@ -7630,7 +7630,9 @@
     "simplified_reader_load_failed": "לא ניתן היה לטעון את קורא הטקסט המותאם לרמה.",
     "video_transcript": "תמליל וידאו",
     "home": "בית",
-    "more": "עוד"
+    "more": "עוד",
+    "focus_mode": "מצב מיקוד",
+    "focus": "מיקוד"
   },
   "header": {
     "accessible": "נגיש",
@@ -7917,7 +7919,23 @@
     "voice_fast_model_preparing": "הקול המהיר במכשיר מתכונן כעת. זה ייקח רק רגע.",
     "voice_fast_model_saved": "הקול המהיר במכשיר נשמר במכשיר זה. הוא יופעל עם תחילת הקריאה.",
     "voice_fast_model_missing": "קולות מהירים במכשיר (~2.3–6.5 MB כל אחד) פועלים מקומית וחוסכים את מכסת Gemini לשפות אחרות.",
-    "voice_fast_model_get": "הכן קול מהיר"
+    "voice_fast_model_get": "הכן קול מהיר",
+    "quick_jump": "קפיצה מהירה",
+    "audio_cache_cleared": "נוקה מטמון השמע הזמני. קטעי שיעור שמורים וקולות שהורדו נשמרו.",
+    "audio_cache_already_clear": "אין כרגע מטמון שמע זמני פעיל.",
+    "audio_cache_ready": "מוכן",
+    "audio_cache_saved": "שמור במכשיר",
+    "audio_cache_not_downloaded": "לא הורד",
+    "audio_cache_title": "קולות לא מקוונים ושמע שמור",
+    "audio_cache_lesson_clips": "קטעי שיעור שמורים",
+    "audio_cache_none": "אין עדיין",
+    "audio_cache_fast_voice": "קול מהיר",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "קולות Piper",
+    "audio_cache_saved_short": "שמור",
+    "audio_cache_whisper": "קלט Whisper",
+    "audio_cache_storage": "אחסון דפדפן",
+    "audio_cache_clear_buffer": "נקה מטמון הפעלה זמני"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "שלום! אני AlloBot. אשתף טיפים בזמן שאתה עובד.",
@@ -13344,7 +13362,8 @@
     "remediation_recent_cleared": "התוצאות האחרונות נוקו. מטמוני הביקורת, התקדמות האצווה והעמודים והקבצים שיוצאו נשמרים בנפרד.",
     "remediation_recent_clear_failed": "לא ניתן היה להסיר חלק מהתוצאות האחרונות. בדקו את הגישה לאחסון ונסו שוב.",
     "remediation_recent_deleted": "תוצאה זו הוסרה מ«עבודות אחרונות».",
-    "remediation_no_recovery_download": "מצב «לשונית זו בלבד» פועל. לא הורד קובץ שחזור. השאירו את הלשונית פתוחה כדי לנסות שוב."
+    "remediation_no_recovery_download": "מצב «לשונית זו בלבד» פועל. לא הורד קובץ שחזור. השאירו את הלשונית פתוחה כדי לנסות שוב.",
+    "pop_up_blocked_downloaded": "חלון קופץ נחסם — batch-remediation-dashboard.html הורד כדי שתוכלו לפתוח ולהדפיס אותו."
   },
   "analysis": {
     "passage_versions_not_needed": "לא נחוץ",
@@ -14483,7 +14502,12 @@
     "live_need_two_sections_four_cards": "הוסיפו כרטיסים לפחות לשני מקטעים, עם ארבעה כרטיסי פעילות בסך הכול, לפני התחלת פעילות התלמידים.",
     "live_open_and_save": "פתחו ושמרו את המארגן החזותי לפני התחלת פעילות התלמידים שלו.",
     "live_open_diagram_reflection": "פתחו תרשים מלא לפני התחלת הרפלקציה עליו.",
-    "live_unsupported": "פעילות מארגן חזותי לא נתמכת."
+    "live_unsupported": "פעילות מארגן חזותי לא נתמכת.",
+    "add_step": "הוסף שלב",
+    "flow_empty_hint": "התחל לבנות את תרשים הזרימה על ידי הוספת השלב הראשון.",
+    "remove_step": "הסר שלב",
+    "remove_detail": "הסר פרט",
+    "add_detail": "הוסף פרט"
   },
   "scaffolds": {
     "title": "עזרי כתיבה",
@@ -20785,7 +20809,8 @@
       "remove_text_tooltip": "הסר טקסט/תוויות מתמונה זו",
       "refine_placeholder": "לדוגמה, הפוך את זה לחמוד יותר",
       "remove_image_aria": "הסרת תמונה עבור",
-      "upload_image_title": "העלאת תמונה מהמכשיר"
+      "upload_image_title": "העלאת תמונה מהמכשיר",
+      "read_error": "לא ניתן לקרוא את קובץ התמונה."
     },
     "progression_label_default": "סדר רציף",
     "order_by": "סדר לפי:",
@@ -21249,7 +21274,8 @@
     "resource_default": "משאב",
     "assign_student_group_aria": "שיוך לקבוצה עבור",
     "student_offline": "מנותק:",
-    "student_online": "מחוברים:"
+    "student_online": "מחוברים:",
+    "group_fallback": "קבוצה"
   },
   "roster": {
     "title": "מפתח רישום כיתה",
@@ -23930,7 +23956,35 @@
     "take_home_player_word_families_di_rime_cue": "התמקד בסיומת -{rime} — מילים מאותה משפחה חולקות את אותו צליל סופי.",
     "take_home_player_word_families_di_sound_cue": "הקשב לצליל הסופי של כל מילה לפני הבחירה.",
     "take_home_player_word_scramble_slow": "שמע לאט",
-    "take_home_player_word_scramble_di_retry": "התיבות הירוקות במקום הנכון. אמור את המילה לאט כדי למקם את האותיות הנותרות."
+    "take_home_player_word_scramble_di_retry": "התיבות הירוקות במקום הנכון. אמור את המילה לאט כדי למקם את האותיות הנותרות.",
+    "live_pace_region_aria": "קצב פריטים במפגש חי",
+    "live_pace_on": "קצב מורה: פעיל",
+    "live_pace_start": "הובל את קצב הכיתה יחד",
+    "live_pace_hint": "שמור את כל התלמידים המחוברים על אותו פריט בצלילי מילים.",
+    "live_pace_prev_aria": "הפריט הקודם בקצב",
+    "live_pace_select_aria": "העבר את הכיתה לפריט מילה",
+    "live_pace_next_aria": "הפריט הבא בקצב",
+    "live_pace_answered": "ענו",
+    "live_pace_synced": "מסונכרן עם הכיתה",
+    "live_pace_release": "שחרר לקצב עצמי",
+    "live_pace_released": "הכיתה שוחררה לתרגול בקצב עצמי.",
+    "live_pace_announced": "קצב הכיתה הועבר לפריט {n} מתוך {total}",
+    "live_pace_reveal": "חשוף יחד",
+    "live_pace_revealed": "נחשף לכיתה",
+    "live_pace_revealed_short": "נחשף",
+    "live_pace_revealed_announced": "התשובה נחשפה לכיתה: {word}",
+    "live_pace_hidden_announced": "התשובה הוסתרה ממסכי התלמידים.",
+    "present_pace_on": "הובלת קצב כיתה: פעילה",
+    "present_pace_start": "הובל קצב כיתה עם הלוח",
+    "student_paced_waiting": "כל הכבוד! ממתינים שהמורה יציג את הפריט הבא…",
+    "student_paced_following": "עוקבים אחר המורה · פריט {n} מתוך {total}",
+    "student_paced_following_short": "עוקבים אחר המורה",
+    "student_paced_moved": "המורה עבר לפריט {n} מתוך {total} בפעילות {activity}",
+    "student_paced_moved_short": "המורה עבר לפריט הבא",
+    "student_paced_check_together": "בדיקה משותפת",
+    "student_paced_check_together_aria": "בדיקת התשובה יחד עם המורה",
+    "student_paced_revealed_sr": "המורה חשף את התשובה: {word}",
+    "student_paced_revealed_sr_short": "המורה חשף את התשובה לבדיקה משותפת."
   },
   "escape_room": {
     "save_config": "שמור תצורה",
@@ -29950,7 +30004,8 @@
     "offline_note_placeholder": "כתבו את המסקנה העיקרית שלכם וצטטו פרט מ-[¶1]...",
     "source_passage_aria": "קטע המקור של השיעור",
     "teachback_panel_aria": "בדיקת שליטה באמצעות הסבר חוזר",
-    "teachback_placeholder": "במילים שלי, זה עובד משום ש..."
+    "teachback_placeholder": "במילים שלי, זה עובד משום ש...",
+    "teachback_input_label": "הסבר את הרעיון המרכזי במילים שלך"
   },
   "blueprint": {
     "header": "שרטוט שיעור",
@@ -37429,6 +37484,9 @@
       "hint": "הקשבה: לחצו או הקישו על טקסט בכלי כדי לשמוע אותו. Alt+R מקריא את הבחירה או את הפריט הממוקד. לחצו שוב על Alt+R או Esc כדי לעצור.",
       "no_voice": "אין קול זמין לשפה זו במכשיר זה",
       "sr_note": "משתמשים בקורא מסך? השאירו את 'הקשבה' כבוי."
+    },
+    "timeline": {
+      "blurb": "הדביקו טקסט — דף היסטוריה, ביוגרפיה, סיפורו של גילוי מדעי — והבינה המלאכותית תאתר את האירועים המתוארכים ותסדר אותם כציר זמן אינטראקטיבי שאפשר לגלול ולעבור בו שלב אחר שלב. מצוין להפוך טקסט צפוף לרצף ברור."
     }
   },
   "_version": "20260526224314T1779835394838",
@@ -45661,7 +45719,7 @@
     "warnings_delivery_and_updates_1tlwvof": "אזהרות, מסירה ועדכונים",
     "weight_in_final_evaluation_1uba7pk": "משקל בהערכה הסופית: ",
     "weight_in_final_evaluation_c37rky": "משקל בהערכה הסופית",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "במה אני גאה השנה… הקשר שברצוני להציג לצד הדירוגים שלי…",
     "what_the_documentation_shows_5puljg": "מה שהתיעוד מראה",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "מה עבד, אילו ראיות תומכות בכך ומה הייתם משנים?",
@@ -47162,7 +47220,27 @@
     "clear_student_signal": "ניקוי האות שהתקבל מאת {name}",
     "session_count": "תלמידים במפגש: {count}",
     "synced_seconds": "סנכרון אחרון לפני {count} שניות",
-    "synced_minutes": "סנכרון אחרון לפני {count} דקות"
+    "synced_minutes": "סנכרון אחרון לפני {count} דקות",
+    "code_copied": "קוד המפגש הועתק:",
+    "copy_code_aria": "העתק קוד מפגש",
+    "copy_code_title": "העתק את קוד המפגש בלי לסגור את לוח הבקרה החי",
+    "connection_qr": "חיבור ו-QR",
+    "resume_screens_title": "חדש את מסכי התלמידים",
+    "eyes_up_title": "השהה את מסכי התלמידים עם הודעת \"עיניים למעלה\"",
+    "unlock_room_title": "אפשר לתלמידים חדשים להצטרף",
+    "lock_room_title": "נעל את החדר כך שתלמידים חדשים לא יוכלו להצטרף",
+    "room_locked": "נעול",
+    "lock_room": "נעל חדר",
+    "hand_chime_on_title": "צליל עדין נשמע כשתלמיד מרים יד",
+    "hand_chime_off_title": "הפעל צליל עדין כשתלמיד מרים יד",
+    "hand_chime": "צליל הרמת יד",
+    "forget_student_title": "שכח תלמיד מנותק מרשימת הכיתה",
+    "remove_student_title": "הסר תלמיד ממפגש חי זה",
+    "forget_student": "שכח",
+    "remove_student": "הסר",
+    "ws_paced_active": "צלילי מילים בקצב מורה",
+    "item_label": "פריט",
+    "open_word_sounds": "פתח צלילי מילים"
   },
   "live_lesson": {
     "activity_pulse": "דופק הפעילות",
@@ -47315,7 +47393,16 @@
       "send_needs_time": "שליחה לתלמידים שזקוקים לעוד זמן ({count})",
       "groups_active_summary": "{count} קבוצות פעילות",
       "saved_presets_count": "{count} תבניות שמורות"
-    }
+    },
+    "debrief_saved_html": "סיכום השיעור לכיתה נשמר כקובץ HTML בטוח לפרטיות.",
+    "debrief_save_failed": "לא ניתן לשמור את סיכום השיעור כקובץ HTML.",
+    "debrief_copied": "סיכום השיעור הבטוח לפרטיות הועתק.",
+    "debrief_copy_failed": "לא ניתן להעתיק את סיכום השיעור.",
+    "spoken_walkthrough": "תצוגה מקדימה של הסבר קולי (פרטי)",
+    "save_debrief_html_aria": "שמור סיכום שיעור בטוח לפרטיות כקובץ HTML",
+    "save_debrief_html": "📄 שמור סיכום HTML",
+    "copy_debrief_aria": "העתק סיכום שיעור בטוח לפרטיות",
+    "copy_debrief": "📋 העתק סיכום"
   },
   "live_signals": {
     "button": "✋ איתות",
@@ -47458,7 +47545,9 @@
     "results": "תוצאות",
     "run": "הרצת בדיקת פלטפורמה",
     "storage_probe": "בדיקת אחסון במכשיר",
-    "storage_probe_hint": "בדיקת האחסון במכשיר בודקת רק אם דפדפן זה יכול לשמור נתונים. כדי לראות, לשחזר או למחוק את חבילות המשאבים השמורות שלך, השתמשו ב״אחסון מקומי והורדות״ למעלה."
+    "storage_probe_hint": "בדיקת האחסון במכשיר בודקת רק אם דפדפן זה יכול לשמור נתונים. כדי לראות, לשחזר או למחוק את חבילות המשאבים השמורות שלך, השתמשו ב״אחסון מקומי והורדות״ למעלה.",
+    "copied": "הועתק",
+    "copy_failed": "ההעתקה נכשלה"
   },
   "ptour": {
     "altformats_text": "אותו תוכן נגיש כטקסט מוכן לברייל, EPUB לקוראים אלקטרוניים, טקסט רגיל ו-Markdown.\n**מדוע זה חשוב:** נגישות אינה פורמט אחד — תלמיד עם לקות ראייה עשוי להעדיף טקסט זורם ב-EPUB, בעוד מתמלל הברייל של המחוז זקוק לקובץ המוכן לברייל כנקודת התחלה. זה היה הסיור — כפתור ה-? מספק עזרה לכל כפתור בכל מקום.",
@@ -48891,7 +48980,11 @@
     "owner_admin_token_placeholder": "אסימון מנהל מתוך מאפייני Apps Script",
     "owner_token_setup": "העתיקו את \"admin\" מתוך הגדרות הפרויקט > מאפייני סקריפט אל שדה אסימון המנהל למטה. שמרו אותו פרטי. בקשות רשת ציבוריות אינן יכולות ליצור אסימון.",
     "update_v30_fixes": "עדכנו ל-v33 לקבלת תיקוני אבטחה ופרטיות: בדיקות התחברות מחמירות יותר, מחיקת הרשמות וסקרי זמינות בתאריך המחיקה שלהם, וקורא דפים המסרב לכתובות רשת פרטיות. אסימונים קיימים, קובצי Drive ונתוני כיתה נשמרים. שמרו על אותה כתובת URL לפריסה:",
-    "pack_shared": "המורה שלכם שיתף {count} משאבים — חקרו אותם בחבילה שלכם."
+    "pack_shared": "המורה שלכם שיתף {count} משאבים — חקרו אותם בחבילה שלכם.",
+    "forget_student_title": "שכח מרשימת הכיתה",
+    "remove_student_title": "הסר מהמפגש החי",
+    "forget_student": "שכח",
+    "remove_student": "הסר"
   },
   "standards_finder": {
     "ambiguous_framework": "כמה התאמות מדויקות. בחרו את המסגרת המיועדת.",

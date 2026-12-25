@@ -1417,6 +1417,7 @@ window.StemLab = window.StemLab || {
     icon: '🟧', label: 'Area Model',
     desc: 'Multiplication as area: arrays, the distributive property, partial products with whole numbers and decimals, fraction side lengths, algebra tiles and a bridge to the standard algorithm.',
     color: 'amber', category: 'math',
+    themeMode: 'native',
     questHooks: [
       { id: 'solve_5', get label() { return __alloT('stem.areamodel.quest_solve5', 'Solve 5 area challenges'); }, icon: '🟧', check: function(d) { return ((d.score && d.score.correct) || 0) >= 5; }, progress: function(d) { return qfill(__alloT('stem.areamodel.quest_solve5_progress', '{n}/5 solved'), { n: (d.score && d.score.correct) || 0 }); } },
       { id: 'all_modes', get label() { return __alloT('stem.areamodel.quest_all_modes', 'Try challenges in all 4 modes'); }, icon: '🌈', check: function(d) { return Object.keys(d.challengeTypesUsed || {}).length >= 4; }, progress: function(d) { return qfill(__alloT('stem.areamodel.quest_all_modes_progress', '{n}/4 modes'), { n: Object.keys(d.challengeTypesUsed || {}).length }); } },
@@ -1449,8 +1450,11 @@ window.StemLab = window.StemLab || {
       var announceToSR = ctx.announceToSR;
       // honor the 2nd-arg English fallback (ctx.t is single-arg & ignores it; see dev-tools/check_i18n_fallback.cjs)
       var t = (ctx.t && function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null || v === k || v === '') ? (fb != null ? fb : k) : v; }) || function (k, fb) { return fb != null ? fb : k; };
+      var _amThemeApi = (typeof window !== 'undefined' && window.AlloStemTheme) ? window.AlloStemTheme : null;
       var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
-      var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
+      var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark' || (!ctx.theme && _amThemeApi && typeof _amThemeApi.currentTheme === 'function' && _amThemeApi.currentTheme() === 'dark'));
+      var _amThemeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+      var _amPal = (_amThemeApi && typeof _amThemeApi.palette === 'function') ? _amThemeApi.palette(_amThemeName) : null;
       var isTeacher = ctx.isTeacherMode === true;
       var canSpeak = typeof ctx.callTTS === 'function';
       var speakAreaModel = function(text) {
@@ -1482,17 +1486,17 @@ window.StemLab = window.StemLab || {
         heroBg: '#000000', heroBorder: '#ffff00', heroInk: '#ffff00', heroSub: '#ffffff', heroPillBg: '#000000', heroPillBorder: '#00ff00', heroPillInk: '#00ff00',
         chipBg: '#000000', chipBorder: '#ffffff', chipInk: '#ffffff', chipActiveBg: '#000000', chipActiveBorder: '#ffff00', chipActiveInk: '#ffff00'
       } : isDark ? {
-        bg: '#0f172a', card: '#1e293b', card2: '#162033', ink: '#f1f5f9', sub: '#cbd5e1', border: '#334155', ctrl: '#94a3b8',
+        bg: 'var(--allo-stem-surface, #0f172a)', card: 'var(--allo-stem-card, #1e293b)', card2: 'var(--allo-stem-panel, #162033)', ink: 'var(--allo-stem-ink, #f1f5f9)', sub: 'var(--allo-stem-muted, #cbd5e1)', border: 'var(--allo-stem-border, #334155)', ctrl: '#94a3b8',
         accent: '#fbbf24', btn: '#f59e0b', btnInk: '#0f172a', btn2: '#334155', btn2Ink: '#f1f5f9',
         ok: '#86efac', okBg: '#052e16', bad: '#fca5a5', badBg: '#450a0a', info: '#93c5fd', infoBg: '#172554', warn: '#fcd34d', warnBg: '#422006',
-        stroke: '#e2e8f0', cell: '#334155', cellOn: '#fbbf24', cellBorder: '#94a3b8', inputBg: '#0f172a', svgBg: '#1e293b',
+        stroke: (_amPal && _amPal.ink) || '#e2e8f0', cell: '#334155', cellOn: '#fbbf24', cellBorder: '#94a3b8', inputBg: 'var(--allo-stem-surface, #0f172a)', svgBg: (_amPal && _amPal.card) || '#1e293b',
         heroBg: 'linear-gradient(135deg, #1e293b 0%, #2e1f0e 52%, #1e1b4b 100%)', heroBorder: '#b45309', heroInk: '#fef3c7', heroSub: '#e2e8f0', heroPillBg: 'rgba(15,23,42,0.72)', heroPillBorder: 'rgba(251,191,36,0.45)', heroPillInk: '#fde68a',
         chipBg: '#1e293b', chipBorder: '#475569', chipInk: '#e2e8f0', chipActiveBg: '#451a03', chipActiveBorder: '#fbbf24', chipActiveInk: '#fde68a'
       } : {
-        bg: '#ffffff', card: '#fffdf7', card2: '#f8fafc', ink: '#0f172a', sub: '#475569', border: '#e7d7b1', ctrl: '#64748b',
+        bg: 'var(--allo-stem-surface, #ffffff)', card: '#fffdf7', card2: 'var(--allo-stem-panel, #f8fafc)', ink: 'var(--allo-stem-ink, #0f172a)', sub: 'var(--allo-stem-muted, #475569)', border: '#e7d7b1', ctrl: '#64748b',
         accent: '#92400e', btn: '#b45309', btnInk: '#ffffff', btn2: '#f1f5f9', btn2Ink: '#0f172a',
         ok: '#166534', okBg: '#dcfce7', bad: '#991b1b', badBg: '#fee2e2', info: '#1e40af', infoBg: '#dbeafe', warn: '#92400e', warnBg: '#fef3c7',
-        stroke: '#0f172a', cell: '#fef3c7', cellOn: '#b45309', cellBorder: '#b45309', inputBg: '#ffffff', svgBg: '#ffffff',
+        stroke: (_amPal && _amPal.ink) || '#0f172a', cell: '#fef3c7', cellOn: '#b45309', cellBorder: '#b45309', inputBg: 'var(--allo-stem-surface, #ffffff)', svgBg: (_amPal && _amPal.canvas) || '#ffffff',
         heroBg: 'linear-gradient(135deg, #78350f 0%, #92400e 52%, #b45309 100%)', heroBorder: '#78350f', heroInk: '#ffffff', heroSub: '#fef3c7', heroPillBg: 'rgba(15,23,42,0.34)', heroPillBorder: 'rgba(254,243,199,0.42)', heroPillInk: '#fef3c7',
         chipBg: '#ffffff', chipBorder: '#d6c39c', chipInk: '#0f172a', chipActiveBg: '#fef3c7', chipActiveBorder: '#b45309', chipActiveInk: '#78350f'
       };
@@ -4816,8 +4820,17 @@ window.StemLab = window.StemLab || {
                   var c2 = cvEl.getContext && cvEl.getContext('2d');
                   if (!c2) return;
                   var W = cvEl.offsetWidth || 600, H = cvEl.offsetHeight || 180;
-                  cvEl.width = W * 2; cvEl.height = H * 2;
-                  if (c2.scale) c2.scale(2, 2);
+                  function syncAmHiDpi() {
+                    W = Math.max(1, cvEl.offsetWidth || W || 600);
+                    H = Math.max(1, cvEl.offsetHeight || H || 180);
+                    var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+                    cvEl.width = Math.round(W * dpr);
+                    cvEl.height = Math.round(H * dpr);
+                    if (cvEl.setAttribute) cvEl.setAttribute('data-hidpi-dpr', String(dpr));
+                    if (typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    else if (typeof c2.scale === 'function') c2.scale(dpr, dpr);
+                  }
+                  syncAmHiDpi();
                   var start = (typeof performance !== 'undefined' ? performance.now() : Date.now());
                   function reduced() {
                     if (reduceMotionRef.current) return true;
@@ -4856,9 +4869,7 @@ window.StemLab = window.StemLab || {
                   frame();
                   if (typeof ResizeObserver === 'function') {
                     var ro = new ResizeObserver(function() {
-                      W = cvEl.offsetWidth || W; H = cvEl.offsetHeight || H;
-                      cvEl.width = W * 2; cvEl.height = H * 2;
-                      if (c2.setTransform) { c2.setTransform(1, 0, 0, 1, 0, 0); c2.scale(2, 2); }
+                      syncAmHiDpi();
                       if (reduced()) draw(1.5);
                     });
                     cvEl._dpRO = ro;
@@ -5103,7 +5114,7 @@ window.StemLab = window.StemLab || {
       var heroBtnStyle = isContrast
         ? Object.assign(btnStyle('secondary'), { minWidth: 40, minHeight: 40, borderColor: '#ffff00', color: '#ffff00', background: '#000000' })
         : { background: 'rgba(15,23,42,0.44)', color: '#ffffff', border: '1px solid rgba(254,243,199,0.38)', borderRadius: 10, minWidth: 40, minHeight: 40, padding: '6px 11px', fontWeight: 800, fontSize: 12, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 4 };
-      return h('div', { 'data-areamodel-root': 'true', 'data-areamodel-reduce-motion': reduceMotion ? 'true' : undefined, className: 'w-full max-w-7xl mx-auto',
+      return h('div', { 'data-areamodel-root': 'true', 'data-areamodel-theme': _amThemeName, 'data-areamodel-reduce-motion': reduceMotion ? 'true' : undefined, className: 'w-full max-w-7xl mx-auto',
           style: { display: 'flex', flexDirection: 'column', gap: 12, padding: 12, background: C.bg, color: C.ink, borderRadius: 16, minWidth: 0 } },
         // Bespoke Area Model Studio Workbench Hero Header
         h('div', {

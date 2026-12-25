@@ -272,7 +272,8 @@ function _alloE2T(key, fallback, params) {
       /* prefers-contrast: more */
       + '@media (prefers-contrast:more){:root:not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) ' + R + ' :is(.rle-card,.rle-surface-muted,.rle-input,button,input,select,textarea){border-width:2px !important;border-color:#0f172a !important}:root:not(.dark):not(.theme-dark):not([data-theme="dark"]):not([data-reading-theme="dark"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not(.theme-contrast):not([data-theme="high-contrast"]):not([data-reading-theme="highContrast"]) ' + R + ' :is(p,li,small,label,summary,legend){color:#0f172a !important}}'
       + '@media (forced-colors:active){' + R + ' :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}' + R + ' [role="dialog"]{border:1px solid CanvasText!important}' + R + ' [role="tab"][aria-selected="true"],' + R + ' button[aria-pressed="true"],' + R + ' button[aria-current="step"]{border:2px solid Highlight!important;forced-color-adjust:none;background:Highlight!important;color:HighlightText!important}' + R + ' [role="progressbar"]{border:1px solid CanvasText!important}}'
-      + '@media (prefers-reduced-motion:reduce){' + R + ',' + R + ' *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+      + '@media (prefers-reduced-motion:reduce){' + R + ',' + R + ' *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}'
+      + '@media print{' + R + ' [role="dialog"]{display:none!important}}';
     document.head.appendChild(style);
   }
 
@@ -1503,7 +1504,7 @@ function _alloE2T(key, fallback, params) {
       <div role="alert" aria-atomic="true" className="rle-badge-warn" style={{ padding: '10px 12px', borderRadius: '10px',
         background: '#fef3c7', border: '1px solid #d97706',
         fontSize: '0.75rem', color: '#92400e', lineHeight: 1.5 }}>
-        <strong style={{ marginRight: '4px' }}>
+        <strong style={{ marginInlineEnd: '4px' }}>
           <span aria-hidden="true">{'\u{1F6E1}\u{FE0F} '}</span>
           {tr(t, 'engineering.blocked_prefix', 'AI helper paused:')}
         </strong>
@@ -1630,7 +1631,7 @@ function _alloE2T(key, fallback, params) {
       return (
         <div style={{ marginTop: '6px' }}>
           {label && <strong style={{ fontSize: '0.75rem', color: '#9a3412' }}>{label}</strong>}
-          <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.6 }}>
+          <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.6 }}>
             {arr.map(function (q, i) { return <li key={i}>{aiScalarText(q)}</li>; })}
           </ul>
         </div>
@@ -1667,7 +1668,7 @@ function _alloE2T(key, fallback, params) {
         {safePerClaim && (
           <div>
             <strong style={{ fontSize: '0.75rem', color: '#9a3412' }}>{tr(t, 'engineering.per_claim', 'Questions about your design claim labels')}</strong>
-            <ul style={{ margin: '4px 0 0', paddingLeft: '18px', fontSize: '12px', lineHeight: 1.6 }}>
+            <ul style={{ margin: '4px 0 0', paddingInlineStart: '18px', fontSize: '12px', lineHeight: 1.6 }}>
               {safePerClaim.map(function (pc, i) {
                 return (
                   <li key={i}>
@@ -1763,7 +1764,7 @@ function _alloE2T(key, fallback, params) {
             <div style={{ fontSize: '0.75rem', color: '#9a3412', marginTop: '2px' }}>
               <span style={{ fontWeight: 700 }}>{tr(t, 'engineering.access_label', 'access:')} </span>{sp.accessNote}{' · '}
               <span style={{ fontWeight: 700 }}>{tr(t, 'engineering.epistemic_label', 'epistemic:')} </span>{sp.epistemicStatus}
-              {sp.staleLabel && (<span style={{ marginLeft: '6px', color: '#92400e', fontWeight: 800 }}>{tr(t, 'engineering.stakeholder_stale', '(stale — review)')}</span>)}
+              {sp.staleLabel && (<span style={{ marginInlineStart: '6px', color: '#92400e', fontWeight: 800 }}>{tr(t, 'engineering.stakeholder_stale', '(stale — review)')}</span>)}
             </div>
           </div>
           {editable && (
@@ -2113,7 +2114,7 @@ function _alloE2T(key, fallback, params) {
             <option value="measurable-other">measurable-other</option>
           </select>
         </label>
-        <div style={{ display: 'flex', gap: '6px', marginLeft: 'auto' }}>
+        <div style={{ display: 'flex', gap: '6px', marginInlineStart: 'auto' }}>
           {onCancel && (
             <button type="button" onClick={onCancel}
               style={{ minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
@@ -2680,8 +2681,8 @@ function _alloE2T(key, fallback, params) {
                 background: '#fff', border: '1px solid ' + (hasLoopOrigin ? '#b45309' : '#94a3b8'),
                 minWidth: '160px', maxWidth: '220px' }}>
                 <div style={{ fontSize: '0.75rem', color: '#b45309', fontWeight: 800 }}>
-                  v{b.v}{hasLoopOrigin && <span aria-hidden="true" style={{ marginLeft: '4px' }}>{'\u{1F501}'}</span>}
-                  {matsChanged && <span style={{ marginLeft: '6px', color: '#0f766e' }}>{tr(t, 'engineering.mats_updated', 'Δ materials')}</span>}
+                  v{b.v}{hasLoopOrigin && <span aria-hidden="true" style={{ marginInlineStart: '4px' }}>{'\u{1F501}'}</span>}
+                  {matsChanged && <span style={{ marginInlineStart: '6px', color: '#0f766e' }}>{tr(t, 'engineering.mats_updated', 'Δ materials')}</span>}
                 </div>
                 <div style={{ fontSize: '0.75rem', color: '#475569', marginTop: '2px' }}>
                   {_fmtEngTime(b.ts)}
@@ -3712,7 +3713,7 @@ function _alloE2T(key, fallback, params) {
                     {Array.isArray(pt.inversion_questions) && pt.inversion_questions.length > 0 && (
                       <div style={{ marginTop: '4px' }}>
                         <strong style={{ fontSize: '0.75rem', color: '#991b1b' }}>{tr(t, 'engineering.ui.an_inverse_stakeholder_would_ask', 'An inverse stakeholder would ask:')}</strong>
-                        <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b' }}>
+                        <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b' }}>
                           {pt.inversion_questions.map(function (q, j) { return <li key={j}>{aiScalarText(q)}</li>; })}
                         </ul>
                       </div>
@@ -3720,7 +3721,7 @@ function _alloE2T(key, fallback, params) {
                     {Array.isArray(pt.stakeholder_voice_questions) && pt.stakeholder_voice_questions.length > 0 && (
                       <div style={{ marginTop: '4px' }}>
                         <strong style={{ fontSize: '0.75rem', color: '#991b1b' }}>{tr(t, 'engineering.ui.in_their_voice', 'In their voice:')}</strong>
-                        <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b' }}>
+                        <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b' }}>
                           {pt.stakeholder_voice_questions.map(function (q, j) { return <li key={j}>{aiScalarText(q)}</li>; })}
                         </ul>
                       </div>
@@ -3731,7 +3732,7 @@ function _alloE2T(key, fallback, params) {
               {Array.isArray(invResult.data.what_did_you_not_consider_questions) && invResult.data.what_did_you_not_consider_questions.length > 0 && (
                 <div>
                   <strong style={{ fontSize: '0.75rem', color: '#991b1b' }}>{tr(t, 'engineering.ui.what_did_you_not_consider', 'What did you not consider?')}</strong>
-                  <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b' }}>
+                  <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b' }}>
                     {invResult.data.what_did_you_not_consider_questions.map(function (q, j) { return <li key={j}>{aiScalarText(q)}</li>; })}
                   </ul>
                 </div>
@@ -4037,7 +4038,7 @@ function _alloE2T(key, fallback, params) {
                       <div style={{ marginTop: '4px', fontSize: '0.75rem', color: '#475569' }}>
                         {existing.map(function (r) {
                           return (
-                            <span key={r.id} style={{ marginRight: '8px',
+                            <span key={r.id} style={{ marginInlineEnd: '8px',
                               color: r.passed ? '#15803d' : '#b91c1c', fontWeight: 700 }}>
                               {r.passed ? '\u2713 ' : '\u2715 '}{r.measured} {r.unit} {r.passed ? tr(t, 'engineering.ui.pass', 'pass') : tr(t, 'engineering.ui.fail', 'fail')}
                             </span>
@@ -4284,7 +4285,7 @@ function _alloE2T(key, fallback, params) {
                         <select className="rle-input" value="" aria-label={tr(t, 'engineering.attach_retest_aria', 'Attach a retest run')} onChange={function (e) { if (e.target.value) attachRetest(f, e.target.value); }}
                           style={{ minHeight: '44px', padding: '4px 8px', borderRadius: '6px', fontSize: '0.75rem',
                             background: '#ffffff', color: '#0f172a',
-                            border: '1px solid #64748b', marginLeft: '4px' }}>
+                            border: '1px solid #64748b', marginInlineStart: '4px' }}>
                           <option value="">{tr(t, 'engineering.ui.pick_a_new_testrun', '— pick a new testRun —')}</option>
                           {runs.filter(function (r) { return r.criterionId === (sourceTest && sourceTest.criterionId) && r.id !== f.fromTestRunId; }).map(function (r) {
                             return <option key={r.id} value={r.id}>v{r.v} — {r.measured} {r.unit} ({r.passed ? 'pass' : 'fail'})</option>;
@@ -4300,7 +4301,7 @@ function _alloE2T(key, fallback, params) {
                         {['confirmed','partially','refuted'].map(function (rad) {
                           return (
                             <button key={rad} type="button" aria-pressed={f.predictionVsRealityRadio === rad} onClick={function () { setPredictionRadio(f, rad); }}
-                              style={{ marginLeft: '6px', minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
+                              style={{ marginInlineStart: '6px', minHeight: '44px', padding: '8px 12px', borderRadius: '999px',
                                 background: 'transparent', color: '#9a3412',
                                 border: '1px solid #d97706', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>
                               {rad}
@@ -4646,7 +4647,7 @@ function _alloE2T(key, fallback, params) {
                   border: '1px solid ' + (c.staleLabel ? '#d97706' : '#94a3b8') }}>
                   <div style={{ fontSize: '12px', color: '#1e293b', marginBottom: '6px' }}>
                     <strong>{idx + 1}.</strong> {c.text}
-                    {c.staleLabel && (<span style={{ marginLeft: '6px', fontSize: '0.75rem', color: '#92400e', fontWeight: 700 }}>
+                    {c.staleLabel && (<span style={{ marginInlineStart: '6px', fontSize: '0.75rem', color: '#92400e', fontWeight: 700 }}>
                       {tr(t, 'engineering.claim_stale', 'label is stale — your design changed')}
                     </span>)}
                   </div>
@@ -4685,7 +4686,7 @@ function _alloE2T(key, fallback, params) {
                     )}
                     <button type="button" onClick={function () { removeClaim(c.id); }}
                       aria-label={tr(t, 'rl.eng.removeClaim', 'Remove claim')}
-                      style={{ marginLeft: 'auto', minWidth: '44px', minHeight: '44px',
+                      style={{ marginInlineStart: 'auto', minWidth: '44px', minHeight: '44px',
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                         background: 'transparent', border: 'none',
                         color: '#475569', cursor: 'pointer', fontSize: '12px' }}>{'\u{2715}'}</button>

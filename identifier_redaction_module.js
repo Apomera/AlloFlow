@@ -42,6 +42,7 @@
       SC + ' :where(button, input, textarea, [tabindex]):focus-visible { outline: 3px solid #0284c7 !important; outline-offset: 2px !important; }',
       '@media (prefers-reduced-motion: reduce) { ' + SC + ', ' + SC + ' * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
       '@media (forced-colors: active) { ' + SC + ', ' + SC + ' :where([role="status"], [role="note"]) { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + SC + ' :where(button, input, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + SC + ' :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media print { [data-identifier-redaction-backdrop="true"], ' + SC + ' { display: none !important; } }',
       '@media screen {',
       RT + ' ' + SC + ', ' + RT + ' ' + SC + ' :where([role="status"], [role="note"]) { background: var(--allo-rt-surface, #faf5eb) !important; background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
       RT + ' ' + SC + ' :where(h1, h2, h3, p, label, span, div):not(button):not(button *) { color: var(--allo-rt-fg, #1f2937) !important; }',
@@ -499,6 +500,7 @@
       const analysis = review.analysis || {};
       return h('div', {
           role: 'presentation',
+          'data-identifier-redaction-backdrop': 'true',
           style: { position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(0,0,0,.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 },
           onMouseDown: event => { backdropDownRef.current = event.target === event.currentTarget; },
           onClick: event => {

@@ -23,6 +23,7 @@ function _ensureLiveSessionDockA11yCss() {
     '[data-live-session-dock="true"] :focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}',
     '@media (forced-colors: active){:is([data-live-session-dock="true"][role="dialog"],[data-live-session-dock="true"] [role="dialog"]){border:2px solid CanvasText !important}[data-live-session-dock="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}',
     '@media (prefers-reduced-motion: reduce){[data-live-session-dock="true"],[data-live-session-dock="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}',
+    '@media print{[data-live-session-dock="true"],:has(> [data-live-session-dock="true"]){display:none !important}}',
     '@media screen {',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-live-session-dock="true"][role="dialog"],[data-live-session-dock="true"] [role="dialog"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-live-session-dock="true"] :where(div,section,article,aside,header,footer,details,p,code,kbd,label,span,li):is([class*="bg-"],[style*="background"]):not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -383,7 +384,7 @@ function LiveSessionDockView(props) {
                         style={{minHeight:44,display:'flex',alignItems:'center',gap:6,width:'100%',textAlign:'left',padding:'0.4rem 0.55rem',marginBottom:6,borderRadius:8,cursor:'pointer',fontSize:'0.72rem',fontWeight:700,fontFamily:'inherit',border:'1px solid ' + (problemIsCurrent ? '#fecaca' : lastSync ? '#bbf7d0' : '#cbd5e1'),background:problemIsCurrent ? '#fef2f2' : lastSync ? '#f0fdf4' : '#f8fafc',color:problemIsCurrent ? '#991b1b' : lastSync ? '#166534' : '#475569'}}>
                         <span aria-hidden="true">{problemIsCurrent ? '⚠️' : lastSync ? '🟢' : '○'}</span>
                         <span>{rosterCount + ' ' + (rosterCount === 1 ? (t('live_dock.student') || 'student') : (t('live_dock.students') || 'students')) + ' · ' + transportLabel}</span>
-                        <span style={{marginLeft:'auto',fontWeight:600,opacity:0.85}}>
+                        <span style={{marginInlineStart:'auto',fontWeight:600,opacity:0.85}}>
                           {problemIsCurrent ? (t('live_dock.sync_problem') || 'sync problem — tap') : (lastSync ? (ageSec < 90
                             ? _alloW2T('live_dock.synced_seconds', 'Last sync: {count} s ago', { count: formatCount(ageSec) })
                             : _alloW2T('live_dock.synced_minutes', 'Last sync: {count} min ago', { count: formatCount(Math.round(ageSec / 60)) })) : (t('live_dock.no_sync_yet') || 'no sync yet'))}
@@ -497,6 +498,9 @@ function LiveSessionDockView(props) {
                     presenterCuesByResourceId: livePresenterCuesByResourceId,
                     onChangePresenterCue: updateLivePresenterCue,
                     onLaunchPreparedInteraction: launchPreparedLiveInteraction,
+                    wordSoundsLivePace: (sessionData && sessionData.wordSoundsLivePace) || null,
+                    onOpenWordSounds: () => { setShowLiveDock(false); setWordSoundsAutoReview(false); setIsWordSoundsMode(true); },
+                    onReleaseWordSoundsLivePace,
                     now: dockNow,
                     signalFreshMs: LIVE_SIGNAL_FRESH_MS,
                     t,
@@ -668,7 +672,7 @@ function LiveSessionDockView(props) {
                   <div data-live-dock-ws-pace="true" role="status" aria-live="polite" style={{marginBottom:'0.65rem',padding:'0.55rem 0.75rem',borderRadius:10,border:'1px solid #6ee7b7',background:'#ecfdf5',color:'#065f46',display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:8}}>
                     <span style={{fontSize:'0.8rem',fontWeight:800}}>
                       <span aria-hidden="true">📡 </span>
-                      {_alloW2T('live_dock.ws_paced_active', 'Word Sounds Teacher-Paced') + ' · ' + _alloW2T('live_dock.item_label', 'Item') + ' ' + ((Number(sessionData.wordSoundsLivePace.itemIndex) || 0) + 1) + (Number(sessionData.wordSoundsLivePace.totalItems) > 0 ? (' / ' + Number(sessionData.wordSoundsLivePace.totalItems)) : '')}
+                      {_alloW2T('live_dock.ws_paced_active', 'Word Sounds Teacher-Paced') + ' · ' + _alloW2T('live_dock.item_label', 'Item') + ' ' + ((Number(sessionData.wordSoundsLivePace.itemIndex) || 0) + 1) + (Number(sessionData.wordSoundsLivePace.totalItems) > 0 ? (' / ' + Number(sessionData.wordSoundsLivePace.totalItems)) : '') + (sessionData.wordSoundsLivePace.revealed ? (' · ' + _alloW2T('word_sounds.live_pace_revealed_short', 'Revealed')) : '')}
                     </span>
                     <div style={{display:'flex',flexWrap:'wrap',alignItems:'center',gap:6}}>
                       <button type="button" data-live-dock-ws-pace-open="true" onClick={() => { setShowLiveDock(false); setWordSoundsAutoReview(false); setIsWordSoundsMode(true); }} style={{minHeight:44,border:'1px solid #047857',borderRadius:8,background:'#047857',color:'#ffffff',padding:'0.3rem 0.75rem',fontSize:'0.78rem',fontWeight:800,cursor:'pointer'}}>
@@ -701,7 +705,7 @@ function LiveSessionDockView(props) {
                     setShowLivePollingPanel(true); setShowLiveDock(false);
                   }}>
                     <span aria-hidden="true">🗳️</span>{t('live_dock.call_vote') || 'Vote on outcomes'}
-                    <span style={{marginLeft:'auto',fontSize:'0.75rem',fontWeight:800,color:'#4f46e5'}}>{activeView === 'adventure' && (adventureState?.currentScene?.options || []).length >= 2 ? (t('live_dock.current_outcomes') || 'current outcomes') : (t('live_dock.edit_choices') || 'edit choices')}</span>
+                    <span style={{marginInlineStart:'auto',fontSize:'0.75rem',fontWeight:800,color:'#4f46e5'}}>{activeView === 'adventure' && (adventureState?.currentScene?.options || []).length >= 2 ? (t('live_dock.current_outcomes') || 'current outcomes') : (t('live_dock.edit_choices') || 'edit choices')}</span>
                   </button>
                   <button type="button" style={dockCardStyle} onClick={() => { setLivePollPreset(null); setShowLivePollingPanel(true); setShowLiveDock(false); }}>
                     <span aria-hidden="true">📊</span>{t('live_dock.poll') || 'Poll'}
@@ -774,16 +778,16 @@ function LiveSessionDockView(props) {
                 <div data-live-dock-guide-grid="true" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(220px, 1fr))',gap:6}}>
                   <button type="button" disabled={!generatedContent} style={{...dockCardStyle,opacity:generatedContent?1:0.55,cursor:generatedContent?'pointer':'not-allowed'}} onClick={() => { if (!generatedContent) return; setShowLiveDock(false); handleSetIsZenModeToTrue(); }}>
                     <span aria-hidden="true">🖥️</span>{t('live_dock.focus_display') || 'Present to class'}
-                    <span style={{marginLeft:'auto',fontSize:'0.75rem',fontWeight:700,color:'#1d4ed8'}}>{t('live_dock.current_view') || 'current view'}</span>
+                    <span style={{marginInlineStart:'auto',fontSize:'0.75rem',fontWeight:700,color:'#1d4ed8'}}>{t('live_dock.current_view') || 'current view'}</span>
                   </button>
                   <button type="button" style={dockCardStyle} onClick={() => { setShowLiveDock(false); handleSetShowStudyTimerModalToTrue(); }}>
                     <span aria-hidden="true">⏱️</span>{t('a11y.task_timer') || 'Class timer'}
-                    {isStudyTimerRunning ? <span style={{marginLeft:'auto',fontSize:'0.75rem',fontWeight:800,color:'#15803d',fontVariantNumeric:'tabular-nums'}}>{formatTime(studyTimeLeft)}</span> : null}
+                    {isStudyTimerRunning ? <span style={{marginInlineStart:'auto',fontSize:'0.75rem',fontWeight:800,color:'#15803d',fontVariantNumeric:'tabular-nums'}}>{formatTime(studyTimeLeft)}</span> : null}
                   </button>
                   <button type="button" role="switch" aria-checked={Boolean(sessionData && sessionData.mode === 'sync')} style={dockCardStyle} onClick={() => toggleSessionMode()}>
                     <span aria-hidden="true">{sessionData && sessionData.mode === 'sync' ? '🧑‍🏫' : '\uD83C\uDF92'}</span>
                     {(sessionData && sessionData.mode === 'sync') ? (t('session.teacher_paced') || 'Teacher-led') : (t('session.student_paced') || 'Student-paced')}
-                    <span style={{marginLeft:'auto',fontSize:'0.75rem',fontWeight:700,color:'#1d4ed8'}}>{t('live_dock.toggle') || 'toggle'}</span>
+                    <span style={{marginInlineStart:'auto',fontSize:'0.75rem',fontWeight:700,color:'#1d4ed8'}}>{t('live_dock.toggle') || 'toggle'}</span>
                   </button>
                 </div>
                 <div data-live-dock-culture-grid="true" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(300px, 1fr))',gap:12,alignItems:'start'}}>
@@ -1538,7 +1542,7 @@ function LiveSessionDockView(props) {
                           <span aria-hidden="true">{meta.emoji}</span>
                           <span style={{fontWeight:700,color:'#0f172a'}}>{entry.name || _alloW2T("live_dock.ui.student", "Student")}</span>
                           <span style={{color:'#475569'}}>{t('live_signals.' + entry.signal) || meta.label}</span>
-                          <button type="button" onClick={() => clearSignal(uid)} aria-label={_alloW2T('live_dock.clear_student_signal', 'Clear the signal from {name}', { name: studentName(entry) })} style={{minWidth:44,minHeight:44,marginLeft:'auto',background:'white',border:'1px solid #e2e8f0',borderRadius:6,padding:'0.2rem 0.5rem',cursor:'pointer',fontSize:'0.75rem',fontWeight:700,color:'#475569'}}>✓</button>
+                          <button type="button" onClick={() => clearSignal(uid)} aria-label={_alloW2T('live_dock.clear_student_signal', 'Clear the signal from {name}', { name: studentName(entry) })} style={{minWidth:44,minHeight:44,marginInlineStart:'auto',background:'white',border:'1px solid #e2e8f0',borderRadius:6,padding:'0.2rem 0.5rem',cursor:'pointer',fontSize:'0.75rem',fontWeight:700,color:'#475569'}}>✓</button>
                         </div>
                       );
                     })}

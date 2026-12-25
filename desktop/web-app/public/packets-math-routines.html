@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Visual Math Lessons</title>
 <meta name="description" content="Teach a short math lesson with a visual model, guided practice, an independent check and a new application. Save a printable sheet or an offline student file.">
@@ -18,9 +18,9 @@
 <script src="packets_math_routines.js" defer></script>
 <script src="packets_math_models.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
+<script src="packets_math_render.js" defer></script>
+<script src="packets_read_aloud_math_routines.js" defer></script>
 <script src="packets_qr_crypto.js" defer></script>
-<script src="packets_zip.js" defer></script>
-<script src="packets_docx.js" defer></script>
 <script src="packets-math-routines.js" defer></script>
 </head>
 <body>
@@ -63,6 +63,7 @@
         </div>
         <div class="top-menu-group" role="group" aria-labelledby="top-menu-g3">
           <span class="top-menu-label" id="top-menu-g3">Math &amp; STEM</span>
+          <a href="packets-math-pathway.html">Guided Math Pathway</a>
           <a href="packets-math-practice.html">Math Fact Practice</a>
           <a href="packets-math-teach.html">Teach Math Facts (On Screen)</a>
           <a href="packets-math-routines.html" aria-current="page">Visual Math Lessons</a>
@@ -102,7 +103,7 @@
           <a href="packets-rti.html">RTI studies and local norms</a>
           <a href="packets-qr.html">Collect results by QR code</a>
         </div>
-      </nav>
+            </nav>
     </details>
     <a class="top-link" href="packets-math-studio.html">Math Intervention Studio</a>
   </div>
@@ -348,6 +349,26 @@
               <input type="text" id="mr-qr-key" autocomplete="off" spellcheck="false" placeholder="AFPK1... or AFPK2... (from Collect results by QR code)" aria-describedby="mr-qr-help">
               <p id="mr-qr-help" class="hint">Optional lock-only public key from <a href="packets-qr.html">Collect results by QR code</a>. Student results encrypt on their device with zero internet.</p>
             </div>
+          </div>
+        </details>
+        <details id="mr-secondary-models">
+          <summary>Secondary visual models &amp; blank printable mats (Grades 6–12)</summary>
+          <p class="hint">Explore 6 Grades 6–12 interactive visual models, print blank reusable mats, save an editable Word mat handout (.docx), or continue in Secondary Math.</p>
+          <div id="mr-sec-list" class="mr-choices" role="group" aria-label="Secondary visual models"></div>
+          <div id="mr-sec-preview" class="mr-card">
+            <p id="mr-sec-eyebrow" class="mr-eyebrow">Grades 6–12 visual model</p>
+            <h3 id="mr-sec-title"></h3>
+            <p id="mr-sec-goal"></p>
+            <div id="mr-sec-art" class="mr-art"></div>
+            <p id="mr-sec-prompt"></p>
+            <div class="mr-choices">
+              <button type="button" id="mr-sec-try" class="btn btn-primary">Try this model</button>
+              <button type="button" id="mr-sec-print-mat" class="btn">Print blank mat</button>
+              <button type="button" id="mr-sec-save-mat" class="btn">Save blank mat</button>
+              <button type="button" id="mr-sec-docx" class="btn">Save Word mat handout (.docx)</button>
+              <a id="mr-sec-open" class="btn" href="packets-math-secondary.html">Open in Secondary Math</a>
+            </div>
+            <p id="mr-sec-status" class="hint" role="status"></p>
           </div>
         </details>
         <div class="mr-choices mr-download">

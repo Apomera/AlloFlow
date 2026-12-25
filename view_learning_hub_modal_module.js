@@ -41,6 +41,7 @@ function _ensureLearningHubA11yCss() {
     '[data-learning-hub-modal="true"] button:focus-visible,[data-learning-hub-modal="true"] a:focus-visible,[data-learning-hub-modal="true"] input:focus-visible,[data-learning-hub-modal="true"] select:focus-visible,[data-learning-hub-modal="true"] summary:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}',
     '@media (forced-colors: active){[data-learning-hub-modal="true"] :focus-visible{outline:2px solid Highlight;outline-offset:2px;}}',
     '@media (prefers-reduced-motion: reduce){[data-learning-hub-modal="true"],[data-learning-hub-modal="true"] *,[data-learning-hub-modal="true"] *::before,[data-learning-hub-modal="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}',
+    '@media print{[data-learning-hub-modal="true"],div.fixed:has(>[data-learning-hub-modal="true"]){display:none !important;}}',
     "@media screen {",
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-learning-hub-modal="true"][data-learning-hub-modal="true"][role="dialog"], [data-learning-hub-modal="true"][data-learning-hub-modal="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-learning-hub-modal="true"] :where(div,section,article,header,footer)[class*="bg-"]:not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]), [data-learning-hub-modal="true"][data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-hub-launch="true"] { background: var(--allo-rt-surface, #fff3e8) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -726,7 +727,7 @@ function LearningHubModal(props) {
   return /* @__PURE__ */ React.createElement(
     "div",
     {
-      className: "fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-3 sm:p-4",
+      className: "no-print print:hidden fixed inset-0 z-[260] bg-black/40 flex items-center justify-center overflow-y-auto p-3 sm:p-4",
       style: { zIndex: 260 },
       role: "presentation",
       onMouseDown: (e) => {

@@ -678,7 +678,18 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
-  function formatMathHtml(raw) {
+  function mathRender(explicit) {
+    if (explicit && typeof explicit.toSpokenMath === 'function') return explicit;
+    return (root && root.AlloPacketMathRender && typeof root.AlloPacketMathRender.toSpokenMath === 'function')
+      ? root.AlloPacketMathRender
+      : null;
+  }
+
+  function formatMathHtml(raw, opts) {
+    var mr = mathRender(opts && opts.mathRender);
+    if (mr && typeof mr.renderMathHtml === 'function') {
+      return mr.renderMathHtml(raw, opts);
+    }
     var src = cleanLatexCommands(raw);
     if (!src) return '';
     var out = '';
@@ -785,7 +796,11 @@
     return (rn && rd && rd.n !== 0) ? normRat(rn.n * rd.d, rn.d * rd.n) : null;
   }
 
-  function areMathAnswersEquivalent(studentVal, expectedVal) {
+  function areMathAnswersEquivalent(studentVal, expectedVal, kind) {
+    var mr = mathRender();
+    if (mr && typeof mr.areEquivalent === 'function') {
+      return mr.areEquivalent(studentVal, expectedVal, kind || 'auto');
+    }
     var sups = '\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207D\u207E\u2071\u207F';
     var subs = '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208D\u208E';
     var nm = '0123456789+-()in';
@@ -820,6 +835,70 @@
     var s = normM(studentVal), e = normM(expectedVal);
     if (!s || !e) return false;
     if (s === e || cmpOp(s) === cmpOp(e)) return true;
+
+    // Fallback scientific notation (3.2 * 10^4 == 3.2e4 == 32000)
+    var parseSciFb = function (raw) {
+      var c = String(raw == null ? '' : raw).replace(/[\u2212\u2013\u2014]/g, '-').replace(/,/g, '').trim();
+      var m = /^([+-]?\d+(?:\.\d+)?)\s*(?:[*x\u00D7\u00B7]\s*10\s*\^\s*(?:\{\s*([+-]?\d+)\s*\}|([+-]?\d+))|[eE]([+-]?\d+))$/.exec(c);
+      if (m) {
+        var mant = Number(m[1]), exp = Number(m[2] != null ? m[2] : (m[3] != null ? m[3] : m[4]));
+        if (!isFinite(mant) || !isFinite(exp) || Math.abs(exp) > 300) return null;
+        return mant * Math.pow(10, exp);
+      }
+      var num = Number(c);
+      return (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(c) && isFinite(num)) ? num : null;
+    };
+    if (/[eE][+-]?\d+|10\s*\^/.test(s + ' ' + e)) {
+      var sf = parseSciFb(studentVal), ef = parseSciFb(expectedVal);
+      if (sf !== null && ef !== null && Math.abs(sf - ef) <= Math.max(1e-9, Math.abs(ef) * 1e-9)) return true;
+    }
+
+    // Fallback equivalent ratios (3:4 == 6:8 == 3 to 4; 2:3:4 == 4:6:8)
+    var parseRatioFb = function (raw) {
+      var c = String(raw == null ? '' : raw).replace(/\s+to\s+/gi, ':').trim();
+      if (!/^\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?){1,3}$/.test(c)) return null;
+      var nums = c.split(':').map(function (p) { return Number(p.trim()); });
+      return nums.every(function (v) { return isFinite(v) && v > 0; }) ? nums : null;
+    };
+    if ((s.indexOf(':') >= 0 || /\sto\s/.test(s)) && (e.indexOf(':') >= 0 || /\sto\s/.test(e))) {
+      var srA = parseRatioFb(studentVal), erA = parseRatioFb(expectedVal);
+      if (srA && erA && srA.length === erA.length) {
+        var rOk = true;
+        for (var ri = 1; ri < srA.length; ri++) {
+          if (Math.abs(srA[0] * erA[ri] - srA[ri] * erA[0]) > 1e-9) { rOk = false; break; }
+        }
+        if (rOk) return true;
+      }
+    }
+
+    // Fallback compound inequality reversal (-2 < x <= 5 == 5 >= x > -2)
+    var flipOp = function (op) { return op === '<' ? '>' : op === '>' ? '<' : op === '<=' ? '>=' : op === '>=' ? '<=' : op; };
+    var cmpIneqRe = /^(.+?)\s*(<=|>=|<|>)\s*([^<>]+?)\s*(<=|>=|<|>)\s*(.+)$/;
+    var caI = cmpIneqRe.exec(s.replace(/\u2264/g, '<=').replace(/\u2265/g, '>='));
+    var ceI = cmpIneqRe.exec(e.replace(/\u2264/g, '<=').replace(/\u2265/g, '>='));
+    if (caI && ceI) {
+      if (cmpOp(caI[3]) === cmpOp(ceI[3])) {
+        if (caI[2] === ceI[2] && caI[4] === ceI[4] && areMathAnswersEquivalent(caI[1], ceI[1]) && areMathAnswersEquivalent(caI[5], ceI[5])) return true;
+        if (caI[2] === flipOp(ceI[4]) && caI[4] === flipOp(ceI[2]) && areMathAnswersEquivalent(caI[1], ceI[5]) && areMathAnswersEquivalent(caI[5], ceI[1])) return true;
+      }
+      return false;
+    }
+
+    // Fallback numeric absolute value (|-7| == 7)
+    var absM1 = /^\|([^|]+)\|$/.exec(cmpOp(s));
+    var absM2 = /^\|([^|]+)\|$/.exec(cmpOp(e));
+    if (absM1 || absM2) {
+      var ar1 = absM1 ? parseMathRat(absM1[1]) : parseMathRat(s);
+      var ar2 = absM2 ? parseMathRat(absM2[1]) : parseMathRat(e);
+      if (ar1 && ar2) return (absM1 ? Math.abs(ar1.n) : ar1.n) * ar2.d === (absM2 ? Math.abs(ar2.n) : ar2.n) * ar1.d;
+    }
+
+    var sEq = s.split('='), eEq = e.split('=');
+    if (sEq.length === 2 && eEq.length === 2) {
+      var sl = cmpOp(sEq[0]), srSide = cmpOp(sEq[1]);
+      var el = cmpOp(eEq[0]), erSide = cmpOp(eEq[1]);
+      if ((sl === el && srSide === erSide) || (sl === erSide && srSide === el)) return true;
+    }
     var sa = /^([a-z])=([^=]+)$/.exec(s), ea = /^([a-z])=([^=]+)$/.exec(e);
     if (!!sa !== !!ea) {
       s = sa ? sa[2].trim() : s;
@@ -846,7 +925,128 @@
     return false;
   }
 
-  function spokenMathText(raw) {
+  function detectMathMisconception(promptText, studentVal, expectedVal) {
+    var sRaw = String(studentVal == null ? '' : studentVal).trim();
+    var eRaw = String(expectedVal == null ? '' : expectedVal).trim();
+    if (!sRaw || !eRaw) return '';
+    if (areMathAnswersEquivalent(sRaw, eRaw)) return '';
+
+    var normExpr = function (t) {
+      return String(t == null ? '' : t)
+        .replace(/\\\(([\s\S]*?)\\\)/g, '$1').replace(/\\\[([\s\S]*?)\\\]/g, '$1').replace(/\$/g, '')
+        .replace(/\\(?:d|t)?frac\s*\{\s*([^}]+)\s*\}\s*\{\s*([^}]+)\s*\}/gi, '$1/$2')
+        .replace(/\\times\b|\u00D7|\u00B7/g, '*')
+        .replace(/\\div\b|\u00F7/g, '/')
+        .replace(/[\u2212\u2013\u2014]/g, '-')
+        .replace(/\u2044/g, '/');
+    };
+    var toNum = function (raw) {
+      var c = normExpr(raw).replace(/^[a-z]\s*=\s*/i, '').replace(/^\$\s*/, '').trim();
+      var r = parseMathRat(c);
+      return r ? (r.n / r.d) : null;
+    };
+    var close = function (a, b) { return a !== null && b !== null && isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-6; };
+
+    var p = normExpr(promptText);
+    var gotN = toNum(sRaw);
+    var expN = toNum(eRaw);
+
+    if (gotN !== null) {
+      var oooM = /([+-]?\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*([*/])\s*(\d+(?:\.\d+)?)/.exec(p);
+      if (oooM) {
+        var a1 = Number(oooM[1]), op1 = oooM[2], b1 = Number(oooM[3]), op2 = oooM[4], c1 = Number(oooM[5]);
+        if (op2 !== '/' || c1 !== 0) {
+          var step1 = op1 === '+' ? (a1 + b1) : (a1 - b1);
+          var ltr = op2 === '*' ? (step1 * c1) : (step1 / c1);
+          var trueV = op1 === '+' ? (a1 + (op2 === '*' ? b1 * c1 : b1 / c1)) : (a1 - (op2 === '*' ? b1 * c1 : b1 / c1));
+          if (!close(ltr, trueV) && close(gotN, ltr)) return 'diag_order_ops_ltr';
+        }
+      }
+      var parM = /(\d+(?:\.\d+)?)\s*\*?\s*\(\s*(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*\)/.exec(p);
+      if (parM) {
+        var pa = Number(parM[1]), pb = Number(parM[2]), pop = parM[3], pc = Number(parM[4]);
+        var noPar = pop === '+' ? (pa * pb + pc) : (pa * pb - pc);
+        var withPar = pa * (pop === '+' ? (pb + pc) : (pb - pc));
+        if (!close(noPar, withPar) && close(gotN, noPar)) return 'diag_order_ops_ltr';
+      }
+    }
+
+    if (gotN !== null) {
+      var frM = /([+-]?\d+)\s*\/\s*(\d+)\s*([+-])\s*(\d+)\s*\/\s*(\d+)/.exec(p);
+      if (frM) {
+        var fn1 = Number(frM[1]), fd1 = Number(frM[2]), fop = frM[3], fn2 = Number(frM[4]), fd2 = Number(frM[5]);
+        var naiveN = fop === '+' ? (fn1 + fn2) : (fn1 - fn2);
+        var naiveD = fop === '+' ? (fd1 + fd2) : (fd1 - fd2);
+        if (naiveD > 0 && close(gotN, naiveN / naiveD)) return 'diag_frac_add_den';
+      }
+    }
+
+    if (gotN !== null && p.indexOf('=') >= 0) {
+      var eq2 = /([+-]?\d*(?:\.\d+)?)\s*([a-z])\s*([+-])\s*(\d+(?:\.\d+)?)\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+      if (eq2) {
+        var ea = eq2[1] === '' || eq2[1] === '+' ? 1 : (eq2[1] === '-' ? -1 : Number(eq2[1]));
+        var eop = eq2[3], eb = Number(eq2[4]), ec = Number(eq2[5]);
+        if (ea !== 0) {
+          var wrongRhs = eop === '+' ? (ec + eb) : (ec - eb);
+          var rightRhs = eop === '+' ? (ec - eb) : (ec + eb);
+          if (close(gotN, wrongRhs / ea) || (Math.abs(ea) !== 1 && close(gotN, rightRhs * ea))) return 'diag_eq_inverse';
+        }
+      }
+      var eq1 = /(?:^|[^0-9a-z/])([+-]?\d+(?:\.\d+)?)\s*([a-z])\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+      if (eq1) {
+        var ma = Number(eq1[1]), mc = Number(eq1[3]);
+        if (ma !== 0 && (close(gotN, mc * ma) || close(gotN, mc - ma))) return 'diag_eq_inverse';
+      }
+      var eqD = /([a-z])\s*\/\s*(\d+(?:\.\d+)?)\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+      if (eqD) {
+        var da = Number(eqD[2]), dc = Number(eqD[3]);
+        if (da !== 0 && close(gotN, dc / da)) return 'diag_eq_inverse';
+      }
+    }
+
+    if (gotN !== null && expN !== null && (p.indexOf('.') >= 0 || eRaw.indexOf('.') >= 0 || sRaw.indexOf('.') >= 0)) {
+      if (expN !== 0 && gotN * expN > 0) {
+        var ratio = Math.abs(gotN / expN);
+        var pows = [10, 100, 1000, 0.1, 0.01, 0.001];
+        for (var pi = 0; pi < pows.length; pi++) {
+          if (Math.abs(ratio - pows[pi]) <= pows[pi] * 1e-5) return 'diag_decimal_place';
+        }
+      }
+      var decOp = /(\d+\.\d+)\s*([+-])\s*(\d+\.\d+)/.exec(p);
+      if (decOp) {
+        var ds1 = decOp[1], dop = decOp[2], ds2 = decOp[3];
+        var d1 = ds1.split('.')[1].length, d2 = ds2.split('.')[1].length;
+        if (d1 !== d2) {
+          var maxD = Math.max(d1, d2);
+          var i1 = Number(ds1.replace('.', '')), i2 = Number(ds2.replace('.', ''));
+          var mis1 = (dop === '+' ? (i1 + i2) : (i1 - i2)) / Math.pow(10, maxD);
+          var w1 = Number(ds1.split('.')[0]), w2 = Number(ds2.split('.')[0]);
+          var f1 = Number(ds1.split('.')[1]), f2 = Number(ds2.split('.')[1]);
+          var mis2 = (dop === '+' ? (w1 + w2) : (w1 - w2)) + ((dop === '+' ? (f1 + f2) : (f1 - f2)) / Math.pow(10, maxD));
+          if (close(gotN, mis1) || close(gotN, mis2)) return 'diag_decimal_place';
+        }
+      }
+    }
+
+    if (gotN !== null && expN !== null && expN !== 0) {
+      if (close(gotN, -expN)) return 'diag_sign_error';
+      var sgnM = /(^|[^0-9a-z)])(-\d+(?:\.\d+)?)\s*([+-])\s*([+-]?\d+(?:\.\d+)?)/.exec(p);
+      if (sgnM) {
+        var sa1 = Number(sgnM[2]), sb1 = Number(sgnM[4]);
+        var absSum = Math.abs(sa1) + Math.abs(sb1);
+        var absDiff = Math.abs(Math.abs(sa1) - Math.abs(sb1));
+        if (close(gotN, absSum) || close(gotN, -absSum) || close(gotN, absDiff) || close(gotN, -absDiff)) return 'diag_sign_error';
+      }
+    }
+
+    return '';
+  }
+
+  function spokenMathText(raw, langCode, stationBilingual) {
+    var mr = mathRender();
+    if (mr && typeof mr.toSpokenMath === 'function') {
+      return mr.toSpokenMath(raw, langCode, stationBilingual);
+    }
     var s = cleanLatexCommands(raw);
     if (!s) return '';
     s = s.replace(/\\(?:d|t)?frac\s*\{([^}]+)\}\s*\{([^}]+)\}/gi, '$1/$2')
@@ -1129,6 +1329,8 @@
       }
       seenIds[uniqueId] = true;
 
+      var rawMathKind = str(q.mathKind || q.answerKind || q.kind, 32).toLowerCase();
+      var validMathKind = /^(?:scientific|ratio|compound_inequality|inequality|equation|ordered_pair|expression|binomial|fraction|decimal|number|integer|symbol|time)$/.test(rawMathKind) ? rawMathKind : '';
       var item = {
         id: uniqueId,
         word: 'Problem ' + (items.length + 1),
@@ -1136,6 +1338,7 @@
         expression: expr || undefined,
         sectionLabel: secLbl || undefined,
         questionKind: qKind,
+        mathKind: validMathKind || undefined,
         choices: qKind === 'mc' ? choices : [],
         answer: ans,
         acceptableAnswers: qKind === 'short' ? accept : undefined,
@@ -1756,7 +1959,91 @@
       if (msg) ctx.announce(msg);
     };
 
-    var promptEl = el('p', { class: 'cmp-prompt', text: item.prompt || '' });
+    var appendQuizDom = function (parent, raw) {
+      var mr = (typeof window !== 'undefined' && window.AlloPacketMathRender && typeof window.AlloPacketMathRender.renderMathNodes === 'function') ? window.AlloPacketMathRender : null;
+      var s = String(raw == null ? '' : raw);
+      if (mr && typeof mr.hasMathNotation === 'function' && mr.hasMathNotation(s)) {
+        var langC = (typeof window !== 'undefined' && window.__afMathLang) || 'en';
+        var node = mr.renderMathNodes(document, s, { lang: langC });
+        if (node) { parent.appendChild(node); return; }
+      }
+      parent.appendChild(document.createTextNode(s));
+    };
+    var quizMathMatch = function (got, want) {
+      var mr = (typeof window !== 'undefined' && window.AlloPacketMathRender && typeof window.AlloPacketMathRender.areEquivalent === 'function') ? window.AlloPacketMathRender : null;
+      if (mr && (/[0-9]/.test(String(want || '')) || /[+\-\u2212*/=<>^|:]/.test(String(want || '')))) {
+        if (mr.areEquivalent(got, want, (item && item.mathKind) || 'auto')) return true;
+      }
+      return String(got || '').trim().toLowerCase().replace(/\s+/g, ' ') === String(want || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    };
+    var detectQuizMathDiag = function (pt, sv, ev) {
+      var sR = String(sv == null ? '' : sv).trim(), eR = String(ev == null ? '' : ev).trim();
+      if (!sR || !eR) return '';
+      var ne = function (t) {
+        return String(t == null ? '' : t).replace(/\\\(([\s\S]*?)\\\)/g, '$1').replace(/\\\[([\s\S]*?)\\\]/g, '$1').replace(/\$/g, '')
+          .replace(/\\(?:d|t)?frac\s*\{\s*([^}]+)\s*\}\s*\{\s*([^}]+)\s*\}/gi, '$1/$2')
+          .replace(/\\times\b|\u00D7|\u00B7/g, '*').replace(/\\div\b|\u00F7/g, '/')
+          .replace(/[\u2212\u2013\u2014]/g, '-').replace(/\u2044/g, '/');
+      };
+      var toN = function (raw) {
+        var c = ne(raw).replace(/^[a-z]\s*=\s*/i, '').replace(/^\$\s*/, '').replace(/,/g, '').trim();
+        var fm = /^([+-]?\d+(?:\.\d+)?)\s*\/\s*([+-]?\d+(?:\.\d+)?)$/.exec(c);
+        if (fm) { var dd = Number(fm[2]); return dd ? Number(fm[1]) / dd : null; }
+        return (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(c) && isFinite(Number(c))) ? Number(c) : null;
+      };
+      var cl = function (a, b) { return a !== null && b !== null && isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-6; };
+      var p = ne(pt), gN = toN(sR), eN = toN(eR);
+      if (gN === null) return '';
+      var om = /([+-]?\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*([*/])\s*(\d+(?:\.\d+)?)/.exec(p);
+      if (om) {
+        var a1 = Number(om[1]), o1 = om[2], b1 = Number(om[3]), o2 = om[4], c1 = Number(om[5]);
+        if (o2 !== '/' || c1 !== 0) {
+          var s1 = o1 === '+' ? a1 + b1 : a1 - b1, ltr = o2 === '*' ? s1 * c1 : s1 / c1;
+          var tv = o1 === '+' ? a1 + (o2 === '*' ? b1 * c1 : b1 / c1) : a1 - (o2 === '*' ? b1 * c1 : b1 / c1);
+          if (!cl(ltr, tv) && cl(gN, ltr)) return 'diag_order_ops_ltr';
+        }
+      }
+      var fm = /([+-]?\d+)\s*\/\s*(\d+)\s*([+-])\s*(\d+)\s*\/\s*(\d+)/.exec(p);
+      if (fm) {
+        var nn = fm[3] === '+' ? Number(fm[1]) + Number(fm[4]) : Number(fm[1]) - Number(fm[4]);
+        var nd = fm[3] === '+' ? Number(fm[2]) + Number(fm[5]) : Number(fm[2]) - Number(fm[5]);
+        if (nd > 0 && cl(gN, nn / nd)) return 'diag_frac_add_den';
+      }
+      if (p.indexOf('=') >= 0) {
+        var e2 = /([+-]?\d*(?:\.\d+)?)\s*([a-z])\s*([+-])\s*(\d+(?:\.\d+)?)\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+        if (e2) {
+          var ea = e2[1] === '' || e2[1] === '+' ? 1 : (e2[1] === '-' ? -1 : Number(e2[1])), eo = e2[3], eb = Number(e2[4]), ec = Number(e2[5]);
+          if (ea !== 0) {
+            var wr = eo === '+' ? ec + eb : ec - eb, rr = eo === '+' ? ec - eb : ec + eb;
+            if (cl(gN, wr / ea) || (Math.abs(ea) !== 1 && cl(gN, rr * ea))) return 'diag_eq_inverse';
+          }
+        }
+        var e1 = /(?:^|[^0-9a-z/])([+-]?\d+(?:\.\d+)?)\s*([a-z])\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+        if (e1) {
+          var ma = Number(e1[1]), mc = Number(e1[3]);
+          if (ma !== 0 && (cl(gN, mc * ma) || cl(gN, mc - ma))) return 'diag_eq_inverse';
+        }
+      }
+      if (eN !== null && (p.indexOf('.') >= 0 || eR.indexOf('.') >= 0 || sR.indexOf('.') >= 0)) {
+        if (eN !== 0 && gN * eN > 0) {
+          var rt = Math.abs(gN / eN), ps = [10, 100, 1000, 0.1, 0.01, 0.001];
+          for (var pi = 0; pi < ps.length; pi++) if (Math.abs(rt - ps[pi]) <= ps[pi] * 1e-5) return 'diag_decimal_place';
+        }
+        var dm = /(\d+\.\d+)\s*([+-])\s*(\d+\.\d+)/.exec(p);
+        if (dm) {
+          var d1 = dm[1].split('.')[1].length, d2 = dm[3].split('.')[1].length;
+          if (d1 !== d2) {
+            var mD = Math.max(d1, d2), i1 = Number(dm[1].replace('.', '')), i2 = Number(dm[3].replace('.', ''));
+            var m1 = (dm[2] === '+' ? i1 + i2 : i1 - i2) / Math.pow(10, mD);
+            if (cl(gN, m1)) return 'diag_decimal_place';
+          }
+        }
+      }
+      if (eN !== null && eN !== 0 && cl(gN, -eN)) return 'diag_sign_error';
+      return '';
+    };
+    var promptEl = el('p', { class: 'cmp-prompt' });
+    appendQuizDom(promptEl, item.prompt || '');
     var imgEl = null;
     var imgUri = item.imageId && typeof ctx.image === 'function' ? ctx.image(item.imageId) : null;
     if (imgUri && String(imgUri).indexOf('data:image/') === 0) {
@@ -1832,7 +2119,11 @@
                 }
                 return;
               }
-              var ok = String(ch).trim().toLowerCase() === String(item.answer || '').trim().toLowerCase();
+              var ok = quizMathMatch(ch, item.answer || '');
+              if (!ok && ctx.support) {
+                var qdMc = detectQuizMathDiag(item.prompt || '', ch, item.answer || '');
+                if (qdMc) ctx.support(qdMc);
+              }
               var out = ctx.answer(ch, ok, {
                 correctText: L.cqz_right || 'Correct.',
                 retryText: L.cqz_retry || 'Not quite. Review the prompt and try again.',
@@ -1842,7 +2133,7 @@
                 locked = true;
                 mcButtons.forEach(function (x, xi) {
                   x.disabled = true;
-                  if (String(item.choices[xi]).trim().toLowerCase() === String(item.answer || '').trim().toLowerCase()) x.className = 'cmp-mc-btn is-right';
+                  if (quizMathMatch(item.choices[xi], item.answer || '')) x.className = 'cmp-mc-btn is-right';
                 });
               } else {
                 tried[ci] = true;
@@ -1851,8 +2142,9 @@
               }
             },
           },
-          text: (ci + 1) + '. ' + ch,
         });
+        b.appendChild(document.createTextNode((ci + 1) + '. '));
+        appendQuizDom(b, ch);
         mcButtons.push(b);
         listEl.appendChild(b);
       });
@@ -1891,9 +2183,12 @@
               }
               return;
             }
-            var norm = function (v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); };
             var accept = Array.isArray(item.acceptableAnswers) && item.acceptableAnswers.length ? item.acceptableAnswers : [item.answer || ''];
-            var ok = accept.some(function (a) { return norm(a) === norm(raw); });
+            var ok = accept.some(function (a) { return quizMathMatch(raw, a); });
+            if (!ok && ctx.support) {
+              var qdSh = detectQuizMathDiag(item.prompt || '', raw, accept[0] || '');
+              if (qdSh) ctx.support(qdSh);
+            }
             var out = ctx.answer(raw, ok, {
               correctText: L.cqz_right || 'Correct.',
               retryText: L.cqz_retry || 'Not quite. Check your spelling and try again.',
@@ -1997,7 +2292,15 @@
         .replace(/\\\$/g, '$');
     };
     var appendMathDom = function (parent, raw) {
-      var src = cleanTex(raw);
+      var mr = (typeof window !== 'undefined' && window.AlloPacketMathRender && typeof window.AlloPacketMathRender.renderMathNodes === 'function') ? window.AlloPacketMathRender : null;
+      if (mr) {
+        var langC = (typeof window !== 'undefined' && window.__afMathLang) || 'en';
+        var node = mr.renderMathNodes(document, raw, { lang: langC });
+        if (node) { parent.appendChild(node); return; }
+      }
+      var src = cleanTex(raw).replace(/(^|[^A-Za-z0-9.])([+\-\u2212]?\d+(?:\.\d+)?)[eE]([+-]?\d+)(?![A-Za-z0-9.])/g, function (_, pre, mant, exp) {
+        return pre + mant + ' \u00D7 10^{' + exp.replace(/^\+/, '') + '}';
+      });
       if (!src) return;
       var buf = '';
       var flush = function () { if (buf) { parent.appendChild(document.createTextNode(buf)); buf = ''; } };
@@ -2043,6 +2346,19 @@
           }
         }
         var ch = src.charAt(i);
+        if (ch === '|') {
+          var absM = /^\|([^\s|](?:[^|\n]{0,46}[^\s|])?)\|/.exec(src.slice(i));
+          if (absM) {
+            flush();
+            var absEl = el('span', { class: 'am-abs' });
+            absEl.appendChild(el('span', { class: 'am-abs-bar', text: '|' }));
+            appendMathDom(absEl, absM[1]);
+            absEl.appendChild(el('span', { class: 'am-abs-bar', text: '|' }));
+            parent.appendChild(absEl);
+            i += absM[0].length;
+            continue;
+          }
+        }
         if ((ch === '^' || ch === '_') && i > 0 && /[A-Za-z0-9)\]\u03C0\u03B8]/.test(src.charAt(i - 1))) {
           var sVal = '';
           var nx = i + 1;
@@ -2112,6 +2428,8 @@
       return (rn && rd && rd.n !== 0) ? normR(rn.n * rd.d, rn.d * rd.n) : null;
     };
     var mathEquiv = function (got, want) {
+      var mr = (typeof window !== 'undefined' && window.AlloPacketMathRender && typeof window.AlloPacketMathRender.areEquivalent === 'function') ? window.AlloPacketMathRender : null;
+      if (mr) return mr.areEquivalent(got, want, (item && item.mathKind) || 'auto');
       var sups = '\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207D\u207E\u2071\u207F';
       var subs = '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208D\u208E';
       var nm = '0123456789+-()in';
@@ -2146,6 +2464,24 @@
       var s = normM(got), e = normM(want);
       if (!s || !e) return false;
       if (s === e || cmpOp(s) === cmpOp(e)) return true;
+      var scP = function (r) {
+        var c = String(r || '').replace(/[\u2212\u2013\u2014]/g, '-').replace(/,/g, '').trim();
+        var m = /^([+-]?\d+(?:\.\d+)?)\s*(?:[*x\u00D7\u00B7]\s*10\s*\^\s*(?:\{\s*([+-]?\d+)\s*\}|([+-]?\d+))|[eE]([+-]?\d+))$/.exec(c);
+        if (m) {
+          var mv = Number(m[1]), ev = Number(m[2] != null ? m[2] : (m[3] != null ? m[3] : m[4]));
+          return (isFinite(mv) && isFinite(ev) && Math.abs(ev) <= 300) ? mv * Math.pow(10, ev) : null;
+        }
+        return (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(c) && isFinite(Number(c))) ? Number(c) : null;
+      };
+      if (/[eE][+-]?\d+|10\s*\^/.test(s + ' ' + e)) {
+        var sv = scP(got), ev = scP(want);
+        if (sv !== null && ev !== null && Math.abs(sv - ev) <= Math.max(1e-9, Math.abs(ev) * 1e-9)) return true;
+      }
+      var am1 = /^\|([^|]+)\|$/.exec(cmpOp(s)), am2 = /^\|([^|]+)\|$/.exec(cmpOp(e));
+      if (am1 || am2) {
+        var ar1 = am1 ? ratR(am1[1]) : ratR(s), ar2 = am2 ? ratR(am2[1]) : ratR(e);
+        if (ar1 && ar2) return (am1 ? Math.abs(ar1.n) : ar1.n) * ar2.d === (am2 ? Math.abs(ar2.n) : ar2.n) * ar1.d;
+      }
       var sa = /^([a-z])=([^=]+)$/.exec(s), ea = /^([a-z])=([^=]+)$/.exec(e);
       if (!!sa !== !!ea) {
         s = sa ? sa[2].trim() : s; e = ea ? ea[2].trim() : e;
@@ -2169,6 +2505,94 @@
         if (er3) return sr.n === er3.n && sr.d === er3.d;
       }
       return false;
+    };
+    var detectMathDiag = function (pt, sv, ev) {
+      var sR = String(sv == null ? '' : sv).trim(), eR = String(ev == null ? '' : ev).trim();
+      if (!sR || !eR || mathEquiv(sR, eR)) return '';
+      var ne = function (t) {
+        return String(t == null ? '' : t).replace(/\\\(([\s\S]*?)\\\)/g, '$1').replace(/\\\[([\s\S]*?)\\\]/g, '$1').replace(/\$/g, '')
+          .replace(/\\(?:d|t)?frac\s*\{\s*([^}]+)\s*\}\s*\{\s*([^}]+)\s*\}/gi, '$1/$2')
+          .replace(/\\times\b|\u00D7|\u00B7/g, '*').replace(/\\div\b|\u00F7/g, '/')
+          .replace(/[\u2212\u2013\u2014]/g, '-').replace(/\u2044/g, '/');
+      };
+      var toN = function (raw) {
+        var c = ne(raw).replace(/^[a-z]\s*=\s*/i, '').replace(/^\$\s*/, '').trim();
+        var r = ratR(c);
+        return r ? (r.n / r.d) : null;
+      };
+      var cl = function (a, b) { return a !== null && b !== null && isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-6; };
+      var p = ne(pt), gN = toN(sR), eN = toN(eR);
+      if (gN !== null) {
+        var om = /([+-]?\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*([*/])\s*(\d+(?:\.\d+)?)/.exec(p);
+        if (om) {
+          var a1 = Number(om[1]), o1 = om[2], b1 = Number(om[3]), o2 = om[4], c1 = Number(om[5]);
+          if (o2 !== '/' || c1 !== 0) {
+            var s1 = o1 === '+' ? a1 + b1 : a1 - b1, ltr = o2 === '*' ? s1 * c1 : s1 / c1;
+            var tv = o1 === '+' ? a1 + (o2 === '*' ? b1 * c1 : b1 / c1) : a1 - (o2 === '*' ? b1 * c1 : b1 / c1);
+            if (!cl(ltr, tv) && cl(gN, ltr)) return 'diag_order_ops_ltr';
+          }
+        }
+        var pm = /(\d+(?:\.\d+)?)\s*\*?\s*\(\s*(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*\)/.exec(p);
+        if (pm) {
+          var pa = Number(pm[1]), pb = Number(pm[2]), po = pm[3], pc = Number(pm[4]);
+          var np = po === '+' ? pa * pb + pc : pa * pb - pc, wp = pa * (po === '+' ? pb + pc : pb - pc);
+          if (!cl(np, wp) && cl(gN, np)) return 'diag_order_ops_ltr';
+        }
+      }
+      if (gN !== null) {
+        var fm = /([+-]?\d+)\s*\/\s*(\d+)\s*([+-])\s*(\d+)\s*\/\s*(\d+)/.exec(p);
+        if (fm) {
+          var nn = fm[3] === '+' ? Number(fm[1]) + Number(fm[4]) : Number(fm[1]) - Number(fm[4]);
+          var nd = fm[3] === '+' ? Number(fm[2]) + Number(fm[5]) : Number(fm[2]) - Number(fm[5]);
+          if (nd > 0 && cl(gN, nn / nd)) return 'diag_frac_add_den';
+        }
+      }
+      if (gN !== null && p.indexOf('=') >= 0) {
+        var e2 = /([+-]?\d*(?:\.\d+)?)\s*([a-z])\s*([+-])\s*(\d+(?:\.\d+)?)\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+        if (e2) {
+          var ea = e2[1] === '' || e2[1] === '+' ? 1 : (e2[1] === '-' ? -1 : Number(e2[1])), eo = e2[3], eb = Number(e2[4]), ec = Number(e2[5]);
+          if (ea !== 0) {
+            var wr = eo === '+' ? ec + eb : ec - eb, rr = eo === '+' ? ec - eb : ec + eb;
+            if (cl(gN, wr / ea) || (Math.abs(ea) !== 1 && cl(gN, rr * ea))) return 'diag_eq_inverse';
+          }
+        }
+        var e1 = /(?:^|[^0-9a-z/])([+-]?\d+(?:\.\d+)?)\s*([a-z])\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+        if (e1) {
+          var ma = Number(e1[1]), mc = Number(e1[3]);
+          if (ma !== 0 && (cl(gN, mc * ma) || cl(gN, mc - ma))) return 'diag_eq_inverse';
+        }
+        var eD = /([a-z])\s*\/\s*(\d+(?:\.\d+)?)\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+        if (eD) {
+          var da = Number(eD[2]), dc = Number(eD[3]);
+          if (da !== 0 && cl(gN, dc / da)) return 'diag_eq_inverse';
+        }
+      }
+      if (gN !== null && eN !== null && (p.indexOf('.') >= 0 || eR.indexOf('.') >= 0 || sR.indexOf('.') >= 0)) {
+        if (eN !== 0 && gN * eN > 0) {
+          var rt = Math.abs(gN / eN), ps = [10, 100, 1000, 0.1, 0.01, 0.001];
+          for (var pi = 0; pi < ps.length; pi++) if (Math.abs(rt - ps[pi]) <= ps[pi] * 1e-5) return 'diag_decimal_place';
+        }
+        var dm = /(\d+\.\d+)\s*([+-])\s*(\d+\.\d+)/.exec(p);
+        if (dm) {
+          var d1 = dm[1].split('.')[1].length, d2 = dm[3].split('.')[1].length;
+          if (d1 !== d2) {
+            var mD = Math.max(d1, d2), i1 = Number(dm[1].replace('.', '')), i2 = Number(dm[3].replace('.', ''));
+            var m1 = (dm[2] === '+' ? i1 + i2 : i1 - i2) / Math.pow(10, mD);
+            var w1 = Number(dm[1].split('.')[0]), w2 = Number(dm[3].split('.')[0]), f1 = Number(dm[1].split('.')[1]), f2 = Number(dm[3].split('.')[1]);
+            var m2 = (dm[2] === '+' ? w1 + w2 : w1 - w2) + ((dm[2] === '+' ? f1 + f2 : f1 - f2) / Math.pow(10, mD));
+            if (cl(gN, m1) || cl(gN, m2)) return 'diag_decimal_place';
+          }
+        }
+      }
+      if (gN !== null && eN !== null && eN !== 0) {
+        if (cl(gN, -eN)) return 'diag_sign_error';
+        var sm = /(^|[^0-9a-z)])(-\d+(?:\.\d+)?)\s*([+-])\s*([+-]?\d+(?:\.\d+)?)/.exec(p);
+        if (sm) {
+          var sa = Number(sm[2]), sb = Number(sm[4]), as = Math.abs(sa) + Math.abs(sb), ad = Math.abs(Math.abs(sa) - Math.abs(sb));
+          if (cl(gN, as) || cl(gN, -as) || cl(gN, ad) || cl(gN, -ad)) return 'diag_sign_error';
+        }
+      }
+      return '';
     };
 
     var localNote = el('p', { class: 'status warn', hidden: true, 'data-mth-local-note': '' });
@@ -2325,6 +2749,10 @@
                 return;
               }
               var ok = mathEquiv(ch, item.answer || '');
+              if (!ok && ctx.support) {
+                var dgMc = detectMathDiag((item.prompt || '') + ' ' + (item.expression || ''), ch, item.answer || '');
+                if (dgMc) ctx.support(dgMc);
+              }
               var out = ctx.answer(ch, ok, {
                 correctText: L.mth_right || 'Correct.',
                 retryText: L.mth_retry || 'Not quite. Check your work and try again.',
@@ -2391,6 +2819,10 @@
             }
             var accept = Array.isArray(item.acceptableAnswers) && item.acceptableAnswers.length ? item.acceptableAnswers : [item.answer || ''];
             var ok = accept.some(function (a) { return mathEquiv(raw, a); });
+            if (!ok && ctx.support) {
+              var dgSh = detectMathDiag((item.prompt || '') + ' ' + (item.expression || ''), raw, accept[0] || '');
+              if (dgSh) ctx.support(dgSh);
+            }
             var out = ctx.answer(raw, ok, {
               correctText: L.mth_right || 'Correct.',
               retryText: L.mth_retry || 'Not quite. Check your calculation or steps and try again.',
@@ -2412,7 +2844,7 @@
         submitBtn,
       ]));
       var padRow = el('div', { class: 'mth-keypad', role: 'group', 'aria-label': 'Math helper symbols', 'data-mth-pad': '' });
-      [['\u2212', '-', 'Minus or negative'], ['/', '/', 'Fraction bar'], ['.', '.', 'Decimal point'], ['^', '^', 'Exponent']].forEach(function (sym) {
+      [['\u2212', '-', 'Minus or negative'], ['/', '/', 'Fraction bar'], ['.', '.', 'Decimal point'], ['^', '^', 'Exponent'], ['|', '|', 'Absolute value bar']].forEach(function (sym) {
         var pb = el('button', {
           type: 'button',
           class: 'mth-key-btn',
@@ -2486,6 +2918,8 @@
       return (rn && rd && rd.n !== 0) ? normR(rn.n * rd.d, rn.d * rd.n) : null;
     };
     var mathEquiv = function (got, want) {
+      var mr = (typeof window !== 'undefined' && window.AlloPacketMathRender && typeof window.AlloPacketMathRender.areEquivalent === 'function') ? window.AlloPacketMathRender : null;
+      if (mr) return mr.areEquivalent(got, want, (item && item.mathKind) || 'auto');
       var sups = '\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079\u207A\u207B\u207D\u207E\u2071\u207F';
       var subs = '\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089\u208A\u208B\u208D\u208E';
       var nm = '0123456789+-()in';
@@ -2520,6 +2954,24 @@
       var s = normM(got), e = normM(want);
       if (!s || !e) return false;
       if (s === e || cmpOp(s) === cmpOp(e)) return true;
+      var scP = function (r) {
+        var c = String(r || '').replace(/[\u2212\u2013\u2014]/g, '-').replace(/,/g, '').trim();
+        var m = /^([+-]?\d+(?:\.\d+)?)\s*(?:[*x\u00D7\u00B7]\s*10\s*\^\s*(?:\{\s*([+-]?\d+)\s*\}|([+-]?\d+))|[eE]([+-]?\d+))$/.exec(c);
+        if (m) {
+          var mv = Number(m[1]), ev = Number(m[2] != null ? m[2] : (m[3] != null ? m[3] : m[4]));
+          return (isFinite(mv) && isFinite(ev) && Math.abs(ev) <= 300) ? mv * Math.pow(10, ev) : null;
+        }
+        return (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(c) && isFinite(Number(c))) ? Number(c) : null;
+      };
+      if (/[eE][+-]?\d+|10\s*\^/.test(s + ' ' + e)) {
+        var sv = scP(got), ev = scP(want);
+        if (sv !== null && ev !== null && Math.abs(sv - ev) <= Math.max(1e-9, Math.abs(ev) * 1e-9)) return true;
+      }
+      var am1 = /^\|([^|]+)\|$/.exec(cmpOp(s)), am2 = /^\|([^|]+)\|$/.exec(cmpOp(e));
+      if (am1 || am2) {
+        var ar1 = am1 ? ratR(am1[1]) : ratR(s), ar2 = am2 ? ratR(am2[1]) : ratR(e);
+        if (ar1 && ar2) return (am1 ? Math.abs(ar1.n) : ar1.n) * ar2.d === (am2 ? Math.abs(ar2.n) : ar2.n) * ar1.d;
+      }
       var sa = /^([a-z])=([^=]+)$/.exec(s), ea = /^([a-z])=([^=]+)$/.exec(e);
       if (!!sa !== !!ea) {
         s = sa ? sa[2].trim() : s; e = ea ? ea[2].trim() : e;
@@ -2544,13 +2996,104 @@
       }
       return false;
     };
+    var detectMathDiag = function (pt, sv, ev) {
+      var sR = String(sv == null ? '' : sv).trim(), eR = String(ev == null ? '' : ev).trim();
+      if (!sR || !eR || mathEquiv(sR, eR)) return '';
+      var ne = function (t) {
+        return String(t == null ? '' : t).replace(/\\\(([\s\S]*?)\\\)/g, '$1').replace(/\\\[([\s\S]*?)\\\]/g, '$1').replace(/\$/g, '')
+          .replace(/\\(?:d|t)?frac\s*\{\s*([^}]+)\s*\}\s*\{\s*([^}]+)\s*\}/gi, '$1/$2')
+          .replace(/\\times\b|\u00D7|\u00B7/g, '*').replace(/\\div\b|\u00F7/g, '/')
+          .replace(/[\u2212\u2013\u2014]/g, '-').replace(/\u2044/g, '/');
+      };
+      var toN = function (raw) {
+        var c = ne(raw).replace(/^[a-z]\s*=\s*/i, '').replace(/^\$\s*/, '').trim();
+        var r = ratR(c);
+        return r ? (r.n / r.d) : null;
+      };
+      var cl = function (a, b) { return a !== null && b !== null && isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-6; };
+      var p = ne(pt), gN = toN(sR), eN = toN(eR);
+      if (gN !== null) {
+        var om = /([+-]?\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*([*/])\s*(\d+(?:\.\d+)?)/.exec(p);
+        if (om) {
+          var a1 = Number(om[1]), o1 = om[2], b1 = Number(om[3]), o2 = om[4], c1 = Number(om[5]);
+          if (o2 !== '/' || c1 !== 0) {
+            var s1 = o1 === '+' ? a1 + b1 : a1 - b1, ltr = o2 === '*' ? s1 * c1 : s1 / c1;
+            var tv = o1 === '+' ? a1 + (o2 === '*' ? b1 * c1 : b1 / c1) : a1 - (o2 === '*' ? b1 * c1 : b1 / c1);
+            if (!cl(ltr, tv) && cl(gN, ltr)) return 'diag_order_ops_ltr';
+          }
+        }
+        var pm = /(\d+(?:\.\d+)?)\s*\*?\s*\(\s*(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*\)/.exec(p);
+        if (pm) {
+          var pa = Number(pm[1]), pb = Number(pm[2]), po = pm[3], pc = Number(pm[4]);
+          var np = po === '+' ? pa * pb + pc : pa * pb - pc, wp = pa * (po === '+' ? pb + pc : pb - pc);
+          if (!cl(np, wp) && cl(gN, np)) return 'diag_order_ops_ltr';
+        }
+      }
+      if (gN !== null) {
+        var fm = /([+-]?\d+)\s*\/\s*(\d+)\s*([+-])\s*(\d+)\s*\/\s*(\d+)/.exec(p);
+        if (fm) {
+          var nn = fm[3] === '+' ? Number(fm[1]) + Number(fm[4]) : Number(fm[1]) - Number(fm[4]);
+          var nd = fm[3] === '+' ? Number(fm[2]) + Number(fm[5]) : Number(fm[2]) - Number(fm[5]);
+          if (nd > 0 && cl(gN, nn / nd)) return 'diag_frac_add_den';
+        }
+      }
+      if (gN !== null && p.indexOf('=') >= 0) {
+        var e2 = /([+-]?\d*(?:\.\d+)?)\s*([a-z])\s*([+-])\s*(\d+(?:\.\d+)?)\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+        if (e2) {
+          var ea = e2[1] === '' || e2[1] === '+' ? 1 : (e2[1] === '-' ? -1 : Number(e2[1])), eo = e2[3], eb = Number(e2[4]), ec = Number(e2[5]);
+          if (ea !== 0) {
+            var wr = eo === '+' ? ec + eb : ec - eb, rr = eo === '+' ? ec - eb : ec + eb;
+            if (cl(gN, wr / ea) || (Math.abs(ea) !== 1 && cl(gN, rr * ea))) return 'diag_eq_inverse';
+          }
+        }
+        var e1 = /(?:^|[^0-9a-z/])([+-]?\d+(?:\.\d+)?)\s*([a-z])\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+        if (e1) {
+          var ma = Number(e1[1]), mc = Number(e1[3]);
+          if (ma !== 0 && (cl(gN, mc * ma) || cl(gN, mc - ma))) return 'diag_eq_inverse';
+        }
+        var eD = /([a-z])\s*\/\s*(\d+(?:\.\d+)?)\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+        if (eD) {
+          var da = Number(eD[2]), dc = Number(eD[3]);
+          if (da !== 0 && cl(gN, dc / da)) return 'diag_eq_inverse';
+        }
+      }
+      if (gN !== null && eN !== null && (p.indexOf('.') >= 0 || eR.indexOf('.') >= 0 || sR.indexOf('.') >= 0)) {
+        if (eN !== 0 && gN * eN > 0) {
+          var rt = Math.abs(gN / eN), ps = [10, 100, 1000, 0.1, 0.01, 0.001];
+          for (var pi = 0; pi < ps.length; pi++) if (Math.abs(rt - ps[pi]) <= ps[pi] * 1e-5) return 'diag_decimal_place';
+        }
+        var dm = /(\d+\.\d+)\s*([+-])\s*(\d+\.\d+)/.exec(p);
+        if (dm) {
+          var d1 = dm[1].split('.')[1].length, d2 = dm[3].split('.')[1].length;
+          if (d1 !== d2) {
+            var mD = Math.max(d1, d2), i1 = Number(dm[1].replace('.', '')), i2 = Number(dm[3].replace('.', ''));
+            var m1 = (dm[2] === '+' ? i1 + i2 : i1 - i2) / Math.pow(10, mD);
+            var w1 = Number(dm[1].split('.')[0]), w2 = Number(dm[3].split('.')[0]), f1 = Number(dm[1].split('.')[1]), f2 = Number(dm[3].split('.')[1]);
+            var m2 = (dm[2] === '+' ? w1 + w2 : w1 - w2) + ((dm[2] === '+' ? f1 + f2 : f1 - f2) / Math.pow(10, mD));
+            if (cl(gN, m1) || cl(gN, m2)) return 'diag_decimal_place';
+          }
+        }
+      }
+      if (gN !== null && eN !== null && eN !== 0) {
+        if (cl(gN, -eN)) return 'diag_sign_error';
+        var sm = /(^|[^0-9a-z)])(-\d+(?:\.\d+)?)\s*([+-])\s*([+-]?\d+(?:\.\d+)?)/.exec(p);
+        if (sm) {
+          var sa = Number(sm[2]), sb = Number(sm[4]), as = Math.abs(sa) + Math.abs(sb), ad = Math.abs(Math.abs(sa) - Math.abs(sb));
+          if (cl(gN, as) || cl(gN, -as) || cl(gN, ad) || cl(gN, -ad)) return 'diag_sign_error';
+        }
+      }
+      return '';
+    };
     var rawResp = String(response == null ? '' : response).trim();
-    if (!rawResp) return { correct: false, digitsCorrect: null, digitsPossible: null };
+    if (!rawResp) return { correct: false, digitsCorrect: null, digitsPossible: null, diagnostic: '' };
+    var promptCtx = ((item && item.prompt) || '') + ' ' + ((item && item.expression) || '');
     if (item && item.questionKind === 'mc') {
-      return { correct: mathEquiv(rawResp, answer), digitsCorrect: null, digitsPossible: null };
+      var okMc = mathEquiv(rawResp, answer);
+      return { correct: okMc, digitsCorrect: null, digitsPossible: null, diagnostic: okMc ? '' : detectMathDiag(promptCtx, rawResp, answer) };
     }
     var list = String(answer == null ? '' : answer).split('||').map(function (a) { return a.trim(); }).filter(Boolean);
-    return { correct: list.some(function (a) { return mathEquiv(rawResp, a); }), digitsCorrect: null, digitsPossible: null };
+    var okSh = list.some(function (a) { return mathEquiv(rawResp, a); });
+    return { correct: okSh, digitsCorrect: null, digitsPossible: null, diagnostic: okSh ? '' : detectMathDiag(promptCtx, rawResp, list[0] || '') };
   }
 
   function renderCompiledCloze(item, ctx) {
@@ -3257,11 +3800,14 @@
       if (!ctx || typeof ctx.readAloud !== 'function') return handle;
       var root = ctx.root;
       var speakMath = function (raw) {
+        var mr = (typeof window !== 'undefined' && window.AlloPacketMathRender && typeof window.AlloPacketMathRender.toSpokenMath === 'function') ? window.AlloPacketMathRender : null;
+        if (mr) return mr.toSpokenMath(raw, (typeof window !== 'undefined' && window.__afMathLang) || 'en');
         var s = String(raw == null ? '' : raw);
         s = s.replace(/\\\(([\s\S]*?)\\\)/g, '$1').replace(/\\\[([\s\S]*?)\\\]/g, '$1').replace(/\$\$([^$]+)\$\$/g, '$1');
         s = s.replace(/\$([^$\n]+)\$/g, function (m, inner) { return /[\\^_{}=+\u2212\u00D7\u00F7*/]/.test(inner) ? inner : m; });
         s = s.replace(/\\(?:d|t)?frac\s*\{([^}]+)\}\s*\{([^}]+)\}/gi, '$1/$2')
           .replace(/\\sqrt\s*\{([^}]+)\}/gi, ' square root of $1 ')
+          .replace(/\|([^\s|](?:[^|\n]{0,46}[^\s|])?)\|/g, ' the absolute value of $1 ')
           .replace(/\\times\b/g, ' \u00D7 ').replace(/\\div\b/g, ' \u00F7 ')
           .replace(/\\pm\b/g, ' \u00B1 ').replace(/\\leq?\b/g, ' \u2264 ')
           .replace(/\\geq?\b/g, ' \u2265 ').replace(/\\neq?\b/g, ' \u2260 ')
@@ -3427,6 +3973,8 @@
     '.mth-sqrt{display:inline-flex;align-items:baseline;margin:0 2px}',
     '.mth-rad{font-weight:700;margin-right:1px}',
     '.mth-radicand{border-top:2px solid currentColor;padding:0 3px}',
+    '.am-abs{display:inline-flex;align-items:stretch;vertical-align:baseline;margin:0 .08em}',
+    '.am-abs-bar{display:inline-block;padding:0 .06em;font-weight:400}',
     '.mth-steps-wrap{margin:8px 0 12px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--bg)}',
     '.mth-steps-wrap[hidden]{display:none}',
     '.mth-steps-head{margin:0 0 6px;font-weight:700;font-size:.94rem;color:var(--accent)}',
@@ -4395,12 +4943,36 @@
         labels.done_practice = 'Study guide reviewed (not scored).';
       }
 
-      var effAdapters = readAloudOn ? wrapCompiledAdapters(ADAPTERS) : ADAPTERS;
+      var effAdapters = readAloudOn ? wrapCompiledAdapters(ADAPTERS) : Object.assign({}, ADAPTERS);
+      var mrMod = o.mathRender === false ? null : mathRender(o.mathRender);
+      var primaryLang = (homeLanguages && homeLanguages[0]) ? String(homeLanguages[0]).trim().toLowerCase().split('-')[0] : 'en';
+      var itemsHaveMath = !!(mrMod && typeof mrMod.hasMathNotation === 'function' && compiledItems.some(function (it) {
+        if (!it) return false;
+        if (mrMod.hasMathNotation(it.prompt || '') || mrMod.hasMathNotation(it.expression || '') || mrMod.hasMathNotation(it.answer || '')) return true;
+        return Array.isArray(it.choices) && it.choices.some(function (c) { return mrMod.hasMathNotation(c || ''); });
+      }));
+      var shouldEmbedMr = !!(mrMod && typeof mrMod.embedSource === 'function' && (kind === 'math_set' || (kind === 'quiz' && itemsHaveMath)));
+      if (shouldEmbedMr && effAdapters[targetActivity] && typeof effAdapters[targetActivity].render === 'function') {
+        var sbMod = o.stationBilingual || (root && root.AlloPacketStationBilingual);
+        var spokenOps = null;
+        if (primaryLang && primaryLang !== 'en' && sbMod && typeof sbMod.getMathSpokenOperators === 'function') {
+          try { spokenOps = sbMod.getMathSpokenOperators(primaryLang); } catch (_) { spokenOps = null; }
+        }
+        var mrEmbedCode = mrMod.embedSource({ varName: 'MR', ops: spokenOps });
+        var origTargetRender = effAdapters[targetActivity].render;
+        var mrWrappedRender = function (item, ctx) { return origTargetRender(item, ctx); };
+        var langStmt = 'window.__afMathLang=' + JSON.stringify(primaryLang || 'en') + ';';
+        var mrWrappedSrc = 'function(item,ctx){if(typeof window!=="undefined"&&!window.AlloPacketMathRender){' + mrEmbedCode + 'window.AlloPacketMathRender=MR;' + langStmt + '}else if(typeof window!=="undefined"){' + langStmt + '}return (' + origTargetRender.toString() + ')(item,ctx);}';
+        mrWrappedRender.toString = function () { return mrWrappedSrc; };
+        effAdapters = Object.assign({}, effAdapters);
+        effAdapters[targetActivity] = Object.assign({}, effAdapters[targetActivity], { render: mrWrappedRender });
+      }
+      var mathCssExtra = (shouldEmbedMr && mrMod && typeof mrMod.MATH_RENDER_CSS === 'string') ? ('\n' + mrMod.MATH_RENDER_CSS) : '';
       var buildOpts = {
         extraAdapters: isProbe ? undefined : effAdapters,
         adapters: isProbe ? effAdapters : undefined,
         core: isProbe ? { soundAnswerMatches: function () { return false; } } : undefined,
-        extraCss: EXTRA_CSS + (readAloudOn ? ('\n' + COMPILER_READ_ALOUD_CSS) : ''),
+        extraCss: EXTRA_CSS + mathCssExtra + (readAloudOn ? ('\n' + COMPILER_READ_ALOUD_CSS) : ''),
         labels: Object.keys(labels).length ? labels : undefined,
         teacherCode: teacherCode,
         stationMode: !!o.stationMode,
@@ -4569,6 +5141,7 @@
     formatMathPlain: formatMathPlain,
     formatMathHtml: formatMathHtml,
     areMathAnswersEquivalent: areMathAnswersEquivalent,
+    detectMathMisconception: detectMathMisconception,
     spokenMathText: spokenMathText,
     inspectBundle: inspectBundle,
     inspectArtifact: inspectArtifact,

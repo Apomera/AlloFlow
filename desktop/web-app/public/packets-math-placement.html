@@ -75,8 +75,9 @@
           <input type="text" id="mp-learner" maxlength="40" autocomplete="off" placeholder="e.g. SilverFox4" aria-describedby="mp-learner-hint">
         </div>
         <div class="field">
-          <label for="mp-lang">Home-language directions banner (optional)</label>
-          <select id="mp-lang">
+          <label for="mp-lang">Home-language directions &amp; glossary (optional)</label>
+          <span class="hint" id="mp-lang-hint">Adds home-language directions, 14-language spoken math fallback, and optional math vocabulary terms while English questions keep all 24 pre-recorded voices.</span>
+          <select id="mp-lang" aria-describedby="mp-lang-hint">
             <option value="">English only</option>
             <option value="es">Spanish (Espa&#241;ol)</option>
             <option value="pt">Portuguese (Portugu&#234;s)</option>
@@ -96,7 +97,22 @@
         </div>
       </div>
 
+      <div class="field">
+        <label class="radio" for="mp-include-glossary">
+          <input type="checkbox" id="mp-include-glossary" checked>
+          <span>Include 14-language math vocabulary glossary with home-language directions (vocabulary terms only; zero hints or answers; omitted on paper check pages)</span>
+        </label>
+      </div>
+
       <div id="mp-glossary-preview" class="note" hidden></div>
+
+      <details class="more" id="mp-multi-lang-fold">
+        <summary>Add extra home languages (up to 4 languages in one student file)</summary>
+        <div class="more-body">
+          <p class="hint" id="mp-extra-lang-hint">Pick up to 3 additional home languages alongside the primary language above so multilingual classes can switch languages offline.</p>
+          <div id="mp-lang-extra" class="actions" role="group" aria-label="Additional home languages" aria-describedby="mp-extra-lang-hint"></div>
+        </div>
+      </details>
 
       <details class="more" id="mp-more-opts">
         <summary>Shared devices, Sealed QR &amp; class batch (.zip)</summary>
@@ -128,6 +144,8 @@
         <button type="button" class="btn btn-primary" id="mp-start-live">Start 24-item check here</button>
         <button type="button" class="btn" id="mp-download-html">Download offline student file (.html)</button>
         <button type="button" class="btn" id="mp-try-preview">Try in preview</button>
+        <button type="button" class="btn" id="mp-download-docx">Editable Word check &amp; scoring guide (.docx)</button>
+        <button type="button" class="btn" id="mp-download-guide-docx">Teacher scoring guide only (.docx)</button>
         <button type="button" class="btn" id="mp-download-paper">Printable paper check &amp; key (.html)</button>
       </div>
       <p id="mp-setup-status" class="hint" role="status"></p>
@@ -156,6 +174,10 @@
         <button type="button" class="btn btn-small" id="mp-run-speak">Read question aloud (R)</button>
       </div>
       <p id="mp-run-bi" class="note" hidden></p>
+      <details class="more" id="mp-run-glossary" hidden>
+        <summary id="mp-run-glossary-summary">Math vocabulary glossary</summary>
+        <div class="more-body" id="mp-run-glossary-body"></div>
+      </details>
       <p id="mp-run-prompt" class="count-line"></p>
       <div id="mp-run-choices" class="actions" role="group" aria-label="Answer choices"></div>
       <p id="mp-run-status" class="hint" role="status"></p>
@@ -168,12 +190,15 @@
       <h2 id="mp-done-heading" tabindex="-1">Your Per-Strand Math Practice Profile</h2>
       <p class="hint">Informal math practice-track finder only — not a standardized test. Each strand places independently into Bridge, Builder, or Stretch.</p>
       <div id="mp-done-cards"></div>
+      <div id="mp-done-routes" class="summary summary-list" hidden></div>
       <div id="mp-done-bridge" class="note" hidden></div>
       <div class="actions">
         <button type="button" class="btn btn-primary" id="mp-save-csv">Save results (CSV)</button>
         <button type="button" class="btn" id="mp-save-json">Save results (JSON)</button>
         <button type="button" class="btn" id="mp-copy-profile">Copy track summary</button>
         <button type="button" class="btn" id="mp-print-profile">Print summary</button>
+        <a class="btn" href="packets-math-secondary.html">Open Secondary Math</a>
+        <a class="btn" href="packets-math-studio.html">Open Math Intervention Studio</a>
         <a class="btn" href="packets-my-progress.html">Open My Progress</a>
         <a class="btn" href="packets-packs.html#path=path_68_math">Browse Math Pathways</a>
         <button type="button" class="btn btn-text" id="mp-restart">Start another check</button>

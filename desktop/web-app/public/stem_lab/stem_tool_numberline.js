@@ -80,6 +80,579 @@ window.StemLab = window.StemLab || {
     document.head.appendChild(st);
   })();
   // end tool-owned contrast rules
+  // Scoped native dark-theme styling (preserves light and high-contrast rules above)
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-numberline-native-dark-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-numberline-native-dark-css';
+    st.textContent = [
+      '[data-numberline-root][data-numberline-theme="dark"]{color:#e2e8f0;}',
+      '[data-numberline-root][data-numberline-theme="dark"] .bg-white,[data-numberline-root][data-numberline-theme="dark"] .bg-blue-50,[data-numberline-root][data-numberline-theme="dark"] .bg-sky-50,[data-numberline-root][data-numberline-theme="dark"] .bg-slate-50{background-color:#1e293b!important;border-color:#334155!important;color:#e2e8f0!important;}',
+      '[data-numberline-root][data-numberline-theme="dark"] .text-slate-700,[data-numberline-root][data-numberline-theme="dark"] .text-slate-800,[data-numberline-root][data-numberline-theme="dark"] .text-slate-900,[data-numberline-root][data-numberline-theme="dark"] .text-blue-800,[data-numberline-root][data-numberline-theme="dark"] .text-blue-900,[data-numberline-root][data-numberline-theme="dark"] .text-sky-800{color:#e2e8f0!important;}'
+    ].join('\n');
+    document.head.appendChild(st);
+  })();
+
+  // ── Wave 9 Pure Real-Line Engine: Absolute-Value Intervals, Rational Density & Continued Fractions ──
+  var NL_IRRATIONAL_PRESETS = {
+    sqrt2: {
+      id: 'sqrt2',
+      symbol: '√2',
+      name: 'Square root of 2',
+      value: Math.SQRT2,
+      cfTerms: [1, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+    },
+    pi: {
+      id: 'pi',
+      symbol: 'π',
+      name: 'Pi',
+      value: Math.PI,
+      cfTerms: [3, 7, 15, 1, 292, 1, 1]
+    },
+    phi: {
+      id: 'phi',
+      symbol: 'φ',
+      name: 'Golden ratio',
+      value: (1 + Math.sqrt(5)) / 2,
+      cfTerms: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    }
+  };
+
+  function nlGcdInt(a, b) {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b !== 0) { var tmp = a % b; a = b; b = tmp; }
+    return a || 1;
+  }
+
+  function nlToRationalLabel(val) {
+    if (!isFinite(val)) return String(val);
+    var scale = 10000;
+    var num = Math.round(val * scale);
+    if (Math.abs(num / scale - val) > 1e-9) return String(Number(val.toFixed(6)));
+    var g = nlGcdInt(num, scale);
+    var p = num / g, q = scale / g;
+    return q === 1 ? String(p) : (p + '/' + q);
+  }
+
+  function continuedFractionConvergents(irrationalId, maxCount) {
+    var preset = NL_IRRATIONAL_PRESETS[irrationalId] || NL_IRRATIONAL_PRESETS.sqrt2;
+    var limit = Math.max(2, Math.min(preset.cfTerms.length, Math.round(maxCount || 7)));
+    var out = [];
+    var pPrev2 = 0, pPrev1 = 1;
+    var qPrev2 = 1, qPrev1 = 0;
+    for (var k = 0; k < limit; k++) {
+      var ak = preset.cfTerms[k];
+      var p = ak * pPrev1 + pPrev2;
+      var q = ak * qPrev1 + qPrev2;
+      var approx = p / q;
+      var signedErr = approx - preset.value;
+      var absErr = Math.abs(signedErr);
+      var dirichletBound = 1 / (q * q);
+      out.push({
+        k: k,
+        term: ak,
+        p: p,
+        q: q,
+        label: p + '/' + q,
+        value: approx,
+        signedError: signedErr,
+        error: absErr,
+        side: signedErr < 0 ? 'below' : (signedErr > 0 ? 'above' : 'exact'),
+        dirichletBound: dirichletBound,
+        satisfiesDirichlet: absErr < dirichletBound + 1e-15
+      });
+      pPrev2 = pPrev1; pPrev1 = p;
+      qPrev2 = qPrev1; qPrev1 = q;
+    }
+    return {
+      id: preset.id,
+      symbol: preset.symbol,
+      name: preset.name,
+      target: preset.value,
+      cfTerms: preset.cfTerms.slice(0, limit),
+      convergents: out
+    };
+  }
+
+  function nlFmtNum(v) {
+    if (!isFinite(v)) return String(v);
+    var r = Math.round(v * 10000) / 10000;
+    if (Object.is(r, -0) || r === 0) return '0';
+    return String(r);
+  }
+
+  function computeNumberLineInterval(opts) {
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var center = (typeof cfg.center === 'number' && isFinite(cfg.center)) ? cfg.center : 2;
+    var radius = (typeof cfg.radius === 'number' && isFinite(cfg.radius)) ? Math.max(0, cfg.radius) : 3;
+    var op = (cfg.op === '<=' || cfg.op === '<' || cfg.op === '>=' || cfg.op === '>' || cfg.op === '=') ? cfg.op : '<=';
+    var compareA = (typeof cfg.compareA === 'number' && isFinite(cfg.compareA)) ? cfg.compareA : -1.5;
+    var compareB = (typeof cfg.compareB === 'number' && isFinite(cfg.compareB)) ? cfg.compareB : 4.5;
+    var irrationalId = (cfg.irrationalId && NL_IRRATIONAL_PRESETS[cfg.irrationalId]) ? cfg.irrationalId : 'sqrt2';
+    var maxConvergents = (typeof cfg.maxConvergents === 'number' && isFinite(cfg.maxConvergents)) ? cfg.maxConvergents : 7;
+
+    var left = center - radius;
+    var right = center + radius;
+    var isBounded = (op === '<=' || op === '<');
+    var isExterior = (op === '>=' || op === '>');
+    var closedLeft = (op === '<=' || op === '>=' || op === '=');
+    var closedRight = (op === '<=' || op === '>=' || op === '=');
+    var absCore = center === 0 ? '|x|' : (center > 0 ? '|x − ' + nlFmtNum(center) + '|' : '|x + ' + nlFmtNum(Math.abs(center)) + '|');
+    var opSym = op === '<=' ? '≤' : (op === '>=' ? '≥' : op);
+    var absNotation = absCore + ' ' + opSym + ' ' + nlFmtNum(radius);
+
+    var intervalNotation = '';
+    var inequalityNotation = '';
+    var segments = [];
+    if (op === '<=') {
+      intervalNotation = '[' + nlFmtNum(left) + ', ' + nlFmtNum(right) + ']';
+      inequalityNotation = nlFmtNum(left) + ' ≤ x ≤ ' + nlFmtNum(right);
+      segments = [{ from: left, to: right, leftClosed: true, rightClosed: true, unboundedLeft: false, unboundedRight: false }];
+    } else if (op === '<') {
+      intervalNotation = radius === 0 ? '∅' : '(' + nlFmtNum(left) + ', ' + nlFmtNum(right) + ')';
+      inequalityNotation = radius === 0 ? 'No real solutions' : nlFmtNum(left) + ' < x < ' + nlFmtNum(right);
+      segments = radius === 0 ? [] : [{ from: left, to: right, leftClosed: false, rightClosed: false, unboundedLeft: false, unboundedRight: false }];
+    } else if (op === '>') {
+      intervalNotation = '(-∞, ' + nlFmtNum(left) + ') ∪ (' + nlFmtNum(right) + ', ∞)';
+      inequalityNotation = 'x < ' + nlFmtNum(left) + ' or x > ' + nlFmtNum(right);
+      segments = [
+        { from: -Infinity, to: left, leftClosed: false, rightClosed: false, unboundedLeft: true, unboundedRight: false },
+        { from: right, to: Infinity, leftClosed: false, rightClosed: false, unboundedLeft: false, unboundedRight: true }
+      ];
+    } else if (op === '>=') {
+      intervalNotation = radius === 0 ? '(-∞, ∞)' : '(-∞, ' + nlFmtNum(left) + '] ∪ [' + nlFmtNum(right) + ', ∞)';
+      inequalityNotation = radius === 0 ? 'All real numbers' : 'x ≤ ' + nlFmtNum(left) + ' or x ≥ ' + nlFmtNum(right);
+      segments = radius === 0
+        ? [{ from: -Infinity, to: Infinity, leftClosed: false, rightClosed: false, unboundedLeft: true, unboundedRight: true }]
+        : [
+            { from: -Infinity, to: left, leftClosed: false, rightClosed: true, unboundedLeft: true, unboundedRight: false },
+            { from: right, to: Infinity, leftClosed: true, rightClosed: false, unboundedLeft: false, unboundedRight: true }
+          ];
+    } else {
+      intervalNotation = radius === 0 ? '{' + nlFmtNum(center) + '}' : '{' + nlFmtNum(left) + ', ' + nlFmtNum(right) + '}';
+      inequalityNotation = radius === 0 ? 'x = ' + nlFmtNum(center) : 'x = ' + nlFmtNum(left) + ' or x = ' + nlFmtNum(right);
+      segments = [{ from: left, to: left, leftClosed: true, rightClosed: true, unboundedLeft: false, unboundedRight: false }];
+      if (radius > 0) segments.push({ from: right, to: right, leftClosed: true, rightClosed: true, unboundedLeft: false, unboundedRight: false });
+    }
+
+    function contains(x) {
+      if (typeof x !== 'number' || !isFinite(x)) return false;
+      var d = Math.abs(x - center);
+      if (op === '<=') return d <= radius + 1e-12;
+      if (op === '<') return d < radius - 1e-12;
+      if (op === '>=') return d >= radius - 1e-12;
+      if (op === '>') return d > radius + 1e-12;
+      return Math.abs(d - radius) <= 1e-12;
+    }
+
+    var loPair = Math.min(compareA, compareB);
+    var hiPair = Math.max(compareA, compareB);
+    var distance = Math.abs(compareA - compareB);
+    var midpoint = (compareA + compareB) / 2;
+    var densityChain = [];
+    var curLo = loPair, curHi = hiPair;
+    for (var step = 1; step <= 6; step++) {
+      var mid = (curLo + curHi) / 2;
+      densityChain.push({
+        step: step,
+        low: curLo,
+        high: curHi,
+        midpoint: mid,
+        rationalLabel: nlToRationalLabel(mid),
+        span: curHi - curLo,
+        strictlyBetween: hiPair > loPair ? (mid > curLo && mid < curHi) : false
+      });
+      curHi = mid;
+    }
+
+    var irrationals = {
+      sqrt2: continuedFractionConvergents('sqrt2', maxConvergents),
+      pi: continuedFractionConvergents('pi', Math.min(maxConvergents, 7)),
+      phi: continuedFractionConvergents('phi', maxConvergents)
+    };
+
+    return {
+      center: center,
+      radius: radius,
+      op: op,
+      kind: isBounded ? 'bounded' : (isExterior ? 'exterior' : 'points'),
+      leftEndpoint: left,
+      rightEndpoint: right,
+      closedLeft: closedLeft,
+      closedRight: closedRight,
+      intervalWidth: isBounded ? 2 * radius : (op === '=' ? 0 : Infinity),
+      intervalNotation: intervalNotation,
+      inequalityNotation: inequalityNotation,
+      absNotation: absNotation,
+      segments: segments,
+      contains: contains,
+      compareA: compareA,
+      compareB: compareB,
+      distance: distance,
+      midpoint: midpoint,
+      midpointRational: nlToRationalLabel(midpoint),
+      densityChain: densityChain,
+      irrationalId: irrationalId,
+      selectedIrrational: irrationals[irrationalId],
+      irrationals: irrationals
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloNumberLinePure = {
+      computeNumberLineInterval: computeNumberLineInterval,
+      continuedFractionConvergents: continuedFractionConvergents,
+      IRRATIONAL_PRESETS: NL_IRRATIONAL_PRESETS
+    };
+  }
+
+  var _nlCanvasCache = { react: null, comp: null };
+  function getNumberLineDensityCanvas(React) {
+    if (_nlCanvasCache.react === React && _nlCanvasCache.comp) return _nlCanvasCache.comp;
+    var h = React.createElement;
+    function NumberLineDensityCanvas(props) {
+      var isDark = !!(props && props.isDark);
+      var isContrast = !!(props && props.isContrast);
+      var announceToSR = (props && typeof props.announceToSR === 'function') ? props.announceToSR : function() {};
+
+      var centerState = React.useState(2);
+      var center = centerState[0], setCenter = centerState[1];
+      var radiusState = React.useState(3);
+      var radius = radiusState[0], setRadius = radiusState[1];
+      var opState = React.useState('<=');
+      var op = opState[0], setOp = opState[1];
+      var zoomState = React.useState(1);
+      var zoom = zoomState[0], setZoom = zoomState[1];
+      var irrState = React.useState('sqrt2');
+      var irrId = irrState[0], setIrrId = irrState[1];
+      var depthState = React.useState(4);
+      var densityDepth = depthState[0], setDensityDepth = depthState[1];
+      var stepState = React.useState(0);
+      var stepIdx = stepState[0], setStepIdx = stepState[1];
+      var gaSummaryState = React.useState('');
+      var gaSummary = gaSummaryState[0], setGaSummary = gaSummaryState[1];
+      var gaPlayState = React.useState(false);
+      var gaPlaying = gaPlayState[0], setGaPlaying = gaPlayState[1];
+      var sizeState = React.useState({ w: 680, h: 276 });
+      var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+      var wrapRef = React.useRef(null);
+      var canvasRef = React.useRef(null);
+
+      var data = React.useMemo(function() {
+        return computeNumberLineInterval({
+          center: center,
+          radius: radius,
+          op: op,
+          compareA: center - radius * 0.5,
+          compareB: center + radius,
+          irrationalId: irrId,
+          maxConvergents: 7
+        });
+      }, [center, radius, op, irrId]);
+
+      var gaPoints = React.useMemo(function() {
+        return data.selectedIrrational.convergents.map(function(c, idx) {
+          return {
+            x: idx + 1,
+            y: Number(c.value.toFixed(6)),
+            label: 'Convergent ' + (idx + 1) + ': ' + c.label + ' ≈ ' + c.value.toFixed(6) + ' (' + c.side + ' ' + data.selectedIrrational.symbol + ', err ' + c.error.toExponential(2) + ')'
+          };
+        });
+      }, [data]);
+
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+
+      React.useEffect(function() {
+        var el = wrapRef.current;
+        if (!el) return;
+        function measure() {
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          var w = rect && rect.width > 120 ? Math.round(rect.width) : 680;
+          var hPx = w < 480 ? 304 : 276;
+          setCanvasSize(function(prev) { return (prev.w === w && prev.h === hPx) ? prev : { w: w, h: hPx }; });
+        }
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(measure);
+          ro.observe(el);
+          return function() { ro.disconnect(); };
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          window.addEventListener('resize', measure);
+          return function() { window.removeEventListener('resize', measure); };
+        }
+      }, []);
+
+      React.useEffect(function() {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        var ctx2d = canvas.getContext('2d');
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function' || typeof ctx2d.beginPath !== 'function') return;
+
+        var W = canvasSize.w, H = canvasSize.h;
+        var curDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(W * curDpr);
+        canvas.height = Math.round(H * curDpr);
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (ast ? ast.canvas : (isDark ? '#0f172a' : '#ffffff'));
+        var ink = isContrast ? '#ffffff' : (ast ? ast.ink : (isDark ? '#f8fafc' : '#0f172a'));
+        var mutedInk = isContrast ? '#fde047' : (ast ? ast.muted : (isDark ? '#94a3b8' : '#475569'));
+        var gridCol = isContrast ? '#444444' : (isDark ? '#334155' : '#cbd5e1');
+        var intervalCol = isContrast ? '#00ff66' : (isDark ? '#38bdf8' : '#2563eb');
+        var midCol = isContrast ? '#ffff00' : (isDark ? '#fbbf24' : '#d97706');
+        var targetCol = isContrast ? '#00ffff' : (isDark ? '#f472b6' : '#db2777');
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, W, H);
+
+        // Top Band: Real-line absolute-value interval & rational density midpoints
+        var padL = 28, padR = 28, lineW = Math.max(100, W - padL - padR);
+        var halfSpan = 8 / zoom;
+        var xMin = center - halfSpan, xMax = center + halfSpan;
+        function pxOf(v) { return padL + ((v - xMin) / (xMax - xMin)) * lineW; }
+        var topY = 78;
+
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText('REAL-LINE INTERVAL: ' + data.absNotation + '  ⇔  ' + data.intervalNotation + '  (Zoom ' + zoom + '×)', 14, 22);
+
+        // Axis & ticks
+        ctx2d.strokeStyle = gridCol;
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath(); ctx2d.moveTo(padL, topY); ctx2d.lineTo(W - padR, topY); ctx2d.stroke();
+        var tickStep = halfSpan <= 2 ? 0.5 : (halfSpan <= 4 ? 1 : 2);
+        var firstTick = Math.ceil(xMin / tickStep) * tickStep;
+        ctx2d.font = '700 12px ui-monospace, monospace';
+        ctx2d.textAlign = 'center';
+        for (var tv = firstTick; tv <= xMax + 1e-9; tv += tickStep) {
+          var tx = pxOf(tv);
+          ctx2d.strokeStyle = Math.abs(tv) < 1e-9 ? ink : gridCol;
+          ctx2d.lineWidth = Math.abs(tv) < 1e-9 ? 2 : 1;
+          ctx2d.beginPath(); ctx2d.moveTo(tx, topY - 7); ctx2d.lineTo(tx, topY + 7); ctx2d.stroke();
+          ctx2d.fillStyle = mutedInk;
+          ctx2d.fillText(nlFmtNum(tv), tx, topY + 22);
+        }
+
+        // Shaded interval segments
+        ctx2d.strokeStyle = intervalCol;
+        ctx2d.lineWidth = 6;
+        data.segments.forEach(function(seg) {
+          var sx0 = seg.unboundedLeft ? padL : Math.max(padL, Math.min(W - padR, pxOf(seg.from)));
+          var sx1 = seg.unboundedRight ? (W - padR) : Math.max(padL, Math.min(W - padR, pxOf(seg.to)));
+          if (sx1 >= sx0) {
+            ctx2d.beginPath(); ctx2d.moveTo(sx0, topY); ctx2d.lineTo(sx1, topY); ctx2d.stroke();
+          }
+        });
+
+        // Endpoints (open hollow vs closed filled)
+        [
+          { val: data.leftEndpoint, closed: data.closedLeft },
+          { val: data.rightEndpoint, closed: data.closedRight }
+        ].forEach(function(ep) {
+          var ex = pxOf(ep.val);
+          if (ex < padL - 6 || ex > W - padR + 6) return;
+          ctx2d.beginPath(); ctx2d.arc(ex, topY, 6, 0, Math.PI * 2);
+          ctx2d.fillStyle = ep.closed ? intervalCol : bg;
+          ctx2d.fill();
+          ctx2d.strokeStyle = intervalCol;
+          ctx2d.lineWidth = 2.5;
+          ctx2d.stroke();
+        });
+
+        // Center & radius arc
+        var cxPx = pxOf(center);
+        ctx2d.fillStyle = midCol;
+        ctx2d.beginPath(); ctx2d.arc(cxPx, topY - 22, 4.5, 0, Math.PI * 2); ctx2d.fill();
+        ctx2d.fillStyle = ink;
+        ctx2d.fillText('c=' + nlFmtNum(center) + ' (±' + nlFmtNum(radius) + ')', cxPx, topY - 32);
+
+        // Nested midpoint density markers
+        var shownChain = data.densityChain.slice(0, densityDepth);
+        shownChain.forEach(function(step) {
+          var mx = pxOf(step.midpoint);
+          if (mx < padL || mx > W - padR) return;
+          ctx2d.fillStyle = midCol;
+          ctx2d.beginPath(); ctx2d.arc(mx, topY - 11, 3.5, 0, Math.PI * 2); ctx2d.fill();
+        });
+
+        // Divider
+        var midY = 128;
+        ctx2d.strokeStyle = gridCol;
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath(); ctx2d.moveTo(14, midY); ctx2d.lineTo(W - 14, midY); ctx2d.stroke();
+
+        // Bottom Band: Continued-Fraction Irrational Convergence Telescope
+        var irr = data.selectedIrrational;
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText('IRRATIONAL CONVERGENTS → ' + irr.symbol + ' ≈ ' + irr.target.toFixed(6) + '  (Alternating p/q bounds)', 14, midY + 20);
+
+        var cLineY = midY + 76;
+        var vals = irr.convergents.map(function(c) { return c.value; }).concat([irr.target]);
+        var cLo = Math.min.apply(null, vals);
+        var cHi = Math.max.apply(null, vals);
+        var cPad = Math.max(0.02, (cHi - cLo) * 0.14);
+        var cMin = cLo - cPad, cMax = cHi + cPad;
+        function cpx(v) { return padL + ((v - cMin) / (cMax - cMin)) * lineW; }
+
+        ctx2d.strokeStyle = gridCol;
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath(); ctx2d.moveTo(padL, cLineY); ctx2d.lineTo(W - padR, cLineY); ctx2d.stroke();
+
+        // True irrational vertical guide
+        var txTarget = cpx(irr.target);
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([4, 4]);
+        ctx2d.strokeStyle = targetCol;
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath(); ctx2d.moveTo(txTarget, cLineY - 30); ctx2d.lineTo(txTarget, cLineY + 28); ctx2d.stroke();
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+
+        irr.convergents.forEach(function(c, idx) {
+          var cx = cpx(c.value);
+          var isSel = idx === stepIdx;
+          var yOff = c.side === 'below' ? -14 : 14;
+          ctx2d.fillStyle = c.side === 'below' ? intervalCol : midCol;
+          ctx2d.beginPath(); ctx2d.arc(cx, cLineY + yOff, isSel ? 6 : 4, 0, Math.PI * 2); ctx2d.fill();
+          if (isSel) {
+            ctx2d.strokeStyle = ink; ctx2d.lineWidth = 2;
+            ctx2d.beginPath(); ctx2d.arc(cx, cLineY + yOff, 9, 0, Math.PI * 2); ctx2d.stroke();
+          }
+          if (idx < 4 || isSel) {
+            ctx2d.fillStyle = ink;
+            ctx2d.font = '700 12px ui-monospace, monospace';
+            ctx2d.textAlign = 'center';
+            ctx2d.fillText(c.label, cx, cLineY + (c.side === 'below' ? -24 : 30));
+          }
+        });
+
+        var best = irr.convergents[irr.convergents.length - 1];
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.font = '700 12px ui-monospace, monospace';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText('Best p/q = ' + best.label + ' (|p/q − ' + irr.symbol + '| = ' + best.error.toExponential(2) + ' < 1/q²)', 14, H - 10);
+      }, [data, zoom, densityDepth, stepIdx, center, radius, canvasSize, isDark, isContrast]);
+
+      function getGraphAccess() {
+        return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      }
+      function handleDescribe() {
+        var ga = getGraphAccess();
+        var irr = data.selectedIrrational;
+        var fallback = 'Interval ' + data.absNotation + ' equals ' + data.intervalNotation + '. Rational density midpoint = ' + data.midpointRational + '. Best convergent to ' + irr.symbol + ' is ' + irr.convergents[irr.convergents.length - 1].label + '.';
+        if (ga && typeof ga.describeGraph === 'function') {
+          var desc = ga.describeGraph(gaPoints, { name: irr.symbol + ' convergents', xLabel: 'Step k', yLabel: 'Approximation p/q' });
+          var txt = (desc && desc.text) ? desc.text : fallback;
+          setGaSummary(txt);
+          if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+          else announceToSR(txt);
+        } else {
+          setGaSummary(fallback);
+          announceToSR(fallback);
+        }
+      }
+      function handleSonify() {
+        var ga = getGraphAccess();
+        if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+          setGaSummary('Convergents oscillate tightly around ' + data.selectedIrrational.symbol + '.');
+          return;
+        }
+        if (gaPlaying || (typeof ga.isPlaying === 'function' && ga.isPlaying('nl-convergents'))) {
+          if (typeof ga.stop === 'function') ga.stop();
+          setGaPlaying(false);
+          return;
+        }
+        var plan = ga.sonifyPlan(gaPoints, { name: data.selectedIrrational.symbol + ' convergents', xLabel: 'k', yLabel: 'p/q' });
+        ga.playPlan(plan, { key: 'nl-convergents', onEnd: function() { setGaPlaying(false); } });
+        setGaPlaying(true);
+      }
+      function handleStepKey(e) {
+        var ga = getGraphAccess();
+        if (ga && typeof ga.stepperKeyDown === 'function') {
+          ga.stepperKeyDown(e, {
+            points: gaPoints,
+            index: stepIdx,
+            onMove: function(nextIdx) {
+              setStepIdx(nextIdx);
+              var p = gaPoints[nextIdx];
+              if (p) {
+                var txt = (typeof ga.pointText === 'function') ? ga.pointText(p) : p.label;
+                setGaSummary(txt);
+                if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+              }
+            }
+          });
+        }
+      }
+      function handleStepClick() {
+        if (!gaPoints.length) return;
+        var nextIdx = (stepIdx + 1) % gaPoints.length;
+        setStepIdx(nextIdx);
+        var p = gaPoints[nextIdx];
+        if (p) { setGaSummary(p.label); announceToSR(p.label); }
+      }
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var cardBg = isContrast ? '#000000' : (astPal ? astPal.panel : (isDark ? '#1e293b' : '#ffffff'));
+      var cardInk = isContrast ? '#ffffff' : (astPal ? astPal.ink : (isDark ? '#f8fafc' : '#0f172a'));
+      var cardBorder = isContrast ? '#ffff00' : (astPal ? astPal.border : (isDark ? '#334155' : '#cbd5e1'));
+      var btnStyle = {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer',
+        background: isContrast ? '#000000' : (astPal ? astPal.buttonBg : (isDark ? '#0f172a' : '#f1f5f9')),
+        color: isContrast ? '#ffff00' : (astPal ? astPal.buttonText : cardInk),
+        border: '1px solid ' + cardBorder,
+        fontSize: 12, fontWeight: 700
+      };
+      var ops = ['<=', '<', '>', '>='];
+
+      return h('section', {
+        'data-nl-density-lab': 'true',
+        'aria-labelledby': 'nl-density-heading',
+        style: { marginTop: 16, padding: 14, borderRadius: 14, background: cardBg, color: cardInk, border: '1px solid ' + cardBorder }
+      }, [
+        h('div', { key: 'head', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } }, [
+          h('div', { key: 'titles' }, [
+            h('h4', { key: 'h', id: 'nl-density-heading', style: { margin: 0, fontSize: 16, fontWeight: 800 } }, 'Zoomable Real-Line, Absolute Value & Irrational Convergence Lab'),
+            h('p', { key: 'cap', id: 'nl-density-caption', style: { margin: '4px 0 0', fontSize: 12, color: isContrast ? '#ffff00' : (astPal ? astPal.muted : '#475569') } },
+              data.absNotation + ' → ' + data.intervalNotation + ' | Distance d(a,b) = ' + nlFmtNum(data.distance) + ', Midpoint = ' + data.midpointRational + '.')
+          ]),
+          h('div', { key: 'btns', style: { display: 'flex', flexWrap: 'wrap', gap: 6 } }, [
+            h('button', { key: 'op', type: 'button', 'data-nl-op-cycle': 'true', onClick: function() { setOp(function(cur) { return ops[(ops.indexOf(cur) + 1) % ops.length]; }); }, style: btnStyle }, 'Op: ' + op),
+            h('button', { key: 'rad', type: 'button', 'data-nl-radius-cycle': 'true', onClick: function() { setRadius(function(r) { return r >= 5 ? 1 : r + 1; }); }, style: btnStyle }, 'Radius r=' + radius),
+            h('button', { key: 'zin', type: 'button', 'data-nl-zoom-in': 'true', onClick: function() { setZoom(function(z) { return Math.min(8, z * 2); }); }, style: btnStyle }, 'Zoom In'),
+            h('button', { key: 'zout', type: 'button', 'data-nl-zoom-out': 'true', onClick: function() { setZoom(function(z) { return Math.max(0.5, z / 2); }); }, style: btnStyle }, 'Zoom Out'),
+            h('button', { key: 'i-s2', type: 'button', 'data-nl-irr': 'sqrt2', 'aria-pressed': irrId === 'sqrt2' ? 'true' : 'false', onClick: function() { setIrrId('sqrt2'); setStepIdx(0); }, style: btnStyle }, '√2'),
+            h('button', { key: 'i-pi', type: 'button', 'data-nl-irr': 'pi', 'aria-pressed': irrId === 'pi' ? 'true' : 'false', onClick: function() { setIrrId('pi'); setStepIdx(0); }, style: btnStyle }, 'π'),
+            h('button', { key: 'i-phi', type: 'button', 'data-nl-irr': 'phi', 'aria-pressed': irrId === 'phi' ? 'true' : 'false', onClick: function() { setIrrId('phi'); setStepIdx(0); }, style: btnStyle }, 'φ'),
+            h('button', { key: 'dens', type: 'button', 'data-nl-density-step': 'true', onClick: function() { setDensityDepth(function(d) { return d >= 6 ? 1 : d + 1; }); }, style: btnStyle }, 'Midpoints: ' + densityDepth),
+            h('button', { key: 'desc', type: 'button', 'data-nl-ga-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe line'),
+            h('button', { key: 'son', type: 'button', 'data-nl-ga-sonify': 'true', 'aria-pressed': gaPlaying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, gaPlaying ? 'Stop sound' : 'Sonify bounds'),
+            h('button', { key: 'step', type: 'button', 'data-nl-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnStyle }, 'Step p/q')
+          ])
+        ]),
+        h('div', { key: 'wrap', ref: wrapRef, style: { width: '100%', minWidth: 0 } },
+          h('canvas', {
+            ref: canvasRef,
+            role: 'img',
+            'aria-labelledby': 'nl-density-heading nl-density-caption',
+            'data-nl-density-canvas': 'true',
+            'data-nl-dpr': String(dpr),
+            style: { width: '100%', height: canvasSize.h + 'px', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+          })
+        ),
+        gaSummary ? h('p', { key: 'sum', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, fontWeight: 700 } }, gaSummary) : null
+      ]);
+    }
+    _nlCanvasCache = { react: React, comp: NumberLineDensityCanvas };
+    return NumberLineDensityCanvas;
+  }
   (function() {
     if (document.getElementById('allo-stem-motion-reduce-css')) return;
     var st = document.createElement('style');
@@ -2609,6 +3182,7 @@ window.StemLab = window.StemLab || {
       }
     };
   window.StemLab.registerTool('numberline', {
+    themeMode: 'native',
     icon: '\uD83D\uDCCF', label: 'Number Line',
     desc: 'Interactive number line: place-it practice graded by position, skip counting, fractions and decimals, integer hops, opposites and absolute value.',
     color: 'blue', category: 'math',
@@ -8027,7 +8601,9 @@ window.StemLab = window.StemLab || {
             { id: 'inequality', label: t('stem.numberline.link_inequality', 'Open the Inequality grapher') }
           ];
 
-          return h('div', { className: 'space-y-4 max-w-3xl mx-auto animate-in fade-in duration-200', 'data-numberline-root': 'true', 'data-reduce-motion': ctx.reduceMotion ? 'true' : undefined },
+          var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
+          var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
+          return h('div', { className: 'space-y-4 max-w-3xl mx-auto animate-in fade-in duration-200', 'data-numberline-root': 'true', 'data-numberline-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), 'data-reduce-motion': ctx.reduceMotion ? 'true' : undefined },
             // Header — Bespoke Number Line Studio Hero Deck
             h('div', { className: 'nl-hero-deck mb-2' },
               h('div', { className: 'nl-hero-row' },
@@ -8166,7 +8742,12 @@ window.StemLab = window.StemLab || {
                 }, h('span', { 'aria-hidden': 'true' }, '⛶')),
                 renderIntegerLab()
               )
-            )
+            ),
+            !showIntLab && h(getNumberLineDensityCanvas(React), {
+              isDark: isDark,
+              isContrast: isContrast,
+              announceToSR: announceToSR
+            })
           );
         }; // End of _NumberLineComponent
       }

@@ -3458,7 +3458,7 @@ describe('Weather Systems geographic map loader resilience', () => {
     expect(source).toContain('data-weather-feature-evidence');
     expect(source).toContain('data-weather-feature-evidence-source');
     expect(source).toContain('var evidenceKindLabels = {');
-    expect(source).toContain("'aria-label': (evidenceKindLabels[metric.kind] || 'Model') + ' value'");
+    expect(source).toContain(`'aria-label': __alloT('stem.weathersystems.a11y_metric_val_aria', '{label} value').replace('{label}', function () { return evidenceKindLabels[metric.kind] || 'Model'; })`);
     expect(source).toContain('data-weather-evidence-interpretation');
     expect(source).toContain('data-weather-evidence-encoding');
     expect(source).toContain('data-weather-evidence-limitation');

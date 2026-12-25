@@ -130,11 +130,101 @@
       source: cat.source,
       activity: cat.activity,
       starterId: cat.starterId,
+      unitId: cat.source === 'mathSecondary' ? (cat.starterId || '') : undefined,
       domain: cat.domain,
       label: cat.label,
       summary: cat.summary || '',
       maxItems: cat.defaultMaxItems || 0,
     };
+  }
+
+  var SECONDARY_MATH_STRAND_META = {
+    rational: { label: 'Rational Numbers & Integers', activity: 'math_sec_rational' },
+    algebra: { label: 'Proportions & Algebra', activity: 'math_sec_algebra' },
+    geometry: { label: 'Linear, Geometry & Data', activity: 'math_sec_geometry' },
+  };
+  var SECONDARY_MATH_ZONE_LABELS = { 1: 'Bridge', 2: 'Builder', 3: 'Stretch' };
+  var SECONDARY_MATH_UNITS_FALLBACK = [
+    { id: 'ms_rat_u1', strand: 'rational', zone: 1, title: 'Signed Integer Sums & Differences on an Open Number Line' },
+    { id: 'ms_rat_u2', strand: 'rational', zone: 1, title: 'Integer Multiplication & Division Sign Rules' },
+    { id: 'ms_rat_u3', strand: 'rational', zone: 1, title: 'Fraction, Decimal & Percent Equivalence Table' },
+    { id: 'ms_rat_u4', strand: 'rational', zone: 2, title: 'Adding & Subtracting Unlike & Mixed Rational Numbers' },
+    { id: 'ms_rat_u5', strand: 'rational', zone: 2, title: 'Multiplying & Dividing Signed Fractions & Decimals' },
+    { id: 'ms_rat_u6', strand: 'rational', zone: 2, title: 'Step-by-Step Order of Operations Evaluator' },
+    { id: 'ms_rat_u7', strand: 'rational', zone: 2, title: 'Benchmark Percents & Percent of a Number' },
+    { id: 'ms_rat_u8', strand: 'rational', zone: 3, title: 'Multi-Step Discounts, Sales Tax & Percent Change' },
+    { id: 'ms_alg_u1', strand: 'algebra', zone: 1, title: 'Unit Rates & Interactive Ratio Table / Double Number Line' },
+    { id: 'ms_alg_u2', strand: 'algebra', zone: 1, title: 'Proportional Graphs & Constant of Proportionality (k = y/x)' },
+    { id: 'ms_alg_u3', strand: 'algebra', zone: 1, title: 'Evaluating Expressions & Combining Like Terms' },
+    { id: 'ms_alg_u4', strand: 'algebra', zone: 2, title: 'Distributive Property with Interactive Area-Model Box' },
+    { id: 'ms_alg_u5', strand: 'algebra', zone: 2, title: 'Line-by-Line 1- & 2-Step Equation Solver' },
+    { id: 'ms_alg_u6', strand: 'algebra', zone: 3, title: 'Variables on Both Sides & Distributive Equations' },
+    { id: 'ms_alg_u7', strand: 'algebra', zone: 3, title: 'Linear Inequalities with Open/Closed Ray Plotter' },
+    { id: 'ms_alg_u8', strand: 'algebra', zone: 3, title: 'Literal Equations & Systems by Substitution Preview' },
+    { id: 'ms_geo_u1', strand: 'geometry', zone: 1, title: 'Coordinate Plane Plotting & Grid Distance' },
+    { id: 'ms_geo_u2', strand: 'geometry', zone: 2, title: 'Interactive Rise/Run Slope Triangle (m = \u0394y/\u0394x)' },
+    { id: 'ms_geo_u3', strand: 'geometry', zone: 2, title: 'Slope-Intercept (y = mx + b) Table, Graph & Equation' },
+    { id: 'ms_geo_u4', strand: 'geometry', zone: 1, title: 'Angle Relationships (Complementary, Supplementary & Triangles)' },
+    { id: 'ms_geo_u5', strand: 'geometry', zone: 2, title: 'Composite 2D Area, Perimeter & Circles' },
+    { id: 'ms_geo_u6', strand: 'geometry', zone: 2, title: '3D Prism & Cylinder Volume and Surface Area' },
+    { id: 'ms_geo_u7', strand: 'geometry', zone: 3, title: 'Pythagorean Theorem Visual Right-Triangle Solver' },
+    { id: 'ms_geo_u8', strand: 'geometry', zone: 3, title: 'Interactive Dot-Plot & Box-Plot (Mean, Median, IQR & Outliers)' },
+  ];
+
+  function secondaryMathUnitsCatalog() {
+    if (window.AlloPacketMathSecondary && Array.isArray(window.AlloPacketMathSecondary.UNITS) && window.AlloPacketMathSecondary.UNITS.length) {
+      return window.AlloPacketMathSecondary.UNITS;
+    }
+    return SECONDARY_MATH_UNITS_FALLBACK;
+  }
+
+  function findSecondaryMathUnit(unitId) {
+    var list = secondaryMathUnitsCatalog();
+    var key = String(unitId || '').trim();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === key) return list[i];
+    }
+    return list[0] || null;
+  }
+
+  function appendMathPreviewText(host, text) {
+    var raw = String(text || '').trim();
+    if (!raw || !host) return;
+    var mr = window.AlloPacketMathRender || null;
+    if (mr && typeof mr.renderMathNodes === 'function') {
+      try {
+        host.appendChild(mr.renderMathNodes(document, raw, { plainFractions: false }));
+        return;
+      } catch (_) {}
+    }
+    host.appendChild(document.createTextNode(raw));
+  }
+
+  function renderSecondaryUnitPreview(host, unit, isCheck) {
+    if (!host) return;
+    host.textContent = '';
+    if (!unit) { host.hidden = true; return; }
+    var strandInfo = SECONDARY_MATH_STRAND_META[unit.strand] || { label: 'Secondary Math' };
+    var zoneLabel = SECONDARY_MATH_ZONE_LABELS[unit.zone] || ('Zone ' + (unit.zone || 1));
+    var items = Array.isArray(unit.items) ? unit.items : [];
+    var metaLine = el('p', 'hint stage-summary', strandInfo.label + ' \u00b7 ' + zoneLabel + ' track' + (items.length ? (' \u00b7 ' + items.length + ' interactive items') : ' \u00b7 Interactive 3-stage rescue'));
+    metaLine.setAttribute('data-sec-preview-meta', unit.id);
+    host.appendChild(metaLine);
+    if (items.length && items[0] && items[0].prompt) {
+      var sampleP = el('p', 'hint stage-summary', '');
+      sampleP.setAttribute('data-sec-preview-sample', unit.id);
+      sampleP.appendChild(el('strong', '', 'Sample item: '));
+      appendMathPreviewText(sampleP, items[0].prompt);
+      host.appendChild(sampleP);
+    }
+    if (!isCheck && unit.workedModel && unit.workedModel.problem) {
+      var modelP = el('p', 'hint stage-summary', '');
+      modelP.setAttribute('data-sec-preview-model', unit.id);
+      modelP.appendChild(el('strong', '', (unit.workedModel.heading || 'Worked model') + ': '));
+      appendMathPreviewText(modelP, unit.workedModel.problem);
+      host.appendChild(modelP);
+    }
+    host.hidden = false;
   }
 
   function stagesForArc(arc) {
@@ -165,6 +255,7 @@
           source: st.source || '',
           activity: st.activity || '',
           starterId: st.starterId || '',
+          unitId: st.unitId || undefined,
           domain: st.domain || '',
           label: st.label || '',
           summary: st.summary || '',
@@ -608,7 +699,77 @@
         fields.appendChild(limField);
       }
 
+      var isSecMath = st.source === 'mathSecondary' || /^math_sec_/.test(String(st.activity || ''));
+      var secPreviewBox = null;
+      if (isSecMath && !st.importedPacket) {
+        var secUnits = secondaryMathUnitsCatalog();
+        var curUnitId = st.unitId || st.starterId || (st.activity === 'math_sec_rational' ? 'ms_rat_u1' : (st.activity === 'math_sec_geometry' ? 'ms_geo_u2' : 'ms_alg_u5'));
+        var curUnit = findSecondaryMathUnit(curUnitId);
+        if (curUnit) {
+          st.unitId = curUnit.id;
+          st.starterId = curUnit.id;
+        }
+        var uField = el('div', 'field');
+        var uId = 'f-stage-sec-unit-' + idx;
+        var uLbl = el('label', '', 'Secondary Math unit');
+        uLbl.setAttribute('for', uId);
+        var uSel = document.createElement('select');
+        uSel.id = uId;
+        uSel.setAttribute('data-stage-sec-unit', String(idx));
+        ['rational', 'algebra', 'geometry'].forEach(function (sk) {
+          var strandUnits = secUnits.filter(function (u) { return u && u.strand === sk; });
+          if (!strandUnits.length) return;
+          var og = document.createElement('optgroup');
+          og.label = (SECONDARY_MATH_STRAND_META[sk] && SECONDARY_MATH_STRAND_META[sk].label) || sk;
+          strandUnits.forEach(function (u) {
+            var opt = document.createElement('option');
+            opt.value = u.id;
+            var zTag = SECONDARY_MATH_ZONE_LABELS[u.zone] ? (' [' + SECONDARY_MATH_ZONE_LABELS[u.zone] + ']') : '';
+            opt.textContent = u.title + zTag;
+            og.appendChild(opt);
+          });
+          uSel.appendChild(og);
+        });
+        if (curUnit) uSel.value = curUnit.id;
+        secPreviewBox = el('div', 'stage-sec-preview');
+        secPreviewBox.setAttribute('data-stage-sec-preview', String(idx));
+        var stIsCheck = st.mode === 'probe' || st.mode === 'check';
+        renderSecondaryUnitPreview(secPreviewBox, curUnit, stIsCheck);
+        uSel.addEventListener('change', function (e) {
+          var nextU = findSecondaryMathUnit(e.target.value);
+          if (!nextU) return;
+          var prevU = findSecondaryMathUnit(st.unitId || st.starterId);
+          var prevTitle = prevU ? prevU.title : '';
+          st.unitId = nextU.id;
+          st.starterId = nextU.id;
+          var sMeta = SECONDARY_MATH_STRAND_META[nextU.strand];
+          if (sMeta && sMeta.activity) st.activity = sMeta.activity;
+          if (!st.label || st.label === prevTitle || (st.stageId && builder.stageById(st.stageId) && st.label === builder.stageById(st.stageId).label)) {
+            st.label = nextU.title;
+            inp.value = nextU.title;
+          }
+          st.summary = nextU.title;
+          delete st.items;
+          state.arcId = '';
+          remember();
+          renderSecondaryUnitPreview(secPreviewBox, nextU, st.mode === 'probe' || st.mode === 'check');
+          announce('Selected Secondary Math unit: ' + nextU.title + '.');
+        });
+        uField.appendChild(uLbl);
+        uField.appendChild(uSel);
+        fields.appendChild(uField);
+        if (!window.AlloPacketMathSecondary && !isJsdomEnv()) {
+          var lazySec = ensureOptionalStageScripts([st]);
+          if (lazySec) {
+            lazySec.then(function () {
+              if (step === 2 && window.AlloPacketMathSecondary) drawStageList(null);
+            }, function () {});
+          }
+        }
+      }
+
       li.appendChild(fields);
+      if (secPreviewBox) li.appendChild(secPreviewBox);
       if (summaryText) {
         var sumNode = el('p', 'hint stage-summary', summaryText);
         sumNode.setAttribute('data-stage-summary', '');
@@ -961,6 +1122,15 @@
     if (mathActs.indexOf('math_placement_item') >= 0 || mathActs.indexOf('math_placement_summary') >= 0) {
       return 'packets-math-placement.html';
     }
+    if (mathActs.indexOf('math_sec_rational') >= 0) {
+      return 'packets-number-line-teach.html';
+    }
+    if (mathActs.indexOf('math_sec_algebra') >= 0) {
+      return 'packets-balance-teach.html';
+    }
+    if (mathActs.indexOf('math_sec_geometry') >= 0) {
+      return 'packets-math-secondary.html#strand=geometry';
+    }
     if (mathActs.indexOf('stem_geometry_grid') >= 0) {
       return 'packets-math-teach.html#family=mul-6';
     }
@@ -1121,6 +1291,7 @@
       if (act === 'manip_balance_scale') return 'balance';
       if (act === 'manip_number_line') return 'number_line';
       if (act === 'math_visual_routine' || act === 'math_visual_practice') return 'math_routines';
+      if (act === 'math_sec_rational' || act === 'math_sec_algebra' || act === 'math_sec_geometry') return 'math_secondary';
       if (act === 'math_studio_worksheet') return 'math_studio';
       if (act === 'word_problem') return 'word_problem';
       if (act.indexOf('manip_') === 0) return 'manipulatives';
@@ -1214,6 +1385,7 @@
       if ($('pl-teach-lit-studio')) $('pl-teach-lit-studio').hidden = true;
       if ($('pl-launch-lesson-block')) $('pl-launch-lesson-block').hidden = true;
       if ($('pl-offline-quiz')) $('pl-offline-quiz').hidden = true;
+      if ($('download-math-docx')) $('download-math-docx').hidden = true;
       return;
     }
 
@@ -1397,6 +1569,20 @@
       plOqLink.hidden = !plOqHref;
       if (plOqHref) plOqLink.href = plOqHref;
     }
+    var hasMathDocx = hasMathPlaylistStages(result);
+    var mathDocxBtn = $('download-math-docx');
+    if (!mathDocxBtn && hasMathDocx) {
+      var docxAnchor = $('download-docx');
+      if (docxAnchor && docxAnchor.parentNode) {
+        mathDocxBtn = el('button', 'btn btn-small', 'Download math companion (.docx)');
+        mathDocxBtn.type = 'button';
+        mathDocxBtn.id = 'download-math-docx';
+        mathDocxBtn.setAttribute('data-pl-math-docx', '1');
+        mathDocxBtn.addEventListener('click', function () { downloadMathPlaylistDocx(); });
+        docxAnchor.parentNode.insertBefore(mathDocxBtn, docxAnchor.nextSibling);
+      }
+    }
+    if (mathDocxBtn) mathDocxBtn.hidden = !hasMathDocx;
   }
 
   var lazyScriptPromises = Object.create(null);
@@ -1625,6 +1811,90 @@
     });
   }
 
+  function hasMathPlaylistStages(resultArg) {
+    var res = resultArg || built;
+    var stages = (res && Array.isArray(res.stages) && res.stages.length)
+      ? res.stages
+      : (state && Array.isArray(state.stages) ? state.stages : []);
+    return stages.some(function (st) {
+      if (!st) return false;
+      var act = String(st.activity || '');
+      return st.source === 'mathSecondary' || st.source === 'mathPlacement'
+        || /^(?:math_sec_|math_visual_|math_placement_|manip_|math_rehearsal$|math_ccc$|math_computation$|missing_number$|quantity_discrimination$|stem_geometry_grid$|math_studio_worksheet$)/i.test(act);
+    });
+  }
+
+  function buildMathCompanionDocxModel(resultArg, overrides) {
+    var res = resultArg || built;
+    if (!res || !builder || typeof builder.buildMathCompanionDocxModel !== 'function') return null;
+    var opts = getPrintOpts(overrides);
+    var allCheck = Array.isArray(res.stages) && res.stages.length > 0 && res.stages.every(function (st) {
+      return st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]);
+    });
+    var anyCheck = Array.isArray(res.stages) && res.stages.some(function (st) {
+      return st && (st.mode === 'probe' || st.mode === 'check' || CHECK_ONLY_ACTS[st.activity]);
+    });
+    var gloss = anyCheck ? undefined : parseGlossaryText(state && state.glossaryText);
+    return builder.buildMathCompanionDocxModel(res, {
+      title: String((state && state.title) || res.title || 'Math Unit Companion Handout').trim(),
+      mode: allCheck ? 'probe' : 'practice',
+      homeLanguages: Array.isArray(state && state.homeLanguages) ? state.homeLanguages.slice() : [],
+      bilingualGlossary: gloss && Object.keys(gloss).length ? gloss : undefined,
+      stationBilingual: bilingualMod || window.AlloPacketStationBilingual || null,
+      fontFamily: opts.font.docx,
+      pageSize: opts.pageSize,
+    });
+  }
+
+  function downloadMathPlaylistDocx(overrides) {
+    var ready = built ? Promise.resolve(built) : Promise.resolve(buildNow());
+    return ready.then(function () {
+      var opts = getPrintOpts(overrides);
+      var model = buildMathCompanionDocxModel(built, overrides);
+      if (!model) {
+        announce('Add a math stage before downloading the math companion Word handout.');
+        return false;
+      }
+      var btn = $('download-math-docx');
+      if (btn) btn.disabled = true;
+      announce('Preparing editable Word math companion handout (.docx)...');
+      return ensureDocxTools().then(function (docxLib) {
+        if (!docxLib || !window.AlloPacketZip || (typeof docxLib.buildVisualMathDocxAsync !== 'function' && typeof docxLib.buildVisualMathDocx !== 'function')) {
+          announce('Could not load the Word math handout builder. Load the page again.');
+          return false;
+        }
+        var stem = String((built && (built.plain || built.name)) || 'math-playlist').replace(/\.html$/i, '') || 'math-playlist';
+        var docxOpts = {
+          zip: window.AlloPacketZip,
+          filename: stem + '-math-companion.docx',
+          fontFamily: opts.font.docx,
+          pageSize: opts.pageSize,
+          bilingualLang: model.bilingualLang || '',
+          bilingualGlossary: model.bilingualGlossary || undefined,
+          win: window,
+          doc: document,
+        };
+        var p = typeof docxLib.buildVisualMathDocxAsync === 'function'
+          ? Promise.resolve(docxLib.buildVisualMathDocxAsync(model, docxOpts))
+          : Promise.resolve(docxLib.buildVisualMathDocx(model, docxOpts));
+        return p.then(function (res) {
+          if (res && res.bytes && docxLib.downloadDocx(res, window, document)) {
+            announce('Downloaded ' + (res.filename || docxOpts.filename) + '.');
+            return true;
+          }
+          announce('This browser could not save the math companion Word file.');
+          return false;
+        });
+      }).catch(function () {
+        announce('Could not create the math companion Word handout.');
+        return false;
+      }).then(function (ok) {
+        if (btn) btn.disabled = false;
+        return ok;
+      });
+    });
+  }
+
   function downloadPlaylistDocx(overrides) {
     var ready = built ? Promise.resolve(built) : Promise.resolve(buildNow());
     return ready.then(function () {
@@ -1708,6 +1978,27 @@
         });
         if (res && res.bytes) docxBytes = res.bytes;
       }
+      var mathDocxPromise = Promise.resolve(null);
+      if (docxLib && hasMathPlaylistStages(built)) {
+        var mathModel = buildMathCompanionDocxModel(built, overrides);
+        if (mathModel && (typeof docxLib.buildVisualMathDocxAsync === 'function' || typeof docxLib.buildVisualMathDocx === 'function')) {
+          var mOpts = {
+            zip: window.AlloPacketZip,
+            filename: '05-Math-Companion-Handout.docx',
+            fontFamily: opts.font.docx,
+            pageSize: opts.pageSize,
+            bilingualLang: mathModel.bilingualLang || '',
+            bilingualGlossary: mathModel.bilingualGlossary || undefined,
+            win: window,
+            doc: document,
+          };
+          mathDocxPromise = (typeof docxLib.buildVisualMathDocxAsync === 'function'
+            ? Promise.resolve(docxLib.buildVisualMathDocxAsync(mathModel, mOpts))
+            : Promise.resolve(docxLib.buildVisualMathDocx(mathModel, mOpts))
+          ).then(function (r) { return r && r.bytes ? r.bytes : null; }, function () { return null; });
+        }
+      }
+      return mathDocxPromise.then(function (mathDocxBytes) {
       var zip = window.AlloPacketZip.create();
       var enc = new TextEncoder();
       var bundleFiles = [
@@ -1726,6 +2017,10 @@
           zip.add('04-Unit-Teacher-Script.html', enc.encode(scriptHtml));
           bundleFiles.push({ name: '04-Unit-Teacher-Script.html', role: 'Teacher script', note: 'Direct Instruction Teacher launch guide (I do, we do, you do)' });
         }
+      }
+      if (mathDocxBytes) {
+        zip.add('05-Math-Companion-Handout.docx', mathDocxBytes);
+        bundleFiles.push({ name: '05-Math-Companion-Handout.docx', role: 'Editable Word math handout', note: 'Editable Word math companion worksheet with workspaces and Teacher Answer Key (.docx)' });
       }
       if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
         var plStages = (built && Array.isArray(built.stages) && built.stages.length) ? built.stages : (state && state.stages) || [];
@@ -1749,6 +2044,7 @@
       downloadBlob(new Blob(parts, { type: 'application/zip' }), zname);
       announce('Downloaded ' + zname + '.');
       return true;
+      });
     }).catch(function () {
       announce('Could not create the classroom bundle.');
       return false;
@@ -1764,6 +2060,8 @@
     lifeSkills: { file: 'packets_read_aloud_life_skills.js', key: 'life_skills', attr: 'data-ra-life' },
     sel: { file: 'packets_read_aloud_sel.js', key: 'sel', attr: 'data-ra-sel' },
     choice: { file: 'packets_read_aloud_choice.js', key: 'choice', attr: 'data-ra-choice' },
+    mathPlacement: { file: 'packets_read_aloud_math_secondary.js', key: 'math_secondary', attr: 'data-ra-math-sec' },
+    mathSecondary: { file: 'packets_read_aloud_math_secondary.js', key: 'math_secondary', attr: 'data-ra-math-sec' },
   };
   function isJsdomEnv() {
     return typeof navigator !== 'undefined' && /jsdom/i.test(String(navigator.userAgent || ''));
@@ -1813,6 +2111,19 @@
         if ((src === 'mathPlacement' || actSrc === 'mathPlacement' || /^(?:math_placement_|math_visual_)/.test(String(act || ''))) && !seen['packet_math_placement_builder.js'] && !window.AlloPacketMathPlacement) {
           seen['packet_math_placement_builder.js'] = true;
           tasks.push(loadLocalScript('packet_math_placement_builder.js', 'data-allo-math-placement', function () { return !!window.AlloPacketMathPlacement; }));
+        }
+        if ((src === 'mathSecondary' || actSrc === 'mathSecondary' || /^math_sec_/.test(String(act || ''))) && !seen['packet_math_secondary_builder.js'] && !window.AlloPacketMathSecondary) {
+          seen['packet_math_secondary_builder.js'] = true;
+          tasks.push(
+            loadLocalScript('packets_math_render.js', 'data-allo-math-render', function () { return !!window.AlloPacketMathRender; }).catch(function () {}).then(function () {
+              return loadLocalScript('packet_math_secondary_builder.js', 'data-allo-math-secondary', function () { return !!window.AlloPacketMathSecondary; });
+            })
+          );
+        }
+        if ((src === 'mathSecondary' || src === 'mathPlacement' || actSrc === 'mathSecondary' || actSrc === 'mathPlacement' || /^(?:math_sec_|math_placement_|math_visual_)/.test(String(act || ''))) && !seen['packets_read_aloud_math_secondary.js']) {
+          seen['packets_read_aloud_math_secondary.js'] = true;
+          var hasSecAudio = function () { return !!(window.AlloPacketReadAloudClips && window.AlloPacketReadAloudClips.math_secondary); };
+          if (!hasSecAudio()) tasks.push(loadLocalScript('packets_read_aloud_math_secondary.js', 'data-ra-math-sec', hasSecAudio).catch(function () {}));
         }
       });
     });
@@ -1945,6 +2256,7 @@
         qrPublicKey: qrKey,
         qrCrypto: window.AlloPacketQrCrypto,
         stationBilingual: bilingualMod,
+        mathRender: window.AlloPacketMathRender || null,
         learner: singleCode,
       });
       built = result;
@@ -2627,15 +2939,19 @@
 
   window.AlloPlaylistPrint = {
     WS_PRINT_FONTS: WS_PRINT_FONTS,
+    SECONDARY_MATH_UNITS_FALLBACK: SECONDARY_MATH_UNITS_FALLBACK,
     getPrintOpts: getPrintOpts,
     collectPlaylistWorkedExamples: collectPlaylistWorkedExamples,
     buildPrintablePassportHtml: buildPrintablePassportHtml,
     buildDocxPayload: buildPlaylistDocxPayload,
+    buildMathCompanionDocxModel: buildMathCompanionDocxModel,
+    hasMathPlaylistStages: hasMathPlaylistStages,
     playlistDiScriptState: playlistDiScriptState,
     playlistMathTeachHref: playlistMathTeachHref,
     playlistLessonBlockHref: playlistLessonBlockHref,
     playlistLitTeachAction: playlistLitTeachAction,
     downloadPlaylistDocx: downloadPlaylistDocx,
+    downloadMathPlaylistDocx: downloadMathPlaylistDocx,
     downloadClassroomBundle: downloadClassroomBundle,
     getState: function () { return state; }
   };

@@ -673,12 +673,17 @@
           rules.push(s + ' button{border-color:' + t.border + ';}');
         }
       });
+      rules.push('[data-reading-library="true"] :where(button,input,select,textarea,a,summary,[role="button"],[role="tab"]){touch-action:manipulation;}');
+      rules.push('@media (prefers-reduced-motion: reduce){[data-reading-library="true"],[data-reading-library="true"] *,[data-reading-library="true"] *::before,[data-reading-library="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}');
+      rules.push('@media (forced-colors: active){[data-reading-library="true"] [role="dialog"]{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}[data-reading-library="true"] :where(button,input,select,textarea){background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important;}[data-reading-library="true"] button:is([aria-pressed="true"],[aria-selected="true"]){forced-color-adjust:none;background:Highlight !important;color:HighlightText !important;border-color:Highlight !important;}[data-reading-library="true"] :focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important;}}');
+      rules.push('@media print{[data-reading-library="true"]{display:none !important;}}');
       var style = document.createElement('style');
       style.id = 'allo-reader-themes-css';
       style.textContent = rules.join('\n');
       document.head.appendChild(style);
     } catch (_) {}
   }
+  ensureReaderThemes();
   var READER_A11Y_FONT_IDS = ['opendyslexic', 'atkinson', 'lexend', 'andika'];
   function readerFontClass(prefFont) {
     // Reader-local pick wins; Default inherits any canonical app font
@@ -1476,7 +1481,8 @@
       e('div', { className: 'flex items-center justify-between gap-2 mb-1' },
         e('span', { className: 'font-bold text-indigo-700' }, d.word),
         e('button', {
-          className: 'text-slate-600 hover:text-slate-600 text-sm px-1',
+          type: 'button',
+          className: 'min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 text-sm',
           onClick: props.onClose,
           'aria-label': tr('readinglib_close', 'Close'),
         }, '✕')
@@ -1566,16 +1572,18 @@
     return e('div', { className: 'bg-amber-50 border border-amber-200 rounded-xl p-4 mt-3' },
       e('div', { className: 'flex items-center justify-between gap-2' },
         e('h4', { className: 'font-bold text-slate-800' }, '🎙️ ' + tr('readinglib_practice_title', 'Practice reading this book')),
-        e('button', { className: 'text-slate-500 hover:text-slate-700 text-sm', onClick: props.onClose, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
+        e('button', { type: 'button', className: 'min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 text-sm', onClick: props.onClose, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
       ),
       e('p', { className: 'text-xs text-slate-600 mt-1' },
         tr('readinglib_practice_hint', 'Read the whole book out loud, then stop the recording. An AI listens and estimates accuracy — it is practice feedback, not a test score, and nothing is saved.')),
       status === 'idle' ? e('button', {
-        className: 'mt-2 px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700',
+        type: 'button',
+        className: 'mt-2 min-h-11 px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1',
         onClick: start,
       }, tr('readinglib_start_recording', 'Start recording')) : null,
       status === 'recording' ? e('button', {
-        className: 'mt-2 px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 animate-pulse',
+        type: 'button',
+        className: 'mt-2 min-h-11 px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1 animate-pulse motion-reduce:animate-none',
         onClick: stop,
       }, '⏹ ' + tr('readinglib_stop_recording', 'Stop and check')) : null,
       status === 'processing' ? e('div', { className: 'mt-2 text-sm text-slate-600 italic' }, tr('readinglib_listening', 'Listening back…')) : null,
@@ -2786,15 +2794,15 @@
           }, '🧰 ' + tr('readinglib_tools', 'Reading tools') + ' ▾'),
           toolsOpen ? e('div', { className: 'absolute right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg p-1 z-20 min-w-[230px]', role: 'region', 'aria-label': tr('readinglib_panel_toolsOpen', 'Reading tools'), 'data-rl-reader-panel': true },
             window.AlloModules.FocusReaderOverlay ? e('button', {
-              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
+              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
               onClick: function () { setToolsOpen(false); stopAll(); setOverlay('focus'); },
             }, '⚡ ' + tr('readinglib_tool_focus', 'Focus / bionic reader')) : null,
             window.AlloModules.KaraokeReaderOverlay ? e('button', {
-              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
+              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
               onClick: function () { setToolsOpen(false); stopAll(); setOverlay('karaoke'); },
             }, '🎤 ' + tr('readinglib_tool_karaoke', 'Karaoke read-along')) : null,
             window.AlloModules.PerspectiveCrawlOverlay ? e('button', {
-              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
+              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-teal-50',
               onClick: function () { setToolsOpen(false); stopAll(); setOverlay('crawl'); },
             }, '🎬 ' + tr('readinglib_tool_crawl', 'Story crawl')) : null,
             longForm ? e('p', { className: 'px-3 py-1 text-xs text-slate-500' },
@@ -2814,7 +2822,7 @@
             e('p', { className: 'text-xs text-slate-500 px-1 pb-1' },
               tr('readinglib_translate_note', 'AI translation — instant, any language, but not publisher-reviewed and without word-by-word narration.')),
             txReady ? e('button', {
-              className: 'block w-full text-left px-2 py-1.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-purple-50',
+              className: 'block w-full text-start px-2 py-1.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-purple-50',
               onClick: function () { setTxMenuOpen(false); stopAll(); setTranslation(null); },
             }, '↩ ' + tr('readinglib_show_original', 'Show original') + ' (' + book.language + ')') : null,
             translation && translation.status === 'loading' ? e('div', { className: 'text-sm text-slate-500 italic px-2 py-1' },
@@ -2823,7 +2831,7 @@
               GAP_LANGS.filter(function (l) { return !txReady || l !== translation.language; }).map(function (l) {
                 return e('button', {
                   key: l, role: 'menuitem',
-                  className: 'block w-full text-left px-2 py-1 rounded-lg text-sm text-slate-700 hover:bg-purple-50',
+                  className: 'block w-full text-start px-2 py-1 rounded-lg text-sm text-slate-700 hover:bg-purple-50',
                   onClick: function () { translateBook(l); },
                 }, l);
               })
@@ -2906,13 +2914,13 @@
             genTypes.map(function (g) {
               return e('button', {
                 key: g.type, role: 'menuitem',
-                className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
+                className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
                 onClick: function () { generate(g.type, g.label); },
               }, g.label);
             }),
             e('div', { className: 'border-t border-slate-100 my-1' }),
             e('button', {
-              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
+              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
               title: tr('readinglib_open_as_doc_hint', 'Loads the book text into the Source panel so any tool can use it'),
               onClick: openAsDocument,
             }, tr('readinglib_open_as_doc', 'Use as source text…')),
@@ -2923,7 +2931,7 @@
             // like save-to-lesson; hidden when the host doesn't wire it
             // (Canvas load order, older hosts).
             (props.isTeacherMode && typeof props.onOpenInDocBuilder === 'function' && !isCardContent(book)) ? e('button', {
-              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
+              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
               title: tr('readinglib_docbuilder_hint', 'Turn this selection into an editable, exportable handout in the Document Builder'),
               onClick: function () {
                 setGenOpen(false);
@@ -2944,12 +2952,12 @@
               },
             }, '📄 ' + tr('readinglib_open_docbuilder', 'Open in Document Builder…')) : null,
             !isCardContent(book) ? e('button', {
-              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
+              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
               title: tr('readinglib_print_hint', 'Open a clean, printable copy of the whole book'),
               onClick: printBook,
             }, '🖨 ' + tr('readinglib_print', 'Print…')) : null,
             !isCardContent(book) ? e('button', {
-              className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
+              className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50',
               title: tr('readinglib_download_hint', 'Save the book text as a plain-text file'),
               onClick: downloadText,
             }, '⤓ ' + tr('readinglib_download_txt', 'Download text (.txt)')) : null
@@ -2967,9 +2975,9 @@
           genOpen ? e('div', { className: 'absolute right-0 top-full mt-1 w-56 bg-white rounded-xl shadow-xl border border-slate-200 p-1 z-20', role: 'region', 'aria-label': tr('readinglib_export', 'Export'), 'data-rl-reader-panel': true },
             e('div', { className: 'px-3 py-2 text-xs text-slate-600 bg-slate-50 rounded-lg mb-1' },
               tr('readinglib_openstax_ai_off', 'OpenStax AI handoffs are off; non-AI accessibility and export remain available.')),
-            e('button', { className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50', onClick: printBook },
+            e('button', { className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50', onClick: printBook },
               '🖨 ' + tr('readinglib_print', 'Print…')),
-            e('button', { className: 'block w-full text-left px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50', onClick: downloadText },
+            e('button', { className: 'block w-full text-start px-3 py-1.5 rounded-lg text-sm text-slate-700 hover:bg-indigo-50', onClick: downloadText },
               '⤓ ' + tr('readinglib_download_txt', 'Download text (.txt)'))
           ) : null
         ),
@@ -3043,7 +3051,7 @@
           );
         };
         return e('div', {
-          className: 'allo-docsuite fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-3',
+          className: 'no-print print:hidden allo-docsuite fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-3',
           onClick: function (ev) { if (ev.target === ev.currentTarget) setSourcePickerOpen(false); },
         },
           e('div', {
@@ -3069,7 +3077,7 @@
             ),
             e('p', { className: 'text-xs text-slate-600 py-2' },
               tr('readinglib_source_picker_prompt', 'Choose how much of this reading to load into the Source panel:')),
-            e('div', { className: 'space-y-2 overflow-y-auto flex-1 min-h-0 pr-0.5' },
+            e('div', { className: 'space-y-2 overflow-y-auto flex-1 min-h-0 pe-0.5' },
               optionCard(
                 'whole',
                 tr('readinglib_picker_all_pages', 'All pages') + ' (' + totalPages + ')',
@@ -3146,7 +3154,7 @@
       // the fixed backdrop keeps host dark-theme rules applying (see docsuite
       // theme-reactivity convention for overlays outside the main modal).
       wordsOpen ? e('div', {
-        className: 'allo-docsuite fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-3',
+        className: 'no-print print:hidden allo-docsuite fixed inset-0 z-[70] bg-black/40 flex items-center justify-center p-3',
         onClick: function (ev) { if (ev.target === ev.currentTarget) setWordsOpen(false); },
       },
         e('div', {
@@ -3670,7 +3678,7 @@
       .filter(function (s, i, arr) { return s && arr.indexOf(s) === i; })
       .slice(0, 3);
     return e('button', {
-      className: 'relative w-full h-full min-w-0 text-left bg-white border border-slate-200 rounded-2xl p-3 hover:border-indigo-300 hover:shadow-md transition-shadow flex flex-col gap-2 ' +
+      className: 'relative w-full h-full min-w-0 text-start bg-white border border-slate-200 rounded-2xl p-3 hover:border-indigo-300 hover:shadow-md transition-shadow flex flex-col gap-2 ' +
         (busy ? 'opacity-70 pointer-events-none' : ''),
       onClick: function () { props.onOpen(b); },
       disabled: busy,
@@ -3734,7 +3742,7 @@
   }
 
   function collectionButtonClass(collection, available) {
-    var base = 'text-left rounded-2xl border p-4 transition-shadow flex flex-col gap-2 min-h-[168px] ';
+    var base = 'text-start rounded-2xl border p-4 transition-shadow flex flex-col gap-2 min-h-[168px] ';
     if (!available) return base + 'bg-slate-50 border-slate-200 text-slate-500 opacity-80 cursor-not-allowed';
     if (collection.accent === 'emerald') return base + 'bg-emerald-50 border-emerald-200 hover:border-emerald-400 hover:shadow-md';
     if (collection.accent === 'sky') return base + 'bg-sky-50 border-sky-200 hover:border-sky-400 hover:shadow-md';
@@ -4068,9 +4076,9 @@
       },
         e('div', { className: 'flex items-center justify-between gap-2 mb-1' },
           e('h3', { className: 'font-extrabold text-slate-800' }, '🔎 ' + tr('readinglib_find_more_title', 'Find more public-domain books')),
-          e('button', { className: 'text-slate-600 hover:text-slate-600 px-1', onClick: props.onClose, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
+          e('button', { type: 'button', className: 'min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600', onClick: props.onClose, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
         ),
-        e('p', { className: 'text-xs text-slate-500 mb-2' },
+        e('p', { className: 'text-xs text-slate-600 mb-2' },
           tr('readinglib_find_more_note', 'Search Project Gutenberg (75,000+ public-domain books). Open any at the source now; request the ones you want added to this library and share the list with your AlloFlow maintainer.')),
         e('div', { className: 'flex gap-2' },
           e('input', {
@@ -4223,7 +4231,7 @@
         ),
         e('p', { className: 'mt-2 text-xs text-indigo-950/75' }, tr('readinglib_set_rights_note', 'Only title, order, source, and licence metadata are saved; the set does not copy protected text.'))
       ),
-      e('ol', { className: 'flex-1 min-h-0 overflow-y-auto space-y-2 pr-1', 'aria-label': tr('readinglib_set_order', 'Reading set order') },
+      e('ol', { className: 'flex-1 min-h-0 overflow-y-auto space-y-2 pe-1', 'aria-label': tr('readinglib_set_order', 'Reading set order') },
         refs.map(function (ref, index) {
           var local = available.indexOf(ref.slug) !== -1;
           return e('li', { key: 'sequence-' + ref.slug, className: 'flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3' },
@@ -4846,7 +4854,7 @@
           ),
           e('button', {
             type: 'button',
-            className: 'flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm font-semibold text-left ' +
+            className: 'flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm font-semibold text-start ' +
               (moreFiltersOpen ? 'bg-slate-100 text-slate-800 border-slate-300' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'),
             onClick: function () { setMoreFiltersOpen(!moreFiltersOpen); },
             'aria-expanded': moreFiltersOpen,
@@ -4918,14 +4926,14 @@
             e('option', { value: 'language' }, tr('readinglib_sort_language', 'Language'))
           ),
           e('button', {
-            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-left ' +
+            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-start ' +
               (filters.audio ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'),
             onClick: function () { setFilters(Object.assign({}, filters, { audio: !filters.audio })); },
             'aria-pressed': filters.audio,
           }, '🔊 ' + tr('readinglib_narrated_only', 'Narrated only')),
           // Hide link-out source cards so only in-app readable texts remain.
           hasCards ? e('button', {
-            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-left ' +
+            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-start ' +
               (filters.fullOnly ? 'bg-sky-700 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'),
             onClick: function () { setFilters(Object.assign({}, filters, { fullOnly: !filters.fullOnly })); },
             'aria-pressed': filters.fullOnly,
@@ -4934,7 +4942,7 @@
           // Widen a search to the whole library (books on other shelves are
           // otherwise invisible from inside one collection).
           e('button', {
-            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-left ' +
+            className: 'rounded-lg border px-3 py-2 text-sm font-semibold text-start ' +
               (filters.searchAll ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'),
             onClick: function () { setFilters(Object.assign({}, filters, { searchAll: !filters.searchAll })); },
             'aria-pressed': filters.searchAll,
@@ -5029,7 +5037,7 @@
           className: 'flex flex-wrap items-center gap-1.5 pb-3',
           'data-testid': 'home-languages',
         },
-          e('span', { className: 'text-[12px] font-semibold text-slate-500 mr-0.5' }, '🌍 ' + tr('readinglib_home_languages', 'Home languages:')),
+          e('span', { className: 'text-xs font-semibold text-slate-600 me-0.5' }, '🌍 ' + tr('readinglib_home_languages', 'Home languages:')),
           e('button', {
             className: 'px-2.5 py-1 rounded-full text-[12px] font-semibold border ' +
               (!filters.language ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'),
@@ -5152,7 +5160,8 @@
     }
 
     return e('div', {
-      className: 'allo-docsuite fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-0',
+      'data-reading-library': 'true',
+      className: 'no-print print:hidden allo-docsuite fixed inset-0 z-[60] bg-black/40 flex items-center justify-center p-0',
       role: 'presentation',
       onMouseDown: function (ev) { if (ev.target === ev.currentTarget && props.onClose) props.onClose(); },
     },
@@ -5205,13 +5214,13 @@
         }) : null,
         // Teacher explainer: the three ways to get books in any language.
         optionsOpen ? e('div', {
-          className: 'absolute inset-0 z-30 bg-black/30 flex items-center justify-center p-4 rounded-2xl',
+          className: 'no-print print:hidden absolute inset-0 z-30 bg-black/30 flex items-center justify-center p-4 rounded-2xl',
           onMouseDown: function (ev) { if (ev.target === ev.currentTarget) setOptionsOpen(false); },
         },
           e('div', { className: 'bg-white rounded-2xl shadow-2xl max-w-lg w-full p-4 max-h-full overflow-y-auto', role: 'dialog', 'aria-modal': 'true', 'aria-label': tr('readinglib_lang_options', 'Language options') },
             e('div', { className: 'flex items-center justify-between gap-2 mb-2' },
               e('h3', { className: 'font-extrabold text-slate-800' }, '🌍 ' + tr('readinglib_lang_options_title', 'Getting books in any language')),
-              e('button', { className: 'text-slate-600 hover:text-slate-600 px-1', onClick: function () { setOptionsOpen(false); }, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
+              e('button', { type: 'button', className: 'min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600', onClick: function () { setOptionsOpen(false); }, 'aria-label': tr('readinglib_close', 'Close') }, '✕')
             ),
             e('div', { className: 'space-y-3 text-sm text-slate-700' },
               e('div', { className: 'border border-emerald-200 bg-emerald-50 rounded-xl p-3' },

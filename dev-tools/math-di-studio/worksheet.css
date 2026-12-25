@@ -19,6 +19,15 @@
 .ws-copy .ws-pick span{min-width:0}
 .ws-copy .ws-number-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7em),1fr));column-gap:.65em}
 .ws-copy .ws-mat{width:min(100%,290px);margin:6px auto 0;height:64px}
+.ws-copy .ws-mat.ws-sec-mat{width:100%;max-width:440px;height:auto;margin:.45em auto .15em;color:#173933;font-size:.93em}
+.ws-sec-table{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.ws-sec-table th,.ws-sec-table td{border:1px solid #668b7e;padding:.3em .45em;text-align:left;vertical-align:middle}
+.ws-sec-table thead th{background:#e4f1eb;color:#16423a;font-weight:700;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.ws-sec-table .ws-sec-given th,.ws-sec-table .ws-sec-given td{background:#f5faf7;font-weight:650;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.ws-sec-table input[type=text]{display:block;min-height:32px;border:none;width:100%;padding:0;margin:0;background:transparent}
+.ws-sec-check{margin-top:.35em;font-size:.9em;color:#284d47;font-weight:500}
+.ws-copy .ws-mat.ws-coord-mat{width:min(100%,224px);height:auto;display:block;margin:.4em auto .15em}
+.ws-dec-mat th.ws-dec-dot,.ws-dec-mat td.ws-dec-dot{width:1.4em;padding-inline:0;font-weight:800;text-align:center}
 .ws-copy .ws-mat.ws-unknown{height:auto;width:min(100%,286px);forced-color-adjust:none}
 .ws-copy .ws-strips,.ws-copy .ws-mat.ws-strips{min-width:0;width:100%;max-width:420px;height:auto;margin:.4em auto .1em;font:500 .93em/1.35 system-ui,sans-serif;color:#173f39}
 .ws-copy .ws-strips svg{width:100%;height:auto;display:block;background:white;forced-color-adjust:none;margin:0 auto}
@@ -171,6 +180,11 @@
  .ws-copy .ws-art{height:27mm}
  .ws-copy .ws-art.ws-column-example{height:38mm}
  .ws-copy .ws-mat{margin-top:1mm;height:14mm}
+ .ws-copy .ws-mat.ws-sec-mat{height:auto;margin-block:1.5mm;max-width:none}
+ .ws-sec-table th,.ws-sec-table td{padding:1.2mm 2mm;font-size:10pt}
+ .ws-sec-table input[type=text]{min-height:5.5mm}
+ .ws-sec-check{margin-top:1.2mm;font-size:9.5pt}
+ .ws-copy .ws-mat.ws-coord-mat{width:44mm;height:44mm;margin-block:1.5mm}
  .ws-copy .ws-mat.ws-strips{height:auto;margin-top:1mm}
  .ws-copy .ws-strips svg{max-height:27mm}
  .ws-copy .ws-tight .ws-strips{display:flex;align-items:center;gap:3mm;max-width:none}

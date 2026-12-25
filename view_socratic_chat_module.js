@@ -76,7 +76,8 @@ function _ensureSocraticChatA11yCss() {
     '  :is(.theme-contrast, [data-reading-theme="highContrast"]) [data-socratic-chat="true"][data-socratic-chat="true"] button:disabled :where(span, svg) { color: #cbd5e1 !important; }',
     "}",
     '@media (forced-colors: active) { [data-socratic-chat="true"] { border: 1px solid CanvasText !important; } [data-socratic-chat="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-    '@media (prefers-reduced-motion: reduce) { [data-socratic-chat="true"], [data-socratic-chat="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }'
+    '@media (prefers-reduced-motion: reduce) { [data-socratic-chat="true"], [data-socratic-chat="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media print { [data-socratic-chat="true"] { display: none !important; } }'
   ].join("\n");
   document.head.appendChild(style);
 }

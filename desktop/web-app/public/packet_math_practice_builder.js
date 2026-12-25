@@ -227,12 +227,23 @@
       if (!lhs || lhs.length > 40 || !ans) return null;
       return { word: lhs, answer: ans, allowExtended: true };
     }
-    // 2. Simple 1-step equations without pipe: "x + 7 = 15", "x - 4 = 9", "3x = 24", "7 * __ = 56"
+    // 2. Simple 1-step equations without pipe: "x + 7 = 15", "7 + x = 15", "x - 4 = 9", "15 - x = 8", "3x = 24", "x / 4 = 6", "7 * __ = 56"
     var eqM = /^([a-z]|_{2,})\s*([+\-\u2212])\s*(\d+(?:\.\d+)?)\s*=\s*([-\u2212]?\d+(?:\.\d+)?)$/i.exec(clean);
     if (eqM) {
       var eop = eqM[2] === '+' ? '+' : '-', eb = Number(eqM[3]), er = Number(eqM[4].replace('\u2212', '-'));
       var eAns = eop === '+' ? er - eb : er + eb;
       if (isFinite(eAns)) return { word: formatExtendedExpr(clean), answer: String(Math.round(eAns * 1e6) / 1e6), allowExtended: true };
+    }
+    var revEqM = /^([-\u2212]?\d+(?:\.\d+)?)\s*([+\-\u2212])\s*([a-z]|_{2,})\s*=\s*([-\u2212]?\d+(?:\.\d+)?)$/i.exec(clean);
+    if (revEqM) {
+      var rop = revEqM[2] === '+' ? '+' : '-', ra = Number(revEqM[1].replace('\u2212', '-')), rr = Number(revEqM[4].replace('\u2212', '-'));
+      var rAns = rop === '+' ? rr - ra : ra - rr;
+      if (isFinite(rAns)) return { word: formatExtendedExpr(clean), answer: String(Math.round(rAns * 1e6) / 1e6), allowExtended: true };
+    }
+    var divEqM = /^([a-z]|_{2,})\s*[/\u00F7:]\s*([-\u2212]?\d+(?:\.\d+)?)\s*=\s*([-\u2212]?\d+(?:\.\d+)?)$/i.exec(clean);
+    if (divEqM) {
+      var da = Number(divEqM[2].replace('\u2212', '-')), dr = Number(divEqM[3].replace('\u2212', '-'));
+      if (da !== 0 && isFinite(dr * da)) return { word: formatExtendedExpr(clean), answer: String(Math.round(dr * da * 1e6) / 1e6), allowExtended: true };
     }
     var coefM = /^([-\u2212]?\d+)\s*\*?\s*([a-z])\s*=\s*([-\u2212]?\d+)$/i.exec(clean);
     if (coefM) {
@@ -243,6 +254,19 @@
     if (blankMulM) {
       var bmA = Number(blankMulM[1]), bmR = Number(blankMulM[2]);
       if (bmA > 0 && bmR % bmA === 0) return { word: bmA + ' \u00D7 __ = ' + bmR, answer: String(bmR / bmA), allowExtended: true };
+    }
+    var blankMulRevM = /^_{2,}\s*[xX*\u00D7]\s*(\d+)\s*=\s*(\d+)$/.exec(clean);
+    if (blankMulRevM) {
+      var bmrB = Number(blankMulRevM[1]), bmrR = Number(blankMulRevM[2]);
+      if (bmrB > 0 && bmrR % bmrB === 0) return { word: '__ \u00D7 ' + bmrB + ' = ' + bmrR, answer: String(bmrR / bmrB), allowExtended: true };
+    }
+    var powM = /^(\d+)\s*\^\s*([0-6])$/.exec(clean);
+    if (powM) {
+      var pb = Number(powM[1]), pe = Number(powM[2]);
+      if (pb <= 20) {
+        var pv = Math.pow(pb, pe);
+        if (Number.isSafeInteger(pv) && pv <= 99999999) return { word: pb + '^' + pe, answer: String(pv), allowExtended: true };
+      }
     }
     // 3. Fraction binary arithmetic: "1/2 + 1/4", "3/4 - 1/4", "2/3 * 3/4", "3/4 / 1/2"
     var frM = /^([-\u2212]?\d+)\/([1-9]\d*)\s*([+\-\u2212\u00D7xX*\u00F7/])\s*([-\u2212]?\d+)\/([1-9]\d*)$/.exec(clean);
@@ -611,17 +635,30 @@
     }
     return other;
   }
-  // lesson.teachFacts: { rows: [{ a, b, op, also? }], by: { cardId: rowIndex } }, one row per fact of the file.
+  function extendedKindOf(f) {
+    if (!f || !f.allowExtended) return '';
+    var w = text(f.word), a = text(f.answer);
+    if (/=|__|[a-z]/i.test(w)) return 'equation';
+    if (/\d\s*\/\s*\d/.test(w) || /\d\s*\/\s*\d/.test(a)) return 'fraction';
+    if (/\d\.\d|\.\d/.test(w) || /\d\.\d|\.\d/.test(a)) return 'decimal';
+    if (/^\s*[-\u2212]|\(\s*[-\u2212]/.test(w) || /^\s*[-\u2212]/.test(a)) return 'signed';
+    return 'multi';
+  }
+  // lesson.teachFacts: { rows: [{ a, b, op, also? } | { ext: true, kind, word, answer }], by: { cardId: rowIndex } }, one row per fact of the file.
   function teachFactsFor(cards, items, loader, allowFamily) {
     var inFile = Object.create(null), at = Object.create(null), rows = [], by = {};
     cards.forEach(function (card) { inFile[keyOf(card.fact)] = true; });
     cards.forEach(function (card, i) {
       var f = card.fact, k = keyOf(f);
-      if (f.allowExtended) return;
       if (at[k] === undefined) {
-        var row = { a: f.a, b: f.b, op: f.op };
-        var other = goesWith(f, inFile, allowFamily);
-        if (other) { try { var w = factWord(other, loader); row.also = { word: w.word, answer: w.answer }; } catch (_) {} }
+        var row;
+        if (f.allowExtended) {
+          row = { ext: true, kind: extendedKindOf(f), word: text(f.word), answer: text(f.answer) };
+        } else {
+          row = { a: f.a, b: f.b, op: f.op };
+          var other = goesWith(f, inFile, allowFamily);
+          if (other) { try { var w = factWord(other, loader); row.also = { word: w.word, answer: w.answer }; } catch (_) {} }
+        }
         at[k] = rows.length;
         rows.push(row);
       }

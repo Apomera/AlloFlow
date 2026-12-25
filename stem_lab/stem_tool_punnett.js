@@ -6556,8 +6556,8 @@ window.StemLab = window.StemLab || {
                     !isContrastNow && h('circle', { cx: qLast[0], cy: qLast[1], r: 7.5, fill: '#b45309', opacity: 0.24, className: 'pun-beacon pun-motion-deco', style: { animationDelay: '0.9s' } }),
                     h('circle', { cx: qLast[0], cy: qLast[1], r: 3.6, fill: '#b45309', stroke: '#ffffff', strokeWidth: 1.4 }),
                     // Labels
-                    h('text', { x: 328, textAnchor: 'end', y: Math.max(12, 136 - popHistory[popHistory.length - 1] * 124), style: { fontSize: '11px', fontWeight: 'bold', fill: '#15803d' } }, 'p'),
-                    h('text', { x: 328, textAnchor: 'end', y: Math.max(20, 144 - (1 - popHistory[popHistory.length - 1]) * 124), style: { fontSize: '11px', fontWeight: 'bold', fill: '#b45309' } }, 'q')
+                    h('text', { x: 328, textAnchor: 'end', y: Math.max(12, 136 - popHistory[popHistory.length - 1] * 124), style: { fontSize: '0.75rem', fontWeight: 'bold', fill: '#15803d' } }, 'p'),
+                    h('text', { x: 328, textAnchor: 'end', y: Math.max(20, 144 - (1 - popHistory[popHistory.length - 1]) * 124), style: { fontSize: '0.75rem', fontWeight: 'bold', fill: '#b45309' } }, 'q')
                   );
                 })(),
                 h('p', { className: 'text-[0.6875rem] text-slate-600 mt-1 text-center' },

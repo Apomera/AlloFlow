@@ -1201,6 +1201,15 @@
       }
     }
 
+    function mountMath(el, expr) {
+      if (!el) return;
+      if (CORE && typeof CORE.mountStudioMath === 'function') {
+        CORE.mountStudioMath(doc, el, expr, langSel ? langSel.value : '');
+      } else {
+        el.textContent = String(expr == null ? '' : expr);
+      }
+    }
+
     function renderLive() {
       if (!session) return;
       if (session.done()) { finishSession(); return; }
@@ -1215,7 +1224,7 @@
       $('tm-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
       $('tm-tag').textContent = item.isTransfer && ph === 'check' ? 'Near-transfer check'
         : (independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : prob.tag));
-      $('tm-task-text').textContent = prob.taskText;
+      mountMath($('tm-task-text'), prob.taskText);
 
       var ansBox = $('tm-ans-box');
       ansBox.textContent = rev ? prob.answerText : '?';
@@ -1283,7 +1292,7 @@
         $('tm-step-label').textContent = 'Correction · Fix a clock or elapsed-time error right away';
         $('tm-prompt').textContent = 'Walk through the hour zone or each friendly-hour jump together.';
         $('tm-fix-proof').textContent = prob.proof;
-        $('tm-fix-answer').textContent = prob.taskText + ' ' + prob.answerText;
+        mountMath($('tm-fix-answer'), prob.taskText + ' ' + prob.answerText);
         $('tm-next-phase').hidden = true; $('tm-reveal').hidden = true;
         $('tm-got-it').hidden = true; $('tm-not-yet').hidden = true;
         $('tm-save-group-turn').hidden = true;
@@ -1375,6 +1384,41 @@
     }
     $('tm-print-sheet').addEventListener('click', function () { downloadSheet(null, $('tm-setup-status')); });
     $('tm-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('tm-done-status')); });
+    function downloadDocx(list, statusEl) {
+      var entries = list && list.length ? list : parseTimeLines($('tm-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioVisualDocx !== 'function') {
+        if (statusEl) statusEl.textContent = 'Word (.docx) export is unavailable on this page.';
+        return;
+      }
+      CORE.downloadStudioVisualDocx({
+        doc: doc,
+        win: win,
+        studioKey: 'tm',
+        studioLabel: 'Analog Clocks & Elapsed Time',
+        title: activeTitle,
+        learners: $('tm-learner') ? $('tm-learner').value : '',
+        homeLang: langSel ? String(langSel.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        workspaceType: 'number_line',
+        directions: 'Check the hour zone first (60 minutes = 1 hour), then use friendly jumps to the :00 hour on the number line.',
+        bigIdea: 'Clocks regroup at 60 minutes per hour, and elapsed time bridges smoothly across friendly :00 hours.',
+        items: entries.map(function (p) {
+          return {
+            prompt: p.taskText,
+            expression: p.raw,
+            answer: p.answerText,
+            note: p.proof,
+            svg: buildClockElapsedSvgString(p),
+            imageAlt: 'Analog clock visual for ' + p.taskText,
+            workspaceType: p.mode === 'tell' ? 'box' : 'number_line'
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('tm-download-docx')) $('tm-download-docx').addEventListener('click', function () { downloadDocx(null, $('tm-setup-status')); });
+    if ($('tm-done-docx')) $('tm-done-docx').addEventListener('click', function () { downloadDocx(lastSummary && lastSummary.taughtEntries, $('tm-done-status')); });
     function downloadVisualPractice(list, statusEl) {
       var entries = list && list.length ? list : parseTimeLines($('tm-problems').value);
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
@@ -1415,6 +1459,45 @@
       var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
         ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
       downloadVisualPractice(missed || (lastSummary && lastSummary.taughtEntries), $('tm-done-status'));
+    });
+    function downloadQuickCheck(list, statusEl) {
+      var entries = list && list.length ? list : parseTimeLines($('tm-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioQuickCheck !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline Student Exit Check builder is unavailable on this page.';
+        return;
+      }
+      var langCode = langSel ? String(langSel.value || '') : '';
+      return CORE.downloadStudioQuickCheck({
+        doc: doc,
+        win: win,
+        prefix: 'tm',
+        studioTitle: 'Analog Clocks & Elapsed Time',
+        title: activeTitle + ' — Student Exit Check',
+        maxItems: 5,
+        learners: parseLearnerCodes($('tm-learner') ? $('tm-learner').value : ''),
+        homeLang: langCode,
+        stationBilingual: win.AlloPacketStationBilingual,
+        mathRender: win.AlloPacketMathRender,
+        items: entries.slice(0, 5).map(function (p, i) {
+          return {
+            id: 'tm-chk-' + (i + 1),
+            prompt: p.taskText,
+            word: p.raw,
+            target: p.answerText,
+            answerKind: p.mode === 'diff' ? 'text' : 'time',
+            svgPrompt: buildClockElapsedSvgString(p),
+            tag: p.tag
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('tm-exit-check')) $('tm-exit-check').addEventListener('click', function () { downloadQuickCheck(null, $('tm-setup-status')); });
+    if ($('tm-done-exit-check')) $('tm-done-exit-check').addEventListener('click', function () {
+      var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
+        ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
+      downloadQuickCheck(missed || (lastSummary && lastSummary.taughtEntries), $('tm-done-status'));
     });
     if ($('tm-done-family-note')) {
       $('tm-done-family-note').addEventListener('click', function () {

@@ -584,10 +584,15 @@
       "@keyframes da-pop { 0% { transform:scale(0.96); } 50% { transform:scale(1.04); } 100% { transform:scale(1); } }",
       ".da-fade-in { animation: da-fade-in 280ms ease-out; }",
       ".da-pop { animation: da-pop 320ms ease-out; }",
-      // Token sets: light is the default; the shell's theme class flips them.
+      // Token sets: light is the default; the shell's theme class (or host root theme attribute) flips them.
       ".da-shell, .da-root { " + daBuildTokenCss(0) + " }",
-      ".da-shell.da-theme-dark, .da-shell.da-theme-dark .da-root { " + daBuildTokenCss(1) + " }",
-      ".da-shell.da-theme-contrast, .da-shell.da-theme-contrast .da-root { " + daBuildTokenCss(2) + " }",
+      "@media screen {",
+      "  html[data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) .da-shell, html[data-reading-theme]:not([data-reading-theme=\"\"]):not([data-reading-theme=\"default\"]):not([data-reading-theme=\"dark\"]):not([data-reading-theme=\"highContrast\"]) .da-root { --da-page: var(--allo-rt-bg, #faf5eb); --da-surface: var(--allo-rt-surface, #faf5eb); --da-surface-2: var(--allo-rt-surface-raised, #f4ead1); --da-surface-3: var(--allo-rt-surface-raised, #efe2c4); --da-ink: var(--allo-rt-fg, #1f2937); --da-ink-2: var(--allo-rt-fg, #1f2937); --da-ink-3: var(--allo-rt-fg, #334155); --da-border: var(--allo-rt-border, #cbd5e1); --da-border-2: var(--allo-rt-border, #94a3b8); }",
+      "  .da-shell.da-theme-dark, .da-shell.da-theme-dark .da-root, :is(html.dark, html.theme-dark, html[data-reading-theme=\"dark\"]) .da-shell, :is(html.dark, html.theme-dark, html[data-reading-theme=\"dark\"]) .da-root { " + daBuildTokenCss(1) + " }",
+      "  .da-shell.da-theme-contrast, .da-shell.da-theme-contrast .da-root, :is(html.theme-contrast, html[data-reading-theme=\"highContrast\"]) .da-shell, :is(html.theme-contrast, html[data-reading-theme=\"highContrast\"]) .da-root { " + daBuildTokenCss(2) + " }",
+      "  :is(html.dark, html.theme-dark, html[data-reading-theme=\"dark\"]) .da-shell { color-scheme: dark; }",
+      "  :is(html.theme-contrast, html[data-reading-theme=\"highContrast\"]) .da-shell { outline: 2px solid #ffff00; color-scheme: dark; }",
+      "}",
       // The shell paints the page surface (the host wraps the module in a
       // hardcoded white card; radius matches the host's rounded-2xl).
       // color-scheme keys the UA's native widgets (scrollbars, checkboxes,
@@ -605,7 +610,7 @@
       // not just buttons. Token flips per theme so it stays ≥3:1 on all surfaces.
       ".da-shell:focus-visible, .da-root button:focus-visible, .da-root a:focus-visible, .da-root input:focus-visible, .da-root select:focus-visible, .da-root textarea:focus-visible, .da-root summary:focus-visible, .da-root [tabindex]:focus-visible { outline: 3px solid var(--da-focus); outline-offset: 2px; }",
       // WCAG 2.5.8 — minimum target size for the small icon/chip buttons.
-      ".da-root button { min-height: 24px; min-width: 24px; }",
+      ":where(.da-root button) { min-height: 24px; min-width: 24px; }",
       ".da-card { background: var(--da-surface); border: 1px solid var(--da-border); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }",
       ".da-ladder-step { padding: 10px 12px; border: 1px solid var(--da-border); border-radius: 10px; background: var(--da-surface-2); transition: border-color 200ms ease, background 200ms ease; }",
       ".da-ladder-step.used { background: var(--da-amber-tint-2); border-color: var(--da-amber-border); }",
@@ -615,6 +620,7 @@
       "@media (forced-colors: active) {",
       "  .da-card, .da-ladder-step { border: 1px solid CanvasText; }",
       "  .da-root button { border: 1px solid ButtonText; }",
+      "  .da-root button:is([aria-pressed='true'], [aria-selected='true']) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; }",
       "  .da-shell:focus-visible, .da-root button:focus-visible, .da-root a:focus-visible, .da-root input:focus-visible, .da-root select:focus-visible, .da-root textarea:focus-visible, .da-root summary:focus-visible, .da-root [tabindex]:focus-visible { outline: 3px solid Highlight; }",
       "}",
       // Phase E — Print packet styles
@@ -627,7 +633,7 @@
       // Re-pin every theme token to its LIGHT value so packets, family
       // letters, and handoffs print dark-on-white even from dark/contrast.
       "  .da-shell, .da-shell.da-theme-dark, .da-shell.da-theme-contrast, .da-root { " + daBuildTokenCss(0) + " }",
-      "  body * { visibility: hidden !important; }",
+      "  :where(body:has(.da-print-packet, .da-family-letter, .da-teacher-handoff-print), body[data-da-print-mode]) * { visibility: hidden !important; }",
       "  .da-print-packet, .da-print-packet * { visibility: visible !important; }",
       "  .da-print-packet { display: block !important; position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; padding: 20px; }",
       "  .da-print-packet h1, .da-print-packet h2, .da-print-packet h3 { color: #000 !important; }",
@@ -637,7 +643,7 @@
       "  .da-print-meta { font-size: 9pt; color: #444; font-style: italic; }",
       "  .da-print-stat { display: inline-block; padding: 4px 8px; border: 1px solid #999; border-radius: 4px; margin: 2px 4px 2px 0; font-size: 9pt; }",
       "  .da-print-table { width: 100%; border-collapse: collapse; font-size: 9pt; }",
-      "  .da-print-table th, .da-print-table td { border: 1px solid #999; padding: 3px 6px; text-align: left; }",
+      "  .da-print-table th, .da-print-table td { border: 1px solid #999; padding: 3px 6px; text-align: start; }",
       "  .da-print-table th { background: #eee; font-weight: 700; }",
       // Phase S — Family letter print mode (toggled via body[data-da-print-mode='family-letter'])
       "  body[data-da-print-mode='family-letter'] .da-print-packet, body[data-da-print-mode='family-letter'] .da-print-packet * { visibility: hidden !important; }",
@@ -658,7 +664,7 @@
       "  body[data-da-print-mode='teacher-handoff'] .da-teacher-handoff-print h3 { font-size: 10pt; margin: 6pt 0 2pt; color: #000 !important; }",
       "  body[data-da-print-mode='teacher-handoff'] .da-teacher-handoff-print p, body[data-da-print-mode='teacher-handoff'] .da-teacher-handoff-print li { margin: 0 0 4pt; color: #000 !important; }",
       "  body[data-da-print-mode='teacher-handoff'] .da-teacher-handoff-print ol, body[data-da-print-mode='teacher-handoff'] .da-teacher-handoff-print ul { margin: 2pt 0 4pt 18pt; }",
-      "  body[data-da-print-mode='teacher-handoff'] .da-teacher-handoff-print .da-th-redflag { background: #f5f5f5; padding: 6pt 8pt; border-left: 2pt solid #000; }",
+      "  body[data-da-print-mode='teacher-handoff'] .da-teacher-handoff-print .da-th-redflag { background: #f5f5f5; padding: 6pt 8pt; border-inline-start: 2pt solid #000; }",
       "}"
     ].join("\n");
     if (document.head) document.head.appendChild(st);
@@ -10742,7 +10748,7 @@
         // Legend
         h("div", { className: "da-card", style: { padding: 12 } },
           h("h3", { style: { margin: "0 0 8px", fontSize: 13, fontWeight: 800, color: "var(--da-ink)" } }, "Reading these statistics"),
-          h("ul", { style: { margin: 0, paddingLeft: 22, fontSize: 12, color: "var(--da-ink-3)", lineHeight: 1.7 } },
+          h("ul", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12, color: "var(--da-ink-3)", lineHeight: 1.7 } },
             h("li", null, h("strong", null, "Mean MI"), " — the average modifiability response in your caseload. The first stable reference point a clinician can use to say 'this student is above/below typical for our population.'"),
             h("li", null, h("strong", null, "SD MI"), " — spread. Large SD = high heterogeneity (students respond very differently to mediation). Small SD = homogeneous response."),
             h("li", null, h("strong", null, "Cohen's d"), " — pretest → posttest effect size in pooled-SD units. Conventional thresholds: 0.2 small, 0.5 medium, 0.8 large (Cohen, 1988). For DA, medium effects (d ≥ 0.5) at the population level are consistent with the published literature on graduated-prompt methodology."),
@@ -10953,7 +10959,7 @@
         // Legend
         h("div", { className: "da-card", style: { marginTop: 14, padding: 12 } },
           h("h3", { style: { margin: "0 0 8px", fontSize: 13, fontWeight: 800, color: "var(--da-ink)" } }, "How to read this"),
-          h("ul", { style: { margin: 0, paddingLeft: 22, fontSize: 12, color: "var(--da-ink-3)", lineHeight: 1.7 } },
+          h("ul", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12, color: "var(--da-ink-3)", lineHeight: 1.7 } },
             h("li", null, h("strong", null, "Pretest pass"), " — proportion who solved unprompted. Ideal: 0.3–0.7 (most diagnostic). Above 0.85 = too easy; below 0.1 = too hard."),
             h("li", null, h("strong", null, "Posttest pass"), " — proportion correct on the re-test alone. Compare to pretest to gauge whether mediation transferred."),
             h("li", null, h("strong", null, "Mean L"), " — average scaffold level reached during mediation (0 = unprompted; 4 = direct teach). Above 3.5 = scaffolds may not be effective."),
@@ -11277,11 +11283,11 @@
           h("h2", { style: { margin: "0 0 10px", fontSize: 15, fontWeight: 800, color: "var(--da-ink)" } },
             "Available scenarios · " + scenarios.length),
           scenarios.length === 0 ? h("p", { style: { color: "var(--da-muted)", fontStyle: "italic" } }, "No scenarios match this filter.") :
-          h("ol", { style: { paddingLeft: 22, fontSize: 13, lineHeight: 1.6, color: "var(--da-ink-2)", margin: 0 } },
+          h("ol", { style: { paddingInlineStart: 22, fontSize: 13, lineHeight: 1.6, color: "var(--da-ink-2)", margin: 0 } },
             scenarios.map(function (sc, si) {
               return h("li", { key: "da-cal-list-" + sc.id, style: { marginBottom: 4 } },
                 h("strong", null, sc.title),
-                h("span", { style: { color: "var(--da-muted)", fontSize: 11.5, marginLeft: 6 } },
+                h("span", { style: { color: "var(--da-muted)", fontSize: 11.5, marginInlineStart: 6 } },
                   "· " + sc.domain + " · " + sc.phase + " phase"));
             })
           ),
@@ -11467,10 +11473,10 @@
         lastResult.mismatches.length > 0 ? h("div", { className: "da-card", style: { marginBottom: 14, padding: 12, borderColor: color + "55", background: color + "0d" } },
           h("div", { style: { fontSize: 11, color: color, textTransform: "uppercase", letterSpacing: "0.06em", fontWeight: 800, marginBottom: 6 } },
             "Differences from expert"),
-          h("ul", { style: { margin: 0, paddingLeft: 22, fontSize: 12.5, color: "var(--da-ink-2)", lineHeight: 1.6 } },
+          h("ul", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12.5, color: "var(--da-ink-2)", lineHeight: 1.6 } },
             lastResult.mismatches.map(function (m, mi) {
               return h("li", { key: "da-cal-mismatch-" + mi, style: { marginBottom: 4 } },
-                h("span", { style: { fontSize: 10, fontWeight: 800, color: m.severity === "major" ? "var(--da-red-text)" : "var(--da-amber-text)", textTransform: "uppercase", letterSpacing: "0.05em", marginRight: 6 } }, "[" + m.severity + "]"),
+                h("span", { style: { fontSize: 10, fontWeight: 800, color: m.severity === "major" ? "var(--da-red-text)" : "var(--da-amber-text)", textTransform: "uppercase", letterSpacing: "0.05em", marginInlineEnd: 6 } }, "[" + m.severity + "]"),
                 m.description);
             })
           )
@@ -11643,7 +11649,8 @@
         try {
           var el = document.getElementById(id);
           if (el && typeof el.scrollIntoView === "function") {
-            el.scrollIntoView({ behavior: "smooth", block: "start" });
+            var _sb = typeof window !== "undefined" && typeof window.__alloScrollBehavior === "function" ? window.__alloScrollBehavior() : (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+            el.scrollIntoView({ behavior: _sb, block: "start" });
           }
         } catch (e) { /* ignore */ }
       }
@@ -11714,14 +11721,14 @@
             h("em", null, "responsiveness to teaching"),
             ", not innate ability."),
           h("h3", { style: subTitleStyle }, "What DA CAN tell you"),
-          h("ul", { style: { ...bodyStyle, paddingLeft: 22, margin: 0 } },
+          h("ul", { style: { ...bodyStyle, paddingInlineStart: 22, margin: 0 } },
             h("li", null, "How responsive a student is to scaffolded instruction in a specific construct domain."),
             h("li", null, "Which type of scaffold (cue, leading question, modeling, direct teach) was effective — useful intervention information."),
             h("li", null, "Whether observed performance gaps reflect skill acquisition lag or genuine difficulty with the underlying construct."),
             h("li", null, "Whether learning generalizes to novel surface features (via transfer probes).")
           ),
           h("h3", { style: subTitleStyle }, "What DA CANNOT tell you"),
-          h("ul", { style: { ...bodyStyle, paddingLeft: 22, margin: 0 } },
+          h("ul", { style: { ...bodyStyle, paddingInlineStart: 22, margin: 0 } },
             h("li", null, "A normed cognitive or academic score. The Modifiability Index is descriptive, not normative."),
             h("li", null, "Eligibility for special-education services on its own. This is a supplementary observation, not a primary measure."),
             h("li", null, "Generalization to constructs that weren't probed. A math DA tells you about math; not reading."),
@@ -11832,7 +11839,7 @@
           h("h2", { style: sectionTitleStyle }, "5. When to use DA"),
           h("p", { style: bodyStyle },
             "DA is most valuable as a supplementary clinical observation tool. Strongest clinical indications:"),
-          h("ul", { style: { ...bodyStyle, paddingLeft: 22, margin: 0 } },
+          h("ul", { style: { ...bodyStyle, paddingInlineStart: 22, margin: 0 } },
             h("li", null, h("strong", null, "Re-evaluations. "), "Standardized scores already exist; DA adds qualitative depth + responsiveness data without duplicating effort."),
             h("li", null, h("strong", null, "EL students or culturally diverse populations. "), "Standardized cognitive measures have documented bias. DA has been shown in some studies to reduce identification bias for these groups (e.g., Peña, Iglesias, & Lidz, 2001; see also Lidz, 2003; Tzuriel, 2001) — supportive evidence, not a guarantee of unbiased measurement."),
             h("li", null, h("strong", null, "Tier-2 RTI triage. "), "A 15-minute brief probe before a formal eval can clarify whether a referred student needs more intensive assessment or whether a Tier-2 intervention is likely to suffice."),
@@ -11844,7 +11851,7 @@
         // ── Section 6: When NOT to use ──
         h("section", { id: "ref-notuse", style: sectionStyle },
           h("h2", { style: sectionTitleStyle }, "6. When NOT to use DA"),
-          h("ul", { style: { ...bodyStyle, paddingLeft: 22, margin: 0 } },
+          h("ul", { style: { ...bodyStyle, paddingInlineStart: 22, margin: 0 } },
             h("li", null, h("strong", null, "As a primary measure for eligibility decisions. "), "The Modifiability Index is not normed. Eligibility decisions require standardized batteries with established reliability and validity."),
             h("li", null, h("strong", null, "As a replacement for cognitive or academic assessments. "), "DA supplements, never replaces, the standardized component of an evaluation."),
             h("li", null, h("strong", null, "When the student is acutely dysregulated. "), "DA requires sustained engagement across 3–4 phases. A student in crisis cannot produce interpretable modifiability data."),
@@ -11861,14 +11868,14 @@
             h("strong", null, "clinical observations of learning behavior"),
             ", not as test scores. Recommended language patterns:"),
           h("h3", { style: subTitleStyle }, "Recommended phrasing"),
-          h("ul", { style: { ...bodyStyle, paddingLeft: 22, margin: 0 } },
+          h("ul", { style: { ...bodyStyle, paddingInlineStart: 22, margin: 0 } },
             h("li", null, "\"A supplementary dynamic-assessment probe was administered to observe response to scaffolded instruction…\""),
             h("li", null, "\"Following structured mediation, the student demonstrated [tier] modifiability, indicating…\""),
             h("li", null, "\"The most effective scaffolds were [type], suggesting that classroom accommodations should include…\""),
             h("li", null, "\"Transfer-probe performance suggests [strong / partial / weak / minimal] generalization to novel surface features.\"")
           ),
           h("h3", { style: subTitleStyle }, "Avoid"),
-          h("ul", { style: { ...bodyStyle, paddingLeft: 22, margin: 0 } },
+          h("ul", { style: { ...bodyStyle, paddingInlineStart: 22, margin: 0 } },
             h("li", null, "Reporting the Modifiability Index as a standard score, percentile, or classification."),
             h("li", null, "Drawing eligibility conclusions from DA alone."),
             h("li", null, "Comparing the student's MI to other students or to a published mean (no normative data exists)."),
@@ -11885,24 +11892,24 @@
           h("p", { style: bodyStyle },
             "If you have not been formally trained in dynamic assessment, the following are starting points:"),
           h("h3", { style: subTitleStyle }, "Foundational"),
-          h("ul", { style: { ...bodyStyle, paddingLeft: 22, margin: 0 } },
+          h("ul", { style: { ...bodyStyle, paddingInlineStart: 22, margin: 0 } },
             h("li", null, "Vygotsky, L. S. (1978). ", h("em", null, "Mind in Society: The Development of Higher Psychological Processes"), ". Harvard University Press. (The Zone of Proximal Development concept.)"),
             h("li", null, "Feuerstein, R., Rand, Y., & Hoffman, M. B. (1979). ", h("em", null, "The Dynamic Assessment of Retarded Performers: The Learning Potential Assessment Device, Theory, Instruments, and Techniques"), ". University Park Press.")
           ),
           h("h3", { style: subTitleStyle }, "Practitioner-oriented"),
-          h("ul", { style: { ...bodyStyle, paddingLeft: 22, margin: 0 } },
+          h("ul", { style: { ...bodyStyle, paddingInlineStart: 22, margin: 0 } },
             h("li", null, "Lidz, C. S. (2003). ", h("em", null, "Early Childhood Assessment"), ". Wiley. (Includes the Application of Cognitive Functions Scale + chapter-length DA framework.)"),
             h("li", null, "Lidz, C. S., & Elliott, J. G. (Eds.). (2000). ", h("em", null, "Dynamic Assessment: Prevailing Models and Applications"), ". JAI Press."),
             h("li", null, "Tzuriel, D. (2001). ", h("em", null, "Dynamic Assessment of Young Children"), ". Springer."),
             h("li", null, "Haywood, H. C., & Lidz, C. S. (2007). ", h("em", null, "Dynamic Assessment in Practice: Clinical and Educational Applications"), ". Cambridge University Press.")
           ),
           h("h3", { style: subTitleStyle }, "Graduated-prompts research"),
-          h("ul", { style: { ...bodyStyle, paddingLeft: 22, margin: 0 } },
+          h("ul", { style: { ...bodyStyle, paddingInlineStart: 22, margin: 0 } },
             h("li", null, "Campione, J. C., & Brown, A. L. (1987). Linking dynamic assessment with school achievement. In C. S. Lidz (Ed.), ", h("em", null, "Dynamic Assessment"), " (pp. 82–115). Guilford Press."),
             h("li", null, "Resing, W. C. M., & Elliott, J. G. (2011). Dynamic testing with tangible electronics: Measuring children's change in strategy use with a series-completion task. ", h("em", null, "British Journal of Educational Psychology"), ", 81(4), 579–605.")
           ),
           h("h3", { style: subTitleStyle }, "Cultural / linguistic fairness"),
-          h("ul", { style: { ...bodyStyle, paddingLeft: 22, margin: 0 } },
+          h("ul", { style: { ...bodyStyle, paddingInlineStart: 22, margin: 0 } },
             h("li", null, "Peña, E. D., Iglesias, A., & Lidz, C. S. (2001). Reducing test bias through dynamic assessment of children's word-learning ability. ", h("em", null, "American Journal of Speech-Language Pathology"), ", 10(2), 138–154."),
             h("li", null, "NASP (2010). Best practices for school psychologists with culturally and linguistically diverse populations.")
           ),
@@ -12281,7 +12288,7 @@
             ),
             versionMeta.legacy ? h("p", { style: { margin: "8px 0 0", fontSize: 11.5, color: "var(--da-orange-deep)", lineHeight: 1.5, fontWeight: 700 } }, daLegacyVersionWarning) : null,
             h("div", { style: { marginTop: 9, fontSize: 11, color: "var(--da-muted)", fontWeight: 700 } }, daItemManifestLabel + " (" + manifestRows.length + " items)"),
-            manifestRows.length > 0 ? h("ul", { style: { margin: "5px 0 0", paddingLeft: 20, fontSize: 10.5, lineHeight: 1.55 } }, manifestRows.map(function (entry, index) {
+            manifestRows.length > 0 ? h("ul", { style: { margin: "5px 0 0", paddingInlineStart: 20, fontSize: 10.5, lineHeight: 1.55 } }, manifestRows.map(function (entry, index) {
               return h("li", { key: "da-version-row-" + index }, String(entry.itemId || "missing") + " | probe " + String(entry.itemVersion || "missing") + " | posttest " + String(entry.posttestItemVersion || "missing") + " | " + String(entry.itemFingerprint || "missing") + " / " + String(entry.posttestItemFingerprint || "missing"));
             })) : null
           );
@@ -12311,11 +12318,11 @@
             !auditValidation.valid ? h("p", { role: "alert", style: { margin: "8px 0 0", fontSize: 11.5, color: "var(--da-red-text)", fontWeight: 700 } }, daAuditHistoryInvalid) : null,
             legacyAudit ? h("p", { style: { margin: "8px 0 0", fontSize: 11.5, color: "var(--da-amber-text-2)", fontWeight: 700 } }, daAuditHistoryLegacy) : null,
             auditValidation.valid && events.length === 0 ? h("p", { style: { margin: "8px 0 0", fontSize: 11.5, color: "var(--da-muted)" } }, daAuditHistoryEmpty) : null,
-            events.length > 0 ? h("ol", { style: { margin: "10px 0 0", paddingLeft: 22, display: "grid", gap: 8 } }, events.map(function (event) {
+            events.length > 0 ? h("ol", { style: { margin: "10px 0 0", paddingInlineStart: 22, display: "grid", gap: 8 } }, events.map(function (event) {
               var summary = detailSummary(event.details);
               var shownAt = event.occurredAt;
               try { shownAt = new Date(event.occurredAt).toLocaleString(); } catch (_) {}
-              return h("li", { key: event.eventId, style: { paddingLeft: 3, color: "var(--da-ink-2)" } },
+              return h("li", { key: event.eventId, style: { paddingInlineStart: 3, color: "var(--da-ink-2)" } },
                 h("div", { style: { fontSize: 11.5, fontWeight: 800, color: "var(--da-ink)" } }, daAuditEventLabels[event.type] || daAuditEventLabel(event.type)),
                 h("time", { dateTime: event.occurredAt, style: { display: "block", marginTop: 2, fontSize: 10.5, color: "var(--da-muted)" } }, shownAt),
                 summary ? h("div", { style: { marginTop: 2, fontSize: 10.5, color: "var(--da-ink-3)", lineHeight: 1.45 } }, summary) : null
@@ -12477,7 +12484,7 @@
           sn.progressMonitoring.overview ? h("p", { style: { margin: "0 0 8px", fontSize: 12.5, color: "var(--da-ink)", lineHeight: 1.55 } }, sn.progressMonitoring.overview) : null,
           (sn.progressMonitoring.goalMonitoring || []).length > 0 ? h("div", { style: { marginBottom: 6 } },
             h("div", { style: { fontSize: 11, fontWeight: 800, color: "var(--da-indigo-text)", marginBottom: 4 } }, "Monitoring schedule:"),
-            h("ol", { style: { margin: 0, paddingLeft: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
+            h("ol", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
               sn.progressMonitoring.goalMonitoring.map(function (g, gi) {
                 return h("li", { key: "da-saved-pm-g-" + gi, style: { marginBottom: 4 } },
                   h("strong", null, g.goalSummary),
@@ -12490,13 +12497,13 @@
           ) : null,
           (sn.progressMonitoring.reviewSchedule || []).length > 0 ? h("div", { style: { marginBottom: 6 } },
             h("div", { style: { fontSize: 11, fontWeight: 800, color: "var(--da-indigo-text)", marginBottom: 4 } }, "Review schedule:"),
-            h("ul", { style: { margin: 0, paddingLeft: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
+            h("ul", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
               sn.progressMonitoring.reviewSchedule.map(function (rs, ri) {
                 return h("li", { key: "da-saved-pm-rs-" + ri }, h("strong", null, rs.timing), " — ", rs.focus);
               })
             )
           ) : null,
-          sn.progressMonitoring.caveat ? h("div", { style: { padding: 8, background: "var(--da-amber-tint)", borderLeft: "3px solid var(--da-amber-mid)", fontSize: 11.5, color: "var(--da-orange-deep)", lineHeight: 1.5 } },
+          sn.progressMonitoring.caveat ? h("div", { style: { padding: 8, background: "var(--da-amber-tint)", borderInlineStart: "3px solid var(--da-amber-mid)", fontSize: 11.5, color: "var(--da-orange-deep)", lineHeight: 1.5 } },
             h("strong", null, "⚠ "), sn.progressMonitoring.caveat
           ) : null
         ) : null,
@@ -12516,7 +12523,7 @@
           ),
           (sn.teacherHandoff.whatWorks || []).length > 0 ? h("div", { style: { marginBottom: 6 } },
             h("div", { style: { fontSize: 11, fontWeight: 800, color: "var(--da-sky-deep)", marginBottom: 4 } }, "✓ What works:"),
-            h("ol", { style: { margin: 0, paddingLeft: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
+            h("ol", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
               sn.teacherHandoff.whatWorks.map(function (w, wi) {
                 return h("li", { key: "da-saved-th-w-" + wi, style: { marginBottom: 4 } },
                   h("strong", null, w.title), w.description ? ". " + w.description : "",
@@ -12527,19 +12534,19 @@
           ) : null,
           (sn.teacherHandoff.whatDidNotWork || []).length > 0 ? h("div", { style: { marginBottom: 6 } },
             h("div", { style: { fontSize: 11, fontWeight: 800, color: "var(--da-red-text)", marginBottom: 4 } }, "✗ What to avoid:"),
-            h("ol", { style: { margin: 0, paddingLeft: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
+            h("ol", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
               sn.teacherHandoff.whatDidNotWork.map(function (x, xi) { return h("li", { key: "da-saved-th-x-" + xi }, x); })
             )
           ) : null,
           (sn.teacherHandoff.watchFor || []).length > 0 ? h("div", { style: { marginBottom: 6 } },
             h("div", { style: { fontSize: 11, fontWeight: 800, color: "var(--da-sky-deep)", marginBottom: 4 } }, "👀 Watch for:"),
-            h("ol", { style: { margin: 0, paddingLeft: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
+            h("ol", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
               sn.teacherHandoff.watchFor.map(function (x, xi) { return h("li", { key: "da-saved-th-wf-" + xi }, x); })
             )
           ) : null,
           (sn.teacherHandoff.quickProbes || []).length > 0 ? h("div", { style: { marginBottom: 6 } },
             h("div", { style: { fontSize: 11, fontWeight: 800, color: "var(--da-sky-deep)", marginBottom: 4 } }, "🎯 Quick probes:"),
-            h("ol", { style: { margin: 0, paddingLeft: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
+            h("ol", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } },
               sn.teacherHandoff.quickProbes.map(function (p, pi) {
                 return h("li", { key: "da-saved-th-p-" + pi, style: { marginBottom: 3 } },
                   h("strong", null, p.label), p.frequency ? " (" + p.frequency + ")" : "", ". " + p.description);
@@ -12551,7 +12558,7 @@
           ) : null,
           (sn.teacherHandoff.redFlags || []).length > 0 ? h("div", null,
             h("div", { style: { fontSize: 11, fontWeight: 800, color: "var(--da-red-text)", marginBottom: 4 } }, "🚩 Red flags:"),
-            h("ul", { style: { margin: 0, paddingLeft: 22, fontSize: 12, color: "var(--da-red-deep)", lineHeight: 1.55 } },
+            h("ul", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12, color: "var(--da-red-deep)", lineHeight: 1.55 } },
               sn.teacherHandoff.redFlags.map(function (x, xi) { return h("li", { key: "da-saved-th-rf-" + xi }, x); })
             )
           ) : null
@@ -12574,7 +12581,7 @@
                 return h("div", { key: "da-saved-fam-" + key, style: { padding: 10, background: "var(--da-surface)", border: "1px solid var(--da-rose-border)", borderRadius: 6 } },
                   h("div", { style: { fontSize: 11, fontWeight: 800, color: "var(--da-rose-text)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 4 } },
                     FAMILY_SECTION_LABELS[key]),
-                  h("ol", { style: { margin: "4px 0 0", paddingLeft: 22, fontSize: 12.5, color: "var(--da-ink-2)", lineHeight: 1.55 } },
+                  h("ol", { style: { margin: "4px 0 0", paddingInlineStart: 22, fontSize: 12.5, color: "var(--da-ink-2)", lineHeight: 1.55 } },
                     qs.map(function (q, qi) { return h("li", { key: "da-saved-fam-q-" + qi, style: { marginBottom: 3 } }, q); })
                   )
                 );
@@ -12612,7 +12619,7 @@
                 ),
                 h("div", { style: { fontSize: 13, fontWeight: 700, color: "var(--da-ink)", marginBottom: 4 } }, a.title),
                 h("p", { style: { margin: "0 0 6px", fontSize: 12.5, color: "var(--da-ink-2)", lineHeight: 1.55 } }, a.description),
-                a.rationale ? h("div", { style: { padding: 6, background: "var(--da-green-tint)", borderLeft: "3px solid var(--da-green-mid)", fontSize: 11, color: "var(--da-green-deep)", lineHeight: 1.5 } },
+                a.rationale ? h("div", { style: { padding: 6, background: "var(--da-green-tint)", borderInlineStart: "3px solid var(--da-green-mid)", fontSize: 11, color: "var(--da-green-deep)", lineHeight: 1.5 } },
                   h("strong", { style: { fontSize: 10, textTransform: "uppercase", letterSpacing: "0.05em" } }, "Evidence: "),
                   a.rationale
                 ) : null
@@ -12643,7 +12650,7 @@
                 g.evaluationMethod ? h("p", { style: { margin: "0 0 6px", fontSize: 11.5, color: "var(--da-ink-3)" } }, h("strong", null, "Measurement: "), g.evaluationMethod) : null,
                 Array.isArray(g.shortTermObjectives) && g.shortTermObjectives.length > 0 ? h("div", { style: { fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.5 } },
                   h("strong", { style: { fontSize: 10.5, color: "var(--da-amber-text-2)", textTransform: "uppercase", letterSpacing: "0.05em" } }, "Short-term objectives:"),
-                  h("ol", { style: { margin: "4px 0 0", paddingLeft: 22 } },
+                  h("ol", { style: { margin: "4px 0 0", paddingInlineStart: 22 } },
                     g.shortTermObjectives.map(function (sto, soi) { return h("li", { key: "da-saved-sto-" + g.id + "-" + soi, style: { marginBottom: 2 } }, sto); })
                   )
                 ) : null
@@ -13813,7 +13820,7 @@
       var labelStyle = { display: "block", fontSize: 10, fontWeight: 700, color: "var(--da-amber-text-2)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 2 };
       var inputStyle = { width: "100%", padding: "4px 6px", border: "1px solid var(--da-border-2)", borderRadius: 4, fontFamily: "inherit", fontSize: 11, boxSizing: "border-box" };
       var saveBtnStyle = { padding: "3px 12px", borderRadius: 4, border: "1px solid var(--da-btn-green)", background: "var(--da-btn-green)", color: "var(--da-on-accent)", fontSize: 11, fontWeight: 800, cursor: "pointer", fontFamily: "inherit" };
-      var cancelBtnStyle = { padding: "3px 10px", borderRadius: 4, border: "1px solid var(--da-border-2)", background: "var(--da-surface)", color: "var(--da-ink-3)", fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginLeft: 6 };
+      var cancelBtnStyle = { padding: "3px 10px", borderRadius: 4, border: "1px solid var(--da-border-2)", background: "var(--da-surface)", color: "var(--da-ink-3)", fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginInlineStart: 6 };
 
       if (sr.kind === "glossary") {
         var termsStr = (draft.seedTerms || []).join(", ");
@@ -14002,7 +14009,7 @@
           })
         ) : null,
         // Phase Y — Self-critique transparency: show AI's critique notes + refinement notes per item
-        item._critique || item._refined || item._refinementSkipped || item._critiqueSkipped ? h("div", { style: { marginBottom: 8, padding: 8, background: "var(--da-violet-tint-2)", borderRadius: 6, fontSize: 11, color: "var(--da-violet-deep)", lineHeight: 1.55, borderLeft: "3px solid var(--da-violet-mid)" } },
+        item._critique || item._refined || item._refinementSkipped || item._critiqueSkipped ? h("div", { style: { marginBottom: 8, padding: 8, background: "var(--da-violet-tint-2)", borderRadius: 6, fontSize: 11, color: "var(--da-violet-deep)", lineHeight: 1.55, borderInlineStart: "3px solid var(--da-violet-mid)" } },
           h("div", { style: { fontWeight: 800, marginBottom: 4, color: "var(--da-violet-text-2)", textTransform: "uppercase", letterSpacing: "0.05em", fontSize: 10 } },
             "🔬 AI self-critique"),
           // Critique skipped (the pass returned no usable results)
@@ -14547,7 +14554,7 @@
           h("details", { style: { marginBottom: 10 } },
             h("summary", { style: { cursor: "pointer", fontSize: 10.5, fontWeight: 800, color: "var(--da-amber-text)", textTransform: "uppercase", letterSpacing: "0.05em" } },
               "🧭 Mediation quality reminders (MLE)"),
-            h("ul", { style: { margin: "6px 0 0", paddingLeft: 18, fontSize: 11.5, color: "var(--da-ink-2)", lineHeight: 1.6 } },
+            h("ul", { style: { margin: "6px 0 0", paddingInlineStart: 18, fontSize: 11.5, color: "var(--da-ink-2)", lineHeight: 1.6 } },
               h("li", null, h("strong", null, "Wait time first."), " Give 5–10 seconds after each scaffold before escalating — many \"failed\" scaffolds are interrupted processing, and premature escalation inflates the support the score records."),
               h("li", null, h("strong", null, "Intentionality & reciprocity."), " Tell the student what you're working on together and why; check they're engaged with you, not just enduring the task."),
               h("li", null, h("strong", null, "Meaning."), " Say why this problem type matters in the student's world (\"knowing totals vs. leftovers helps you check your change at a store\")."),
@@ -14578,7 +14585,7 @@
                     }
                   }, hasBeenUsed ? "Re-show" : "Show")
                 ),
-                hasBeenUsed ? h("div", { style: { display: "flex", alignItems: "flex-start", gap: 6, margin: "6px 0 0", paddingLeft: 38 } },
+                hasBeenUsed ? h("div", { style: { display: "flex", alignItems: "flex-start", gap: 6, margin: "6px 0 0", paddingInlineStart: 38 } },
                   h("p", { style: { margin: 0, flex: 1, fontSize: 12, color: "var(--da-ink-2)", lineHeight: 1.55 } }, '"' + step.text + '"'),
                   daTtsAvailable() ? h("button", {
                     type: "button",
@@ -15804,10 +15811,10 @@
                   h("div", { style: { display: "flex", alignItems: "baseline", gap: 6 } },
                     h("span", { "aria-hidden": "true", style: { fontSize: 14 } }, c.icon),
                     h("span", { style: { fontSize: 12.5, fontWeight: 800, color: "var(--da-ink)" } }, c.title),
-                    h("span", { style: { fontSize: 15, fontWeight: 900, color: ts.text, marginLeft: "auto" } }, c.items.length)
+                    h("span", { style: { fontSize: 15, fontWeight: 900, color: ts.text, marginInlineStart: "auto" } }, c.items.length)
                   ),
                   h("div", { style: { fontSize: 10, color: "var(--da-muted)", marginTop: 2, textTransform: "uppercase", letterSpacing: "0.04em", fontWeight: 700 } }, c.sub),
-                  c.items.length > 0 ? h("ul", { style: { margin: "6px 0 0", paddingLeft: 16, fontSize: 11.5, color: "var(--da-ink-2)", lineHeight: 1.5 } },
+                  c.items.length > 0 ? h("ul", { style: { margin: "6px 0 0", paddingInlineStart: 16, fontSize: 11.5, color: "var(--da-ink-2)", lineHeight: 1.5 } },
                     c.items.map(function (label, li) { return h("li", { key: "da-zpd-" + c.key + "-" + li }, label); })
                   ) : h("div", { style: { marginTop: 6, fontSize: 11.5, color: "var(--da-muted)", fontStyle: "italic" } }, "None this session."),
                   h("div", { style: { marginTop: 6, fontSize: 10.5, color: ts.text, lineHeight: 1.45 } }, c.note)
@@ -16031,7 +16038,8 @@
             try {
               var el = document.getElementById(id);
               if (el && typeof el.scrollIntoView === "function") {
-                el.scrollIntoView({ behavior: "smooth", block: "start" });
+                var _sb2 = typeof window !== "undefined" && typeof window.__alloScrollBehavior === "function" ? window.__alloScrollBehavior() : (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
+                el.scrollIntoView({ behavior: _sb2, block: "start" });
               }
             } catch (e) { /* ignore */ }
           }
@@ -16528,7 +16536,7 @@
                         })
                       ),
                       // Decision rules (read-only since they're prescriptive)
-                      g.decisionRules && g.decisionRules.length > 0 ? h("div", { style: { padding: 6, background: "var(--da-surface)", borderLeft: "3px solid var(--da-indigo-mid)", marginBottom: 4 } },
+                      g.decisionRules && g.decisionRules.length > 0 ? h("div", { style: { padding: 6, background: "var(--da-surface)", borderInlineStart: "3px solid var(--da-indigo-mid)", marginBottom: 4 } },
                         h("div", { style: { fontSize: 10, fontWeight: 700, color: "var(--da-indigo-text)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 3 } },
                           "Decision rules"),
                         g.decisionRules.map(function (r, ri) {
@@ -16547,7 +16555,7 @@
               (pm.reviewSchedule || []).length > 0 ? h("div", { style: { padding: 10, background: "var(--da-surface)", border: "1px solid var(--da-indigo-border-2)", borderRadius: 8 } },
                 h("div", { style: { fontSize: 11, fontWeight: 800, color: "var(--da-indigo-text)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 } },
                   "Review schedule"),
-                h("ol", { style: { margin: 0, paddingLeft: 22, fontSize: 12.5, color: "var(--da-ink)", lineHeight: 1.55 } },
+                h("ol", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12.5, color: "var(--da-ink)", lineHeight: 1.55 } },
                   pm.reviewSchedule.map(function (rs, ri) {
                     return h("li", { key: "da-pm-rs-" + ri, style: { marginBottom: 3 } },
                       h("strong", null, rs.timing), " — ", rs.focus);
@@ -16558,7 +16566,7 @@
               (pm.responsibilities || []).length > 0 ? h("div", { style: { padding: 10, background: "var(--da-surface)", border: "1px solid var(--da-indigo-border-2)", borderRadius: 8 } },
                 h("div", { style: { fontSize: 11, fontWeight: 800, color: "var(--da-indigo-text)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 6 } },
                   "Responsibilities"),
-                h("ol", { style: { margin: 0, paddingLeft: 22, fontSize: 12.5, color: "var(--da-ink)", lineHeight: 1.55 } },
+                h("ol", { style: { margin: 0, paddingInlineStart: 22, fontSize: 12.5, color: "var(--da-ink)", lineHeight: 1.55 } },
                   pm.responsibilities.map(function (r, ri) {
                     return h("li", { key: "da-pm-resp-" + ri, style: { marginBottom: 3 } },
                       h("strong", null, r.role), ": ", r.action, r.cadence ? h("em", { style: { color: "var(--da-ink-3)" } }, " — " + r.cadence) : null);
@@ -16566,7 +16574,7 @@
                 )
               ) : null,
               // Caveat
-              pm.caveat ? h("div", { style: { padding: 8, background: "var(--da-amber-tint)", borderLeft: "3px solid var(--da-amber-mid)", fontSize: 11.5, color: "var(--da-orange-deep)", lineHeight: 1.55 } },
+              pm.caveat ? h("div", { style: { padding: 8, background: "var(--da-amber-tint)", borderInlineStart: "3px solid var(--da-amber-mid)", fontSize: 11.5, color: "var(--da-orange-deep)", lineHeight: 1.55 } },
                 h("strong", { style: { fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.05em" } }, "⚠ "), pm.caveat
               ) : null,
               // Footer
@@ -17039,7 +17047,7 @@
                           style: { width: "100%", padding: "5px 8px", border: "1px solid var(--da-border)", borderRadius: 6, fontFamily: "inherit", fontSize: 12.5, lineHeight: 1.55, resize: "vertical", boxSizing: "border-box", marginBottom: 6 }
                         }),
                         // Rationale (edit-in-place, lighter visual treatment)
-                        a.rationale !== undefined ? h("div", { style: { padding: 6, background: "var(--da-green-tint)", borderLeft: "3px solid var(--da-green-mid)", fontSize: 11.5, color: "var(--da-green-deep)", lineHeight: 1.5 } },
+                        a.rationale !== undefined ? h("div", { style: { padding: 6, background: "var(--da-green-tint)", borderInlineStart: "3px solid var(--da-green-mid)", fontSize: 11.5, color: "var(--da-green-deep)", lineHeight: 1.5 } },
                           h("strong", { style: { fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.05em" } }, "Evidence anchor: "),
                           h("input", {
                             type: "text", value: a.rationale,
@@ -17159,7 +17167,7 @@
                     style: { width: "100%", padding: "6px 8px", border: "1px solid var(--da-border-2)", borderRadius: 6, fontFamily: "inherit", fontSize: 12.5, lineHeight: 1.55, resize: "vertical", boxSizing: "border-box", marginBottom: 8 }
                   }),
                   // Rationale
-                  g.rationale ? h("div", { style: { marginBottom: 8, padding: 8, background: "var(--da-amber-tint)", borderLeft: "3px solid var(--da-amber-mid)", fontSize: 11.5, color: "var(--da-orange-deep)", lineHeight: 1.5 } },
+                  g.rationale ? h("div", { style: { marginBottom: 8, padding: 8, background: "var(--da-amber-tint)", borderInlineStart: "3px solid var(--da-amber-mid)", fontSize: 11.5, color: "var(--da-orange-deep)", lineHeight: 1.5 } },
                     h("strong", { style: { fontSize: 10.5, textTransform: "uppercase", letterSpacing: "0.05em" } }, "Rationale: "),
                     g.rationale
                   ) : null,

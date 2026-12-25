@@ -537,7 +537,7 @@ function OutlineView(props) {
   return (
                   <div className="space-y-6 h-full" data-outline-view="true" data-help-key="outline_workspace">
                       {outlineSrMsg ? <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{outlineSrMsg}</div> : null}
-                      <div className="bg-orange-50 p-4 rounded-lg border border-orange-100 mb-6 flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4">
+                      <div className="no-print print:hidden bg-orange-50 p-4 rounded-lg border border-orange-100 mb-6 flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4">
                         {/* The UDL rationale is the teacher's; a student's first read is the organizer. */}
                         {isTeacherMode && <div data-organizer-udl-goal className="text-sm text-orange-800">
                             <strong>{tl('outline.udl_goal_label', 'UDL Goal:')}</strong> {tl('outline.udl_goal_desc', 'Providing options for perception. This graphic organizer helps students who process information visually or struggle with large blocks of text.')}
@@ -547,7 +547,7 @@ function OutlineView(props) {
                                 {standardsInput && <span className="inline-flex bg-green-100 text-green-800 border border-green-200 px-2 py-0.5 rounded text-xs font-bold items-center gap-1"><CheckCircle size={10} aria-hidden="true"/> {standardsInput}</span>}
                             </div>
                         </div>}
-                        <div role="group" aria-label={tl('outline.toolbar_aria', 'Graphic organizer controls')} className="flex flex-wrap gap-2">
+                        <div role="group" aria-label={tl('outline.toolbar_aria', 'Graphic organizer controls')} className="no-print print:hidden flex flex-wrap gap-2">
                             {isTeacherMode && (
 (generatedContent?.data?.structureType !== 'Venn Diagram' || isInteractiveVenn || isVennPlaying) && <button
                                     type="button" style={controlSize} data-outline-layout-toggle data-help-key="outline_layout_toggle"

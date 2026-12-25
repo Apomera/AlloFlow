@@ -573,6 +573,15 @@ function LessonSpokenDirections({
     setStepIndex(next);
     onStepChange?.(next);
     refresh();
+    const targetStep = safeSteps[next];
+    const msg = tr('step_jumped_sr', 'Step {n} of {total}: {title}', {
+      n: next + 1,
+      total: safeSteps.length,
+      title: _ltsText(targetStep?.title) || 'Step ' + (next + 1)
+    });
+    try {
+      if (typeof window !== 'undefined' && typeof window.alloAnnounce === 'function') window.alloAnnounce(msg, 'polite');else if (typeof window !== 'undefined' && typeof window.announceToScreenReader === 'function') window.announceToScreenReader(msg);
+    } catch (_) {}
   };
   const handleTeleprompterKeyDown = event => {
     if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
@@ -582,12 +591,18 @@ function LessonSpokenDirections({
     if (isTextControl) return;
     const nextKey = spokenIsRtl ? 'ArrowLeft' : 'ArrowRight';
     const prevKey = spokenIsRtl ? 'ArrowRight' : 'ArrowLeft';
-    if (event.key === nextKey) {
+    if (event.key === nextKey || event.key === 'PageDown') {
       event.preventDefault();
       move(stepIndex + 1);
-    } else if (event.key === prevKey) {
+    } else if (event.key === prevKey || event.key === 'PageUp') {
       event.preventDefault();
       move(stepIndex - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      move(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      move(safeSteps.length - 1);
     } else if ((event.key === ' ' || event.key === 'Spacebar') && tag !== 'button' && tag !== 'a' && tag !== 'summary') {
       event.preventDefault();
       move(stepIndex + 1);
@@ -596,7 +611,7 @@ function LessonSpokenDirections({
   return /*#__PURE__*/React.createElement("dialog", {
     ref: surface,
     "data-spoken-directions": true,
-    "data-spoken-shortcuts": "ArrowLeft ArrowRight Space",
+    "data-spoken-shortcuts": "ArrowLeft ArrowRight PageDown PageUp Home End Space",
     "aria-modal": "true",
     onCancel: event => {
       event.preventDefault();
@@ -616,7 +631,7 @@ function LessonSpokenDirections({
     className: "min-w-0 space-y-4 border-0 bg-white p-4 text-slate-900 sm:p-6",
     "aria-label": tr('spoken_view', 'Spoken directions')
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap gap-2"
+    className: "no-print print:hidden flex flex-wrap gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     ref: back,
     type: "button",
@@ -672,7 +687,7 @@ function LessonSpokenDirections({
       onOpenVoiceSettings();
     }
   }, tr('voice_settings', 'Voice settings'))), /*#__PURE__*/React.createElement("details", {
-    className: "space-y-2"
+    className: "no-print print:hidden space-y-2"
   }, /*#__PURE__*/React.createElement("summary", {
     className: button + ' cursor-pointer'
   }, tr('spoken_export_menu', 'Export directions')), /*#__PURE__*/React.createElement("div", {
@@ -707,7 +722,7 @@ function LessonSpokenDirections({
     role: "status",
     className: "rounded-lg bg-amber-50 p-3 text-amber-950"
   }, tr('audio_save_edits', 'Save script edits before preparing audio.')), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap items-center gap-3"
+    className: "no-print print:hidden flex flex-wrap items-center gap-3"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: button,
@@ -728,9 +743,9 @@ function LessonSpokenDirections({
     role: "status"
   }, progress.completed, "/", progress.total)), /*#__PURE__*/React.createElement("p", {
     role: "status",
-    className: "text-sm text-indigo-950"
+    className: "no-print print:hidden text-sm text-indigo-950"
   }, status), /*#__PURE__*/React.createElement("nav", {
-    className: "flex flex-wrap items-center justify-between gap-2",
+    className: "no-print print:hidden flex flex-wrap items-center justify-between gap-2",
     "aria-label": tr('spoken_steps', 'Spoken step navigation')
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -766,9 +781,9 @@ function LessonSpokenDirections({
       }
     }));
   })(), /*#__PURE__*/React.createElement("p", {
-    className: "text-xs text-slate-700"
-  }, tr('spoken_keyboard_hint', 'Tip: Press Left/Right arrow keys or Space to move between steps.')), /*#__PURE__*/React.createElement("label", {
-    className: "block text-sm font-bold"
+    className: "no-print print:hidden text-xs text-slate-700"
+  }, tr('spoken_keyboard_hint', 'Tip: Press Left/Right arrows, PageDown/PageUp, Home/End, or Space to move between steps.')), /*#__PURE__*/React.createElement("label", {
+    className: "no-print print:hidden block text-sm font-bold"
   }, tr('jump_step', 'Go to step'), /*#__PURE__*/React.createElement("select", {
     "aria-label": tr('jump_step', 'Go to step'),
     className: "mt-1 block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-slate-400 bg-white p-2 text-slate-900 focus-visible:ring-2 focus-visible:ring-indigo-600",
@@ -2152,7 +2167,7 @@ function LessonTeachingScriptPanel(props) {
     const onScriptStepNavKeyDown = event => {
       if (!event || event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.nativeEvent?.keyCode === 229) return;
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'PageDown' && event.key !== 'PageUp' && event.key !== 'Home' && event.key !== 'End') return;
       const isEditableOrDialog = node => {
         if (!node || typeof node !== 'object') return false;
         const tag = String(node.tagName || '').toUpperCase();
@@ -2185,7 +2200,7 @@ function LessonTeachingScriptPanel(props) {
         }
       }
       event.preventDefault();
-      const nextIdx = event.key === 'ArrowRight' ? currentIdx < 0 ? 0 : Math.min(st.count - 1, currentIdx + 1) : currentIdx <= 0 ? 0 : currentIdx - 1;
+      const nextIdx = event.key === 'Home' ? 0 : event.key === 'End' ? st.count - 1 : event.key === 'ArrowRight' || event.key === 'PageDown' ? currentIdx < 0 ? 0 : Math.min(st.count - 1, currentIdx + 1) : currentIdx <= 0 ? 0 : currentIdx - 1;
       st.jump(nextIdx);
     };
     window.addEventListener('keydown', onScriptStepNavKeyDown);
@@ -2280,7 +2295,7 @@ function LessonTeachingScriptPanel(props) {
     className: "rounded-xl border border-indigo-200 bg-white shadow-sm",
     "aria-labelledby": id + '-title',
     "data-teaching-script-plan": planId,
-    "data-teaching-script-shortcuts": "Alt+ArrowLeft Alt+ArrowRight",
+    "data-teaching-script-shortcuts": "Alt+ArrowLeft Alt+ArrowRight Alt+PageDown Alt+PageUp Alt+Home Alt+End",
     "data-help-key": "teaching_script_panel"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-live": "polite",

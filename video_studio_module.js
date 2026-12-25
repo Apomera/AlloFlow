@@ -42,8 +42,9 @@
         '@media (prefers-reduced-motion: reduce) { .vs-root, .vs-root *, .vs-root *::before, .vs-root *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; } }',
         '.vs-root :where(button,input,select,textarea,a,[tabindex]):focus-visible { outline: 3px solid #0f172a !important; outline-offset: 3px !important; box-shadow: 0 0 0 2px #fff !important; border-radius: 6px; }',
         '@media (forced-colors: active) { .vs-root { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } .vs-root :where(button,input,select,textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } .vs-root :where(button,input,select,textarea,a,[tabindex]):focus-visible { outline-color: Highlight !important; box-shadow: none !important; } }',
+        '@media print { .vs-root { display: none !important; } }',
         '.vs-root :where(button,input,select,textarea,a,[role="button"]) { touch-action: manipulation; }',
-        '.vs-root button { min-width: 24px; min-height: 24px; }',
+        ':where(.vs-root button) { min-width: 24px; min-height: 24px; }',
         '@media screen {',
         vsRt + ' .vs-root { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
         vsRt + ' .vs-root :where(div,section,aside,header,footer,li,details):is([class*="bg-"],[style*="background"]):not(video):not(canvas):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]) { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
@@ -5394,7 +5395,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
       : T('video_studio.status_closed', 'The Studio opens in its own window so screen recording works even inside Gemini Canvas.');
 
     return h('div', {
-      className: 'vs-root fixed inset-0 z-[200] flex items-center justify-center p-4',
+      className: 'no-print print:hidden vs-root fixed inset-0 z-[200] flex items-center justify-center p-4',
       style: { background: 'rgba(15,23,42,0.72)' },
       role: 'presentation'
     },
@@ -5529,7 +5530,7 @@ function vsPcmToWav(pcmBytes, sampleRate) {
         )
       ),
       pendingRemoval && h('div', {
-        className: 'fixed inset-0 z-[210] flex items-center justify-center p-4',
+        className: 'no-print print:hidden fixed inset-0 z-[210] flex items-center justify-center p-4',
         style: { background: 'rgba(15,23,42,0.82)' },
         role: 'presentation',
         onMouseDown: function (event) { if (event.target === event.currentTarget) setPendingRemoval(null); }

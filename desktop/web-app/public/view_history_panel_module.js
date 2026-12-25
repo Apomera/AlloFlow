@@ -271,7 +271,7 @@ const HISTORY_PANEL_THEME_CSS = `
   #tour-history-panel .border-violet-300 { border-color: var(--rp-violet-border) !important; }
   #tour-history-panel .border-transparent,
   #tour-history-panel .border-l-transparent { border-color: transparent !important; }
-  #tour-history-panel .border-l-indigo-600 { border-left-color: var(--rp-accent) !important; }
+  #tour-history-panel .border-l-indigo-600 { border-inline-start-color: var(--rp-accent) !important; }
 
   #tour-history-panel [class~="hover:bg-slate-50"]:hover,
   #tour-history-panel [class~="hover:bg-slate-50/70"]:hover,
@@ -386,7 +386,7 @@ const HISTORY_PANEL_THEME_CSS = `
       box-shadow: none !important;
       forced-color-adjust: auto;
     }
-    #tour-history-panel [aria-current="page"] { border-left: 4px solid Highlight !important; }
+    #tour-history-panel [aria-current="page"] { border-inline-start: 4px solid Highlight !important; }
     #tour-history-panel :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
     #tour-history-panel .rp-dismiss-layer { border: 0 !important; background: transparent !important; }
   }
@@ -426,11 +426,14 @@ const HISTORY_PANEL_THEME_CSS = `
   #tour-history-panel [data-lesson-phase="independentPractice"] { --rp-phase: var(--rp-phase-independentPractice); --rp-phase-ink: var(--rp-phase-independentPractice-ink); --rp-phase-tint: var(--rp-phase-independentPractice-tint); --rp-phase-edge: var(--rp-phase-independentPractice-edge); }
   #tour-history-panel [data-lesson-phase="closure"] { --rp-phase: var(--rp-phase-closure); --rp-phase-ink: var(--rp-phase-closure-ink); --rp-phase-tint: var(--rp-phase-closure-tint); --rp-phase-edge: var(--rp-phase-closure-edge); }
   #tour-history-panel .rp-phase-row,
-  #tour-history-panel .rp-phase-row[data-lesson-phase]:hover { border-left-color: var(--rp-phase) !important; }
+  #tour-history-panel .rp-phase-row[data-lesson-phase]:hover { border-inline-start-color: var(--rp-phase) !important; }
   #tour-history-panel .rp-phase-chip { color: var(--rp-phase-ink) !important; background-color: var(--rp-phase-tint) !important; border-color: var(--rp-phase-edge) !important; }
   @media (forced-colors: active) {
-    #tour-history-panel .rp-phase-row { border-left-color: CanvasText !important; }
+    #tour-history-panel .rp-phase-row { border-inline-start-color: CanvasText !important; }
     #tour-history-panel .rp-phase-chip { color: CanvasText !important; background-color: Canvas !important; border-color: CanvasText !important; }
+  }
+  @media print {
+    #tour-history-panel { display: none !important; }
   }
 `;
 function HistoryPanel(props) {

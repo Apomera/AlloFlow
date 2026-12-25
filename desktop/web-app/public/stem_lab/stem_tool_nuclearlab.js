@@ -1622,12 +1622,39 @@
     { id: 'containment', label: 'Containment', color: '#a78bfa', desc: 'A metre of reinforced concrete over a steel liner. Three Mile Island melted half its core and this held. Chernobyl had nothing equivalent, which is most of the difference in outcome.' }
   ];
 
+  function nkConfigureReactorRenderer(THREE, renderer, container, onResize) {
+    if (!renderer || !THREE) return null;
+    try {
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1));
+      if (typeof renderer.setPixelRatio === 'function') renderer.setPixelRatio(dpr);
+      if (renderer.shadowMap) {
+        renderer.shadowMap.enabled = true;
+        if (THREE.PCFSoftShadowMap != null) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      }
+      if (THREE.ACESFilmicToneMapping != null) {
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.06;
+      }
+    } catch (_) {}
+    var ro = null;
+    if (container && typeof ResizeObserver === 'function') {
+      try {
+        ro = new ResizeObserver(function () {
+          if (typeof onResize === 'function') onResize();
+        });
+        ro.observe(container);
+      } catch (_) {}
+    }
+    return ro;
+  }
+
   function rxBuildCore(THREE, api) {
     // Every variable declared before use — a declaration below its first use is
     // what silently broke another 3D tool in this lab for most of its shapes.
     var meshes = {}, picks = [];
     var anchor = new THREE.Group();
     api.scene.add(anchor);
+    if (api && api.renderer) nkConfigureReactorRenderer(THREE, api.renderer, api.container);
     var contrast = !!api.contrast;
     var sp = api.sceneProps || {};
     var rodFrac = typeof sp.rods === 'number' ? sp.rods / 100 : 0.5;
@@ -1739,9 +1766,29 @@
     // pressure vessel (machined steel alloy cylinder)
     var vessel = new THREE.Mesh(jacket(R+.16,H+.4,36,true),
       mat('vessel', { opacity: contrast ? 1 : 0.28, roughness: 0.32, metalness: 0.78, clearcoat: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+    if (api.wantShadow && !contrast) vessel.receiveShadow = true;
     anchor.add(vessel);
     meshes.vessel = vessel;
     picks.push(vessel);
+
+    // Subtle blue Cherenkov underwater emissive halo around the submerged fuel lattice
+    if (!contrast && typeof THREE.MeshStandardMaterial === 'function' && typeof THREE.CylinderGeometry === 'function') {
+      var haloMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color('#0284c7'),
+        emissive: new THREE.Color('#00d4ff'),
+        emissiveIntensity: 0.55 + cherenkov * 0.75,
+        roughness: 0.18,
+        metalness: 0.08,
+        transparent: true,
+        opacity: 0.14 * cherenkov,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      var cherenkovHalo = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.96, R * 0.96, H * 0.96, 28, 1, true), haloMat);
+      cherenkovHalo.name = 'Cherenkov halo';
+      anchor.add(cherenkovHalo);
+      meshes.cherenkovHalo = cherenkovHalo;
+    }
 
     // coolant volume, tinted by temperature + electric-cyan Cherenkov sheen
     var coolCol = nkRamp([[0, '#60a5fa'], [0.45, '#38bdf8'], [0.7, '#fb923c'], [1, '#f87171']], hot);
@@ -2185,6 +2232,7 @@
           m = new THREE.Mesh(rodGeo, rodMat);
           // insertion: fully in sits centred, fully out is lifted clear of the core
           m.position.set(px, (1 - rodFrac) * H, pz);
+          if (api.wantShadow && !contrast) { m.castShadow = true; m.receiveShadow = true; }
           rodGroup.add(m);
           var drive = new THREE.Mesh(rodDriveGeo, capMat);
           drive.position.set(px, (1 - rodFrac) * H + H / 2 + 0.19, pz);
@@ -2192,7 +2240,7 @@
         } else {
           m = new THREE.Mesh(fuelGeo, fuelMat);
           m.position.set(px, 0, pz);
-          if (api.wantShadow) m.castShadow = true;
+          if (api.wantShadow && !contrast) { m.castShadow = true; m.receiveShadow = true; }
           fuelGroup.add(m);
           var fCap = new THREE.Mesh(fuelCapGeo, capMat);
           fCap.position.set(px, H / 2 + 0.02, pz);
@@ -2302,11 +2350,25 @@
     return mk({
       parts: RX_PARTS.map(function (p) { return { id: p.id, label: p.label, color: p.color }; }),
       buildScene: rxBuildCore,
+      toneMapping: 'ACESFilmic',
+      shadowMapType: 'PCFSoftShadowMap',
       home: { yaw: -0.6, pitch: 0.31, dist: 7.45, target: {y:.35} },
       failMessage: '3D reactor core unavailable'
     });
   })();
-  function rxAttach(node) { RX_VIEWER.attach(node || null); }
+  var _rxContainerRO = null;
+  function rxAttach(node) {
+    if (_rxContainerRO) { try { _rxContainerRO.disconnect(); } catch (_) {} _rxContainerRO = null; }
+    RX_VIEWER.attach(node || null);
+    if (node && typeof ResizeObserver === 'function') {
+      try {
+        _rxContainerRO = new ResizeObserver(function () {
+          try { if (typeof RX_VIEWER.resize === 'function') RX_VIEWER.resize(); } catch (_) {}
+        });
+        _rxContainerRO.observe(node);
+      } catch (_) {}
+    }
+  }
 
   // BEGIN NUCLEAR EXPERIMENT STUDIO
   function NuclearNucleusBuilder(props) {
@@ -2818,15 +2880,21 @@
         (holder||S.model).add(o);
         return o;
       }
-      var orb=mesh('Fixed point',new T.SphereGeometry(.285,36,22),
-        new T.MeshPhongMaterial({color:0xffd471,emissive:0xcc6a0c,specular:0xfffeca,shininess:28}));
+      var orbMat = typeof T.MeshStandardMaterial === 'function'
+        ? new T.MeshStandardMaterial({ color: 0xffd471, emissive: 0xcc6a0c, emissiveIntensity: 0.85, roughness: 0.28, metalness: 0.35 })
+        : new T.MeshPhongMaterial({ color: 0xffd471, emissive: 0xcc6a0c, specular: 0xfffeca, shininess: 28 });
+      var orb=mesh('Fixed point',new T.SphereGeometry(.285,36,22), orbMat);
       orb.position.set(origin,axisY,0);
-      var hoop=mesh('Emitter rim',new T.TorusGeometry(.57,.065,10,48),
-        new T.MeshPhongMaterial({color:0xc78939,shininess:54}));
+      var hoopMat = typeof T.MeshStandardMaterial === 'function'
+        ? new T.MeshStandardMaterial({ color: 0xc78939, roughness: 0.32, metalness: 0.72 })
+        : new T.MeshPhongMaterial({ color: 0xc78939, shininess: 54 });
+      var hoop=mesh('Emitter rim',new T.TorusGeometry(.57,.065,10,48), hoopMat);
       hoop.position.copy(orb.position);
       hoop.rotation.y=Math.PI/2;
-      var inner=mesh('Emitter ring',new T.TorusGeometry(.483,.025,8,48),
-        new T.MeshBasicMaterial({color:amber}));
+      var innerMat = typeof T.MeshStandardMaterial === 'function'
+        ? new T.MeshStandardMaterial({ color: amber, emissive: amber, emissiveIntensity: 0.72, roughness: 0.25, metalness: 0.45 })
+        : new T.MeshBasicMaterial({ color: amber });
+      var inner=mesh('Emitter ring',new T.TorusGeometry(.483,.025,8,48), innerMat);
       inner.position.copy(orb.position);
       inner.rotation.y=Math.PI/2;
       var arcs=solids(T);
@@ -4533,8 +4601,380 @@
     });
   }
 
+  // ═══════════════════════════════════════════════════════════════════════
+  // Wave 7 Deep Physics: Coupled Iodine-135 -> Xenon-135 Reactor Poisoning
+  // Exact RK4 Bateman ODE + HiDPI Xenon-Pit Visualizer
+  // ═══════════════════════════════════════════════════════════════════════
+  function _nkClampNum(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) return fb;
+    return n < lo ? lo : (n > hi ? hi : n);
+  }
+
+  function _nkClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  // Exact RK4 integration of the coupled I-135 -> Xe-135 Bateman ODEs:
+  //   dI/dt = gamma_I * Sigma_f * phi - lambda_I * I
+  //   dX/dt = gamma_X * Sigma_f * phi + lambda_I * I - lambda_X * X - sigma_X * phi * X
+  // Standard U-235 thermal reactor parameters (Lamarsh & Baratta):
+  //   T_1/2(I-135) = 6.57 h, T_1/2(Xe-135) = 9.14 h,
+  //   gamma_I = 0.0639, gamma_X = 0.00237, sigma_X = 2.65e-18 cm^2,
+  //   phi_full = 8.0e13 n/(cm^2*s), Sigma_f = 0.1 cm^-1.
+  // Full shutdown (100% -> 0%) produces the classic Xenon-135 poisoning peak at ~9.9 hours.
+  function simulateXenonTransient(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var powerBeforePct = _nkClampNum(cfg.powerBeforePct, 0, 120, 100);
+    var powerAfterPct = _nkClampNum(cfg.powerAfterPct, 0, 120, 0);
+    var hours = _nkClampNum(cfg.hours, 1, 120, 48);
+
+    var lambdaI = RX_LAM_I;         // ln(2) / (6.57 * 3600) s^-1
+    var lambdaX = RX_LAM_X;         // ln(2) / (9.14 * 3600) s^-1
+    var gammaI = 0.0639;
+    var gammaX = 0.00237;
+    var sigmaX = 2.65e-18;          // cm^2 (2.65 million barns)
+    var sigmaF = 0.1;               // cm^-1 macroscopic fission cross section
+    var phiFull = 8.0e13;           // n / (cm^2 * s) at 100% thermal power
+
+    // Reference equilibrium concentrations at 100% power (worth ~ -2800 pcm in PWR)
+    var iEq100 = (gammaI * sigmaF * phiFull) / lambdaI;
+    var xEq100 = ((gammaI + gammaX) * sigmaF * phiFull) / (lambdaX + sigmaX * phiFull);
+    var eqWorthPcm = -2800;         // steady-state Xe-135 worth at 100% power (pcm)
+    var restartMarginPcm = -5500;   // representative control-rod excess reactivity override ceiling
+
+    // Initial equilibrium at powerBeforePct
+    var phi0 = phiFull * (powerBeforePct / 100);
+    var phi1 = phiFull * (powerAfterPct / 100);
+    var I = (gammaI * sigmaF * phi0) / lambdaI;
+    var X = phi0 > 0 ? (((gammaI + gammaX) * sigmaF * phi0) / (lambdaX + sigmaX * phi0)) : 0;
+
+    function deriv(iVal, xVal) {
+      var dI = gammaI * sigmaF * phi1 - lambdaI * iVal;
+      var dX = gammaX * sigmaF * phi1 + lambdaI * iVal - lambdaX * xVal - sigmaX * phi1 * xVal;
+      return [dI, dX];
+    }
+
+    var dtSec = 300; // 5-minute RK4 step -> high accuracy & smooth curve
+    var totalSteps = Math.max(1, Math.round((hours * 3600) / dtSec));
+    var series = [];
+
+    var peakXenon = X;
+    var peakTimeHours = 0;
+    var deadSteps = 0;
+
+    function recordPoint(stepIdx, iVal, xVal) {
+      var hr = Math.round(((stepIdx * dtSec) / 3600) * 1000) / 1000;
+      var iNorm = iEq100 > 0 ? iVal / iEq100 : 0;
+      var xNorm = xEq100 > 0 ? xVal / xEq100 : 0;
+      var rhoPcm = eqWorthPcm * xNorm;
+      if (xVal > peakXenon) {
+        peakXenon = xVal;
+        peakTimeHours = hr;
+      }
+      if (rhoPcm < restartMarginPcm) deadSteps++;
+      series.push({
+        hour: hr,
+        iodine: iVal,
+        xenon: xVal,
+        iodineNorm: Math.round(iNorm * 10000) / 10000,
+        xenonNorm: Math.round(xNorm * 10000) / 10000,
+        reactivityPcm: Math.round(rhoPcm * 10) / 10
+      });
+    }
+
+    recordPoint(0, I, X);
+
+    for (var s = 1; s <= totalSteps; s++) {
+      var k1 = deriv(I, X);
+      var k2 = deriv(I + 0.5 * dtSec * k1[0], X + 0.5 * dtSec * k1[1]);
+      var k3 = deriv(I + 0.5 * dtSec * k2[0], X + 0.5 * dtSec * k2[1]);
+      var k4 = deriv(I + dtSec * k3[0], X + dtSec * k3[1]);
+      I = Math.max(0, I + (dtSec / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]));
+      X = Math.max(0, X + (dtSec / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]));
+      recordPoint(s, I, X);
+    }
+
+    var peakXNorm = xEq100 > 0 ? peakXenon / xEq100 : 0;
+    var initXNorm = series[0].xenonNorm;
+    var peakRhoPcm = Math.round(eqWorthPcm * peakXNorm * 10) / 10;
+
+    return {
+      powerBeforePct: powerBeforePct,
+      powerAfterPct: powerAfterPct,
+      hours: hours,
+      initialIodineNorm: series[0].iodineNorm,
+      initialXenonNorm: initXNorm,
+      initialReactivityPcm: series[0].reactivityPcm,
+      peakXenonNorm: Math.round(peakXNorm * 10000) / 10000,
+      peakReactivityPcm: peakRhoPcm,
+      peakTimeHours: Math.round(peakTimeHours * 100) / 100,
+      restartMarginPcm: restartMarginPcm,
+      deadTimeHours: Math.round(((deadSteps * dtSec) / 3600) * 100) / 100,
+      inXenonPit: peakRhoPcm < restartMarginPcm,
+      series: series
+    };
+  }
+
+  // HiDPI Canvas2D + ResizeObserver Xenon-135 Poisoning Pit Plot
+  function NuclearXenonPitCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isDark = props && props.isDark !== false;
+    var isContrast = !!(props && props.isContrast);
+
+    var pBeforeState = React.useState((props && props.initialPowerBeforePct != null) ? props.initialPowerBeforePct : 100);
+    var powerBeforePct = pBeforeState[0], setPowerBeforePct = pBeforeState[1];
+    var pAfterState = React.useState((props && props.initialPowerAfterPct != null) ? props.initialPowerAfterPct : 0);
+    var powerAfterPct = pAfterState[0], setPowerAfterPct = pAfterState[1];
+    var hrsState = React.useState((props && props.initialHours != null) ? props.initialHours : 48);
+    var hours = hrsState[0], setHours = hrsState[1];
+
+    var canvasRef = React.useRef(null);
+    var wrapRef = React.useRef(null);
+    var headingId = 'nk-xenon-pit-canvas-heading';
+
+    var sim = React.useMemo(function () {
+      return simulateXenonTransient({
+        powerBeforePct: powerBeforePct,
+        powerAfterPct: powerAfterPct,
+        hours: hours
+      });
+    }, [powerBeforePct, powerAfterPct, hours]);
+
+    React.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return;
+
+      function drawPlot() {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 560);
+        var W = Math.max(280, Math.min(820, Math.round(rectW)));
+        var H = Math.round(Math.max(220, Math.min(300, W * 0.44)));
+        var dpr = _nkClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var bg = isContrast ? '#000000' : (isDark ? '#0b1120' : '#f8fafc');
+        var gridCol = isContrast ? 'rgba(255,255,0,0.28)' : (isDark ? 'rgba(148,163,184,0.2)' : 'rgba(100,116,139,0.22)');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
+        var xeCol = isContrast ? '#ff66ff' : (isDark ? '#c084fc' : '#6b21a8');
+        var iCol = isContrast ? '#00ffff' : (isDark ? '#38bdf8' : '#0369a1');
+        var pitCol = isContrast ? 'rgba(255,255,0,0.2)' : 'rgba(244,63,94,0.16)';
+        var marginCol = isContrast ? '#ffff00' : (isDark ? '#fb7185' : '#b91c1c');
+
+        var padL = 54, padR = 20, padT = 24, padB = 34;
+        var pW = W - padL - padR;
+        var pH = H - padT - padB;
+        var maxNorm = Math.max(2.6, sim.peakXenonNorm * 1.15);
+        var marginNorm = Math.abs(sim.restartMarginPcm) / 2800;
+
+        var xOf = function (hr) { return padL + (hr / Math.max(1, hours)) * pW; };
+        var yOf = function (val) { return padT + (1 - Math.min(maxNorm, Math.max(0, val)) / maxNorm) * pH; };
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        // Shade Xenon poisoning pit above restart override ceiling
+        if (marginNorm < maxNorm) {
+          var marginY = yOf(marginNorm);
+          ctx2.fillStyle = pitCol;
+          ctx2.fillRect(padL, padT, pW, marginY - padT);
+          ctx2.strokeStyle = marginCol;
+          ctx2.lineWidth = 1.3;
+          ctx2.setLineDash([5, 4]);
+          ctx2.beginPath();
+          ctx2.moveTo(padL, marginY);
+          ctx2.lineTo(padL + pW, marginY);
+          ctx2.stroke();
+          ctx2.setLineDash([]);
+          ctx2.font = 'bold 10px system-ui, sans-serif';
+          ctx2.fillStyle = marginCol;
+          ctx2.fillText('Rod override limit (' + Math.abs(sim.restartMarginPcm) + ' pcm)', padL + 6, marginY - 5);
+        }
+
+        // Grid & axes
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        ctx2.font = 'bold 10px system-ui, sans-serif';
+        var tStep = hours <= 24 ? 4 : (hours <= 60 ? 8 : 16);
+        for (var hr = 0; hr <= hours; hr += tStep) {
+          var gx = xOf(hr);
+          ctx2.beginPath(); ctx2.moveTo(gx, padT); ctx2.lineTo(gx, padT + pH); ctx2.stroke();
+          ctx2.fillStyle = ink;
+          ctx2.fillText(hr + 'h', gx - 7, H - 10);
+        }
+        var yTicks = 4;
+        for (var yi = 0; yi <= yTicks; yi++) {
+          var yVal = (maxNorm * yi) / yTicks;
+          var gy = yOf(yVal);
+          ctx2.beginPath(); ctx2.moveTo(padL, gy); ctx2.lineTo(padL + pW, gy); ctx2.stroke();
+          ctx2.fillStyle = ink;
+          ctx2.fillText(yVal.toFixed(1) + '×', 8, gy + 4);
+        }
+
+        // Plot Iodine-135 precursor curve (dashed cyan)
+        var s = sim.series || [];
+        if (s.length > 1) {
+          ctx2.save();
+          ctx2.strokeStyle = iCol;
+          ctx2.lineWidth = 2;
+          ctx2.setLineDash([6, 4]);
+          ctx2.beginPath();
+          for (var i = 0; i < s.length; i++) {
+            var ix = xOf(s[i].hour), iy = yOf(s[i].iodineNorm);
+            if (i === 0) ctx2.moveTo(ix, iy); else ctx2.lineTo(ix, iy);
+          }
+          ctx2.stroke();
+          ctx2.restore();
+
+          // Plot Xenon-135 poisoning curve (solid purple/magenta)
+          ctx2.save();
+          ctx2.strokeStyle = xeCol;
+          ctx2.lineWidth = 3;
+          ctx2.beginPath();
+          for (var j = 0; j < s.length; j++) {
+            var jx = xOf(s[j].hour), jy = yOf(s[j].xenonNorm);
+            if (j === 0) ctx2.moveTo(jx, jy); else ctx2.lineTo(jx, jy);
+          }
+          ctx2.stroke();
+          ctx2.restore();
+        }
+
+        // Peak marker dot & label
+        var pkX = xOf(sim.peakTimeHours);
+        var pkY = yOf(sim.peakXenonNorm);
+        ctx2.beginPath();
+        ctx2.arc(pkX, pkY, 5.5, 0, Math.PI * 2);
+        ctx2.fillStyle = isContrast ? '#ffff00' : (isDark ? '#f43f5e' : '#b91c1c');
+        ctx2.fill();
+        ctx2.strokeStyle = '#ffffff';
+        ctx2.lineWidth = 1.5;
+        ctx2.stroke();
+
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillStyle = ink;
+        var labelX = pkX + 135 > W ? Math.max(padL + 6, pkX - 140) : pkX + 8;
+        ctx2.fillText('Peak: ' + sim.peakXenonNorm.toFixed(2) + '× at ' + sim.peakTimeHours.toFixed(1) + ' h', labelX, Math.max(padT + 14, pkY - 6));
+
+        // Legend top-right
+        ctx2.fillStyle = xeCol;
+        ctx2.fillText('— Xe-135 (poison)', W - 215, 15);
+        ctx2.fillStyle = iCol;
+        ctx2.fillText('--- I-135 (precursor)', W - 105, 15);
+      }
+
+      drawPlot();
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && (wrap || cv)) {
+        ro = new ResizeObserver(drawPlot);
+        ro.observe(wrap || cv);
+      }
+      return function () {
+        if (ro) { try { ro.disconnect(); } catch (_) {} }
+      };
+    }, [sim, hours, isDark, isContrast]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.82)' : '#faf5ff');
+    var borderCol = isContrast ? '#fbbf24' : 'rgba(168,85,247,0.48)';
+    var inkCol = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var mutedCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer', fontSize: 12, fontWeight: 700,
+        border: active ? ('2px solid ' + (isContrast ? '#ffff00' : '#a855f7')) : ('1px solid ' + borderCol),
+        background: active ? (isContrast ? '#000000' : (isDark ? 'rgba(168,85,247,0.24)' : '#f3e8ff')) : (isContrast ? '#000000' : (isDark ? 'rgba(30,41,59,0.86)' : '#ffffff')),
+        color: active ? (isContrast ? '#ffff00' : inkCol) : inkCol
+      };
+    };
+
+    return h('section', {
+      'data-nk-xenon-pit-widget': 'true',
+      'aria-labelledby': headingId,
+      style: {
+        marginTop: 14, padding: 12, borderRadius: 12, background: cardBg,
+        border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: inkCol
+      }
+    },
+      h('h4', { id: headingId, style: { margin: '0 0 4px', fontSize: 14, fontWeight: 800, color: isContrast ? '#ffff00' : (isDark ? '#d8b4fe' : '#6b21a8') } },
+        'Iodine-135 → Xenon-135 Post-Shutdown Poisoning Pit (RK4 ODE)'),
+      h('p', { style: { margin: '0 0 10px', fontSize: 12, color: mutedCol, lineHeight: 1.5 } },
+        'When reactor power drops, neutron burnup of Xe-135 stops immediately while stored I-135 (6.57 h half-life) keeps decaying into Xe-135 (9.14 h half-life), driving a deep negative-reactivity pit peaking near 10 hours.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        [
+          { label: 'Full SCRAM (100% → 0%)', before: 100, after: 0 },
+          { label: 'Power Drop (100% → 20%)', before: 100, after: 20 },
+          { label: 'Cold Startup (0% → 100%)', before: 0, after: 100 }
+        ].map(function (pr) {
+          var on = powerBeforePct === pr.before && powerAfterPct === pr.after;
+          return h('button', {
+            key: pr.label, type: 'button', 'aria-pressed': on ? 'true' : 'false',
+            onClick: function () { setPowerBeforePct(pr.before); setPowerAfterPct(pr.after); },
+            style: btnStyle(on)
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 10 } },
+        h('label', { htmlFor: 'nk-xenon-power-before', style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 700, color: inkCol } },
+          'Initial power: ' + powerBeforePct + '%',
+          h('input', {
+            id: 'nk-xenon-power-before',
+            type: 'range', min: 0, max: 100, step: 5, value: powerBeforePct,
+            onChange: function (e) { setPowerBeforePct(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('label', { htmlFor: 'nk-xenon-power-after', style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 700, color: inkCol } },
+          'Power after step: ' + powerAfterPct + '%',
+          h('input', {
+            id: 'nk-xenon-power-after',
+            type: 'range', min: 0, max: 100, step: 5, value: powerAfterPct,
+            onChange: function (e) { setPowerAfterPct(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('label', { htmlFor: 'nk-xenon-hours', style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12, fontWeight: 700, color: inkCol } },
+          'Time window: ' + hours + ' h',
+          h('input', {
+            id: 'nk-xenon-hours',
+            type: 'range', min: 12, max: 72, step: 6, value: hours,
+            onChange: function (e) { setHours(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', borderRadius: 10, overflow: 'hidden', border: '1px solid ' + borderCol } },
+        h('canvas', {
+          ref: canvasRef, role: 'img',
+          'aria-label': __alloT('stem.nuclearlab.reactor_control_panel_showing_a_power_trace', 'Reactor control panel showing a power trace, fuel temperature, net reactivity in pcm and xenon level. Use the controls below; every reading is also given as text under the panel.'),
+          'aria-describedby': 'nk-xenon-pit-summary',
+          'data-nk-xenon-pit-canvas': 'true',
+          style: { width: '100%', display: 'block' }
+        })
+      ),
+      h('div', { id: 'nk-xenon-pit-summary', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, marginTop: 8, fontSize: 12 } },
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Peak Xe-135: '), sim.peakXenonNorm.toFixed(2) + '× at ' + sim.peakTimeHours.toFixed(1) + ' h'
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Peak reactivity: '), Math.round(sim.peakReactivityPcm) + ' pcm'
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Restart dead-time: '), sim.deadTimeHours > 0 ? (sim.deadTimeHours.toFixed(1) + ' h') : 'None'
+        )
+      )
+    );
+  }
+
   var NuclearLabPure = Object.freeze({
-    version: '13.0',
+    version: '13.1',
     offlineOnly: true,
     xi: nkXi,
     collisionsToThermal: nkCollisionsToThermal,
@@ -4549,13 +4989,19 @@
     timeToDose: nkTimeToDose,
     decayHeat: rxDecayHeat,
     scenarioProgress: rxScenarioProgress,
+    simulateXenonTransient: simulateXenonTransient,
+    configureReactorRenderer: nkConfigureReactorRenderer,
+    NuclearXenonPitCanvas: NuclearXenonPitCanvas,
     safeXpLedger: nkSafeXpLedger,
     isGlobalMuted: isNuclearGlobalMuted,
     diagnoseMisconception: nkDiagnoseMisconception,
     buildOfflinePhysicsCoach: nkBuildOfflinePhysicsCoach
   });
   try {
-    if (typeof window !== 'undefined') window.NuclearLabPure = NuclearLabPure;
+    if (typeof window !== 'undefined') {
+      window.NuclearLabPure = NuclearLabPure;
+      window.__alloNuclearLabPure = NuclearLabPure;
+    }
   } catch (e) {}
 
   function NuclearOfflinePhysicsCoach(props) {
@@ -10230,6 +10676,8 @@
               h('p', { className: 'text-[0.6875rem] font-black mb-1', style: { color: ink(p.color) } }, p.label),
               h('p', { className: 'text-[0.6875rem] leading-relaxed', style: { color: isDark ? '#e2e8f0' : '#334155' } }, p.desc)) : null;
           })(),
+
+          h(NuclearXenonPitCanvas, { React: React, isDark: isDark, isContrast: isContrast }),
 
           h('p', { className: 'text-[0.625rem] mt-2 leading-relaxed', style: { color: isDark ? '#94a3b8' : '#475569' } },
             'One-group point kinetics with the prompt-jump approximation: β = 0.0065, Λ = 10⁻⁴ s, λ = 0.0767 /s. Decay heat uses the Wigner-Way approximation. Temperature, void and xenon feedbacks are order-of-magnitude realistic for teaching, not a licensing model.')

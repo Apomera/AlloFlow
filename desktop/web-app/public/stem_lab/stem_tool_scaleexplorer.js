@@ -16246,8 +16246,8 @@ return plaza;
                   onKeyDown: function (e) { if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); submitHeight(); } },
                   style: { width: 64, padding: '4px 6px', borderRadius: 6, border: '1px solid ' + P.line, background: P.bg, color: P.text, fontSize: '0.75rem' } }),
                 S('you_cm', 'cm')),
-              h('button', { type: 'button', onClick: submitHeight, style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }) }, S('you_apply', 'Use my height')),
-              yourCm ? h('button', { type: 'button', onClick: function () { applyHeight(null); }, style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }) }, S('you_reset', 'Back to average')) : null);}
+              h('button', { type: 'button', onClick: submitHeight, style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }) }, S('you_apply', 'Use my height')),
+              yourCm ? h('button', { type: 'button', onClick: function () { applyHeight(null); }, style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }) }, S('you_reset', 'Back to average')) : null);}
       function basketballStudy(){
         if(viewMode!=='atlas'||comparisonActive||scaleFlight||focusId!=='basketball')return null;
         var opening=basketballStudyPoint(detailId).opening;
@@ -17381,7 +17381,7 @@ return plaza;
         var busy = speaking === key;
         return h('button', { type: 'button', onClick: function () { speak(key, text); }, disabled: busy,
           'aria-label': S('read_aloud', 'Read this aloud'), title: S('read_aloud', 'Read this aloud'),
-          style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }, busy ? { opacity: 0.6, cursor: 'progress' } : null) },
+          style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }, busy ? { opacity: 0.6, cursor: 'progress' } : null) },
           busy ? '🔊 ' + S('read_aloud_busy', 'Speaking…') : '🔊');
       }
 
@@ -17991,7 +17991,7 @@ return plaza;
         return h('div', { style: { marginTop: 4 } },
           h('div', { style: { fontSize: '0.71875rem', color: P.dim, marginBottom: 4 } }, caption),
           h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', height: H, role: 'img', 'aria-label': caption, style: { display: 'block', overflow: 'visible' } }, kids),
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.65625rem', color: P.dim } },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: P.dim } },
             h('span', null, icon(compare.small), itemText(compare.small, 'name') + ' × ' + n),
             h('span', null, icon(compare.big), itemText(compare.big, 'name'))));
       }
@@ -18120,7 +18120,7 @@ return plaza;
       function adjacent(item, direction) {
         if (!item) return null;
         return h('button', { type: 'button', className: 'sx-destination', onClick: function () { openItem(item); }, style: { borderColor: P.line, background: P.panel, color: P.text } },
-          h('span', { style: { fontSize: '0.6875rem', color: P.dim, display: 'block', marginBottom: 4 } }, direction < 0 ? S('atlas_smaller', '← Next smaller') : S('atlas_larger', 'Next larger →')),
+          h('span', { style: { fontSize: '0.75rem', color: P.dim, display: 'block', marginBottom: 4 } }, direction < 0 ? S('atlas_smaller', '← Next smaller') : S('atlas_larger', 'Next larger →')),
           h('strong', null, itemText(item, 'name')),
           h('span', { style: { fontSize: '0.75rem', color: P.dim, display: 'block', marginTop: 4 } }, lengthText(item.size)));
       }
@@ -18433,8 +18433,8 @@ return plaza;
               ),
               h('div', { style: { minWidth: 0 } },
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 3 } },
-                  h('span', { style: { fontSize: '0.6875rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: P.dim } }, S('atlas_eyebrow', 'An atlas of everything')),
-                  h('span', { style: { fontSize: '0.6875rem', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: theme === 'contrast' ? '#000000' : P.selBg, color: theme === 'contrast' ? '#ffff00' : P.selFg, border: '1px solid ' + P.accent } }, S('workbench_badge', 'Physics & Astronomy · 42 Powers of Ten'))
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: P.dim } }, S('atlas_eyebrow', 'An atlas of everything')),
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: theme === 'contrast' ? '#000000' : P.selBg, color: theme === 'contrast' ? '#ffff00' : P.selFg, border: '1px solid ' + P.accent } }, S('workbench_badge', 'Physics & Astronomy · 42 Powers of Ten'))
                 ),
                 h('h2', { style: { margin: 0, fontSize: '1.5rem', fontWeight: 650, letterSpacing: '-0.035em', color: P.text } }, S('atlas_title', 'Scale Explorer'))
               )
@@ -18578,7 +18578,7 @@ return plaza;
           var active = realm.id === r.id;
           return h('button', { key: r.id, type: 'button', 'aria-current': active ? 'true' : undefined, onClick: function () { openItem(byId[r.at]); },
             style: { background: active ? P.selBg : P.panel, borderColor: active ? P.accent : P.line, color: active ? P.selFg : P.text } },
-            h('span', { style: { display: 'block', color: active ? P.selFg : P.dim, fontSize: '0.625rem', letterSpacing: '0.12em', marginBottom: 4 } }, '0' + (i + 1)),
+            h('span', { style: { display: 'block', color: active ? P.selFg : P.dim, fontSize: '0.75rem', letterSpacing: '0.12em', marginBottom: 4 } }, '0' + (i + 1)),
             h('strong', { style: { fontSize: '0.75rem' } }, S('atlas_realm_' + r.id, r.name)));
         })),
 
@@ -18859,7 +18859,7 @@ return plaza;
                   h('option', { value: 'slow' }, S('film_slow', 'Slow')),
                   h('option', { value: 'normal' }, S('film_normal', 'Normal')),
                   h('option', { value: 'fast' }, S('film_fast', 'Fast')))),
-              reduceMotion ? h('span', { style: { fontSize: '0.6875rem', color: P.dim } }, S('film_reduced', 'Reduced motion is on, so this plays one power of ten at a time.')) : null),
+              reduceMotion ? h('span', { style: { fontSize: '0.75rem', color: P.dim } }, S('film_reduced', 'Reduced motion is on, so this plays one power of ten at a time.')) : null),
             // Guided tours: a narrative with one sentence per stop, paced by the student.
             (function () {
               var tour = TOURS.filter(function (x) { return x.id === tourId; })[0] || null;
@@ -18953,15 +18953,15 @@ return plaza;
                   speakBtn('focus', itemText(focused, 'describe') + (focused.note ? ' ' + itemText(focused, 'note') : '')),
                   h('button', { type: 'button', onClick: copyLink, 'aria-label': S('copy_link_aria', 'Copy a link that opens Scale Explorer at {name}', { name: itemText(focused, 'name') }),
                     title: S('copy_link_title', 'Copy a link that opens Scale Explorer here'),
-                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }) },
+                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }) },
                     linkState === 'copied' ? '✓ ' + S('link_copied', 'Link copied') : '🔗 ' + S('copy_link', 'Copy link to this view')),
                   focused.photo && typeof ctx.setStemLabTool === 'function' ? h('button', { type: 'button',
                     onClick: function () { try { window.__alloZoomGalleryStart = { image: focused.photo, from: 'scaleExplorer' }; } catch (_) {} updateSlice(function (cur) { cur.toGalleryCount = (cur.toGalleryCount || 0) + 1; }); stopJourney(); ctx.setStemLabTool('zoomGallery'); },
                     'aria-label': S('see_photo_aria', 'Open a real photograph of {name} in Zoom Gallery', { name: itemText(focused, 'name') }),
-                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }) }, '🔍 ' + S('see_photo', 'See a real photo')) : null,
+                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }) }, '🔍 ' + S('see_photo', 'See a real photo')) : null,
                   h('button', { type: 'button', onClick: compareFocused,
                     'aria-label': S('cmp_from_focus_aria', 'Compare {name} with something else', { name: itemText(focused, 'name') }),
-                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.6875rem' }) }, '⚖️ ' + S('cmp_from_focus', 'Compare this'))),
+                    style: Object.assign({}, btn, { padding: '4px 8px', fontSize: '0.75rem' }) }, '⚖️ ' + S('cmp_from_focus', 'Compare this'))),
                 linkState === 'failed' ? h('div', { style: { marginTop: 6 } },
                   h('div', { style: { fontSize: '0.71875rem', color: P.dim, marginBottom: 4 } }, S('link_failed', 'Copying was blocked here. Select the link and copy it by hand:')),
                   h('input', { type: 'text', readOnly: true, value: shareLinkFor(focused), 'aria-label': S('link_field_aria', 'Link to this view'),
@@ -18984,7 +18984,7 @@ return plaza;
                       'aria-current': on ? 'true' : undefined,
                       style: { display: 'block', width: '100%', textAlign: 'left', border: 'none', borderBottom: '1px solid ' + P.line, background: on ? P.selBg : P.panel, color: on ? P.selFg : P.text, padding: '6px 9px', fontSize: '0.75rem', cursor: 'pointer', font: 'inherit' } },
                       h('span', { style: { fontWeight: on ? 700 : 500 } }, itemText(i, 'name')),
-                      h('span', { style: { color: on ? P.selFg : P.dim, float: 'right', fontSize: '0.6875rem' } }, lengthText(i.size))));
+                      h('span', { style: { color: on ? P.selFg : P.dim, float: 'right', fontSize: '0.75rem' } }, lengthText(i.size))));
                 }))))),
 
             // Your height: the one personalisation that changes what every other
@@ -18999,7 +18999,7 @@ return plaza;
                 h('textarea', { value: observationDraft, onChange: function (e) { editObservation(e.target.value); }, rows: 3, maxLength: NOTE_LIMIT,
                   style: Object.assign({}, sel, { display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 5, resize: 'vertical', font: 'inherit', minHeight: 76 }) })),
               crisisState.flagged && crisisState.primaryField === 'observationDraft' ? _sxCrisisBanner(h, theme, crisisState) : null,
-              h('p', { style: { margin: 0, fontSize: '0.6875rem', color: P.dim } }, S('atlas_notebook_hint', 'Drafts stay with their specimen or landmark. Save an observation to include it in your download.')),
+              h('p', { style: { margin: 0, fontSize: '0.75rem', color: P.dim } }, S('atlas_notebook_hint', 'Drafts stay with their specimen or landmark. Save an observation to include it in your download.')),
               comparisonActive ? h('p', { style: { margin: 0, color: P.dim, fontSize: '.75rem' } }, S('atlas_comparison_observe', 'Inspect a specimen to save its view and observation in your notebook.')) : null,
               h('button', { type: 'button', style: goBtn, disabled: comparisonActive || (!savedObservation && observations.length >= NOTEBOOK_LIMIT), onClick: saveObservation },
                 savedObservation ? S('atlas_observation_update', 'Update observation') : S('atlas_observation_save', 'Save observation')),
@@ -19010,7 +19010,7 @@ return plaza;
                   var title = observationTitle(entry), item = observationItem(entry);
                   return h('li', { key: observationKey(entry.itemId, entry.detailId), 'data-observation': observationKey(entry.itemId, entry.detailId), style: { borderTop: '1px solid ' + P.line, paddingTop: 10, overflowWrap: 'anywhere' } },
                     h('strong', { style: { display: 'block', fontSize: '0.75rem' } }, title),
-                    h('p', { style: { margin: '3px 0', color: P.dim, fontSize: '0.6875rem' } }, S('atlas_observation_size', 'Recorded size: {len} {dim}', { len: humanLength(entry.size), dim: dimensionText(item,S) })),
+                    h('p', { style: { margin: '3px 0', color: P.dim, fontSize: '0.75rem' } }, S('atlas_observation_size', 'Recorded size: {len} {dim}', { len: humanLength(entry.size), dim: dimensionText(item,S) })),
                     entry.note ? h('p', { style: { margin: '6px 0', whiteSpace: 'pre-wrap', fontSize: '0.75rem' } }, entry.note) : null,
                     h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 } },
                       h('button', { type: 'button', style: btn, onClick: function () { revisitObservation(entry); }, 'aria-label': S('atlas_observation_return_aria', 'Return to {name}', { name: title }) }, S('atlas_observation_return', 'Return to view')),
@@ -19107,7 +19107,7 @@ return plaza;
           )
         ),
 
-        h('p', { style: { margin: 0, fontSize: '0.6875rem', color: P.dim, lineHeight: 1.5 } },
+        h('p', { style: { margin: 0, fontSize: '0.75rem', color: P.dim, lineHeight: 1.5 } },
           S('credit', 'Sizes are the characteristic width, length or height of each thing, in metres. Where a size is genuinely uncertain or depends on where you decide something stops, the tool says so rather than pretending otherwise.'))
       );
     }

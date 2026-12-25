@@ -1482,6 +1482,20 @@ function TimelineView(props) {
     window.addEventListener('keydown', onTimelineNavKeyDown);
     return () => window.removeEventListener('keydown', onTimelineNavKeyDown);
   }, [showTimelineJumpNav]);
+  const handleOpenOfflineSequencePacket = () => {
+    if (!Array.isArray(timelineItems) || timelineItems.length < 3) return;
+    const clean = s => String(s == null ? '' : s).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const stepLines = timelineItems.slice(0, 8).map(it => {
+      const d = clean(it && it.date);
+      const ev = clean(it && it.event);
+      return d && ev ? `${d}: ${ev}` : ev || d;
+    }).filter(Boolean);
+    if (stepLines.length < 3) return;
+    const topic = clean(generatedContent?.title || generatedContent?.config?.topic || timelineProgressionLabel || 'Sequence Order').slice(0, 80);
+    const base = typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || '') ? './packets-choice.html' : 'https://alloflow-cdn.pages.dev/packets-choice.html';
+    const url = base + '#activity=sequence_order&topic=' + encodeURIComponent(topic) + '&steps=' + encodeURIComponent(stepLines.join('\n').slice(0, 2200)) + '&from=alloflow';
+    if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+  };
   return /*#__PURE__*/React.createElement("div", {
     ref: timelineEditorRef,
     "data-timeline-view": "true",
@@ -1494,7 +1508,7 @@ function TimelineView(props) {
     className: "sr-only"
   }, isRevisingTimeline ? t('timeline.revising') || 'Revising…' : isAutoFixingTimeline ? t('timeline.validation.fixing') || 'Fixing timeline' : isVerifyingTimeline ? _timelineReviewLabel(t, 'timeline.ai_review.running', 'Running AI review') : Object.values(isGeneratingTimelineImage || {}).some(Boolean) ? t('timeline.visuals.generating') || 'Generating timeline image' : timelineActionNotice), (isTeacherMode || isIndependentMode) && /*#__PURE__*/React.createElement("div", {
     "data-timeline-toolbar": true,
-    className: "bg-indigo-50 p-4 rounded-lg border border-indigo-100 mb-6 flex justify-between items-center flex-wrap gap-4"
+    className: "no-print print:hidden bg-indigo-50 p-4 rounded-lg border border-indigo-100 mb-6 flex justify-between items-center flex-wrap gap-4"
   }, isTeacherMode && /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-indigo-800"
   }, /*#__PURE__*/React.createElement("strong", null, String(t('simplified.udl_goal') || 'UDL Goal').split(':')[0], ":"), " ", t('timeline.udl_goal_desc')), /*#__PURE__*/React.createElement("div", {
@@ -1517,7 +1531,15 @@ function TimelineView(props) {
   }, "✓") : /*#__PURE__*/React.createElement(Copy, {
     size: 14,
     "aria-hidden": "true"
-  }), ' ', /*#__PURE__*/React.createElement("span", null, timelineCopied ? _timelineReviewLabel(t, 'common.copied_short', 'Copied') : _timelineReviewLabel(t, 'timeline.copy_timeline', 'Copy timeline'))), isTeacherMode && !isEditingTimeline && hideTimelineTranslationsForStudents && /*#__PURE__*/React.createElement("span", {
+  }), ' ', /*#__PURE__*/React.createElement("span", null, timelineCopied ? _timelineReviewLabel(t, 'common.copied_short', 'Copied') : _timelineReviewLabel(t, 'timeline.copy_timeline', 'Copy timeline'))), isTeacherMode && !isEditingTimeline && timelineItems.length >= 3 && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-timeline-open-offline": "true",
+    onClick: handleOpenOfflineSequencePacket,
+    title: "Open in AlloFlow Packets to build a zero-AI offline student Sequence Order (.html) file",
+    className: "no-print min-h-11 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+  }, /*#__PURE__*/React.createElement("span", null, "Offline Sequence Packet"), /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "→")), isTeacherMode && !isEditingTimeline && hideTimelineTranslationsForStudents && /*#__PURE__*/React.createElement("span", {
     "data-timeline-translations-locked": "true",
     className: "inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-900"
   }, _timelineReviewLabel(t, 'quiz.ui.translations_hidden_from_students', 'Translations hidden from students')), canToggleTimelineTranslations && /*#__PURE__*/React.createElement("button", {
@@ -1568,7 +1590,7 @@ function TimelineView(props) {
     className: "w-20 min-h-11 bg-transparent rounded-lg cursor-pointer accent-indigo-600"
   })))), !isEditingTimeline && (isTeacherMode || isIndependentMode) && timelineItems.length >= 2 && /*#__PURE__*/React.createElement("div", {
     "data-timeline-study-bar": true,
-    className: "flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2"
+    className: "no-print print:hidden flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1.5",
     role: "group",
@@ -1632,7 +1654,7 @@ function TimelineView(props) {
     hidePlayButton: true
   }))), isTeacherMode && generatedContent?.data && /*#__PURE__*/React.createElement("div", {
     hidden: !timelineTextAiUsable,
-    className: `bg-white p-3 rounded-lg border border-slate-400 shadow-sm ${timelineTextAiUsable ? 'flex' : 'hidden'} flex-wrap gap-2 items-center`
+    className: `no-print print:hidden bg-white p-3 rounded-lg border border-slate-400 shadow-sm ${timelineTextAiUsable ? 'flex' : 'hidden'} flex-wrap gap-2 items-center`
   }, /*#__PURE__*/React.createElement(Sparkles, {
     size: 14,
     className: "text-indigo-600",
@@ -1673,7 +1695,7 @@ function TimelineView(props) {
     size: 14,
     "aria-hidden": "true"
   }), isRevisingTimeline ? t('timeline.revising') || 'Revising…' : t('timeline.revise_button') || 'Revise')), isTeacherMode && !Array.isArray(generatedContent?.data) && Array.isArray(generatedContent?.data?.validationIssues) && generatedContent.data.validationIssues.length > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "bg-amber-50 border border-amber-200 rounded-lg shadow-sm p-3"
+    className: "no-print print:hidden bg-amber-50 border border-amber-200 rounded-lg shadow-sm p-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("details", {
@@ -1707,7 +1729,7 @@ function TimelineView(props) {
     size: 12,
     "aria-hidden": "true"
   }), isAutoFixingTimeline ? t('timeline.validation.fixing') || 'Fixing…' : t('timeline.validation.auto_fix') || 'Auto-fix'))), isTeacherMode && generatedContent?.data && /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap justify-end items-center gap-2"
+    className: "no-print print:hidden flex flex-wrap justify-end items-center gap-2"
   }, (() => {
     const items = (Array.isArray(generatedContent?.data) ? generatedContent.data : generatedContent?.data?.items || []).filter(item => item && typeof item === 'object');
     const unchecked = items.filter(item => !item.verification || typeof item.verification !== 'object').length;
@@ -2124,7 +2146,7 @@ function TimelineView(props) {
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleAddTimelineStep,
-    className: "w-full min-h-11 py-3 border-2 border-dashed border-indigo-200 rounded-xl text-indigo-600 font-bold text-xs hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-600 transition-all motion-reduce:transition-none flex items-center justify-center gap-2"
+    className: "w-full min-h-11 py-3 border-2 border-dashed border-indigo-200 rounded-xl text-indigo-600 font-bold text-xs hover:bg-indigo-50 hover:text-indigo-800 hover:border-indigo-600 transition-all motion-reduce:transition-none flex items-center justify-center gap-2"
   }, /*#__PURE__*/React.createElement(Plus, {
     size: 16,
     "aria-hidden": "true"

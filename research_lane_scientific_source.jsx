@@ -262,7 +262,8 @@ function tr(tFn, key, fallback, params) {
       /* prefers-contrast: more */
       '@media (prefers-contrast: more){:root:not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) ' + R + ' :is(.rls-card,.rls-surface-muted,.rls-input,button,input,select,textarea){border-width:2px !important;border-color:#0f172a !important;}:root:not(.dark):not(.theme-dark):not([data-theme="dark"]):not([data-reading-theme="dark"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not(.theme-contrast):not([data-theme="high-contrast"]):not([data-reading-theme="highContrast"]) ' + R + ' :is(p,li,small,label,summary,legend){color:#0f172a !important;}}' +
       '@media (forced-colors: active){' + R + ' button:focus-visible,' + R + ' [role="button"]:focus-visible,' + R + ' [role="tab"]:focus-visible,' + R + ' summary:focus-visible,' + R + ' a:focus-visible,' + R + ' input:focus-visible,' + R + ' select:focus-visible,' + R + ' textarea:focus-visible,' + R + ' [tabindex="0"]:focus-visible{outline:2px solid Highlight;outline-offset:2px;}' + R + ' [role="tab"][aria-selected="true"],' + R + ' button[aria-pressed="true"],' + R + ' button[aria-current="step"]{border:2px solid Highlight !important;forced-color-adjust:none;background:Highlight !important;color:HighlightText !important;}' + R + ' [role="progressbar"]{border:1px solid CanvasText;}}' +
-      '@media (prefers-reduced-motion: reduce){' + R + ' *,' + R + ' *::before,' + R + ' *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+      '@media (prefers-reduced-motion: reduce){' + R + ' *,' + R + ' *::before,' + R + ' *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}' +
+      '@media print{' + R + ' [role="dialog"]{display:none !important;}}';
     document.head.appendChild(st);
   }
   _ensureRlsA11yCss();
@@ -1595,7 +1596,7 @@ function tr(tFn, key, fallback, params) {
               >
                 <div style={{ fontSize: '0.75rem', color: '#5b21b6', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px' }}>
                   <span>
-                    v{s.v || (i + 1)}{hasLoopOrigin && <span aria-hidden="true" style={{ marginLeft: '4px' }}>{'\u{1F501}'}</span>}
+                    v{s.v || (i + 1)}{hasLoopOrigin && <span aria-hidden="true" style={{ marginInlineStart: '4px' }}>{'\u{1F501}'}</span>}
                   </span>
                   {diff && (diff.added.length > 0 || diff.removed.length > 0) && (
                     <span style={{ fontSize: '0.75rem', color: '#0f766e', fontWeight: 700 }}>
@@ -1864,7 +1865,7 @@ function tr(tFn, key, fallback, params) {
       return (
         <div style={{ marginTop: '6px' }}>
           <strong style={{ fontSize: '0.75rem', color: '#5b21b6' }}>{label}</strong>
-          <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.6 }}>
+          <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.6 }}>
             {arr.map(function (q, i) { return <li key={i}>{aiScalarText(q)}</li>; })}
           </ul>
         </div>
@@ -1879,7 +1880,7 @@ function tr(tFn, key, fallback, params) {
         {sorted && (
           <div>
             <strong style={{ fontSize: '0.75rem', color: '#5b21b6' }}>{t('scientific.sorted_label') || 'Your wonderings sorted'}</strong>
-            <ul style={{ margin: '4px 0 0', paddingLeft: '18px', fontSize: '12px', lineHeight: 1.6 }}>
+            <ul style={{ margin: '4px 0 0', paddingInlineStart: '18px', fontSize: '12px', lineHeight: 1.6 }}>
               {sorted.map(function (s, i) {
                 return (
                   <li key={i}>
@@ -1930,7 +1931,7 @@ function tr(tFn, key, fallback, params) {
         {perClaim && (
           <div>
             <strong style={{ fontSize: '0.75rem', color: '#5b21b6' }}>{t('scientific.per_claim_label') || 'Questions about your labels'}</strong>
-            <ul style={{ margin: '4px 0 0', paddingLeft: '18px', fontSize: '12px', lineHeight: 1.6 }}>
+            <ul style={{ margin: '4px 0 0', paddingInlineStart: '18px', fontSize: '12px', lineHeight: 1.6 }}>
               {perClaim.map(function (pc, i) {
                 return (
                   <li key={i}>
@@ -2065,7 +2066,7 @@ function tr(tFn, key, fallback, params) {
         <div className="rls-card" style={{ padding: '12px', borderRadius: '12px', background: '#fff', border: '1px solid #94a3b8' }}>
           <h4 style={{ margin: '0 0 8px', fontSize: '13px', fontWeight: 800, color: '#1e293b' }}>
             {tr(t, 'scientific.wonderings_title', 'Your wonderings')}
-            <span style={{ marginLeft: '8px', fontSize: '0.75rem', fontWeight: 700, color: floor > readiness.validCount ? '#b45309' : '#15803d' }}>
+            <span style={{ marginInlineStart: '8px', fontSize: '0.75rem', fontWeight: 700, color: floor > readiness.validCount ? '#b45309' : '#15803d' }}>
               ({readiness.validCount}/{floor} {tr(t, 'scientific.valid_questions_short', 'questions ready')})
             </span>
           </h4>
@@ -2322,7 +2323,7 @@ function tr(tFn, key, fallback, params) {
             </select>
           </label>
           <fieldset style={{ marginTop: '8px', padding: 0, border: 'none', display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-            <legend style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 700, float: 'left', marginRight: '8px', lineHeight: '44px' }}>
+            <legend style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 700, float: 'left', marginInlineEnd: '8px', lineHeight: '44px' }}>
               {tr(t, 'scientific.confidence_label', 'Confidence:')}
             </legend>
             {['low','medium','high'].map(function (c) {
@@ -2713,7 +2714,7 @@ function tr(tFn, key, fallback, params) {
             >
               {tr(t, 'scientific.add_card_button', '+ Add card')}
             </button>
-            <label style={{ marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#475569', fontWeight: 700 }}>
+            <label style={{ marginInlineStart: 'auto', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#475569', fontWeight: 700 }}>
               {tr(t, 'scientific.evidence_filter_label', 'Show:')}
               <select
                 className="rls-input"
@@ -2782,7 +2783,7 @@ function tr(tFn, key, fallback, params) {
     return (
       <div className="rls-card" style={{ padding: '10px', borderRadius: '12px', background: '#fff', border: '1px solid #94a3b8' }}>
         <h4 style={{ margin: '0 0 6px', fontSize: '0.75rem', fontWeight: 800, color: accent, textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-          <span style={{ display: 'inline-block', width: '8px', height: '8px', background: accent, borderRadius: '50%', marginRight: '6px' }} aria-hidden="true" />
+          <span style={{ display: 'inline-block', width: '8px', height: '8px', background: accent, borderRadius: '50%', marginInlineEnd: '6px' }} aria-hidden="true" />
           {props.title} <span style={{ fontWeight: 700, color: '#475569', textTransform: 'none' }}>({cards.length})</span>
         </h4>
         {cards.length === 0 ? (
@@ -3230,7 +3231,7 @@ function tr(tFn, key, fallback, params) {
               border: '1px solid #64748b', fontSize: '13px', fontFamily: 'inherit', resize: 'vertical' }} />
           <div style={{ marginTop: '6px', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
             <fieldset style={{ padding: 0, margin: 0, border: 'none', display: 'inline-flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <legend style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 700, float: 'left', marginRight: '6px', lineHeight: '44px' }}>{tr(t, 'scientific.ui.confidence_2', 'Confidence:')}</legend>
+              <legend style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 700, float: 'left', marginInlineEnd: '6px', lineHeight: '44px' }}>{tr(t, 'scientific.ui.confidence_2', 'Confidence:')}</legend>
               {['low','medium','high'].map(function (c) {
                 return (
                   <label key={c} style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', minHeight: '44px', padding: '0 4px', fontSize: '0.75rem', color: '#475569', cursor: 'pointer' }}>
@@ -3322,7 +3323,7 @@ function tr(tFn, key, fallback, params) {
                 }}>
                   <div style={{ fontSize: '12px', color: '#1e293b', marginBottom: '4px' }}>
                     <strong>{idx + 1}.</strong> {c.text}
-                    {c.staleLabel && (<span style={{ marginLeft: '6px', fontSize: '0.75rem', color: '#92400e', fontWeight: 700 }}>{tr(t, 'scientific.ui.label_is_stale_your_model_changed', 'label is stale — your model changed')}</span>)}
+                    {c.staleLabel && (<span style={{ marginInlineStart: '6px', fontSize: '0.75rem', color: '#92400e', fontWeight: 700 }}>{tr(t, 'scientific.ui.label_is_stale_your_model_changed', 'label is stale — your model changed')}</span>)}
                   </div>
                   <div data-claim-substrate-link={isLinked ? 'linked' : 'unlinked'} style={{ fontSize: '0.75rem', marginBottom: '6px', color: isLinked ? '#15803d' : '#b45309', fontWeight: 700 }}>
                     {isLinked
@@ -3353,7 +3354,7 @@ function tr(tFn, key, fallback, params) {
                     })}
                     <button type="button" onClick={function () { removeClaim(c.id); }}
                       aria-label={tr(t, 'scientific.ui.remove_claim', 'Remove claim')}
-                      style={{ marginLeft: 'auto', minWidth: '44px', minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', color: '#475569', cursor: 'pointer', fontSize: '12px' }}>
+                      style={{ marginInlineStart: 'auto', minWidth: '44px', minHeight: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'transparent', border: 'none', color: '#475569', cursor: 'pointer', fontSize: '12px' }}>
                       {'\u{2715}'}
                     </button>
                   </div>
@@ -3402,7 +3403,7 @@ function tr(tFn, key, fallback, params) {
         background: '#fef3c7', border: '1px solid #d97706',
         fontSize: '0.75rem', color: '#92400e', lineHeight: 1.5,
       }}>
-        <strong style={{ marginRight: '4px' }}>
+        <strong style={{ marginInlineEnd: '4px' }}>
           <span aria-hidden="true">{'\u{1F6E1}\u{FE0F} '}</span>
           {tr(t, 'scientific.blocked_prefix', 'AI helper paused:')}
         </strong>

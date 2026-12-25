@@ -180,6 +180,114 @@
     return rate(Math.max(20, elapsed - 0.05)) >= r.score &&
       rate(Math.min(f.limit, elapsed + 0.05 - 0.000001)) <= r.score;
   }
+  const RTI_MATH_STUDIO_SKILL_BY_PATTERN = Object.freeze({
+    smaller_from_larger_sub: 'regroupSubtract',
+    regrouping_tens: 'regroupAdd',
+    regrouping_multi_column: 'crossZeros',
+    operation_mixup: 'bridge',
+    division_mixup: 'shareTrade',
+    off_by_one: 'line',
+    relational_equals: 'linearEq',
+    subtraction_missing_inversion: 'missingTake',
+    zero_or_identity_rule: 'parts',
+    partial_product_zero_drop: 'areaTwoDigit',
+    multiplication_group_slip: 'fiveGroups',
+    negative_sign_flip: 'signedOps',
+    fraction_decimal_error: 'equivalent',
+    qd_digit_reversal: 'unbundle',
+    qd_same_tens_ones: 'columns',
+    qd_close_magnitude: 'line',
+    qd_position_bias: 'ten',
+    diag_add_not_mul: 'groups',
+    diag_group_count: 'fiveGroups',
+    diag_regroup_trade: 'regroupSubtract',
+    diag_wrong_operation: 'story',
+    diag_zero_rule: 'parts',
+    diag_sign_error: 'signedOps',
+    diag_frac_add_den: 'equivalent',
+    diag_decimal_place: 'decimalAdd',
+    diag_eq_inverse: 'linearEq',
+    diag_ratio_add: 'ratioRate',
+    diag_slope_invert: 'linearEq',
+    diag_neg_sign: 'signedOps',
+    diag_order_ops: 'linearEq',
+    diag_pct_base: 'tenths',
+    diag_geom_area_perim: 'splitTimes',
+  });
+  function sanitizeDiag(raw) {
+    if (!obj(raw)) return null;
+    const keys = Object.keys(raw).filter(k => /^[a-z][a-z0-9_]{1,47}$/.test(k)).sort().slice(0, 20);
+    const out = {};
+    let total = 0;
+    for (const k of keys) {
+      const v = raw[k];
+      if (Number.isInteger(v) && v >= 1 && v <= 999) { out[k] = v; total += v; }
+    }
+    return total > 0 ? out : null;
+  }
+  function extractMathDiag(session) {
+    if (!session || !Array.isArray(session.items)) return null;
+    const counts = Object.create(null);
+    if (reader && typeof reader.classifyMathCheckErrors === 'function') {
+      try {
+        const res = reader.classifyMathCheckErrors([session]);
+        const list = (res && Array.isArray(res.patterns)) ? res.patterns : [];
+        for (const p of list) {
+          if (p && typeof p.code === 'string' && Number.isInteger(p.count) && p.count > 0) {
+            counts[p.code] = (counts[p.code] || 0) + p.count;
+          }
+        }
+      } catch (_) {}
+    }
+    for (const it of session.items) {
+      if (!it || it.practice || !it.supports || typeof it.supports !== 'object') continue;
+      for (const k of Object.keys(it.supports)) {
+        if (!/^diag_[a-z0-9_]{1,42}$/.test(k)) continue;
+        const n = Math.round(Number(it.supports[k]) || 0);
+        if (n > 0) counts[k] = (counts[k] || 0) + n;
+      }
+    }
+    return sanitizeDiag(counts);
+  }
+  function mathDiagnostics(db, studentCode, checked = audit(db)) {
+    const isMath = ['math', 'arithmetic', 'missing', 'quantity'].includes(db?.config?.measure);
+    if (!isMath || !db || !Array.isArray(db.rows)) return { patterns: [], sessionsWithDiag: 0, totalInstances: 0 };
+    const heldSet = new Set((checked?.held || []).map(h => h.row.sid));
+    const counts = Object.create(null);
+    let sessionsWithDiag = 0, totalInstances = 0;
+    for (const r of db.rows) {
+      if (studentCode && r.code !== studentCode) continue;
+      if (heldSet.has(r.sid) || !r.diag || typeof r.diag !== 'object') continue;
+      let any = false;
+      for (const k of Object.keys(r.diag)) {
+        const n = r.diag[k];
+        if (Number.isInteger(n) && n > 0) {
+          counts[k] = (counts[k] || 0) + n;
+          totalInstances += n;
+          any = true;
+        }
+      }
+      if (any) sessionsWithDiag++;
+    }
+    const diagLabels = (reader && reader.MATH_DIAG_LABELS) || {};
+    const secondary = db.config.measure === 'arithmetic' || Number(db.config.grade) >= 6;
+    const patterns = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b)).map(code => {
+      const meta = reader && typeof reader.mathCheckPatternMeta === 'function' ? reader.mathCheckPatternMeta(code) : null;
+      const skillId = RTI_MATH_STUDIO_SKILL_BY_PATTERN[code] || (secondary ? 'signedOps' : 'bridge');
+      const fallbackLabel = diagLabels[code] || code.replace(/^diag_/, '').replace(/_/g, ' ');
+      return {
+        code,
+        count: counts[code],
+        label: (meta && meta.linkLabel) ? fallbackLabel : fallbackLabel,
+        cue: (meta && meta.cue) || ('Target ' + fallbackLabel + ' with visual modeling before timed recall.'),
+        studioHref: (meta && (meta.studioHref || meta.href)) || (secondary ? 'packets-math-secondary.html' : 'packets-math-teach.html'),
+        studioLabel: (meta && (meta.studioLabel || meta.linkLabel)) || (secondary ? 'Open Secondary Math Studio' : 'Open Math Teach Studio'),
+        visualLessonHref: (meta && meta.visualLessonHref) || 'packets-math-routines.html',
+        studioSkill: skillId,
+      };
+    });
+    return { patterns, sessionsWithDiag, totalInstances };
+  }
   function validateRecord(db, r) {
     need(obj(r) && typeof r.letter === 'string', 'Unreadable observation.');
     const f = canonical(db, r.letter), id = member(db, r.code);
@@ -207,8 +315,12 @@
       }
     }
     need(Number.isFinite(score) && score === r.score, 'Score and counts disagree.');
-    return { sid: r.sid, code: id, date: r.date, letter: r.letter, fp: f.fp, score, correct: r.correct, attempted: r.attempted,
+    const diag = r.diag !== undefined ? sanitizeDiag(r.diag) : null;
+    if (r.diag !== undefined && r.diag !== null) need(!!diag, 'Invalid error-pattern summary.');
+    const out = { sid: r.sid, code: id, date: r.date, letter: r.letter, fp: f.fp, score, correct: r.correct, attempted: r.attempted,
       seconds: r.seconds, digits: digits ? r.digits : null, condition: r.condition, flag: r.flag };
+    if (diag) out.diag = diag;
+    return out;
   }
   function oralRecord(db, fields) {
     const { date, letter, attempted, errors, seconds, condition } = fields;
@@ -262,9 +374,12 @@
       counted.digitsCorrect === sc.digitsCorrect, 'The score does not match the recorded responses and time. Verify the original file.');
     const flag = sc.attempt !== 1 ? 'Repeat' : sc.pauses || sc.hiddenS || sc.flags.length ? 'Stopped or paused'
       : sc.tools && sc.tools.length && condition === 'Standard' ? 'Supports' : '';
-    return validateRecord(db, { code: s.learner, date: s.date, sid: F.digest([s.packetId, s.sessionId]), letter: f.letter,
+    const diag = ['math', 'arithmetic', 'missing', 'quantity'].includes(f.measure) ? extractMathDiag(s) : null;
+    const rec = { code: s.learner, date: s.date, sid: F.digest([s.packetId, s.sessionId]), letter: f.letter,
       fp: f.fp, score: sc.score, correct: counted.itemsCorrect, attempted: counted.itemsAttempted, digits: counted.digitsCorrect,
-      seconds: sc.elapsedS, condition, flag });
+      seconds: sc.elapsedS, condition, flag };
+    if (diag) rec.diag = diag;
+    return validateRecord(db, rec);
   }
   function append(db, records) {
     const byId = new Map(db.rows.map(r => [r.sid, JSON.stringify(r)])), add = [];
@@ -1281,7 +1396,7 @@
     return d;
   }
   const api = { conditions, noScoreReasons, columns, defaults, study, validDate, code, makeRoster, setRoster, rosterLocked,
-    companionMeasures, companion, canonical, rotation, miss, seenForms, oralRecord, digitalRecord, append, audit, summary, coverage, reconcile,
+    companionMeasures, companion, canonical, rotation, miss, seenForms, oralRecord, digitalRecord, mathDiagnostics, append, audit, summary, coverage, reconcile,
     roomChoices, roomColumns, planRooms, roomSummary, roomTemplate, recordRooms, importRooms,
     scheduleColumns, scheduleTemplate, scheduleBatch, monitoring, freeze, reference, band, log, visitTemplate, importVisits, progress,
     instructionCsv, instructionTemplate, instructionBatch, delivery, missingLogs, allocate, allocationCsv, registerRule, ruleFor, compareYears,

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -38,7 +39,7 @@ function isNodeSupported(v = process.version) {
   return maj > 22 || (maj === 22 && min >= 12);
 }
 
-function checkJava() {
+function checkJava(explicitJavaBin = null) {
   const candidates = [];
   const seen = new Set();
   const push = (p) => {
@@ -48,8 +49,11 @@ function checkJava() {
     seen.add(key);
     candidates.push(p);
   };
-  if (process.env.ALLOFLOW_MCP_JAVA_BIN && String(process.env.ALLOFLOW_MCP_JAVA_BIN).trim()) {
-    push(String(process.env.ALLOFLOW_MCP_JAVA_BIN).trim());
+  const explicit = (typeof explicitJavaBin === 'string' && explicitJavaBin.trim())
+    ? explicitJavaBin.trim()
+    : (process.env.ALLOFLOW_MCP_JAVA_BIN && String(process.env.ALLOFLOW_MCP_JAVA_BIN).trim() ? String(process.env.ALLOFLOW_MCP_JAVA_BIN).trim() : '');
+  if (explicit) {
+    push(explicit);
   } else {
     if (process.env.JAVA_HOME && String(process.env.JAVA_HOME).trim()) {
       push(path.join(String(process.env.JAVA_HOME).trim(), 'bin', process.platform === 'win32' ? 'java.exe' : 'java'));
@@ -380,7 +384,7 @@ async function cmdSetup(opts) {
     }
     for (const n of r.notes) process.stdout.write(`  * ${n}\n`);
   }
-  const java = checkJava();
+  const java = checkJava(opts.javaBin);
   if (!java.available) {
     const installHint = process.platform === 'win32'
       ? 'winget install EclipseAdoptium.Temurin.21.JRE'
@@ -478,7 +482,7 @@ function cmdDoctor(opts) {
   const cacheRoot = path.resolve(opts.cacheDir || defaultCacheRoot());
   const versionDir = path.join(cacheRoot, 'v' + opts.version);
   const cached = readCachedBundleIfValid(versionDir, opts.version);
-  const java = checkJava();
+  const java = checkJava(opts.javaBin);
   const detectedHosts = detectInstalledHosts(homeDir);
   const configured = inspectConfiguredHosts(homeDir, opts.workspace || process.cwd());
 
@@ -573,6 +577,13 @@ function cmdDoctor(opts) {
       java: { available: report.java.available, detail: redactHome(report.java.detail) },
       chromium: { checked: report.chromium.checked, playwrightAvailable: report.chromium.playwrightAvailable ?? null, installed: report.chromium.installed, executablePath: redactHomePath(report.chromium.executablePath) },
       cacheRoot: redactHomePath(report.cacheRoot),
+      stateDir: {
+        path: redactHomePath(report.stateDir.path),
+        exists: report.stateDir.exists,
+        bytes: report.stateDir.bytes,
+        files: report.stateDir.files,
+        truncated: report.stateDir.truncated,
+      },
       cachedBundle: cached
         ? { ...report.cachedBundle, bundleDir: redactHomePath(report.cachedBundle.bundleDir) }
         : { present: false, expectedDir: redactHomePath(versionDir) },
@@ -589,14 +600,23 @@ function cmdDoctor(opts) {
       }
     }
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
-    const flags = fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_TRUNC | (fs.constants.O_NOFOLLOW || 0);
-    const fd = fs.openSync(outPath, flags, 0o600);
+    const tmpPath = `${outPath}.${process.pid}-${crypto.randomBytes(6).toString('hex')}.tmp`;
+    let renamed = false;
     try {
-      const opened = fs.fstatSync(fd);
-      if (!opened.isFile()) throw new Error(`Support bundle target is not a regular file: ${outPath}`);
-      fs.writeFileSync(fd, JSON.stringify(bundlePayload, null, 2) + '\n', 'utf8');
+      const flags = fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0);
+      const fd = fs.openSync(tmpPath, flags, 0o600);
+      try {
+        fs.writeFileSync(fd, JSON.stringify(bundlePayload, null, 2) + '\n', 'utf8');
+        fs.fsyncSync(fd);
+      } finally {
+        fs.closeSync(fd);
+      }
+      fs.renameSync(tmpPath, outPath);
+      renamed = true;
     } finally {
-      fs.closeSync(fd);
+      if (!renamed) {
+        try { fs.unlinkSync(tmpPath); } catch (_) {}
+      }
     }
     if (opts.json) {
       process.stdout.write(JSON.stringify({ supportBundlePath: outPath, ...bundlePayload }, null, 2) + '\n');

@@ -73,10 +73,13 @@
     manipulatives: { label: 'Visual Math Manipulatives', href: 'packets-manipulatives.html', supportsLearners: false, supportsWords: false },
     visual_math: { label: 'Visual Math Lessons (20)', href: 'packets-math-routines.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
     math_studio: { label: 'Math Intervention Studio', href: 'packets-math-studio.html', supportsLearners: true, supportsWords: false, supportsProblems: false },
+    math_secondary: { label: 'Grades 6\u201312 Interactive Math Studio', href: 'packets-math-secondary.html', supportsLearners: true, supportsWords: false, supportsProblems: true },
     math_check: { label: '1-Minute Math Quick Check', href: 'packets-check.html', supportsLearners: true, supportsWords: false },
     read_along: { label: 'Read-Along Practice Maker', href: 'packets-read-along.html', supportsLearners: false, supportsWords: false },
     vocab_practice: { label: 'Vocabulary Practice Maker', href: 'packets-vocab.html#practice-mode', supportsLearners: false, supportsWords: false },
-    orf: { label: 'Reading Fluency Check (ORF)', href: 'packets-literacy-cbm.html', supportsLearners: true, supportsWords: false }
+    orf: { label: 'Reading Fluency Check (ORF)', href: 'packets-literacy-cbm.html', supportsLearners: true, supportsWords: false },
+    reading_pathway: { label: 'Guided Reading Pathway', href: 'packets-pathway.html', rosterKiosk: true, supportsLearners: false, supportsWords: false },
+    math_pathway: { label: 'Guided Math Pathway', href: 'packets-math-pathway.html', rosterKiosk: true, supportsLearners: false, supportsWords: false }
   };
 
   var SIGNALS = [
@@ -500,6 +503,10 @@
   ACTIVITY_TO_TRIAGE.math_placement_item = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.math_placement_summary = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
   ACTIVITY_TO_TRIAGE.hs_math_placement = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_sec_rational = { areaId: 'math', signalId: 'number-line-integers', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_sec_algebra = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_sec_geometry = { areaId: 'math', signalId: 'multi-digit-multiply', intensityId: 'block-20' };
+  ACTIVITY_TO_TRIAGE.math_secondary = { areaId: 'math', signalId: 'equations-balance', intensityId: 'block-20' };
 
   function resolveMathSignalFromContext(activityKey, opts) {
     var o = opts || {};
@@ -587,7 +594,7 @@
     var o = opts || {};
     var areaId = entry.areaId;
     var signalId = entry.signalId;
-    if (areaId === 'math' && (key === 'math_studio_worksheet' || key === 'math_visual_routine' || key === 'math_visual_practice' || key === 'math_placement_item' || key === 'math_placement_summary' || key === 'hs_math_placement')) {
+    if (areaId === 'math' && (key === 'math_studio_worksheet' || key === 'math_visual_routine' || key === 'math_visual_practice' || key === 'math_placement_item' || key === 'math_placement_summary' || key === 'hs_math_placement' || key === 'math_secondary' || key === 'math_sec_rational' || key === 'math_sec_algebra' || key === 'math_sec_geometry')) {
       var specific = resolveMathSignalFromContext(key, o);
       if (specific) signalId = specific;
     }
@@ -723,6 +730,9 @@
     var info = Object.prototype.hasOwnProperty.call(STUDIO_INFO, key) ? STUDIO_INFO[key] : null;
     if (!info) return { key: key, label: 'Packets Home', href: 'packets.html' };
     var parts = [];
+    if (info.rosterKiosk && learners.length) {
+      parts.push('roster=' + encodeURIComponent(learners.join(',')));
+    }
     if (info.supportsLearners && learners.length) {
       parts.push('learners=' + encodeURIComponent(learners.join(',')));
     }

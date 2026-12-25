@@ -22301,7 +22301,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var trainingNoteStyle = { color: '#fde68a', marginTop: '6px', fontWeight: 'bold' };
               if (activeLobster.region === 'chesapeake') {
                 lawsCardContent = h('div', { style: trainingCardStyle },
-                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '11px' } }, 'CHESAPEAKE TRAINING PROFILE · VERIFY MD-DNR'),
+                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '0.75rem' } }, 'CHESAPEAKE TRAINING PROFILE · VERIFY MD-DNR'),
                   h('div', null, '1. ', h('strong', null, 'Scenario gauge: '), '5.0-inch hard-crab width, measured point to point.'),
                   h('div', null, '2. ', h('strong', null, 'Protection cue: '), 'Release a female carrying a visible external egg mass.'),
                   h('div', null, '3. ', h('strong', null, 'Live rules: '), 'Size, season, method, and possession limits depend on current Maryland rules and notices.'),
@@ -22309,7 +22309,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               } else if (activeLobster.region === 'pnw') {
                 lawsCardContent = h('div', { style: trainingCardStyle },
-                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '11px' } }, 'WASHINGTON COMMERCIAL COASTAL TRAINING PROFILE'),
+                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '0.75rem' } }, 'WASHINGTON COMMERCIAL COASTAL TRAINING PROFILE'),
                   h('div', null, '1. ', h('strong', null, 'Scenario gauge: '), '6.25-inch Dungeness width for the commercial coastal profile.'),
                   h('div', null, '2. ', h('strong', null, 'Protection cue: '), 'Male-only harvest; identify the narrow male apron and release females.'),
                   h('div', null, '3. ', h('strong', null, 'Live rules: '), 'Recreational minimums and openings vary by marine area and fishery.'),
@@ -22317,7 +22317,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               } else if (activeLobster.region === 'greatlakes') {
                 lawsCardContent = h('div', { style: trainingCardStyle },
-                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '11px' } }, 'GREAT LAKES CRAYFISH FIELD PROFILE'),
+                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '0.75rem' } }, 'GREAT LAKES CRAYFISH FIELD PROFILE'),
                   h('div', null, '1. ', h('strong', null, 'Measurement task: '), 'Record rostrum-to-tail length as field data; no Great Lakes-wide size threshold is scored.'),
                   h('div', null, '2. ', h('strong', null, 'Authority: '), 'State and provincial agencies set species, harvest, bait, and transport rules.'),
                   h('div', null, '3. ', h('strong', null, 'Biosecurity: '), 'Identify the species and never release or move live crayfish between watersheds.'),
@@ -22325,7 +22325,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 );
               } else {
                 lawsCardContent = h('div', { style: trainingCardStyle },
-                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '11px' } }, 'MAINE COMMERCIAL LOBSTER TRAINING PROFILE'),
+                  h('div', { style: { fontWeight: 'bold', color: '#fde68a', marginBottom: '4px', fontSize: '0.75rem' } }, 'MAINE COMMERCIAL LOBSTER TRAINING PROFILE'),
                   h('div', null, '1. ', h('strong', null, 'Scenario gauge: '), '3.25-inch minimum and 5-inch maximum carapace length.'),
                   h('div', null, '2. ', h('strong', null, 'Protection cue: '), 'Release V-notched and egg-bearing females.'),
                   h('div', null, '3. ', h('strong', null, 'Live rules: '), 'License and federal-area combinations can require the most restrictive applicable gauge.'),
@@ -22396,12 +22396,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                      activeLobster.region === 'greatlakes' ? '🦞 GREAT LAKES CRAYFISH FIELD STATION' :
                      '🦞 DMR LOBSTER INSPECTION GAUGE STATION')
                   ),
-                  h('span', { style: { fontSize: '11px', background: 'rgba(239,68,68,0.15)', color: '#f87171', border: '1px solid rgba(239,68,68,0.3)', padding: '2px 8px', borderRadius: '4px' } }, 'PAUSED')
+                  h('span', { style: { fontSize: '0.75rem', background: 'rgba(239,68,68,0.15)', color: '#f87171', border: '1px solid rgba(239,68,68,0.3)', padding: '2px 8px', borderRadius: '4px' } }, 'PAUSED')
                 ),
                 h('div', { style: { display: 'flex', flex: 1, flexWrap: 'wrap', gap: '16px', minHeight: 0 } },
                   // Left Panel: Interactive Caliper Gauge board (SVG)
                   h('div', { style: { flex: '1.4 1 340px', minWidth: 'min(100%, 300px)', background: '#070f1e', borderRadius: '8px', border: '1px solid rgba(56,189,248,0.15)', display: 'flex', flexDirection: 'column', padding: '10px', position: 'relative', overflow: 'hidden' } },
-                    h('div', { style: { fontSize: '10px', color: '#94a3b8', marginBottom: '8px', fontWeight: 'bold' } }, 'TRAINING GAUGE · ALIGN JAWS TO REFERENCE POINTS'),
+                    h('div', { style: { fontSize: '0.75rem', color: '#94a3b8', marginBottom: '8px', fontWeight: 'bold' } }, 'TRAINING GAUGE · ALIGN JAWS TO REFERENCE POINTS'),
                     
                     // SVG Schematic
                     h('svg', {
@@ -22589,7 +22589,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     
                     // Slider input to adjust caliperVal
                     h('div', { style: { padding: '8px 10px', background: 'rgba(15,23,42,0.6)', borderRadius: '6px', marginTop: '10px' } },
-                      h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#94a3b8', marginBottom: '4px' } },
+                      h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' } },
                         h('span', null, 'Caliper Jaw Width Adjustment:'),
                         h('span', { style: { color: '#f59e0b', fontWeight: 'bold' } }, caliperVal.toFixed(2) + ' in')
                       ),
@@ -22617,8 +22617,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   // Right Panel
                   h('div', { style: { flex: '1 1 300px', minWidth: 'min(100%, 280px)', display: 'flex', flexDirection: 'column', gap: '12px' } },
                     h('div', { style: { background: 'rgba(15,23,42,0.6)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(56,189,248,0.1)' } },
-                      h('div', { style: { fontWeight: 'bold', fontSize: '11px', color: '#38bdf8', marginBottom: '8px' } }, 'SPECIMEN REPORT'),
-                      h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px' } },
+                      h('div', { style: { fontWeight: 'bold', fontSize: '0.75rem', color: '#38bdf8', marginBottom: '8px' } }, 'SPECIMEN REPORT'),
+                      h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.75rem' } },
                         h('div', null, 'Gender: ', h('b', { style: { color: activeLobster.isFemale ? '#f472b6' : '#60a5fa' } }, activeLobster.isFemale ? 'Female ♀' : 'Male ♂')),
                         
                         activeLobster.specimenType === 'lobster' ? (
@@ -22649,7 +22649,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       ),
                       h('button', { ref: decisionFocusRef, type: 'button', className: 'fl-btn', onClick: continueAfterShellfishReview, style: { width: '100%', marginTop: 10, padding: 10, border: 0, borderRadius: 6, background: '#38bdf8', color: '#082f49', fontWeight: 900, cursor: 'pointer' } }, 'Continue voyage')
                     ) : h('div', { style: { marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' } },
-                      h('div', { style: { textAlign: 'center', fontSize: '11px', color: '#94a3b8', marginBottom: '4px' } }, 'After locking the caliper, inspect the measurement and training rule, then confirm your compliance action:'),
+                      h('div', { style: { textAlign: 'center', fontSize: '0.75rem', color: '#94a3b8', marginBottom: '4px' } }, 'After locking the caliper, inspect the measurement and training rule, then confirm your compliance action:'),
                       h('button', { type: 'button', className: 'fl-btn', disabled: !caliperCheck || !caliperCheck.accurate, onClick: function() { submitShellfishDecision('keep'); }, style: { padding: '10px', background: caliperCheck && caliperCheck.accurate ? '#10b981' : '#475569', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: caliperCheck && caliperCheck.accurate ? 'pointer' : 'not-allowed', fontSize: '12px' } }, 'CLASSIFY: LEGAL TO RETAIN'),
                       h('button', { type: 'button', className: 'fl-btn', disabled: !caliperCheck || !caliperCheck.accurate, onClick: function() { submitShellfishDecision('release'); }, style: { padding: '10px', background: caliperCheck && caliperCheck.accurate ? '#64748b' : '#1e293b', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: '800', cursor: caliperCheck && caliperCheck.accurate ? 'pointer' : 'not-allowed', fontSize: '12px' } }, 'CLASSIFY: MUST RELEASE')
                     )

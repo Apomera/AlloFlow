@@ -1304,6 +1304,10 @@ window.StemLab = window.StemLab || {
       // it ignores a fallback arg. Wrap it so __alloT(key, fallback) actually falls back to
       // the English string for any key not (yet) in the loaded pack — otherwise missing keys
       // render as literal "undefined" (the moneyMath cash/cart/grade/currency labels bug).
+      var _moneyClampedDpr = function () {
+        var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+        return Math.max(1, Math.min(2.5, raw || 1));
+      };
       var __alloT = function (k, fb) {
         var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; }
         return (v == null || v === '' || v === k) ? (fb != null ? fb : k) : v;
@@ -2629,12 +2633,15 @@ window.StemLab = window.StemLab || {
               var paintCashierFrame = function (ts) {
                 var st = canvas._crState;
                 if (!st) return;
-                var W = canvas.offsetWidth || 600;
+                var W = Math.max(1, canvas.offsetWidth || 600);
                 var H = 280;
-                var _tw = W * 2, _th = H * 2;
+                var _crDpr = _moneyClampedDpr();
+                var _tw = Math.round(W * _crDpr), _th = Math.round(H * _crDpr);
                 if (canvas.width !== _tw) canvas.width = _tw;
                 if (canvas.height !== _th) canvas.height = _th;
-                if (typeof c.setTransform === 'function') c.setTransform(2, 0, 0, 2, 0, 0);
+                if (canvas.setAttribute) canvas.setAttribute('data-hidpi-dpr', String(_crDpr));
+                if (typeof c.setTransform === 'function') c.setTransform(_crDpr, 0, 0, _crDpr, 0, 0);
+                else if (typeof c.scale === 'function') c.scale(_crDpr, _crDpr);
                 c.clearRect(0, 0, W, H);
 
                 var isHC = _moneyIsHighContrast();
@@ -3051,11 +3058,20 @@ window.StemLab = window.StemLab || {
 
               if (!canvas._crStart) canvas._crStart = nowMs;
               paintCashierFrame(nowMs);
+              if (!canvas._crRO && typeof ResizeObserver === 'function') {
+                var crRo = new ResizeObserver(function () {
+                  if (!canvas.isConnected) { try { crRo.disconnect(); } catch (_) {} canvas._crRO = null; return; }
+                  paintCashierFrame((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+                });
+                canvas._crRO = crRo;
+                crRo.observe(canvas);
+              }
 
               if (!canvas._crAnim && !_moneyPrefersReducedMotion() && typeof requestAnimationFrame === 'function') {
                 var crTick = function (ts) {
                   if (!canvas.isConnected) {
                     canvas._crAnim = null;
+                    if (canvas._crRO) { try { canvas._crRO.disconnect(); } catch (_) {} canvas._crRO = null; }
                     return;
                   }
                   if (_moneyPrefersReducedMotion()) {
@@ -3073,79 +3089,99 @@ window.StemLab = window.StemLab || {
             // AlloBot avatar (inline, no external dep). Mood drives expression.
             var drawAlloBotAvatar = function (canvas, mood) {
               if (!canvas) return;
-              var W = 80, H = 80;
-              if (canvas.width !== W) canvas.width = W;
-              if (canvas.height !== H) canvas.height = H;
+              canvas._botMood = mood;
               var c = canvas.getContext ? canvas.getContext('2d') : null;
               if (!c) return;
-              var isHC = _moneyIsHighContrast();
-              var hasLin = !isHC && typeof c.createLinearGradient === 'function';
-              c.clearRect(0, 0, W, H);
-              // Head (rounded square via safe path helper — zero bare roundRect)
-              if (hasLin) {
-                var headGrad = c.createLinearGradient(10, 14, 70, 64);
-                headGrad.addColorStop(0, '#818cf8');
-                headGrad.addColorStop(0.55, '#6366f1');
-                headGrad.addColorStop(1, '#4338ca');
-                c.fillStyle = headGrad;
-              } else {
-                c.fillStyle = isHC ? '#000000' : '#6366f1';
-              }
-              _moneyRoundRectPath(c, 10, 14, 60, 50, 12);
-              c.fill();
-              if (isHC) { c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.stroke(); }
-              // Antenna
-              c.strokeStyle = isHC ? '#ffffff' : '#a5b4fc'; c.lineWidth = 2;
-              c.beginPath(); c.moveTo(40, 14); c.lineTo(40, 6); c.stroke();
-              c.fillStyle = isHC ? '#ffff00' : '#fbbf24';
-              c.beginPath(); c.arc(40, 4, 3, 0, Math.PI * 2); c.fill();
-              // Visor
-              c.fillStyle = isHC ? '#000000' : '#1e1b4b';
-              _moneyRoundRectPath(c, 16, 26, 48, 20, 8);
-              c.fill();
-              if (isHC) {
-                c.strokeStyle = '#ffff00'; c.lineWidth = 1.4; c.stroke();
-              } else {
-                c.fillStyle = 'rgba(255,255,255,0.12)';
-                _moneyRoundRectPath(c, 18, 28, 44, 6, 3);
+              var paintBotAvatar = function (activeMood) {
+                var W = 80, H = 80;
+                var cssW = (canvas.offsetWidth && canvas.offsetWidth > 0) ? canvas.offsetWidth : W;
+                var cssH = (canvas.offsetHeight && canvas.offsetHeight > 0) ? canvas.offsetHeight : H;
+                var botDpr = _moneyClampedDpr();
+                var bw = Math.round(cssW * botDpr), bh = Math.round(cssH * botDpr);
+                if (canvas.width !== bw) canvas.width = bw;
+                if (canvas.height !== bh) canvas.height = bh;
+                if (canvas.setAttribute) canvas.setAttribute('data-hidpi-dpr', String(botDpr));
+                var scaleX = bw / W, scaleY = bh / H;
+                if (typeof c.setTransform === 'function') c.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+                else if (typeof c.scale === 'function') c.scale(scaleX, scaleY);
+                var isHC = _moneyIsHighContrast();
+                var hasLin = !isHC && typeof c.createLinearGradient === 'function';
+                c.clearRect(0, 0, W, H);
+                // Head (rounded square via safe path helper — zero bare roundRect)
+                if (hasLin) {
+                  var headGrad = c.createLinearGradient(10, 14, 70, 64);
+                  headGrad.addColorStop(0, '#818cf8');
+                  headGrad.addColorStop(0.55, '#6366f1');
+                  headGrad.addColorStop(1, '#4338ca');
+                  c.fillStyle = headGrad;
+                } else {
+                  c.fillStyle = isHC ? '#000000' : '#6366f1';
+                }
+                _moneyRoundRectPath(c, 10, 14, 60, 50, 12);
                 c.fill();
-              }
-              // Eyes — shape by mood
-              c.fillStyle = mood === 'concerned' ? '#fca5a5' : (mood === 'cheering' ? '#fde68a' : '#67e8f9');
-              if (mood === 'cheering') {
-                // Star eyes
-                c.beginPath(); c.arc(28, 36, 4, 0, Math.PI * 2); c.fill();
-                c.beginPath(); c.arc(52, 36, 4, 0, Math.PI * 2); c.fill();
-                c.fillStyle = '#fff';
-                c.beginPath(); c.arc(28, 36, 1.5, 0, Math.PI * 2); c.fill();
-                c.beginPath(); c.arc(52, 36, 1.5, 0, Math.PI * 2); c.fill();
-              } else if (mood === 'concerned') {
-                // Narrow horizontal eyes
-                c.fillRect(24, 35, 9, 2);
-                c.fillRect(47, 35, 9, 2);
-              } else {
-                // Round happy eyes
-                c.beginPath(); c.arc(28, 36, 3, 0, Math.PI * 2); c.fill();
-                c.beginPath(); c.arc(52, 36, 3, 0, Math.PI * 2); c.fill();
-              }
-              // Mouth
-              c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineCap = 'round';
-              c.beginPath();
-              if (mood === 'cheering') {
-                c.arc(40, 52, 8, 0.1, Math.PI - 0.1);
-              } else if (mood === 'concerned') {
-                c.moveTo(34, 55); c.lineTo(46, 55);
-              } else {
-                c.arc(40, 54, 6, 0.2, Math.PI - 0.2);
-              }
-              c.stroke();
-              // Sparkle for cheering
-              if (mood === 'cheering') {
-                c.fillStyle = '#fbbf24';
-                c.font = 'bold 14px sans-serif';
-                c.textAlign = 'center'; c.textBaseline = 'middle';
-                c.fillText('✨', 14, 18);
-                c.fillText('✨', 66, 16);
+                if (isHC) { c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.stroke(); }
+                // Antenna
+                c.strokeStyle = isHC ? '#ffffff' : '#a5b4fc'; c.lineWidth = 2;
+                c.beginPath(); c.moveTo(40, 14); c.lineTo(40, 6); c.stroke();
+                c.fillStyle = isHC ? '#ffff00' : '#fbbf24';
+                c.beginPath(); c.arc(40, 4, 3, 0, Math.PI * 2); c.fill();
+                // Visor
+                c.fillStyle = isHC ? '#000000' : '#1e1b4b';
+                _moneyRoundRectPath(c, 16, 26, 48, 20, 8);
+                c.fill();
+                if (isHC) {
+                  c.strokeStyle = '#ffff00'; c.lineWidth = 1.4; c.stroke();
+                } else {
+                  c.fillStyle = 'rgba(255,255,255,0.12)';
+                  _moneyRoundRectPath(c, 18, 28, 44, 6, 3);
+                  c.fill();
+                }
+                // Eyes — shape by mood
+                c.fillStyle = activeMood === 'concerned' ? '#fca5a5' : (activeMood === 'cheering' ? '#fde68a' : '#67e8f9');
+                if (activeMood === 'cheering') {
+                  // Star eyes
+                  c.beginPath(); c.arc(28, 36, 4, 0, Math.PI * 2); c.fill();
+                  c.beginPath(); c.arc(52, 36, 4, 0, Math.PI * 2); c.fill();
+                  c.fillStyle = '#fff';
+                  c.beginPath(); c.arc(28, 36, 1.5, 0, Math.PI * 2); c.fill();
+                  c.beginPath(); c.arc(52, 36, 1.5, 0, Math.PI * 2); c.fill();
+                } else if (activeMood === 'concerned') {
+                  // Narrow horizontal eyes
+                  c.fillRect(24, 35, 9, 2);
+                  c.fillRect(47, 35, 9, 2);
+                } else {
+                  // Round happy eyes
+                  c.beginPath(); c.arc(28, 36, 3, 0, Math.PI * 2); c.fill();
+                  c.beginPath(); c.arc(52, 36, 3, 0, Math.PI * 2); c.fill();
+                }
+                // Mouth
+                c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineCap = 'round';
+                c.beginPath();
+                if (activeMood === 'cheering') {
+                  c.arc(40, 52, 8, 0.1, Math.PI - 0.1);
+                } else if (activeMood === 'concerned') {
+                  c.moveTo(34, 55); c.lineTo(46, 55);
+                } else {
+                  c.arc(40, 54, 6, 0.2, Math.PI - 0.2);
+                }
+                c.stroke();
+                // Sparkle for cheering
+                if (activeMood === 'cheering') {
+                  c.fillStyle = '#fbbf24';
+                  c.font = 'bold 14px sans-serif';
+                  c.textAlign = 'center'; c.textBaseline = 'middle';
+                  c.fillText('✨', 14, 18);
+                  c.fillText('✨', 66, 16);
+                }
+              };
+              paintBotAvatar(mood);
+              if (!canvas._botRO && typeof ResizeObserver === 'function') {
+                var botRo = new ResizeObserver(function () {
+                  if (!canvas.isConnected) { try { botRo.disconnect(); } catch (_) {} canvas._botRO = null; return; }
+                  paintBotAvatar(canvas._botMood);
+                });
+                canvas._botRO = botRo;
+                botRo.observe(canvas);
               }
             };
 
@@ -7460,7 +7496,7 @@ window.StemLab = window.StemLab || {
                           var isNew = di === cdDropped.length - 1 && d.cdAnimDrop;
                           return React.createElement("div", { key: di,
                             className: "inline-flex items-center justify-center rounded-full font-black text-white text-[0.6875rem] shadow-md" + (isNew ? ' animate-bounce motion-reduce:animate-none' : ''),
-                            style: { width: coin.size * 0.7 + 'px', height: coin.size * 0.7 + 'px', backgroundColor: coin.color, fontSize: '11px', lineHeight: '1' }
+                            style: { width: coin.size * 0.7 + 'px', height: coin.size * 0.7 + 'px', backgroundColor: coin.color, fontSize: '0.75rem', lineHeight: '1' }
                           }, coin.label);
                         })
                       ),
@@ -8152,9 +8188,17 @@ window.StemLab = window.StemLab || {
                       if (!c2) return;
                       var W = cvEl.offsetWidth || 600;
                       var H = cvEl.offsetHeight || 180;
-                      cvEl.width = W * 2; cvEl.height = H * 2;
-                      if (typeof c2.setTransform === 'function') c2.setTransform(2, 0, 0, 2, 0, 0);
-                      else c2.scale(2, 2);
+                      function syncDbHiDpi() {
+                        W = Math.max(1, cvEl.offsetWidth || 600);
+                        H = Math.max(1, cvEl.offsetHeight || 180);
+                        var dbDpr = _moneyClampedDpr();
+                        cvEl.width = Math.round(W * dbDpr);
+                        cvEl.height = Math.round(H * dbDpr);
+                        if (cvEl.setAttribute) cvEl.setAttribute('data-hidpi-dpr', String(dbDpr));
+                        if (typeof c2.setTransform === 'function') c2.setTransform(dbDpr, 0, 0, dbDpr, 0, 0);
+                        else if (typeof c2.scale === 'function') c2.scale(dbDpr, dbDpr);
+                      }
+                      syncDbHiDpi();
                       var start = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
                       var lastBlink = -1;
                       var lastSide = '';
@@ -8445,10 +8489,7 @@ window.StemLab = window.StemLab || {
                       drawDb();
                       if (typeof ResizeObserver === 'function') {
                         var ro = new ResizeObserver(function() {
-                          W = cvEl.offsetWidth || 600; H = cvEl.offsetHeight || 180;
-                          cvEl.width = W * 2; cvEl.height = H * 2;
-                          if (typeof c2.setTransform === 'function') c2.setTransform(2, 0, 0, 2, 0, 0);
-                          else c2.scale(2, 2);
+                          syncDbHiDpi();
                           lastBlink = -1; // force a repaint at the new size
                         });
                         cvEl._dbRO = ro; // stored so the rAF teardown can disconnect it (was leaking on unmount)

@@ -3539,6 +3539,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       if (!S || !S.node) return;
       var w = S.node.clientWidth || 480;
       var h = S.node.clientHeight || 360;
+      if (S.renderer && typeof S.renderer.setPixelRatio === 'function') {
+        S.renderer.setPixelRatio(Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1)));
+      }
       S.renderer.setSize(w, h, false);
       S.camera.aspect = w / Math.max(1, h);
       S.camera.updateProjectionMatrix();
@@ -3575,7 +3578,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         }
         var w = node.clientWidth || 480;
         var h = node.clientHeight || 360;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1)));
         renderer.setSize(w, h, false);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -3633,14 +3636,37 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         on(renderer.domElement, 'pointercancel', function () { if (S) S.drag = null; });
 
         var clock = 0;
+        function isMotionReducedNow() {
+          if (reduced) return true;
+          if (typeof document !== 'undefined') {
+            if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+            if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+          }
+          if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+            try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true; } catch (_) {}
+          }
+          return false;
+        }
         function ensureFrame() {
           if (!S || S.raf) return;
+          if (typeof document !== 'undefined' && document.hidden) return;
           S.raf = window.requestAnimationFrame(frame);
+        }
+        if (typeof document !== 'undefined') {
+          on(document, 'visibilitychange', function () {
+            if (!S) return;
+            if (document.hidden) {
+              if (S.raf) { window.cancelAnimationFrame(S.raf); S.raf = 0; }
+            } else {
+              S.t0 = 0;
+              invalidate();
+            }
+          });
         }
         function frame(ts) {
           if (!S) return;
           S.raf = 0;
-          if (typeof document !== 'undefined' && document.hidden) { S.t0 = ts; ensureFrame(); return; }
+          if (typeof document !== 'undefined' && document.hidden) { S.t0 = ts; return; }
           var dt = S.t0 ? Math.min(0.05, (ts - S.t0) / 1000) : 0.016;
           S.t0 = ts;
           clock += dt;
@@ -3652,10 +3678,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (turn) { api.look(turn * 90 * dt, 0); S.dirty = true; }
           if (fwd || strafe) { api.move(fwd * dt * 1.7, strafe * dt * 1.7); S.dirty = true; }
 
+          var domReduced = isMotionReducedNow();
           // With motion reduced, the room holds perfectly still until the
           // student moves it. Walking still works — it just does not drift on
           // its own. Bail BEFORE the scent animation and the render.
           if (reduced && !S.dirty) return;
+          if (domReduced && !S.dirty) return;
           var isContrast = false;
           if (typeof document !== 'undefined') {
             isContrast = !!((document.body && document.body.classList && document.body.classList.contains('theme-contrast')) ||
@@ -3665,14 +3693,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           if (!isContrast && typeof window !== 'undefined' && window.matchMedia) {
             try { isContrast = window.matchMedia('(forced-colors: active)').matches; } catch (e) {}
           }
-          var scentAnimating = S.built.scentGroup.visible && !reduced;
-          var ambientAnimating = !reduced && !!S.built.shaderUniforms && !isContrast;
+          var scentAnimating = S.built.scentGroup.visible && !reduced && !domReduced;
+          var ambientAnimating = !reduced && !domReduced && !!S.built.shaderUniforms && !isContrast;
           if (!S.dirty && !scentAnimating && !ambientAnimating) return;
           S.dirty = false;
 
           if (S.built.shaderUniforms) {
             S.built.shaderUniforms.uContrast.value = isContrast ? 1.0 : 0.0;
-            S.built.shaderUniforms.uTime.value = reduced ? 2.8 : (2.8 + clock);
+            S.built.shaderUniforms.uTime.value = (reduced || domReduced) ? 2.8 : (2.8 + clock);
           }
           if (S.built.decorativeShaderMeshes) {
             for (var dm = 0; dm < S.built.decorativeShaderMeshes.length; dm++) {
@@ -3860,6 +3888,479 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   }
 
   // ─────────────────────────────────────────────────────────
+  // SECTION 7B: KLEIBER ALLOMETRIC METABOLISM PURE ENGINE & HIDPI CANVAS
+  // Educational companion-care physiology model (Kleiber's Law RER = 70 * M^0.75,
+  // MER = k * RER, hydration ml/day, and sublinear mass-specific RER/M ~ M^-0.25).
+  // Placed above switch(view) so static hook-order scans never flag hooks inside
+  // the self-contained React component.
+  // ─────────────────────────────────────────────────────────
+  var PET_METABOLIC_FACTORS = {
+    dog: {
+      adult_neutered: 1.6, adult_intact: 1.8, growth_puppy_kitten: 2.5,
+      active_working: 3.0, senior: 1.4, weight_management: 1.0, waterMlPerKcal: 1.0
+    },
+    cat: {
+      adult_neutered: 1.2, adult_intact: 1.4, growth_puppy_kitten: 2.5,
+      active_working: 1.6, senior: 1.1, weight_management: 0.8, waterMlPerKcal: 1.0
+    },
+    rabbit: {
+      adult_neutered: 1.3, adult_intact: 1.5, growth_puppy_kitten: 2.2,
+      active_working: 1.6, senior: 1.2, weight_management: 1.0, waterMlPerKcal: 1.35
+    },
+    bird: {
+      adult_neutered: 1.5, adult_intact: 1.6, growth_puppy_kitten: 2.2,
+      active_working: 2.0, senior: 1.3, weight_management: 1.1, waterMlPerKcal: 1.0
+    },
+    guinea_pig: {
+      adult_neutered: 1.4, adult_intact: 1.6, growth_puppy_kitten: 2.1,
+      active_working: 1.7, senior: 1.2, weight_management: 1.0, waterMlPerKcal: 1.35
+    },
+    ferret: {
+      adult_neutered: 1.8, adult_intact: 2.0, growth_puppy_kitten: 2.6,
+      active_working: 2.2, senior: 1.5, weight_management: 1.2, waterMlPerKcal: 1.0
+    }
+  };
+
+  var PET_METABOLIC_PRESETS = [
+    { id: 'rabbit', label: 'Rabbit (2.2 kg)', species: 'rabbit', weightKg: 2.2, lifeStage: 'adult_neutered', activityFactor: 1.3 },
+    { id: 'cat', label: 'Indoor Cat (4.5 kg)', species: 'cat', weightKg: 4.5, lifeStage: 'adult_neutered', activityFactor: 1.2 },
+    { id: 'med_dog', label: 'Medium Dog (14 kg)', species: 'dog', weightKg: 14, lifeStage: 'adult_neutered', activityFactor: 1.6 },
+    { id: 'active_dog', label: 'Active Dog (28 kg)', species: 'dog', weightKg: 28, lifeStage: 'active_working', activityFactor: 2.6 },
+    { id: 'giant_dog', label: 'Giant Dog (60 kg)', species: 'dog', weightKg: 60, lifeStage: 'adult_neutered', activityFactor: 1.6 }
+  ];
+
+  function _petsClampNum(v, lo, hi, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) return fallback;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function computePetMetabolicNeeds(opts) {
+    opts = opts && typeof opts === 'object' ? opts : {};
+    var weightKg = _petsClampNum(opts.weightKg, 0.05, 120, 14);
+    var spKey = String(opts.species || 'dog').toLowerCase().replace(/[\s-]+/g, '_');
+    if (!Object.prototype.hasOwnProperty.call(PET_METABOLIC_FACTORS, spKey)) spKey = 'dog';
+    var spTable = PET_METABOLIC_FACTORS[spKey];
+    var stageKey = String(opts.lifeStage || 'adult_neutered').toLowerCase().replace(/[\s-]+/g, '_');
+    var stageDefault = Object.prototype.hasOwnProperty.call(spTable, stageKey) ? spTable[stageKey] : spTable.adult_neutered;
+    var hasExplicitFactor = opts.activityFactor !== undefined && opts.activityFactor !== null && isFinite(Number(opts.activityFactor)) && Number(opts.activityFactor) > 0;
+    var effectiveFactor = hasExplicitFactor ? _petsClampNum(opts.activityFactor, 0.6, 5.0, stageDefault) : stageDefault;
+
+    var rerKcalDay = 70 * Math.pow(weightKg, 0.75);
+    var merKcalDay = effectiveFactor * rerKcalDay;
+    var rerPerKg = rerKcalDay / weightKg; // exact 70 * M^-0.25
+    var merPerKg = merKcalDay / weightKg;
+    var waterMlPerKcal = spTable.waterMlPerKcal || 1.0;
+    var hydrationMlDay = merKcalDay * waterMlPerKcal;
+    var hydrationMlPerKg = hydrationMlDay / weightKg;
+    var hydrationCupsDay = hydrationMlDay / 236.588;
+
+    // Reference Kleiber sublinear scaling curve from 0.5 kg to 80 kg
+    var curveWeights = [0.5, 1, 2, 3, 4.5, 6, 9, 12, 16, 20, 25, 32, 40, 50, 60, 70, 80];
+    var scalingCurve = curveWeights.map(function (m) {
+      var r = 70 * Math.pow(m, 0.75);
+      var me = effectiveFactor * r;
+      return {
+        weightKg: m,
+        rerKcalDay: r,
+        merKcalDay: me,
+        rerPerKg: r / m,
+        merPerKg: me / m,
+        hydrationMlDay: me * waterMlPerKcal
+      };
+    });
+
+    return {
+      weightKg: weightKg,
+      species: spKey,
+      lifeStage: stageKey,
+      activityFactor: effectiveFactor,
+      kleiberExponent: 0.75,
+      massSpecificExponent: -0.25,
+      rerKcalDay: rerKcalDay,
+      merKcalDay: merKcalDay,
+      rerPerKg: rerPerKg,
+      merPerKg: merPerKg,
+      hydrationMlDay: hydrationMlDay,
+      hydrationMlPerKg: hydrationMlPerKg,
+      hydrationCupsDay: hydrationCupsDay,
+      scalingCurve: scalingCurve,
+      educationalFraming: 'Educational companion-care model (Kleiber RER = 70 × M^0.75, WSAVA/NRC baseline). Confirm individual diet and hydration plans with a veterinarian.'
+    };
+  }
+
+  function PetsKleiberMetabolismCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'petskleib';
+
+    var themeName = (props && props.isContrast) || (props && props.theme === 'contrast')
+      ? 'contrast'
+      : (((props && props.isDark) === false || (props && props.theme === 'light')) ? 'light' : 'dark');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+
+    var stPreset = useState('med_dog'), activePreset = stPreset[0], setActivePreset = stPreset[1];
+    var stSpecies = useState('dog'), species = stSpecies[0], setSpecies = stSpecies[1];
+    var stWeight = useState(14), weightKg = stWeight[0], setWeightKg = stWeight[1];
+    var stFactor = useState(1.6), activityFactor = stFactor[0], setActivityFactor = stFactor[1];
+    var stMode = useState('total'), viewMode = stMode[0], setViewMode = stMode[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var cur = computePetMetabolicNeeds({
+      weightKg: weightKg,
+      species: species,
+      lifeStage: 'adult_neutered',
+      activityFactor: activityFactor
+    });
+
+    function applyPreset(p) {
+      setActivePreset(p.id);
+      setSpecies(p.species);
+      setWeightKg(p.weightKg);
+      setActivityFactor(p.activityFactor);
+    }
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function curveSamples() {
+      return cur.scalingCurve.map(function (pt) {
+        return {
+          x: pt.weightKg,
+          y: Number((viewMode === 'specific' ? pt.rerPerKg : pt.merKcalDay).toFixed(1))
+        };
+      });
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var samples = curveSamples();
+      var name = viewMode === 'specific'
+        ? 'Mass-specific resting energy rate (70 × M^-0.25 kcal per kg per day)'
+        : 'Kleiber maintenance energy requirement (k × 70 × M^0.75 kcal per day)';
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: name, xLabel: 'Body mass (kg)', yLabel: viewMode === 'specific' ? 'kcal/kg/day' : 'kcal/day' });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = 'At ' + cur.weightKg.toFixed(1) + ' kg (' + cur.species + ', factor ' + cur.activityFactor.toFixed(1) + '×), RER is ' +
+          Math.round(cur.rerKcalDay) + ' kcal/day, MER is ' + Math.round(cur.merKcalDay) + ' kcal/day (' +
+          cur.rerPerKg.toFixed(1) + ' kcal/kg/day resting), and daily hydration estimate is ' + Math.round(cur.hydrationMlDay) + ' mL/day.';
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification is unavailable in this environment.');
+        return;
+      }
+      var key = 'pets-kleiber-metabolism';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(curveSamples(), { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(920, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, cssWidth);
+      var cssH = 260;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#181210') : ((astPal && astPal.canvas) || '#ffffff'));
+      var plotBg = isContrast ? '#000000' : (isDark ? '#241a14' : '#f8fafc');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#5c4536' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#fef3e2' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#e8d5b7' : '#475569');
+      var rerCol = isContrast ? '#00ffff' : '#f59e0b';
+      var merCol = isContrast ? '#00ff00' : '#38bdf8';
+      var linearCol = isContrast ? '#ff66ff' : '#94a3b8';
+
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padL = 56, padR = 22, padT = 26, padB = 38;
+      var plotW = Math.max(120, cssW - padL - padR);
+      var plotH = Math.max(110, cssH - padT - padB);
+      ctx2.fillStyle = plotBg;
+      ctx2.fillRect(padL, padT, plotW, plotH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.strokeRect(padL, padT, plotW, plotH);
+
+      var mMax = 80;
+      var yMax = viewMode === 'specific'
+        ? 110
+        : Math.max(2200, Math.ceil((70 * Math.pow(mMax, 0.75) * Math.max(activityFactor, 1.6)) / 500) * 500);
+      function sx(m) { return padL + (Math.max(0, Math.min(mMax, m)) / mMax) * plotW; }
+      function sy(val) { return padT + plotH - (Math.max(0, Math.min(yMax, val)) / yMax) * plotH; }
+
+      // Grid lines
+      ctx2.strokeStyle = isContrast ? '#444400' : (isDark ? 'rgba(232,213,183,0.14)' : 'rgba(15,23,42,0.1)');
+      ctx2.lineWidth = 1;
+      for (var gi = 1; gi <= 3; gi++) {
+        var gy = padT + (plotH * gi) / 4;
+        ctx2.beginPath(); ctx2.moveTo(padL, gy); ctx2.lineTo(padL + plotW, gy); ctx2.stroke();
+      }
+
+      var pts = cur.scalingCurve;
+      if (viewMode === 'total') {
+        // Dashed naive linear reference from 10 kg point to visually demonstrate sublinear M^0.75 scaling
+        var ref10 = 70 * Math.pow(10, 0.75);
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 4]);
+        ctx2.strokeStyle = linearCol;
+        ctx2.lineWidth = 1.4;
+        ctx2.beginPath();
+        ctx2.moveTo(sx(0), sy(0));
+        ctx2.lineTo(sx(mMax), sy((ref10 / 10) * mMax));
+        ctx2.stroke();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+        // RER = 70 * M^0.75 curve
+        ctx2.strokeStyle = rerCol;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        for (var i = 0; i < pts.length; i++) {
+          var px = sx(pts[i].weightKg), py = sy(pts[i].rerKcalDay);
+          if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        }
+        ctx2.stroke();
+
+        // MER = k * RER curve
+        ctx2.strokeStyle = merCol;
+        ctx2.lineWidth = 2.6;
+        ctx2.beginPath();
+        for (var j = 0; j < pts.length; j++) {
+          var mx = sx(pts[j].weightKg), my = sy(pts[j].merKcalDay);
+          if (j === 0) ctx2.moveTo(mx, my); else ctx2.lineTo(mx, my);
+        }
+        ctx2.stroke();
+
+        // Selected animal markers
+        var cx = sx(cur.weightKg);
+        ctx2.fillStyle = rerCol;
+        ctx2.beginPath(); ctx2.arc(cx, sy(cur.rerKcalDay), 5, 0, Math.PI * 2); ctx2.fill();
+        ctx2.fillStyle = merCol;
+        ctx2.beginPath(); ctx2.arc(cx, sy(cur.merKcalDay), 6.5, 0, Math.PI * 2); ctx2.fill();
+      } else {
+        // Mass-specific RER/M = 70 * M^-0.25
+        ctx2.strokeStyle = rerCol;
+        ctx2.lineWidth = 2.6;
+        ctx2.beginPath();
+        for (var k = 0; k < pts.length; k++) {
+          var sxp = sx(pts[k].weightKg), syp = sy(pts[k].rerPerKg);
+          if (k === 0) ctx2.moveTo(sxp, syp); else ctx2.lineTo(sxp, syp);
+        }
+        ctx2.stroke();
+
+        ctx2.fillStyle = merCol;
+        ctx2.beginPath(); ctx2.arc(sx(cur.weightKg), sy(cur.rerPerKg), 6.5, 0, Math.PI * 2); ctx2.fill();
+      }
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px sans-serif';
+        ctx2.textAlign = 'left';
+        ctx2.fillText(viewMode === 'total' ? 'Kleiber Energy Scaling: RER = 70·M^0.75 & MER (kcal/day)' : 'Mass-Specific Metabolic Rate: RER/M = 70·M^-0.25 (kcal/kg/day)', padL, 16);
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px sans-serif';
+        ctx2.fillText('0', padL, padT + plotH + 15);
+        ctx2.textAlign = 'center';
+        ctx2.fillText('Body Mass M (kg) — selected: ' + cur.weightKg.toFixed(1) + ' kg', padL + plotW / 2, padT + plotH + 28);
+        ctx2.textAlign = 'right';
+        ctx2.fillText(String(mMax) + ' kg', padL + plotW, padT + plotH + 15);
+        ctx2.fillText(String(Math.round(yMax)), padL - 6, padT + 8);
+        ctx2.fillText('0', padL - 6, padT + plotH);
+      }
+    }, [cssWidth, weightKg, species, activityFactor, viewMode, themeName]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#2d2018' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#5c4536' : '#cbd5e1');
+    var inkText = isContrast ? '#ffffff' : (isDark ? '#fef3e2' : '#0f172a');
+    var mutedText = isContrast ? '#ffff00' : (isDark ? '#e8d5b7' : '#475569');
+    var btnBase = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: (isContrast ? '2px solid ' : '1px solid ') + (active ? (isContrast ? '#00ff00' : '#f59e0b') : cardBorder),
+        background: active ? (isContrast ? '#00ff00' : '#f59e0b') : (isContrast ? '#000000' : (isDark ? '#181210' : '#f1f5f9')),
+        color: active ? '#000000' : inkText
+      };
+    };
+
+    return h('section', {
+      ref: wrapRef,
+      'data-pets-kleiber-lab': 'true',
+      'aria-labelledby': uid + '-heading',
+      style: { padding: 14, borderRadius: 12, background: cardBg, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, marginBottom: 14, color: inkText }
+    },
+      h('h3', { id: uid + '-heading', style: { margin: '0 0 6px', fontSize: 15, color: inkText } },
+        'Kleiber Allometric Metabolism & Daily Hydration Curve'),
+      h('p', { id: uid + '-caption', style: { margin: '0 0 10px', fontSize: 12, color: mutedText, lineHeight: 1.5 } },
+        'Resting Energy Requirement scales sublinearly as RER = 70 × M^0.75 kcal/day, so larger companions need more total energy yet fewer kcal per kg (M^-0.25). Educational model → verify individual feeding plans with a veterinarian.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        PET_METABOLIC_PRESETS.map(function (pr) {
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-pets-kleiber-preset': pr.id,
+            'aria-pressed': activePreset === pr.id ? 'true' : 'false',
+            onClick: function () { applyPreset(pr); },
+            style: btnBase(activePreset === pr.id)
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        h('button', {
+          type: 'button',
+          'data-pets-kleiber-mode': 'total',
+          'aria-pressed': viewMode === 'total' ? 'true' : 'false',
+          onClick: function () { setViewMode('total'); },
+          style: btnBase(viewMode === 'total')
+        }, 'RER & MER (kcal/day)'),
+        h('button', {
+          type: 'button',
+          'data-pets-kleiber-mode': 'specific',
+          'aria-pressed': viewMode === 'specific' ? 'true' : 'false',
+          onClick: function () { setViewMode('specific'); },
+          style: btnBase(viewMode === 'specific')
+        }, 'Mass-Specific (kcal/kg → M^-0.25)'),
+        h('button', {
+          type: 'button',
+          'data-pets-kleiber-describe': 'true',
+          onClick: handleDescribe,
+          style: btnBase(false)
+        }, 'Describe Curve'),
+        h('button', {
+          type: 'button',
+          'data-pets-kleiber-sonify': 'true',
+          onClick: handleSonify,
+          style: btnBase(sonifying)
+        }, sonifying ? 'Stop Audio' : 'Sonify Curve')
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginBottom: 10 } },
+        h('div', null,
+          h('label', { htmlFor: uid + '-mass', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+            'Body Mass (kg): ' + cur.weightKg.toFixed(1) + ' kg'),
+          h('input', {
+            id: uid + '-mass',
+            type: 'range',
+            min: 0.5,
+            max: 80,
+            step: 0.5,
+            value: weightKg,
+            onChange: function (e) { setActivePreset('custom'); setWeightKg(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-factor', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+            'Activity & Life-Stage Factor (k): ' + cur.activityFactor.toFixed(1) + '× RER'),
+          h('input', {
+            id: uid + '-factor',
+            type: 'range',
+            min: 0.8,
+            max: 3.5,
+            step: 0.1,
+            value: activityFactor,
+            onChange: function (e) { setActivePreset('custom'); setActivityFactor(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        )
+      ),
+      h('canvas', {
+        ref: canvasRef,
+        'data-pets-kleiber-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': uid + '-heading ' + uid + '-caption',
+        style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
+      }),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, fontSize: 12 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'RER (70·M^0.75): '), Math.round(cur.rerKcalDay) + ' kcal/day'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'MER (k·RER): '), Math.round(cur.merKcalDay) + ' kcal/day'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Mass-Specific: '), cur.rerPerKg.toFixed(1) + ' kcal/kg/day'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Daily Hydration: '), Math.round(cur.hydrationMlDay) + ' mL/day')
+      ),
+      descText ? h('p', {
+        role: 'status',
+        'data-pets-kleiber-description': 'true',
+        style: { margin: '8px 0 0', fontSize: 12, color: mutedText, lineHeight: 1.45 }
+      }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloPetsPure = Object.assign(window.__alloPetsPure || {}, {
+      PET_METABOLIC_FACTORS: PET_METABOLIC_FACTORS,
+      PET_METABOLIC_PRESETS: PET_METABOLIC_PRESETS,
+      computePetMetabolicNeeds: computePetMetabolicNeeds,
+      PetsKleiberMetabolismCanvas: PetsKleiberMetabolismCanvas
+    });
+  } catch (_) {}
+
+  // ─────────────────────────────────────────────────────────
   // SECTION 8: TOOL REGISTRATION + RENDER (helpers + view router)
   // Render functions added in subsequent edits.
   // ─────────────────────────────────────────────────────────
@@ -3869,6 +4370,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     icon: '🐾',
     color: 'amber',
     category: 'life-earth-science',
+    themeMode: 'native',
     description: 'Companion-animal SCIENCE: physiology, ethology, nutrition, genetics, domestication, zoonoses, service animals. Cross-species pet training that assumes BehaviorLab\'s operant theory and applies it to real homes. UDL-aligned via Service & Support Animals coverage.',
     desc: 'Companion-animal SCIENCE: physiology, ethology, nutrition, genetics, domestication, zoonoses, service animals. Cross-species pet training that assumes BehaviorLab\'s operant theory and applies it to real homes. UDL-aligned via Service & Support Animals coverage.',
     tags: ['pets', 'animals', 'biology', 'ethology', 'genetics', 'service-dogs', 'maine'],
@@ -8906,6 +9408,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('strong', { style: { color: T.warm } }, 'What to verify: '), n.verify),
                 h('div', { style: { fontSize: 11, color: T.dim, fontStyle: 'italic' } }, 'Cite: ' + n.cite));
             }))),
+        h(PetsKleiberMetabolismCanvas, {
+          React: React,
+          isDark: !(ctx && (ctx.isContrast || ctx.theme === 'contrast')) && !(ctx && ctx.isDark === false && ctx.theme === 'light'),
+          isContrast: !!(ctx && (ctx.isContrast || ctx.theme === 'contrast')),
+          theme: (ctx && ctx.theme) || (ctx && ctx.isContrast ? 'contrast' : 'dark'),
+          reduceMotion: !!(ctx && ctx.reduceMotion),
+          announceToSR: petsAnnounce
+        }),
         h('section', {
           className: 'petslab-food-label-decoder',
           'data-pets-food-label-decoder': 'evidence-first',

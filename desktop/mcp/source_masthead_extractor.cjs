@@ -574,7 +574,20 @@ async function extractSourceMasthead(pdfInput, opts = {}) {
     const trimmed = pdfInput.trim();
     const looksLikePath = /[\\/]|\.pdf$/i.test(trimmed) && !/^JVBERi0/.test(trimmed);
     if (fs.existsSync(pdfInput)) {
-      b64 = fs.readFileSync(pdfInput).toString('base64');
+      const ls = fs.lstatSync(pdfInput);
+      if (ls.isSymbolicLink() || !ls.isFile() || ls.size > 128 * 1024 * 1024) {
+        throw new Error('PDF file rejected (symlink, non-file, or exceeds 128 MiB limit): ' + path.basename(pdfInput));
+      }
+      const fd = fs.openSync(pdfInput, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+      try {
+        const st = fs.fstatSync(fd);
+        if (!st.isFile() || st.size > 128 * 1024 * 1024) {
+          throw new Error('PDF file rejected after open (non-file or exceeds 128 MiB limit): ' + path.basename(pdfInput));
+        }
+        b64 = fs.readFileSync(fd).toString('base64');
+      } finally {
+        fs.closeSync(fd);
+      }
     } else if (looksLikePath) {
       throw new Error('PDF file not found: ' + pdfInput);
     } else if (trimmed && trimmed.length >= 16 && /^[A-Za-z0-9+/=\r\n]+$/.test(trimmed)) {
@@ -613,6 +626,10 @@ async function extractSourceMasthead(pdfInput, opts = {}) {
   ]);
   if (!pdfjsPath) throw new Error('Local pdf.min.js asset not found under ' + assetRoots.join(', '));
 
+  const stepTimeout = Math.max(3000, Math.min(180000, Number(opts.timeoutMs) || 45000));
+  const signal = opts.signal || null;
+  if (signal && signal.aborted) throw signal.reason || new Error('Masthead extraction cancelled.');
+
   let browser = existingBrowser;
   const ownsBrowser = !existingBrowser;
   if (!browser) {
@@ -623,28 +640,63 @@ async function extractSourceMasthead(pdfInput, opts = {}) {
   }
   if (!browser) throw new Error('No Chromium/Chrome/Edge browser available');
   let context = null;
+  let onAbort = null;
+  const abortPromise = signal
+    ? new Promise((_res, rej) => {
+      onAbort = () => {
+        if (context) try { context.close().catch(() => {}); } catch (_) {}
+        rej(signal.reason || new Error('Masthead extraction cancelled.'));
+      };
+      signal.addEventListener('abort', onAbort, { once: true });
+    })
+    : null;
+  if (abortPromise) abortPromise.catch(() => {});
+  const withTimeout = (promise, label) => {
+    Promise.resolve(promise).catch(() => {});
+    let timer = null;
+    const tmo = new Promise((_res, rej) => {
+      timer = setTimeout(() => rej(new Error('Masthead extraction timed out during ' + label + ' (' + stepTimeout + 'ms)')), stepTimeout);
+      if (typeof timer.unref === 'function') timer.unref();
+    });
+    return Promise.race(abortPromise ? [promise, tmo, abortPromise] : [promise, tmo]).finally(() => { if (timer) clearTimeout(timer); });
+  };
   try {
-    context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
+    context = await withTimeout(browser.newContext({ offline: true, serviceWorkers: 'block' }), 'context creation');
     await context.route('**/*', (route) => {
       const u = route.request().url();
       if (u === 'about:blank' || u.startsWith('data:')) return route.continue();
       return route.abort('blockedbyclient');
     });
-    const page = await context.newPage();
-    await page.setContent('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body></body></html>');
-    await page.addScriptTag({ path: pdfjsPath });
+    const page = await withTimeout(context.newPage(), 'page creation');
+    await withTimeout(page.setContent('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body></body></html>', { timeout: stepTimeout }), 'setContent');
+    await withTimeout(page.addScriptTag({ path: pdfjsPath }), 'addScriptTag');
     let workerUrl = '';
     if (workerPath) {
-      const wb64 = fs.readFileSync(workerPath).toString('base64');
-      workerUrl = 'data:application/javascript;base64,' + wb64;
+      const wls = fs.lstatSync(workerPath);
+      if (wls.isSymbolicLink() || !wls.isFile() || wls.size > 32 * 1024 * 1024) {
+        throw new Error('pdf.worker asset rejected (symlink, non-file, or exceeds 32 MiB).');
+      }
+      const wfd = fs.openSync(workerPath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+      let wbuf;
+      try {
+        const wst = fs.fstatSync(wfd);
+        if (!wst.isFile() || wst.size > 32 * 1024 * 1024) {
+          throw new Error('pdf.worker asset rejected after open.');
+        }
+        wbuf = fs.readFileSync(wfd);
+      } finally {
+        fs.closeSync(wfd);
+      }
+      workerUrl = 'data:application/javascript;base64,' + wbuf.toString('base64');
     }
-    return await page.evaluate(extractPage1MastheadFn, {
+    return await withTimeout(page.evaluate(extractPage1MastheadFn, {
       b64,
       workers: workerUrl ? [workerUrl] : [],
       maxWidthPx: opts.maxWidthPx || 420,
       maxHeightPx: opts.maxHeightPx || 150,
-    });
+    }), 'page evaluation');
   } finally {
+    if (signal && onAbort) { try { signal.removeEventListener('abort', onAbort); } catch (_) {} }
     if (context) { try { await context.close(); } catch (_) {} }
     if (ownsBrowser) { try { await browser.close(); } catch (_) {} }
   }
@@ -669,6 +721,8 @@ async function extractPage1CoverArtworkFn({ b64, workers, maxWidthPx = 1200 }) {
 
   let pdf = null;
   let pg = null;
+  let canvas = null;
+  let outCanvas = null;
   try {
     pdf = await pdfjsLib.getDocument({ data: bytes.slice(), disableFontFace: false, useSystemFonts: true, isEvalSupported: false }).promise;
     if (!pdf || pdf.numPages < 2) return { found: false, reason: 'single-page-pdf' };
@@ -683,7 +737,7 @@ async function extractPage1CoverArtworkFn({ b64, workers, maxWidthPx = 1200 }) {
     const W = Math.max(1, Math.round(vp.width));
     const H = Math.max(1, Math.round(vp.height));
 
-    const canvas = document.createElement('canvas');
+    canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -752,7 +806,7 @@ async function extractPage1CoverArtworkFn({ b64, workers, maxWidthPx = 1200 }) {
     const ch = cy1 - cy0;
     if (cw < 120 || ch < 80) return { found: false, reason: 'cropped-art-too-small' };
 
-    const outCanvas = document.createElement('canvas');
+    outCanvas = document.createElement('canvas');
     outCanvas.width = cw;
     outCanvas.height = ch;
     const octx = outCanvas.getContext('2d');
@@ -795,6 +849,8 @@ async function extractPage1CoverArtworkFn({ b64, workers, maxWidthPx = 1200 }) {
   } catch (err) {
     return { found: false, reason: 'cover-extract-error:' + String(err && err.message || err).slice(0, 80) };
   } finally {
+    try { if (outCanvas) { outCanvas.width = 0; outCanvas.height = 0; } } catch (_) {}
+    try { if (canvas) { canvas.width = 0; canvas.height = 0; } } catch (_) {}
     try { if (pg && pg.cleanup) pg.cleanup(); } catch (_) {}
     try { if (pdf && pdf.destroy) await pdf.destroy(); } catch (_) {}
   }

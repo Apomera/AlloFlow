@@ -6952,7 +6952,44 @@
     else step1.appendChild(wrap);
   }
 
-  win.AlloPacketReadAlongPage = { state: state, starterPassages: function () { return STARTER_PASSAGES.slice(); }, reopen: reopen, importDraft: importDraft, takeHanded: takeHanded, currentReadAlongPreviewPayload: currentReadAlongPreviewPayload, downloadReadAlongDocx: downloadReadAlongDocx };
+  function applyReadAlongHash() {
+    var raw = (win.location && win.location.hash) ? String(win.location.hash) : '';
+    if (!raw || raw.charAt(0) !== '#') return false;
+    var parts = {};
+    raw.slice(1).split('&').forEach(function (seg) {
+      var eq = seg.indexOf('=');
+      if (eq <= 0) return;
+      var k = seg.slice(0, eq).trim().toLowerCase();
+      var v = seg.slice(eq + 1);
+      try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) {}
+      if (k) parts[k] = v;
+    });
+    var passage = String(parts.passage || parts.text || '').trim();
+    if (!passage) return false;
+    if ($('f-title') && parts.title) $('f-title').value = String(parts.title).trim().slice(0, 120);
+    if ($('f-text')) $('f-text').value = passage.slice(0, 12000);
+    if ($('f-lang') && parts.lang) {
+      var cleanL = String(parts.lang).trim().toLowerCase().slice(0, 12);
+      var optExists = Array.prototype.some.call($('f-lang').options || [], function (o) { return o.value === cleanL; });
+      if (optExists) {
+        $('f-lang').value = cleanL;
+        $('f-lang').dispatchEvent(new win.Event('change', { bubbles: true }));
+      }
+    }
+    state.unsaved = true;
+    readPassage();
+    draw();
+    refreshFile();
+    if ($('ra-quick-recipes-status')) {
+      $('ra-quick-recipes-status').textContent = parts.from === 'alloflow'
+        ? 'Loaded passage from AlloFlow. Add voice recordings or download your offline Read-Along file below.'
+        : 'Loaded passage from link. Add voice recordings or download your offline Read-Along file below.';
+    }
+    try { if (win.history && typeof win.history.replaceState === 'function') win.history.replaceState(null, '', win.location.pathname + (win.location.search || '')); } catch (_) {}
+    return true;
+  }
+
+  win.AlloPacketReadAlongPage = { state: state, starterPassages: function () { return STARTER_PASSAGES.slice(); }, reopen: reopen, importDraft: importDraft, takeHanded: takeHanded, applyReadAlongHash: applyReadAlongHash, currentReadAlongPreviewPayload: currentReadAlongPreviewPayload, downloadReadAlongDocx: downloadReadAlongDocx };
   function wireForget() {
     var btn = $('forget');
     if (!btn) return;
@@ -6961,5 +6998,5 @@
       if ($('forget-said')) $('forget-said').textContent = 'Saved support presets cleared from this browser.';
     });
   }
-  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { start(); populateStarterPassages(); wireForget(); }); else { start(); populateStarterPassages(); wireForget(); }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { start(); populateStarterPassages(); applyReadAlongHash(); wireForget(); }); else { start(); populateStarterPassages(); applyReadAlongHash(); wireForget(); }
 })();

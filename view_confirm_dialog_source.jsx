@@ -51,6 +51,12 @@ const _CONFIRM_DIALOG_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-confirm-dialog="true"],
+  div.fixed:has(> [data-confirm-dialog="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-confirm-dialog="true"] .allo-docsuite,
   [data-confirm-dialog="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -341,7 +347,7 @@ function ConfirmDialog({ confirmDialog: rawConfirmDialog, setConfirmDialog, t })
       data-confirm-dialog="true"
       ref={backdropRef}
       role="presentation"
-      className="fixed inset-0 z-[10050] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
+      className="no-print print:hidden fixed inset-0 z-[10050] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none"
       onMouseDown={(e) => { backdropDownRef.current = (e.target === e.currentTarget); }}
       onClick={(e) => {
         const allowBackdropClose = backdropDownRef.current !== false;

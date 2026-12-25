@@ -29,6 +29,7 @@ function _ensureCanvasRecoveryA11yCss() {
     '[data-canvas-recovery-dialog="true"] :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}',
     '@media (forced-colors: active){:is([data-canvas-recovery-dialog="true"][role="dialog"],[data-canvas-recovery-dialog="true"] [role="dialog"]){border:2px solid CanvasText !important}[data-canvas-recovery-dialog="true"] :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}',
     '@media (prefers-reduced-motion: reduce){[data-canvas-recovery-dialog="true"],[data-canvas-recovery-dialog="true"] *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}',
+    '@media print{[data-canvas-recovery-dialog="true"],:has(> [data-canvas-recovery-dialog="true"]){display:none !important}}',
     '@media screen {',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) :is([data-canvas-recovery-dialog="true"][role="dialog"],[data-canvas-recovery-dialog="true"] [role="dialog"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-canvas-recovery-dialog="true"] :where(div,section,article,aside,header,footer,details,p,code,kbd,label,span,li)[class*="bg-"]:not([class~="bg-indigo-600"]):not([class~="bg-indigo-700"]):not([class~="bg-indigo-800"]):not([class~="bg-red-700"]):not([class~="bg-red-800"]):not([class~="bg-emerald-700"]):not([class~="bg-emerald-800"]):not([class~="bg-violet-700"]):not([class~="bg-violet-800"]):not([class~="bg-amber-700"]):not([class~="bg-amber-800"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -668,7 +669,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
     };
   }, [activeRecoveryDialogRef]);
   return (
-<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/75 p-4"
+<div className="no-print print:hidden fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/75 p-4"
           role="presentation">
           <div ref={activeRecoveryDialogRef}
             data-canvas-recovery-dialog="true"

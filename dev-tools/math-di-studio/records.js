@@ -21,6 +21,28 @@ function downloadRecord(){
  setTimeout(()=>URL.revokeObjectURL(url),30000);
  notify('Keep the downloaded record private. Open it with Resume record the next time you teach.');
 }
+async function exportResultsCsv(scope){
+ const curHas=Boolean(progress[current]&&(progress[current].check||progress[current].review||progress[current].other?.check||progress[current].other?.review));
+ const allLessons=scope==='all'||!curHas;
+ const payload=await ev.resultsCsv(data,progress,profile,{
+  lessonIndex:allLessons?undefined:current,
+  allLessons,
+  learner:profile.studentCode||'',
+  sha256:window.AlloPacketResults&&typeof window.AlloPacketResults.sha256==='function'?window.AlloPacketResults.sha256:undefined
+ });
+ if(!payload.sessions.length){
+  notify('Record or import at least one check or review result before exporting a Results CSV.');
+  return;
+ }
+ const slug=allLessons?profile.series.slice(0,6):data[current].id;
+ const name='Math-studio-results-'+slug+'-'+ev.day()+'.csv';
+ const url=URL.createObjectURL(new Blob([payload.csv],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');
+ link.download=name;
+ link.href=url;document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+ notify('Exported '+payload.sessions.length+' check '+(payload.sessions.length===1?'session':'sessions')+' to '+name+'. Drop this CSV into packets-results.html to view class charts and follow-up groups.');
+}
 async function resumeRecord(input){
  const file=input.files[0],stamp=++revision;
  input.value='';
@@ -61,7 +83,43 @@ async function readResult(input){
  let message='Choose a complete, unchanged student CSV or JSON with its integrity record.';
  try{
   if(file.size>api.MAX_BYTES)throw Error();
-  const result=await api.read(await file.text(),{name:file.name,lastModified:file.lastModified});
+  const rawText=await file.text();
+  if(stamp!==revision)return;
+  // Support Studio non-whole-number check JSON (fractions, decimals, relations).
+  if(rawText.trim().startsWith('{')){
+   let parsed=null;
+   try{parsed=JSON.parse(rawText)}catch{}
+   if(parsed&&parsed.format==='alloflow-math-studio-check/1'){
+    const {integrity,...payload}=parsed;
+    const expectedHash=await api.sha256(JSON.stringify(payload));
+    if(stamp!==revision)return;
+    if(!integrity||integrity!==expectedHash)throw Error();
+    message='Choose the Series '+p.formSet+' '+formName(form).toLowerCase()+' file for '+l.title+'.';
+    if(parsed.packetId!==l[form].id||parsed.packetVersion!==l[form].version||!Array.isArray(parsed.items)||parsed.items.length!==5)throw Error();
+    const [match,sid]=await Promise.all([parsed.learner,parsed.sessionId].map(value=>api.sha256(JSON.stringify([profile.series,value]))));
+    if(stamp!==revision)return;
+    message='Use the same student code throughout a record. Start a new session to work with another student.';
+    if(!parsed.learner||!match||!sid||profile.match&&match!==profile.match)throw Error();
+    const vals=parsed.items.map((it,i)=>{
+     const item=l.items[i+(form==='review'?5:0)];
+     if(it.word!==item.q)throw Error();
+     const raw=String(it.response??'').trim();
+     if(it.skipped||!raw)return null;
+     return typeof item.n==='number'&&/^-?\d+$/.test(raw)?Number(raw):raw;
+    });
+    const attempt=ev.decodeAttempt(l,[form,'packet',ev.validDay(parsed.date)?parsed.date:'',sid,vals,0]);
+    if(!profile.match&&hasWork()&&!confirm('Does this student file belong to the student whose work is in this record?')){input.value='';return}
+    if(p[form]&&p[form].date&&attempt.date&&attempt.date<p[form].date){
+     message='This result predates the active entry. Keep the newer result or open the older one in a separate session.';throw Error();
+    }
+    message='Result already recorded or this lesson has reached 40 attempts. Check the record before importing.';
+    if(progress.some(q=>[q,q.other].some(series=>series.attempts.some(a=>a.sid===attempt.sid))))throw Error();
+    ev.add(p,attempt);profile.match=match;
+    render();el(form).focus();notify('Loaded '+form+' result. '+score(attempt)+'.');
+    return;
+   }
+  }
+  const result=await api.read(rawText,{name:file.name,lastModified:file.lastModified});
   if(stamp!==revision)return;
   if(!result.ok||result.sessions.length!==1)throw Error();
   const s=result.sessions[0];
@@ -70,21 +128,23 @@ async function readResult(input){
   if(s.mode!=='probe'||s.packetId!==l[form].id||s.packetVersion!==l[form].version||s.items.length!==5||s.summary.given!==5)throw Error();
   const [match,sid]=await Promise.all([s.learner,s.sessionId].map(value=>api.sha256(JSON.stringify([profile.series,value]))));
   if(stamp!==revision)return;
-  message='Use the same learner code throughout a record. Start a new session to work with another learner.';
+  message='Use the same student code throughout a record. Start a new session to work with another student.';
   if(!s.learner||!match||!sid||profile.match&&match!==profile.match)throw Error();
   message='The items or answers do not match this form. Select the original result file.';
   const numbers=s.items.map((it,i)=>{
    const item=l.items[i+(form==='review'?5:0)];
-   if(it.practice||it.word!==item.q)throw Error();
+   const expectedWord=item.checkSpec&&item.checkSpec.display?item.checkSpec.display:item.q;
+   if(it.practice||(it.word!==item.q&&it.word!==expectedWord))throw Error();
    const raw=String(it.responses.at(-1)??'').trim();
    if(!it.attempted||it.flag==='skipped'||!raw||/^skip$/i.test(raw))return null;
-   if(!/^\d+$/.test(raw))throw Error();
+   if(typeof item.n==='string')return raw;
+   if(!/^-?\d+$/.test(raw))throw Error();
    return Number(raw);
   });
   const attempt=ev.decodeAttempt(l,[form,'packet',s.dateFromFile?'':s.date,sid,numbers,0]);
   if(attempt.right!==s.summary.correct||attempt.rows.some((r,i)=>r.correct!==!!s.items[i].correct))throw Error();
   if(!profile.match&&hasWork()&&
-     !confirm('Does this student file belong to the learner whose work is in this record?')){input.value='';return}
+     !confirm('Does this student file belong to the student whose work is in this record?')){input.value='';return}
   if(p[form]&&p[form].date&&attempt.date&&attempt.date<p[form].date){
    message='This result predates the active entry. Keep the newer result or open the older one in a separate session.';throw Error();
   }
@@ -101,7 +161,7 @@ function manualEntry(form){
  revision++;
  const prompts=l.items.slice(offset,offset+5).map((it,i)=>
   '<div class="answer-line"><label for="number'+i+'">'+(i+1)+'. '+it.q.replace('__','□')+'</label>'+
-  '<input id="number'+i+'" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="Answer '+(i+1)+'">'+
+  '<input id="number'+i+'" inputmode="'+(l.nonWhole?'text':'numeric')+'" maxlength="'+(l.nonWhole?'16':'8')+'" autocomplete="off" aria-label="Answer '+(i+1)+'">'+
   '<select id="support'+i+'" aria-label="Support for item '+(i+1)+'" data-chg="rc-support" data-arg="'+i+'">'+
   '<option value="alone">Independent</option><option value="help">Math prompt</option><option value="skip">Unanswered</option></select></div>').join('');
  el('view').innerHTML='<section class="record-form"><small>Series '+p.formSet+' · '+formName(form)+'</small><h2 tabindex="-1">Enter paper, spoken or AAC answers</h2>'+
@@ -122,14 +182,23 @@ function scorePaper(form){
  function fail(field,message){el('issue').textContent=message;el(field).focus()}
  if(!ev.validDay(date)||date>ev.day()||p[form]?.date&&date<p[form].date)return fail('taken','Use a valid day no later than today and no earlier than the current entry.');
  const answers=[];let mask=0;
+ const offset=form==='review'?5:0;
  for(let i=0;i<5;i++){
-  const mode=el('support'+i).value,raw=el('number'+i).value.trim();
+  const mode=el('support'+i).value,raw=el('number'+i).value.trim(),exp=l.items[offset+i].n;
   if(mode==='skip'){answers.push(null);continue}
-  if(!/^\d{1,8}$/.test(raw))return fail('number'+i,'Enter the whole number for item '+(i+1)+' or choose Unanswered.');
+  if(typeof exp==='string'){
+   if(!parseMathAnswer(raw))return fail('number'+i,'Enter a valid answer for item '+(i+1)+' or choose Unanswered.');
+   answers.push(raw);
+  }else if(l.nonWhole||exp<0){
+   if(!/^-?\d{1,8}$/.test(raw.replace(/−/g,'-')))return fail('number'+i,'Enter an integer for item '+(i+1)+' or choose Unanswered.');
+   answers.push(Number(raw.replace(/−/g,'-')));
+  }else{
+   if(!/^\d{1,8}$/.test(raw))return fail('number'+i,'Enter the whole number for item '+(i+1)+' or choose Unanswered.');
+   answers.push(Number(raw));
+  }
   if(mode==='help')mask|=1<<i;
-  answers.push(Number(raw));
  }
- if(!el('same').checked)return fail('same','Confirm that all five items are for this learner.');
+ if(!el('same').checked)return fail('same','Confirm that all five items are for this student.');
  try{finishEntry(p,ev.decodeAttempt(l,[form,'paper',date,'',answers,mask]))}
  catch{el('issue').textContent='Could not add the attempt. Save this record before beginning another series.'}
 }

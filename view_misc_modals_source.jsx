@@ -479,6 +479,7 @@ function _ensureMiscModalsA11yCss() {
     R + ' :focus-visible{outline:2px solid #4f46e5;outline-offset:2px}' +
     '@media (forced-colors: active){' + R + ' :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}' +
     '@media (prefers-reduced-motion: reduce){' + R + ',' + R + ' *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}' +
+    '@media print{' + R + ',div.fixed:has(>' + R + '){display:none !important}}' +
     '@media screen{' +
     /* Reading themes (warm, cream, sage, sky, dim) */
     RT + ' ' + R + '{background-color:var(--allo-rt-surface,#faf3e0)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#d6cbb3)!important}' +
@@ -811,7 +812,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
   if (isCollapsed) {
       return (
         <div ref={guideRef} id="udl-guide-panel" role="dialog" aria-labelledby="udl-guide-title-collapsed" data-misc-modal="true"
-          style={{ zIndex: showStemLab ? 10490 : undefined, bottom: 'calc(1rem + var(--alloflow-host-corner-clear, 0px))' }} data-udl-guide-dock className={`allo-docsuite fixed z-[100] end-4 rounded-2xl shadow-lg overflow-hidden ${chatStyles.container}`}>
+          style={{ zIndex: showStemLab ? 10490 : undefined, bottom: 'calc(1rem + var(--alloflow-host-corner-clear, 0px))' }} data-udl-guide-dock className={`no-print print:hidden allo-docsuite fixed z-[100] end-4 rounded-2xl shadow-lg overflow-hidden ${chatStyles.container}`}>
           <div className={`px-3 py-2 flex items-center gap-2 ${chatStyles.header}`}>
               <HelpCircle size={16} aria-hidden="true" />
               <h2 id="udl-guide-title-collapsed" className="font-bold text-sm">{tx('chat_guide.header', 'AI Guide & Assistant')}</h2>
@@ -822,19 +823,19 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
               <button
                   type="button"
                   onClick={() => setIsCollapsed(false)}
-                  className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors ms-1"
+                  className="inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded transition-colors motion-reduce:transition-none ms-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
                   title={t('chat_guide.restore') || 'Restore chat'}
                   aria-label={t('chat_guide.restore') || 'Restore chat'}
               >
-                  <Maximize size={16} />
+                  <Maximize size={16} aria-hidden="true" />
               </button>
               <button
                   type="button"
                   onClick={closeGuide}
-                  className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors"
+                  className="inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
                   aria-label={t('common.close')}
               >
-                  <X size={16} />
+                  <X size={16} aria-hidden="true" />
               </button>
           </div>
         </div>
@@ -842,7 +843,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
   }
   return (
         <div ref={guideRef} id="udl-guide-panel" role="dialog" aria-labelledby="udl-guide-title" data-misc-modal="true"
-          style={{ zIndex: showStemLab ? 10490 : undefined, maxWidth: isUDLGuideExpanded ? undefined : 'calc(100vw - 2rem)', top: 'clamp(1rem, 8vh, 96px)', bottom: 'calc(min(1rem, 16px) + var(--alloflow-host-corner-clear, 0px))' }} data-udl-guide-dock={isUDLGuideExpanded ? undefined : ''} className={`allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-y-auto overflow-x-hidden transition-all ${isUDLGuideExpanded ? 'inset-4 top-24' : 'top-24 end-4 w-96'} ${isSpotlightMode ? 'opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto' : 'opacity-100'} ${chatStyles.container}`}>
+          style={{ zIndex: showStemLab ? 10490 : undefined, maxWidth: isUDLGuideExpanded ? undefined : 'calc(100vw - 2rem)', top: 'clamp(1rem, 8vh, 96px)', bottom: 'calc(min(1rem, 16px) + var(--alloflow-host-corner-clear, 0px))' }} data-udl-guide-dock={isUDLGuideExpanded ? undefined : ''} className={`no-print print:hidden allo-docsuite fixed z-[100] rounded-2xl flex flex-col motion-safe:animate-in motion-reduce:animate-none motion-safe:fade-in motion-safe:slide-in-from-right-5 duration-300 overflow-y-auto overflow-x-hidden transition-all ${isUDLGuideExpanded ? 'inset-4 top-24' : 'top-24 end-4 w-96'} ${isSpotlightMode ? 'opacity-20 hover:opacity-100 pointer-events-none hover:pointer-events-auto' : 'opacity-100'} ${chatStyles.container}`}>
           <div className={`p-4 flex justify-between items-center shrink-0 ${chatStyles.header}`}>
             {/* A real heading, not a bold div: it names the dialog (4.1.2) and
                 gives screen-reader users a landmark to jump to (2.4.6). */}
@@ -877,10 +878,10 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                             setUdlMessages(prev => [...prev, { role: 'model', text: t('chat_guide.talk_hint') || 'Listening for app commands. You can also ask a question or describe a multi-step request; proposed actions appear in a plan card you review before anything runs. Try “open the learning hub”, “read this page”, or “where is the export button?” Say “pause listening” to pause or “stop listening” to finish. Privacy note: this uses your selected recognition engine. On-device Whisper keeps recognition audio on this device; a browser speech service may send command audio to its provider; Gemini cloud transcription sends each completed spoken turn to Gemini only when you explicitly select it.' }]);
                         }
                     }}
-                    className={`hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors me-1 flex items-center gap-1 text-xs font-bold border ${alloVoiceActive ? (voicePaused ? 'bg-amber-400 text-indigo-900 border-amber-500' : 'bg-red-600 text-white border-red-400 motion-safe:animate-pulse') : 'border-white/40'}`}
+                    className={`hover:bg-white/20 px-2.5 py-2 min-h-11 rounded transition-colors motion-reduce:transition-none me-1 flex items-center gap-1 text-xs font-bold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 ${alloVoiceActive ? (voicePaused ? 'bg-amber-400 text-indigo-900 border-amber-500' : 'bg-red-600 text-white border-red-400 motion-safe:animate-pulse') : 'border-white/40'}`}
                     title={alloVoiceActive ? (voicePaused ? tx('chat_guide.talk_stop_paused_tooltip', 'Stop the paused AlloBot voice session') : tx('chat_guide.talk_stop_tooltip', 'Stop AlloBot command listening')) : tx('chat_guide.talk_start_tooltip', 'Start AlloBot command listening')}
                 >
-                    <Headphones size={12}/> {alloVoiceActive ? (voicePaused ? tx('chat_guide.talk_paused', 'Paused') : (t('chat_guide.talk_on') || 'Listening')) : (t('chat_guide.talk') || 'Talk')}
+                    <Headphones size={12} aria-hidden="true"/> {alloVoiceActive ? (voicePaused ? tx('chat_guide.talk_paused', 'Paused') : (t('chat_guide.talk_on') || 'Listening')) : (t('chat_guide.talk') || 'Talk')}
                 </button>
                 {/* Momentary pause stops AlloBot's command listener and any
                     legacy dictation session. It deliberately does not claim
@@ -897,7 +898,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                         if (voicePaused) { Promise.resolve(loop.resume()).then((ok) => setVoicePaused(!ok)).catch(() => setVoicePaused(true)); }
                         else { loop.pause(); setVoicePaused(true); }
                     }}
-                    className={`hover:bg-white/20 px-2 py-1.5 min-h-[24px] rounded transition-colors me-1 flex items-center gap-1 text-xs font-bold border ${voicePaused ? 'bg-amber-400 text-indigo-900 border-amber-500' : 'border-white/40'}`}
+                    className={`hover:bg-white/20 px-2.5 py-2 min-h-11 rounded transition-colors motion-reduce:transition-none me-1 flex items-center gap-1 text-xs font-bold border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 ${voicePaused ? 'bg-amber-400 text-indigo-900 border-amber-500' : 'border-white/40'}`}
                     title={voicePaused ? tx('chat_guide.resume_tooltip', 'Resume AlloBot command listening') : tx('chat_guide.pause_tooltip', 'Pause AlloBot command listening and release its microphone session')}
                 >
                     {voicePaused ? (tx('chat_guide.resume', 'Resume')) : (tx('chat_guide.pause', 'Pause'))}
@@ -914,10 +915,10 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                         aria-expanded={chatMenuOpen ? 'true' : 'false'}
                         aria-label={tx('chat_guide.more_actions', 'More chat options')}
                         onClick={() => setChatMenuOpen(v => !v)}
-                        className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors me-1"
+                        className="inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded transition-colors motion-reduce:transition-none me-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
                         title={tx('chat_guide.more_actions', 'More chat options')}
                     >
-                        <ChevronDown size={18}/>
+                        <ChevronDown size={18} aria-hidden="true"/>
                     </button>
                     {chatMenuOpen && (
                         <div role="menu" ref={chatMenuRef}
@@ -937,7 +938,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                                     : (at - 1 + items.length) % items.length;
                                 items[next].focus();
                             }}
-                            className="absolute right-0 z-50 mt-1 w-60 rounded-xl border border-slate-200 bg-white p-1 text-slate-800 shadow-xl">
+                            className="absolute end-0 z-50 mt-1 w-60 rounded-xl border border-slate-200 bg-white p-1 text-slate-800 shadow-xl">
                             <button role="menuitemcheckbox" aria-checked={isShowMeMode ? 'true' : 'false'} type="button"
                                 onClick={() => { handleToggleIsShowMeMode(); setChatMenuOpen(false); }}
                                 className="flex w-full min-h-11 items-start gap-2 rounded-lg px-2 py-2 text-start text-xs hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
@@ -967,7 +968,7 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                     aria-label={isUDLGuideExpanded ? (t('common.minimize') || 'Minimize') : (t('common.maximize') || 'Maximize')}
                     data-help-key="chat_expand"
                     onClick={handleToggleIsUDLGuideExpanded}
-                    className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
+                    className="inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
                     title={isUDLGuideExpanded ? (t('common.minimize') || 'Minimize') : (t('common.maximize') || 'Maximize')}
                 >
                     {isUDLGuideExpanded ? <Minimize size={18} aria-hidden="true"/> : <Maximize size={18} aria-hidden="true"/>}
@@ -976,13 +977,13 @@ function UDLGuideModal(props) { if (props && typeof props.t === 'function') _all
                     type="button"
                     data-help-key="chat_collapse"
                     onClick={() => setIsCollapsed(true)}
-                    className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
+                    className="inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
                     title={t('chat_guide.collapse') || 'Collapse to a bar (keeps the conversation)'}
                     aria-label={t('chat_guide.collapse') || 'Collapse to a bar (keeps the conversation)'}
                 >
                     <ChevronDown size={18} aria-hidden="true"/>
                 </button>
-                <button type="button" data-help-key="chat_close" onClick={closeGuide} className="inline-flex items-center justify-center min-w-[24px] min-h-[24px] hover:bg-white/20 p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90" aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true"/></button>
+                <button type="button" data-help-key="chat_close" onClick={closeGuide} className="inline-flex items-center justify-center min-w-11 min-h-11 hover:bg-white/20 p-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90" aria-label={t('common.close') || 'Close'}><X size={18} aria-hidden="true"/></button>
           </div>
         </div>
         {revisionOwnsComposer ? <section className={`rounded-lg border p-2 text-xs ${chatStyles.body}`} data-testid="lesson-revision-context" aria-label={tx('chat_guide.revision_chat_context', 'Proposal follow-up context')}>

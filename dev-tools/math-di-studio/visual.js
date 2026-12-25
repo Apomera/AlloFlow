@@ -23,6 +23,11 @@ const equation=text=>'<div class="eq">'+text.replace('__','<span role="img" aria
 function parseMathAnswer(raw){
  const s=String(raw??'').trim().replace(/,/g,'').replace(/−/g,'-');
  if(!s)return null;
+ if(/^[<=>]$/.test(s))return {kind:'rel',v:s};
+ const low=s.toLowerCase();
+ if(low==='less'||low==='less than')return {kind:'rel',v:'<'};
+ if(low==='equal'||low==='equals'||low==='equal to')return {kind:'rel',v:'='};
+ if(low==='greater'||low==='greater than'||low==='more')return {kind:'rel',v:'>'};
  const rem=s.match(/^(-?\d+)\s*[rR]\s*(\d+)$/);
  if(rem)return {kind:'rem',q:Number(rem[1]),r:Number(rem[2])};
  const mix=s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
@@ -44,6 +49,7 @@ function answersMatch(raw,expected){
  if(!got)return false;
  const exp=typeof expected==='number'?{kind:'num',v:expected}:parseMathAnswer(expected);
  if(!exp||got.kind!==exp.kind)return false;
+ if(got.kind==='rel')return got.v===exp.v;
  if(got.kind==='rem')return got.q===exp.q&&got.r===exp.r;
  return Math.abs(got.v-exp.v)<1e-9;
 }
@@ -188,7 +194,17 @@ const StudioPad=(()=>{
  return {html};
 })();
 function picture(item){
+ if(!item||!item.visual)return '';
  const [kind,a,b]=item.visual;
+ if(kind==='svg'){
+  if(item.moved)return '<div class="pic">'+a+'</div>';
+  const q=escAttr((item.q||'').replace(' = □',''));
+  const cue=escAttr((item.cue||'Use the model to show each quantity.').slice(0,72));
+  return '<div class="pic"><svg class="ws-art" role="img" aria-label="Setup for '+q+'" viewBox="0 0 360 104" xmlns="http://www.w3.org/2000/svg">'+
+   '<rect x="8" y="8" width="344" height="88" rx="12" fill="#f6faf7" stroke="#698b81" stroke-width="2" stroke-dasharray="6 4"/>'+
+   '<text x="180" y="44" text-anchor="middle" font-family="Georgia,serif" font-size="22" font-weight="700" fill="#123e36">'+q+'</text>'+
+   '<text x="180" y="74" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#326456">'+cue+'</text></svg></div>';
+ }
  const tiles=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
  const squares=n=>'<div class="pool">'+'<i class="sq"></i>'.repeat(n)+'</div>';
  const dots=n=>'<div class="pool">'+'<i class="dot"></i>'.repeat(n)+'</div>';
@@ -229,7 +245,13 @@ function picture(item){
 }
 function focusTitle(){document.querySelector('#view h2')?.focus()}
 function workedPicture(item){
+ if(!item||!item.visual)return '';
  const [kind,a,b]=item.visual;
+ if(kind==='svg'){
+  const cap=item.proof||item.model||'';
+  return '<div id="before">'+picture({...item,moved:false})+'</div><div id="after" hidden><div class="pic">'+a+'</div>'+(cap?'<p>'+cap+'</p>':'')+'</div>'+
+   '<button type="button" aria-pressed="false" data-act="flip-model">Show the change</button>';
+ }
  let after,caption,i=0;
  if(kind==='unbundle'){
   after=picture({visual:['trade',a-1,b+10]});

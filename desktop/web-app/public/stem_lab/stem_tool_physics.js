@@ -2468,9 +2468,629 @@ window.StemLab = window.StemLab || {
       ];
     }
   };
+
+  // ── Wave 8: Quadratic Air-Drag RK4 & 1D Collision Pure Engines + PhysicsDragCompareCanvas ──
+  function _p8Clamp(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function _p8IntegrateDragRK4(speedMs, angleDeg, launchHeightM, massKg, dragK, gravity, collectPoints) {
+    var rad = angleDeg * Math.PI / 180;
+    var vx = angleDeg === 90 ? 0 : speedMs * Math.cos(rad);
+    var vy = speedMs * Math.sin(rad);
+    var x = 0, y = launchHeightM, t = 0, maxY = launchHeightM;
+    var rawPts = collectPoints ? [{ t: 0, x: 0, y: y, vx: vx, vy: vy, speed: speedMs }] : null;
+    if (y <= 0 && vy <= 0) {
+      return { rangeM: 0, apexHeightM: 0, flightTimeS: 0, impactSpeedMs: speedMs, points: rawPts || [] };
+    }
+    var km = dragK / massKg;
+    function rk4Step(sx, sy, svx, svy, h) {
+      function d(pvx, pvy) {
+        var sp = Math.sqrt(pvx * pvx + pvy * pvy);
+        var a = km * sp;
+        return { x: pvx, y: pvy, vx: -a * pvx, vy: -gravity - a * pvy };
+      }
+      var k1 = d(svx, svy);
+      var k2 = d(svx + 0.5 * h * k1.vx, svy + 0.5 * h * k1.vy);
+      var k3 = d(svx + 0.5 * h * k2.vx, svy + 0.5 * h * k2.vy);
+      var k4 = d(svx + h * k3.vx, svy + h * k3.vy);
+      return {
+        x: sx + (h / 6) * (k1.x + 2 * k2.x + 2 * k3.x + k4.x),
+        y: sy + (h / 6) * (k1.y + 2 * k2.y + 2 * k3.y + k4.y),
+        vx: svx + (h / 6) * (k1.vx + 2 * k2.vx + 2 * k3.vx + k4.vx),
+        vy: svy + (h / 6) * (k1.vy + 2 * k2.vy + 2 * k3.vy + k4.vy)
+      };
+    }
+    for (var step = 0; step < 60000; step++) {
+      var sp = Math.sqrt(vx * vx + vy * vy);
+      var rate = km * sp;
+      var dt = rate > 0 ? Math.min(0.015, 0.05 / rate) : 0.015;
+      dt = Math.max(1e-4, dt);
+      var nxt = rk4Step(x, y, vx, vy, dt);
+      if (vy > 0 && nxt.vy <= 0) {
+        var loA = 0, hiA = dt;
+        for (var biA = 0; biA < 18; biA++) {
+          var midA = 0.5 * (loA + hiA);
+          var probeA = rk4Step(x, y, vx, vy, midA);
+          if (probeA.vy > 0) loA = midA; else hiA = midA;
+        }
+        var apexState = rk4Step(x, y, vx, vy, 0.5 * (loA + hiA));
+        if (apexState.y > maxY) maxY = apexState.y;
+        if (collectPoints) {
+          rawPts.push({ t: t + 0.5 * (loA + hiA), x: apexState.x, y: apexState.y, vx: apexState.vx, vy: 0, speed: Math.abs(apexState.vx) });
+        }
+      }
+      if (nxt.y <= 0 && nxt.vy <= 0) {
+        var lo = 0, hi = dt;
+        for (var bi = 0; bi < 24; bi++) {
+          var mid = 0.5 * (lo + hi);
+          var pr = rk4Step(x, y, vx, vy, mid);
+          if (pr.y > 0) lo = mid; else hi = mid;
+        }
+        var hitDt = 0.5 * (lo + hi);
+        var hit = rk4Step(x, y, vx, vy, hitDt);
+        t += hitDt;
+        x = hit.x;
+        y = 0;
+        vx = hit.vx;
+        vy = hit.vy;
+        if (collectPoints) rawPts.push({ t: t, x: x, y: 0, vx: vx, vy: vy, speed: Math.sqrt(vx * vx + vy * vy) });
+        break;
+      }
+      t += dt;
+      x = nxt.x;
+      y = nxt.y;
+      vx = nxt.vx;
+      vy = nxt.vy;
+      if (y > maxY) maxY = y;
+      if (collectPoints) rawPts.push({ t: t, x: x, y: y, vx: vx, vy: vy, speed: Math.sqrt(vx * vx + vy * vy) });
+    }
+    var outPts = rawPts || [];
+    if (collectPoints && outPts.length > 96) {
+      var sampled = [outPts[0]];
+      var stride = (outPts.length - 1) / 94;
+      for (var si = 1; si < 94; si++) sampled.push(outPts[Math.round(si * stride)]);
+      sampled.push(outPts[outPts.length - 1]);
+      outPts = sampled;
+    }
+    return {
+      rangeM: x,
+      apexHeightM: maxY,
+      flightTimeS: t,
+      impactSpeedMs: Math.sqrt(vx * vx + vy * vy),
+      points: outPts
+    };
+  }
+
+  function simulateProjectileWithDrag(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var speedMs = _p8Clamp(p.speedMs, 1, 250, 30);
+    var angleDeg = _p8Clamp(p.angleDeg, 0, 90, 45);
+    var launchHeightM = _p8Clamp(p.launchHeightM, 0, 100, 0);
+    var massKg = _p8Clamp(p.massKg, 0.001, 500, 0.145);
+    var dragAreaCdA = _p8Clamp(p.dragAreaCdA, 0, 2.0, 0.002);
+    var airDensity = _p8Clamp(p.airDensity, 0, 10, 1.225);
+    var gravity = _p8Clamp(p.gravity, 0.5, 30, 9.81);
+    var dragK = 0.5 * airDensity * dragAreaCdA;
+    var terminalSpeedMs = dragK > 0 ? Math.sqrt((massKg * gravity) / dragK) : Infinity;
+
+    // Exact vacuum parabola
+    var rad = angleDeg * Math.PI / 180;
+    var vx0 = angleDeg === 90 ? 0 : speedMs * Math.cos(rad);
+    var vy0 = speedMs * Math.sin(rad);
+    var vacT = (vy0 + Math.sqrt(vy0 * vy0 + 2 * gravity * launchHeightM)) / gravity;
+    var vacRange = vx0 * vacT;
+    var vacApex = launchHeightM + (vy0 * vy0) / (2 * gravity);
+    var vacVyImpact = vy0 - gravity * vacT;
+    var vacImpactSpeed = Math.sqrt(vx0 * vx0 + vacVyImpact * vacVyImpact);
+    var vacPts = [];
+    for (var vi = 0; vi <= 60; vi++) {
+      var vt = vacT * (vi / 60);
+      var vvy = vy0 - gravity * vt;
+      vacPts.push({
+        t: vt,
+        x: vx0 * vt,
+        y: Math.max(0, launchHeightM + vy0 * vt - 0.5 * gravity * vt * vt),
+        vx: vx0,
+        vy: vvy,
+        speed: Math.sqrt(vx0 * vx0 + vvy * vvy)
+      });
+    }
+    var optimalAngleVacuumDeg = Math.atan(speedMs / Math.sqrt(speedMs * speedMs + 2 * gravity * launchHeightM)) * 180 / Math.PI;
+
+    // RK4 quadratic-drag trajectory
+    var dragRes = dragK > 0
+      ? _p8IntegrateDragRK4(speedMs, angleDeg, launchHeightM, massKg, dragK, gravity, true)
+      : { rangeM: vacRange, apexHeightM: vacApex, flightTimeS: vacT, impactSpeedMs: vacImpactSpeed, points: vacPts.slice() };
+
+    // Optimal angle under quadratic drag (ternary search on [1, 89])
+    var optimalAngleDragDeg = optimalAngleVacuumDeg;
+    if (dragK > 0) {
+      var loDeg = 1, hiDeg = 89;
+      for (var oi = 0; oi < 26; oi++) {
+        var m1 = loDeg + (hiDeg - loDeg) / 3;
+        var m2 = hiDeg - (hiDeg - loDeg) / 3;
+        var r1 = _p8IntegrateDragRK4(speedMs, m1, launchHeightM, massKg, dragK, gravity, false).rangeM;
+        var r2 = _p8IntegrateDragRK4(speedMs, m2, launchHeightM, massKg, dragK, gravity, false).rangeM;
+        if (r1 < r2) loDeg = m1; else hiDeg = m2;
+      }
+      optimalAngleDragDeg = 0.5 * (loDeg + hiDeg);
+    }
+
+    var rangeReductionM = Math.max(0, vacRange - dragRes.rangeM);
+    var rangeReductionPct = vacRange > 1e-9 ? (rangeReductionM / vacRange) * 100 : 0;
+    return {
+      inputs: {
+        speedMs: speedMs, angleDeg: angleDeg, launchHeightM: launchHeightM,
+        massKg: massKg, dragAreaCdA: dragAreaCdA, airDensity: airDensity, gravity: gravity, dragK: dragK
+      },
+      drag: dragRes,
+      vacuum: { rangeM: vacRange, apexHeightM: vacApex, flightTimeS: vacT, impactSpeedMs: vacImpactSpeed, points: vacPts },
+      rangeM: dragRes.rangeM,
+      apexHeightM: dragRes.apexHeightM,
+      flightTimeS: dragRes.flightTimeS,
+      vacuumRangeM: vacRange,
+      vacuumApexHeightM: vacApex,
+      vacuumFlightTimeS: vacT,
+      rangeReductionM: rangeReductionM,
+      rangeReductionPct: rangeReductionPct,
+      terminalSpeedMs: terminalSpeedMs,
+      optimalAngleDragDeg: optimalAngleDragDeg,
+      optimalAngleVacuumDeg: optimalAngleVacuumDeg,
+      dragShortensRange: dragK > 0 && vacRange > 0 ? dragRes.rangeM < vacRange : false,
+      optimalAngleShiftedBelow45: dragK > 0 && launchHeightM === 0 ? optimalAngleDragDeg < 45 : optimalAngleDragDeg < optimalAngleVacuumDeg
+    };
+  }
+
+  function solveCollision1D(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var m1 = _p8Clamp(p.m1, 0.01, 10000, 2);
+    var v1 = _p8Clamp(p.v1, -1000, 1000, 6);
+    var m2 = _p8Clamp(p.m2, 0.01, 10000, 3);
+    var v2 = _p8Clamp(p.v2, -1000, 1000, -2);
+    var restitution = _p8Clamp(p.restitution, 0, 1, 1);
+    var totalMass = m1 + m2;
+    var pInitial = m1 * v1 + m2 * v2;
+    var v1Final = (pInitial - m2 * restitution * (v1 - v2)) / totalMass;
+    var v2Final = (pInitial + m1 * restitution * (v1 - v2)) / totalMass;
+    var pFinal = m1 * v1Final + m2 * v2Final;
+    var impulseJ = m2 * (v2Final - v2);
+    var keInitial = 0.5 * m1 * v1 * v1 + 0.5 * m2 * v2 * v2;
+    var keFinal = 0.5 * m1 * v1Final * v1Final + 0.5 * m2 * v2Final * v2Final;
+    var keLost = Math.max(0, keInitial - keFinal);
+    var keRetainedFraction = keInitial > 1e-12 ? Math.max(0, Math.min(1, keFinal / keInitial)) : 1;
+    var vCenterOfMass = pInitial / totalMass;
+    var regime = restitution >= 0.999 ? 'elastic' : (restitution <= 0.001 ? 'perfectly-inelastic' : 'partially-inelastic');
+    return {
+      m1: m1, v1: v1, m2: m2, v2: v2, restitution: restitution,
+      v1Final: v1Final, v2Final: v2Final,
+      pInitial: pInitial, pFinal: pFinal,
+      momentumConserved: Math.abs(pFinal - pInitial) < 1e-9,
+      impulseJ: impulseJ,
+      keInitial: keInitial, keFinal: keFinal, keLost: keLost,
+      keRetainedFraction: keRetainedFraction,
+      vCenterOfMass: vCenterOfMass,
+      regime: regime
+    };
+  }
+
+  function PhysicsDragCompareCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+
+    var stMode = useState(props && props.initialMode === 'collision' ? 'collision' : 'drag');
+    var mode = stMode[0], setMode = stMode[1];
+    var stSpeed = useState(props && props.initialSpeedMs != null ? Number(props.initialSpeedMs) : 32);
+    var speedMs = stSpeed[0], setSpeedMs = stSpeed[1];
+    var stAngle = useState(props && props.initialAngleDeg != null ? Number(props.initialAngleDeg) : 45);
+    var angleDeg = stAngle[0], setAngleDeg = stAngle[1];
+    var stCdA = useState(props && props.initialDragAreaCdA != null ? Number(props.initialDragAreaCdA) : 0.0022);
+    var dragAreaCdA = stCdA[0], setDragAreaCdA = stCdA[1];
+    var stMass = useState(props && props.initialMassKg != null ? Number(props.initialMassKg) : 0.145);
+    var massKg = stMass[0], setMassKg = stMass[1];
+
+    var stM1 = useState(2), m1 = stM1[0], setM1 = stM1[1];
+    var stV1 = useState(6), v1 = stV1[0], setV1 = stV1[1];
+    var stM2 = useState(3), m2 = stM2[0], setM2 = stM2[1];
+    var stV2 = useState(-2), v2 = stV2[0], setV2 = stV2[1];
+    var stRest = useState(1.0), restitution = stRest[0], setRestitution = stRest[1];
+
+    var stPaused = useState(false), paused = stPaused[0], setPaused = stPaused[1];
+    var stDescText = useState(''), descText = stDescText[0], setDescText = stDescText[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(680), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var canvasRef = useRef(null);
+    var wrapRef = useRef(null);
+    var phaseRef = useRef(0.35);
+
+    var dragSim = simulateProjectileWithDrag({ speedMs: speedMs, angleDeg: angleDeg, launchHeightM: 0, massKg: massKg, dragAreaCdA: dragAreaCdA, airDensity: 1.225, gravity: 9.81 });
+    var colSim = solveCollision1D({ m1: m1, v1: v1, m2: m2, v2: v2, restitution: restitution });
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function graphSamples() {
+      if (mode === 'collision') {
+        return [
+          { x: 0, y: colSim.keInitial },
+          { x: 1, y: colSim.keFinal },
+          { x: 2, y: colSim.keLost }
+        ];
+      }
+      return dragSim.drag.points.map(function (pt) { return { x: pt.x, y: pt.y }; });
+    }
+
+    function handleDescribeGraph() {
+      var ga = getGraphAccess();
+      var samples = graphSamples();
+      var label = mode === 'collision' ? '1D collision kinetic energy' : 'Quadratic air-drag trajectory';
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: label, xLabel: mode === 'collision' ? 'stage' : 'range (m)', yLabel: mode === 'collision' ? 'energy (J)' : 'height (m)' });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = mode === 'collision'
+          ? ('Momentum conserved at ' + colSim.pFinal.toFixed(2) + ' kg*m/s; KE retained ' + (colSim.keRetainedFraction * 100).toFixed(1) + '%.')
+          : ('Drag range ' + dragSim.rangeM.toFixed(1) + ' m vs vacuum ' + dragSim.vacuumRangeM.toFixed(1) + ' m; optimal drag angle ' + dragSim.optimalAngleDragDeg.toFixed(1) + ' deg.');
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonifyGraph() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'physics-drag-compare';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var samples = graphSamples();
+      var plan = ga.sonifyPlan(samples, { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 680);
+        if (w >= 240) setCssWidth(Math.min(1000, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var alive = true;
+      var rafId = null;
+
+      function drawFrame(phase) {
+        var cssW = Math.max(280, cssWidth);
+        var cssH = 264;
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        canvas.style.width = cssW + 'px';
+        canvas.style.height = cssH + 'px';
+        canvas.setAttribute('data-hidpi-dpr', String(dpr));
+        var ctx2d = null;
+        try { ctx2d = canvas.getContext('2d'); } catch (_) { ctx2d = null; }
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function') return;
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+          : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : ((astPal && astPal.canvas) || '#ffffff'));
+        var panelBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#f8fafc');
+        var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var mutedInk = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+        var vacCol = isContrast ? '#00ffff' : '#38bdf8';
+        var dragCol = isContrast ? '#ffff00' : '#f97316';
+        var okCol = isContrast ? '#00ff00' : '#10b981';
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, cssW, cssH);
+
+        if (mode === 'drag') {
+          var padL = 44, padR = 18, padT = 24, padB = 34;
+          var plotW = Math.max(100, cssW - padL - padR);
+          var plotH = Math.max(80, cssH - padT - padB);
+          ctx2d.fillStyle = panelBg;
+          ctx2d.fillRect(padL, padT, plotW, plotH);
+          ctx2d.strokeStyle = borderCol;
+          ctx2d.lineWidth = 1.2;
+          ctx2d.strokeRect(padL, padT, plotW, plotH);
+
+          var maxX = Math.max(10, dragSim.vacuumRangeM * 1.08);
+          var maxY = Math.max(5, dragSim.vacuumApexHeightM * 1.18);
+          function sx(xv) { return padL + (xv / maxX) * plotW; }
+          function sy(yv) { return padT + plotH - (yv / maxY) * plotH; }
+
+          // Vacuum curve (dashed)
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([6, 4]);
+          ctx2d.strokeStyle = vacCol;
+          ctx2d.lineWidth = 2.2;
+          ctx2d.beginPath();
+          dragSim.vacuum.points.forEach(function (pt, idx) {
+            if (idx === 0) ctx2d.moveTo(sx(pt.x), sy(pt.y));
+            else ctx2d.lineTo(sx(pt.x), sy(pt.y));
+          });
+          ctx2d.stroke();
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+
+          // Quadratic air-drag RK4 curve (solid)
+          ctx2d.strokeStyle = dragCol;
+          ctx2d.lineWidth = 2.8;
+          ctx2d.beginPath();
+          dragSim.drag.points.forEach(function (pt, idx) {
+            if (idx === 0) ctx2d.moveTo(sx(pt.x), sy(pt.y));
+            else ctx2d.lineTo(sx(pt.x), sy(pt.y));
+          });
+          ctx2d.stroke();
+
+          // Live animated markers synced by flight fraction
+          var vPts = dragSim.vacuum.points;
+          var dPts = dragSim.drag.points;
+          var vp = vPts[Math.min(vPts.length - 1, Math.floor(phase * (vPts.length - 1)))];
+          var dp = dPts[Math.min(dPts.length - 1, Math.floor(phase * (dPts.length - 1)))];
+          if (vp) {
+            ctx2d.fillStyle = vacCol;
+            ctx2d.beginPath(); ctx2d.arc(sx(vp.x), sy(vp.y), 5, 0, Math.PI * 2); ctx2d.fill();
+          }
+          if (dp) {
+            ctx2d.fillStyle = dragCol;
+            ctx2d.beginPath(); ctx2d.arc(sx(dp.x), sy(dp.y), 5.5, 0, Math.PI * 2); ctx2d.fill();
+          }
+
+          // Labels & legend
+          ctx2d.fillStyle = ink;
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText('Vacuum: ' + dragSim.vacuumRangeM.toFixed(1) + ' m (opt ' + dragSim.optimalAngleVacuumDeg.toFixed(1) + '\u00B0)', padL + 8, padT + 16);
+          ctx2d.fillStyle = dragCol;
+          ctx2d.fillText('Air Drag (RK4): ' + dragSim.rangeM.toFixed(1) + ' m (opt ' + dragSim.optimalAngleDragDeg.toFixed(1) + '\u00B0, -' + dragSim.rangeReductionPct.toFixed(1) + '%)', padL + 8, padT + 32);
+          ctx2d.fillStyle = mutedInk;
+          ctx2d.font = '10.5px sans-serif';
+          ctx2d.fillText('Range (m)  |  0 to ' + maxX.toFixed(0) + ' m  |  Terminal speed vt = ' + (isFinite(dragSim.terminalSpeedMs) ? dragSim.terminalSpeedMs.toFixed(1) + ' m/s' : 'Inf'), padL, cssH - 10);
+        } else {
+          // 1D Collision Momentum & Energy Bars + Cart Track
+          var pad = 16;
+          var trackH = 74;
+          ctx2d.fillStyle = panelBg;
+          ctx2d.fillRect(pad, pad, cssW - pad * 2, trackH);
+          ctx2d.strokeStyle = borderCol;
+          ctx2d.strokeRect(pad, pad, cssW - pad * 2, trackH);
+
+          var cx = cssW * 0.5;
+          var pre = phase < 0.5;
+          var localT = pre ? (phase / 0.5) : ((phase - 0.5) / 0.5);
+          var cart1X = pre ? (pad + 36 + localT * (cx - pad - 62)) : Math.max(pad + 22, Math.min(cssW - pad - 44, cx - 26 + localT * colSim.v1Final * 12));
+          var cart2X = pre ? (cssW - pad - 60 - localT * (cssW - pad - 60 - cx - 4)) : Math.max(pad + 44, Math.min(cssW - pad - 24, cx + 6 + localT * colSim.v2Final * 12));
+          ctx2d.fillStyle = vacCol;
+          ctx2d.fillRect(cart1X, pad + 24, 28, 28);
+          ctx2d.fillStyle = dragCol;
+          ctx2d.fillRect(cart2X, pad + 24, 28, 28);
+          ctx2d.fillStyle = ink;
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText((pre ? 'BEFORE IMPACT' : 'AFTER IMPACT') + '  |  v1\' = ' + colSim.v1Final.toFixed(2) + ' m/s, v2\' = ' + colSim.v2Final.toFixed(2) + ' m/s, J = ' + colSim.impulseJ.toFixed(2) + ' N*s', pad + 8, pad + 16);
+
+          // Momentum & Energy Bar charts
+          var barY = pad + trackH + 14;
+          var barH = cssH - barY - 14;
+          var halfW = Math.floor((cssW - pad * 3) / 2);
+
+          // Momentum panel
+          ctx2d.fillStyle = panelBg;
+          ctx2d.fillRect(pad, barY, halfW, barH);
+          ctx2d.strokeStyle = borderCol;
+          ctx2d.strokeRect(pad, barY, halfW, barH);
+          ctx2d.fillStyle = ink;
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText('Momentum Conservation (p_i = p_f)', pad + 8, barY + 18);
+          var maxP = Math.max(1, Math.abs(colSim.pInitial), Math.abs(colSim.m1 * colSim.v1), Math.abs(colSim.m2 * colSim.v2));
+          var pBarMax = Math.max(40, halfW - 110);
+          var piW = Math.max(4, (Math.abs(colSim.pInitial) / maxP) * pBarMax);
+          var pfW = Math.max(4, (Math.abs(colSim.pFinal) / maxP) * pBarMax);
+          ctx2d.fillStyle = vacCol;
+          ctx2d.fillRect(pad + 8, barY + 34, piW, 20);
+          ctx2d.fillStyle = ink;
+          ctx2d.font = '11px sans-serif';
+          ctx2d.fillText('p_i = ' + colSim.pInitial.toFixed(2), pad + 14 + piW, barY + 48);
+          ctx2d.fillStyle = okCol;
+          ctx2d.fillRect(pad + 8, barY + 66, pfW, 20);
+          ctx2d.fillStyle = ink;
+          ctx2d.fillText('p_f = ' + colSim.pFinal.toFixed(2), pad + 14 + pfW, barY + 80);
+          ctx2d.fillStyle = mutedInk;
+          ctx2d.fillText('Conserved: ' + (colSim.momentumConserved ? 'YES (exact)' : 'NO'), pad + 8, barY + barH - 12);
+
+          // Kinetic Energy panel
+          var rightX = pad * 2 + halfW;
+          ctx2d.fillStyle = panelBg;
+          ctx2d.fillRect(rightX, barY, halfW, barH);
+          ctx2d.strokeStyle = borderCol;
+          ctx2d.strokeRect(rightX, barY, halfW, barH);
+          ctx2d.fillStyle = ink;
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText('Kinetic Energy (e = ' + colSim.restitution.toFixed(2) + ')', rightX + 8, barY + 18);
+          var maxKE = Math.max(1, colSim.keInitial);
+          var keMaxW = Math.max(40, halfW - 110);
+          var keiW = Math.max(4, (colSim.keInitial / maxKE) * keMaxW);
+          var kefW = Math.max(4, (colSim.keFinal / maxKE) * keMaxW);
+          ctx2d.fillStyle = vacCol;
+          ctx2d.fillRect(rightX + 8, barY + 34, keiW, 20);
+          ctx2d.fillStyle = ink;
+          ctx2d.font = '11px sans-serif';
+          ctx2d.fillText('KE_i = ' + colSim.keInitial.toFixed(1) + ' J', rightX + 14 + keiW, barY + 48);
+          ctx2d.fillStyle = dragCol;
+          ctx2d.fillRect(rightX + 8, barY + 66, kefW, 20);
+          ctx2d.fillStyle = ink;
+          ctx2d.fillText('KE_f = ' + colSim.keFinal.toFixed(1) + ' J', rightX + 14 + kefW, barY + 80);
+          ctx2d.fillStyle = mutedInk;
+          ctx2d.fillText('Retained: ' + (colSim.keRetainedFraction * 100).toFixed(1) + '% | Lost: ' + colSim.keLost.toFixed(1) + ' J', rightX + 8, barY + barH - 12);
+        }
+      }
+
+      drawFrame(phaseRef.current);
+
+      var reduceMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function scheduleTick() {
+        if (!alive || paused || reduceMotion) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
+        if (typeof requestAnimationFrame !== 'function') return;
+        rafId = requestAnimationFrame(function () {
+          rafId = null;
+          if (!alive || paused || (typeof document !== 'undefined' && document.hidden)) return;
+          phaseRef.current = (phaseRef.current + 0.008) % 1;
+          drawFrame(phaseRef.current);
+          scheduleTick();
+        });
+      }
+      function onVisChange() {
+        if (typeof document !== 'undefined' && document.hidden) {
+          if (rafId != null && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(rafId); rafId = null; }
+        } else {
+          scheduleTick();
+        }
+      }
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', onVisChange);
+      }
+      scheduleTick();
+
+      return function () {
+        alive = false;
+        if (rafId != null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('visibilitychange', onVisChange);
+        }
+      };
+    }, [cssWidth, mode, speedMs, angleDeg, dragAreaCdA, massKg, m1, v1, m2, v2, restitution, paused, isDark, isContrast]);
+
+    var panelBg = isContrast ? '#000000' : (isDark ? 'var(--allo-stem-panel, #142438)' : '#ffffff');
+    var borderCol = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+    var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnStyle = {
+      minHeight: 44, padding: '8px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? '#1e293b' : '#f1f5f9'), color: ink, border: '1px solid ' + borderCol
+    };
+    var btnActive = Object.assign({}, btnStyle, {
+      background: isContrast ? '#ffff00' : '#0369a1', color: isContrast ? '#000000' : '#ffffff', border: '2px solid ' + (isContrast ? '#ffff00' : '#38bdf8')
+    });
+
+    return h('section', {
+      'data-physics-drag-compare': 'true',
+      'aria-labelledby': 'physics-drag-compare-heading',
+      style: { marginTop: 14, padding: 16, borderRadius: 14, background: panelBg, color: ink, border: '1px solid ' + borderCol }
+    },
+      h('h3', { id: 'physics-drag-compare-heading', style: { margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: ink } }, 'Vacuum vs. Quadratic Air-Drag & 1D Collision Energy Lab'),
+      h('p', { id: 'physics-drag-compare-summary', style: { margin: '0 0 10px', fontSize: 12.5, lineHeight: 1.5, color: muted } },
+        mode === 'drag'
+          ? ('RK4 quadratic drag range ' + dragSim.rangeM.toFixed(1) + ' m vs vacuum ' + dragSim.vacuumRangeM.toFixed(1) + ' m (-' + dragSim.rangeReductionPct.toFixed(1) + '%). Optimal angle shifts from ' + dragSim.optimalAngleVacuumDeg.toFixed(1) + '\u00B0 to ' + dragSim.optimalAngleDragDeg.toFixed(1) + '\u00B0.')
+          : ('Exact 1D momentum p_i = p_f = ' + colSim.pFinal.toFixed(2) + ' kg*m/s, impulse J = ' + colSim.impulseJ.toFixed(2) + ' N*s, KE retained ' + (colSim.keRetainedFraction * 100).toFixed(1) + '% (' + colSim.regime + ').')
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        h('button', { type: 'button', 'aria-pressed': mode === 'drag' ? 'true' : 'false', 'data-physics-drag-mode': 'drag', onClick: function () { setMode('drag'); }, style: mode === 'drag' ? btnActive : btnStyle }, 'Vacuum vs Air Drag'),
+        h('button', { type: 'button', 'aria-pressed': mode === 'collision' ? 'true' : 'false', 'data-physics-drag-mode': 'collision', onClick: function () { setMode('collision'); }, style: mode === 'collision' ? btnActive : btnStyle }, '1D Momentum & Energy'),
+        h('button', { type: 'button', 'data-physics-drag-describe': 'true', onClick: handleDescribeGraph, style: btnStyle }, 'Describe Curve'),
+        h('button', { type: 'button', 'aria-pressed': sonifying ? 'true' : 'false', 'data-physics-drag-sonify': 'true', onClick: handleSonifyGraph, style: sonifying ? btnActive : btnStyle }, sonifying ? 'Stop Audio Graph' : 'Sonify Curve'),
+        h('button', { type: 'button', 'aria-pressed': paused ? 'true' : 'false', 'data-physics-drag-pause': 'true', onClick: function () { setPaused(!paused); }, style: btnStyle }, paused ? 'Resume Motion' : 'Pause Motion')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10 } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': 'physics-drag-compare-heading',
+          'aria-describedby': 'physics-drag-compare-summary',
+          'data-physics-drag-compare-canvas': 'true',
+          style: { display: 'block', width: '100%', maxWidth: '100%', borderRadius: 10 }
+        })
+      ),
+      mode === 'drag'
+        ? h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, marginTop: 10 } },
+            h('div', null,
+              h('label', { htmlFor: 'phys-dc-speed', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Launch speed: ' + speedMs + ' m/s'),
+              h('input', { id: 'phys-dc-speed', type: 'range', min: 10, max: 70, step: 1, value: speedMs, onChange: function (e) { setSpeedMs(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-dc-angle', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Launch angle: ' + angleDeg + '\u00B0'),
+              h('input', { id: 'phys-dc-angle', type: 'range', min: 10, max: 80, step: 1, value: angleDeg, onChange: function (e) { setAngleDeg(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-dc-cda', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Drag area CdA: ' + dragAreaCdA.toFixed(4) + ' m\u00B2'),
+              h('input', { id: 'phys-dc-cda', type: 'range', min: 0, max: 0.01, step: 0.0005, value: dragAreaCdA, onChange: function (e) { setDragAreaCdA(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-dc-mass', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Mass: ' + massKg.toFixed(3) + ' kg'),
+              h('input', { id: 'phys-dc-mass', type: 'range', min: 0.02, max: 2.0, step: 0.02, value: massKg, onChange: function (e) { setMassKg(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            )
+          )
+        : h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 10 } },
+            h('div', null,
+              h('label', { htmlFor: 'phys-col-e', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Restitution e: ' + restitution.toFixed(2)),
+              h('input', { id: 'phys-col-e', type: 'range', min: 0, max: 1, step: 0.05, value: restitution, onChange: function (e) { setRestitution(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-col-m1', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Mass m1: ' + m1 + ' kg'),
+              h('input', { id: 'phys-col-m1', type: 'range', min: 1, max: 10, step: 0.5, value: m1, onChange: function (e) { setM1(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-col-v1', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Velocity v1: ' + v1 + ' m/s'),
+              h('input', { id: 'phys-col-v1', type: 'range', min: -10, max: 12, step: 1, value: v1, onChange: function (e) { setV1(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            h('div', null,
+              h('label', { htmlFor: 'phys-col-v2', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Velocity v2: ' + v2 + ' m/s'),
+              h('input', { id: 'phys-col-v2', type: 'range', min: -10, max: 10, step: 1, value: v2, onChange: function (e) { setV2(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            )
+          ),
+      descText ? h('p', { role: 'status', 'data-physics-drag-description': 'true', style: { margin: '10px 0 0', padding: 8, borderRadius: 8, fontSize: 12, border: '1px solid ' + borderCol, color: ink } }, descText) : null
+    );
+  }
+
+  var __alloPhysicsPureApi = Object.freeze({
+    simulateProjectileWithDrag: simulateProjectileWithDrag,
+    solveCollision1D: solveCollision1D,
+    PhysicsDragCompareCanvas: PhysicsDragCompareCanvas
+  });
+  if (typeof window !== 'undefined') {
+    try { window.__alloPhysicsPure = __alloPhysicsPureApi; } catch (_) {}
+  }
+
   // ═══ 🔬 physics (physics) ═══
   window.StemLab.registerTool('physics', {
     darkRemap: true, // paints its own dark panels; keeps the hub's dark text remap (WCAG 1.4.3)
+    themeMode: 'native',
     _engine: _physPureEngine,
     icon: '\uD83C\uDFB1',
     label: 'Physics Simulator',
@@ -2496,8 +3116,11 @@ window.StemLab = window.StemLab || {
       var h = React.createElement;
       var isContrast = !!ctx.isContrast;
       var isDark = !!ctx.isDark;
-      var themeSurface = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
-      var themeInk = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
+      var _physStemTheme = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+        : null;
+      var themeSurface = isContrast ? '#000000' : (isDark ? ((_physStemTheme && _physStemTheme.surface) ? 'var(--allo-stem-surface, ' + _physStemTheme.surface + ')' : 'var(--allo-stem-surface, #0f172a)') : ((_physStemTheme && _physStemTheme.bg) || '#f8fafc'));
+      var themeInk = isContrast ? '#ffffff' : (isDark ? ((_physStemTheme && _physStemTheme.ink) || '#f8fafc') : ((_physStemTheme && _physStemTheme.ink) || '#0f172a'));
       // i18n: __alloT(key, englishFallback) → ctx.t if available, else the English string.
       // Keys are stem.physics.<snake_case>; harvested by dev-tools/i18n/extract_stem_tool_en.cjs.
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
@@ -3601,14 +4224,14 @@ window.StemLab = window.StemLab || {
 
             canvasRef._lastCanvas = canvasEl;
 
-            var cW = canvasEl.width = canvasEl.offsetWidth * 2;
+            var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
 
-            var cH = canvasEl.height = canvasEl.offsetHeight * 2;
+            var cW = canvasEl.width = Math.max(1, Math.round(canvasEl.offsetWidth * dpr));
+
+            var cH = canvasEl.height = Math.max(1, Math.round(canvasEl.offsetHeight * dpr));
 
             var ctx = canvasEl.getContext('2d');
             if (!ctx) { canvasEl._physInit = false; canvasEl._physAnimActive = false; return; }
-
-            var dpr = 2;
 
             // Store animation state ON the canvas element so it persists across React re-renders
 
@@ -3859,9 +4482,10 @@ window.StemLab = window.StemLab || {
             var groundYCSS = cH / dpr - 122; // CSS-px y of ground line
 
             function resizePhysicsCanvas() {
-              var nextDpr = Math.min(2, window.devicePixelRatio || 1);
+              var nextDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
               var nextW = Math.max(1, Math.round(canvasEl.offsetWidth * nextDpr));
               var nextH = Math.max(1, Math.round(canvasEl.offsetHeight * nextDpr));
+              canvasEl.setAttribute('data-hidpi-dpr', String(nextDpr));
               if (nextW === cW && nextH === cH && dpr === nextDpr) return;
               dpr = nextDpr; cW = canvasEl.width = nextW; cH = canvasEl.height = nextH;
               baseScale = Math.max(0.01, (cW / dpr - 80) / 350);
@@ -7282,7 +7906,7 @@ window.StemLab = window.StemLab || {
 return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme": isContrast ? "contrast" : (isDark ? "dark" : "light"), className: "max-w-5xl mx-auto animate-in fade-in duration-200", style: d.physFsMode ? { position: 'fixed', inset: 0, zIndex: 9998, width: '100vw', height: (typeof window !== 'undefined' && window.CSS && window.CSS.supports && window.CSS.supports('height', '100dvh')) ? '100dvh' : '100vh', maxWidth: '100vw', margin: 0, overflowY: 'auto', background: themeSurface, color: themeInk, padding: '10px' } : { position: 'relative', background: themeSurface, color: themeInk } },
             React.createElement('style', { 'data-physics-visual-styles': true }, `
               #physics-fs-outer{--phys-panel:#fff;--phys-soft:#f3f7fa;--phys-ink:#172c40;--phys-muted:#486176;--phys-line:#c4d2de;--phys-accent:#086d89;--phys-selected:#e1f4f8;--phys-shadow:0 6px 22px rgba(20,47,69,.055);width:100%;min-width:0;box-sizing:border-box;flex:1 1 100%;font-variant-numeric:tabular-nums;line-height:1.5;container-type:inline-size}
-              @media screen{#physics-fs-outer[data-physics-theme="dark"]{--phys-panel:#142438;--phys-soft:#1a3046;--phys-ink:#eef5fb;--phys-muted:#b9ccdd;--phys-line:#526e87;--phys-accent:#8bdcf0;--phys-selected:#204357;--phys-shadow:none;color-scheme:dark}}
+              @media screen{#physics-fs-outer[data-physics-theme="dark"]{--phys-panel:var(--allo-stem-card,#142438);--phys-soft:var(--allo-stem-panel,#1a3046);--phys-ink:var(--allo-stem-ink,#eef5fb);--phys-muted:var(--allo-stem-muted,#b9ccdd);--phys-line:var(--allo-stem-border,#526e87);--phys-accent:#8bdcf0;--phys-selected:#204357;--phys-shadow:none;color-scheme:dark}#physics-fs-outer[data-physics-theme="dark"] :is(.bg-white,.bg-purple-50,.bg-sky-50,.bg-slate-50,.bg-amber-50){background-color:var(--allo-stem-card,#142438)!important;color:var(--allo-stem-ink,#eef5fb)!important;border-color:var(--allo-stem-border,#526e87)!important}#physics-fs-outer[data-physics-theme="dark"] :is(.text-slate-700,.text-slate-600,.text-slate-800,.text-purple-800,.text-sky-800){color:var(--allo-stem-ink,#eef5fb)!important}}
               @media screen{#physics-fs-outer[data-physics-theme="contrast"]{--phys-panel:#000;--phys-soft:#000;--phys-ink:#fff;--phys-muted:#fff;--phys-line:#fff;--phys-accent:#ff0;--phys-selected:#000;--phys-shadow:none;color-scheme:dark}}
               #physics-fs-outer :is(button,input,textarea,select,summary):focus-visible{outline:3px solid var(--phys-accent);outline-offset:3px}
               #physics-fs-outer :is(button,summary){touch-action:manipulation}
@@ -11689,6 +12313,12 @@ return React.createElement("div", { id: "physics-fs-outer", "data-physics-theme"
                 !aiText && !aiLoading && !aiError && React.createElement("p", { className: "text-[0.6875rem] italic text-slate-600" }, __alloT('stem.physics.ai_empty_hint', 'Click \u201CExplain\u201D for the AI tutor to describe what happens at the current angle, velocity, and gravity settings.'))
               );
             })(),
+            (showSec('analyze') || showSec('missions')) && React.createElement(PhysicsDragCompareCanvas, {
+              React: React,
+              isDark: isDark,
+              isContrast: isContrast,
+              announceToSR: announceToSR
+            }),
             React.createElement(PhysicsRestoreBridge, { setLabToolData: setLabToolData, React: React, life: _life, stopTTS: stopTTS })
 
           )

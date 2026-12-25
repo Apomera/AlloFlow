@@ -461,8 +461,15 @@
     if (!ownStop && good > 0 && needed > 0 && good < needed) {
       parts.push('With ' + count(good, 'problem') + ' on a ' + minutes(secs) + ' clock, fast students may finish before time runs out. Add more problems (aim for at least ' + needed + ') or choose a shorter clock so the check runs the full time.');
     }
-    if (!ownStop && secs === 300) {
-      parts.push('Note: the pre-recorded directions clip covers task and one-try rules, not 5 minutes. Read the 5-minute time limit aloud before starting.');
+    if (!ownStop && secs > 0) {
+      var dirBank = window.AlloPacketCheckDirections;
+      var timeLine = builder && typeof builder.readyTimeLine === 'function' && loader && loader.CHECK_LABELS
+        ? builder.readyTimeLine(loader.CHECK_LABELS, secs)
+        : '';
+      var hasRecordedTime = !!(dirBank && dirBank.clips && timeLine && typeof dirBank.clips[timeLine] === 'string' && dirBank.clips[timeLine].indexOf('data:audio/') === 0);
+      if (dirBank && dirBank.clips && timeLine && !hasRecordedTime) {
+        parts.push('Note: the pre-recorded directions clip covers task and one-try rules, not ' + minutes(secs) + '. Read the time limit aloud before starting.');
+      }
     }
     if (parts.length) {
       warnEl.textContent = parts.join(' ');
@@ -991,6 +998,15 @@
     rows.push(['Practice first', practice ? count(practice, 'practice question') + ', not scored.' : 'None.']);
     rows.push(['Teacher screen', coded ? 'Opens only with your teacher code. It shows the score and each answer.' : 'Shows only the score, not each answer. No teacher code is set.']);
     if (result.spokenTimeOmitted && limit) rows.push(['Spoken directions', 'Plays task and one-try rules (no pre-recorded clip for ' + minutes(limit) + '; tell the student the time limit aloud).']);
+    var homeLangList = Array.isArray(state.homeLanguages) ? state.homeLanguages.filter(Boolean) : [];
+    if (homeLangList.length) {
+      var sbObj = window.AlloPacketStationBilingual;
+      var langNames = homeLangList.map(function (c) {
+        var pack = sbObj && sbObj.LANGUAGES && sbObj.LANGUAGES[c];
+        return pack && pack.name ? pack.name : String(c).toUpperCase();
+      });
+      rows.push(['Home-language directions', langNames.join(', ') + '. Written and spoken directions switch offline (spoken home-language directions use the device local voice; English uses pre-recorded clips).']);
+    }
     var accessNotes = [];
     if (state && state.verticalMath) accessNotes.push('vertical multi-digit display with scratchpad');
     if (state && state.hideTimer) accessNotes.push('countdown bar hidden by default');
@@ -2627,7 +2643,7 @@
     var selected = Array.isArray(state.homeLanguages) ? state.homeLanguages : [];
     host.textContent = '';
     host.appendChild(el('p', 'field-label', 'Home-language directions (optional)'));
-    host.appendChild(el('p', 'hint', 'Adds a toggle for offline directions in selected home languages alongside English. Math problems stay unchanged.'));
+    host.appendChild(el('p', 'hint', 'Adds an offline toggle for written and spoken directions in selected home languages alongside English (spoken home-language directions use the device local voice; English uses pre-recorded clips). Math problems stay unchanged.'));
     var list = el('p', 'pill-list');
     sb.listLanguages().forEach(function (lang) {
       var on = selected.indexOf(lang.code) >= 0;

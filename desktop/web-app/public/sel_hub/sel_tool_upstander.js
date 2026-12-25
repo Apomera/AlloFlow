@@ -8939,7 +8939,7 @@ var EXTENDED_REFLECTION_PROMPTS = [
             );
             })
           ),
-          h('span', { className: 'sel-badge', style: { marginLeft: '8px', fontSize: '10px', color: BD, fontWeight: 700, whiteSpace: 'nowrap', background: _upC('#dbeafe'), padding: '2px 8px', borderRadius: '10px', flexShrink: 0 } }, exploredCount + '/' + TABS.length),
+          h('span', { className: 'sel-badge', style: { marginLeft: '8px', fontSize: '0.75rem', color: BD, fontWeight: 700, whiteSpace: 'nowrap', background: _upC('#dbeafe'), padding: '2px 8px', borderRadius: '10px', flexShrink: 0 } }, exploredCount + '/' + TABS.length),
           h('button', { onClick: function() { upd('soundOn', !soundOn); }, className: 'sel-btn', 'aria-label': soundOn ? 'Mute' : 'Unmute', style: { marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', fontSize: '14px', opacity: 0.8, flexShrink: 0 } }, soundOn ? '\uD83D\uDD0A' : '\uD83D\uDD07')
         )
       );
@@ -10747,7 +10747,7 @@ var EXTENDED_REFLECTION_PROMPTS = [
               h('h3', { style: { fontSize: '18px', fontWeight: 800, color: BD, margin: '0 0 4px' } }, 'Talk it through'),
               h('p', { style: { fontSize: '13px', color: _upC('#94a3b8'), margin: 0 } }, 'Talk about a bullying experience from any role.'),
               window.SelHub && window.SelHub.renderSafetyDisclosure && window.SelHub.renderSafetyDisclosure(h, band, ctx.activeSessionCode),
-              h('p', { style: { fontSize: '11px', color: _upC('#dc2626'), margin: '6px 0 0', fontWeight: 600 } }, '\u26A0\uFE0F If you are in danger, please talk to a trusted adult or call 988.')
+              h('p', { style: { fontSize: '0.75rem', color: _upC('#dc2626'), margin: '6px 0 0', fontWeight: 600 } }, '\u26A0\uFE0F If you are in danger, please talk to a trusted adult or call 988.')
             ),
             // Show crisis resources if last message was flagged Tier 3
             (_upTierActive && window.SelHub.renderCrisisResources) && window.SelHub.renderCrisisResources(h, band),
@@ -10826,11 +10826,11 @@ var EXTENDED_REFLECTION_PROMPTS = [
               }, coachLoad ? '\u23F3' : '\uD83E\uDDF1')
             ),
             coachHist.length === 0 && h('div', { style: { marginTop: '16px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 600, color: _upC('#94a3b8'), marginBottom: '6px' } }, 'You might share:'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: _upC('#94a3b8'), marginBottom: '6px' } }, 'You might share:'),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
                 ['Someone is being mean to me at school', 'I watched it happen and didn\u2019t do anything', 'I think I might have been the bully', 'I don\u2019t know what role I played but it still hurts'].map(function(p) {
                   return h('button', { type: 'button', key: p, 'aria-label': 'Use prompt: ' + p, onClick: function() { upd('coachInput', p); },
-                    style: { padding: '5px 10px', background: BL, border: '1px solid #bfdbfe', borderRadius: '20px', fontSize: '11px', cursor: 'pointer', color: BD, fontWeight: 500 }
+                    style: { padding: '5px 10px', background: BL, border: '1px solid #bfdbfe', borderRadius: '20px', fontSize: '0.75rem', cursor: 'pointer', color: BD, fontWeight: 500 }
                   }, p);
                 })
               )

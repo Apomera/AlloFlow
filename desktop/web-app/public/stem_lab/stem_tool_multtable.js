@@ -85,6 +85,12 @@ window.StemLab = window.StemLab || {
       '[data-mt-sieve-grid] [role="gridcell"]:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 1px; position: relative; z-index: 1; }',
       '[data-mt-theme="dark"] [data-mt-sieve-grid] [role="gridcell"]:focus-visible { outline-color: #fbbf24; }',
       '[data-mt-theme="hc"] [data-mt-sieve-grid] [role="gridcell"]:focus-visible { outline-color: #00ffff; }',
+      // Native dark theme tokens backed by --allo-stem-* custom properties (AlloStemTheme)
+      '[data-multtable-root][data-mt-theme="dark"] { background: var(--allo-stem-surface, #0f172a); color: var(--allo-stem-ink, #e2e8f0); border-radius: 14px; padding: 8px; }',
+      '[data-multtable-root][data-mt-theme="dark"] :is(.allo-mt-bg-practice, .allo-mt-bg-visual, .allo-mt-bg-patterns) { background: var(--allo-stem-panel, #1e293b) !important; background-image: none !important; color: var(--allo-stem-ink, #e2e8f0) !important; }',
+      '[data-multtable-root][data-mt-theme="dark"] :is(.bg-white, .bg-white\\/80, .bg-slate-50, .bg-slate-100, .bg-slate-200, .bg-amber-50, .bg-emerald-50, .bg-fuchsia-50, .bg-indigo-50, .bg-orange-50, .bg-pink-50, .bg-red-50, .bg-sky-50, .bg-violet-50, .bg-amber-100, .bg-emerald-100, .bg-pink-100, .bg-purple-100, .bg-violet-100, [class~="from-amber-50"], [class~="from-purple-50"]) { background-color: var(--allo-stem-card, #1e293b) !important; background-image: none !important; }',
+      '[data-multtable-root][data-mt-theme="dark"] :is(.text-amber-800, .text-amber-900, .text-emerald-800, .text-emerald-900, .text-fuchsia-800, .text-fuchsia-900, .text-green-800, .text-green-900, .text-indigo-800, .text-indigo-900, .text-orange-800, .text-pink-800, .text-pink-900, .text-purple-700, .text-purple-800, .text-purple-900, .text-red-800, .text-red-900, .text-rose-800, .text-rose-900, .text-sky-900, .text-slate-700, .text-slate-800, .text-slate-900, .text-violet-800, .text-violet-900) { color: var(--allo-stem-ink, #e2e8f0) !important; }',
+      '[data-multtable-root][data-mt-theme="dark"] :is(.border-pink-200, .border-amber-200, .border-amber-300, .border-slate-300, .border-slate-400, .border-indigo-200, .border-emerald-200, .border-sky-200) { border-color: var(--allo-stem-border, #475569) !important; }',
       // WCAG 1.4.3 high contrast: text panels/buttons drop their light or mid-tone gradients.
       '.theme-contrast [data-stem-tool-shell="multtable"] :is(.allo-mt-bg-practice, .allo-mt-bg-visual, .allo-mt-bg-patterns, .from-amber-50, .from-purple-50, .from-pink-600.to-rose-600, .from-amber-700.to-orange-700), [data-mt-hc="true"] :is(.allo-mt-bg-practice, .allo-mt-bg-visual, .allo-mt-bg-patterns) { background-image: none !important; background-color: #000 !important; border-color: #ffff00 !important; }',
       '.theme-contrast [data-multtable-command="true"], [data-mt-hc="true"] [data-multtable-command="true"] { background-image: none !important; background-color: #000000 !important; border: 2px solid #ffff00 !important; box-shadow: none !important; }',
@@ -1699,7 +1705,434 @@ window.StemLab = window.StemLab || {
         ];
       }
     };
+
+  // ── Wave 8: Distributive Area-Array & Pattern Pure Engines + MultTableAreaCanvas ──
+  function _mtClampInt(v, lo, hi, fb) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function decomposeProductArea(aRaw, bRaw) {
+    var a = _mtClampInt(aRaw, 1, 999, 12);
+    var b = _mtClampInt(bRaw, 1, 999, 7);
+    var product = a * b;
+    var pairs = [];
+    var factors = [];
+    for (var f = 1; f * f <= product; f++) {
+      if (product % f === 0) {
+        var mate = product / f;
+        pairs.push([f, mate]);
+        factors.push(f);
+        if (mate !== f) factors.push(mate);
+      }
+    }
+    factors.sort(function (x, y) { return x - y; });
+
+    // Prime factorization
+    var primeFactors = [];
+    var primeFactorization = [];
+    var rem = product;
+    for (var p = 2; p * p <= rem; p++) {
+      if (rem % p === 0) {
+        var exp = 0;
+        while (rem % p === 0) {
+          primeFactors.push(p);
+          rem = rem / p;
+          exp += 1;
+        }
+        primeFactorization.push({ prime: p, exponent: exp });
+      }
+    }
+    if (rem > 1) {
+      primeFactors.push(rem);
+      primeFactorization.push({ prime: rem, exponent: 1 });
+    }
+
+    // Tens / ones distributive partial-product split: (a10 + a1)(b10 + b1)
+    var aTens = Math.floor(a / 10) * 10;
+    var aOnes = a % 10;
+    var bTens = Math.floor(b / 10) * 10;
+    var bOnes = b % 10;
+    var quadrants = [
+      { id: 'tens-tens', rowPart: aTens, colPart: bTens, value: aTens * bTens, label: aTens + ' \u00D7 ' + bTens },
+      { id: 'tens-ones', rowPart: aTens, colPart: bOnes, value: aTens * bOnes, label: aTens + ' \u00D7 ' + bOnes },
+      { id: 'ones-tens', rowPart: aOnes, colPart: bTens, value: aOnes * bTens, label: aOnes + ' \u00D7 ' + bTens },
+      { id: 'ones-ones', rowPart: aOnes, colPart: bOnes, value: aOnes * bOnes, label: aOnes + ' \u00D7 ' + bOnes }
+    ];
+    var partialSum = quadrants[0].value + quadrants[1].value + quadrants[2].value + quadrants[3].value;
+    var nonZeroPartialProducts = quadrants.filter(function (q) { return q.value > 0; });
+
+    return {
+      a: a,
+      b: b,
+      product: product,
+      commutativeTwin: { a: b, b: a, product: product, isSquare: a === b },
+      factorPairs: pairs,
+      factors: factors,
+      primeFactors: primeFactors,
+      primeFactorization: primeFactorization,
+      distributive: {
+        aTens: aTens,
+        aOnes: aOnes,
+        bTens: bTens,
+        bOnes: bOnes,
+        quadrants: quadrants,
+        nonZeroPartialProducts: nonZeroPartialProducts,
+        partialSum: partialSum,
+        matchesProduct: partialSum === product,
+        expression: '(' + aTens + ' + ' + aOnes + ') \u00D7 (' + bTens + ' + ' + bOnes + ')'
+      }
+    };
+  }
+
+  function computeMultiplicationPatterns(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var maxN = _mtClampInt(p.maxN, 2, 200, 100);
+    var highlightDivisor = _mtClampInt(p.highlightDivisor, 1, maxN, 3);
+
+    // Sieve of Eratosthenes
+    var sieveFlags = [];
+    for (var i = 0; i <= maxN; i++) sieveFlags[i] = i >= 2;
+    for (var q = 2; q * q <= maxN; q++) {
+      if (sieveFlags[q]) {
+        for (var m = q * q; m <= maxN; m += q) sieveFlags[m] = false;
+      }
+    }
+    var primes = [];
+    var composites = [];
+    var isPrimeMask = {};
+    for (var n = 1; n <= maxN; n++) {
+      var ip = !!sieveFlags[n];
+      isPrimeMask[n] = ip;
+      if (ip) primes.push(n);
+      else if (n >= 2) composites.push(n);
+    }
+
+    // Perfect-square diagonal
+    var perfectSquares = [];
+    var squareSet = {};
+    var squareDiagonal = [];
+    for (var k = 1; k * k <= maxN; k++) {
+      var sq = k * k;
+      perfectSquares.push(sq);
+      squareSet[sq] = true;
+      squareDiagonal.push({ n: k, row: k, col: k, product: sq });
+    }
+
+    // Multiple / modulo pattern mask
+    var multiples = [];
+    var moduloMask = [];
+    var residueClasses = {};
+    for (var r = 0; r < highlightDivisor; r++) residueClasses[r] = 0;
+    for (var num = 1; num <= maxN; num++) {
+      var rem = num % highlightDivisor;
+      var isMult = rem === 0;
+      if (isMult) multiples.push(num);
+      residueClasses[rem] = (residueClasses[rem] || 0) + 1;
+      moduloMask.push({
+        n: num,
+        remainder: rem,
+        isMultiple: isMult,
+        isPrime: !!isPrimeMask[num],
+        isSquare: !!squareSet[num]
+      });
+    }
+
+    return {
+      maxN: maxN,
+      highlightDivisor: highlightDivisor,
+      primes: primes,
+      composites: composites,
+      isPrimeMask: isPrimeMask,
+      primeCount: primes.length,
+      perfectSquares: perfectSquares,
+      squareDiagonal: squareDiagonal,
+      squareCount: perfectSquares.length,
+      multiples: multiples,
+      multipleCount: multiples.length,
+      moduloMask: moduloMask,
+      residueClasses: residueClasses
+    };
+  }
+
+  function MultTableAreaCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var t = (props && typeof props.t === 'function')
+      ? function (key, fb) { try { var v = props.t(key, fb); return (v == null || v === key || v === '') ? fb : v; } catch (_) { return fb; } }
+      : function (_key, fb) { return fb; };
+    var prefix = (props && props.idPrefix) ? String(props.idPrefix) : 'mt-area';
+    var theme = (props && props.theme) || 'light';
+    var isContrast = theme === 'hc' || theme === 'contrast';
+    var isDark = theme === 'dark';
+
+    var stA = useState(props && props.initialA != null ? _mtClampInt(props.initialA, 1, 24, 14) : 14);
+    var a = stA[0], setA = stA[1];
+    var stB = useState(props && props.initialB != null ? _mtClampInt(props.initialB, 1, 24, 13) : 13);
+    var b = stB[0], setB = stB[1];
+    var stView = useState(props && props.initialView === 'factors' ? 'factors' : (props && props.initialView === 'patterns' ? 'patterns' : 'area'));
+    var view = stView[0], setView = stView[1];
+    var stDivisor = useState(3), divisor = stDivisor[0], setDivisor = stDivisor[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var canvasRef = useRef(null);
+    var wrapRef = useRef(null);
+
+    var decomp = decomposeProductArea(a, b);
+    var patterns = computeMultiplicationPatterns({ maxN: 100, highlightDivisor: divisor });
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(960, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(280, cssWidth);
+      var cssH = 264;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2d = null;
+      try { ctx2d = canvas.getContext('2d'); } catch (_) { ctx2d = null; }
+      if (!ctx2d || typeof ctx2d.fillRect !== 'function') return;
+      if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : ((astPal && astPal.canvas) || '#ffffff'));
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+
+      ctx2d.fillStyle = bg;
+      ctx2d.fillRect(0, 0, cssW, cssH);
+
+      if (view === 'area') {
+        // Color-coded distributive partial-product quadrants (a10 + a1) x (b10 + b1)
+        var d = decomp.distributive;
+        var padL = 56, padT = 34, padR = 24, padB = 34;
+        var areaW = Math.max(120, cssW - padL - padR);
+        var areaH = Math.max(100, cssH - padT - padB);
+        var rowParts = [];
+        if (d.aTens > 0) rowParts.push({ val: d.aTens, tag: 'tens' });
+        if (d.aOnes > 0) rowParts.push({ val: d.aOnes, tag: 'ones' });
+        var colParts = [];
+        if (d.bTens > 0) colParts.push({ val: d.bTens, tag: 'tens' });
+        if (d.bOnes > 0) colParts.push({ val: d.bOnes, tag: 'ones' });
+
+        var qColors = isContrast
+          ? ['#002b36', '#1f1f00', '#2b002b', '#002b00']
+          : (isDark ? ['#1d4ed8', '#0f766e', '#7e22ce', '#b45309'] : ['#bfdbfe', '#a7f3d0', '#ddd6fe', '#fde68a']);
+        var qInk = isContrast ? '#ffff00' : (isDark ? '#ffffff' : '#0f172a');
+
+        var yCursor = padT;
+        var colorIdx = 0;
+        for (var ri = 0; ri < rowParts.length; ri++) {
+          var rH = (rowParts[ri].val / a) * areaH;
+          var xCursor = padL;
+          for (var ci = 0; ci < colParts.length; ci++) {
+            var cW = (colParts[ci].val / b) * areaW;
+            var partial = rowParts[ri].val * colParts[ci].val;
+            ctx2d.fillStyle = qColors[colorIdx % qColors.length];
+            ctx2d.fillRect(xCursor, yCursor, cW, rH);
+            ctx2d.strokeStyle = isContrast ? '#ffff00' : '#0f172a';
+            ctx2d.lineWidth = 1.5;
+            ctx2d.strokeRect(xCursor, yCursor, cW, rH);
+
+            ctx2d.fillStyle = qInk;
+            ctx2d.font = 'bold 12px sans-serif';
+            var cx = xCursor + cW * 0.5;
+            var cy = yCursor + rH * 0.5;
+            var txt = rowParts[ri].val + ' \u00D7 ' + colParts[ci].val + ' = ' + partial;
+            if (typeof ctx2d.textAlign === 'string') ctx2d.textAlign = 'center';
+            ctx2d.fillText(txt, cx, cy + 4);
+            if (ri === 0) {
+              ctx2d.fillStyle = ink;
+              ctx2d.fillText(String(colParts[ci].val), cx, padT - 10);
+            }
+            if (ci === 0) {
+              ctx2d.fillStyle = ink;
+              ctx2d.fillText(String(rowParts[ri].val), padL - 22, cy + 4);
+            }
+            xCursor += cW;
+            colorIdx += 1;
+          }
+          yCursor += rH;
+        }
+        if (typeof ctx2d.textAlign === 'string') ctx2d.textAlign = 'left';
+        ctx2d.fillStyle = ink;
+        ctx2d.font = 'bold 12px sans-serif';
+        ctx2d.fillText(
+          a + ' \u00D7 ' + b + ' = ' + d.nonZeroPartialProducts.map(function (q) { return q.value; }).join(' + ') + ' = ' + decomp.product,
+          padL,
+          cssH - 10
+        );
+      } else if (view === 'factors') {
+        // Factor rectangles for product = a * b
+        var pairs = decomp.factorPairs.slice(0, 8);
+        var padX = 18, padY = 34;
+        var slotW = Math.max(54, Math.floor((cssW - padX * 2) / Math.max(1, pairs.length)) - 8);
+        var maxRectH = cssH - padY - 46;
+        ctx2d.fillStyle = ink;
+        ctx2d.font = 'bold 12px sans-serif';
+        ctx2d.fillText('Factor Rectangles of ' + decomp.product + ' (' + decomp.factorPairs.length + ' pairs)', padX, 20);
+        var maxSide = Math.max(1, decomp.product);
+        for (var pi = 0; pi < pairs.length; pi++) {
+          var pr = pairs[pi];
+          var rx = padX + pi * (slotW + 8);
+          var aspect = pr[0] / Math.max(1, pr[1]);
+          var drawW = Math.max(16, Math.min(slotW - 6, Math.sqrt(slotW * maxRectH * aspect * 0.55)));
+          var drawH = Math.max(16, Math.min(maxRectH, drawW / Math.max(0.15, aspect)));
+          if (drawH > maxRectH) {
+            drawH = maxRectH;
+            drawW = Math.max(12, Math.min(slotW - 6, drawH * aspect));
+          }
+          var ry = padY + (maxRectH - drawH) * 0.5;
+          ctx2d.fillStyle = pr[0] === pr[1]
+            ? (isContrast ? '#333300' : (isDark ? '#b45309' : '#fde68a'))
+            : (isContrast ? '#002244' : (isDark ? '#1d4ed8' : '#bfdbfe'));
+          ctx2d.fillRect(rx, ry, drawW, drawH);
+          ctx2d.strokeStyle = isContrast ? '#ffff00' : borderCol;
+          ctx2d.lineWidth = 1.5;
+          ctx2d.strokeRect(rx, ry, drawW, drawH);
+          ctx2d.fillStyle = ink;
+          ctx2d.font = 'bold 11px sans-serif';
+          ctx2d.fillText(pr[0] + '\u00D7' + pr[1], rx, cssH - 18);
+        }
+      } else {
+        // 10x10 Sieve of Eratosthenes + Perfect Squares + Multiple/Modulo mask
+        var gridLeft = 18, gridTop = 28;
+        var cellW = Math.floor((cssW - 36) / 10);
+        var cellH = Math.floor((cssH - 46) / 10);
+        ctx2d.fillStyle = ink;
+        ctx2d.font = 'bold 11px sans-serif';
+        ctx2d.fillText('1-100 Pattern Grid: Primes (' + patterns.primeCount + '), Squares (' + patterns.squareCount + '), Multiples of ' + divisor + ' (' + patterns.multipleCount + ')', gridLeft, 18);
+        for (var idx = 0; idx < patterns.moduloMask.length; idx++) {
+          var item = patterns.moduloMask[idx];
+          var rIdx = Math.floor(idx / 10), cIdx = idx % 10;
+          var cx0 = gridLeft + cIdx * cellW, cy0 = gridTop + rIdx * cellH;
+          var fill = isContrast ? '#000000' : (isDark ? '#1e293b' : '#f8fafc');
+          if (item.isMultiple) fill = isContrast ? '#003300' : (isDark ? '#065f46' : '#bbf7d0');
+          else if (item.isPrime) fill = isContrast ? '#333300' : (isDark ? '#312e81' : '#e0e7ff');
+          ctx2d.fillStyle = fill;
+          ctx2d.fillRect(cx0 + 1, cy0 + 1, cellW - 2, cellH - 2);
+          if (item.isSquare) {
+            ctx2d.strokeStyle = isContrast ? '#ffff00' : '#f59e0b';
+            ctx2d.lineWidth = 2;
+            ctx2d.strokeRect(cx0 + 2, cy0 + 2, cellW - 4, cellH - 4);
+          } else {
+            ctx2d.strokeStyle = borderCol;
+            ctx2d.lineWidth = 0.7;
+            ctx2d.strokeRect(cx0 + 1, cy0 + 1, cellW - 2, cellH - 2);
+          }
+          ctx2d.fillStyle = isContrast ? (item.isPrime || item.isSquare ? '#ffff00' : '#ffffff') : ink;
+          ctx2d.font = '10px sans-serif';
+          ctx2d.fillText(String(item.n), cx0 + 4, cy0 + cellH - 5);
+        }
+      }
+    }, [cssWidth, a, b, view, divisor, isDark, isContrast]);
+
+    var panelBg = isContrast ? '#000000' : (isDark ? 'var(--allo-stem-card, #1e293b)' : '#ffffff');
+    var borderCol = isContrast ? '#ffff00' : (isDark ? 'var(--allo-stem-border, #475569)' : '#cbd5e1');
+    var ink = isContrast ? '#ffffff' : (isDark ? 'var(--allo-stem-ink, #f1f5f9)' : '#0f172a');
+    var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnStyle = {
+      minHeight: 44, padding: '8px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#f1f5f9'), color: ink, border: '1px solid ' + borderCol
+    };
+    var btnActive = Object.assign({}, btnStyle, {
+      background: isContrast ? '#ffff00' : '#be185d', color: isContrast ? '#000000' : '#ffffff', border: '2px solid ' + (isContrast ? '#ffff00' : '#f472b6')
+    });
+
+    var headingId = prefix + '-heading';
+    var summaryId = prefix + '-summary';
+    var aId = prefix + '-factor-a';
+    var bId = prefix + '-factor-b';
+    var dId = prefix + '-divisor';
+    var primeStr = decomp.primeFactorization.length
+      ? decomp.primeFactorization.map(function (pf) { return pf.exponent > 1 ? (pf.prime + '^' + pf.exponent) : String(pf.prime); }).join(' \u00D7 ')
+      : '1';
+
+    return h('section', {
+      'data-multtable-area-visualizer': 'true',
+      'aria-labelledby': headingId,
+      style: { marginTop: 14, padding: 14, borderRadius: 14, background: panelBg, color: ink, border: '1px solid ' + borderCol }
+    },
+      h('h3', { id: headingId, style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: ink } },
+        t('stem.multtable.build_fact_strategy', 'Build this fact from smaller facts') + ' \u00B7 ' + t('stem.multtable.fx_found', 'Rectangles found')),
+      h('p', { id: summaryId, style: { margin: '0 0 10px', fontSize: 12.5, lineHeight: 1.5, color: muted } },
+        a + ' \u00D7 ' + b + ' = ' + decomp.product + ' = ' + decomp.distributive.expression + ' \u00B7 ' + t('stem.multtable.commutativity_twin', '\u21C4 Commutativity twin') + ': ' + b + ' \u00D7 ' + a + ' \u00B7 ' + primeStr
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        h('button', { type: 'button', 'aria-pressed': view === 'area' ? 'true' : 'false', 'data-mt-area-mode': 'area', onClick: function () { setView('area'); }, style: view === 'area' ? btnActive : btnStyle }, t('stem.multtable.build_fact_strategy', 'Build this fact from smaller facts')),
+        h('button', { type: 'button', 'aria-pressed': view === 'factors' ? 'true' : 'false', 'data-mt-area-mode': 'factors', onClick: function () { setView('factors'); }, style: view === 'factors' ? btnActive : btnStyle }, t('stem.multtable.fx_found', 'Rectangles found')),
+        h('button', { type: 'button', 'aria-pressed': view === 'patterns' ? 'true' : 'false', 'data-mt-area-mode': 'patterns', onClick: function () { setView('patterns'); }, style: view === 'patterns' ? btnActive : btnStyle }, t('stem.multtable.patterns', 'Patterns')),
+        h('button', { type: 'button', 'data-mt-area-swap': 'true', onClick: function () { var prevA = a; setA(b); setB(prevA); }, style: btnStyle }, t('stem.multtable.swap_commutativity', '\u21C4 Swap (commutativity)') + ' (' + b + ' \u00D7 ' + a + ')'),
+        [[14, 13], [16, 12], [18, 15]].map(function (pr) {
+          return h('button', { key: pr[0] + 'x' + pr[1], type: 'button', onClick: function () { setA(pr[0]); setB(pr[1]); }, style: btnStyle }, pr[0] + ' \u00D7 ' + pr[1]);
+        })
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10 } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-multtable-area-canvas': 'true',
+          style: { display: 'block', width: '100%', maxWidth: '100%', borderRadius: 10 }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: aId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, t('stem.multtable.factor_one', 'First factor') + ': ' + a + ' (' + decomp.distributive.aTens + ' + ' + decomp.distributive.aOnes + ')'),
+          h('input', { id: aId, type: 'range', min: 1, max: 24, step: 1, value: a, onChange: function (e) { setA(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: bId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, t('stem.multtable.factor_two', 'Second factor') + ': ' + b + ' (' + decomp.distributive.bTens + ' + ' + decomp.distributive.bOnes + ')'),
+          h('input', { id: bId, type: 'range', min: 1, max: 24, step: 1, value: b, onChange: function (e) { setB(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        view === 'patterns' && h('div', null,
+          h('label', { htmlFor: dId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, t('stem.multtable.sim_factor', 'Factor') + ': ' + divisor),
+          h('input', { id: dId, type: 'range', min: 2, max: 12, step: 1, value: divisor, onChange: function (e) { setDivisor(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      )
+    );
+  }
+
+  var __alloMultTablePureApi = Object.freeze({
+    decomposeProductArea: decomposeProductArea,
+    computeMultiplicationPatterns: computeMultiplicationPatterns,
+    MultTableAreaCanvas: MultTableAreaCanvas
+  });
+  if (typeof window !== 'undefined') {
+    try { window.__alloMultTablePure = __alloMultTablePureApi; } catch (_) {}
+  }
+
   window.StemLab.registerTool('multtable', {
+    themeMode: 'native',
     icon: '🔢', label: 'Multiplication Table',
     desc: 'Times-table strategies: arrays, patterns, fact families, named-mistake feedback and smart practice.',
     color: 'pink', category: 'math',
@@ -1765,8 +2198,11 @@ window.StemLab = window.StemLab || {
       // Theme for the inline-styled panels (sieve, fluency climb). Same precedence as the host shell.
       var mtTheme = (ctx.theme === 'contrast' || ctx.theme === 'dark' || ctx.theme === 'light')
         ? (ctx.theme === 'contrast' ? 'hc' : ctx.theme) : (ctx.isContrast ? 'hc' : ctx.isDark ? 'dark' : 'light');
+      var _mtStemPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(mtTheme === 'hc' ? 'contrast' : mtTheme)
+        : null;
       var PANEL_INK = {
-        dark: { bg: '#0f172a', border: '#64748b', text: '#e2e8f0', soft: '#cbd5e1', head: '#fbcfe8', accent: '#c7d2fe', ok: '#86efac', bad: '#fca5a5' },
+        dark: { bg: (_mtStemPal && _mtStemPal.surface) || '#0f172a', border: (_mtStemPal && _mtStemPal.border) || '#64748b', text: (_mtStemPal && _mtStemPal.ink) || '#e2e8f0', soft: (_mtStemPal && _mtStemPal.muted) || '#cbd5e1', head: '#fbcfe8', accent: '#c7d2fe', ok: '#86efac', bad: '#fca5a5' },
         hc:   { bg: '#000000', border: '#ffff00', text: '#ffffff', soft: '#ffffff', head: '#ffff00', accent: '#ffff00', ok: '#ffffff', bad: '#ffffff' }
       }[mtTheme] || null;
       // Inline ink for text in a themed panel; undefined keeps the light classes.
@@ -3393,7 +3829,8 @@ window.StemLab = window.StemLab || {
               }, pair[0] + '×' + pair[1]);
             })
           ),
-          renderFamilyCheck()
+          renderFamilyCheck(),
+          h(MultTableAreaCanvas, { React: React, t: t, idPrefix: 'mt-area-visual', theme: mtTheme })
         );
       };
       function renderDerivedFacts(a, b) {
@@ -5647,7 +6084,7 @@ window.StemLab = window.StemLab || {
       var drillActive = !!(_mt.drill && _mt.drill.active);
       var visitMissedCount = getUniqueMissed(visit.missed).length;
 
-      return h('div', { className: 'space-y-4 max-w-5xl mx-auto animate-in fade-in duration-200', 'data-multtable-root': 'true', 'data-mt-hc': mtTheme === 'hc' ? 'true' : undefined, 'data-mt-reduce-motion': ctx.reduceMotion === true ? 'true' : undefined },
+      return h('div', { className: 'space-y-4 max-w-5xl mx-auto animate-in fade-in duration-200', 'data-multtable-root': 'true', 'data-mt-theme': mtTheme, 'data-mt-hc': mtTheme === 'hc' ? 'true' : undefined, 'data-mt-reduce-motion': ctx.reduceMotion === true ? 'true' : undefined },
 
         // ── Header ──
         h('section', { 'data-multtable-command': 'true', className: 'overflow-hidden rounded-2xl border border-pink-300/40 bg-gradient-to-br from-slate-950 via-pink-950 to-violet-950 text-white shadow-xl allo-mt-hero-deck' },
@@ -5973,6 +6410,7 @@ window.StemLab = window.StemLab || {
           h('div', { className: 'mx-auto sm:mx-0', style: { minWidth: 0, maxWidth: '100%' } }, renderExplorePicture()))),
         renderFullTable(),
         renderHeatmap(),
+        h(MultTableAreaCanvas, { React: React, t: t, idPrefix: 'mt-area-practice', theme: mtTheme }),
 
         // ── Related tools ──
         h('nav', { 'aria-label': t('stem.multtable.related_tools', 'Related tools'), className: 'flex flex-wrap items-center gap-2' },

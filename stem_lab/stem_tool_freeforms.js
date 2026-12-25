@@ -473,6 +473,713 @@ window.StemLab = window.StemLab || {
     ].join('\n');
   }
 
+  // ── Pure Concept-Map Topology, Entropy & Spring-Repulsion Energy Engine ──
+  var FF_TOPOLOGY_PRESETS = [
+    {
+      id: 'balanced_orbit', label: 'Balanced Orbit', archetype: 'Key Concept Map',
+      nodes: [
+        { id: 'root', label: 'Core Theme', type: 'main', x: 0, y: 0 },
+        { id: 'g1', label: 'Branch A', type: 'branch', x: 0, y: -1.1 },
+        { id: 'g2', label: 'Branch B', type: 'branch', x: 1.0, y: 0.7 },
+        { id: 'g3', label: 'Branch C', type: 'branch', x: -1.0, y: 0.7 },
+        { id: 'n1', label: 'Idea A1', type: 'item', category: 'Branch A', x: -0.5, y: -1.9 },
+        { id: 'n2', label: 'Idea A2', type: 'item', category: 'Branch A', x: 0.5, y: -1.9 },
+        { id: 'n3', label: 'Idea B1', type: 'item', category: 'Branch B', x: 1.9, y: 0.4 },
+        { id: 'n4', label: 'Idea B2', type: 'item', category: 'Branch B', x: 1.5, y: 1.5 },
+        { id: 'n5', label: 'Idea C1', type: 'item', category: 'Branch C', x: -1.9, y: 0.4 },
+        { id: 'n6', label: 'Idea C2', type: 'item', category: 'Branch C', x: -1.5, y: 1.5 }
+      ],
+      edges: [
+        { fromId: 'root', toId: 'g1' }, { fromId: 'root', toId: 'g2' }, { fromId: 'root', toId: 'g3' },
+        { fromId: 'g1', toId: 'n1' }, { fromId: 'g1', toId: 'n2' },
+        { fromId: 'g2', toId: 'n3' }, { fromId: 'g2', toId: 'n4' },
+        { fromId: 'g3', toId: 'n5' }, { fromId: 'g3', toId: 'n6' }
+      ]
+    },
+    {
+      id: 'skewed_fishbone', label: 'Skewed Fishbone', archetype: 'Fishbone',
+      nodes: [
+        { id: 'root', label: 'Effect', type: 'main', x: 1.4, y: 0 },
+        { id: 'g1', label: 'Cause 1', type: 'branch', x: 0.2, y: -0.9 },
+        { id: 'g2', label: 'Cause 2', type: 'branch', x: -0.8, y: 0.9 },
+        { id: 'n1', label: 'Factor 1A', type: 'item', category: 'Cause 1', x: -0.2, y: -1.7 },
+        { id: 'n2', label: 'Factor 1B', type: 'item', category: 'Cause 1', x: 0.4, y: -1.8 },
+        { id: 'n3', label: 'Factor 1C', type: 'item', category: 'Cause 1', x: 1.0, y: -1.7 },
+        { id: 'n4', label: 'Factor 1D', type: 'item', category: 'Cause 1', x: -0.9, y: -1.4 },
+        { id: 'n5', label: 'Factor 2A', type: 'item', category: 'Cause 2', x: -1.5, y: 1.5 }
+      ],
+      edges: [
+        { fromId: 'root', toId: 'g1' }, { fromId: 'root', toId: 'g2' },
+        { fromId: 'g1', toId: 'n1' }, { fromId: 'g1', toId: 'n2' }, { fromId: 'g1', toId: 'n3' }, { fromId: 'g1', toId: 'n4' },
+        { fromId: 'g2', toId: 'n5' }
+      ]
+    },
+    {
+      id: 'venn_shared', label: 'Venn Shared Lens', archetype: 'Venn Diagram',
+      nodes: [
+        { id: 'root', label: 'Comparison', type: 'main', x: 0, y: 0 },
+        { id: 'g1', label: 'Set A', type: 'branch', x: -1.3, y: -0.2 },
+        { id: 'g2', label: 'Set B', type: 'branch', x: 1.3, y: -0.2 },
+        { id: 'g3', label: 'Shared', type: 'branch', x: 0, y: 1.1 },
+        { id: 'n1', label: 'Trait A1', type: 'item', category: 'Set A', x: -2.0, y: -0.9 },
+        { id: 'n2', label: 'Trait B1', type: 'item', category: 'Set B', x: 2.0, y: -0.9 },
+        { id: 'n3', label: 'Overlap 1', type: 'item', category: 'Shared', x: -0.4, y: 1.9 },
+        { id: 'n4', label: 'Overlap 2', type: 'item', category: 'Shared', x: 0.4, y: 1.9 }
+      ],
+      edges: [
+        { fromId: 'root', toId: 'g1' }, { fromId: 'root', toId: 'g2' }, { fromId: 'root', toId: 'g3' },
+        { fromId: 'g1', toId: 'n1' }, { fromId: 'g2', toId: 'n2' }, { fromId: 'g3', toId: 'n3' }, { fromId: 'g3', toId: 'n4' }
+      ]
+    },
+    {
+      id: 'disconnected_islands', label: 'Disconnected Islands', archetype: 'free',
+      nodes: [
+        { id: 'a1', label: 'Cluster A', type: 'branch', x: -1.3, y: 0 },
+        { id: 'a2', label: 'Idea A1', type: 'item', category: 'Cluster A', x: -1.9, y: -0.9 },
+        { id: 'a3', label: 'Idea A2', type: 'item', category: 'Cluster A', x: -1.9, y: 0.9 },
+        { id: 'b1', label: 'Cluster B', type: 'branch', x: 1.3, y: 0 },
+        { id: 'b2', label: 'Idea B1', type: 'item', category: 'Cluster B', x: 1.9, y: -0.8 },
+        { id: 'iso', label: 'Unlinked Note', type: 'item', category: 'Orphan', x: 0.1, y: 1.5 }
+      ],
+      edges: [
+        { fromId: 'a1', toId: 'a2' }, { fromId: 'a1', toId: 'a3' }, { fromId: 'b1', toId: 'b2' }
+      ]
+    }
+  ];
+
+  function analyzeFormGraphTopology(opts) {
+    opts = (opts && typeof opts === 'object') ? opts : {};
+    var archetype = String(opts.archetype || (opts.doc && opts.doc.scaffold) || 'free');
+    var restLength = (typeof opts.restLength === 'number' && isFinite(opts.restLength) && opts.restLength > 0.05) ? opts.restLength : 1.0;
+    var repulsionK = (typeof opts.repulsionK === 'number' && isFinite(opts.repulsionK) && opts.repulsionK >= 0) ? opts.repulsionK : 1.0;
+    var springK = (typeof opts.springK === 'number' && isFinite(opts.springK) && opts.springK >= 0) ? opts.springK : 1.0;
+
+    var rawNodes = Array.isArray(opts.nodes) ? opts.nodes : [];
+    var rawEdges = Array.isArray(opts.edges) ? opts.edges : [];
+    if (!rawNodes.length && opts.doc) {
+      var gDoc = ffGraphFromDoc(opts.doc);
+      rawNodes = gDoc.nodes;
+      rawEdges = gDoc.edges;
+    }
+
+    var nodeMap = Object.create(null);
+    var nodes = [];
+    for (var ni = 0; ni < rawNodes.length; ni++) {
+      var rn = rawNodes[ni];
+      if (!rn || rn.id == null) continue;
+      var nid = String(rn.id);
+      if (nodeMap[nid]) continue;
+      var ang = (ni / Math.max(1, rawNodes.length)) * Math.PI * 2;
+      var rad = rn.type === 'main' ? 0 : (rn.type === 'branch' ? 1.1 : 2.0);
+      var px = (typeof rn.x === 'number' && isFinite(rn.x)) ? rn.x : Math.cos(ang) * rad;
+      var py = (typeof rn.y === 'number' && isFinite(rn.y)) ? rn.y : Math.sin(ang) * rad;
+      var nodeObj = {
+        id: nid,
+        label: String(rn.label || rn.text || nid),
+        type: rn.type || 'node',
+        category: rn.category != null ? String(rn.category) : null,
+        x: px,
+        y: py
+      };
+      nodeMap[nid] = nodeObj;
+      nodes.push(nodeObj);
+    }
+
+    var N = nodes.length;
+    var adj = Object.create(null);
+    for (var ai = 0; ai < N; ai++) adj[nodes[ai].id] = [];
+
+    var edgeSeen = Object.create(null);
+    var edges = [];
+    for (var ei = 0; ei < rawEdges.length; ei++) {
+      var re = rawEdges[ei];
+      if (!re) continue;
+      var u = re.fromId != null ? String(re.fromId) : (re.from != null ? String(re.from) : (re.source != null ? String(re.source) : ''));
+      var v = re.toId != null ? String(re.toId) : (re.to != null ? String(re.to) : (re.target != null ? String(re.target) : ''));
+      if (!u || !v || u === v || !nodeMap[u] || !nodeMap[v]) continue;
+      var eKey = u < v ? (u + '\u0000' + v) : (v + '\u0000' + u);
+      if (edgeSeen[eKey]) continue;
+      edgeSeen[eKey] = true;
+      edges.push({ fromId: u, toId: v });
+      adj[u].push(v);
+      adj[v].push(u);
+    }
+
+    // 1. Degrees & Hub Degree Centrality
+    var degrees = {};
+    var maxDegree = 0;
+    var sumDegree = 0;
+    var hubNodeId = N > 0 ? nodes[0].id : null;
+    var isolatedNodeIds = [];
+    for (var di = 0; di < N; di++) {
+      var id = nodes[di].id;
+      var deg = adj[id].length;
+      degrees[id] = deg;
+      sumDegree += deg;
+      if (deg === 0) isolatedNodeIds.push(id);
+      if (deg > maxDegree) {
+        maxDegree = deg;
+        hubNodeId = id;
+      }
+    }
+    var hubDegreeCentrality = N > 1 ? (maxDegree / (N - 1)) : 0;
+    var freemanCentralization = 0;
+    if (N >= 3) {
+      var diffSum = 0;
+      for (var fi = 0; fi < N; fi++) diffSum += (maxDegree - degrees[nodes[fi].id]);
+      freemanCentralization = diffSum / ((N - 1) * (N - 2));
+    }
+
+    // 2. Connected Components (BFS)
+    var visited = Object.create(null);
+    var components = [];
+    var giantComponentSize = 0;
+    for (var ci = 0; ci < N; ci++) {
+      var startId = nodes[ci].id;
+      if (visited[startId]) continue;
+      var comp = [];
+      var q = [startId];
+      visited[startId] = true;
+      while (q.length) {
+        var cur = q.shift();
+        comp.push(cur);
+        var nbrs = adj[cur];
+        for (var ni2 = 0; ni2 < nbrs.length; ni2++) {
+          if (!visited[nbrs[ni2]]) {
+            visited[nbrs[ni2]] = true;
+            q.push(nbrs[ni2]);
+          }
+        }
+      }
+      components.push(comp);
+      if (comp.length > giantComponentSize) giantComponentSize = comp.length;
+    }
+    var componentCount = components.length;
+    var isConnected = N > 0 && componentCount === 1;
+
+    // 3. Branching Balance Entropy (normalized Shannon entropy in [0, 1])
+    var branchNodes = nodes.filter(function (nd) { return nd.type === 'branch'; });
+    var branchCounts = [];
+    if (branchNodes.length >= 2) {
+      for (var bi = 0; bi < branchNodes.length; bi++) {
+        var bNode = branchNodes[bi];
+        var itemCount = 0;
+        for (var ii = 0; ii < N; ii++) {
+          if (nodes[ii].type === 'item' && (nodes[ii].category === bNode.label || adj[bNode.id].indexOf(nodes[ii].id) !== -1)) {
+            itemCount++;
+          }
+        }
+        branchCounts.push(itemCount);
+      }
+    }
+    var dist = [];
+    var totalMass = 0;
+    var branchSum = branchCounts.reduce(function (acc, c) { return acc + c; }, 0);
+    if (branchCounts.length >= 2 && branchSum > 0) {
+      dist = branchCounts.slice();
+      totalMass = branchSum;
+    } else if (N >= 2 && sumDegree > 0) {
+      for (var k = 0; k < N; k++) dist.push(degrees[nodes[k].id]);
+      totalMass = sumDegree;
+    }
+    var shannonEntropyBits = 0;
+    var branchingBalanceEntropy = 0;
+    if (dist.length >= 2 && totalMass > 0) {
+      for (var s = 0; s < dist.length; s++) {
+        if (dist[s] > 0) {
+          var p = dist[s] / totalMass;
+          shannonEntropyBits -= p * (Math.log(p) / Math.LN2);
+        }
+      }
+      var maxEntropy = Math.log(dist.length) / Math.LN2;
+      branchingBalanceEntropy = maxEntropy > 0 ? Math.max(0, Math.min(1, shannonEntropyBits / maxEntropy)) : 0;
+    } else if (N === 1) {
+      branchingBalanceEntropy = 1;
+    }
+
+    // 4. Spring-Repulsion Force-Layout Energy (Hooke springs + Coulomb pairwise repulsion)
+    var repulsionEnergy = 0;
+    var eps = 0.05;
+    for (var i1 = 0; i1 < N; i1++) {
+      for (var i2 = i1 + 1; i2 < N; i2++) {
+        var dx = nodes[i1].x - nodes[i2].x;
+        var dy = nodes[i1].y - nodes[i2].y;
+        var distPair = Math.max(eps, Math.sqrt(dx * dx + dy * dy));
+        repulsionEnergy += repulsionK / distPair;
+      }
+    }
+    var springEnergy = 0;
+    for (var se = 0; se < edges.length; se++) {
+      var nA = nodeMap[edges[se].fromId];
+      var nB = nodeMap[edges[se].toId];
+      var sdx = nA.x - nB.x;
+      var sdy = nA.y - nB.y;
+      var r = Math.sqrt(sdx * sdx + sdy * sdy);
+      var stretch = r - restLength;
+      springEnergy += 0.5 * springK * stretch * stretch;
+    }
+    var springRepulsionEnergy = repulsionEnergy + springEnergy;
+
+    return {
+      archetype: archetype,
+      nodeCount: N,
+      edgeCount: edges.length,
+      degrees: degrees,
+      maxDegree: maxDegree,
+      meanDegree: N > 0 ? (sumDegree / N) : 0,
+      hubNodeId: hubNodeId,
+      hubDegreeCentrality: hubDegreeCentrality,
+      freemanCentralization: freemanCentralization,
+      branchCounts: branchCounts,
+      shannonEntropyBits: shannonEntropyBits,
+      branchingBalanceEntropy: branchingBalanceEntropy,
+      componentCount: componentCount,
+      components: components,
+      isConnected: isConnected,
+      isolatedNodeIds: isolatedNodeIds,
+      giantComponentSize: giantComponentSize,
+      repulsionEnergy: repulsionEnergy,
+      springEnergy: springEnergy,
+      springRepulsionEnergy: springRepulsionEnergy,
+      nodes: nodes,
+      edges: edges
+    };
+  }
+
+  function relaxFormLayoutStep(opts) {
+    opts = (opts && typeof opts === 'object') ? opts : {};
+    var topo = analyzeFormGraphTopology(opts);
+    var nodes = topo.nodes.map(function (n) { return Object.assign({}, n); });
+    var edges = topo.edges;
+    var N = nodes.length;
+    if (N < 2) return nodes;
+    var restLength = (typeof opts.restLength === 'number' && isFinite(opts.restLength) && opts.restLength > 0.05) ? opts.restLength : 1.0;
+    var repulsionK = (typeof opts.repulsionK === 'number' && isFinite(opts.repulsionK) && opts.repulsionK >= 0) ? opts.repulsionK : 1.0;
+    var stepSize = (typeof opts.stepSize === 'number' && isFinite(opts.stepSize) && opts.stepSize > 0) ? Math.min(0.25, opts.stepSize) : 0.06;
+    var idxById = Object.create(null);
+    var fx = new Array(N), fy = new Array(N);
+    for (var i = 0; i < N; i++) { idxById[nodes[i].id] = i; fx[i] = 0; fy[i] = 0; }
+    for (var a = 0; a < N; a++) {
+      for (var b = a + 1; b < N; b++) {
+        var dx = nodes[a].x - nodes[b].x;
+        var dy = nodes[a].y - nodes[b].y;
+        var r = Math.max(0.12, Math.sqrt(dx * dx + dy * dy));
+        var f = repulsionK / (r * r);
+        var ux = dx / r, uy = dy / r;
+        fx[a] += ux * f; fy[a] += uy * f;
+        fx[b] -= ux * f; fy[b] -= uy * f;
+      }
+    }
+    for (var e = 0; e < edges.length; e++) {
+      var ia = idxById[edges[e].fromId], ib = idxById[edges[e].toId];
+      if (ia == null || ib == null) continue;
+      var edx = nodes[ib].x - nodes[ia].x;
+      var edy = nodes[ib].y - nodes[ia].y;
+      var er = Math.max(0.05, Math.sqrt(edx * edx + edy * edy));
+      var fs = (er - restLength);
+      var eux = edx / er, euy = edy / er;
+      fx[ia] += eux * fs; fy[ia] += euy * fs;
+      fx[ib] -= eux * fs; fy[ib] -= euy * fs;
+    }
+    for (var k = 0; k < N; k++) {
+      if (nodes[k].type === 'main') continue;
+      var mag = Math.sqrt(fx[k] * fx[k] + fy[k] * fy[k]);
+      var cap = Math.min(0.35, mag * stepSize);
+      if (mag > 1e-6) {
+        nodes[k].x = Math.max(-3.2, Math.min(3.2, nodes[k].x + (fx[k] / mag) * cap));
+        nodes[k].y = Math.max(-2.4, Math.min(2.4, nodes[k].y + (fy[k] / mag) * cap));
+      }
+    }
+    return nodes;
+  }
+
+  function _ffClampedDpr() {
+    var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio))
+      ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _ffIsReducedMotion(propRM) {
+    if (propRM === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+        if (typeof document.querySelector === 'function' && document.querySelector('.reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq && mq.matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _ffStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName) : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000', canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff', muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00', buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#00ff00',
+        hub: '#ffff00', branch: '#00ffff', leaf: '#00ff00', edge: '#ffffff', grid: '#333333'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#0f172a', canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc', muted: (p && p.muted) || '#94a3b8',
+        border: (p && p.border) || '#334155', buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        hub: '#fbbf24', branch: '#a78bfa', leaf: '#38bdf8', edge: 'rgba(148,163,184,0.55)', grid: '#1e293b'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#f8fafc', canvas: (p && p.canvas) || '#ffffff',
+      ink: (p && p.ink) || '#0f172a', muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1', buttonBg: (p && p.buttonBg) || '#f1f5f9',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      hub: '#b45309', branch: '#6d28d9', leaf: '#0284c7', edge: '#64748b', grid: '#e2e8f0'
+    };
+  }
+
+  function FreeFormsTopologyCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var propRM = !!(props && props.reduceMotion);
+    var pal = _ffStemPalette(isDark, isContrast);
+
+    var stPreset = React.useState('balanced_orbit'); var presetId = stPreset[0], setPresetId = stPreset[1];
+    var stNodes = React.useState(function () { return FF_TOPOLOGY_PRESETS[0].nodes.map(function (n) { return Object.assign({}, n); }); });
+    var simNodes = stNodes[0], setSimNodes = stNodes[1];
+    var stEdges = React.useState(function () { return FF_TOPOLOGY_PRESETS[0].edges.slice(); });
+    var simEdges = stEdges[0], setSimEdges = stEdges[1];
+    var stArch = React.useState(FF_TOPOLOGY_PRESETS[0].archetype); var arch = stArch[0], setArch = stArch[1];
+    var stRest = React.useState(1.1); var restLength = stRest[0], setRestLength = stRest[1];
+    var stRep = React.useState(1.0); var repulsionK = stRep[0], setRepulsionK = stRep[1];
+    var stBoxW = React.useState(520); var boxW = stBoxW[0], setBoxW = stBoxW[1];
+    var stDesc = React.useState(''); var gaDesc = stDesc[0], setGaDesc = stDesc[1];
+    var stStep = React.useState(0); var stepIdx = stStep[0], setStepIdx = stStep[1];
+    var stPlay = React.useState(false); var isSonifying = stPlay[0], setIsSonifying = stPlay[1];
+    var stAnim = React.useState(false); var animating = stAnim[0], setAnimating = stAnim[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var liveFromDoc = !!(props && props.doc && Array.isArray(props.doc.groups) && props.doc.groups.some(function (g) { return g && g.items && g.items.length > 0; }));
+    var activeInput = (presetId === 'live' && liveFromDoc)
+      ? { doc: props.doc, archetype: props.doc.scaffold || 'free', restLength: restLength, repulsionK: repulsionK }
+      : { nodes: simNodes, edges: simEdges, archetype: arch, restLength: restLength, repulsionK: repulsionK };
+    var topo = analyzeFormGraphTopology(activeInput);
+
+    var gaSamples = topo.nodes.map(function (n) {
+      return { x: Number(n.x.toFixed(2)), y: Number(n.y.toFixed(2)), label: n.label + ' (deg ' + (topo.degrees[n.id] || 0) + ')' };
+    });
+
+    React.useEffect(function () {
+      var el = wrapRef.current;
+      if (!el) return undefined;
+      var measure = function () {
+        var w = el.clientWidth || 520;
+        setBoxW(Math.max(260, Math.min(820, Math.round(w))));
+      };
+      measure();
+      var RO = (typeof ResizeObserver === 'function')
+        ? ResizeObserver
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? window.ResizeObserver : null);
+      if (RO) {
+        var ro = new RO(measure);
+        ro.observe(el);
+        return function () { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function () { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function () {
+      if (!animating) return undefined;
+      if (_ffIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+        setSimNodes(function (prev) { return relaxFormLayoutStep({ nodes: prev, edges: simEdges, restLength: restLength, repulsionK: repulsionK, stepSize: 0.14 }); });
+        setAnimating(false);
+        return undefined;
+      }
+      var rafId = null;
+      var frames = 0;
+      var tick = function () {
+        if (_ffIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+          setAnimating(false);
+          return;
+        }
+        frames += 1;
+        setSimNodes(function (prev) { return relaxFormLayoutStep({ nodes: prev, edges: simEdges, restLength: restLength, repulsionK: repulsionK, stepSize: 0.06 }); });
+        if (frames < 18) rafId = window.requestAnimationFrame(tick);
+        else setAnimating(false);
+      };
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setAnimating(false);
+      }
+      return function () {
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+      };
+    }, [animating, propRM, simEdges, restLength, repulsionK]);
+
+    React.useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, boxW);
+      var cssH = 240;
+      var dpr = _ffClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var cx = cssW * 0.5;
+      var cy = cssH * 0.52;
+      var scale = Math.min(cssW * 0.16, cssH * 0.21);
+      var toX = function (x) { return cx + x * scale; };
+      var toY = function (y) { return cy + y * scale; };
+
+      // Concentric topology rings
+      ctx2.strokeStyle = pal.grid;
+      ctx2.lineWidth = 1;
+      [1.0, 2.0].forEach(function (rr) {
+        ctx2.beginPath();
+        ctx2.arc(cx, cy, rr * scale, 0, Math.PI * 2);
+        ctx2.stroke();
+      });
+
+      var byId = Object.create(null);
+      topo.nodes.forEach(function (nd) { byId[nd.id] = nd; });
+
+      // Edges
+      ctx2.strokeStyle = pal.edge;
+      ctx2.lineWidth = 1.8;
+      topo.edges.forEach(function (e) {
+        var a = byId[e.fromId], b = byId[e.toId];
+        if (!a || !b) return;
+        ctx2.beginPath();
+        if (typeof ctx2.moveTo === 'function') ctx2.moveTo(toX(a.x), toY(a.y));
+        if (typeof ctx2.lineTo === 'function') ctx2.lineTo(toX(b.x), toY(b.y));
+        ctx2.stroke();
+      });
+
+      // Nodes
+      topo.nodes.forEach(function (nd, idx) {
+        var isHub = nd.id === topo.hubNodeId;
+        var col = isHub ? pal.hub : (nd.type === 'branch' ? pal.branch : pal.leaf);
+        var rad = isHub ? 8.5 : (nd.type === 'branch' ? 6.8 : 5.2);
+        var px = toX(nd.x), py = toY(nd.y);
+        ctx2.fillStyle = col;
+        ctx2.beginPath();
+        ctx2.arc(px, py, rad, 0, Math.PI * 2);
+        if (typeof ctx2.fill === 'function') ctx2.fill();
+        if (idx === (stepIdx % Math.max(1, topo.nodes.length))) {
+          ctx2.strokeStyle = pal.ink;
+          ctx2.lineWidth = 2;
+          ctx2.beginPath();
+          ctx2.arc(px, py, rad + 4, 0, Math.PI * 2);
+          ctx2.stroke();
+        }
+      });
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Entropy ' + (topo.branchingBalanceEntropy * 100).toFixed(0) + '% \u00B7 Hub C_D ' + topo.hubDegreeCentrality.toFixed(2) + ' \u00B7 Components: ' + topo.componentCount + ' \u00B7 Energy ' + topo.springRepulsionEnergy.toFixed(2), 16, 18);
+      }
+    }, [boxW, topo, stepIdx, isDark, isContrast]);
+
+    var getGA = function () {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    };
+    var handleDescribe = function () {
+      var ga = getGA();
+      var summary = 'Concept graph (' + topo.archetype + '): ' + topo.nodeCount + ' nodes, ' + topo.edgeCount + ' edges, balance entropy ' + (topo.branchingBalanceEntropy * 100).toFixed(1) + '%, hub centrality ' + topo.hubDegreeCentrality.toFixed(2) + ', ' + topo.componentCount + ' component(s), force energy ' + topo.springRepulsionEnergy.toFixed(2) + '.';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var r = ga.describeGraph(gaSamples, { name: 'Free Forms topology graph', xLabel: 'x', yLabel: 'y' });
+        if (r && r.text) summary = r.text + ' ' + summary;
+      }
+      setGaDesc(summary);
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
+      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
+    };
+    var handleSonify = function () {
+      var ga = getGA();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaDesc('Audio sonification helper unavailable in this environment.');
+        return;
+      }
+      if (isSonifying && typeof ga.stop === 'function') {
+        ga.stop();
+        setIsSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaSamples, { name: 'Free Forms topology' });
+      ga.playPlan(plan, { key: 'freeforms-topology' });
+      setIsSonifying(true);
+    };
+    var handleStepKeyDown = function (e) {
+      var ga = getGA();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaSamples,
+          index: stepIdx,
+          onMove: function (nextIdx) {
+            setStepIdx(nextIdx);
+            var pt = gaSamples[nextIdx];
+            var msg = pt && typeof ga.pointText === 'function' ? ga.pointText(pt) : ('Node ' + (nextIdx + 1));
+            setGaDesc(msg);
+            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
+          }
+        });
+      }
+    };
+
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        border: '1px solid ' + (active ? pal.branch : pal.border),
+        background: active ? (isContrast ? '#000000' : 'rgba(139,92,246,0.22)') : pal.buttonBg,
+        color: pal.buttonText,
+        fontWeight: 700,
+        fontSize: 12,
+        cursor: 'pointer'
+      };
+    };
+
+    var applyPreset = function (p) {
+      setPresetId(p.id);
+      setArch(p.archetype);
+      setSimNodes(p.nodes.map(function (n) { return Object.assign({}, n); }));
+      setSimEdges(p.edges.slice());
+      setAnimating(false);
+    };
+
+    return h('section', {
+      'data-freeforms-topology-lab': 'true',
+      'aria-labelledby': 'ff-topology-heading',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 14,
+        padding: 14,
+        marginTop: 12
+      }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+        h('div', null,
+          h('h3', { id: 'ff-topology-heading', style: { margin: 0, fontSize: 15, fontWeight: 800, color: pal.ink } },
+            'Concept-Map Graph Topology & Balance Preview'),
+          h('p', { id: 'ff-topology-caption', style: { margin: '2px 0 0', fontSize: 12, color: pal.muted } },
+            'Balance Entropy ' + (topo.branchingBalanceEntropy * 100).toFixed(0) + '% \u00B7 Hub Centrality ' + topo.hubDegreeCentrality.toFixed(2) + ' \u00B7 ' + (topo.isConnected ? 'Connected (1 component)' : (topo.componentCount + ' components')) + ' \u00B7 Force Energy ' + topo.springRepulsionEnergy.toFixed(2))
+        ),
+        h('button', {
+          type: 'button',
+          'data-ff-relax-btn': 'true',
+          style: btnStyle(animating),
+          onClick: function () { setAnimating(true); }
+        }, 'Relax Force Layout \u2192')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': 'ff-topology-heading',
+          'aria-describedby': 'ff-topology-caption',
+          'data-freeforms-topology-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 240 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        liveFromDoc ? h('button', {
+          type: 'button',
+          'aria-pressed': presetId === 'live' ? 'true' : 'false',
+          style: btnStyle(presetId === 'live'),
+          onClick: function () { setPresetId('live'); setAnimating(false); }
+        }, 'My Live Composition') : null,
+        FF_TOPOLOGY_PRESETS.map(function (p) {
+          return h('button', {
+            key: p.id,
+            type: 'button',
+            'data-ff-topo-preset': p.id,
+            'aria-pressed': presetId === p.id ? 'true' : 'false',
+            style: btnStyle(presetId === p.id),
+            onClick: function () { applyPreset(p); }
+          }, p.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: 'ff-rest-length', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Spring Rest Length L\u2080 = ' + restLength.toFixed(2)),
+          h('input', {
+            id: 'ff-rest-length', type: 'range', min: 0.5, max: 2.0, step: 0.1, value: restLength,
+            style: { width: '100%' },
+            onChange: function (e) { setRestLength(Number(e.target.value)); }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'ff-repulsion-k', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Repulsion Strength k_r = ' + repulsionK.toFixed(2)),
+          h('input', {
+            id: 'ff-repulsion-k', type: 'range', min: 0.2, max: 2.5, step: 0.1, value: repulsionK,
+            style: { width: '100%' },
+            onChange: function (e) { setRepulsionK(Number(e.target.value)); }
+          })
+        )
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-ff-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Graph'),
+        h('button', { type: 'button', 'data-ff-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Topology'),
+        h('button', {
+          type: 'button',
+          'data-ff-ga-step': 'true',
+          style: btnStyle(false),
+          onKeyDown: handleStepKeyDown,
+          onClick: function () {
+            var next = (stepIdx + 1) % Math.max(1, gaSamples.length);
+            setStepIdx(next);
+            var pt = gaSamples[next];
+            if (pt) setGaDesc('Stepped to ' + pt.label + ' at (' + pt.x + ', ' + pt.y + ')');
+          }
+        }, 'Step Nodes (Arrows)')
+      ),
+      gaDesc ? h('p', { 'data-ff-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
+    );
+  }
+
+  var _FREEFORMS_PURE_EXPORT = Object.freeze({
+    analyzeFormGraphTopology: analyzeFormGraphTopology,
+    relaxFormLayoutStep: relaxFormLayoutStep,
+    FreeFormsTopologyCanvas: FreeFormsTopologyCanvas,
+    TOPOLOGY_PRESETS: FF_TOPOLOGY_PRESETS
+  });
+  try { window.__alloFreeFormsPure = _FREEFORMS_PURE_EXPORT; } catch (_) {}
+
   window.StemLab.ffPure = {
     FF_SCAFFOLDS: FF_SCAFFOLDS,
     ffScaffold: ffScaffold,
@@ -486,12 +1193,15 @@ window.StemLab = window.StemLab || {
     ffParseAssessment: ffParseAssessment,
     ffDocFromGenerated: ffDocFromGenerated,
     ffBuildChallenge: ffBuildChallenge,
-    ffBuildPrintableHtml: ffBuildPrintableHtml
+    ffBuildPrintableHtml: ffBuildPrintableHtml,
+    analyzeFormGraphTopology: analyzeFormGraphTopology
   };
 
   // ═══ TOOL REGISTRATION ═══════════════════════════════════════════════
 
   window.StemLab.registerTool('freeForms', {
+    themeMode: 'native',
+    _engine: _FREEFORMS_PURE_EXPORT,
     icon: '\uD83E\uDDFE', label: 'Free Forms',
     desc: 'Build your own World of Forms: fill an archetypal 3D structure (Venn, story mountain, fishbone…) with your OWN ideas, sculpt them, and get AI coaching on the whole composition.',
     color: 'violet', category: 'creative',
@@ -535,6 +1245,8 @@ window.StemLab = window.StemLab || {
       var addToast = ctx.addToast;
       var awardXP = ctx.awardXP;
       var announceToSR = ctx.announceToSR || announce;
+      var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
+      var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
 
       return (function() {
 
@@ -1572,7 +2284,8 @@ window.StemLab = window.StemLab || {
                   )
                 ));
               })
-            )
+            ),
+            h(FreeFormsTopologyCanvas, { React: React, doc: doc, isDark: isDark, isContrast: isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), announceToSR: announceToSR })
           )
         );
       }
@@ -1821,6 +2534,7 @@ window.StemLab = window.StemLab || {
         h('div', { className: 'mt-2.5 px-3 py-2 rounded-xl bg-slate-900/75 border border-slate-700/80 text-xs text-slate-300 flex flex-wrap items-center gap-x-4 gap-y-1' },
           h('span', null, '🖱️ ' + t('stem.freeforms.stage_hint', 'In the space: drag an idea to place it · drag the background to orbit · scroll to zoom · [ and ] move a selected idea between groups.'))
         ),
+        h(FreeFormsTopologyCanvas, { React: React, doc: doc, isDark: isDark, isContrast: isContrast, reduceMotion: !!(ctx && ctx.reduceMotion), announceToSR: announceToSR }),
         // assessment cards (hidden during recall so the coach can't spoil answers)
         (!inChallenge && doc.assessment) ? h('div', { className: 'mt-3 space-y-2', 'aria-label': t('stem.freeforms.coach_heading', 'Coaching feedback') },
           h('div', { className: 'flex flex-wrap items-center justify-between gap-2 px-1' },

@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "ኣብ መወዳእታ -{rime} ኣተኵር — ናይ ሓደ ቤተሰብ ቃላት እዚ ሓደ ናይ መወዳእታ ድምጺ ይካፈሉ።",
     "take_home_player_word_families_di_sound_cue": "ቅድሚ ምምራጽካ ናይ መወዳእታ ድምጺ ነፍሲ ወከፍ ቃል ስማዕ።",
     "take_home_player_word_scramble_slow": "ቀስ ኢልካ ስማዕ",
-    "take_home_player_word_scramble_di_retry": "ቀጠልያ ሳጹናት ኣብ ቅኑዕ ቦታ ኣለዉ። ነቶም ዝተረፉ ፊደላት ንምቕማጥ ነቲ ቃል ቀስ ኢልካ በሎ።"
+    "take_home_player_word_scramble_di_retry": "ቀጠልያ ሳጹናት ኣብ ቅኑዕ ቦታ ኣለዉ። ነቶም ዝተረፉ ፊደላት ንምቕማጥ ነቲ ቃል ቀስ ኢልካ በሎ።",
+    "live_pace_region_aria": "ምምራሕ ፍጥነት ነጥብታት ቀጥታዊ ክፍለ-ግዜ",
+    "live_pace_on": "ብመምህር ዝምራሕ: ንጡፍ",
+    "live_pace_start": "ክፍሊ ብሓባር ምራሕ",
+    "live_pace_hint": "ንኹሎም ዝተራኸቡ ተምሃሮ ኣብ ሓደ ናይ ድምጺ ቃላት ነጥቢ ሓዞም።",
+    "live_pace_prev_aria": "ዝሓለፈ ዝተመርሐ ነጥቢ",
+    "live_pace_select_aria": "ንክፍሊ ናብ ነጥቢ ቃል ዘልል",
+    "live_pace_next_aria": "ዝቐጸለ ዝተመርሐ ነጥቢ",
+    "live_pace_answered": "ተመሊሱ",
+    "live_pace_synced": "ምስ ክፍሊ ተወሃሂዱ",
+    "live_pace_release": "ናብ ርእሰ-ፍጥነት ልቐቕ",
+    "live_pace_released": "ክፍሊ ናብ ርእሰ-ፍጥነት ልምምድ ተለቒቑ።",
+    "live_pace_announced": "ክፍሊ ናብ ነጥቢ {n} ካብ {total} ተመሪሑ",
+    "live_pace_reveal": "ብሓባር ኣርኢ",
+    "live_pace_revealed": "ንክፍሊ ተራእዩ",
+    "live_pace_revealed_short": "ተራእዩ",
+    "live_pace_revealed_announced": "መልሲ ንክፍሊ ተራእዩ: {word}",
+    "live_pace_hidden_announced": "መልሲ ኣብ ስክሪን ተምሃሮ ተሓቢኡ።",
+    "present_pace_on": "ምምራሕ ክፍሊ: ንጡፍ",
+    "present_pace_start": "ክፍሊ ምስ ሰሌዳ ምራሕ",
+    "student_paced_waiting": "ጽቡቕ ስራሕ! መምህርካ ዝቐጸለ ነጥቢ ክሳብ ዘርኢ ተጸበ…",
+    "student_paced_following": "ንመምህርካ ትስዕብ ኣለኻ · ነጥቢ {n} ካብ {total}",
+    "student_paced_following_short": "ንመምህርካ ትስዕብ ኣለኻ",
+    "student_paced_moved": "መምህር ኣብ {activity} ናብ ነጥቢ {n} ካብ {total} ሓሊፉ",
+    "student_paced_moved_short": "መምህር ናብ ዝቐጸለ ነጥቢ ሓሊፉ",
+    "student_paced_check_together": "ብሓባር ኣረጋግጽ",
+    "student_paced_check_together_aria": "መልሲ ምስ መምህርካ ብሓባር ኣረጋግጽ",
+    "student_paced_revealed_sr": "መምህር መልሲ ኣርእዩ: {word}",
+    "student_paced_revealed_sr_short": "ብሓባር ንምርግጋጽ መምህር መልሲ ኣርእዩ።"
   },
   "common": {
     "audio_device_voice_no_file": "ድምጺ መሳርሒ ብዓውታ የንብብ እዩ፣ ግን ከም ፋይል ክዕቀብ ኣይክእልን። ድምጺ ንምውራድ፡ ኣብ ስርዓታት ኣዘንታዊ ናይ ደበና ድምጺ ወይ ከባቢያዊ ድምጺ ምረጹ።",
@@ -11264,7 +11292,9 @@
     "simplified_reader_load_failed": "መንበቢ ዝተመጣጠነ ጽሑፍ ክጽዓን ኣይከኣለን።",
     "video_transcript": "ጽሑፍ ቪድዮ",
     "home": "መበገሲ",
-    "more": "ተወሳኺ"
+    "more": "ተወሳኺ",
+    "focus_mode": "ኩነታት ትኩረት",
+    "focus": "ትኩረት"
   },
   "meta": {
     "engagement_ideas": "ተሳትፎ Ideas",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "ናይ ቀረባ ውጽኢታት ተጸሪዮም ኣለዉ። ናይ ኦዲት ካሻት፡ ምዕባለ ጉጅለን ገጽን፡ ከምኡውን ዝወጹ ፋይላት ዝተፈላለዩ እዮም።",
     "remediation_recent_clear_failed": "ገለ ናይ ቀረባ ውጽኢታት ክእለዩ ኣይተኻእሉን። ፍቓድ መኽዘን መርምር እሞ እንደገና ፈትን።",
     "remediation_recent_deleted": "እዚ ውጽኢት ካብ ናይ ቀረባ ስራሕ ተኣልዩ ኣሎ።",
-    "remediation_no_recovery_download": "\"እዚ ታብ ጥራይ\" ክፉት እዩ። ዝኾነ መመለሲ ፋይል ኣይተራገፈን። እንደገና ንምፍታን ነቲ ታብ ክፉት ሓዞ።"
+    "remediation_no_recovery_download": "\"እዚ ታብ ጥራይ\" ክፉት እዩ። ዝኾነ መመለሲ ፋይል ኣይተራገፈን። እንደገና ንምፍታን ነቲ ታብ ክፉት ሓዞ።",
+    "pop_up_blocked_downloaded": "ፖፕ-ኣፕ ተዓጊቱ — ከፊትካ ክትሓትሞ batch-remediation-dashboard.html ወሪዱ ኣሎ።"
   },
   "large_file": {
     "modal_title": "ኣእቱ Large ድምጺ ፋይል",
@@ -12920,7 +12951,23 @@
     "voice_diagnostics_copy_failed": "ምርመራ ክቕዳሕ ኣይከኣለን።",
     "voice_diagnostics_copy": "ምርመራ ቅዳሕ",
     "personal_ai_available": "ብሕታዊ AI ኣሎ",
-    "ai_tools_off": "መሳርሒታት AI ዕጹው"
+    "ai_tools_off": "መሳርሒታት AI ዕጹው",
+    "quick_jump": "ቅልጡፍ ምዝላል",
+    "audio_cache_cleared": "ግዝያዊ መኽዘን ምጽዋት ድምጺ ጸርዩ። ዝተቐመጡ ክሊፓት ትምህርትን ዝወረዱ ድምጽታትን ተዓቂቦም።",
+    "audio_cache_already_clear": "ሕጂ ንጡፍ ግዝያዊ መኽዘን ምጽዋት ድምጺ የለን።",
+    "audio_cache_ready": "ድሉው",
+    "audio_cache_saved": "ኣብ መሳርሒ ተቐሚጡ",
+    "audio_cache_not_downloaded": "ኣይወረደን",
+    "audio_cache_title": "ካብ መስመር ወጻኢ ድምጽታትን ዝተቐመጠ ድምጽን",
+    "audio_cache_lesson_clips": "ዝተቐመጡ ክሊፓት ትምህርቲ",
+    "audio_cache_none": "ክሳብ ሕጂ የለን",
+    "audio_cache_fast_voice": "ቅልጡፍ ድምጺ",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "ድምጽታት Piper",
+    "audio_cache_saved_short": "ተቐሚጡ",
+    "audio_cache_whisper": "ኣታዊ Whisper",
+    "audio_cache_storage": "መኽዘን መርበብ",
+    "audio_cache_clear_buffer": "ግዝያዊ መኽዘን ምጽዋት ኣጽሪ"
   },
   "translate": {
     "target_label": "ናብዚ ቋንቋ ተርጉም",
@@ -19065,7 +19112,12 @@
     "live_need_two_sections_four_cards": "ንጥፈት ተማሃሮ ቅድሚ ምጅማርካ ኣብ እንተወሓደ ክልተ ክፋላት ብጠቕላላ ኣርባዕተ ካርድታት ንጥፈት ወስኽ።",
     "live_open_and_save": "ንጥፈት ተማሃሮኡ ቅድሚ ምጅማርካ ነቲ ስእላዊ መወደቢ ክፈት እሞ ዓቅቦ።",
     "live_open_diagram_reflection": "ኣስተንትኖኡ ቅድሚ ምጅማርካ ምሉእ ስእላዊ መግለጺ ክፈት።",
-    "live_unsupported": "ዘይተደገፈ ንጥፈት ስእላዊ መወደቢ።"
+    "live_unsupported": "ዘይተደገፈ ንጥፈት ስእላዊ መወደቢ።",
+    "add_step": "ስጉምቲ ወስኽ",
+    "flow_empty_hint": "ቀዳማይ ስጉምቲ ብምውሳኽ ናይ ዋሕዚ ሰሌዳኻ ምህናጽ ጀምር።",
+    "remove_step": "ስጉምቲ ኣልግስ",
+    "remove_detail": "ዝርዝር ኣልግስ",
+    "add_detail": "ዝርዝር ወስኽ"
   },
   "visuals": {
     "title": "ምርኢት ደገፍ",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "ካብዚ ስእሊ ጽሑፍ/ስም ኣወግድ",
       "refine_placeholder": "ንኣብነት፦ ዝያዳ ዘደስት ግበሮ",
       "remove_image_aria": "ስእሊ ኣወግድ ን",
-      "upload_image_title": "ካብ መሳርሒ ስእሊ ስቐል"
+      "upload_image_title": "ካብ መሳርሒ ስእሊ ስቐል",
+      "read_error": "ፋይል ስእሊ ክንበብ ኣይተኻእለን።"
     },
     "progression_label_default": "ተኸታታሊ ቅደም ተኸተል",
     "order_by": "ስርዓት፡",
@@ -27781,7 +27834,8 @@
     "resource_default": "ምንጪ",
     "assign_student_group_aria": "ጉጅለ መድብ ን",
     "student_offline": "ተቛሪጹ:",
-    "student_online": "ተራኺቡ:"
+    "student_online": "ተራኺቡ:",
+    "group_fallback": "ጉጅለ"
   },
   "roster": {
     "title": "ክፍሊ Roster መፍትሕ",
@@ -31317,7 +31371,8 @@
     "offline_note_placeholder": "ቀንዲ ዝረኸብካዮ ሓሳብ ጽሓፍ እሞ ዝርዝር [¶1] ጥቐስ...",
     "source_passage_aria": "ምንጪ ቁራጽ ትምህርቲ",
     "teachback_panel_aria": "መሊስካ ምግላጽ ምርመራ ብቕዓት",
-    "teachback_placeholder": "ብናተይ ቃላት፣ እዚ ዝሰርሓሉ ምኽንያት..."
+    "teachback_placeholder": "ብናተይ ቃላት፣ እዚ ዝሰርሓሉ ምኽንያት...",
+    "teachback_input_label": "ነቲ ቀንዲ ሓሳብ ብናትካ ቃላት ግለጽ"
   },
   "hints": {
     "title": "ሓገዝ ምልክት & Ideas",
@@ -32198,7 +32253,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "ነዚ ስጉምቲ ንምጥቃም ዓመት ወፍሪ ጀምር።",
+      "steward_decision_insufficient": "ዝተረፈ እኹል ሰዓታት ሓልዮት የለን።",
+      "steward_decision_choose_component": "ብቑዕ ክፋል መፋሰሲ ማይ ምረጽ።",
+      "steward_decision_after_actions": "ድሕሪ ስጉምትታትካ",
+      "steward_decision_routine": "ልሙድ ዓመታዊ ለውጢ",
+      "steward_decision_event": "ዓመታዊ ፍጻመ",
+      "steward_decision_difficulty": "ምትዕርራይ ጽንካረ",
+      "steward_decision_connected": "ዝተኣሳሰሩ ጽልዋታት መፋሰሲ ማይ"
     },
     "optics": {
       "optics_lab": "ላብራቶሪ ኦፕቲክስ"
@@ -32331,6 +32394,9 @@
       "finish": "ተረዲኡኒ!",
       "replay": "ምኽርታት",
       "replay_aria": "ምምሃሪ ኣርኢ"
+    },
+    "timeline": {
+      "blurb": "ንባብ ለጥፍ — ወረቐት ታሪኽ፡ ናይ ህይወት ታሪኽ፡ ወይ ታሪኽ ስነ-ፍልጠታዊ ምርኻብ — AI ዕለት ዘለዎም ፍጻመታት ረኺቡ ብስጉምቲ ብስጉምቲ ክትሓልፎ እትኽእል መስተጋብራዊ መስመር ግዜ ገይሩ የቐምጦም። ጽዑቕ ጽሑፍ ናብ ንጹር ቅደም ተኸተል ንምቕያር ብሉጽ።"
     }
   },
   "glossary_health": {
@@ -47093,7 +47159,27 @@
     "clear_student_signal": "ምልክት ካብ {name} ደምስስ",
     "session_count": "ተማሃሮ ኣብ ክፍለ ግዜ፦ {count}",
     "synced_seconds": "ናይ መወዳእታ ምውህሃድ፦ ቅድሚ {count} ካልኢት",
-    "synced_minutes": "ናይ መወዳእታ ምውህሃድ፦ ቅድሚ {count} ደቒቕ"
+    "synced_minutes": "ናይ መወዳእታ ምውህሃድ፦ ቅድሚ {count} ደቒቕ",
+    "code_copied": "ኮድ ክፍለ-ግዜ ተቐዲሑ:",
+    "copy_code_aria": "ኮድ ክፍለ-ግዜ ቅዳሕ",
+    "copy_code_title": "ንቀጥታዊ ሰሌዳ ከይዓጸኻ ኮድ ክፍለ-ግዜ ቅዳሕ",
+    "connection_qr": "ርክብን QRን",
+    "resume_screens_title": "ስክሪናት ተምሃሮ ቀጽል",
+    "eyes_up_title": "ስክሪናት ተምሃሮ ብመጠንቀቕታ ኣዒንቲ ንላዕሊ ጠጠው ኣብል",
+    "unlock_room_title": "ሓደስቲ ተምሃሮ ክጽንበሩ ፍቐድ",
+    "lock_room_title": "ሓደስቲ ተምሃሮ ከይጽንበሩ ክፍሊ ዕጾ",
+    "room_locked": "ተዓጽዩ",
+    "lock_room": "ክፍሊ ዕጾ",
+    "hand_chime_on_title": "ተምሃራይ ኢዱ ምስ ዘልዕል ልኡም ድምጺ ይስማዕ",
+    "hand_chime_off_title": "ተምሃራይ ኢዱ ምስ ዘልዕል ልኡም ድምጺ ወልዕ",
+    "hand_chime": "ድምጺ ምልዓል ኢድ",
+    "forget_student_title": "ዝተቋረጸ ተምሃራይ ካብ ዝርዝር ረስዕ",
+    "remove_student_title": "ተምሃራይ ካብዚ ቀጥታዊ ክፍለ-ግዜ ኣልግስ",
+    "forget_student": "ረስዕ",
+    "remove_student": "ኣልግስ",
+    "ws_paced_active": "ድምጺ ቃላት ብመምህር ዝምራሕ",
+    "item_label": "ነጥቢ",
+    "open_word_sounds": "ድምጺ ቃላት ክፈት"
   },
   "live_lesson": {
     "activity_pulse": "ቅጽበታዊ ኩነታት ንጥፈት",
@@ -47246,7 +47332,16 @@
       "send_needs_time": "ግዜ ናብ ዘድልዮም ተማሃሮ ስደድ ({count})",
       "groups_active_summary": "{count} ጉጅለታት ንጡፋት እየን",
       "saved_presets_count": "{count} ዝተዓቀቡ ቅድመ-ምድላዋት"
-    }
+    },
+    "debrief_saved_html": "ውሕስነት ብሕታውነት ዝሓለወ መደምደምታ ክፍሊ HTML ተቐሚጡ።",
+    "debrief_save_failed": "ነቲ መደምደምታ ክፍሊ HTML ምዕቃብ ኣይተኻእለን።",
+    "debrief_copied": "ውሕስነት ብሕታውነት ዝሓለወ ጽማቕ መደምደምታ ክፍሊ ተቐዲሑ።",
+    "debrief_copy_failed": "ነቲ ጽማቕ መደምደምታ ክፍሊ ምቕዳሕ ኣይተኻእለን።",
+    "spoken_walkthrough": "ቅድመ-ርእይቶ ብድምጺ ዝግበር መምርሒ (ብሕታዊ)",
+    "save_debrief_html_aria": "ውሕስነት ብሕታውነት ዝሓለወ መደምደምታ ክፍሊ HTML ኣቐምጥ",
+    "save_debrief_html": "📄 መደምደምታ HTML ኣቐምጥ",
+    "copy_debrief_aria": "ውሕስነት ብሕታውነት ዝሓለወ ጽማቕ መደምደምታ ክፍሊ ቅዳሕ",
+    "copy_debrief": "📋 መደምደምታ ቅዳሕ"
   },
   "live_signals": {
     "button": "✋ ምልክት",
@@ -47389,7 +47484,9 @@
     "results": "ውጽኢታት",
     "run": "ምፍታሽ መድረኽ ኣካይድ",
     "storage_probe": "መኽዘን መሳርሒ ፈትን",
-    "storage_probe_hint": "መኽዘን መሳርሒ ፈትን እዚ መርበብ ሓበሬታ ዳታ ክዕቅብ ዝኽእል እንተኾይኑ ጥራይ ይፍትሽ። ዝተዓቀቡ ጥቕላላት ጸጋኻ ንምርኣይ፣ ንምምላስ ወይ ንምድምሳስ ኣብ ላዕሊ ዘሎ ከባብያዊ መኽዘንን ዝወርዱን ተጠቐም።"
+    "storage_probe_hint": "መኽዘን መሳርሒ ፈትን እዚ መርበብ ሓበሬታ ዳታ ክዕቅብ ዝኽእል እንተኾይኑ ጥራይ ይፍትሽ። ዝተዓቀቡ ጥቕላላት ጸጋኻ ንምርኣይ፣ ንምምላስ ወይ ንምድምሳስ ኣብ ላዕሊ ዘሎ ከባብያዊ መኽዘንን ዝወርዱን ተጠቐም።",
+    "copied": "ተቐዲሑ",
+    "copy_failed": "ምቕዳሕ ኣይተዓወተን"
   },
   "ptour": {
     "altformats_text": "እቲ ሓደ ተበጻሒ ትሕዝቶ ከም ንብረይል-ድሉው ጽሑፍ፣ ንኢ-ሪደራት EPUB፣ ተራ ጽሑፍን ማርክዳውንን።\n**ስለምንታይ ኣገዳሲ እዩ:** ተበጻሕነት ሓደ ቅርጺ ጥራይ ኣይኮነን — ትሑት ራእይ ዘለዎ ተማሃራይ ዝፈስስ ጽሑፍ EPUB ክደሊ ይኽእል፣ ተርጓሚ ብረይል ኣውራጃኻ ድማ ከም መጀመሪ ነቲ ንብረይል-ድሉው ፋይል ይደሊ። እዚ እቲ ዑደት እዩ — መጠወቒ ? ኣብ ዝኾነ ቦታ ንነፍሲ ወከፍ መጠወቒ ሓገዝ ይህብ።",
@@ -48822,7 +48919,11 @@
     "owner_admin_token_placeholder": "ቶከን ኣመሓዳሪ ካብ ባህርያት ኣፕስ ስክሪፕት",
     "owner_token_setup": "ካብ ቅጥዕታት ፕሮጀክት > ባህርያት ስክሪፕት ቶከን ኣመሓዳሪ ናብቲ ኣብ ታሕቲ ዘሎ ቦታ ቶከን ኣመሓዳሪ ቅዳሕ። ብብሕቲ ዓቅቦ። ህዝባዊ ሕቶታት መርበብ ቶከን ክፈጥሩ ኣይክእሉን።",
     "update_v30_fixes": "ንምዕራያት ድሕነትን ብሕትውናን ናብ v33 ኣሐድስ: ዝተረረ ምርመራ ምእታው፣ ኣብ ዕለት ምድምሳሶም ዝጽረጉ ምዝገባን ድምጽታት ርኽበት ግዜን፣ ከምኡውን ናይ ብሕቲ ኣድራሻታት መርበብ ዝነጽግ ኣንባቢ ገጽ። ዘለዉ ቶከናት፣ ፋይላት ድራይቭን ሓበሬታ ክፍልን ይዕቀቡ። ነቲ ቀደም ዝነበረ URL ኣገልግሎት ዓቅብ:",
-    "pack_shared": "መምህርካ {count} ጸጋታት ኣካፊሉ ኣሎ — ኣብ ጥቕላልካ ዳህስሶም።"
+    "pack_shared": "መምህርካ {count} ጸጋታት ኣካፊሉ ኣሎ — ኣብ ጥቕላልካ ዳህስሶም።",
+    "forget_student_title": "ካብ ዝርዝር ረስዕ",
+    "remove_student_title": "ካብ ቀጥታዊ ክፍለ-ግዜ ኣልግስ",
+    "forget_student": "ረስዕ",
+    "remove_student": "ኣልግስ"
   },
   "standards_finder": {
     "ambiguous_framework": "ብዙሓት ልክዕ ምስምማዓት። ነቲ ዝተሓስበ መቓን ምረጽ።",

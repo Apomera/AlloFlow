@@ -11403,7 +11403,34 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   function makeViewer(cfg) {
     var mk = window.StemLab && window.StemLab.makeBayViewer;
     if (!mk) { console.warn('[AutoRepair] host viewer shell unavailable — 3D disabled, 2D paths intact'); return NULL_VIEWER; }
-    return mk(cfg);
+    var nextCfg = Object.assign({}, cfg, { dprRange: [1, 2.5], clampedDpr: _arClampedDpr });
+    var viewer = mk(nextCfg);
+    if (viewer && typeof viewer.attach === 'function') {
+      var origAttach = viewer.attach;
+      var ro = null;
+      viewer.attach = function (node) {
+        if (ro) { try { ro.disconnect(); } catch (_) {} ro = null; }
+        var out = origAttach.call(viewer, node);
+        if (node && typeof ResizeObserver === 'function') {
+          var lastW = node.clientWidth || 0;
+          var lastH = node.clientHeight || 0;
+          ro = new ResizeObserver(function () {
+            var w = node.clientWidth || 0;
+            var h = node.clientHeight || 0;
+            if (w === lastW && h === lastH) return;
+            lastW = w; lastH = h;
+            var cv = node.querySelector && node.querySelector('canvas');
+            if (cv && cv.setAttribute) cv.setAttribute('data-hidpi-dpr', String(_arClampedDpr()));
+            if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof Event === 'function') {
+              try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+            }
+          });
+          try { ro.observe(node); } catch (_) {}
+        }
+        return out;
+      };
+    }
+    return viewer;
   }
 
   var UH3D = makeViewer({
@@ -12489,12 +12516,567 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   }
 
   // ─────────────────────────────────────────────────────────
+  // SECTION 10B: PURE OTTO CYCLE, BRAKING & CRANKING THERMO ENGINE + CANVAS
+  // ─────────────────────────────────────────────────────────
+  function _arClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _arIsReducedMotion(propReduced) {
+    if (propReduced === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function _arClampNum(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) n = fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function simulateOttoCycleAndBraking(opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var r = _arClampNum(o.compressionRatio, 5, 16, 10);
+    var gamma = _arClampNum(o.gamma, 1.15, 1.67, 1.4);
+    var intakeKpa = _arClampNum(o.intakeKpa, 30, 260, 101.325);
+    var vehicleMassKg = _arClampNum(o.vehicleMassKg, 400, 4500, 1500);
+    var speedKmh = _arClampNum(o.speedKmh, 0, 260, 100);
+    var frictionMu = _arClampNum(o.frictionMu, 0.08, 1.4, 0.8);
+    var batteryV = _arClampNum(o.batteryV, 6, 16, 12.6);
+    var loadOhms = _arClampNum(o.loadOhms, 0.01, 20, 0.05);
+    var internalOhms = _arClampNum(o.internalOhms, 0.001, 2, 0.01);
+
+    // 1. Ideal air-standard 4-stroke Otto cycle (0.5 L swept cylinder displacement)
+    var ottoEfficiency = 1 - Math.pow(r, 1 - gamma);
+    var ottoEfficiencyPct = ottoEfficiency * 100;
+    var sweptL = 0.5;
+    var sweptM3 = sweptL * 1e-3;
+    var v2L = sweptL / (r - 1);
+    var v1L = v2L + sweptL; // v1L / v2L === r exactly
+    var v1M3 = v1L * 1e-3;
+    var v2M3 = v2L * 1e-3;
+
+    var T1 = 300;
+    var P1 = intakeKpa; // kPa
+    var P2 = P1 * Math.pow(r, gamma);
+    var T2 = T1 * Math.pow(r, gamma - 1);
+    var deltaTComb = 1800; // stoichiometric fuel-air constant-volume temp rise (K)
+    var T3 = T2 + deltaTComb;
+    var P3 = P2 * (T3 / T2);
+    var P4 = P3 * Math.pow(r, -gamma);
+    var T4 = T3 * Math.pow(r, 1 - gamma);
+
+    // First-law exact work & heat (1 kPa * 1 m^3 = 1000 J)
+    var heatInJ = ((P3 - P2) * 1000 * v2M3) / (gamma - 1);
+    var heatOutJ = ((P4 - P1) * 1000 * v1M3) / (gamma - 1);
+    var netWorkJ = heatInJ - heatOutJ; // equals heatInJ * ottoEfficiency identically
+    var imepKpa = (netWorkJ / sweptM3) / 1000;
+
+    var pvLoop = [];
+    var steps = 24;
+    var i, frac, vL, pKpa;
+    // Stroke 2: Isentropic compression 1 → 2
+    for (i = 0; i <= steps; i++) {
+      frac = i / steps;
+      vL = v1L + (v2L - v1L) * frac;
+      pKpa = P1 * Math.pow(v1L / vL, gamma);
+      pvLoop.push({ vRel: vL / v1L, vLiters: vL, pKpa: pKpa, stroke: 'compression' });
+    }
+    // Isochoric combustion 2 → 3
+    for (i = 1; i <= 8; i++) {
+      frac = i / 8;
+      pvLoop.push({ vRel: v2L / v1L, vLiters: v2L, pKpa: P2 + (P3 - P2) * frac, stroke: 'combustion' });
+    }
+    // Stroke 3: Isentropic power expansion 3 → 4
+    for (i = 1; i <= steps; i++) {
+      frac = i / steps;
+      vL = v2L + (v1L - v2L) * frac;
+      pKpa = P3 * Math.pow(v2L / vL, gamma);
+      pvLoop.push({ vRel: vL / v1L, vLiters: vL, pKpa: pKpa, stroke: 'power' });
+    }
+    // Isochoric blowdown 4 → 1
+    for (i = 1; i <= 8; i++) {
+      frac = i / 8;
+      pvLoop.push({ vRel: 1, vLiters: v1L, pKpa: P4 + (P1 - P4) * frac, stroke: 'exhaust' });
+    }
+
+    // 2. Braking kinematics & thermal rotor dissipation
+    var g = 9.80665;
+    var speedMs = speedKmh / 3.6;
+    var decelMs2 = frictionMu * g;
+    var brakingDistanceM = (speedMs * speedMs) / (2 * frictionMu * g);
+    var stoppingTimeS = speedMs / decelMs2;
+    var rotorHeatJ = 0.5 * vehicleMassKg * speedMs * speedMs;
+    var rotorHeatKj = rotorHeatJ / 1000;
+    // 70% front brake bias across two 6 kg cast-iron rotors (cp = 460 J/kg-K)
+    var frontRotorTempRiseC = (0.70 * rotorHeatJ) / (2 * 6 * 460);
+    var surfaceComparison = [
+      { id: 'dry', label: 'Dry Asphalt', mu: 0.80, distanceM: (speedMs * speedMs) / (2 * 0.80 * g) },
+      { id: 'wet', label: 'Wet Road', mu: 0.45, distanceM: (speedMs * speedMs) / (2 * 0.45 * g) },
+      { id: 'snow', label: 'Packed Snow', mu: 0.25, distanceM: (speedMs * speedMs) / (2 * 0.25 * g) },
+      { id: 'ice', label: 'Black Ice', mu: 0.12, distanceM: (speedMs * speedMs) / (2 * 0.12 * g) }
+    ];
+
+    // 3. Battery loaded terminal voltage under starter cranking
+    var totalOhms = loadOhms + internalOhms;
+    var crankCurrentA = batteryV / totalOhms;
+    var voltageDropV = crankCurrentA * internalOhms;
+    var terminalVoltageV = batteryV - voltageDropV;
+    var starterPowerW = terminalVoltageV * crankCurrentA;
+    var internalLossW = crankCurrentA * crankCurrentA * internalOhms;
+    var crankStatus = terminalVoltageV >= 9.6 ? 'healthy' : (terminalVoltageV >= 8.5 ? 'marginal' : 'weak-or-failed');
+
+    return {
+      inputs: {
+        compressionRatio: r, gamma: gamma, intakeKpa: intakeKpa,
+        vehicleMassKg: vehicleMassKg, speedKmh: speedKmh, frictionMu: frictionMu,
+        batteryV: batteryV, loadOhms: loadOhms, internalOhms: internalOhms
+      },
+      otto: {
+        efficiency: ottoEfficiency,
+        efficiencyPct: ottoEfficiencyPct,
+        heatInJ: heatInJ,
+        heatOutJ: heatOutJ,
+        netWorkJ: netWorkJ,
+        imepKpa: imepKpa,
+        peakPressureKpa: P3,
+        states: {
+          s1: { vLiters: v1L, pKpa: P1, tempK: T1 },
+          s2: { vLiters: v2L, pKpa: P2, tempK: T2 },
+          s3: { vLiters: v2L, pKpa: P3, tempK: T3 },
+          s4: { vLiters: v1L, pKpa: P4, tempK: T4 }
+        },
+        pvLoop: pvLoop
+      },
+      braking: {
+        speedMs: speedMs,
+        decelMs2: decelMs2,
+        distanceM: brakingDistanceM,
+        stoppingTimeS: stoppingTimeS,
+        rotorHeatJ: rotorHeatJ,
+        rotorHeatKj: rotorHeatKj,
+        frontRotorTempRiseC: frontRotorTempRiseC,
+        surfaceComparison: surfaceComparison
+      },
+      battery: {
+        openCircuitV: batteryV,
+        crankCurrentA: crankCurrentA,
+        voltageDropV: voltageDropV,
+        terminalVoltageV: terminalVoltageV,
+        starterPowerW: starterPowerW,
+        internalLossW: internalLossW,
+        crankStatus: crankStatus,
+        asePassThresholdV: 9.6
+      },
+      ottoEfficiency: ottoEfficiency,
+      ottoEfficiencyPct: ottoEfficiencyPct,
+      netWorkJ: netWorkJ,
+      pvLoop: pvLoop,
+      brakingDistanceM: brakingDistanceM,
+      rotorHeatJ: rotorHeatJ,
+      rotorHeatKj: rotorHeatKj,
+      crankCurrentA: crankCurrentA,
+      terminalVoltageV: terminalVoltageV,
+      voltageDropV: voltageDropV,
+      crankStatus: crankStatus
+    };
+  }
+
+  function AutoRepairThermoCanvas(props) {
+    var ReactObj = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!ReactObj) return null;
+    var el = ReactObj.createElement;
+    var useState = ReactObj.useState;
+    var useEffect = ReactObj.useEffect;
+    var useMemo = ReactObj.useMemo;
+    var useRef = ReactObj.useRef;
+
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var propReduced = !!(props && props.reduceMotion);
+
+    var rState = useState(10.0); var compRatio = rState[0], setCompRatio = rState[1];
+    var spdState = useState(100); var speedKmh = spdState[0], setSpeedKmh = spdState[1];
+    var muState = useState(0.80); var frictionMu = muState[0], setFrictionMu = muState[1];
+    var rintState = useState(0.012); var internalOhms = rintState[0], setInternalOhms = rintState[1];
+    var intakeState = useState(101.3); var intakeKpa = intakeState[0], setIntakeKpa = intakeState[1];
+    var playState = useState(false); var playing = playState[0], setPlaying = playState[1];
+    var descState = useState(false); var descOpen = descState[0], setDescOpen = descState[1];
+    var sonState = useState(false); var sonifying = sonState[0], setSonifying = sonState[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+    var uidRef = useRef('ar-thermo-' + Math.random().toString(36).slice(2, 7));
+    var uid = uidRef.current;
+    var headingId = uid + '-heading';
+    var summaryId = uid + '-summary';
+    var compId = uid + '-comp';
+    var speedId = uid + '-speed';
+    var muId = uid + '-mu';
+    var rintId = uid + '-rint';
+
+    var sim = useMemo(function () {
+      return simulateOttoCycleAndBraking({
+        compressionRatio: compRatio,
+        gamma: 1.4,
+        intakeKpa: intakeKpa,
+        vehicleMassKg: 1500,
+        speedKmh: speedKmh,
+        frictionMu: frictionMu,
+        batteryV: 12.6,
+        loadOhms: 0.05,
+        internalOhms: internalOhms
+      });
+    }, [compRatio, intakeKpa, speedKmh, frictionMu, internalOhms]);
+
+    var pvSeries = useMemo(function () {
+      return sim.pvLoop.map(function (pt, idx) { return { x: idx, y: Number(pt.pKpa.toFixed(1)) }; });
+    }, [sim]);
+
+    var graphDesc = useMemo(function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (ga && typeof ga.describeGraph === 'function') {
+        try {
+          var res = ga.describeGraph(pvSeries, { name: 'Otto P-V Indicator Cycle', xLabel: 'Cycle step', yLabel: 'Cylinder pressure (kPa)' });
+          if (res && typeof res.text === 'string' && res.text) return res.text;
+        } catch (_) {}
+      }
+      return 'Otto cycle efficiency ' + sim.ottoEfficiencyPct.toFixed(1) + '%, peak cylinder pressure ' +
+        Math.round(sim.otto.peakPressureKpa) + ' kPa, net work ' + Math.round(sim.netWorkJ) + ' J.';
+    }, [pvSeries, sim]);
+
+    useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+      var disposed = false;
+      var rafId = 0;
+      var phase = 0.28;
+      var lastTs = 0;
+      var reduced = _arIsReducedMotion(propReduced);
+
+      function draw(frac) {
+        if (disposed || !cv) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 720);
+        var W = Math.max(320, Math.min(960, Math.round(rectW)));
+        var H = Math.round(Math.max(240, Math.min(310, W * 0.36)));
+        var dpr = _arClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        if (cv.setAttribute) cv.setAttribute('data-hidpi-dpr', String(dpr));
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#0b1220') : ((ast && ast.canvas) || '#f8fafc'));
+        var panelBg = isContrast ? '#000000' : (isDark ? '#111b2e' : '#ffffff');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+        var gridCol = isContrast ? '#ffff00' : (isDark ? 'rgba(148,163,184,0.22)' : 'rgba(100,116,139,0.22)');
+        var curveCol = isContrast ? '#00ffff' : (isDark ? '#fbbf24' : '#b45309');
+        var fillCol = isContrast ? 'rgba(0,255,255,0.18)' : (isDark ? 'rgba(251,191,36,0.18)' : 'rgba(180,83,9,0.16)');
+        var goodCol = isContrast ? '#00ff66' : (isDark ? '#34d399' : '#047857');
+        var warnCol = isContrast ? '#ffff00' : '#d97706';
+        var badCol = isContrast ? '#ff6b6b' : '#dc2626';
+
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.54);
+        // Left panel: Otto P-V indicator diagram
+        var padL = 44, padR = 14, padT = 26, padB = 34;
+        var pW = Math.max(100, splitX - padL - padR);
+        var pH = Math.max(100, H - padT - padB);
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(10, 10, splitX - 18, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        ctx2.strokeRect(10, 10, splitX - 18, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Otto 4-Stroke P-V Loop (η = ' + sim.ottoEfficiencyPct.toFixed(1) + '%)', 18, 24);
+
+        var maxP = Math.max(2500, sim.otto.peakPressureKpa * 1.12);
+        var mapX = function (vRel) { return padL + Math.max(0, Math.min(1, vRel)) * pW; };
+        var mapY = function (pKpa) { return padT + pH - Math.max(0, Math.min(1, pKpa / maxP)) * pH; };
+
+        // Grid lines
+        for (var gIdx = 0; gIdx <= 4; gIdx++) {
+          var gy = padT + (pH * gIdx) / 4;
+          ctx2.beginPath(); ctx2.moveTo(padL, gy); ctx2.lineTo(padL + pW, gy); ctx2.stroke();
+        }
+        // Shaded enclosed work area
+        ctx2.beginPath();
+        sim.pvLoop.forEach(function (pt, idx) {
+          var px = mapX(pt.vRel), py = mapY(pt.pKpa);
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.closePath();
+        ctx2.fillStyle = fillCol;
+        ctx2.fill();
+        ctx2.strokeStyle = curveCol;
+        ctx2.lineWidth = 2.4;
+        ctx2.stroke();
+
+        // State markers 1..4
+        var st = sim.otto.states;
+        var vMaxL = st.s1.vLiters || 1;
+        [
+          { lbl: '1', v: st.s1.vLiters / vMaxL, p: st.s1.pKpa, dx: -12, dy: -6 },
+          { lbl: '2', v: st.s2.vLiters / vMaxL, p: st.s2.pKpa, dx: -12, dy: 4 },
+          { lbl: '3', v: st.s3.vLiters / vMaxL, p: st.s3.pKpa, dx: 6, dy: 10 },
+          { lbl: '4', v: st.s4.vLiters / vMaxL, p: st.s4.pKpa, dx: -12, dy: -6 }
+        ].forEach(function (m) {
+          var mx = mapX(m.v), my = mapY(m.p);
+          ctx2.beginPath(); ctx2.arc(mx, my, 3.5, 0, Math.PI * 2);
+          ctx2.fillStyle = curveCol; ctx2.fill();
+          ctx2.fillStyle = ink; ctx2.font = 'bold 10px monospace';
+          ctx2.fillText(m.lbl, mx + m.dx, my + m.dy);
+        });
+
+        // Animated piston-state tracer along loop
+        var idxTracer = Math.floor((frac % 1) * sim.pvLoop.length);
+        var trPt = sim.pvLoop[idxTracer] || sim.pvLoop[0];
+        if (trPt) {
+          ctx2.beginPath();
+          ctx2.arc(mapX(trPt.vRel), mapY(trPt.pKpa), 5.5, 0, Math.PI * 2);
+          ctx2.fillStyle = goodCol;
+          ctx2.fill();
+        }
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText('TDC', padL, H - 15);
+        ctx2.fillText('BDC (V/Vmax)', padL + pW - 68, H - 15);
+        ctx2.fillText(Math.round(maxP / 1000) + ' MPa', 14, padT + 10);
+
+        // Right panel: Braking Distance + Battery Cranking Drop
+        var rx = splitX + 4;
+        var rW = W - rx - 10;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(rx, 10, rW, H - 20);
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(rx, 10, rW, H - 20);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Braking Energy & Starter Voltage Drop', rx + 10, 24);
+
+        var maxDist = Math.max(80, sim.braking.surfaceComparison[3].distanceM);
+        var barW = Math.max(40, rW - 100);
+        sim.braking.surfaceComparison.forEach(function (row, idx) {
+          var by = 38 + idx * 24;
+          ctx2.fillStyle = muted;
+          ctx2.font = '10px system-ui, sans-serif';
+          ctx2.fillText(row.label, rx + 10, by + 11);
+          var fracW = Math.min(1, row.distanceM / maxDist);
+          ctx2.fillStyle = idx === 0 ? goodCol : (idx === 1 ? curveCol : (idx === 2 ? warnCol : badCol));
+          ctx2.fillRect(rx + 84, by + 2, Math.max(4, barW * fracW), 12);
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 10px monospace';
+          ctx2.fillText(row.distanceM.toFixed(0) + 'm', rx + 88 + Math.min(barW - 32, barW * fracW), by + 11);
+        });
+
+        // Current braking distance & rotor heat readout
+        var midY = 142;
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 10.5px monospace';
+        ctx2.fillText('Active d = ' + sim.brakingDistanceM.toFixed(1) + ' m  |  E = ' + sim.rotorHeatKj.toFixed(0) + ' kJ', rx + 10, midY);
+
+        // Battery terminal voltage under cranking gauge (0-14 V with 9.6 V ASE threshold)
+        var gaugeY = midY + 20;
+        var gaugeW = Math.max(60, rW - 24);
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText('Starter Cranking Terminal Voltage (ASE ≥ 9.6 V)', rx + 10, gaugeY);
+        ctx2.fillStyle = isContrast ? '#000000' : (isDark ? '#1e293b' : '#e2e8f0');
+        ctx2.fillRect(rx + 10, gaugeY + 8, gaugeW, 18);
+        ctx2.strokeStyle = gridCol;
+        ctx2.strokeRect(rx + 10, gaugeY + 8, gaugeW, 18);
+        var vFrac = Math.max(0, Math.min(1, sim.terminalVoltageV / 14));
+        ctx2.fillStyle = sim.crankStatus === 'healthy' ? goodCol : (sim.crankStatus === 'marginal' ? warnCol : badCol);
+        ctx2.fillRect(rx + 10, gaugeY + 8, gaugeW * vFrac, 18);
+        // 9.6 V threshold line
+        var threshX = rx + 10 + gaugeW * (9.6 / 14);
+        ctx2.strokeStyle = ink;
+        ctx2.lineWidth = 2;
+        ctx2.beginPath(); ctx2.moveTo(threshX, gaugeY + 4); ctx2.lineTo(threshX, gaugeY + 30); ctx2.stroke();
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 10.5px monospace';
+        ctx2.fillText('V_term = ' + sim.terminalVoltageV.toFixed(2) + ' V  (I = ' + Math.round(sim.crankCurrentA) + ' A, ΔV = ' + sim.voltageDropV.toFixed(2) + ' V)', rx + 10, gaugeY + 44);
+      }
+
+      draw(phase);
+
+      function tick(ts) {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = 0;
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        phase = (phase + dt * 0.35) % 1;
+        draw(phase);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      if (playing && !reduced && typeof requestAnimationFrame === 'function') {
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVis() {
+        if (typeof document !== 'undefined' && document.hidden) lastTs = 0;
+      }
+      var visTarget = typeof document !== 'undefined' ? document : null;
+      if (visTarget && typeof visTarget.addEventListener === 'function') {
+        visTarget.addEventListener('visibilitychange', onVis);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function () { draw(phase); });
+        ro.observe(wrap || cv);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (visTarget && typeof visTarget.removeEventListener === 'function') {
+          visTarget.removeEventListener('visibilitychange', onVis);
+        }
+        if (ro) ro.disconnect();
+      };
+    }, [sim, playing, isContrast, isDark, propReduced]);
+
+    var toggleSonify = function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setDescOpen(true);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying('ar-otto-pv')) {
+        if (ga.stop) ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(pvSeries, {});
+      if (plan) {
+        setSonifying(true);
+        var hd = ga.playPlan(plan, { key: 'ar-otto-pv', onEnd: function () { setSonifying(false); } });
+        if (!hd) setSonifying(false);
+      }
+    };
+
+    var astCard = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+    var cardBg = isContrast ? '#000000' : (isDark ? ((astCard && astCard.card) || '#111b2e') : ((astCard && astCard.card) || '#ffffff'));
+    var cardBorder = isContrast ? '#fbbf24' : (isDark ? '#475569' : '#94a3b8');
+    var textCol = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var subCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? '#fbbf24' : (active ? '#f59e0b' : '#64748b')),
+        background: isContrast ? (active ? '#fbbf24' : '#000000') : (active ? '#b45309' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#ffffff' : textCol)
+      };
+    };
+
+    return el('section', {
+      'data-autorepair-thermo-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 14, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 14, marginTop: 18 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h2', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 800, color: textCol } }, 'Otto P-V Indicator Diagram, Braking Energy & Cranking Drop'),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          'η = ' + sim.ottoEfficiencyPct.toFixed(1) + '% · Stop ' + sim.brakingDistanceM.toFixed(1) + ' m · Crank ' + sim.terminalVoltageV.toFixed(2) + ' V')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        [
+          { id: 'econ', label: 'Economy 9.5:1', r: 9.5, inKpa: 101.3, spd: 90, mu: 0.80, ri: 0.010 },
+          { id: 'turbo', label: 'Turbo 11.5:1', r: 11.5, inKpa: 185, spd: 130, mu: 0.85, ri: 0.010 },
+          { id: 'winter', label: 'Winter Ice Stop', r: 10.0, inKpa: 101.3, spd: 70, mu: 0.15, ri: 0.018 },
+          { id: 'weakbat', label: 'Weak Cold Battery', r: 10.0, inKpa: 101.3, spd: 80, mu: 0.70, ri: 0.032 }
+        ].map(function (pr) {
+          return el('button', {
+            key: pr.id, type: 'button', 'data-autorepair-thermo-preset': pr.id, style: btnStyle(false),
+            onClick: function () { setCompRatio(pr.r); setIntakeKpa(pr.inKpa); setSpeedKmh(pr.spd); setFrictionMu(pr.mu); setInternalOhms(pr.ri); }
+          }, pr.label);
+        }),
+        el('button', { type: 'button', style: btnStyle(playing), onClick: function () { setPlaying(function (p) { return !p; }); } }, playing ? 'Pause Cycle' : 'Play Cycle'),
+        el('button', { type: 'button', 'data-autorepair-thermo-describe': 'true', 'aria-pressed': descOpen ? 'true' : 'false', style: btnStyle(descOpen), onClick: function () { setDescOpen(function (o) { return !o; }); } }, descOpen ? 'Hide Graph Summary' : 'Describe Graph'),
+        el('button', { type: 'button', 'data-autorepair-thermo-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', style: btnStyle(sonifying), onClick: toggleSonify }, sonifying ? 'Stop Audio Curve' : 'Sonify P-V Cycle')
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-autorepair-thermo-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: compId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Compression Ratio r: ' + compRatio.toFixed(1) + ':1'),
+          el('input', { id: compId, type: 'range', min: 6, max: 14, step: 0.5, value: compRatio, onChange: function (e) { setCompRatio(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: speedId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Vehicle Speed: ' + speedKmh.toFixed(0) + ' km/h'),
+          el('input', { id: speedId, type: 'range', min: 20, max: 160, step: 5, value: speedKmh, onChange: function (e) { setSpeedKmh(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: muId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Tire Friction μ: ' + frictionMu.toFixed(2)),
+          el('input', { id: muId, type: 'range', min: 0.12, max: 1.05, step: 0.05, value: frictionMu, onChange: function (e) { setFrictionMu(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: rintId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Battery Internal r: ' + (internalOhms * 1000).toFixed(0) + ' mΩ'),
+          el('input', { id: rintId, type: 'range', min: 0.005, max: 0.045, step: 0.002, value: internalOhms, onChange: function (e) { setInternalOhms(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, 'data-autorepair-thermo-description': 'true', style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        'Intake → Compression → Power → Exhaust: η = ' + sim.ottoEfficiencyPct.toFixed(1) + '% (W_net = ' + Math.round(sim.netWorkJ) + ' J). ' +
+        'Braking: d = ' + sim.brakingDistanceM.toFixed(1) + ' m, rotor thermal load ' + sim.rotorHeatKj.toFixed(0) + ' kJ (ΔT ≈ +' + sim.braking.frontRotorTempRiseC.toFixed(0) + ' °C). ' +
+        'Starter cranking: ' + sim.terminalVoltageV.toFixed(2) + ' V at ' + Math.round(sim.crankCurrentA) + ' A (' + sim.crankStatus + '). ' +
+        (descOpen ? ('Graph summary: ' + graphDesc) : '')
+      )
+    );
+  }
+
+  var __alloAutoRepairPure = Object.freeze({
+    simulateOttoCycleAndBraking: simulateOttoCycleAndBraking,
+    AutoRepairThermoCanvas: AutoRepairThermoCanvas,
+    clampedDpr: _arClampedDpr
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloAutoRepairPure = __alloAutoRepairPure;
+  }
+
+  // ─────────────────────────────────────────────────────────
   // SECTION 11: TOOL REGISTRATION + RENDER
   // ─────────────────────────────────────────────────────────
 
   QUIZ = arRotateQuizBank(QUIZ);
   DAMAGE_CASES = arRotateCaseBank(DAMAGE_CASES);
   window.StemLab.registerTool('autoRepair', {
+    themeMode: 'native',
     _engine: _arPureEngine,
     name: 'Auto Repair Shop',
     label: 'Auto Repair Shop',
@@ -13560,6 +14142,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('span', { style: { fontSize: 12 } }, MAINE_CONTEXT.fleetAge, ' ', MAINE_CONTEXT.salt)
             )
           ),
+          h(AutoRepairThermoCanvas, {
+            React: React,
+            isDark: isDark,
+            isContrast: isContrast,
+            reduceMotion: !!(ctx && ctx.reduceMotion)
+          }),
           disclaimerFooter()
         );
       }

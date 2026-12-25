@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "अंतिम हिस्से -{rime} पर ध्यान दें — एक परिवार के शब्दों की अंतिम ध्वनि समान होती है।",
     "take_home_player_word_families_di_sound_cue": "चुनने से पहले हर शब्द की अंतिम ध्वनि सुनें।",
     "take_home_player_word_scramble_slow": "धीरे सुनें",
-    "take_home_player_word_scramble_di_retry": "हरे खाने सही जगह पर हैं। बाकी अक्षर रखने के लिए शब्द धीरे-धीरे बोलें।"
+    "take_home_player_word_scramble_di_retry": "हरे खाने सही जगह पर हैं। बाकी अक्षर रखने के लिए शब्द धीरे-धीरे बोलें।",
+    "live_pace_region_aria": "लाइव सत्र आइटम गति नियंत्रण",
+    "live_pace_on": "शिक्षक की गति: चालू",
+    "live_pace_start": "कक्षा को साथ लेकर चलें",
+    "live_pace_hint": "जुड़े सभी विद्यार्थियों को शब्द ध्वनियाँ के एक ही आइटम पर रखें।",
+    "live_pace_prev_aria": "पिछला निर्देशित आइटम",
+    "live_pace_select_aria": "कक्षा को किसी शब्द आइटम पर ले जाएँ",
+    "live_pace_next_aria": "अगला निर्देशित आइटम",
+    "live_pace_answered": "उत्तर दिया",
+    "live_pace_synced": "कक्षा के साथ सिंक",
+    "live_pace_release": "अपनी गति से करने दें",
+    "live_pace_released": "कक्षा को अपनी गति से अभ्यास के लिए छोड़ दिया गया है।",
+    "live_pace_announced": "कक्षा को {total} में से आइटम {n} पर ले जाया गया",
+    "live_pace_reveal": "साथ में दिखाएँ",
+    "live_pace_revealed": "कक्षा को दिखाया गया",
+    "live_pace_revealed_short": "दिखाया गया",
+    "live_pace_revealed_announced": "कक्षा को उत्तर दिखाया गया: {word}",
+    "live_pace_hidden_announced": "विद्यार्थियों की स्क्रीन पर उत्तर छिपाया गया।",
+    "present_pace_on": "कक्षा की गति: चालू",
+    "present_pace_start": "बोर्ड के साथ कक्षा को चलाएँ",
+    "student_paced_waiting": "बहुत बढ़िया! जब तक आपके शिक्षक अगला आइटम दिखाएँ, प्रतीक्षा करें…",
+    "student_paced_following": "अपने शिक्षक के साथ चल रहे हैं · आइटम {n}/{total}",
+    "student_paced_following_short": "अपने शिक्षक के साथ",
+    "student_paced_moved": "शिक्षक {activity} में {total} में से आइटम {n} पर गए",
+    "student_paced_moved_short": "शिक्षक अगले आइटम पर गए",
+    "student_paced_check_together": "साथ में जाँचें",
+    "student_paced_check_together_aria": "अपने शिक्षक के साथ मिलकर उत्तर जाँचें",
+    "student_paced_revealed_sr": "शिक्षक ने उत्तर दिखाया: {word}",
+    "student_paced_revealed_sr_short": "साथ में जाँचने के लिए शिक्षक ने उत्तर दिखाया।"
   },
   "common": {
     "audio_device_voice_no_file": "डिवाइस की आवाज़ ज़ोर से पढ़ती है, लेकिन इसे फ़ाइल के रूप में सहेजा नहीं जा सकता। ऑडियो डाउनलोड करने के लिए वाचक सेटिंग्स में क्लाउड आवाज़ या स्थानीय आवाज़ चुनें।",
@@ -11264,7 +11292,9 @@
       "move_right": "दाएँ ले जाएँ"
     },
     "home": "होम",
-    "more": "अधिक"
+    "more": "अधिक",
+    "focus_mode": "फ़ोकस मोड",
+    "focus": "फ़ोकस"
   },
   "meta": {
     "engagement_ideas": "जुड़ाव Ideas",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "हाल के परिणाम साफ़ कर दिए गए। ऑडिट कैश, बैच और पृष्ठ प्रगति, और निर्यात की गई फ़ाइलें अलग हैं।",
     "remediation_recent_clear_failed": "कुछ हाल के परिणाम हटाए नहीं जा सके। स्टोरेज एक्सेस जांचें और फिर से प्रयास करें।",
     "remediation_recent_deleted": "यह परिणाम हाल के काम से हटा दिया गया।",
-    "remediation_no_recovery_download": "\"केवल यह टैब\" चालू है। कोई रिकवरी फ़ाइल डाउनलोड नहीं हुई। फिर से प्रयास करने के लिए टैब खुला रखें।"
+    "remediation_no_recovery_download": "\"केवल यह टैब\" चालू है। कोई रिकवरी फ़ाइल डाउनलोड नहीं हुई। फिर से प्रयास करने के लिए टैब खुला रखें।",
+    "pop_up_blocked_downloaded": "पॉप-अप अवरुद्ध — खोलकर प्रिंट करने के लिए batch-remediation-dashboard.html डाउनलोड हो गया।"
   },
   "large_file": {
     "modal_title": "आयात करें Large ऑडियो फ़ाइल",
@@ -12920,7 +12951,23 @@
     "voice_fast_model_preparing": "डिवाइस पर तेज़ आवाज़ तैयार की जा रही है। इसमें बस कुछ ही क्षण लगेंगे।",
     "voice_fast_model_saved": "डिवाइस पर तेज़ आवाज़ इस डिवाइस पर सहेजी गई है। पढ़ना शुरू होने पर यह शुरू होती है।",
     "voice_fast_model_missing": "डिवाइस पर तेज़ आवाज़ें (प्रत्येक ~2.3–6.5 MB) स्थानीय रूप से चलती हैं और अन्य भाषाओं के लिए Gemini कोटा बचाती हैं।",
-    "voice_fast_model_get": "तेज़ आवाज़ तैयार करें"
+    "voice_fast_model_get": "तेज़ आवाज़ तैयार करें",
+    "quick_jump": "तुरंत जाएँ",
+    "audio_cache_cleared": "अस्थायी ऑडियो प्लेबैक कैश साफ़ कर दिया गया है। सहेजी गई पाठ क्लिप और डाउनलोड की गई आवाज़ें सुरक्षित रखी गईं।",
+    "audio_cache_already_clear": "इस समय कोई अस्थायी ऑडियो प्लेबैक कैश सक्रिय नहीं है।",
+    "audio_cache_ready": "तैयार",
+    "audio_cache_saved": "डिवाइस पर सहेजा गया",
+    "audio_cache_not_downloaded": "डाउनलोड नहीं किया गया",
+    "audio_cache_title": "ऑफ़लाइन आवाज़ें और सहेजा गया ऑडियो",
+    "audio_cache_lesson_clips": "सहेजी गई पाठ क्लिप",
+    "audio_cache_none": "अभी कोई नहीं",
+    "audio_cache_fast_voice": "तेज़ आवाज़",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper आवाज़ें",
+    "audio_cache_saved_short": "सहेजा गया",
+    "audio_cache_whisper": "Whisper इनपुट",
+    "audio_cache_storage": "ब्राउज़र स्टोरेज",
+    "audio_cache_clear_buffer": "अस्थायी प्लेबैक कैश साफ़ करें"
   },
   "translate": {
     "target_label": "इस भाषा में अनुवाद करें",
@@ -19065,7 +19112,12 @@
     "zoom_in": "ज़ूम इन",
     "zoom_out": "ज़ूम आउट",
     "blank_empty_hint": "ऊपर विषय का शीर्षक जोड़ें, फिर अपना ऑर्गनाइज़र बनाने के लिए 'अनुभाग जोड़ें' चुनें।",
-    "placeholder_main_title": "विषय या ऑर्गनाइज़र का शीर्षक..."
+    "placeholder_main_title": "विषय या ऑर्गनाइज़र का शीर्षक...",
+    "add_step": "चरण जोड़ें",
+    "flow_empty_hint": "पहला चरण जोड़कर अपना फ़्लो चार्ट बनाना शुरू करें।",
+    "remove_step": "चरण हटाएँ",
+    "remove_detail": "विवरण हटाएँ",
+    "add_detail": "विवरण जोड़ें"
   },
   "visuals": {
     "title": "दृश्य समर्थन",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "इस छवि से टेक्स्ट/लेबल हटाएँ",
       "refine_placeholder": "जैसे, इसे और प्यारा बनाएँ",
       "remove_image_aria": "के लिए चित्र हटाएँ",
-      "upload_image_title": "डिवाइस से चित्र अपलोड करें"
+      "upload_image_title": "डिवाइस से चित्र अपलोड करें",
+      "read_error": "छवि फ़ाइल पढ़ी नहीं जा सकी।"
     },
     "progression_label_default": "क्रमिक क्रम",
     "order_by": "क्रम:",
@@ -27781,7 +27834,8 @@
     "resource_default": "संसाधन",
     "assign_student_group_aria": "इनके लिए समूह निर्धारित करें:",
     "student_offline": "डिस्कनेक्ट:",
-    "student_online": "कनेक्टेड:"
+    "student_online": "कनेक्टेड:",
+    "group_fallback": "समूह"
   },
   "roster": {
     "title": "कक्षा Roster कुंजी",
@@ -31317,7 +31371,8 @@
     "offline_note_placeholder": "अपना मुख्य निष्कर्ष लिखें और [¶1] का एक विवरण उद्धृत करें...",
     "source_passage_aria": "पाठ का स्रोत अनुच्छेद",
     "teachback_panel_aria": "अपने शब्दों में समझाकर दक्षता जाँच",
-    "teachback_placeholder": "मेरे अपने शब्दों में, यह इसलिए काम करता है क्योंकि..."
+    "teachback_placeholder": "मेरे अपने शब्दों में, यह इसलिए काम करता है क्योंकि...",
+    "teachback_input_label": "मुख्य विचार अपने शब्दों में समझाएँ"
   },
   "hints": {
     "title": "helpful संकेत & Ideas",
@@ -32378,6 +32433,9 @@
       "hint": "सुनें: किसी टूल में टेक्स्ट को सुनने के लिए क्लिक या टैप करें। Alt+R चयन या फोकस्ड आइटम को पढ़ता है। रुकने के लिए पुनः Alt+R दबाएं या Esc दबाएं।",
       "no_voice": "इस डिवाइस पर इस भाषा के लिए कोई आवाज़ नहीं है",
       "sr_note": "स्क्रीन रीडर का उपयोग कर रहे हैं? 'सुनें' को बंद रखें।"
+    },
+    "timeline": {
+      "blurb": "कोई पाठ चिपकाएँ — इतिहास की हैंडआउट, कोई जीवनी, किसी वैज्ञानिक खोज की कहानी — और AI तिथि वाली घटनाएँ ढूँढकर उन्हें एक इंटरैक्टिव टाइमलाइन के रूप में सजा देगा जिसे आप स्क्रॉल करके चरण-दर-चरण देख सकते हैं। घने पाठ को स्पष्ट क्रम में बदलने के लिए बढ़िया।"
     }
   },
   "glossary_health": {
@@ -45430,7 +45488,7 @@
     "warnings_delivery_and_updates_1tlwvof": "चेतावनियाँ, वितरण और अपडेट",
     "weight_in_final_evaluation_1uba7pk": "अंतिम मूल्यांकन में भारांक: ",
     "weight_in_final_evaluation_c37rky": "अंतिम मूल्यांकन में भारांक",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "इस वर्ष मुझे किस बात पर गर्व है… वह संदर्भ जो मैं अपनी रेटिंग के साथ जोड़ना चाहता/चाहती हूँ…",
     "what_the_documentation_shows_5puljg": "दस्तावेज़ीकरण क्या दर्शाता है",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "क्या कारगर रहा, कौन-सा साक्ष्य इसका समर्थन करता है, और आप क्या बदलना चाहेंगे?",
@@ -46931,7 +46989,27 @@
     "clear_student_signal": "{name} का संकेत हटाएँ",
     "session_count": "सत्र में छात्र: {count}",
     "synced_seconds": "पिछला सिंक {count} सेकंड पहले",
-    "synced_minutes": "पिछला सिंक {count} मिनट पहले"
+    "synced_minutes": "पिछला सिंक {count} मिनट पहले",
+    "code_copied": "सत्र कोड कॉपी किया गया:",
+    "copy_code_aria": "सत्र कोड कॉपी करें",
+    "copy_code_title": "लाइव डैशबोर्ड बंद किए बिना सत्र कोड कॉपी करें",
+    "connection_qr": "कनेक्शन और QR",
+    "resume_screens_title": "विद्यार्थियों की स्क्रीन फिर से चालू करें",
+    "eyes_up_title": "सामने देखें सूचना के साथ विद्यार्थियों की स्क्रीन रोकें",
+    "unlock_room_title": "नए विद्यार्थियों को जुड़ने की अनुमति दें",
+    "lock_room_title": "नए विद्यार्थियों को जुड़ने से रोकने के लिए कक्ष लॉक करें",
+    "room_locked": "लॉक",
+    "lock_room": "कक्ष लॉक करें",
+    "hand_chime_on_title": "जब कोई विद्यार्थी हाथ उठाता है तो धीमी घंटी बजती है",
+    "hand_chime_off_title": "जब कोई विद्यार्थी हाथ उठाए तो धीमी घंटी चालू करें",
+    "hand_chime": "हाथ घंटी",
+    "forget_student_title": "कनेक्शन टूटे हुए विद्यार्थी को सूची से भूल जाएँ",
+    "remove_student_title": "इस लाइव सत्र से विद्यार्थी को हटाएँ",
+    "forget_student": "भूल जाएँ",
+    "remove_student": "हटाएँ",
+    "ws_paced_active": "शब्द ध्वनियाँ शिक्षक की गति पर",
+    "item_label": "आइटम",
+    "open_word_sounds": "शब्द ध्वनियाँ खोलें"
   },
   "live_lesson": {
     "activity_pulse": "गतिविधि पल्स",
@@ -47084,7 +47162,16 @@
       "send_needs_time": "समय चाहने वाले छात्रों को भेजें ({count})",
       "groups_active_summary": "{count} समूह सक्रिय",
       "saved_presets_count": "{count} सहेजे गए प्रीसेट"
-    }
+    },
+    "debrief_saved_html": "गोपनीयता-सुरक्षित कक्षा सारांश HTML सहेजा गया।",
+    "debrief_save_failed": "कक्षा सारांश HTML सहेजा नहीं जा सका।",
+    "debrief_copied": "गोपनीयता-सुरक्षित कक्षा सारांश कॉपी किया गया।",
+    "debrief_copy_failed": "कक्षा सारांश कॉपी नहीं किया जा सका।",
+    "spoken_walkthrough": "मौखिक विवरण पूर्वावलोकन (निजी)",
+    "save_debrief_html_aria": "गोपनीयता-सुरक्षित कक्षा सारांश HTML सहेजें",
+    "save_debrief_html": "📄 सारांश HTML सहेजें",
+    "copy_debrief_aria": "गोपनीयता-सुरक्षित कक्षा सारांश कॉपी करें",
+    "copy_debrief": "📋 सारांश कॉपी करें"
   },
   "live_signals": {
     "button": "✋ संकेत",
@@ -47227,7 +47314,9 @@
     "results": "परिणाम",
     "run": "प्लेटफ़ॉर्म जाँच चलाएँ",
     "storage_probe": "डिवाइस स्टोरेज परीक्षण करें",
-    "storage_probe_hint": "डिवाइस स्टोरेज परीक्षण केवल यह जाँचता है कि यह ब्राउज़र डेटा रख सकता है या नहीं। अपने सहेजे गए संसाधन पैक देखने, पुनर्स्थापित करने या मिटाने के लिए ऊपर दिए गए स्थानीय स्टोरेज और डाउनलोड का उपयोग करें।"
+    "storage_probe_hint": "डिवाइस स्टोरेज परीक्षण केवल यह जाँचता है कि यह ब्राउज़र डेटा रख सकता है या नहीं। अपने सहेजे गए संसाधन पैक देखने, पुनर्स्थापित करने या मिटाने के लिए ऊपर दिए गए स्थानीय स्टोरेज और डाउनलोड का उपयोग करें।",
+    "copied": "कॉपी हो गया",
+    "copy_failed": "कॉपी विफल रही"
   },
   "ptour": {
     "altformats_text": "वही सुलभ सामग्री ब्रेल-तैयार पाठ, ई-रीडर के लिए EPUB, सादा पाठ और मार्कडाउन के रूप में।\n**यह क्यों महत्वपूर्ण है:** सुलभता कोई एक प्रारूप नहीं है — कम दृष्टि वाले छात्र को EPUB का प्रवाहमान पाठ चाहिए हो सकता है, जबकि आपके ज़िले के ब्रेल अनुवादक को शुरुआती बिंदु के रूप में ब्रेल-तैयार फ़ाइल चाहिए। यही टूर है — ? बटन हर जगह प्रति-बटन सहायता देता है।",
@@ -48660,7 +48749,11 @@
     "admin_autofill": "व्यवस्थापक टोकन (स्क्रिप्ट कॉपी करते ही भर जाता है या आप मौजूदा टोकन पेस्ट कर सकते हैं)",
     "update_setup_notice": "व्यवस्थापक सेटअप आसान बनाने और सुरक्षा व निजता संबंधी समस्याएँ ठीक करने के लिए v{version} पर अपडेट करें। मौजूदा टोकन, Drive फ़ाइलें और कक्षा का डेटा सुरक्षित रहेंगे। डिप्लॉयमेंट का URL वही रखें।",
     "live_retry": "लाइव मेलबॉक्स लोड नहीं हो सका। अपने-आप फिर से प्रयास किया जा रहा है।",
-    "pack_shared": "आपके शिक्षक ने {count} संसाधन साझा किए हैं — उन्हें अपने पैक में देखें।"
+    "pack_shared": "आपके शिक्षक ने {count} संसाधन साझा किए हैं — उन्हें अपने पैक में देखें।",
+    "forget_student_title": "सूची से भूल जाएँ",
+    "remove_student_title": "लाइव सत्र से हटाएँ",
+    "forget_student": "भूल जाएँ",
+    "remove_student": "हटाएँ"
   },
   "standards_finder": {
     "ambiguous_framework": "कई सटीक मिलान। अपेक्षित ढाँचा चुनें।",

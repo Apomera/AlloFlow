@@ -7620,7 +7620,9 @@
       "move_right": "دائیں منتقل کریں"
     },
     "home": "ہوم",
-    "more": "مزید"
+    "more": "مزید",
+    "focus_mode": "فوکس موڈ",
+    "focus": "فوکس"
   },
   "header": {
     "accessible": "قابل رسائی",
@@ -7907,7 +7909,23 @@
     "voice_fast_model_preparing": "آلے پر تیز رفتار آواز تیار کی جا رہی ہے۔ اس میں صرف ایک لمحہ لگتا ہے۔",
     "voice_fast_model_saved": "آلے پر تیز رفتار آواز اس آلے پر محفوظ ہے۔ پڑھنا شروع ہونے پر یہ چل پڑتی ہے۔",
     "voice_fast_model_missing": "آلے پر تیز رفتار آوازیں (ہر ایک ~2.3–6.5 MB) مقامی طور پر چلتی ہیں اور دوسری زبانوں کے لیے Gemini کا کوٹہ بچاتی ہیں۔",
-    "voice_fast_model_get": "تیز آواز تیار کریں"
+    "voice_fast_model_get": "تیز آواز تیار کریں",
+    "quick_jump": "فوری جائیں",
+    "audio_cache_cleared": "عارضی آڈیو پلے بیک کیش صاف کر دیا گیا۔ محفوظ سبق کلپس اور ڈاؤن لوڈ کی گئی آوازیں برقرار رکھی گئیں۔",
+    "audio_cache_already_clear": "اس وقت کوئی عارضی آڈیو پلے بیک کیش فعال نہیں ہے۔",
+    "audio_cache_ready": "تیار",
+    "audio_cache_saved": "ڈیوائس پر محفوظ",
+    "audio_cache_not_downloaded": "ڈاؤن لوڈ نہیں ہوا",
+    "audio_cache_title": "آف لائن آوازیں اور محفوظ آڈیو",
+    "audio_cache_lesson_clips": "محفوظ سبق کلپس",
+    "audio_cache_none": "ابھی کوئی نہیں",
+    "audio_cache_fast_voice": "تیز آواز",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper آوازیں",
+    "audio_cache_saved_short": "محفوظ",
+    "audio_cache_whisper": "Whisper ان پٹ",
+    "audio_cache_storage": "براؤزر اسٹوریج",
+    "audio_cache_clear_buffer": "عارضی پلے بیک کیش صاف کریں"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "السلام علیکم! میں AlloBot ہوں۔ آپ کے کام کے دوران میں مشورے دیتا رہوں گا۔",
@@ -12794,7 +12812,8 @@
     "remediation_recent_cleared": "حالیہ نتائج صاف کر دیے گئے۔ آڈٹ کیشے، بیچ اور صفحہ کی پیش رفت، اور برآمد شدہ فائلیں الگ ہیں۔",
     "remediation_recent_clear_failed": "کچھ حالیہ نتائج ہٹائے نہیں جا سکے۔ اسٹوریج تک رسائی چیک کریں اور دوبارہ کوشش کریں۔",
     "remediation_recent_deleted": "یہ نتیجہ حالیہ کام سے ہٹا دیا گیا۔",
-    "remediation_no_recovery_download": "«صرف یہی ٹیب» آن ہے۔ کوئی ریکوری فائل ڈاؤن لوڈ نہیں ہوئی۔ دوبارہ کوشش کے لیے ٹیب کھلا رکھیں۔"
+    "remediation_no_recovery_download": "«صرف یہی ٹیب» آن ہے۔ کوئی ریکوری فائل ڈاؤن لوڈ نہیں ہوئی۔ دوبارہ کوشش کے لیے ٹیب کھلا رکھیں۔",
+    "pop_up_blocked_downloaded": "پاپ اپ بلاک ہو گیا — batch-remediation-dashboard.html ڈاؤن لوڈ کر دی گئی تاکہ آپ اسے کھول اور پرنٹ کر سکیں۔"
   },
   "process": {
     "source_missing": "براہ کرم تپرانا متن منبع یالًا.",
@@ -14473,7 +14492,12 @@
     "zoom_in": "زوم اِن",
     "zoom_out": "زوم آؤٹ",
     "blank_empty_hint": "اوپر موضوع کا عنوان شامل کریں، پھر اپنا آرگنائزر بنانے کے لیے «سیکشن شامل کریں» منتخب کریں۔",
-    "placeholder_main_title": "موضوع یا آرگنائزر کا عنوان..."
+    "placeholder_main_title": "موضوع یا آرگنائزر کا عنوان...",
+    "add_step": "مرحلہ شامل کریں",
+    "flow_empty_hint": "پہلا مرحلہ شامل کر کے اپنا فلو چارٹ بنانا شروع کریں۔",
+    "remove_step": "مرحلہ ہٹائیں",
+    "remove_detail": "تفصیل ہٹائیں",
+    "add_detail": "تفصیل شامل کریں"
   },
   "scaffolds": {
     "title": "تحریری معاونت",
@@ -20775,7 +20799,8 @@
       "remove_text_tooltip": "اس تصویر سے متن/عنوانات ہٹائیں",
       "refine_placeholder": "مثلاً اسے زیادہ پیارا بنائیں",
       "remove_image_aria": "تصویر ہٹائیں برائے",
-      "upload_image_title": "آلے سے تصویر اپ لوڈ کریں"
+      "upload_image_title": "آلے سے تصویر اپ لوڈ کریں",
+      "read_error": "تصویری فائل پڑھی نہیں جا سکی۔"
     },
     "progression_label_default": "ترتیب وار",
     "order_by": "ترتیب حسب:",
@@ -21239,7 +21264,8 @@
     "resource_default": "ذریعہ",
     "assign_student_group_aria": "گروپ تفویض کریں برائے",
     "student_offline": "منقطع:",
-    "student_online": "منسلک:"
+    "student_online": "منسلک:",
+    "group_fallback": "گروپ"
   },
   "roster": {
     "title": "مفتاح فہرست جماعت",
@@ -27374,7 +27400,35 @@
     "take_home_player_word_families_di_rime_cue": "آخری حصے -{rime} پر توجہ دیں — ہم خاندان الفاظ کی یہی آخری آواز ہوتی ہے۔",
     "take_home_player_word_families_di_sound_cue": "انتخاب سے پہلے ہر لفظ کی آخری آواز سنیں۔",
     "take_home_player_word_scramble_slow": "آہستہ سنیں",
-    "take_home_player_word_scramble_di_retry": "سبز خانے درست جگہ پر ہیں۔ باقی حروف رکھنے کے لیے لفظ آہستہ بولیں۔"
+    "take_home_player_word_scramble_di_retry": "سبز خانے درست جگہ پر ہیں۔ باقی حروف رکھنے کے لیے لفظ آہستہ بولیں۔",
+    "live_pace_region_aria": "لائیو سیشن آئٹم کی رفتار",
+    "live_pace_on": "استاد کی رفتار: چالو",
+    "live_pace_start": "کلاس کو ساتھ چلائیں",
+    "live_pace_hint": "ہر منسلک طالب علم کو ایک ہی ورڈ ساؤنڈز آئٹم پر رکھیں۔",
+    "live_pace_prev_aria": "پچھلا آئٹم",
+    "live_pace_select_aria": "کلاس کو لفظ کے آئٹم پر لے جائیں",
+    "live_pace_next_aria": "اگلا آئٹم",
+    "live_pace_answered": "جواب دیا گیا",
+    "live_pace_synced": "کلاس کے ساتھ ہم آہنگ",
+    "live_pace_release": "اپنی رفتار پر چھوڑیں",
+    "live_pace_released": "کلاس کو اپنی رفتار سے مشق کے لیے چھوڑ دیا گیا۔",
+    "live_pace_announced": "کلاس آئٹم {n} از {total} پر ہے",
+    "live_pace_reveal": "ساتھ دکھائیں",
+    "live_pace_revealed": "کلاس کو دکھایا گیا",
+    "live_pace_revealed_short": "دکھایا گیا",
+    "live_pace_revealed_announced": "کلاس کو جواب دکھایا گیا: {word}",
+    "live_pace_hidden_announced": "طلبہ کی اسکرین پر جواب چھپایا گیا۔",
+    "present_pace_on": "کلاس کی رفتار: چالو",
+    "present_pace_start": "بورڈ کے ساتھ کلاس چلائیں",
+    "student_paced_waiting": "شاباش! استاد کے اگلا آئٹم دکھانے کا انتظار کریں…",
+    "student_paced_following": "استاد کے ساتھ · آئٹم {n} از {total}",
+    "student_paced_following_short": "استاد کے ساتھ",
+    "student_paced_moved": "استاد {activity} میں آئٹم {n} از {total} پر منتقل ہوئے",
+    "student_paced_moved_short": "استاد اگلے آئٹم پر منتقل ہوئے",
+    "student_paced_check_together": "ساتھ چیک کریں",
+    "student_paced_check_together_aria": "استاد کے ساتھ جواب چیک کریں",
+    "student_paced_revealed_sr": "استاد نے جواب دکھایا: {word}",
+    "student_paced_revealed_sr_short": "استاد نے ساتھ چیک کرنے کے لیے جواب دکھایا۔"
   },
   "escape_room": {
     "save_config": "محفوظ کریں ترتیبات",
@@ -32487,7 +32541,8 @@
     "offline_note_placeholder": "اپنا مرکزی نکتہ لکھیں اور [¶1] کی ایک تفصیل کا حوالہ دیں...",
     "source_passage_aria": "سبق کا ماخذ اقتباس",
     "teachback_panel_aria": "اپنے الفاظ میں وضاحت کی مہارت جانچ",
-    "teachback_placeholder": "میرے اپنے الفاظ میں، یہ اس لیے کام کرتا ہے کیونکہ..."
+    "teachback_placeholder": "میرے اپنے الفاظ میں، یہ اس لیے کام کرتا ہے کیونکہ...",
+    "teachback_input_label": "بنیادی خیال کو اپنے الفاظ میں بیان کریں"
   },
   "blueprint": {
     "header": "مخطط سبق",
@@ -33331,6 +33386,9 @@
       "finish": "سمجھ گیا!",
       "replay": "تجاویز",
       "replay_aria": "ٹیوٹوریل دکھائیں"
+    },
+    "timeline": {
+      "blurb": "کوئی تحریر چسپاں کریں — تاریخ کا ہینڈ آؤٹ، سوانح عمری، کسی سائنسی دریافت کی کہانی — اور اے آئی تاریخ والے واقعات ڈھونڈ کر انہیں ایک متعامل ٹائم لائن میں سجا دے گی جسے آپ قدم بہ قدم دیکھ سکتے ہیں۔ گھنے متن کو واضح ترتیب میں بدلنے کے لیے بہترین۔"
     }
   },
   "resource_builder": {
@@ -47111,7 +47169,27 @@
     "clear_student_signal": "{name} کا اشارہ ہٹائیں",
     "session_count": "سیشن میں طلبہ: {count}",
     "synced_seconds": "آخری مطابقت پذیری: {count} سیکنڈ پہلے",
-    "synced_minutes": "آخری مطابقت پذیری: {count} منٹ پہلے"
+    "synced_minutes": "آخری مطابقت پذیری: {count} منٹ پہلے",
+    "code_copied": "سیشن کوڈ کاپی ہو گیا:",
+    "copy_code_aria": "سیشن کوڈ کاپی کریں",
+    "copy_code_title": "لائیو ڈیش بورڈ بند کیے بغیر سیشن کوڈ کاپی کریں",
+    "connection_qr": "کنکشن اور QR",
+    "resume_screens_title": "طلبہ کی اسکرینیں بحال کریں",
+    "eyes_up_title": "اوپر دیکھیں پیغام کے ساتھ طلبہ کی اسکرینیں روکیں",
+    "unlock_room_title": "نئے طلبہ کو شامل ہونے کی اجازت دیں",
+    "lock_room_title": "کمرہ لاک کریں تاکہ نئے طلبہ شامل نہ ہو سکیں",
+    "room_locked": "لاک ہے",
+    "lock_room": "کمرہ لاک کریں",
+    "hand_chime_on_title": "طالب علم کے ہاتھ اٹھانے پر ہلکی گھنٹی بجتی ہے",
+    "hand_chime_off_title": "طالب علم کے ہاتھ اٹھانے پر ہلکی گھنٹی چالو کریں",
+    "hand_chime": "ہاتھ کی گھنٹی",
+    "forget_student_title": "منقطع طالب علم کو فہرست سے ہٹائیں",
+    "remove_student_title": "طالب علم کو اس لائیو سیشن سے ہٹائیں",
+    "forget_student": "ہٹائیں",
+    "remove_student": "نکالیں",
+    "ws_paced_active": "ورڈ ساؤنڈز استاد کی رفتار پر",
+    "item_label": "آئٹم",
+    "open_word_sounds": "ورڈ ساؤنڈز کھولیں"
   },
   "live_lesson": {
     "activity_pulse": "سرگرمی کی نبض",
@@ -47264,7 +47342,16 @@
       "send_needs_time": "وقت چاہنے والے طلبہ کو بھیجیں ({count})",
       "groups_active_summary": "{count} فعال گروپس",
       "saved_presets_count": "{count} محفوظ پری سیٹس"
-    }
+    },
+    "debrief_saved_html": "رازداری سے محفوظ کلاس ڈی بریف HTML محفوظ ہو گیا۔",
+    "debrief_save_failed": "کلاس ڈی بریف HTML محفوظ نہیں ہو سکا۔",
+    "debrief_copied": "رازداری سے محفوظ کلاس ڈی بریف خلاصہ کاپی ہو گیا۔",
+    "debrief_copy_failed": "کلاس ڈی بریف خلاصہ کاپی نہیں ہو سکا۔",
+    "spoken_walkthrough": "زبانی جائزہ پیش نظارہ (نجی)",
+    "save_debrief_html_aria": "رازداری سے محفوظ کلاس ڈی بریف HTML محفوظ کریں",
+    "save_debrief_html": "📄 ڈی بریف HTML محفوظ کریں",
+    "copy_debrief_aria": "رازداری سے محفوظ کلاس ڈی بریف خلاصہ کاپی کریں",
+    "copy_debrief": "📋 ڈی بریف کاپی کریں"
   },
   "live_signals": {
     "button": "✋ اشارہ",
@@ -47407,7 +47494,9 @@
     "results": "نتائج",
     "run": "پلیٹ فارم جانچ چلائیں",
     "storage_probe": "ڈیوائس اسٹوریج آزمائیں",
-    "storage_probe_hint": "ڈیوائس اسٹوریج جانچ صرف یہ دیکھتی ہے کہ آیا یہ براؤزر ڈیٹا رکھ سکتا ہے۔ اپنے محفوظ وسائل پیک دیکھنے، بحال کرنے، یا مٹانے کے لیے اوپر «مقامی اسٹوریج اور ڈاؤن لوڈز» استعمال کریں۔"
+    "storage_probe_hint": "ڈیوائس اسٹوریج جانچ صرف یہ دیکھتی ہے کہ آیا یہ براؤزر ڈیٹا رکھ سکتا ہے۔ اپنے محفوظ وسائل پیک دیکھنے، بحال کرنے، یا مٹانے کے لیے اوپر «مقامی اسٹوریج اور ڈاؤن لوڈز» استعمال کریں۔",
+    "copied": "کاپی ہو گیا",
+    "copy_failed": "کاپی ناکام"
   },
   "ptour": {
     "altformats_text": "وہی قابلِ رسائی مواد بطور بریل تیار متن، ای ریڈرز کے لیے ePub، سادہ متن، اور Markdown۔\n**یہ کیوں اہم ہے:** رسائی صرف ایک فارمیٹ نہیں — کم بینائی والا طالب علم ePub کا رواں متن چاہ سکتا ہے، جبکہ آپ کے ضلع کے بریل نگار کو آغاز کے لیے بریل تیار فائل چاہیے ہوتی ہے۔ دورہ مکمل ہوا — ? بٹن کہیں بھی ہر بٹن کی مدد دیتا ہے۔",
@@ -48840,7 +48929,11 @@
     "admin_autofill": "ایڈمن ٹوکن (اسکرپٹ کاپی کرتے وقت خود بھر جاتا ہے یا کوئی موجودہ ٹوکن پیسٹ کریں)",
     "update_setup_notice": "ایڈمن سیٹ اپ آسان بنانے اور سکیورٹی اور رازداری کے مسائل دور کرنے کے لیے v{version} پر اپ ڈیٹ کریں۔ موجودہ ٹوکن، Drive فائلیں اور کلاس کا ڈیٹا محفوظ رہیں گے۔ تعیناتی کا وہی URL رکھیں۔",
     "live_retry": "لائیو میل باکس لوڈ نہیں ہو سکا۔ خودکار طور پر دوبارہ کوشش کی جا رہی ہے۔",
-    "pack_shared": "آپ کے استاد نے {count} وسائل شیئر کیے ہیں — انہیں اپنے پیک میں دیکھیں۔"
+    "pack_shared": "آپ کے استاد نے {count} وسائل شیئر کیے ہیں — انہیں اپنے پیک میں دیکھیں۔",
+    "forget_student_title": "فہرست سے ہٹائیں",
+    "remove_student_title": "لائیو سیشن سے ہٹائیں",
+    "forget_student": "ہٹائیں",
+    "remove_student": "نکالیں"
   },
   "standards_finder": {
     "ambiguous_framework": "متعدد عین مطابق نتائج۔ مطلوبہ فریم ورک منتخب کریں۔",

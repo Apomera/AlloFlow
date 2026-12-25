@@ -13,6 +13,36 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+
+function writeFileAtomic(targetPath, content) {
+  const dir = path.dirname(targetPath);
+  fs.mkdirSync(dir, { recursive: true });
+  const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content), 'utf8');
+  const stamp = `${process.pid}-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
+  const tmpPath = `${targetPath}.${stamp}.tmp`;
+  let renamed = false;
+  try {
+    const fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    try {
+      let off = 0;
+      while (off < buf.length) {
+        const n = fs.writeSync(fd, buf, off, buf.length - off);
+        if (n <= 0) throw new Error(`Short write while saving ${path.basename(targetPath)}`);
+        off += n;
+      }
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(tmpPath, targetPath);
+    renamed = true;
+  } finally {
+    if (!renamed) {
+      try { fs.unlinkSync(tmpPath); } catch (_) {}
+    }
+  }
+}
 
 function escHtml(s) {
   return String(s || '')
@@ -237,7 +267,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
     results,
   };
   const summaryPath = path.join(outputDir, 'showcase_summary.json');
-  fs.writeFileSync(summaryPath, JSON.stringify(summary, null, 2), 'utf8');
+  writeFileAtomic(summaryPath, JSON.stringify(summary, null, 2));
 
   let indexPath = null;
   if (writeIndexHtml) {
@@ -278,12 +308,12 @@ function buildOrganizationShowcasePortal(opts = {}) {
   .pass{background:#dcfce7;color:#166534}
   .fail{background:#fee2e2;color:#991b1b}
   .unverified{background:#fef3c7;color:#78350f;border:1px solid #d97706}
-  .links a{display:inline-block;margin:0.15rem 0.35rem 0.15rem 0;padding:0.25rem 0.55rem;border-radius:6px;background:#eef2ff;color:#1e3a8a;text-decoration:none;font-weight:600;font-size:0.82rem}
-  .audio-btn{display:inline-block;margin:0.15rem 0.35rem 0.15rem 0;padding:0.25rem 0.55rem;border-radius:6px;border:1px solid #1e3a8a;background:#fff;color:#1e3a8a;font-weight:600;font-size:0.82rem;cursor:pointer}
+  .links a{display:inline-flex;align-items:center;min-height:26px;margin:0.15rem 0.35rem 0.15rem 0;padding:0.25rem 0.55rem;border-radius:6px;background:#eef2ff;color:#1e3a8a;text-decoration:none;font-weight:600;font-size:0.82rem}
+  .audio-btn{display:inline-flex;align-items:center;min-height:26px;margin:0.15rem 0.35rem 0.15rem 0;padding:0.25rem 0.55rem;border-radius:6px;border:1px solid #1e3a8a;background:#fff;color:#1e3a8a;font-weight:600;font-size:0.82rem;cursor:pointer}
   .lazy-audio-slot audio{display:block;margin-top:0.35rem;max-width:260px;height:36px}
   .audio-err{display:block;margin-top:0.25rem;font-size:0.8rem;color:#991b1b;font-weight:600}
   tbody tr[hidden]{display:none}
-  .sort-th-btn{font:inherit;color:inherit;background:transparent;border:1px solid transparent;padding:0.15rem 0.25rem;margin:-0.15rem -0.25rem;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:0.3rem;text-align:left}
+  .sort-th-btn{font:inherit;color:inherit;background:transparent;border:1px solid transparent;padding:0.15rem 0.25rem;margin:-0.15rem -0.25rem;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;gap:0.3rem;text-align:start;min-height:26px}
   .sort-th-btn:hover{text-decoration:underline}
   .sort-ind{font-size:0.85em;color:#334155}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -683,7 +713,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 </body>
 </html>`;
     indexPath = path.join(outputDir, 'index.html');
-    fs.writeFileSync(indexPath, indexHtml, 'utf8');
+    writeFileAtomic(indexPath, indexHtml);
   }
 
   const backHref = opts.backHref ? sanitizePortalHref(opts.backHref) || 'index.html' : 'index.html';
@@ -825,7 +855,7 @@ function buildOrganizationShowcasePortal(opts = {}) {
 </body>
 </html>`;
   const requestPath = path.join(outputDir, 'REQUEST_ACCESSIBLE_COPY.html');
-  fs.writeFileSync(requestPath, requestHtml, 'utf8');
+  writeFileAtomic(requestPath, requestHtml);
 
   const compareHtml = `<!DOCTYPE html>
 <html lang="en">
@@ -1013,7 +1043,7 @@ loadShowcaseSummary().then(function (d) {
 </body>
 </html>`;
   const comparePath = path.join(outputDir, 'BEFORE_AFTER_DEMO.html');
-  fs.writeFileSync(comparePath, compareHtml, 'utf8');
+  writeFileAtomic(comparePath, compareHtml);
 
   const homeHref = writeIndexHtml ? 'index.html' : backHref;
   const notFoundHtml = `<!DOCTYPE html>
@@ -1042,6 +1072,8 @@ loadShowcaseSummary().then(function (d) {
   .btn{display:inline-flex;align-items:center;min-height:40px;padding:0.5rem 1rem;border-radius:8px;font-weight:700;text-decoration:none;border:1px solid var(--brand);background:var(--brand);color:#fff}
   .btn.secondary{background:#fff;color:var(--brand)}
   footer{border-top:1px solid var(--border);padding:1rem 1.25rem;color:var(--muted);font-size:0.86rem}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  @media (forced-colors:active){.btn,.card{border:2px solid CanvasText}a:focus-visible{outline:3px solid Highlight}}
 </style>
 </head>
 <body>
@@ -1070,7 +1102,7 @@ loadShowcaseSummary().then(function (d) {
 </body>
 </html>`;
   const notFoundPath = path.join(outputDir, '404.html');
-  fs.writeFileSync(notFoundPath, notFoundHtml, 'utf8');
+  writeFileAtomic(notFoundPath, notFoundHtml);
 
   let headersPath = null;
   let robotsPath = null;
@@ -1085,10 +1117,10 @@ loadShowcaseSummary().then(function (d) {
       '',
     ];
     headersPath = path.join(outputDir, '_headers');
-    fs.writeFileSync(headersPath, headerLines.join('\n'), 'utf8');
+    writeFileAtomic(headersPath, headerLines.join('\n'));
     if (!allowIndexing) {
       robotsPath = path.join(outputDir, 'robots.txt');
-      fs.writeFileSync(robotsPath, 'User-agent: *\nDisallow: /\n', 'utf8');
+      writeFileAtomic(robotsPath, 'User-agent: *\nDisallow: /\n');
     }
   }
 

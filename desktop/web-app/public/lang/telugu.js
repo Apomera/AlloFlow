@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "చివరి భాగం -{rime} పై దృష్టి పెట్టండి — ఒకే కుటుంబంలోని పదాలు అదే చివరి ధ్వనిని పంచుకుంటాయి.",
     "take_home_player_word_families_di_sound_cue": "ఎంచుకునే ముందు ప్రతి పదం యొక్క చివరి ధ్వనిని వినండి.",
     "take_home_player_word_scramble_slow": "నెమ్మదిగా వినండి",
-    "take_home_player_word_scramble_di_retry": "ఆకుపచ్చ పెట్టెలు సరైన స్థానంలో ఉన్నాయి. మిగిలిన అక్షరాలను ఉంచడానికి పదాన్ని నెమ్మదిగా చెప్పండి."
+    "take_home_player_word_scramble_di_retry": "ఆకుపచ్చ పెట్టెలు సరైన స్థానంలో ఉన్నాయి. మిగిలిన అక్షరాలను ఉంచడానికి పదాన్ని నెమ్మదిగా చెప్పండి.",
+    "live_pace_region_aria": "లైవ్ సెషన్ అంశం వేగ నియంత్రణ",
+    "live_pace_on": "టీచర్-పేస్డ్: ఆన్",
+    "live_pace_start": "తరగతిని కలిసి నడిపించండి",
+    "live_pace_hint": "కనెక్ట్ అయిన ప్రతి విద్యార్థిని ఒకే వర్డ్ సౌండ్స్ అంశంపై ఉంచండి.",
+    "live_pace_prev_aria": "మునుపటి అంశం",
+    "live_pace_select_aria": "తరగతిని పదం అంశానికి తీసుకెళ్లండి",
+    "live_pace_next_aria": "తదుపరి అంశం",
+    "live_pace_answered": "సమాధానం ఇచ్చారు",
+    "live_pace_synced": "తరగతితో సింక్ అయింది",
+    "live_pace_release": "స్వీయ వేగానికి విడుదల చేయండి",
+    "live_pace_released": "తరగతిని స్వీయ వేగ సాధనకు విడుదల చేశారు.",
+    "live_pace_announced": "తరగతి {total} లో {n} వ అంశానికి వెళ్లింది",
+    "live_pace_reveal": "కలిసి చూపించండి",
+    "live_pace_revealed": "తరగతికి చూపించారు",
+    "live_pace_revealed_short": "చూపించారు",
+    "live_pace_revealed_announced": "తరగతికి సమాధానం చూపించారు: {word}",
+    "live_pace_hidden_announced": "విద్యార్థుల స్క్రీన్‌లపై సమాధానాన్ని దాచారు.",
+    "present_pace_on": "తరగతి వేగం: ఆన్",
+    "present_pace_start": "బోర్డుతో తరగతిని నడిపించండి",
+    "student_paced_waiting": "బాగా చేశారు! తదుపరి అంశాన్ని టీచర్ చూపించే వరకు వేచి ఉండండి…",
+    "student_paced_following": "టీచర్‌ను అనుసరిస్తున్నారు · {total} లో అంశం {n}",
+    "student_paced_following_short": "టీచర్‌ను అనుసరిస్తున్నారు",
+    "student_paced_moved": "{activity} లో టీచర్ {total} లో {n} వ అంశానికి వెళ్లారు",
+    "student_paced_moved_short": "టీచర్ తదుపరి అంశానికి వెళ్లారు",
+    "student_paced_check_together": "కలిసి తనిఖీ చేయండి",
+    "student_paced_check_together_aria": "టీచర్‌తో కలిసి సమాధానాన్ని తనిఖీ చేయండి",
+    "student_paced_revealed_sr": "టీచర్ సమాధానాన్ని చూపించారు: {word}",
+    "student_paced_revealed_sr_short": "కలిసి తనిఖీ చేయడానికి టీచర్ సమాధానాన్ని చూపించారు."
   },
   "common": {
     "audio_device_voice_no_file": "పరికరం గొంతు బిగ్గరగా చదువుతుంది, కానీ దాన్ని ఫైల్‌గా సేవ్ చేయలేము. ఆడియోను డౌన్‌లోడ్ చేయడానికి వ్యాఖ్యాత సెట్టింగులలో క్లౌడ్ గొంతు లేదా లోకల్ గొంతును ఎంచుకోండి.",
@@ -11264,7 +11292,9 @@
     "simplified_reader_load_failed": "స్థాయి-సవరించిన పాఠ్య రీడర్ లోడ్ కాలేకపోయింది.",
     "video_transcript": "వీడియో లిప్యంతరీకరణ",
     "home": "హోమ్",
-    "more": "మరిన్ని"
+    "more": "మరిన్ని",
+    "focus_mode": "ఫోకస్ మోడ్",
+    "focus": "ఫోకస్"
   },
   "meta": {
     "engagement_ideas": "నిమగ్నత ఆలోచనలు",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "ఇటీవలి ఫలితాలు క్లియర్ చేయబడ్డాయి. ఆడిట్ క్యాష్‌లు, బ్యాచ్ మరియు పేజీ పురోగతి, ఎగుమతి చేసిన ఫైల్‌లు వేరుగా ఉంటాయి.",
     "remediation_recent_clear_failed": "కొన్ని ఇటీవలి ఫలితాలను తొలగించలేకపోయాము. స్టోరేజ్ యాక్సెస్ తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
     "remediation_recent_deleted": "ఈ ఫలితం ఇటీవలి పనుల నుండి తొలగించబడింది.",
-    "remediation_no_recovery_download": "\"ఈ ట్యాబ్ మాత్రమే\" ఆన్‌లో ఉంది. రికవరీ ఫైల్ డౌన్‌లోడ్ కాలేదు. మళ్లీ ప్రయత్నించడానికి ట్యాబ్‌ను తెరిచి ఉంచండి."
+    "remediation_no_recovery_download": "\"ఈ ట్యాబ్ మాత్రమే\" ఆన్‌లో ఉంది. రికవరీ ఫైల్ డౌన్‌లోడ్ కాలేదు. మళ్లీ ప్రయత్నించడానికి ట్యాబ్‌ను తెరిచి ఉంచండి.",
+    "pop_up_blocked_downloaded": "పాప్-అప్ బ్లాక్ చేయబడింది — తెరిచి ప్రింట్ చేయడానికి batch-remediation-dashboard.html డౌన్‌లోడ్ చేయబడింది."
   },
   "large_file": {
     "modal_title": "దిగుమతి చేయి Large ఆడియో ఫైల్",
@@ -12920,7 +12951,23 @@
     "voice_diagnostics_copy_failed": "నిర్ధారణలను కాపీ చేయడం సాధ్యపడలేదు.",
     "voice_diagnostics_copy": "నిర్ధారణలను కాపీ చేయండి",
     "personal_ai_available": "వ్యక్తిగత AI అందుబాటులో ఉంది",
-    "ai_tools_off": "AI సాధనాలు ఆఫ్"
+    "ai_tools_off": "AI సాధనాలు ఆఫ్",
+    "quick_jump": "త్వరిత జంప్",
+    "audio_cache_cleared": "తాత్కాలిక ఆడియో ప్లేబ్యాక్ క్యాష్ క్లియర్ చేయబడింది. సేవ్ చేసిన పాఠ్య క్లిప్‌లు మరియు డౌన్‌లోడ్ చేసిన వాయిస్‌లు ఉంచబడ్డాయి.",
+    "audio_cache_already_clear": "ప్రస్తుతం తాత్కాలిక ఆడియో ప్లేబ్యాక్ క్యాష్ ఏదీ సక్రియంగా లేదు.",
+    "audio_cache_ready": "సిద్ధం",
+    "audio_cache_saved": "పరికరంలో సేవ్ అయింది",
+    "audio_cache_not_downloaded": "డౌన్‌లోడ్ కాలేదు",
+    "audio_cache_title": "ఆఫ్‌లైన్ వాయిస్‌లు & సేవ్ చేసిన ఆడియో",
+    "audio_cache_lesson_clips": "సేవ్ చేసిన పాఠ్య క్లిప్‌లు",
+    "audio_cache_none": "ఇంకా ఏవీ లేవు",
+    "audio_cache_fast_voice": "వేగవంతమైన వాయిస్",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper వాయిస్‌లు",
+    "audio_cache_saved_short": "సేవ్ అయింది",
+    "audio_cache_whisper": "Whisper ఇన్‌పుట్",
+    "audio_cache_storage": "బ్రౌజర్ స్టోరేజ్",
+    "audio_cache_clear_buffer": "తాత్కాలిక ప్లేబ్యాక్ క్యాష్ క్లియర్ చేయండి"
   },
   "translate": {
     "target_label": "ఈ భాషలోకి అనువదించండి",
@@ -19065,7 +19112,12 @@
     "live_need_two_sections_four_cards": "విద్యార్థి కార్యకలాపాన్ని ప్రారంభించే ముందు కనీసం రెండు విభాగాలలో మొత్తం నాలుగు కార్యకలాప కార్డులను చేర్చండి.",
     "live_open_and_save": "దాని విద్యార్థి కార్యకలాపాన్ని ప్రారంభించే ముందు దృశ్య ఆర్గనైజర్‌ను తెరిచి సేవ్ చేయండి.",
     "live_open_diagram_reflection": "దాని ప్రతిబింబాన్ని ప్రారంభించే ముందు పూర్తి రేఖాచిత్రాన్ని తెరవండి.",
-    "live_unsupported": "మద్దతు లేని దృశ్య-ఆర్గనైజర్ కార్యకలాపం."
+    "live_unsupported": "మద్దతు లేని దృశ్య-ఆర్గనైజర్ కార్యకలాపం.",
+    "add_step": "దశను జోడించండి",
+    "flow_empty_hint": "మొదటి దశను జోడించడం ద్వారా మీ ఫ్లో చార్ట్‌ను నిర్మించడం ప్రారంభించండి.",
+    "remove_step": "దశను తొలగించండి",
+    "remove_detail": "వివరాన్ని తొలగించండి",
+    "add_detail": "వివరాన్ని జోడించండి"
   },
   "visuals": {
     "title": "దృశ్య మద్దతు",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "ఈ చిత్రం నుండి టెక్స్ట్/లేబుల్‌లను తొలగించండి",
       "refine_placeholder": "ఉదా., దాన్ని మరింత ముద్దుగా చేయి",
       "remove_image_aria": "దీని కోసం చిత్రాన్ని తొలగించండి",
-      "upload_image_title": "పరికరం నుండి చిత్రాన్ని అప్‌లోడ్ చేయండి"
+      "upload_image_title": "పరికరం నుండి చిత్రాన్ని అప్‌లోడ్ చేయండి",
+      "read_error": "చిత్ర ఫైల్‌ను చదవలేకపోయాము."
     },
     "progression_label_default": "క్రమానుగత క్రమం",
     "order_by": "క్రమం:",
@@ -27789,7 +27842,8 @@
     "resource_default": "వనరు",
     "assign_student_group_aria": "సమూహం కేటాయించాల్సిన విద్యార్థి",
     "student_offline": "కనెక్షన్ తెగింది:",
-    "student_online": "కనెక్ట్ అయింది:"
+    "student_online": "కనెక్ట్ అయింది:",
+    "group_fallback": "సమూహం"
   },
   "roster": {
     "title": "తరగతి Roster Key",
@@ -31325,7 +31379,8 @@
     "offline_note_placeholder": "మీ ముఖ్య అంశాన్ని రాసి ఒక [¶1] వివరాన్ని ఉదహరించండి...",
     "source_passage_aria": "పాఠ్య మూల భాగం",
     "teachback_panel_aria": "తిరిగి వివరించే నైపుణ్య తనిఖీ",
-    "teachback_placeholder": "నా స్వంత మాటల్లో, ఇది ఎందుకు పనిచేస్తుందంటే..."
+    "teachback_placeholder": "నా స్వంత మాటల్లో, ఇది ఎందుకు పనిచేస్తుందంటే...",
+    "teachback_input_label": "ప్రధాన ఆలోచనను మీ స్వంత మాటల్లో వివరించండి"
   },
   "hints": {
     "title": "సహాయం సూచన & Ideas",
@@ -32206,7 +32261,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "ఈ చర్యను ఉపయోగించడానికి ప్రచార సంవత్సరాన్ని ప్రారంభించండి.",
+      "steward_decision_insufficient": "సరిపడా సంరక్షణ గంటలు మిగలలేదు.",
+      "steward_decision_choose_component": "అర్హత గల వాటర్‌షెడ్ భాగాన్ని ఎంచుకోండి.",
+      "steward_decision_after_actions": "మీ చర్యల తర్వాత",
+      "steward_decision_routine": "సాధారణ వార్షిక మార్పు",
+      "steward_decision_event": "వార్షిక సంఘటన",
+      "steward_decision_difficulty": "కష్టతన సర్దుబాటు",
+      "steward_decision_connected": "అనుసంధానిత వాటర్‌షెడ్ ప్రభావాలు"
     },
     "optics": {
       "optics_lab": "కాంతిశాస్త్ర ప్రయోగశాల"
@@ -32339,6 +32402,9 @@
       "finish": "అర్థమైంది!",
       "replay": "చిట్కాలు",
       "replay_aria": "ట్యుటోరియల్‌ను చూపించు"
+    },
+    "timeline": {
+      "blurb": "ఒక పఠనాన్ని అతికించండి — చరిత్ర పత్రం, జీవిత చరిత్ర, ఒక శాస్త్రీయ ఆవిష్కరణ కథ — AI తేదీలున్న సంఘటనలను కనుగొని, మీరు స్క్రోల్ చేస్తూ అడుగడుగునా చూడగల ఇంటరాక్టివ్ కాలరేఖగా అమరుస్తుంది. దట్టమైన పాఠాన్ని స్పష్టమైన క్రమంగా మార్చడానికి అద్భుతం."
     }
   },
   "glossary_health": {
@@ -47101,7 +47167,27 @@
     "clear_student_signal": "{name} పంపిన సంకేతాన్ని తొలగించండి",
     "session_count": "సెషన్‌లో విద్యార్థులు: {count}",
     "synced_seconds": "చివరి సింక్ {count} సెకన్ల క్రితం",
-    "synced_minutes": "చివరి సింక్ {count} నిమిషాల క్రితం"
+    "synced_minutes": "చివరి సింక్ {count} నిమిషాల క్రితం",
+    "code_copied": "సెషన్ కోడ్ కాపీ చేయబడింది:",
+    "copy_code_aria": "సెషన్ కోడ్‌ను కాపీ చేయండి",
+    "copy_code_title": "లైవ్ డాష్‌బోర్డ్‌ను మూసివేయకుండా సెషన్ కోడ్‌ను కాపీ చేయండి",
+    "connection_qr": "కనెక్షన్ & QR",
+    "resume_screens_title": "విద్యార్థుల స్క్రీన్‌లను కొనసాగించండి",
+    "eyes_up_title": "కళ్లు పైకి నోటీసుతో విద్యార్థుల స్క్రీన్‌లను పాజ్ చేయండి",
+    "unlock_room_title": "కొత్త విద్యార్థులు చేరడానికి అనుమతించండి",
+    "lock_room_title": "కొత్త విద్యార్థులు చేరకుండా గదిని లాక్ చేయండి",
+    "room_locked": "లాక్ చేయబడింది",
+    "lock_room": "గదిని లాక్ చేయండి",
+    "hand_chime_on_title": "విద్యార్థి చేయి ఎత్తినప్పుడు మృదువైన ధ్వని వస్తుంది",
+    "hand_chime_off_title": "విద్యార్థి చేయి ఎత్తినప్పుడు మృదువైన ధ్వనిని ఆన్ చేయండి",
+    "hand_chime": "చేతి సంకేత ధ్వని",
+    "forget_student_title": "రోస్టర్ నుండి డిస్‌కనెక్ట్ అయిన విద్యార్థిని తొలగించు",
+    "remove_student_title": "ఈ లైవ్ సెషన్ నుండి విద్యార్థిని తొలగించు",
+    "forget_student": "మర్చిపో",
+    "remove_student": "తొలగించు",
+    "ws_paced_active": "వర్డ్ సౌండ్స్ టీచర్-పేస్డ్",
+    "item_label": "అంశం",
+    "open_word_sounds": "వర్డ్ సౌండ్స్ తెరవండి"
   },
   "live_lesson": {
     "activity_pulse": "కార్యకలాప పల్స్",
@@ -47254,7 +47340,16 @@
       "send_needs_time": "సమయం అవసరమైన విద్యార్థులకు పంపండి ({count})",
       "groups_active_summary": "{count} బృందాలు సక్రియంగా ఉన్నాయి",
       "saved_presets_count": "{count} సేవ్ చేసిన ప్రీసెట్‌లు"
-    }
+    },
+    "debrief_saved_html": "గోప్యతా-సురక్షిత తరగతి సమీక్ష HTML సేవ్ చేయబడింది.",
+    "debrief_save_failed": "తరగతి సమీక్ష HTML సేవ్ చేయలేకపోయాము.",
+    "debrief_copied": "గోప్యతా-సురక్షిత తరగతి సమీక్ష సారాంశం కాపీ చేయబడింది.",
+    "debrief_copy_failed": "తరగతి సమీక్ష సారాంశాన్ని కాపీ చేయలేకపోయాము.",
+    "spoken_walkthrough": "మాట్లాడే వాక్‌త్రూ ప్రివ్యూ (ప్రైవేట్)",
+    "save_debrief_html_aria": "గోప్యతా-సురక్షిత తరగతి సమీక్ష HTML సేవ్ చేయండి",
+    "save_debrief_html": "📄 సమీక్ష HTML సేవ్ చేయండి",
+    "copy_debrief_aria": "గోప్యతా-సురక్షిత తరగతి సమీక్ష సారాంశాన్ని కాపీ చేయండి",
+    "copy_debrief": "📋 సమీక్ష కాపీ చేయండి"
   },
   "live_signals": {
     "button": "✋ సంకేతం",
@@ -47397,7 +47492,9 @@
     "results": "ఫలితాలు",
     "run": "ప్లాట్‌ఫారమ్ తనిఖీని నడపండి",
     "storage_probe": "పరికర నిల్వను పరీక్షించండి",
-    "storage_probe_hint": "పరికర నిల్వ పరీక్ష ఈ బ్రౌజర్ డేటాను నిల్వ చేయగలదా అని మాత్రమే తనిఖీ చేస్తుంది. మీ సేవ్ చేసిన వనరుల ప్యాక్‌లను చూడటానికి, పునరుద్ధరించడానికి లేదా తొలగించడానికి, పైన ఉన్న స్థానిక నిల్వ మరియు డౌన్‌లోడ్‌లను ఉపయోగించండి."
+    "storage_probe_hint": "పరికర నిల్వ పరీక్ష ఈ బ్రౌజర్ డేటాను నిల్వ చేయగలదా అని మాత్రమే తనిఖీ చేస్తుంది. మీ సేవ్ చేసిన వనరుల ప్యాక్‌లను చూడటానికి, పునరుద్ధరించడానికి లేదా తొలగించడానికి, పైన ఉన్న స్థానిక నిల్వ మరియు డౌన్‌లోడ్‌లను ఉపయోగించండి.",
+    "copied": "కాపీ చేయబడింది",
+    "copy_failed": "కాపీ విఫలమైంది"
   },
   "ptour": {
     "altformats_text": "అదే అందుబాటులో ఉన్న కంటెంట్ బ్రెయిలీ-సిద్ధ పాఠ్యం, ఇ-రీడర్ల కోసం ePub, సాధారణ పాఠ్యం మరియు Markdown రూపాల్లో లభిస్తుంది.\n**ఇది ఎందుకు ముఖ్యం:** అందుబాటు అనేది ఒకే ఫార్మాట్ కాదు — తక్కువ దృష్టి ఉన్న విద్యార్థి ePub యొక్క సర్దుబాటు అయ్యే పాఠ్యాన్ని కోరుకోవచ్చు, మీ జిల్లా బ్రెయిలీ అనువాదకుడు బ్రెయిలీ-సిద్ధ ఫైల్‌ను ప్రారంభ బిందువుగా కోరుకోవచ్చు. పర్యటన ఇంతే — ? బటన్ ఎక్కడైనా ప్రతి బటన్‌కు సహాయం ఇస్తుంది.",
@@ -48830,7 +48927,11 @@
     "owner_admin_token_placeholder": "యాప్స్ స్క్రిప్ట్ లక్షణాల నుండి అడ్మిన్ టోకెన్",
     "owner_token_setup": "ప్రాజెక్ట్ సెట్టింగ్‌లు > స్క్రిప్ట్ లక్షణాలు నుండి అడ్మిన్ టోకెన్‌ను కింది అడ్మిన్ టోకెన్ ఫీల్డ్‌లోకి కాపీ చేయండి. దీన్ని గోప్యంగా ఉంచండి. పబ్లిక్ వెబ్ అభ్యర్థనలు టోకెన్‌ను సృష్టించలేవు.",
     "update_v30_fixes": "భద్రత మరియు గోప్యత సరిదిద్దుబాట్ల కోసం v33 కు అప్‌డేట్ చేయండి: కఠినమైన సైన్-ఇన్ తనిఖీలు, తొలగింపు తేదీన చెరిగిపోయే సైన్-అప్ మరియు లభ్యత పోల్‌లు, మరియు ప్రైవేట్ నెట్‌వర్క్ చిరునామాలను తిరస్కరించే పేజీ రీడర్. ఉన్న టోకెన్‌లు, డ్రైవ్ ఫైల్‌లు మరియు తరగతి గది డేటా భద్రంగా ఉంటాయి. అదే డిప్లాయ్‌మెంట్ URL ను ఉంచండి:",
-    "pack_shared": "మీ ఉపాధ్యాయుడు {count} వనరులను పంచుకున్నారు — వాటిని మీ ప్యాక్‌లో అన్వేషించండి."
+    "pack_shared": "మీ ఉపాధ్యాయుడు {count} వనరులను పంచుకున్నారు — వాటిని మీ ప్యాక్‌లో అన్వేషించండి.",
+    "forget_student_title": "రోస్టర్ నుండి తొలగించు",
+    "remove_student_title": "లైవ్ సెషన్ నుండి తొలగించు",
+    "forget_student": "మర్చిపో",
+    "remove_student": "తొలగించు"
   },
   "standards_finder": {
     "ambiguous_framework": "బహుళ ఖచ్చితమైన సరిపోలికలు. ఉద్దేశించిన చట్రాన్ని ఎంచుకోండి.",

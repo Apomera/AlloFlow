@@ -10477,7 +10477,35 @@
     "take_home_player_word_families_di_rime_cue": "Let op het einde -{rime} — woorden in dezelfde familie delen diezelfde eindklank.",
     "take_home_player_word_families_di_sound_cue": "Luister naar de eindklank van elk woord voordat je kiest.",
     "take_home_player_word_scramble_slow": "Langzaam luisteren",
-    "take_home_player_word_scramble_di_retry": "Groene vakjes staan op de juiste plek. Zeg het woord langzaam om de overige letters te plaatsen."
+    "take_home_player_word_scramble_di_retry": "Groene vakjes staan op de juiste plek. Zeg het woord langzaam om de overige letters te plaatsen.",
+    "live_pace_region_aria": "Itemtempo live sessie",
+    "live_pace_on": "Door docent bepaald tempo: AAN",
+    "live_pace_start": "Samen tempo met de klas bepalen",
+    "live_pace_hint": "Houd elke verbonden leerling op hetzelfde Woordklanken-item.",
+    "live_pace_prev_aria": "Vorig getimed item",
+    "live_pace_select_aria": "Klas laten springen naar woorditem",
+    "live_pace_next_aria": "Volgend getimed item",
+    "live_pace_answered": "beantwoord",
+    "live_pace_synced": "Gesynchroniseerd met de klas",
+    "live_pace_release": "Vrijgeven voor eigen tempo",
+    "live_pace_released": "Klas vrijgegeven voor oefenen op eigen tempo.",
+    "live_pace_announced": "Klas op item {n} van {total} gezet",
+    "live_pace_reveal": "Samen tonen",
+    "live_pace_revealed": "Getoond aan de klas",
+    "live_pace_revealed_short": "Getoond",
+    "live_pace_revealed_announced": "Antwoord aan de klas getoond: {word}",
+    "live_pace_hidden_announced": "Antwoord verborgen op schermen van leerlingen.",
+    "present_pace_on": "Klastempo: AAN",
+    "present_pace_start": "Tempo van klas met bord bepalen",
+    "student_paced_waiting": "Goed gedaan! Wachten tot je docent het volgende item laat zien…",
+    "student_paced_following": "Je volgt je docent · Item {n} van {total}",
+    "student_paced_following_short": "Je volgt je docent",
+    "student_paced_moved": "Docent ging naar item {n} van {total} in {activity}",
+    "student_paced_moved_short": "Docent ging naar het volgende item",
+    "student_paced_check_together": "Samen controleren",
+    "student_paced_check_together_aria": "Antwoord samen met je docent controleren",
+    "student_paced_revealed_sr": "Docent toonde het antwoord: {word}",
+    "student_paced_revealed_sr_short": "Docent toonde het antwoord om samen te controleren."
   },
   "common": {
     "audio_device_voice_no_file": "De apparaatstem leest voor, maar kan niet als bestand worden opgeslagen. Kies een cloudstem of een lokale stem in de instellingen van de verteller om audio te downloaden.",
@@ -11263,7 +11291,9 @@
     "simplified_reader_load_failed": "De lezer voor teksten op niveau kon niet worden geladen.",
     "video_transcript": "Videotranscript",
     "home": "Start",
-    "more": "Meer"
+    "more": "Meer",
+    "focus_mode": "Focusmodus",
+    "focus": "Focus"
   },
   "meta": {
     "engagement_ideas": "Ideeën voor betrokkenheid",
@@ -12575,7 +12605,8 @@
     "remediation_recent_cleared": "Recente resultaten gewist. Auditcaches, batch- en paginavoortgang en geëxporteerde bestanden staan los hiervan.",
     "remediation_recent_clear_failed": "Sommige recente resultaten konden niet worden verwijderd. Controleer de opslagtoegang en probeer het opnieuw.",
     "remediation_recent_deleted": "Dit resultaat is verwijderd uit Recent werk.",
-    "remediation_no_recovery_download": "«Alleen dit tabblad» staat aan. Er is geen herstelbestand gedownload. Houd het tabblad open om het opnieuw te proberen."
+    "remediation_no_recovery_download": "«Alleen dit tabblad» staat aan. Er is geen herstelbestand gedownload. Houd het tabblad open om het opnieuw te proberen.",
+    "pop_up_blocked_downloaded": "Pop-up geblokkeerd — batch-remediation-dashboard.html is gedownload zodat je het kunt openen en afdrukken."
   },
   "large_file": {
     "modal_title": "Groot audiobestand importeren",
@@ -12945,7 +12976,23 @@
     "voice_fast_model_preparing": "Snelle stem op het apparaat wordt voorbereid. Dit duurt slechts een ogenblik.",
     "voice_fast_model_saved": "Snelle stem op het apparaat is opgeslagen op dit apparaat. Start zodra het voorlezen begint.",
     "voice_fast_model_missing": "Snelle stemmen op het apparaat (~2.3–6.5 MB per stuk) werken lokaal en besparen Gemini-tegoed voor andere talen.",
-    "voice_fast_model_get": "Snelle stem voorbereiden"
+    "voice_fast_model_get": "Snelle stem voorbereiden",
+    "quick_jump": "Snel naar",
+    "audio_cache_cleared": "Tijdelijke audioafspeelcache gewist. Opgeslagen lesclips en gedownloade stemmen zijn bewaard.",
+    "audio_cache_already_clear": "Er is momenteel geen tijdelijke audioafspeelcache actief.",
+    "audio_cache_ready": "Gereed",
+    "audio_cache_saved": "Opgeslagen op apparaat",
+    "audio_cache_not_downloaded": "Niet gedownload",
+    "audio_cache_title": "Offline stemmen & opgeslagen audio",
+    "audio_cache_lesson_clips": "Opgeslagen lesclips",
+    "audio_cache_none": "Nog geen",
+    "audio_cache_fast_voice": "Snelle stem",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper-stemmen",
+    "audio_cache_saved_short": "opgeslagen",
+    "audio_cache_whisper": "Whisper-invoer",
+    "audio_cache_storage": "Browseropslag",
+    "audio_cache_clear_buffer": "Tijdelijke afspeelcache wissen"
   },
   "translate": {
     "target_label": "Vertalen naar",
@@ -19254,7 +19301,12 @@
     "live_need_two_sections_four_cards": "Voeg kaarten toe aan minstens twee secties, met vier activiteitenkaarten in totaal, voordat je de leerlingactiviteit start.",
     "live_open_and_save": "Open en bewaar het visuele schema voordat je de leerlingactiviteit ervan start.",
     "live_open_diagram_reflection": "Open een volledig diagram voordat je de reflectie ervan start.",
-    "live_unsupported": "Niet-ondersteunde activiteit voor visueel schema."
+    "live_unsupported": "Niet-ondersteunde activiteit voor visueel schema.",
+    "add_step": "Stap toevoegen",
+    "flow_empty_hint": "Begin je stroomschema door de eerste stap toe te voegen.",
+    "remove_step": "Stap verwijderen",
+    "remove_detail": "Detail verwijderen",
+    "add_detail": "Detail toevoegen"
   },
   "visuals": {
     "title": "Visuele ondersteuning",
@@ -20307,7 +20359,8 @@
       "remove_text_tooltip": "Tekst/labels uit deze afbeelding verwijderen",
       "refine_placeholder": "bijv. maak het schattiger",
       "remove_image_aria": "Afbeelding verwijderen voor",
-      "upload_image_title": "Afbeelding uploaden vanaf apparaat"
+      "upload_image_title": "Afbeelding uploaden vanaf apparaat",
+      "read_error": "Kan afbeeldingsbestand niet lezen."
     },
     "progression_label_default": "Sequentiële volgorde",
     "order_by": "Ordenen op:",
@@ -29475,7 +29528,8 @@
     "resource_default": "Bron",
     "assign_student_group_aria": "Groep toewijzen voor",
     "student_offline": "Verbinding verbroken:",
-    "student_online": "Verbonden:"
+    "student_online": "Verbonden:",
+    "group_fallback": "Groep"
   },
   "roster": {
     "title": "Klassenlijstsleutel",
@@ -33011,7 +33065,8 @@
     "offline_note_placeholder": "Schrijf je belangrijkste inzicht op en citeer een detail uit [¶1]...",
     "source_passage_aria": "Bronfragment van de les",
     "teachback_panel_aria": "Beheersingscontrole in eigen woorden",
-    "teachback_placeholder": "In mijn eigen woorden werkt dit omdat..."
+    "teachback_placeholder": "In mijn eigen woorden werkt dit omdat...",
+    "teachback_input_label": "Leg het hoofdidee in je eigen woorden uit"
   },
   "hints": {
     "title": "Handige hints en ideeën",
@@ -34072,6 +34127,9 @@
       "hint": "Luisteren: klik of tik op tekst in een tool om deze te horen. Alt+R leest de selectie of het geselecteerde item voor. Druk nogmaals op Alt+R of op Esc om te stoppen.",
       "no_voice": "Geen stem voor deze taal op dit apparaat",
       "sr_note": "Gebruik je een schermlezer? Laat 'Luisteren' uitgeschakeld."
+    },
+    "timeline": {
+      "blurb": "Plak een tekst — een geschiedenisblad, een biografie, het verhaal van een wetenschappelijke ontdekking — en de AI vindt de gedateerde gebeurtenissen en zet ze in een interactieve tijdlijn die je kunt scrollen en stap voor stap doorlopen. Ideaal om dichte tekst om te zetten in een heldere volgorde."
     }
   },
   "glossary_health": {
@@ -45438,7 +45496,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Waarschuwingen, bezorging en updates",
     "weight_in_final_evaluation_1uba7pk": "Weging in eindevaluatie: ",
     "weight_in_final_evaluation_c37rky": "Weging in eindevaluatie",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "Waar ik dit jaar trots op ben… context die ik naast mijn beoordelingen wil toevoegen…",
     "what_the_documentation_shows_5puljg": "Wat de documentatie laat zien",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "Wat werkte goed, welk bewijs ondersteunt dat en wat zou je anders doen?",
@@ -46939,7 +46997,27 @@
     "clear_student_signal": "Signaal van {name} wissen",
     "session_count": "Leerlingen in de sessie: {count}",
     "synced_seconds": "Laatste synchronisatie: {count} s geleden",
-    "synced_minutes": "Laatste synchronisatie: {count} min geleden"
+    "synced_minutes": "Laatste synchronisatie: {count} min geleden",
+    "code_copied": "Sessiecode gekopieerd:",
+    "copy_code_aria": "Sessiecode kopiëren",
+    "copy_code_title": "Sessiecode kopiëren zonder Live Dashboard te sluiten",
+    "connection_qr": "Verbinding & QR",
+    "resume_screens_title": "Schermen van leerlingen hervatten",
+    "eyes_up_title": "Schermen van leerlingen pauzeren met een Ogen omhoog-melding",
+    "unlock_room_title": "Nieuwe leerlingen laten deelnemen",
+    "lock_room_title": "Lokaal vergrendelen zodat geen nieuwe leerlingen kunnen deelnemen",
+    "room_locked": "Vergrendeld",
+    "lock_room": "Lokaal vergrendelen",
+    "hand_chime_on_title": "Er klinkt een zachte gong wanneer een leerling een hand opsteekt",
+    "hand_chime_off_title": "Schakel een zachte gong in wanneer een leerling een hand opsteekt",
+    "hand_chime": "Handgong",
+    "forget_student_title": "Losgekoppelde leerling vergeten uit leerlingenlijst",
+    "remove_student_title": "Leerling verwijderen uit deze live sessie",
+    "forget_student": "Vergeten",
+    "remove_student": "Verwijderen",
+    "ws_paced_active": "Woordklanken op docenttempo",
+    "item_label": "Item",
+    "open_word_sounds": "Woordklanken openen"
   },
   "live_lesson": {
     "activity_pulse": "Activiteitspuls",
@@ -47092,7 +47170,16 @@
       "send_needs_time": "Stuur naar leerlingen die extra tijd nodig hebben ({count})",
       "groups_active_summary": "{count} groepen actief",
       "saved_presets_count": "{count} opgeslagen voorinstellingen"
-    }
+    },
+    "debrief_saved_html": "Privacyveilige klassikale nabesprekings-HTML opgeslagen.",
+    "debrief_save_failed": "Kan privacyveilige klassikale nabesprekings-HTML niet opslaan.",
+    "debrief_copied": "Privacyveilige samenvatting van klassikale nabespreking gekopieerd.",
+    "debrief_copy_failed": "Kan privacyveilige samenvatting van klassikale nabespreking niet kopiëren.",
+    "spoken_walkthrough": "Voorbeeld gesproken rondleiding (privé)",
+    "save_debrief_html_aria": "Privacyveilige klassikale nabesprekings-HTML opslaan",
+    "save_debrief_html": "📄 Nabespreking-HTML opslaan",
+    "copy_debrief_aria": "Privacyveilige samenvatting van klassikale nabespreking kopiëren",
+    "copy_debrief": "📋 Nabespreking kopiëren"
   },
   "live_signals": {
     "button": "✋ Signaal",
@@ -47235,7 +47322,9 @@
     "results": "Resultaten",
     "run": "Platformcontrole uitvoeren",
     "storage_probe": "Apparaatopslag testen",
-    "storage_probe_hint": "Apparaatopslag testen controleert alleen of deze browser gegevens kan bewaren. Gebruik Lokale opslag en downloads hierboven om opgeslagen leermiddelpakketten te bekijken, herstellen of wissen."
+    "storage_probe_hint": "Apparaatopslag testen controleert alleen of deze browser gegevens kan bewaren. Gebruik Lokale opslag en downloads hierboven om opgeslagen leermiddelpakketten te bekijken, herstellen of wissen.",
+    "copied": "Gekopieerd",
+    "copy_failed": "Kopiëren mislukt"
   },
   "ptour": {
     "altformats_text": "Dezelfde toegankelijke inhoud als brailleklare tekst, ePub voor e-readers, platte tekst en Markdown.\n**Waarom dit belangrijk is:** toegankelijkheid is niet één formaat — een leerling met een visuele beperking wil misschien de meeschalende tekst van ePub, terwijl de braillespecialist van je school het brailleklare bestand als startpunt gebruikt. Dat was de rondleiding — de knop ? geeft overal hulp per knop.",
@@ -48668,7 +48757,11 @@
     "owner_admin_token_placeholder": "Beheerders-token uit Apps Script-eigenschappen",
     "owner_token_setup": "Kopieer admin uit Projectinstellingen > Scripteigenschappen naar het veld Beheerders-token hieronder. Houd dit privé. Openbare webverzoeken kunnen geen token aanmaken.",
     "update_v30_fixes": "Werk bij naar v33 voor beveiligings- en privacyverbeteringen: strengere aanmeldcontroles, inschrijf- en beschikbaarheidspeilingen die op hun verwijderdatum worden gewist, en een paginalezer die privénetwerkadressen weigert. Bestaande tokens, Drive-bestanden en klasgegevens blijven behouden. Gebruik dezelfde implementatie-URL:",
-    "pack_shared": "Je docent heeft {count} leermiddelen gedeeld — verken ze in je pakket."
+    "pack_shared": "Je docent heeft {count} leermiddelen gedeeld — verken ze in je pakket.",
+    "forget_student_title": "Vergeten uit leerlingenlijst",
+    "remove_student_title": "Verwijderen uit live sessie",
+    "forget_student": "Vergeten",
+    "remove_student": "Verwijderen"
   },
   "standards_finder": {
     "ambiguous_framework": "Meerdere exacte overeenkomsten. Kies het bedoelde kader.",

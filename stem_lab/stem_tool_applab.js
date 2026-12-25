@@ -19990,7 +19990,7 @@ test('no a11y violations', async () => {
                   // plain inline monospace on the light card.
                   var _isCode = /example|code|query|syntax/i.test(key);
                   return h('div', { key: key, style: { marginBottom: '6px' } },
-                    h('strong', { style: { fontSize: '10px', color: entryMuted, textTransform: 'uppercase', letterSpacing: '0.5px', display: _isCode ? 'block' : 'inline', marginBottom: _isCode ? '3px' : 0 } }, labelStr + (_isCode ? '' : ': ')),
+                    h('strong', { style: { fontSize: '0.75rem', color: entryMuted, textTransform: 'uppercase', letterSpacing: '0.5px', display: _isCode ? 'block' : 'inline', marginBottom: _isCode ? '3px' : 0 } }, labelStr + (_isCode ? '' : ': ')),
                     _isCode
                       ? h('pre', { tabIndex: 0, style: { margin: 0, fontSize: '12px', color: '#e2e8f0', background: isContrast ? '#000000' : '#0f172a', border: '1px solid ' + (isContrast ? '#ffff00' : '#334155'), borderRadius: '6px', padding: '8px 10px', whiteSpace: 'pre-wrap', fontFamily: 'ui-monospace, Menlo, monospace', overflowX: 'auto' } }, val)
                       : h('span', { style: { fontSize: '12px', color: entryInk, whiteSpace: 'pre-wrap', fontFamily: 'inherit' } }, val)
@@ -19998,13 +19998,13 @@ test('no a11y violations', async () => {
                 }
                 if (Array.isArray(val)) {
                   return h('div', { key: key, style: { marginBottom: '6px' } },
-                    h('div', { style: { fontSize: '10px', color: entryMuted, textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 700, marginBottom: '4px' } }, labelStr),
+                    h('div', { style: { fontSize: '0.75rem', color: entryMuted, textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 700, marginBottom: '4px' } }, labelStr),
                     h('ul', { style: { margin: 0, paddingLeft: '20px' } },
                       val.map(function(item, ii) {
                         if (typeof item === 'string') return h('li', { key: ii, style: { fontSize: '12px', color: entryInk, marginBottom: '2px' } }, item);
                         if (item && typeof item === 'object') {
                           var summary = Object.keys(item).map(function(k) { return k + ': ' + String(item[k]).slice(0, 200); }).join(' • ');
-                          return h('li', { key: ii, style: { fontSize: '11px', color: entryInk, marginBottom: '4px' } }, summary);
+                          return h('li', { key: ii, style: { fontSize: '0.75rem', color: entryInk, marginBottom: '4px' } }, summary);
                         }
                         return null;
                       })
@@ -20013,8 +20013,8 @@ test('no a11y violations', async () => {
                 }
                 if (val && typeof val === 'object') {
                   return h('div', { key: key, style: { marginBottom: '6px' } },
-                    h('div', { style: { fontSize: '10px', color: entryMuted, textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 700, marginBottom: '4px' } }, labelStr),
-                    h('div', { style: { fontSize: '11px', color: entryInk, paddingLeft: '12px' } },
+                    h('div', { style: { fontSize: '0.75rem', color: entryMuted, textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 700, marginBottom: '4px' } }, labelStr),
+                    h('div', { style: { fontSize: '0.75rem', color: entryInk, paddingLeft: '12px' } },
                       Object.keys(val).map(function(subKey) {
                         return h('div', { key: subKey, style: { marginBottom: '2px' } },
                           h('strong', { style: { color: entryMuted } }, subKey + ': '),
@@ -20106,21 +20106,21 @@ test('no a11y violations', async () => {
           // Scoreboard
           h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', padding: '12px', background: 'linear-gradient(135deg, #f5f3ff, #ede9fe)', borderRadius: '12px', border: '1px solid #ddd6fe' } },
             h('div', { style: { flex: 1, minWidth: '100px' } },
-              h('div', { style: { fontSize: '10px', color: '#6b21a8', fontWeight: 700, textTransform: 'uppercase' } }, __alloT('stem.applab.question', 'Question')),
+              h('div', { style: { fontSize: '0.75rem', color: '#6b21a8', fontWeight: 700, textTransform: 'uppercase' } }, __alloT('stem.applab.question', 'Question')),
               h('div', { style: { fontSize: '20px', fontWeight: 900, color: '#581c87' } }, (safeIdx + 1) + ' / ' + ALL_Q.length)
             ),
             h('div', { style: { flex: 1, minWidth: '100px' } },
-              h('div', { style: { fontSize: '10px', color: '#6b21a8', fontWeight: 700, textTransform: 'uppercase' } }, __alloT('stem.applab.correct', 'Correct')),
+              h('div', { style: { fontSize: '0.75rem', color: '#6b21a8', fontWeight: 700, textTransform: 'uppercase' } }, __alloT('stem.applab.correct', 'Correct')),
               h('div', { style: { fontSize: '20px', fontWeight: 900, color: '#16a34a' } }, quizScore.correct + ' / ' + quizScore.total)
             ),
             h('div', { style: { flex: 1, minWidth: '100px' } },
-              h('div', { style: { fontSize: '10px', color: '#6b21a8', fontWeight: 700, textTransform: 'uppercase' } }, __alloT('stem.applab.accuracy', 'Accuracy')),
+              h('div', { style: { fontSize: '0.75rem', color: '#6b21a8', fontWeight: 700, textTransform: 'uppercase' } }, __alloT('stem.applab.accuracy', 'Accuracy')),
               h('div', { style: { fontSize: '20px', fontWeight: 900, color: '#581c87' } }, accuracy + '%')
             ),
             h('div', { style: { flex: 1, minWidth: '100px' } },
-              h('div', { style: { fontSize: '10px', color: '#6b21a8', fontWeight: 700, textTransform: 'uppercase' } }, __alloT('stem.applab.streak', 'Streak')),
+              h('div', { style: { fontSize: '0.75rem', color: '#6b21a8', fontWeight: 700, textTransform: 'uppercase' } }, __alloT('stem.applab.streak', 'Streak')),
               h('div', { style: { fontSize: '20px', fontWeight: 900, color: '#dc2626' } }, '🔥 ' + quizScore.streak),
-              quizScore.best > 0 && h('div', { style: { fontSize: '10px', color: '#6b7280' } }, 'Best: ' + quizScore.best)
+              quizScore.best > 0 && h('div', { style: { fontSize: '0.75rem', color: '#6b7280' } }, 'Best: ' + quizScore.best)
             ),
             h('button', { type: 'button', onClick: resetQuizScore, style: btn('#fef3c7', '#92400e', false), title: __alloT('stem.applab.reset_score', 'Reset score') }, __alloT('stem.applab.reset', '↻ Reset'))
           ),
@@ -20236,11 +20236,11 @@ test('no a11y violations', async () => {
               borderRadius: '20px', padding: '32px', cursor: 'pointer', display: 'flex', flexDirection: 'column',
               alignItems: 'center', justifyContent: 'center', textAlign: 'center', transition: 'all 0.2s',
               boxShadow: flashFlipped ? '0 10px 28px rgba(251,191,36,0.28)' : '0 10px 28px rgba(167,139,250,0.30)' } },
-            h('div', { style: { fontSize: '10px', textTransform: 'uppercase', letterSpacing: '2px', color: flashFlipped ? '#92400e' : '#5b21b6', fontWeight: 700, marginBottom: '12px' } },
+            h('div', { style: { fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '2px', color: flashFlipped ? '#92400e' : '#5b21b6', fontWeight: 700, marginBottom: '12px' } },
               flashFlipped ? 'Definition' : 'Term'),
             h('div', { style: { fontSize: flashFlipped ? '15px' : '24px', fontWeight: 800, color: flashFlipped ? '#78350f' : '#4c1d95', lineHeight: 1.4 } },
               flashFlipped ? (entry.definition || entry.def || '—') : (entry.term || entry.name || '—')),
-            h('div', { style: { fontSize: '11px', color: flashFlipped ? '#92400e' : '#5b21b6', marginTop: '20px', opacity: 0.7 } },
+            h('div', { style: { fontSize: '0.75rem', color: flashFlipped ? '#92400e' : '#5b21b6', marginTop: '20px', opacity: 0.7 } },
               '👆 Tap to ' + (flashFlipped ? 'see term' : 'see definition'))
           ),
 
@@ -20309,13 +20309,13 @@ test('no a11y violations', async () => {
             ),
             // Preview
             h('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0 } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' } }, __alloT('stem.applab.live_preview', 'Live Preview')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase' } }, __alloT('stem.applab.live_preview', 'Live Preview')),
               h('iframe', { key: pgRun, src: blob, title: __alloT('stem.applab.playground_preview', 'Playground preview'), sandbox: 'allow-scripts allow-modals allow-forms',
                 style: { flex: 1, border: '1px solid #e5e7eb', borderRadius: '10px', background: '#fff' } })
             )
           ),
           // Hint
-          h('p', { style: { fontSize: '11px', color: '#6b7280', margin: 0 } },
+          h('p', { style: { fontSize: '0.75rem', color: '#6b7280', margin: 0 } },
             __alloT('stem.applab.edit_the_html_css_or_js_tabs_click_run', '💡 Edit the HTML, CSS, or JS tabs. Click Run to see your changes. The preview is sandboxed for safety.'))
         );
       };
@@ -20352,12 +20352,12 @@ test('no a11y violations', async () => {
                 return h('div', { key: i, style: { background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: '10px', padding: '12px' } },
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' } },
                     h('h4', { style: { fontSize: '14px', fontWeight: 800, color: '#1e293b', margin: 0 } }, p.title || p.name),
-                    p.difficulty && h('span', { style: { fontSize: '10px', background: p.difficulty === 'Beginner' ? '#dcfce7' : p.difficulty === 'Advanced' ? '#fee2e2' : '#fef3c7', color: p.difficulty === 'Beginner' ? '#166534' : p.difficulty === 'Advanced' ? '#991b1b' : '#92400e', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 } }, p.difficulty)
+                    p.difficulty && h('span', { style: { fontSize: '0.75rem', background: p.difficulty === 'Beginner' ? '#dcfce7' : p.difficulty === 'Advanced' ? '#fee2e2' : '#fef3c7', color: p.difficulty === 'Beginner' ? '#166534' : p.difficulty === 'Advanced' ? '#991b1b' : '#92400e', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 } }, p.difficulty)
                   ),
                   p.description && h('p', { style: { fontSize: '12px', color: '#374151', margin: '0 0 8px 0', lineHeight: 1.5 } }, p.description),
                   _aiOn && p.prompt && h('button', { type: 'button', onClick: function() { setPrompt(p.prompt); goToTab('build'); if (addToast) addToast('Loaded into Build tab', 'success'); },
                     style: btn(PURPLE, '#fff', false) }, __alloT('stem.applab.build_this', '🚀 Build This')),
-                  p.skills && h('div', { style: { fontSize: '11px', color: '#6b7280', marginTop: '8px' } }, h('strong', null, 'Skills: '), Array.isArray(p.skills) ? p.skills.join(', ') : p.skills)
+                  p.skills && h('div', { style: { fontSize: '0.75rem', color: '#6b7280', marginTop: '8px' } }, h('strong', null, 'Skills: '), Array.isArray(p.skills) ? p.skills.join(', ') : p.skills)
                 );
               })
             );
@@ -20372,7 +20372,7 @@ test('no a11y violations', async () => {
                 return h('div', { key: i, style: { background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: '10px', padding: '12px' } },
                   h('h4', { style: { fontSize: '13px', fontWeight: 800, color: '#1e293b', margin: '0 0 6px 0' } }, s.name || s.title),
                   s.description && h('p', { style: { fontSize: '12px', color: '#374151', margin: '0 0 8px 0' } }, s.description),
-                  s.code && h('pre', { tabIndex: 0, style: { fontSize: '11px', background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', padding: '10px', borderRadius: '8px', overflowX: 'auto', maxHeight: '240px' } }, s.code),
+                  s.code && h('pre', { tabIndex: 0, style: { fontSize: '0.75rem', background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', padding: '10px', borderRadius: '8px', overflowX: 'auto', maxHeight: '240px' } }, s.code),
                   s.code && h('button', { type: 'button', onClick: function() { setHtml(s.code); setEditHtml(s.code); resetHistory(s.code); goToTab('build'); if (addToast) addToast('Loaded ' + (s.name || 'template'), 'success'); },
                     style: Object.assign({}, btn(PURPLE, '#fff', false), { marginTop: '8px' }) }, __alloT('stem.applab.load_in_build', '📥 Load in Build'))
                 );
@@ -20606,22 +20606,22 @@ test('no a11y violations', async () => {
 
             h('div', { style: { minWidth: 0, flex: '1 1 220px' } },
               h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' } },
-                h('span', { style: { fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 8px', borderRadius: '999px', background: isContrast ? '#000000' : 'rgba(139,92,246,0.34)', color: isContrast ? '#ffff00' : '#ede9fe', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(221,214,254,0.45)') } },
+                h('span', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', padding: '2px 8px', borderRadius: '999px', background: isContrast ? '#000000' : 'rgba(139,92,246,0.34)', color: isContrast ? '#ffff00' : '#ede9fe', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(221,214,254,0.45)') } },
                   __alloT('stem.applab.subject_badge', 'Computer Science · Prototyping Lab')),
-                h('span', { style: { fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: isContrast ? '#000000' : 'rgba(15,23,42,0.72)', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.28)') } },
+                h('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: isContrast ? '#000000' : 'rgba(15,23,42,0.72)', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.28)') } },
                   String(gradeLevel))
               ),
               h('h2', { style: { fontSize: '18px', fontWeight: 900, color: '#ffffff', margin: '3px 0 0 0', lineHeight: 1.2 } }, __alloT('stem.applab.applab', '\uD83D\uDCA1 AppLab')),
-              h('span', { style: { fontSize: '11px', color: isContrast ? '#ffffff' : '#ddd6fe' } }, __alloT('stem.applab.ai_mini_app_generator_coding_curriculu', 'AI Mini-App Generator + Coding Curriculum'))
+              h('span', { style: { fontSize: '0.75rem', color: isContrast ? '#ffffff' : '#ddd6fe' } }, __alloT('stem.applab.ai_mini_app_generator_coding_curriculu', 'AI Mini-App Generator + Coding Curriculum'))
             ),
 
             // Live non-spoiler telemetry pills
             h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', marginLeft: 'auto' } },
-              h('span', { style: { fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: isContrast ? '#000000' : 'rgba(15,23,42,0.74)', color: isContrast ? '#ffff00' : '#c4b5fd', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(196,181,253,0.4)') } },
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: isContrast ? '#000000' : 'rgba(15,23,42,0.74)', color: isContrast ? '#ffff00' : '#c4b5fd', border: '1px solid ' + (isContrast ? '#ffff00' : 'rgba(196,181,253,0.4)') } },
                 activeAgentCount + '/' + PIPELINE_AGENTS.length + ' ' + __alloT('stem.applab.pill_agents', 'Agents Active')),
-              h('span', { style: { fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: isContrast ? '#000000' : 'rgba(15,23,42,0.74)', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.26)') } },
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: isContrast ? '#000000' : 'rgba(15,23,42,0.74)', color: '#ffffff', border: '1px solid ' + (isContrast ? '#ffffff' : 'rgba(255,255,255,0.26)') } },
                 __alloT('stem.applab.pill_gallery', 'Saved: ') + gallery.length),
-              html && h('span', { style: { fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: isContrast ? '#000000' : 'rgba(16,185,129,0.25)', color: isContrast ? '#66ff66' : '#a7f3d0', border: '1px solid ' + (isContrast ? '#66ff66' : 'rgba(110,231,183,0.45)') } },
+              html && h('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '4px 10px', borderRadius: '999px', background: isContrast ? '#000000' : 'rgba(16,185,129,0.25)', color: isContrast ? '#66ff66' : '#a7f3d0', border: '1px solid ' + (isContrast ? '#66ff66' : 'rgba(110,231,183,0.45)') } },
                 'v' + (historyIdx + 1) + '/' + Math.max(1, history.length))
             )
           ),
@@ -20649,7 +20649,7 @@ test('no a11y violations', async () => {
               style: btn('#f1f5f9', '#374151', false),
               title: __alloT('stem.applab.import_html_file', 'Import HTML file'),
               'aria-label': __alloT('stem.applab.import_html_file_2', 'Import HTML file') }, '📂'),
-            h('button', { type: 'button', onClick: function() { setFullscreen(!fullscreen); if (typeof window.__alloStemFS === 'function') window.__alloStemFS(appFsRef.current); }, style: btn('#f1f5f9', '#374151', false), 'aria-pressed': fullscreen, 'aria-label': fullscreen
+            h('button', { type: 'button', 'data-applab-preview-fs-btn': 'true', onClick: function() { setFullscreen(!fullscreen); if (typeof window.__alloStemFS === 'function') window.__alloStemFS(appFsRef.current); }, style: Object.assign({}, btn('#f1f5f9', '#374151', false), { minHeight: 44, minWidth: 44 }), 'aria-pressed': fullscreen, 'aria-label': fullscreen
                 ? __alloT('stem.applab.exit_fullscreen', 'Exit fullscreen preview (Escape)')
                 : __alloT('stem.applab.enter_fullscreen', 'View the preview fullscreen') },
               h('span', { 'aria-hidden': 'true' }, fullscreen ? '🗗' : '⛶'))
@@ -20715,32 +20715,67 @@ test('no a11y violations', async () => {
           },
             !isContrast && h('canvas', {
               'aria-hidden': 'true',
+              'data-applab-signal-canvas': 'true',
               ref: function(cv) {
                 if (!cv) return;
                 cv._alActiveCount = activeAgentCount;
                 cv._alGenerating = !!isGenerating;
-                if (cv._alAnim) return;
+                if (cv._alMounted) return;
                 var c2 = cv.getContext ? cv.getContext('2d') : null;
                 if (!c2) return;
+                cv._alMounted = true;
                 var startMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+                var inViewport = true;
+                var clampDpr = function() {
+                  var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+                  return Math.max(1, Math.min(2.5, Number.isFinite(raw) && raw > 0 ? raw : 1));
+                };
+                var syncSize = function() {
+                  var W = cv.offsetWidth || (cv.parentElement && cv.parentElement.clientWidth) || 660;
+                  var H = cv.offsetHeight || (cv.parentElement && cv.parentElement.clientHeight) || 118;
+                  var dpr = clampDpr();
+                  var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+                  if (cv.width !== tw) cv.width = tw;
+                  if (cv.height !== th) cv.height = th;
+                  if (cv.setAttribute) cv.setAttribute('data-applab-dpr', String(dpr));
+                  if (typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+                  return { W: W, H: H, dpr: dpr };
+                };
+                var stopLoop = function() {
+                  if (cv._alAnim && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(cv._alAnim);
+                  cv._alAnim = null;
+                };
+                var cleanup = function() {
+                  stopLoop();
+                  if (cv._alRo) { try { cv._alRo.disconnect(); } catch (_) {} cv._alRo = null; }
+                  if (cv._alIo) { try { cv._alIo.disconnect(); } catch (_) {} cv._alIo = null; }
+                  if (cv._alVisHandler && typeof document !== 'undefined') {
+                    try { document.removeEventListener('visibilitychange', cv._alVisHandler); } catch (_) {}
+                    cv._alVisHandler = null;
+                  }
+                  cv._alMounted = false;
+                };
+                var scheduleNext = function() {
+                  if (cv._alAnim || !cv.isConnected) return;
+                  if ((typeof document !== 'undefined' && document.hidden) || !inViewport) return;
+                  if (_applabPrefersReducedMotion() || _applabIsHighContrast()) return;
+                  if (typeof requestAnimationFrame === 'function') {
+                    cv._alAnim = requestAnimationFrame(drawSignals);
+                  }
+                };
                 var drawSignals = function(ts) {
+                  cv._alAnim = null;
                   if (!cv.isConnected) {
-                    if (cv._alAnim && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(cv._alAnim);
-                    cv._alAnim = null;
+                    cleanup();
                     return;
                   }
-                  if (typeof document !== 'undefined' && document.hidden) {
-                    if (typeof requestAnimationFrame === 'function') cv._alAnim = requestAnimationFrame(drawSignals);
+                  if ((typeof document !== 'undefined' && document.hidden) || !inViewport) {
                     return;
                   }
                   var isHC = _applabIsHighContrast();
                   var reduced = _applabPrefersReducedMotion();
-                  var W = cv.offsetWidth || 660;
-                  var H = cv.offsetHeight || 118;
-                  var tw = W * 2, th = H * 2;
-                  if (cv.width !== tw) cv.width = tw;
-                  if (cv.height !== th) cv.height = th;
-                  if (typeof c2.setTransform === 'function') c2.setTransform(2, 0, 0, 2, 0, 0);
+                  var dims = syncSize();
+                  var W = dims.W, H = dims.H;
                   c2.clearRect(0, 0, W, H);
                   if (!isHC && !reduced) {
                     var tSec = (ts - startMs) * 0.001;
@@ -20796,21 +20831,41 @@ test('no a11y violations', async () => {
                       c2.stroke();
                       c2.restore();
                     }
-                  }
-                  if (!reduced && typeof requestAnimationFrame === 'function') {
-                    cv._alAnim = requestAnimationFrame(drawSignals);
-                  } else {
-                    cv._alAnim = null;
+                    scheduleNext();
                   }
                 };
+                if (typeof ResizeObserver === 'function') {
+                  cv._alRo = new ResizeObserver(function() {
+                    if (!cv.isConnected) { cleanup(); return; }
+                    syncSize();
+                    if (!cv._alAnim) drawSignals((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+                  });
+                  cv._alRo.observe(cv.parentElement || cv);
+                }
+                if (typeof IntersectionObserver === 'function') {
+                  cv._alIo = new IntersectionObserver(function(entries) {
+                    inViewport = !!(entries && entries[0] && entries[0].isIntersecting);
+                    if (!inViewport) stopLoop();
+                    else scheduleNext();
+                  });
+                  cv._alIo.observe(cv);
+                }
+                if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+                  cv._alVisHandler = function() {
+                    if (!cv.isConnected) { cleanup(); return; }
+                    if (document.hidden) stopLoop();
+                    else scheduleNext();
+                  };
+                  document.addEventListener('visibilitychange', cv._alVisHandler);
+                }
                 drawSignals(startMs);
               },
               style: { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 0 }
             }),
             h('div', { style: { position: 'relative', zIndex: 1, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '6px' } },
-              h('span', { style: { fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: isContrast ? '#ffff00' : '#c4b5fd' } },
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: isContrast ? '#ffff00' : '#c4b5fd' } },
                 __alloT('stem.applab.svg_stage_title', 'Build Pipeline Architecture')),
-              h('span', { style: { fontSize: '11px', fontWeight: 600, color: '#cbd5e1' } },
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#cbd5e1' } },
                 assemblerRuns
                   ? __alloT('stem.applab.svg_stage_sectioned', 'Sectioned Multi-Agent Mode')
                   : __alloT('stem.applab.svg_stage_single', 'Direct Single-Pass Mode'))
@@ -20910,11 +20965,11 @@ test('no a11y violations', async () => {
             h('summary', { onClick: function(e) { e.preventDefault(); setShowPipelineConfig(!showPipelineConfig); },
               style: { padding: '10px 14px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '12px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'space-between', listStyle: 'none' } },
               h('span', null, __alloT('stem.applab.ai_pipeline_configuration', '⚙️ AI Pipeline Configuration')),
-              h('span', { style: { fontSize: '10px', color: 'var(--allo-stem-text, #e2e8f0)', background: 'var(--allo-stem-deeper, #020617)', border: '1px solid var(--allo-stem-border, #334155)', padding: '2px 8px', borderRadius: '10px' } },
+              h('span', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)', background: 'var(--allo-stem-deeper, #020617)', border: '1px solid var(--allo-stem-border, #334155)', padding: '2px 8px', borderRadius: '10px' } },
                 pipelineConfig.filter(function(c) { return c.enabled; }).length + '/' + PIPELINE_AGENTS.length + ' agents active')
             ),
             showPipelineConfig && h('div', { style: { padding: '12px 14px', paddingTop: 0 } },
-              h('p', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '12px', lineHeight: 1.5 } },
+              h('p', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '12px', lineHeight: 1.5 } },
                 __alloT('stem.applab.configure_which_ai_agents_run_when_gen', 'Configure which AI agents run when generating an app. Toggle agents on or off, and reorder them — order matters, because an agent placed before the agent whose output it needs has nothing to work with and will be skipped. Each agent specializes in a different aspect of software development.')
               ),
 
@@ -20925,7 +20980,7 @@ test('no a11y violations', async () => {
                 // Input node
                 h('div', { role: 'listitem', style: { background: 'var(--allo-stem-deeper, #020617)', border: '2px solid var(--allo-stem-border, #475569)', borderRadius: '10px', padding: '6px 10px', textAlign: 'center', flexShrink: 0 } },
                   h('div', { style: { fontSize: '16px' }, 'aria-hidden': true }, '📝'),
-                  h('div', { style: { fontSize: '8px', color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 600 } }, __alloT('stem.applab.your_prompt', 'Your Prompt'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 600 } }, __alloT('stem.applab.your_prompt', 'Your Prompt'))
                 ),
 
                 // Arrow — decorative, and not a valid child of role="list"
@@ -20952,16 +21007,16 @@ test('no a11y violations', async () => {
                       h('div', { style: { display: 'flex', justifyContent: 'center', gap: '2px', marginBottom: '4px' } },
                         ci > 0 && h('button', { type: 'button', onClick: function() { moveAgent(cfg.id, -1); },
                           'aria-label': __alloT('stem.applab.a11y_move_earlier_aria', 'Move {name} earlier in the pipeline').replace('{name}', function () { return agent.name; }),
-                          style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '10px', padding: '0 2px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, '◀'),
+                          style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', padding: '0 2px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, '◀'),
                         ci < pipelineConfig.length - 1 && h('button', { type: 'button', onClick: function() { moveAgent(cfg.id, 1); },
                           'aria-label': __alloT('stem.applab.a11y_move_later_aria', 'Move {name} later in the pipeline').replace('{name}', function () { return agent.name; }),
-                          style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '10px', padding: '0 2px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, '▶')
+                          style: { background: 'transparent', border: 'none', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', padding: '0 2px', minWidth: '24px', minHeight: '24px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } }, '▶')
                       ),
 
                       h('div', { style: { fontSize: '18px', marginBottom: '2px' }, 'aria-hidden': true }, agent.icon),
                       // Agent colour drives the BORDER, not the label — the
                       // pastel palette fails contrast on a light surface.
-                      h('div', { style: { fontSize: '9px', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)' } }, agent.name),
+                      h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)' } }, agent.name),
 
                       // Toggle
                       !agent.required && h('button', { type: 'button',
@@ -20970,12 +21025,12 @@ test('no a11y violations', async () => {
                         'aria-pressed': isOn,
                         style: { marginTop: '4px', padding: '2px 8px', borderRadius: '6px', border: '1px solid ' + (isOn ? '#22c55e' : '#dc2626'),
                           background: isOn ? 'rgba(34,197,94,0.18)' : 'rgba(220,38,38,0.18)',
-                          color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '8px', fontWeight: 700, cursor: 'pointer' }
+                          color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                       }, isOn ? 'ON' : 'OFF'),
-                      agent.required && h('div', { style: { marginTop: '4px', fontSize: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.applab.required', 'Required')),
+                      agent.required && h('div', { style: { marginTop: '4px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.applab.required', 'Required')),
 
                       // Tell the student when this agent cannot actually run.
-                      warn && h('div', { style: { marginTop: '4px', fontSize: '8px', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)', background: 'rgba(234,88,12,0.25)', border: '1px solid #ea580c', borderRadius: '5px', padding: '2px 4px', lineHeight: 1.3 } }, warn)
+                      warn && h('div', { style: { marginTop: '4px', fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)', background: 'rgba(234,88,12,0.25)', border: '1px solid #ea580c', borderRadius: '5px', padding: '2px 4px', lineHeight: 1.3 } }, warn)
                     ),
 
                     // Arrow between agents
@@ -20996,8 +21051,8 @@ test('no a11y violations', async () => {
                   } },
                     pipelineLive === 'assembler' && h('div', { style: { position: 'absolute', top: -3, right: -3, width: 8, height: 8, background: '#22c55e', borderRadius: '50%', border: '2px solid var(--allo-stem-panel, #0f172a)' } }),
                     h('div', { style: { fontSize: '18px', marginBottom: '2px' }, 'aria-hidden': true }, '🧩'),
-                    h('div', { style: { fontSize: '9px', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloT('stem.applab.assembler', 'Assembler')),
-                    h('div', { style: { marginTop: '4px', fontSize: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.applab.automatic', 'Automatic'))
+                    h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloT('stem.applab.assembler', 'Assembler')),
+                    h('div', { style: { marginTop: '4px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.applab.automatic', 'Automatic'))
                   ),
                   h('div', { 'aria-hidden': true, style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '14px', flexShrink: 0 } }, '→')
                 ),
@@ -21005,7 +21060,7 @@ test('no a11y violations', async () => {
                 // Output node
                 h('div', { role: 'listitem', style: { background: 'var(--allo-stem-deeper, #020617)', border: '2px solid #22c55e', borderRadius: '10px', padding: '6px 10px', textAlign: 'center', flexShrink: 0 } },
                   h('div', { style: { fontSize: '16px' }, 'aria-hidden': true }, '✅'),
-                  h('div', { style: { fontSize: '8px', color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 600 } }, __alloT('stem.applab.your_app', 'Your App'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 600 } }, __alloT('stem.applab.your_app', 'Your App'))
                 )
               ),
 
@@ -21015,14 +21070,14 @@ test('no a11y violations', async () => {
                   var agent = PIPELINE_AGENTS.find(function(a) { return a.id === cfg.id; });
                   if (!agent) return null;
                   return h('details', { key: cfg.id, style: { marginBottom: '4px' } },
-                    h('summary', { style: { fontSize: '10px', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontWeight: 600, borderLeft: '3px solid ' + agent.color, paddingLeft: '6px' } }, agent.icon + ' ' + agent.name + ': ' + agent.desc),
-                    h('p', { style: { fontSize: '9px', color: 'var(--allo-stem-text-soft, #94a3b8)', padding: '4px 0 4px 16px', lineHeight: 1.5 } }, agent.learnMore)
+                    h('summary', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontWeight: 600, borderLeft: '3px solid ' + agent.color, paddingLeft: '6px' } }, agent.icon + ' ' + agent.name + ': ' + agent.desc),
+                    h('p', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', padding: '4px 0 4px 16px', lineHeight: 1.5 } }, agent.learnMore)
                   );
                 })
               ),
 
               h('div', { style: { marginTop: '8px', padding: '6px 10px', background: 'rgba(99,102,241,0.12)', borderRadius: '8px', border: '1px solid rgba(99,102,241,0.35)' } },
-                h('p', { style: { fontSize: '9px', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.5 } },
+                h('p', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.5 } },
                   __alloT('stem.applab.experiment_try_disabling_the_reviewer_v2', '💡 Experiment: Turn the Reviewer off to see what ships when nobody checks the code. Move the Architect after the Builder and watch it get skipped — a plan that arrives after the work is done cannot change anything. Order and staffing are both part of software quality, not just skill.')
                 )
               )
@@ -21071,11 +21126,11 @@ test('no a11y violations', async () => {
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '8px' } },
               suggestions.map(function(s, i) {
                 return h('button', { type: 'button', key: i, onClick: function() { setPrompt(s.prompt || s.description); setShowSuggestions(false); },
-                  style: { padding: '10px', borderRadius: '10px', border: '1px solid var(--allo-stem-border, #e5e7eb)', background: 'var(--allo-stem-deeper, #fff)', color: 'var(--allo-stem-text, #1e293b)', cursor: 'pointer', textAlign: 'left', fontSize: '11px' }
+                  style: { padding: '10px', borderRadius: '10px', border: '1px solid var(--allo-stem-border, #e5e7eb)', background: 'var(--allo-stem-deeper, #fff)', color: 'var(--allo-stem-text, #1e293b)', cursor: 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                 },
                   h('div', { style: { fontWeight: 700, color: 'var(--allo-stem-text, #1e293b)', marginBottom: '2px' } }, s.title),
-                  h('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '10px', lineHeight: 1.4 } }, s.description),
-                  s.difficulty && h('span', { style: { fontSize: '9px', background: s.difficulty === 'Beginner' ? '#dcfce7' : s.difficulty === 'Advanced' ? '#fee2e2' : '#fef3c7', color: s.difficulty === 'Beginner' ? '#166534' : s.difficulty === 'Advanced' ? '#991b1b' : '#92400e', padding: '1px 6px', borderRadius: '6px', marginTop: '4px', display: 'inline-block' } }, s.difficulty)
+                  h('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', lineHeight: 1.4 } }, s.description),
+                  s.difficulty && h('span', { style: { fontSize: '0.75rem', background: s.difficulty === 'Beginner' ? '#dcfce7' : s.difficulty === 'Advanced' ? '#fee2e2' : '#fef3c7', color: s.difficulty === 'Beginner' ? '#166534' : s.difficulty === 'Advanced' ? '#991b1b' : '#92400e', padding: '1px 6px', borderRadius: '6px', marginTop: '4px', display: 'inline-block' } }, s.difficulty)
                 );
               })
             )
@@ -21087,7 +21142,7 @@ test('no a11y violations', async () => {
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' } },
               TEMPLATES.map(function(cat) {
                 return h('div', { key: cat.cat },
-                  h('div', { style: { fontSize: '10px', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', marginBottom: '5px' } }, cat.cat),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', textTransform: 'uppercase', marginBottom: '5px' } }, cat.cat),
                   h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '4px' } },
                     cat.items.map(function(t) {
                       var isSelected = prompt === t.prompt;
@@ -21109,7 +21164,7 @@ test('no a11y violations', async () => {
                 return h('div', { key: app.id, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: 'var(--allo-stem-deeper, #f9fafb)', border: '1px solid var(--allo-stem-border, #e5e7eb)', borderRadius: '8px' } },
                   h('div', null,
                     h('div', { style: { fontWeight: 600, fontSize: '12px', color: 'var(--allo-stem-text, #1e293b)' } }, app.title),
-                    h('div', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #6b7280)' } }, new Date(app.created).toLocaleDateString())
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #6b7280)' } }, new Date(app.created).toLocaleDateString())
                   ),
                   h('div', { style: { display: 'flex', gap: '4px' } },
                     h('button', { type: 'button', onClick: function() { setHtml(app.html); setEditHtml(app.html); setPrompt(app.prompt || ''); resetHistory(app.html); setShowGallery(false); },
@@ -21129,11 +21184,11 @@ test('no a11y violations', async () => {
 
         // ── Behind the Scenes: Agent Pipeline Visualizer ──
         activeTab === 'build' && Array.isArray(d.lastPipelineLog) && d.lastPipelineLog.length > 0 && h('details', { style: { background: 'var(--allo-stem-panel, #1e1b4b)', borderRadius: '12px', border: '1px solid var(--allo-stem-border, #4338ca)', overflow: 'hidden' } },
-          h('summary', { style: { padding: '10px 14px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' } },
+          h('summary', { style: { padding: '10px 14px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' } },
             __alloT('stem.applab.behind_the_scenes_how_ai_built_this_ap', '\uD83E\uDD16 Behind the Scenes — How AI Built This App')
           ),
           h('div', { style: { padding: '12px 14px', paddingTop: 0 } },
-            h('p', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #a5b4fc)', marginBottom: '10px', lineHeight: 1.6 } },
+            h('p', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #a5b4fc)', marginBottom: '10px', lineHeight: 1.6 } },
               __alloT('stem.applab.this_app_was_built_by_a_team_of_ai_age', 'This app was built by a team of AI agents working together \u2014 each specializing in a different aspect of software development. This is called "agentic AI" or "multi-agent orchestration." Each agent has a specific role and passes its work to the next agent in the pipeline.')
             ),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
@@ -21144,14 +21199,14 @@ test('no a11y violations', async () => {
                 return h('div', { key: si, style: { padding: '8px 10px', background: isSection ? 'rgba(6,182,212,0.05)' : 'rgba(255,255,255,0.05)', borderRadius: '8px', borderLeft: '3px solid ' + agentColor } },
                   h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center' } },
                     h('span', { style: { fontSize: '16px' } }, step.icon),
-                    h('span', { style: { fontSize: '11px', fontWeight: 700, color: agentColor } }, step.agent),
-                    h('span', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontFamily: 'monospace', marginLeft: 'auto' } }, step.result)
+                    h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: agentColor } }, step.agent),
+                    h('span', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', fontFamily: 'monospace', marginLeft: 'auto' } }, step.result)
                   ),
                   // Render children (sub-agents for sections)
                   isSection && h('div', { style: { marginTop: '6px', marginLeft: '20px', display: 'flex', flexDirection: 'column', gap: '3px' } },
                     step.children.map(function(child, ci) {
                       var childColor = colors[child.agent] || '#94a3b8';
-                      return h('div', { key: ci, style: { display: 'flex', gap: '6px', alignItems: 'center', fontSize: '10px', padding: '3px 8px', background: 'rgba(0,0,0,0.2)', borderRadius: '4px', borderLeft: '2px solid ' + childColor } },
+                      return h('div', { key: ci, style: { display: 'flex', gap: '6px', alignItems: 'center', fontSize: '0.75rem', padding: '3px 8px', background: 'rgba(0,0,0,0.2)', borderRadius: '4px', borderLeft: '2px solid ' + childColor } },
                         h('span', null, child.icon),
                         h('span', { style: { color: childColor, fontWeight: 600 } }, child.agent),
                         h('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontFamily: 'monospace', marginLeft: 'auto' } }, child.result)
@@ -21162,8 +21217,8 @@ test('no a11y violations', async () => {
               })
             ),
             h('div', { style: { marginTop: '10px', padding: '8px 10px', background: 'rgba(99,102,241,0.1)', borderRadius: '8px', border: '1px solid rgba(99,102,241,0.2)' } },
-              h('p', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #a5b4fc)', fontWeight: 600, marginBottom: '4px' } }, __alloT('stem.applab.how_does_this_relate_to_real_software_', '\uD83D\uDCA1 How does this relate to real software engineering?')),
-              h('p', { style: { fontSize: '9px', color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5 } },
+              h('p', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #a5b4fc)', fontWeight: 600, marginBottom: '4px' } }, __alloT('stem.applab.how_does_this_relate_to_real_software_', '\uD83D\uDCA1 How does this relate to real software engineering?')),
+              h('p', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5 } },
                 'This app was built using a hierarchical multi-agent architecture. An Architect AI decomposed the app into independent sections, then EACH section was built, reviewed, and fixed by separate specialist AI agents, one section at a time \u2014 just like how professional software teams work. '
                 + 'This is called "component-based architecture" \u2014 the same pattern used by React, Vue, and Angular. Each component is small enough for an AI to build perfectly, and the Assembler combines them into a working whole. '
                 + 'The result is higher quality than a single AI trying to build everything at once, because each agent focuses on one thing and does it well.'
@@ -21178,18 +21233,18 @@ test('no a11y violations', async () => {
           h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px', flexWrap: 'wrap' } },
             h('span', { style: { fontSize: '12px', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)' } },
               __alloT('stem.applab.what_changed_in_this_step', '± What changed in this step')),
-            h('span', { style: { fontSize: '10px', fontWeight: 700, color: '#16a34a', background: 'rgba(22,163,74,0.15)', border: '1px solid #16a34a', borderRadius: '6px', padding: '1px 6px' } },
+            h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#16a34a', background: 'rgba(22,163,74,0.15)', border: '1px solid #16a34a', borderRadius: '6px', padding: '1px 6px' } },
               '+' + currentDiff.added),
-            h('span', { style: { fontSize: '10px', fontWeight: 700, color: '#dc2626', background: 'rgba(220,38,38,0.15)', border: '1px solid #dc2626', borderRadius: '6px', padding: '1px 6px' } },
+            h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#dc2626', background: 'rgba(220,38,38,0.15)', border: '1px solid #dc2626', borderRadius: '6px', padding: '1px 6px' } },
               '−' + currentDiff.removed),
-            h('span', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginLeft: 'auto' } },
+            h('span', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginLeft: 'auto' } },
               __alloT('stem.applab.version_x_of_y', 'Version ') + (historyIdx + 1) + '/' + history.length)
           ),
           currentDiff.tooBig
-            ? h('p', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: 0 } },
+            ? h('p', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: 0 } },
                 __alloT('stem.applab.diff_too_large', 'This step rewrote too much of the file to show line by line — ')
                 + currentDiff.removed + ' line(s) replaced by ' + currentDiff.added + '.')
-            : h('div', { tabIndex: 0, style: { maxHeight: '220px', overflow: 'auto', fontFamily: 'Consolas, Monaco, monospace', fontSize: '10px', lineHeight: 1.55, background: 'var(--allo-stem-deeper, #020617)', borderRadius: '8px', padding: '6px 0' } },
+            : h('div', { tabIndex: 0, style: { maxHeight: '220px', overflow: 'auto', fontFamily: 'Consolas, Monaco, monospace', fontSize: '0.75rem', lineHeight: 1.55, background: 'var(--allo-stem-deeper, #020617)', borderRadius: '8px', padding: '6px 0' } },
                 currentDiff.rows.length === 0
                   ? h('div', { style: { padding: '4px 10px', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
                       __alloT('stem.applab.no_line_changes', 'No line-level changes.'))
@@ -21213,7 +21268,7 @@ test('no a11y violations', async () => {
                       );
                     })
               ),
-          h('p', { style: { fontSize: '9px', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '6px 0 0', lineHeight: 1.5 } },
+          h('p', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '6px 0 0', lineHeight: 1.5 } },
             __alloT('stem.applab.diff_teaching_note', 'Reading a diff is how developers review each other\'s work. Green lines were added, red lines were removed, and everything else stayed the same. If an AI edit changed more than you asked for, this is where you would spot it.')
           )
         ),
@@ -21224,7 +21279,7 @@ test('no a11y violations', async () => {
           // Code editor (left panel when visible)
           showCode && h('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' } },
-              h('span', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.applab.source_code', '</> Source Code')),
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.applab.source_code', '</> Source Code')),
               h('div', { style: { display: 'flex', gap: '4px' } },
                 h('button', { type: 'button', onClick: applyCodeEdit, disabled: editHtml === html,
                   style: btn(editHtml !== html ? '#22c55e' : '#e5e7eb', editHtml !== html ? '#fff' : '#9ca3af', editHtml === html) }, __alloT('stem.applab.apply_changes', '▶ Apply Changes')),
@@ -21239,22 +21294,63 @@ test('no a11y violations', async () => {
               h('div', { ref: gutterRef, 'aria-hidden': true, style: {
                 width: '3.2em', flexShrink: 0, overflow: 'hidden', textAlign: 'right',
                 padding: '10px 6px 10px 0', borderRight: '1px solid var(--allo-stem-border, #334155)',
-                fontFamily: 'Consolas, Monaco, monospace', fontSize: '11px', lineHeight: 1.5,
+                fontFamily: 'Consolas, Monaco, monospace', fontSize: '0.75rem', lineHeight: 1.5,
                 color: 'var(--allo-stem-text-soft, #94a3b8)', background: 'var(--allo-stem-deeper, #020617)',
                 userSelect: 'none', whiteSpace: 'pre'
               } }, editorLineNumbers),
               h('textarea', { ref: editorRef, value: editHtml,
                 onChange: function(ev) { setEditHtml(ev.target.value); },
                 onScroll: function(ev) { if (gutterRef.current) gutterRef.current.scrollTop = ev.target.scrollTop; },
-                style: { flex: 1, fontFamily: 'Consolas, Monaco, monospace', fontSize: '11px', padding: '10px', border: 'none', resize: 'none', background: 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', outline: '2px solid transparent', outlineOffset: '-2px', tabSize: 2, lineHeight: 1.5, minWidth: 0 },
+                style: { flex: 1, fontFamily: 'Consolas, Monaco, monospace', fontSize: '0.75rem', padding: '10px', border: 'none', resize: 'none', background: 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', outline: '2px solid transparent', outlineOffset: '-2px', tabSize: 2, lineHeight: 1.5, minWidth: 0 },
                 onFocus: function(e) { e.target.parentNode.style.boxShadow = 'inset 0 0 0 2px rgba(34,211,238,0.6)'; },
                 onBlur: function(e) { e.target.parentNode.style.boxShadow = 'none'; },
                 spellCheck: false, 'aria-label': __alloT('stem.applab.html_source_code_editor', 'HTML source code editor') })
             )
           ),
 
-          // Preview iframe with error capture
-          h('div', { ref: appFsRef, 'data-allo-fs-stage': 'true', style: { flex: showCode ? 1 : 1, display: 'flex', flexDirection: 'column', minHeight: fullscreen ? '80vh' : '300px', position: 'relative' } },
+          // Preview iframe with error capture + Live-App Fullscreen Preview toggle
+          h('div', {
+            ref: function(node) {
+              appFsRef.current = node;
+              if (node && typeof window !== 'undefined' && typeof window.__alloStemFsBind === 'function') {
+                var fsBtn = node.querySelector('[data-allo-fs-btn]');
+                if (fsBtn) window.__alloStemFsBind(fsBtn, node);
+              }
+            },
+            'data-allo-fs-stage': 'true',
+            'data-applab-live-preview-stage': 'true',
+            style: { flex: showCode ? 1 : 1, display: 'flex', flexDirection: 'column', minHeight: fullscreen ? '80vh' : '300px', position: 'relative' }
+          },
+            h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' } },
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-muted, #64748b)' } }, 'Live App Preview'),
+              h('button', {
+                type: 'button',
+                'data-allo-fs-btn': 'true',
+                'data-applab-live-fs-toggle': 'true',
+                'aria-pressed': fullscreen ? 'true' : 'false',
+                'data-fs-out': 'Fullscreen live app preview',
+                'data-fs-in': 'Exit fullscreen live app preview (Escape)',
+                onClick: function() {
+                  setFullscreen(!fullscreen);
+                  if (typeof window.__alloStemFS === 'function' && appFsRef.current) window.__alloStemFS(appFsRef.current);
+                },
+                style: {
+                  minHeight: 44,
+                  minWidth: 44,
+                  padding: '6px 12px',
+                  borderRadius: '10px',
+                  border: '1px solid var(--allo-stem-border, #cbd5e1)',
+                  background: 'var(--allo-stem-card, #f8fafc)',
+                  color: 'var(--allo-stem-ink, #0f172a)',
+                  fontSize: '0.75rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px'
+                }
+              }, h('span', { 'aria-hidden': 'true' }, fullscreen ? '🗗' : '⛶'), fullscreen ? 'Exit Fullscreen' : 'Fullscreen Preview')
+            ),
             h('iframe', {
               ref: iframeRef,
               // srcDoc carries an injected reporter — see withErrorReporter.
@@ -21270,22 +21366,22 @@ test('no a11y violations', async () => {
               style: { flex: 1, border: '2px solid #e5e7eb', borderRadius: '12px', background: '#fff', width: '100%', boxShadow: '0 10px 30px rgba(15,23,42,0.15)' }
             }),
             // Error overlay (shows runtime errors from generated app)
-            iframeErrors.length > 0 && h('div', { role: 'alert', tabIndex: 0, style: { position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(185,28,28,0.97)', color: '#fff', padding: '8px 12px', borderRadius: '0 0 12px 12px', fontSize: '11px', fontFamily: 'monospace', maxHeight: '120px', overflowY: 'auto', zIndex: 10 } },
+            iframeErrors.length > 0 && h('div', { role: 'alert', tabIndex: 0, style: { position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(185,28,28,0.97)', color: '#fff', padding: '8px 12px', borderRadius: '0 0 12px 12px', fontSize: '0.75rem', fontFamily: 'monospace', maxHeight: '120px', overflowY: 'auto', zIndex: 10 } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '4px' } },
                 h('span', { style: { fontWeight: 'bold' } }, '⚠️ ' + iframeErrors.length + ' error(s) in generated app'),
                 h('div', { style: { display: 'flex', gap: '4px', alignItems: 'center' } },
                   // Closes the loop: the errors we captured become the fix.
                   _aiOn && h('button', { type: 'button', onClick: fixReportedErrors, disabled: isGenerating,
-                    style: { background: isGenerating ? 'rgba(255,255,255,0.15)' : '#fff', border: 'none', color: isGenerating ? '#fff' : '#991b1b', padding: '3px 10px', borderRadius: '5px', cursor: isGenerating ? 'not-allowed' : 'pointer', fontSize: '10px', fontWeight: 700, fontFamily: 'inherit' },
+                    style: { background: isGenerating ? 'rgba(255,255,255,0.15)' : '#fff', border: 'none', color: isGenerating ? '#fff' : '#991b1b', padding: '3px 10px', borderRadius: '5px', cursor: isGenerating ? 'not-allowed' : 'pointer', fontSize: '0.75rem', fontWeight: 700, fontFamily: 'inherit' },
                     'aria-label': __alloT('stem.applab.fix_these_errors_with_ai', 'Fix these errors with AI')
                   }, isGenerating ? '⏳' : __alloT('stem.applab.fix_these_errors', '🔧 Fix these')),
                   h('button', { type: 'button', onClick: function() { setIframeErrors([]); },
-                    style: { background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', padding: '3px 8px', borderRadius: '5px', cursor: 'pointer', fontSize: '10px' },
+                    style: { background: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', padding: '3px 8px', borderRadius: '5px', cursor: 'pointer', fontSize: '0.75rem' },
                     'aria-label': __alloT('stem.applab.dismiss_errors', 'Dismiss errors') }, '✕')
                 )
               ),
               iframeErrors.map(function(err, i) {
-                return h('div', { key: i, style: { fontSize: '10px', opacity: 0.92 } },
+                return h('div', { key: i, style: { fontSize: '0.75rem', opacity: 0.92 } },
                   (err.line ? 'Line ' + err.line + ': ' : '') + (err.msg || 'Unknown error'));
               })
             ),
@@ -21315,7 +21411,7 @@ test('no a11y violations', async () => {
           // Live region: the phase text changes many times over a run that can
           // last minutes, and none of it used to reach a screen reader.
           h('p', { role: 'status', 'aria-live': 'polite', style: { fontSize: '14px', fontWeight: 600 } }, genStep || 'Generating your app...'),
-          h('p', { style: { fontSize: '11px', color: '#6b7280' } },
+          h('p', { style: { fontSize: '0.75rem', color: '#6b7280' } },
             assemblerRuns
               ? __alloT('stem.applab.multi_agent_run_takes_a_few_minutes', 'The Architect splits your app into sections and several agents work on them at once. This usually takes a few minutes.')
               : __alloT('stem.applab.single_build_takes_under_a_minute', 'Single-build mode — this usually takes under a minute.'))

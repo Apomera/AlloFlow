@@ -16,6 +16,30 @@
  * - Advisory UX helper only (`complianceClaim: false`).
  */
 
+// Canonical CSS selector for non-prose chrome, framing banners, QA callouts, and UDL widgets
+// excluded from both server-side and client-side karaoke prose hashes so post-build framing
+// updates never trip false "Audio may be stale" warnings.
+const PROSE_HASH_EXCLUDE_SELECTOR = [
+  'script',
+  'style',
+  'nav',
+  '[data-allo-karaoke="1"]',
+  '[data-allo-udl-bar="1"]',
+  '[data-allo-nocost-qa="1"]',
+  '[data-allo-advisory-banner="1"]',
+  '[data-allo-review-chrome]',
+  '[data-allo-review-banner="1"]',
+  '[data-allo-translation-note="true"]',
+  '[data-allo-framing-banner="1"]',
+  '[data-allo-low-vision-bar="1"]',
+  '#allo-lv-bar',
+  '.allo-translation-draft-banner',
+  '.allo-advisory-banner',
+  '.allo-qa-banner',
+  '.allo-review-banner',
+  '.allo-draft-banner',
+].join(',');
+
 function computeProseFingerprint(text) {
   const norm = String(text || '').replace(/\s+/g, ' ').trim();
   let h = 0x811c9dc5;
@@ -24,6 +48,59 @@ function computeProseFingerprint(text) {
     h = Math.imul(h, 0x01000193);
   }
   return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+function stripExcludedTagBlocks(html) {
+  let out = String(html || '');
+  out = out.replace(/<(script|style|nav)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ');
+  const attrOrClassRe = /<(div|section|aside|header|footer|p)\b([^>]*)>/gi;
+  const isExcludedAttrs = (attrs) => (
+    /\bdata-allo-(?:karaoke="1"|udl-bar="1"|nocost-qa="1"|advisory-banner="1"|review-chrome\b|review-banner="1"|translation-note="true"|framing-banner="1"|low-vision-bar="1")/i.test(attrs)
+    || /\bid\s*=\s*(?:"allo-lv-bar"|'allo-lv-bar')/i.test(attrs)
+    || /\bclass\s*=\s*(?:"[^"]*\b(?:allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^"]*"|'[^']*\b(?:allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^']*')/i.test(attrs)
+  );
+  let res = '';
+  let pos = 0;
+  let m;
+  while ((m = attrOrClassRe.exec(out)) !== null) {
+    if (m.index < pos) continue;
+    if (!isExcludedAttrs(m[2] || '')) continue;
+    const tag = m[1].toLowerCase();
+    res += out.slice(pos, m.index) + ' ';
+    const nestedRe = new RegExp('<(/?)' + tag + '\\b[^>]*>', 'gi');
+    nestedRe.lastIndex = attrOrClassRe.lastIndex;
+    let depth = 1;
+    let t;
+    while ((t = nestedRe.exec(out)) !== null) {
+      if (t[1] === '/') {
+        depth -= 1;
+        if (depth === 0) { pos = nestedRe.lastIndex; break; }
+      } else if (!/\/\s*>$/.test(t[0])) {
+        depth += 1;
+      }
+    }
+    if (depth > 0) { pos = out.length; break; }
+    attrOrClassRe.lastIndex = pos;
+  }
+  return res + out.slice(pos);
+}
+
+// Server-side counterpart to client currentProseHash(): extracts <main> (or <body>) prose
+// excluding PROSE_HASH_EXCLUDE_SELECTOR banners/widgets so build-time hashes match in-browser checks.
+function computeHtmlProseFingerprint(html) {
+  const src = String(html || '');
+  const mainM = /<main\b[^>]*>([\s\S]*?)<\/main\s*>/i.exec(src);
+  const bodyM = !mainM ? /<body\b[^>]*>([\s\S]*?)<\/body\s*>/i.exec(src) : null;
+  const scope = mainM ? mainM[1] : (bodyM ? bodyM[1] : src);
+  const cleaned = stripExcludedTagBlocks(scope)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'");
+  return computeProseFingerprint(cleaned);
 }
 
 function escapeHtml(value) {
@@ -62,11 +139,11 @@ function insertAfterLeadingNavs(html, snippet) {
   ];
   for (const re of anchors) {
     if (re.test(out)) {
-      return out.replace(re, `$1\n${snippet}`);
+      return out.replace(re, (_m, g1) => g1 + '\n' + snippet);
     }
   }
   if (/<body\b[^>]*>/i.test(out)) {
-    return out.replace(/(<body\b[^>]*>)/i, `$1\n${snippet}`);
+    return out.replace(/(<body\b[^>]*>)/i, (_m, g1) => g1 + '\n' + snippet);
   }
   return `${snippet}\n${out}`;
 }
@@ -190,10 +267,10 @@ document.addEventListener('keydown',function(e){if(rulerOn&&e.key==='Escape'){se
 
   let res = out;
   const styleTag = `<style data-allo-udl-css="1">${UDL_READER_CSS}</style>`;
-  if (/<\/head>/i.test(res)) res = res.replace(/<\/head>/i, `${styleTag}\n</head>`);
+  if (/<\/head>/i.test(res)) res = res.replace(/<\/head>/i, () => `${styleTag}\n</head>`);
   else res = `${styleTag}\n${res}`;
   res = insertAfterLeadingNavs(res, bar);
-  if (/<\/body>/i.test(res)) res = res.replace(/<\/body>/i, `${mask}\n${script}\n</body>`);
+  if (/<\/body>/i.test(res)) res = res.replace(/<\/body>/i, () => `${mask}\n${script}\n</body>`);
   else res = `${res}\n${mask}\n${script}`;
   return res;
 }
@@ -389,7 +466,7 @@ function currentProseHash(){
   var root=document.querySelector('main')||document.body;
   if(!root)return '';
   var clone=root.cloneNode(true);
-  clone.querySelectorAll('script,style,nav,[data-allo-karaoke="1"],[data-allo-udl-bar="1"],.allo-translation-draft-banner').forEach(function(el){el.remove();});
+  clone.querySelectorAll(${JSON.stringify(PROSE_HASH_EXCLUDE_SELECTOR)}).forEach(function(el){el.remove();});
   var w=document.createTreeWalker(clone,4,null);var parts=[],n;
   while((n=w.nextNode())){var t=(n.nodeValue||'').replace(/\\s+/g,' ').trim();if(t)parts.push(t);}
   return fnv1aHex(parts.join(' '));
@@ -515,7 +592,7 @@ document.querySelectorAll('[data-allo-karaoke="1"]').forEach(function(box){
   if(head&&cueWrap){
     var storeKey='allo_tts_flags::'+(window.location.pathname||'local')+'::'+(box.id||'karaoke');
     var flagMap={};
-    try{var saved=window.localStorage.getItem(storeKey);if(saved){var parsedFlags=JSON.parse(saved);if(parsedFlags&&typeof parsedFlags==='object')flagMap=parsedFlags;}}catch(_){}
+    try{var saved=window.localStorage.getItem(storeKey);if(saved){var parsedFlags=JSON.parse(saved,function(k,v){return k==='__proto__'||k==='constructor'||k==='prototype'?undefined:v;});if(parsedFlags&&typeof parsedFlags==='object')flagMap=parsedFlags;}}catch(_){}
     function persistFlags(){try{window.localStorage.setItem(storeKey,JSON.stringify(flagMap));}catch(_){}}
     function activeTrackId(){
       var pr=box.querySelector('[data-k-track][aria-pressed="true"]');
@@ -582,7 +659,7 @@ document.querySelectorAll('[data-allo-karaoke="1"]').forEach(function(box){
             var sText=txtEl?String(txtEl.textContent||'').trim():String(btn.textContent||'').trim();
             curEditTarget={fkey:fkey,trackId:tid,sentenceIndex:idx,startSec:Number(btn.getAttribute('data-start'))||0,endSec:Number(btn.getAttribute('data-end'))||0,text:sText,fb:fb};
             var ex=flagMap[fkey];
-            edPrompt.innerHTML='';
+            edPrompt.textContent='';
             var stEl=document.createElement('strong');stEl.textContent='Flag sentence #'+(idx+1)+' ('+fmtClock(curEditTarget.startSec)+'): ';
             edPrompt.appendChild(stEl);edPrompt.appendChild(document.createTextNode(sText.slice(0,140)));
             edReason.value=(ex&&ex.reason)||'pronunciation';
@@ -659,16 +736,16 @@ document.querySelectorAll('[data-allo-karaoke="1"]').forEach(function(box){
     }
   );
   const styleTag = `<style data-allo-karaoke-css="1">${KARAOKE_CSS}</style>`;
-  if (/<\/head>/i.test(res)) res = res.replace(/<\/head>/i, `${styleTag}\n</head>`);
+  if (/<\/head>/i.test(res)) res = res.replace(/<\/head>/i, () => `${styleTag}\n</head>`);
   else res = `${styleTag}\n${res}`;
 
   // Place inside <main> right after <h1> if present, else right after leading navs
   if (/(<main\b[^>]*>[\s\S]*?<\/h1>)/i.test(res)) {
-    res = res.replace(/(<main\b[^>]*>[\s\S]*?<\/h1>)/i, `$1\n${section}`);
+    res = res.replace(/(<main\b[^>]*>[\s\S]*?<\/h1>)/i, (_m, g1) => g1 + '\n' + section);
   } else {
     res = insertAfterLeadingNavs(res, section);
   }
-  if (/<\/body>/i.test(res)) res = res.replace(/<\/body>/i, `${script}\n</body>`);
+  if (/<\/body>/i.test(res)) res = res.replace(/<\/body>/i, () => `${script}\n</body>`);
   else res = `${res}\n${script}`;
   return res;
 }
@@ -676,7 +753,9 @@ document.querySelectorAll('[data-allo-karaoke="1"]').forEach(function(box){
 module.exports = {
   UDL_READER_CSS,
   KARAOKE_CSS,
+  PROSE_HASH_EXCLUDE_SELECTOR,
   computeProseFingerprint,
+  computeHtmlProseFingerprint,
   sanitizeMediaHref,
   parseWebVttCues,
   injectUdlReaderToolbar,

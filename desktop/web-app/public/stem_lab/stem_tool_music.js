@@ -7167,10 +7167,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('musicSynth')))
                   return React.createElement("div", { key: 'hl' + i, style: { position: 'absolute', top: y + '%', left: 0, right: 0, height: '1px', background: 'rgba(255,255,255,0.08)' } });
                 }),
                 // Axis labels
-                React.createElement("div", { style: { position: 'absolute', bottom: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.low', '\u2190 LOW')),
-                React.createElement("div", { style: { position: 'absolute', bottom: '4px', right: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.high', 'HIGH \u2192')),
-                React.createElement("div", { style: { position: 'absolute', top: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.bright_2', '\u2191 BRIGHT')),
-                React.createElement("div", { style: { position: 'absolute', bottom: '18px', left: '8px', color: 'rgba(255,255,255,0.2)', fontSize: '9px', fontWeight: 700 } }, __alloT('stem.music.dark', '\u2193 DARK')),
+                React.createElement("div", { style: { position: 'absolute', bottom: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.low', '\u2190 LOW')),
+                React.createElement("div", { style: { position: 'absolute', bottom: '4px', right: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.high', 'HIGH \u2192')),
+                React.createElement("div", { style: { position: 'absolute', top: '4px', left: '8px', color: 'rgba(255,255,255,0.3)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.bright_2', '\u2191 BRIGHT')),
+                React.createElement("div", { style: { position: 'absolute', bottom: '18px', left: '8px', color: 'rgba(255,255,255,0.2)', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.music.dark', '\u2193 DARK')),
                 // Touch point indicator
                 (d.xyX !== null && d.xyX !== undefined) && React.createElement("div", { style: {
                   position: 'absolute', left: d.xyX + '%', top: d.xyY + '%', transform: 'translate(-50%,-50%)',

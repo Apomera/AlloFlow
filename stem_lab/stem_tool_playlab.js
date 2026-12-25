@@ -2052,6 +2052,270 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     return { x: last.x, y: last.y };
   }
   function plSpeedOf(p) { return PL_MODEL.SPEED[p.role] || PL_MODEL.SPEED.WR; }
+
+  // ── Sports Kinematics & 3D Parabolic Ballistics Engine ──
+  var PL_PHYSICS = {
+    YD_TO_M: 0.9144,
+    G: 9.81,                  // m/s^2 gravity
+    SPRINT_TAU: 0.72,         // s exponential sprint acceleration time constant v(t) = vmax(1 - e^-t/tau)
+    TURF_MU: 0.85,            // cleat-on-turf friction coefficient for curvature-limited cutting v <= sqrt(mu*g*R)
+    BRAKE_DECEL_YD: 6.5,      // yd/s^2 deceleration approaching a sharp route cut
+    RELEASE_Z_M: 2.05,        // m (~6.7 ft) QB throw release height
+    CATCH_Z_M: 1.85,          // m (~6.1 ft) target catch height
+    DEF_JUMP_REACH_M: 2.95,   // m (~9.7 ft) defender vertical jump-reach interception ceiling
+    DEF_INT_RADIUS_YD: 1.65,  // yd horizontal deflection reach along ball flight path
+    PASS_SPEED_MS: { bullet: 26.5, normal: 22.0, lob: 18.8 }
+  };
+
+  // Exponential sprint acceleration v(t) = vmax*(1 - e^(-t/tau)) + curvature-limited cornering v <= sqrt(mu*g*R)
+  function plSprintKinematics(route, vMaxYd, opts) {
+    var o = opts || {};
+    var vMax = Math.max(1.5, Number(vMaxYd) || PL_MODEL.SPEED.WR);
+    var tau = Math.max(0.15, Number(o.tau) || PL_PHYSICS.SPRINT_TAU);
+    var mu = Math.max(0.25, Number(o.mu) || PL_PHYSICS.TURF_MU);
+    var g = PL_PHYSICS.G;
+    var pts = Array.isArray(route) ? route : [];
+    var totalDist = plRouteLength(pts);
+    var baselineT = totalDist / vMax;
+    if (pts.length < 2 || totalDist < 1e-6) {
+      var p0 = pts[0] ? { x: pts[0].x, y: pts[0].y } : { x: 0, y: 0 };
+      return {
+        routeYd: 0, routeT: 0, baselineT: 0, peakSpeedYd: 0, tau: tau, mu: mu, g: g,
+        cuts: [], samples: [{ t: 0, distYd: 0, speedYd: 0, x: p0.x, y: p0.y }],
+        pointAt: function() { return { x: p0.x, y: p0.y, speedYd: 0, distYd: 0 }; }
+      };
+    }
+
+    // Identify interior route breaks and compute curvature-limited cornering speed v <= sqrt(mu * g * R)
+    var segs = [];
+    var cuts = [];
+    var cumDist = 0;
+    for (var i = 1; i < pts.length; i++) {
+      var dx = pts[i].x - pts[i - 1].x;
+      var dy = pts[i].y - pts[i - 1].y;
+      var len = Math.hypot(dx, dy);
+      if (len < 1e-6) continue;
+      segs.push({ a: pts[i - 1], b: pts[i], ux: dx / len, uy: dy / len, len: len, startDist: cumDist, endDist: cumDist + len });
+      cumDist += len;
+    }
+    for (var si = 1; si < segs.length; si++) {
+      var prevS = segs[si - 1], nextS = segs[si];
+      var dot = Math.max(-1, Math.min(1, prevS.ux * nextS.ux + prevS.uy * nextS.uy));
+      var angleRad = Math.acos(dot);
+      var angleDeg = angleRad * (180 / Math.PI);
+      if (angleDeg >= 5) {
+        // Effective cutting turn radius R (meters) shrinks monotonically with cut sharpness
+        var radiusM = Math.max(0.75, 4.5 / (1 + 2.4 * angleRad));
+        var vLimitMs = Math.sqrt(mu * g * radiusM);
+        var vLimitYd = Math.min(vMax, vLimitMs / PL_PHYSICS.YD_TO_M);
+        cuts.push({ index: si, distYd: nextS.startDist, angleDeg: Math.round(angleDeg * 10) / 10, radiusM: Math.round(radiusM * 100) / 100, vLimitYd: Math.round(vLimitYd * 100) / 100 });
+      }
+    }
+
+    // Integrate motion forward in fixed dt = 0.02 s steps: exponential acceleration + anticipatory cut braking
+    var dt = 0.02;
+    var t = 0, dist = 0, v = 0, peakSpeed = 0;
+    var samples = [{ t: 0, distYd: 0, speedYd: 0, x: pts[0].x, y: pts[0].y }];
+    var cutIdx = 0;
+    var maxSteps = 1200;
+    for (var step = 0; step < maxSteps && dist < totalDist - 1e-6; step++) {
+      // Advance past completed cuts
+      while (cutIdx < cuts.length && dist >= cuts[cutIdx].distYd - 0.05) {
+        if (v > cuts[cutIdx].vLimitYd) v = cuts[cutIdx].vLimitYd;
+        cutIdx++;
+      }
+      // Exponential acceleration dv/dt = (vMax - v) / tau
+      var vNext = v + ((vMax - v) / tau) * dt;
+      // Check stopping-distance envelope for upcoming cut (v^2 <= vCut^2 + 2 * aBrake * dToCut)
+      if (cutIdx < cuts.length) {
+        var dToCut = Math.max(0, cuts[cutIdx].distYd - dist);
+        var vCut = cuts[cutIdx].vLimitYd;
+        var vBrakeEnv = Math.sqrt(vCut * vCut + 2 * PL_PHYSICS.BRAKE_DECEL_YD * dToCut);
+        if (vNext > vBrakeEnv) vNext = Math.max(vCut, v - PL_PHYSICS.BRAKE_DECEL_YD * dt);
+      }
+      var vAvg = Math.max(0.25, (v + vNext) * 0.5);
+      var stepDist = vAvg * dt;
+      if (dist + stepDist >= totalDist) {
+        var remFrac = (totalDist - dist) / Math.max(1e-9, stepDist);
+        t += dt * remFrac;
+        dist = totalDist;
+        v = v + (vNext - v) * remFrac;
+        if (v > peakSpeed) peakSpeed = v;
+        var endPt = plPointAlong(pts, totalDist);
+        samples.push({ t: t, distYd: totalDist, speedYd: v, x: endPt.x, y: endPt.y });
+        break;
+      }
+      t += dt;
+      dist += stepDist;
+      v = vNext;
+      if (v > peakSpeed) peakSpeed = v;
+      if (step % 2 === 0) {
+        var ptNow = plPointAlong(pts, dist);
+        samples.push({ t: t, distYd: dist, speedYd: v, x: ptNow.x, y: ptNow.y });
+      }
+    }
+
+    function pointAt(queryT) {
+      var qt = Math.max(0, Number(queryT) || 0);
+      if (qt <= 0) return { x: samples[0].x, y: samples[0].y, speedYd: 0, distYd: 0 };
+      var last = samples[samples.length - 1];
+      if (qt >= last.t) return { x: last.x, y: last.y, speedYd: 0, distYd: last.distYd };
+      var lo = 0, hi = samples.length - 1;
+      while (hi - lo > 1) {
+        var mid = (lo + hi) >> 1;
+        if (samples[mid].t <= qt) lo = mid; else hi = mid;
+      }
+      var a = samples[lo], b = samples[hi];
+      var f = b.t > a.t ? (qt - a.t) / (b.t - a.t) : 0;
+      return {
+        x: a.x + (b.x - a.x) * f,
+        y: a.y + (b.y - a.y) * f,
+        speedYd: a.speedYd + (b.speedYd - a.speedYd) * f,
+        distYd: a.distYd + (b.distYd - a.distYd) * f
+      };
+    }
+
+    return {
+      routeYd: totalDist,
+      routeT: t,
+      baselineT: baselineT,
+      peakSpeedYd: Math.round(peakSpeed * 100) / 100,
+      tau: tau,
+      mu: mu,
+      g: g,
+      cuts: cuts,
+      samples: samples,
+      pointAt: pointAt
+    };
+  }
+
+  // 3D Parabolic Pass Ballistics: z(t) = z0 + vz0*t - 0.5*g*t^2 + defender jump-reach interception check
+  function plParabolicBallistics(qb, spot, opts) {
+    var o = opts || {};
+    var loft = (o.loft === 'bullet' || o.loft === 'lob') ? o.loft : 'normal';
+    var g = PL_PHYSICS.G;
+    var z0 = Number.isFinite(Number(o.z0M)) ? Number(o.z0M) : PL_PHYSICS.RELEASE_Z_M;
+    var zCatch = Number.isFinite(Number(o.zCatchM)) ? Number(o.zCatchM) : PL_PHYSICS.CATCH_Z_M;
+    var jumpReachM = Number.isFinite(Number(o.jumpReachM)) ? Number(o.jumpReachM) : PL_PHYSICS.DEF_JUMP_REACH_M;
+    var intRadiusYd = Number.isFinite(Number(o.intRadiusYd)) ? Number(o.intRadiusYd) : PL_PHYSICS.DEF_INT_RADIUS_YD;
+    var throwYd = plDist(qb, spot);
+    var D = Math.max(0.5, throwYd * PL_PHYSICS.YD_TO_M);
+    var dz = zCatch - z0;
+    var baseSpeed = Number.isFinite(Number(o.launchSpeedMs)) ? Math.max(8, Number(o.launchSpeedMs)) : PL_PHYSICS.PASS_SPEED_MS[loft];
+    // Ensure launch speed can physically reach distance D with comfortable margin
+    var minSpeedSq = g * (dz + Math.sqrt(D * D + dz * dz)) * 1.12;
+    var v0 = Math.max(baseSpeed, Math.sqrt(Math.max(16, minSpeedSq)));
+
+    // Solve exact parabolic launch angle: (g D^2 / (2 v0^2)) u^2 - D u + (g D^2 / (2 v0^2) + dz) = 0, u = tan(theta)
+    var A = (g * D * D) / (2 * v0 * v0);
+    var disc = Math.max(0, D * D - 4 * A * (A + dz));
+    var sqrtD = Math.sqrt(disc);
+    var uLow = (D - sqrtD) / (2 * A);
+    var thetaLow = Math.atan(uLow);
+    var theta = thetaLow;
+    var vxMs = Math.max(4, v0 * Math.cos(theta));
+    var vz0Ms = v0 * Math.sin(theta);
+
+    // For normal touch and high-arc lob, compute exact launch speed v0(theta) needed to land at (D, zCatch) at the lofted angle
+    if (loft === 'lob' || loft === 'normal') {
+      var targetTheta = loft === 'lob'
+        ? Math.min(0.92, Math.max(thetaLow + 0.36, 0.62))
+        : Math.min(0.68, Math.max(thetaLow + 0.12, 0.24));
+      var denom = 2 * Math.cos(targetTheta) * Math.cos(targetTheta) * (D * Math.tan(targetTheta) - dz);
+      if (denom > 0.05) {
+        var vReq = Math.sqrt((g * D * D) / denom);
+        theta = targetTheta;
+        vxMs = Math.max(4, vReq * Math.cos(theta));
+        vz0Ms = vReq * Math.sin(theta);
+      }
+    }
+    var flight = D / vxMs;
+    vz0Ms = (dz + 0.5 * g * flight * flight) / flight;
+    var apexT = Math.max(0, Math.min(flight, vz0Ms / g));
+    var apexM = z0 + vz0Ms * apexT - 0.5 * g * apexT * apexT;
+
+    function zAt(t) {
+      var tt = Math.max(0, Math.min(flight, Number(t) || 0));
+      return z0 + vz0Ms * tt - 0.5 * g * tt * tt;
+    }
+
+    var profile = [];
+    for (var pi = 0; pi <= 20; pi++) {
+      var frac = pi / 20;
+      var tp = frac * flight;
+      profile.push({
+        f: frac,
+        t: Math.round(tp * 1000) / 1000,
+        distYd: Math.round(throwYd * frac * 100) / 100,
+        zM: Math.round(zAt(tp) * 100) / 100
+      });
+    }
+
+    function evalInterception(defenders, release, offense, pocket) {
+      var thrown = { release: release, catchT: release + flight, spot: spot };
+      var intercepted = false;
+      var bestThreat = null;
+      var defs = Array.isArray(defenders) ? defenders : [];
+      for (var si = 3; si <= 18; si++) {
+        var frac = si / 20;
+        var tAir = frac * flight;
+        var bx = qb.x + (spot.x - qb.x) * frac;
+        var by = qb.y + (spot.y - qb.y) * frac;
+        var bz = zAt(tAir);
+        var clearanceM = bz - jumpReachM;
+        for (var di = 0; di < defs.length; di++) {
+          var def = defs[di];
+          if (plDefenderMode(def, offense) === 'rush') continue;
+          var dPos = plDefenderAt(def, release + tAir, offense, thrown, pocket);
+          var horizYd = Math.hypot(dPos.x - bx, dPos.y - by);
+          var canReach = horizYd <= intRadiusYd && bz <= jumpReachM;
+          var threat = {
+            defenderId: def.id,
+            defenderRole: def.role,
+            frac: Math.round(frac * 100) / 100,
+            distYd: Math.round(throwYd * frac * 100) / 100,
+            horizYd: Math.round(horizYd * 100) / 100,
+            ballHeightM: Math.round(bz * 100) / 100,
+            jumpReachM: jumpReachM,
+            clearanceM: Math.round(clearanceM * 100) / 100,
+            intercepted: canReach
+          };
+          if (canReach && !intercepted) {
+            intercepted = true;
+            bestThreat = threat;
+          } else if (!intercepted && (!bestThreat || horizYd < bestThreat.horizYd)) {
+            bestThreat = threat;
+          }
+        }
+      }
+      return {
+        intercepted: intercepted,
+        jumpReachM: jumpReachM,
+        threat: bestThreat,
+        clearanceAtMidM: Math.round((zAt(flight * 0.5) - jumpReachM) * 100) / 100
+      };
+    }
+
+    return {
+      loft: loft,
+      throwYd: Math.round(throwYd * 100) / 100,
+      throwM: Math.round(D * 100) / 100,
+      launchSpeedMs: Math.round(Math.hypot(vxMs, vz0Ms) * 100) / 100,
+      launchAngleDeg: Math.round(Math.atan2(vz0Ms, vxMs) * (180 / Math.PI) * 10) / 10,
+      vxMs: Math.round(vxMs * 100) / 100,
+      vz0Ms: Math.round(vz0Ms * 100) / 100,
+      flight: flight,
+      z0M: z0,
+      zCatchM: zCatch,
+      apexM: Math.round(apexM * 100) / 100,
+      apexT: Math.round(apexT * 1000) / 1000,
+      jumpReachM: jumpReachM,
+      zAt: zAt,
+      profile: profile,
+      evalInterception: evalInterception
+    };
+  }
+
   // Where an offensive player is `t` seconds after the snap.
   function plPlayerAt(p, t, delay) {
     if (!p.route || p.route.length < 2) return { x: p.x, y: p.y };
@@ -2140,18 +2404,23 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     if (gap < 0.001) return hold;
     return { x: hold.x + (thrown.spot.x - hold.x) * (run / gap), y: hold.y + (thrown.spot.y - hold.y) * (run / gap) };
   }
-  // One receiver's read: both races, in numbers.
-  function plReadFor(rcv, offense, defenders, losX, pocket) {
+  // One receiver's read: both races, in numbers (plus full exponential sprint kinematics & 3D parabolic ballistics).
+  function plReadFor(rcv, offense, defenders, losX, pocket, opts) {
+    var o = opts || {};
+    var useKinematics = !!(o.kinematics || o.physicsMode === 'kinematics');
     var qb = offense.filter(function(p) { return p.id === 'QB'; })[0] || { x: losX - 5, y: FIELD_WIDTH / 2 };
     var routeYd = plRouteLength(rcv.route);
     var speed = plSpeedOf(rcv);
-    var routeT = routeYd / speed;
+    var kin = plSprintKinematics(rcv.route, speed, o);
     var spot = rcv.route[rcv.route.length - 1];
     var throwYd = plDist(qb, spot);
-    var flight = throwYd / PL_MODEL.BALL_SPEED;
+    var bal = plParabolicBallistics(qb, spot, o);
+    var routeT = useKinematics ? kin.routeT : (routeYd / speed);
+    var flight = useKinematics ? bal.flight : (throwYd / PL_MODEL.BALL_SPEED);
     var release = Math.max(PL_MODEL.SNAP_TO_THROW, routeT - flight);
     var catchT = release + flight;
     var thrown = { release: release, catchT: catchT, spot: spot };
+    var interception = bal.evalInterception(defenders, release, offense, pocket);
     var nearest = null;
     defenders.forEach(function(def) {
       var mode = plDefenderMode(def, offense);
@@ -2168,10 +2437,15 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     });
     var sacked = release > pocket + 1e-9;
     var gapYd = nearest ? nearest.gap : Infinity;
+    var airIntercepted = useKinematics && !!interception.intercepted;
     return {
       id: rcv.id, role: rcv.role, speed: speed, routeYd: routeYd, routeT: routeT, spot: { x: spot.x, y: spot.y },
       throwYd: throwYd, flight: flight, release: release, catchT: catchT, pocket: pocket, sacked: sacked,
-      gapYd: gapYd, nearest: nearest, open: !sacked && gapYd >= PL_MODEL.OPEN_YD,
+      gapYd: gapYd, nearest: nearest, open: !sacked && !airIntercepted && gapYd >= PL_MODEL.OPEN_YD,
+      intercepted: airIntercepted,
+      kinematics: kin,
+      ballistics: bal,
+      interception: interception,
       // A catch in the end zone gains the yards to the goal line, no more.
       yards: Math.round(Math.min(spot.x, FIELD_LENGTH - END_ZONE_DEPTH) - losX)
     };
@@ -2247,11 +2521,12 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     var pocket = plPocketTime(coverage.id);
     var isRun = !!play.run;
     var reads;
+    var useKinematics = !!(opts.kinematics || opts.physicsMode === 'kinematics');
     if (isRun) {
       var rb = offense.filter(function(p) { return p.id === 'RB'; })[0];
       reads = (rb && rb.route && rb.route.length > 1) ? [plRunRead(rb, offense, defenders, losX, pocket)] : [];
     } else {
-      reads = plEligible(offense).map(function(r) { return plReadFor(r, offense, defenders, losX, pocket); });
+      reads = plEligible(offense).map(function(r) { return plReadFor(r, offense, defenders, losX, pocket, opts); });
     }
     // Best first: open before covered, then more yards, then a bigger gap.
     reads.sort(function(a, b) {
@@ -2279,7 +2554,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       };
     }
     return {
-      playId: play.id, coverageId: coverage.id, losX: losX, isRun: isRun, pocket: pocket,
+      playId: play.id, coverageId: coverage.id, losX: losX, isRun: isRun, pocket: pocket, kinematics: useKinematics,
       offense: offense, defenders: defenders, reads: reads, best: best, targetId: targetId, read: read, outcome: outcome
     };
   }
@@ -2290,9 +2565,15 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     var thrown = (read && !read.sacked && t >= read.release) ? { release: read.release, catchT: read.catchT, spot: read.spot } : null;
     var cap = read ? (read.sacked ? sim.pocket : read.catchT) : Infinity;
     var tt = Math.min(t, cap);
+    var readsById = null;
+    if (sim.kinematics && Array.isArray(sim.reads)) {
+      readsById = {};
+      sim.reads.forEach(function(r) { readsById[r.id] = r; });
+    }
     var offense = sim.offense.map(function(p) {
       var at;
       if (read && read.run && p.id === read.id) at = plPointAlong(p.route, Math.min(read.routeYd, Math.max(0, tt - PL_MODEL.HANDOFF) * read.speed));
+      else if (readsById && readsById[p.id] && readsById[p.id].kinematics) at = readsById[p.id].kinematics.pointAt(Math.max(0, tt - (p.runDelay || 0)));
       else at = plPlayerAt(p, tt);
       return { id: p.id, role: p.role, x: at.x, y: at.y };
     });
@@ -2311,11 +2592,12 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     var ball = null;
     if (read && read.run) {
       var carrier = offense.filter(function(p) { return p.id === read.id; })[0];
-      if (tt >= PL_MODEL.HANDOFF && carrier) ball = { x: carrier.x, y: carrier.y, held: true };
+      if (tt >= PL_MODEL.HANDOFF && carrier) ball = { x: carrier.x, y: carrier.y, held: true, zM: 1.1 };
     } else if (thrown) {
       var qb = sim.offense.filter(function(p) { return p.id === 'QB'; })[0];
       var f = Math.max(0, Math.min(1, (tt - read.release) / Math.max(0.001, read.flight)));
-      ball = { x: qb.x + (read.spot.x - qb.x) * f, y: qb.y + (read.spot.y - qb.y) * f, f: f, held: false };
+      var zM = (read.ballistics && typeof read.ballistics.zAt === 'function') ? read.ballistics.zAt(f * read.ballistics.flight) : PL_PHYSICS.RELEASE_Z_M;
+      ball = { x: qb.x + (read.spot.x - qb.x) * f, y: qb.y + (read.spot.y - qb.y) * f, f: f, held: false, zM: zM };
     }
     return { t: tt, offense: offense, defenders: defenders, ball: ball };
   }
@@ -2867,6 +3149,9 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
   // What the tool exports for tests: the same functions the screen uses.
   window.StemLab.PlayLabModel = {
     constants: PL_MODEL,
+    physics: PL_PHYSICS,
+    sprintKinematics: plSprintKinematics,
+    parabolicBallistics: plParabolicBallistics,
     plays: PLAYS,
     coverages: COVERAGES,
     simulate: plSimulate,
@@ -2883,6 +3168,160 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
     drills: function() { return PLAYLAB_DRILLS; },
     soccer: function() { return { formations: SOCCER_FORMATIONS, concepts: SOCCER_CONCEPTS, shapes: SOCCER_SHAPES, moves: SOCCER_MOVES, constants: PL_SOCCER, move: plSoccerMove, frameAt: plSoccerFrameAt, grade: plSoccerGrade, camera: plSoccerCamera, pitchMap: plPitchMap, defense: plSoccerDefense, offsideLine: plSoccerLine, computeXG: computeXG, drills: PLAYLAB_SOCCER_DRILLS }; }
   };
+  if (typeof window !== 'undefined') window.__alloPlayLabPhysics = { constants: PL_PHYSICS, sprintKinematics: plSprintKinematics, parabolicBallistics: plParabolicBallistics };
+
+  // Live HiDPI Canvas2D Pass-Arc Elevation Profile & Route Sprint Acceleration Telemetry Widget
+  function PlTelemetryCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var read = props.read;
+    var loft = props.loft || 'normal';
+    var canvasRef = React.useRef(null);
+    var bal = React.useMemo(function() {
+      if (!read || !read.ballistics) return null;
+      if (loft === read.ballistics.loft) return read.ballistics;
+      var qb = props.qb || { x: (props.losX || 35) - 5, y: FIELD_WIDTH / 2 };
+      return plParabolicBallistics(qb, read.spot, { loft: loft });
+    }, [read, loft, props.qb, props.losX]);
+    var inter = React.useMemo(function() {
+      if (!bal || !read) return null;
+      if (loft === read.ballistics.loft && read.interception) return read.interception;
+      return bal.evalInterception(props.defenders || [], read.release, props.offense || [], props.pocket || 3.5);
+    }, [bal, read, loft, props.defenders, props.offense, props.pocket]);
+
+    React.useEffect(function() {
+      var cv = canvasRef.current;
+      if (!cv || typeof cv.getContext !== 'function' || !read || !bal || !read.kinematics) return undefined;
+      var c2 = null;
+      try { c2 = cv.getContext('2d'); } catch (e) { return undefined; }
+      if (!c2) return undefined;
+
+      function drawTelemetry() {
+        var cssW = Math.max(280, Math.round(cv.clientWidth || cv.offsetWidth || 560));
+        var cssH = 148;
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+        var bw = Math.round(cssW * dpr), bh = Math.round(cssH * dpr);
+        if (cv.width !== bw || cv.height !== bh) {
+          cv.width = bw; cv.height = bh;
+          cv.style.height = cssH + 'px';
+        }
+        if (typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        c2.fillStyle = '#0b1220';
+        c2.fillRect(0, 0, cssW, cssH);
+        var halfW = Math.floor(cssW * 0.52);
+
+        // Left chart: 3D Parabolic Pass-Arc Elevation z(x) & Defender Jump-Reach Line
+        var pL = 34, pR = halfW - 14, pT = 24, pB = cssH - 22;
+        var maxZ = Math.max(5.5, bal.apexM + 0.8);
+        var mapX = function(f) { return pL + f * (pR - pL); };
+        var mapZ = function(z) { return pB - (Math.max(0, z) / maxZ) * (pB - pT); };
+
+        c2.strokeStyle = 'rgba(148,163,184,0.22)'; c2.lineWidth = 1;
+        c2.beginPath(); c2.moveTo(pL, pB); c2.lineTo(pR, pB); c2.moveTo(pL, pT); c2.lineTo(pL, pB); c2.stroke();
+        // Defender jump-reach horizontal reference line (2.95 m)
+        var yJump = mapZ(bal.jumpReachM);
+        c2.save();
+        if (typeof c2.setLineDash === 'function') c2.setLineDash([4, 3]);
+        c2.strokeStyle = '#fb7185'; c2.lineWidth = 1.4;
+        c2.beginPath(); c2.moveTo(pL, yJump); c2.lineTo(pR, yJump); c2.stroke();
+        c2.restore();
+        // Parabolic pass curve z(t) = z0 + vz0*t - 0.5*g*t^2
+        c2.strokeStyle = '#38bdf8'; c2.lineWidth = 2.4;
+        c2.beginPath();
+        bal.profile.forEach(function(pt, idx) {
+          var px = mapX(pt.f), py = mapZ(pt.zM);
+          if (idx === 0) c2.moveTo(px, py); else c2.lineTo(px, py);
+        });
+        c2.stroke();
+        // Defender threat marker on arc
+        if (inter && inter.threat) {
+          var tx = mapX(inter.threat.frac);
+          c2.strokeStyle = inter.intercepted ? '#ef4444' : '#facc15';
+          c2.lineWidth = 2;
+          c2.beginPath(); c2.moveTo(tx, pB); c2.lineTo(tx, yJump); c2.stroke();
+          c2.fillStyle = inter.intercepted ? '#ef4444' : '#34d399';
+          c2.beginPath(); c2.arc(tx, mapZ(inter.threat.ballHeightM), 4, 0, Math.PI * 2); c2.fill();
+        }
+        c2.fillStyle = '#e2e8f0'; c2.font = 'bold 11px monospace'; c2.textAlign = 'left';
+        c2.fillText('PASS ARC z(t) · apex ' + bal.apexM.toFixed(1) + 'm · ' + bal.launchAngleDeg + '\u00B0', 8, 14);
+        c2.fillStyle = '#fda4af'; c2.font = '10px monospace';
+        c2.fillText('Jump ' + bal.jumpReachM.toFixed(1) + 'm', pL + 4, Math.max(pT + 10, yJump - 4));
+
+        // Right chart: Receiver Exponential Sprint Acceleration & Cornering Cuts v(t)
+        var rL = halfW + 26, rR = cssW - 12;
+        var kin = read.kinematics;
+        var maxT = Math.max(0.5, kin.routeT);
+        var maxV = Math.max(read.speed * 1.12, 9);
+        var mapT = function(t) { return rL + (t / maxT) * (rR - rL); };
+        var mapV = function(v) { return pB - (Math.max(0, v) / maxV) * (pB - pT); };
+
+        c2.strokeStyle = 'rgba(148,163,184,0.22)'; c2.lineWidth = 1;
+        c2.beginPath(); c2.moveTo(rL, pB); c2.lineTo(rR, pB); c2.moveTo(rL, pT); c2.lineTo(rL, pB); c2.stroke();
+        // v_max asymptote line
+        c2.save();
+        if (typeof c2.setLineDash === 'function') c2.setLineDash([4, 3]);
+        c2.strokeStyle = '#94a3b8'; c2.lineWidth = 1;
+        c2.beginPath(); c2.moveTo(rL, mapV(read.speed)); c2.lineTo(rR, mapV(read.speed)); c2.stroke();
+        c2.restore();
+        // v(t) curve
+        c2.strokeStyle = '#4ade80'; c2.lineWidth = 2.4;
+        c2.beginPath();
+        kin.samples.forEach(function(sp, idx) {
+          var sx = mapT(sp.t), sy = mapV(sp.speedYd);
+          if (idx === 0) c2.moveTo(sx, sy); else c2.lineTo(sx, sy);
+        });
+        c2.stroke();
+        c2.fillStyle = '#e2e8f0'; c2.font = 'bold 11px monospace'; c2.textAlign = 'left';
+        c2.fillText('SPRINT v(t) · ' + kin.routeT.toFixed(2) + 's (' + kin.cuts.length + ' cut' + (kin.cuts.length === 1 ? '' : 's') + ')', halfW + 10, 14);
+        c2.fillStyle = '#94a3b8'; c2.font = '10px monospace';
+        c2.fillText('0s', rL, cssH - 6);
+        c2.textAlign = 'right';
+        c2.fillText(kin.routeT.toFixed(2) + 's', rR, cssH - 6);
+      }
+
+      drawTelemetry();
+      var ro = null;
+      if (typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') {
+        try { ro = new window.ResizeObserver(drawTelemetry); ro.observe(cv); } catch (e) { ro = null; }
+      }
+      return function() { if (ro) { try { ro.disconnect(); } catch (e) {} } };
+    }, [read, bal, inter]);
+
+    if (!read || !bal || !read.kinematics) return null;
+    return h('div', { 'data-playlab-physics-telemetry': 'true', style: { marginTop: 10, padding: 10, borderRadius: 10, border: '1px solid rgba(56,189,248,0.35)', background: 'rgba(15,23,42,0.85)' } },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 6 } },
+        h('span', { id: 'playlab-telemetry-title', style: { fontSize: 12, fontWeight: 800, color: '#e2e8f0' } }, '3D Pass Ballistics & Sprint Kinematics (' + (PL_SHORT[read.id] || read.id) + ')'),
+        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' }, role: 'group', 'aria-labelledby': 'playlab-telemetry-title' },
+          [['bullet', 'Bullet'], ['normal', 'Normal'], ['lob', 'Touch Lob']].map(function(item) {
+            var active = loft === item[0];
+            return h('button', {
+              key: item[0],
+              type: 'button',
+              'aria-pressed': active,
+              'data-playlab-loft': item[0],
+              onClick: function() { if (props.onLoftChange) props.onLoftChange(item[0]); },
+              style: { minHeight: 44, padding: '6px 10px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', border: '1px solid ' + (active ? '#38bdf8' : '#475569'), background: active ? '#0369a1' : '#1e293b', color: '#f8fafc' }
+            }, item[1]);
+          })
+        )
+      ),
+      h('canvas', {
+        ref: canvasRef,
+        'data-playlab-telemetry-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': 'playlab-telemetry-title playlab-telemetry-note',
+        style: { width: '100%', height: '148px', display: 'block', borderRadius: 8 }
+      }),
+      h('p', { id: 'playlab-telemetry-note', className: 'playlab-note', style: { marginTop: 6, marginBottom: 0 } },
+        'Parabolic flight: ' + bal.flight.toFixed(2) + ' s (' + bal.launchSpeedMs.toFixed(1) + ' m/s @ ' + bal.launchAngleDeg + '\u00B0, apex ' + bal.apexM.toFixed(1) + ' m). ' +
+        (inter && inter.intercepted
+          ? ('Undercut alert: ' + inter.threat.defenderId + ' can reach ' + inter.threat.ballHeightM.toFixed(2) + ' m (\u2264 ' + bal.jumpReachM.toFixed(2) + ' m jump reach) — try Touch Lob!')
+          : ('Clears defender jump reach (' + bal.jumpReachM.toFixed(2) + ' m) by ' + (inter ? (inter.clearanceAtMidM >= 0 ? '+' : '') + inter.clearanceAtMidM.toFixed(2) : '0.00') + ' m at mid-flight. ')) +
+        ' Sprint acceleration (\u03C4=' + read.kinematics.tau + 's, \u03BC=' + read.kinematics.mu + '): ' + read.kinematics.routeT.toFixed(2) + ' s vs flat-speed ' + read.kinematics.baselineT.toFixed(2) + ' s.'
+      )
+    );
+  }
 
   // One plain sentence per play and per defense, for students who do not follow the
   // sport. Each one describes what THIS model draws (tests/playlab_model.test.js checks
@@ -4885,7 +5324,7 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
       // frame so all draw calls operate in CSS px (no math changes).
       // Idempotent: only re-allocates when DPR or logical dims change.
       function _plSetupHiDPI(canvas, logicalW, logicalH) {
-        var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        var dpr = Math.max(1, Math.min(2.5, window.devicePixelRatio || 1));
         if (canvas._plDpr === dpr && canvas._plLogicalW === logicalW && canvas._plLogicalH === logicalH) return;
         canvas.width = Math.round(logicalW * dpr);
         canvas.height = Math.round(logicalH * dpr);
@@ -7006,6 +7445,17 @@ if (typeof window !== 'undefined') window.StemLab = window.StemLab || {
                             h('td', null, (r.run || r.sacked || !isFinite(r.gapYd)) ? '—' : (plNum(r.gapYd) + ' yd')),
                             h('td', null, result));
                         }))),
+                      !sim.isRun && sim.read ? h(PlTelemetryCanvas, {
+                        React: React,
+                        read: sim.read,
+                        loft: d.passLoft || 'normal',
+                        onLoftChange: function(nextLoft) { upd('passLoft', nextLoft); },
+                        qb: sim.offense.filter(function(p) { return p.id === 'QB'; })[0],
+                        offense: sim.offense,
+                        defenders: sim.defenders,
+                        losX: sim.losX,
+                        pocket: sim.pocket
+                      }) : null,
                       !sim.isRun ? h('p', { className: 'playlab-note' }, plFill(__alloT('stem.playlab.film_speeds', 'Speeds in this model: receivers {wr} yards each second, the ball {ball}, a defender running at the ball {def} (after a {react} s reaction).'),
                         { wr: PL_MODEL.SPEED.WR, ball: PL_MODEL.BALL_SPEED, def: PL_MODEL.DEF_SPEED, react: plNum(PL_MODEL.REACT) })) : null,
                       matchup ? h('p', { className: 'playlab-note', 'data-playlab-matchup': matchup.grade },

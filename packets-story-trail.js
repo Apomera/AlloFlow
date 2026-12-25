@@ -415,7 +415,7 @@
       try { v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) {}
       out[k] = v;
     });
-    if (!out.words && !out.subject && !out.title && !out.seed && !out.homelang && !out.route && !out.stop3 && !out.classic && !out.listening && !out.story && !out.soundbook) return null;
+    if (!out.words && !out.subject && !out.title && !out.seed && !out.homelang && !out.route && !out.stop3 && !out.classic && !out.listening && !out.story && !out.soundbook && !out['lite-turnin'] && !out.mb && !out.mailbox && !out.student && !out.learner) return null;
     return out;
   }
 
@@ -450,6 +450,8 @@
     var learnerEl = document.getElementById('st-learner');
     var homeLangEl = document.getElementById('st-home-lang');
     var listeningEl = document.getElementById('st-listening');
+    var defaultRateEl = document.getElementById('st-default-rate');
+    var defaultFontEl = document.getElementById('st-default-font');
     if (listeningEl) api.fillListeningOptions(document, listeningEl);
     var soundBookEl = document.getElementById('st-sound-book');
     if (soundBookEl) Object.keys(api.SOUND_STORIES).forEach(function (id) {
@@ -470,13 +472,22 @@
     var customTitleEl = document.getElementById('st-custom-title');
     var customSceneEl = document.getElementById('st-custom-scene');
     var customScenePillsEl = document.getElementById('st-custom-scene-pills');
+    var customScenePreviewEl = document.getElementById('st-custom-scene-preview');
     var customTextEl = document.getElementById('st-custom-text');
     var customCountEl = document.getElementById('st-custom-count');
     var customQuestionEl = document.getElementById('st-custom-question');
     var customAnswerLineEl = document.getElementById('st-custom-answer-line');
     var clearCustomBtn = document.getElementById('st-clear-custom-passage');
     var printPassageBtn = document.getElementById('st-print-passage-btn');
+    var printAnthologyBtn = document.getElementById('st-print-anthology-btn');
+    var customLibListEl = document.getElementById('st-custom-lib-list');
+    var saveCustomLibBtn = document.getElementById('st-save-custom-lib');
+    var bundleCustomAllBtn = document.getElementById('st-bundle-custom-all');
+    var exportCustomLibBtn = document.getElementById('st-export-custom-lib');
+    var importCustomLibInput = document.getElementById('st-import-custom-lib');
+    var customLibStatusEl = document.getElementById('st-custom-lib-status');
     var VALID_CUSTOM_SCENES = { pond: 1, bee: 1, ice: 1, seed: 1, firefly: 1, tidepool: 1, beaver: 1, watercycle: 1, owl: 1 };
+    var scenePreviewCtrl = null;
     var titleEl = document.getElementById('st-title');
     var exportBtn = document.getElementById('st-export-result');
     var copyLinkBtn = document.getElementById('st-copy-link');
@@ -486,6 +497,10 @@
     var postcardBtn = document.getElementById('st-export-postcard');
     var passportBtn = document.getElementById('st-export-passport');
     var worksheetBtn = document.getElementById('st-export-worksheet');
+    var flashcardsBtn = document.getElementById('st-export-flashcards');
+    var bingoBtn = document.getElementById('st-export-bingo');
+    var wordSearchBtn = document.getElementById('st-export-wordsearch');
+    var stationPackBtn = document.getElementById('st-export-station-pack');
     var familyCardBtn = document.getElementById('st-export-family-card');
     var weekStripBtn = document.getElementById('st-export-week-strip');
     var certBtn = document.getElementById('st-export-certificate');
@@ -841,7 +856,7 @@
     var defaults = startSubject === 'math' ? PRESETS.make10 : (startSubject === 'vocab' ? PRESETS.scienceVocab : PRESETS.digraphs);
     var startTitle = (hashCfg && hashCfg.title) ? hashCfg.title.slice(0, 64) : (hashCfg && hashCfg.words ? 'My practice trail' : defaults.title);
     var startSeed = (hashCfg && hashCfg.seed) ? hashCfg.seed.slice(0, 40) : defaults.seed;
-    var startLearner = (hashCfg && hashCfg.learner) ? hashCfg.learner.slice(0, 40) : 'Explorer';
+    var startLearner = (hashCfg && (hashCfg.learner || hashCfg.student)) ? String(hashCfg.learner || hashCfg.student).slice(0, 40) : 'Explorer';
     var homePackMap = api.HOME_ENCOURAGEMENT || Object.create(null);
     var startHomeLang = (hashCfg && hashCfg.homelang && Object.prototype.hasOwnProperty.call(homePackMap, hashCfg.homelang)) ? hashCfg.homelang : '';
     function sanitizeCustomPassageHost(raw) {
@@ -872,6 +887,29 @@
         answerLine: customAnswerLineEl ? parseInt(customAnswerLineEl.value, 10) : 0
       });
     }
+    function loadSavedCustomList() {
+      return typeof api.loadSavedCustomPassages === 'function' ? api.loadSavedCustomPassages(window) : [];
+    }
+    function collectActiveCustomPassages(activeEditorCp) {
+      var editorCp = arguments.length >= 1 ? activeEditorCp : readCustomPassageFromForm();
+      var saved = loadSavedCustomList();
+      var combined = [];
+      if (editorCp) combined.push(editorCp);
+      for (var i = 0; i < saved.length; i++) combined.push(saved[i]);
+      if (typeof api.sanitizeCustomPassagesList === 'function') {
+        return api.sanitizeCustomPassagesList(combined, editorCp);
+      }
+      var out = [], seen = Object.create(null);
+      combined.forEach(function (item) {
+        var clean = sanitizeCustomPassageHost(item);
+        if (!clean || out.length >= 5) return;
+        var key = clean.title.toLowerCase();
+        if (seen[key]) return;
+        seen[key] = true;
+        out.push(clean);
+      });
+      return out;
+    }
     function syncCustomListeningOption(cp) {
       if (!listeningEl) return;
       var existing = listeningEl.querySelector('option[value="custom-read"]');
@@ -888,6 +926,51 @@
         if (listeningEl.value === 'custom-read') listeningEl.value = '';
         existing.remove();
       }
+      var allCustom = collectActiveCustomPassages(cp);
+      var allOpt = listeningEl.querySelector('option[value="custom-all"]');
+      if (allCustom.length) {
+        if (!allOpt) {
+          allOpt = document.createElement('option');
+          allOpt.value = 'custom-all';
+          var insertBeforeNode = listeningEl.querySelector('option[value="custom-read"]') || listeningEl.querySelector('optgroup');
+          if (insertBeforeNode) listeningEl.insertBefore(allOpt, insertBeforeNode);
+          else listeningEl.appendChild(allOpt);
+        }
+        allOpt.textContent = 'All saved custom passages (' + allCustom.length + ')';
+      } else if (allOpt) {
+        if (listeningEl.value === 'custom-all') listeningEl.value = '';
+        allOpt.remove();
+      }
+    }
+    function isPreviewMotionAllowed() {
+      var prefs = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
+      if (prefs && prefs.reducedMotion) return false;
+      if (window && typeof window.matchMedia === 'function') {
+        try {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+        } catch (_) {}
+      }
+      return true;
+    }
+    function syncCustomScenePreview() {
+      var sc = (customSceneEl && Object.prototype.hasOwnProperty.call(VALID_CUSTOM_SCENES, customSceneEl.value)) ? customSceneEl.value : 'pond';
+      if (!customScenePreviewEl || typeof api.createLiveScenePreviewController !== 'function') return;
+      if (!scenePreviewCtrl) {
+        scenePreviewCtrl = api.createLiveScenePreviewController(document, customScenePreviewEl, {
+          initialScene: sc,
+          win: window,
+          motionOkayFn: isPreviewMotionAllowed
+        });
+      } else {
+        if (typeof scenePreviewCtrl.getScene === 'function' && scenePreviewCtrl.getScene() !== sc) {
+          scenePreviewCtrl.setScene(sc);
+        } else {
+          if (!isPreviewMotionAllowed() && typeof scenePreviewCtrl.isPlaying === 'function' && scenePreviewCtrl.isPlaying()) {
+            scenePreviewCtrl.stop();
+          }
+          if (typeof scenePreviewCtrl.syncMotion === 'function') scenePreviewCtrl.syncMotion();
+        }
+      }
     }
     function syncCustomScenePills() {
       if (!customScenePillsEl || !customSceneEl) return;
@@ -895,10 +978,17 @@
       Array.prototype.forEach.call(customScenePillsEl.querySelectorAll('[data-st-custom-scene]'), function (btn) {
         btn.setAttribute('aria-pressed', String(btn.getAttribute('data-st-custom-scene') === cur));
       });
+      syncCustomScenePreview();
     }
     function resolvePrintablePassageTask(listenVal, cp) {
       var id = String(listenVal || '');
-      if ((id === 'custom-read' || (!id && cp)) && cp) {
+      var direct = id && typeof api.listeningTask === 'function' ? api.listeningTask(id) : null;
+      if (direct && (direct.kind === 'math' || direct.kind === 'sentence')) return direct;
+      if (id === 'custom-all') {
+        var cList = collectActiveCustomPassages(cp);
+        if (cList.length) cp = cList[0];
+      }
+      if ((id === 'custom-read' || id === 'custom-all' || (!id && cp)) && cp) {
         if (typeof api.buildCustomPassageTask === 'function') return api.buildCustomPassageTask(cp);
         var sents = Array.isArray(cp.sentences) && cp.sentences.length ? cp.sentences : [cp.text];
         var qs = [];
@@ -918,11 +1008,57 @@
       var fb = typeof api.listeningTask === 'function' ? api.listeningTask('read1') : null;
       return (fb && fb.kind === 'read') ? fb : null;
     }
+    function isMultiPassageListeningId(val) {
+      return val === 'read-all' || val === 'read-early' || val === 'read-growing' || val === 'read-fluent' || val === 'custom-all' ||
+        val === 'math-all' || val === 'math-combine' || val === 'math-change' || val === 'math-compare' || val === 'math-equal' ||
+        val === 'sentence-all';
+    }
     function syncPrintPassageButton() {
-      if (!printPassageBtn) return;
-      var task = resolvePrintablePassageTask(listeningEl ? listeningEl.value : '', readCustomPassageFromForm());
-      printPassageBtn.textContent = task ? ('Print passage sheet: ' + task.title + ' (.html)') : 'Print passage sheet (.html)';
-      printPassageBtn.disabled = !(task && typeof api.buildPrintablePassageHtml === 'function');
+      var listenVal = listeningEl ? listeningEl.value : '';
+      var cpNow = readCustomPassageFromForm();
+      if (printPassageBtn) {
+        var task = resolvePrintablePassageTask(listenVal, cpNow);
+        if (task && task.kind === 'math') {
+          printPassageBtn.textContent = 'Print math sheet: ' + task.title + ' (.html)';
+          printPassageBtn.disabled = typeof api.buildPrintableMathStoryHtml !== 'function';
+        } else if (task && task.kind === 'sentence') {
+          printPassageBtn.textContent = 'Print sentence sheet: ' + task.title + ' (.html)';
+          printPassageBtn.disabled = typeof api.buildPrintableSentenceHtml !== 'function';
+        } else {
+          printPassageBtn.textContent = task ? ('Print passage sheet: ' + task.title + ' (.html)') : 'Print passage sheet (.html)';
+          printPassageBtn.disabled = !(task && typeof api.buildPrintablePassageHtml === 'function');
+        }
+      }
+      if (printAnthologyBtn) {
+        var canAnthology = isMultiPassageListeningId(listenVal) && (typeof api.buildPrintableListeningPackHtml === 'function' || typeof api.buildPrintableAnthologyHtml === 'function');
+        var cList = canAnthology ? collectActiveCustomPassages(cpNow) : [];
+        var bundleIds = canAnthology && typeof api.listeningIds === 'function' ? api.listeningIds(listenVal, cpNow, cList) : [];
+        if (canAnthology && bundleIds.length > 0) {
+          printAnthologyBtn.hidden = false;
+          printAnthologyBtn.disabled = false;
+          if (listenVal === 'read-early') printAnthologyBtn.textContent = 'Print reading pack: Early animated passages (3 · .html)';
+          else if (listenVal === 'read-growing') printAnthologyBtn.textContent = 'Print reading pack: Growing animated passages (3 · .html)';
+          else if (listenVal === 'read-fluent') printAnthologyBtn.textContent = 'Print reading pack: Fluent animated passages (3 · .html)';
+          else if (listenVal === 'math-all') printAnthologyBtn.textContent = 'Print math stories pack: All 12 math stories (.html)';
+          else if (listenVal === 'math-combine') printAnthologyBtn.textContent = 'Print math stories pack: Combine (3 · .html)';
+          else if (listenVal === 'math-change') printAnthologyBtn.textContent = 'Print math stories pack: Change (3 · .html)';
+          else if (listenVal === 'math-compare') printAnthologyBtn.textContent = 'Print math stories pack: Compare (3 · .html)';
+          else if (listenVal === 'math-equal') printAnthologyBtn.textContent = 'Print math stories pack: Equal groups (3 · .html)';
+          else if (listenVal === 'sentence-all') printAnthologyBtn.textContent = 'Print sentence pack: All 9 sentence sheets (.html)';
+          else if (listenVal === 'read-all') {
+            printAnthologyBtn.textContent = cList.length
+              ? ('Print reading pack: All 9 + ' + cList.length + ' custom passages (.html)')
+              : 'Print reading pack: All 9 animated passages (.html)';
+          } else if (listenVal === 'custom-all') {
+            printAnthologyBtn.textContent = 'Print reading pack: All ' + bundleIds.length + ' saved custom passage' + (bundleIds.length === 1 ? '' : 's') + ' (.html)';
+          } else {
+            printAnthologyBtn.textContent = 'Print reading pack (' + bundleIds.length + ' · .html)';
+          }
+        } else {
+          printAnthologyBtn.hidden = true;
+          printAnthologyBtn.disabled = true;
+        }
+      }
     }
     function updateCustomPassageUi() {
       var cp = readCustomPassageFromForm();
@@ -939,25 +1075,35 @@
       }
       return cp;
     }
-    function normalizeListeningChoice(val, cp) {
+    function normalizeListeningChoice(val, cp, customList) {
       var customObj = arguments.length >= 2 ? cp : readCustomPassageFromForm();
-      if (typeof api.listeningChoice === 'function') return api.listeningChoice(val, customObj);
+      var list = Array.isArray(customList) ? customList : collectActiveCustomPassages(customObj);
+      if (typeof api.listeningChoice === 'function') return api.listeningChoice(val, customObj, list);
       if (val === 'read-all' || val === 'read-early' || val === 'read-growing' || val === 'read-fluent') return val;
-      if (val === 'custom-read' && customObj) return 'custom-read';
+      if (val === 'custom-all') return list.length ? 'custom-all' : '';
+      if (val === 'custom-read' && (customObj || list.length)) return 'custom-read';
       return val && typeof api.listeningTask === 'function' && api.listeningTask(val) ? val : '';
     }
-    function listeningSummaryLabel(val, cp) {
+    function listeningSummaryLabel(val, cp, customList) {
       var customObj = arguments.length >= 2 ? cp : readCustomPassageFromForm();
-      if (val === 'read-all' || val === 'read-early' || val === 'read-growing' || val === 'read-fluent' || val === 'custom-read') {
+      var list = Array.isArray(customList) ? customList : collectActiveCustomPassages(customObj);
+      if (isMultiPassageListeningId(val) || (typeof val === 'string' && val.indexOf('custom-read') === 0)) {
         if (typeof api.listeningBundleLabel === 'function') {
-          var lbl = api.listeningBundleLabel(val, customObj);
+          var lbl = api.listeningBundleLabel(val, customObj, list);
           if (lbl) return lbl;
         }
-        if (val === 'read-all') return customObj ? 'All 9 animated passages + custom' : 'All 9 animated passages';
+        if (val === 'read-all') {
+          if (list.length > 1) return 'All 9 animated passages + ' + list.length + ' Custom';
+          return (customObj || list.length) ? 'All 9 animated passages + custom' : 'All 9 animated passages';
+        }
         if (val === 'read-early') return 'Early animated passages (3 · Gr 1–2)';
         if (val === 'read-growing') return 'Growing animated passages (3 · Gr 3–5)';
         if (val === 'read-fluent') return 'Fluent animated passages (3 · Gr 4–6)';
-        if (val === 'custom-read') return customObj ? ('Custom passage: ' + customObj.title) : '';
+        if (val === 'custom-all') {
+          if (list.length === 1) return 'Custom passage: ' + list[0].title;
+          return list.length > 1 ? ('All ' + list.length + ' saved custom passages') : 'All saved custom passages';
+        }
+        if (val === 'custom-read') return customObj ? ('Custom passage: ' + customObj.title) : (list[0] ? ('Custom passage: ' + list[0].title) : '');
       }
       var lt = val && typeof api.listeningTask === 'function' ? api.listeningTask(val) : null;
       return lt && lt.title ? lt.title : '';
@@ -982,7 +1128,7 @@
     if (homeLangEl) homeLangEl.value = startHomeLang;
     if (routeEl) routeEl.value = startRouteKey;
     if (classicMechEl) classicMechEl.checked = startClassic;
-    if (hashCfg && (hashCfg.words || hashCfg.learner)) scrubSensitiveHash();
+    if (hashCfg && (hashCfg.words || hashCfg.learner || hashCfg.student || hashCfg['lite-turnin'] || hashCfg.mb || hashCfg.mailbox)) scrubSensitiveHash();
 
     function stopBrowserFallbackSpeech() {
       try {
@@ -1042,19 +1188,26 @@
       onExportResult: exportResult,
       onListeningChange: function (id) {
         var cp = readCustomPassageFromForm();
-        var normId = normalizeListeningChoice(id, cp);
+        var cList = collectActiveCustomPassages(cp);
+        var normId = normalizeListeningChoice(id, cp, cList);
         syncCustomListeningOption(cp);
         if (listeningEl) listeningEl.value = normId;
         syncPrintPassageButton();
-        var label = listeningSummaryLabel(normId, cp);
+        var label = listeningSummaryLabel(normId, cp, cList);
         updateExportSummary();
-        if (normId === 'read-all') setStatus('Added all 9 animated passages (Early + Growing + Fluent) to the next student file.');
+        if (normId === 'read-all') setStatus(cList.length ? ('Added all 9 animated passages plus ' + cList.length + ' custom passage(s) to the next student file.') : 'Added all 9 animated passages (Early + Growing + Fluent) to the next student file.');
         else if (normId === 'read-early') setStatus('Added Early animated passages (3 · Gr 1–2) to the next student file.');
         else if (normId === 'read-growing') setStatus('Added Growing animated passages (3 · Gr 3–5) to the next student file.');
         else if (normId === 'read-fluent') setStatus('Added Fluent animated passages (3 · Gr 4–6) to the next student file.');
+        else if (normId === 'custom-all') setStatus('Added all ' + cList.length + ' saved custom passage(s) to the next student file.');
         else setStatus(label ? ('Added “' + label + '” to the next student file.') : 'Removed the extra listening activity.');
       },
-      onUdlChange: function () {
+      onUdlChange: function (nextPrefs) {
+        if (nextPrefs) {
+          if (defaultRateEl) defaultRateEl.value = String(typeof nextPrefs.audioRate === 'number' ? nextPrefs.audioRate : (nextPrefs.slowAudio ? 0.8 : 1));
+          if (defaultFontEl) defaultFontEl.value = nextPrefs.readFont || 'sans';
+        }
+        syncCustomScenePreview();
         updateExportSummary();
       },
       onSoundList: function (words) {
@@ -1127,6 +1280,7 @@
       var rKey = routeEl ? resolveRouteKey(routeEl.value, '') : '';
       var rSpec = rKey ? ROUTE_CHOICES[rKey] : null;
       var cp = readCustomPassageFromForm();
+      var customList = collectActiveCustomPassages(cp);
       var cfg = {
         subject: subj,
         words: wordsEl ? wordsEl.value : PRESETS.digraphs.words,
@@ -1134,8 +1288,9 @@
         learner: learnerEl && learnerEl.value.trim() ? learnerEl.value.trim() : 'Explorer',
         title: titleEl && titleEl.value.trim() ? titleEl.value.trim() : 'Trail Errand',
         homeLang: lang,
-        listening: listeningEl ? normalizeListeningChoice(listeningEl.value, cp) : '',
+        listening: listeningEl ? normalizeListeningChoice(listeningEl.value, cp, customList) : '',
         customPassage: cp || undefined,
+        customPassages: customList.length ? customList : undefined,
         story: api.storyChoice(storyEl && storyEl.value),
         soundBook: api.soundBookChoice(soundBookEl && soundBookEl.value),
         route: '',
@@ -1153,7 +1308,10 @@
       if (!prefs || typeof prefs !== 'object') return labels;
       if (prefs.largePrint) labels.push('Large print');
       if (prefs.textSpacing) labels.push('Wide spacing');
-      if (prefs.slowAudio) labels.push('0.8× pace');
+      if (typeof prefs.audioRate === 'number' && prefs.audioRate !== 1) labels.push(prefs.audioRate + '× pace');
+      else if (prefs.slowAudio) labels.push('0.8× pace');
+      if (prefs.readFont === 'serif') labels.push('Story Serif');
+      else if (prefs.readFont === 'friendly') labels.push('Open Friendly');
       if (prefs.calm) labels.push('Calm paper');
       if (prefs.reducedMotion) labels.push('Less motion');
       if (prefs.duskMode) labels.push('Warm dusk');
@@ -1174,10 +1332,10 @@
       if (cfg.story && typeof api.storyTitle === 'function') parts.push('Story: ' + api.storyTitle(cfg.story));
       if (cfg.soundBook) parts.push('Sound stories: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
       if (cfg.listening) {
-        var ltLabel = listeningSummaryLabel(cfg.listening, cfg.customPassage);
+        var ltLabel = listeningSummaryLabel(cfg.listening, cfg.customPassage, cfg.customPassages);
         if (ltLabel) parts.push('Listening: ' + ltLabel);
       }
-      if (cfg.customPassage && cfg.listening !== 'custom-read') {
+      if (cfg.customPassage && cfg.listening !== 'custom-read' && cfg.listening !== 'custom-all') {
         parts.push('Custom passage: ' + cfg.customPassage.title);
       }
       if (cfg.homeLang && homeLangEl && homeLangEl.selectedOptions && homeLangEl.selectedOptions[0]) {
@@ -1212,10 +1370,10 @@
       if (cfg.soundBook) extras.push('sound book: ' + (cfg.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[cfg.soundBook] && api.SOUND_STORIES[cfg.soundBook].title) || cfg.soundBook)));
       if (cfg.story && typeof api.storyTitle === 'function') extras.push('story: ' + api.storyTitle(cfg.story));
       if (cfg.listening) {
-        var ltApp = listeningSummaryLabel(cfg.listening, cfg.customPassage);
+        var ltApp = listeningSummaryLabel(cfg.listening, cfg.customPassage, cfg.customPassages);
         if (ltApp) extras.push('listening: ' + ltApp);
       }
-      if (cfg.customPassage && cfg.listening !== 'custom-read') {
+      if (cfg.customPassage && cfg.listening !== 'custom-read' && cfg.listening !== 'custom-all') {
         extras.push('custom passage: ' + cfg.customPassage.title);
       }
       var qrNotice = '';
@@ -1437,27 +1595,103 @@
     var applyBtn = document.getElementById('st-apply-config');
     if (applyBtn) applyBtn.addEventListener('click', applyForm);
     if (homeLangEl) homeLangEl.addEventListener('change', applyForm);
+    function syncStep3UdlSelects() {
+      var curP = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
+      if (curP) {
+        if (defaultRateEl) defaultRateEl.value = String(typeof curP.audioRate === 'number' ? curP.audioRate : (curP.slowAudio ? 0.8 : 1));
+        if (defaultFontEl) defaultFontEl.value = curP.readFont || 'sans';
+      }
+    }
+    if (hashCfg && (hashCfg.rate || hashCfg.font) && trail && typeof trail.setUdlPrefs === 'function') {
+      var hashPatch = {};
+      var hRate = Number(hashCfg.rate);
+      if (hRate === 0.75 || hRate === 0.8 || hRate === 1 || hRate === 1.15) hashPatch.audioRate = hRate;
+      if (hashCfg.font === 'sans' || hashCfg.font === 'serif' || hashCfg.font === 'friendly') hashPatch.readFont = hashCfg.font;
+      if (Object.keys(hashPatch).length) trail.setUdlPrefs(hashPatch);
+    }
+    syncStep3UdlSelects();
+    if (defaultRateEl) {
+      defaultRateEl.addEventListener('change', function () {
+        var rVal = Number(defaultRateEl.value);
+        if (trail && typeof trail.setUdlPrefs === 'function' && (rVal === 0.75 || rVal === 0.8 || rVal === 1 || rVal === 1.15)) {
+          trail.setUdlPrefs({ audioRate: rVal });
+          setStatus('Set default voice speed to ' + rVal + '×.');
+        }
+      });
+    }
+    if (defaultFontEl) {
+      defaultFontEl.addEventListener('change', function () {
+        var fVal = String(defaultFontEl.value || 'sans');
+        if (trail && typeof trail.setUdlPrefs === 'function' && (fVal === 'sans' || fVal === 'serif' || fVal === 'friendly')) {
+          trail.setUdlPrefs({ readFont: fVal });
+          setStatus('Set default reading font to ' + (fVal === 'serif' ? 'Story Serif' : (fVal === 'friendly' ? 'Open Friendly' : 'Clean Sans')) + '.');
+        }
+      });
+    }
     if (listeningEl) listeningEl.addEventListener('change', function () { syncPrintPassageButton(); applyForm(); });
     if (printPassageBtn) {
       printPassageBtn.addEventListener('click', function () {
-        if (typeof api.buildPrintablePassageHtml !== 'function') {
-          setStatus('Printable passage sheet is unavailable in this browser.');
-          return;
-        }
-        var task = resolvePrintablePassageTask(listeningEl ? listeningEl.value : '', readCustomPassageFromForm());
+        var cfg = readConfigFromForm();
+        var task = resolvePrintablePassageTask(listeningEl ? listeningEl.value : '', cfg.customPassage || readCustomPassageFromForm());
         if (!task) {
-          setStatus('Pick a Read Together passage or enter a custom passage first.');
+          setStatus('Pick a Listening Library activity or enter a custom passage first.');
           return;
         }
-        var html = api.buildPrintablePassageHtml(task, document);
+        var printOpts = cfg && cfg.homeLang ? { homeLang: cfg.homeLang } : undefined;
+        var html = '';
+        var prefix = 'Packets-passage-';
+        var kindLabel = 'illustrated passage sheet';
+        if (task.kind === 'math') {
+          if (typeof api.buildPrintableMathStoryHtml !== 'function') { setStatus('Printable math sheet is unavailable in this browser.'); return; }
+          html = api.buildPrintableMathStoryHtml(task, document, printOpts);
+          prefix = 'Packets-math-sheet-';
+          kindLabel = 'math story sheet';
+        } else if (task.kind === 'sentence') {
+          if (typeof api.buildPrintableSentenceHtml !== 'function') { setStatus('Printable sentence sheet is unavailable in this browser.'); return; }
+          html = api.buildPrintableSentenceHtml(task, document, printOpts);
+          prefix = 'Packets-sentence-sheet-';
+          kindLabel = 'sentence sheet';
+        } else {
+          if (typeof api.buildPrintablePassageHtml !== 'function') { setStatus('Printable passage sheet is unavailable in this browser.'); return; }
+          html = api.buildPrintablePassageHtml(task, document, printOpts);
+        }
         if (!html) {
-          setStatus('Could not build printable passage sheet.');
+          setStatus('Could not build printable ' + kindLabel + '.');
           return;
         }
-        var slug = String(task.title || task.id || 'passage').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'passage';
-        var name = 'Packets-passage-' + slug + '.html';
+        var slug = String(task.title || task.id || 'sheet').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'sheet';
+        var name = prefix + slug + '.html';
         var ok = downloadText(name, html, 'text/html;charset=utf-8');
-        setStatus(ok ? ('Saved printable illustrated passage sheet ' + name + ' (no student name included).') : 'Download unavailable in this browser.');
+        setStatus(ok ? ('Saved printable ' + kindLabel + ' ' + name + ' (no student name included).') : 'Download unavailable in this browser.');
+      });
+    }
+    if (printAnthologyBtn) {
+      printAnthologyBtn.addEventListener('click', function () {
+        if (typeof api.buildPrintableAnthologyHtml !== 'function') {
+          setStatus('Printable reading pack is unavailable in this browser.');
+          return;
+        }
+        var cfg = readConfigFromForm();
+        var bundleId = listeningEl ? listeningEl.value : '';
+        if (!isMultiPassageListeningId(bundleId)) {
+          setStatus('Pick a multi-passage bundle in Step 3 first.');
+          return;
+        }
+        var packBuilder = typeof api.buildPrintableListeningPackHtml === 'function' ? api.buildPrintableListeningPackHtml : api.buildPrintableAnthologyHtml;
+        var html = packBuilder(bundleId, document, {
+          homeLang: cfg.homeLang || '',
+          customPassage: cfg.customPassage,
+          customPassages: cfg.customPassages
+        });
+        if (!html) {
+          setStatus('Could not build printable classroom pack.');
+          return;
+        }
+        var slug = String(bundleId || 'reading-pack').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        var prefix = bundleId.indexOf('math-') === 0 ? 'Packets-math-pack-' : (bundleId === 'sentence-all' ? 'Packets-sentence-pack-' : 'Packets-reading-pack-');
+        var name = prefix + slug + '.html';
+        var ok = downloadText(name, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable classroom pack ' + name + ' (no student name included).') : 'Download unavailable in this browser.');
       });
     }
     if (storyEl) storyEl.addEventListener('change', applyForm);
@@ -1508,7 +1742,177 @@
         setStatus('Cleared the custom reading passage.');
       });
     }
+    function setCustomLibStatus(msg) {
+      if (customLibStatusEl) customLibStatusEl.textContent = String(msg || '');
+    }
+    function renderCustomPassageLibrary() {
+      if (!customLibListEl) return;
+      var list = loadSavedCustomList();
+      if (exportCustomLibBtn) exportCustomLibBtn.disabled = !list.length;
+      if (bundleCustomAllBtn) {
+        bundleCustomAllBtn.disabled = !list.length;
+        bundleCustomAllBtn.textContent = list.length ? ('Bundle all saved custom passages (' + list.length + ')') : 'Bundle all saved custom passages';
+      }
+      syncCustomListeningOption(readCustomPassageFromForm());
+      syncPrintPassageButton();
+      customLibListEl.textContent = '';
+      if (!list.length) {
+        var emptyLi = document.createElement('li');
+        emptyLi.className = 'hint';
+        emptyLi.textContent = 'No saved custom passages yet. Save up to 5 passages to reuse anytime.';
+        customLibListEl.appendChild(emptyLi);
+        return;
+      }
+      var sceneNames = (api && api.SCENE_LABELS) || {
+        pond: 'Pond & frog', bee: 'Meadow & bee', ice: 'Mountain glacier',
+        seed: 'Sprouting seed', firefly: 'Firefly night', tidepool: 'Coastal tide pool',
+        beaver: 'Forest stream & beaver', watercycle: 'Cloud & water cycle', owl: 'Pine woods & owl'
+      };
+      list.forEach(function (item) {
+        var li = document.createElement('li');
+        li.className = 'st-custom-lib-item';
+        li.setAttribute('data-st-custom-lib-id', item.id);
+        var info = document.createElement('div');
+        var titleElRow = document.createElement('strong');
+        titleElRow.textContent = item.title;
+        info.appendChild(titleElRow);
+        var meta = document.createElement('span');
+        meta.className = 'hint';
+        var sCount = Array.isArray(item.sentences) ? item.sentences.length : 1;
+        meta.textContent = ' · ' + (sceneNames[item.scene] || item.scene) + ' · ' + sCount + ' sentence' + (sCount === 1 ? '' : 's') + (item.question ? ' · +question' : '');
+        info.appendChild(meta);
+        li.appendChild(info);
+        var acts = document.createElement('div');
+        acts.className = 'st-custom-lib-actions';
+        var loadB = document.createElement('button');
+        loadB.type = 'button';
+        loadB.className = 'btn btn-small';
+        loadB.textContent = 'Load';
+        loadB.setAttribute('data-st-custom-lib-load', item.id);
+        loadB.setAttribute('aria-label', 'Load saved custom passage ' + item.title);
+        loadB.addEventListener('click', function () {
+          if (customTitleEl) customTitleEl.value = item.title || '';
+          if (customSceneEl) customSceneEl.value = Object.prototype.hasOwnProperty.call(VALID_CUSTOM_SCENES, item.scene) ? item.scene : 'pond';
+          if (customTextEl) customTextEl.value = item.text || '';
+          if (customQuestionEl) customQuestionEl.value = item.question || '';
+          if (customAnswerLineEl) customAnswerLineEl.value = String(typeof item.answerLine === 'number' ? item.answerLine : 0);
+          updateCustomPassageUi();
+          if (listeningEl && (!listeningEl.value || listeningEl.value === 'custom-read')) {
+            listeningEl.value = 'custom-read';
+            syncPrintPassageButton();
+          }
+          applyForm();
+          setCustomLibStatus('Loaded “' + item.title + '” into the editor and preview.');
+        });
+        var delB = document.createElement('button');
+        delB.type = 'button';
+        delB.className = 'btn btn-small';
+        delB.textContent = 'Remove';
+        delB.setAttribute('data-st-custom-lib-delete', item.id);
+        delB.setAttribute('aria-label', 'Remove saved custom passage ' + item.title);
+        delB.addEventListener('click', function () {
+          if (typeof api.deleteSavedCustomPassage === 'function') {
+            api.deleteSavedCustomPassage(window, item.id);
+          }
+          renderCustomPassageLibrary();
+          updateExportSummary();
+          setCustomLibStatus('Removed “' + item.title + '” from saved custom passages.');
+        });
+        acts.appendChild(loadB);
+        acts.appendChild(delB);
+        li.appendChild(acts);
+        customLibListEl.appendChild(li);
+      });
+    }
+    if (bundleCustomAllBtn) {
+      bundleCustomAllBtn.addEventListener('click', function () {
+        var savedList = loadSavedCustomList();
+        if (!savedList.length) {
+          setCustomLibStatus('Save at least one custom passage to bundle your custom library offline.');
+          return;
+        }
+        syncCustomListeningOption(readCustomPassageFromForm());
+        if (listeningEl) listeningEl.value = 'custom-all';
+        syncPrintPassageButton();
+        applyForm();
+        var msg = 'Added all ' + savedList.length + ' saved custom passage' + (savedList.length === 1 ? '' : 's') + ' to the next offline student file.';
+        setCustomLibStatus(msg);
+        setStatus(msg);
+      });
+    }
+    if (saveCustomLibBtn) {
+      saveCustomLibBtn.addEventListener('click', function () {
+        if (typeof api.saveCustomPassageToLibrary !== 'function') {
+          setCustomLibStatus('Custom passage library is unavailable in this browser.');
+          return;
+        }
+        var res = api.saveCustomPassageToLibrary(window, {
+          title: customTitleEl ? customTitleEl.value : '',
+          scene: customSceneEl ? customSceneEl.value : 'pond',
+          text: customTextEl ? customTextEl.value : '',
+          question: customQuestionEl ? customQuestionEl.value : '',
+          answerLine: customAnswerLineEl ? parseInt(customAnswerLineEl.value, 10) : 0
+        });
+        renderCustomPassageLibrary();
+        updateExportSummary();
+        if (res && res.ok && res.entry) {
+          setCustomLibStatus('Saved “' + res.entry.title + '” to this browser (' + res.list.length + ' of 5 saved).');
+        } else {
+          setCustomLibStatus((res && res.error) || 'Enter a title and at least one short sentence first.');
+        }
+      });
+    }
+    if (exportCustomLibBtn) {
+      exportCustomLibBtn.addEventListener('click', function () {
+        if (typeof api.loadSavedCustomPassages !== 'function' || typeof api.exportCustomLibraryJson !== 'function') return;
+        var list = api.loadSavedCustomPassages(window);
+        if (!list.length) { setCustomLibStatus('Save a custom passage first to export.'); return; }
+        var name = 'Packets-custom-passages-' + todayIso() + '.json';
+        var ok = downloadText(name, api.exportCustomLibraryJson(list), 'application/json;charset=utf-8');
+        setCustomLibStatus(ok ? ('Exported ' + list.length + ' saved custom passage' + (list.length === 1 ? '' : 's') + ' as ' + name + '.') : 'Download unavailable in this browser.');
+      });
+    }
+    if (importCustomLibInput) {
+      importCustomLibInput.addEventListener('change', function () {
+        var file = importCustomLibInput.files && importCustomLibInput.files[0];
+        if (!file) return;
+        if (file.size > MAX_LIBRARY_BYTES) {
+          setCustomLibStatus('File is over 256 KB. Choose a saved custom passages (.json) file.');
+          importCustomLibInput.value = '';
+          return;
+        }
+        var handleCustomImport = function (txt) {
+          if (typeof api.importCustomLibraryJson !== 'function' || typeof api.saveCustomPassageToLibrary !== 'function') {
+            setCustomLibStatus('Custom passage import is unavailable in this browser.');
+            importCustomLibInput.value = '';
+            return;
+          }
+          var res = api.importCustomLibraryJson(txt);
+          if (!res || !res.ok || !res.passages.length) {
+            setCustomLibStatus((res && res.error) || 'Could not import that file. Choose a valid custom passages (.json) file.');
+            importCustomLibInput.value = '';
+            return;
+          }
+          for (var i = res.passages.length - 1; i >= 0; i--) {
+            api.saveCustomPassageToLibrary(window, res.passages[i]);
+          }
+          renderCustomPassageLibrary();
+          updateExportSummary();
+          setCustomLibStatus('Imported ' + res.passages.length + ' custom passage' + (res.passages.length === 1 ? '' : 's') + ' (up to 5 kept in this browser).');
+          importCustomLibInput.value = '';
+        };
+        if (typeof file.text === 'function') {
+          file.text().then(handleCustomImport, function () { setCustomLibStatus('Could not read file.'); importCustomLibInput.value = ''; });
+        } else if (typeof FileReader === 'function') {
+          var frc = new FileReader();
+          frc.onload = function () { handleCustomImport(String(frc.result || '')); };
+          frc.onerror = function () { setCustomLibStatus('Could not read file.'); importCustomLibInput.value = ''; };
+          frc.readAsText(file);
+        }
+      });
+    }
     updateCustomPassageUi();
+    renderCustomPassageLibrary();
     if (wordsEl) wordsEl.addEventListener('input', function () { cancelClipRequest(); updateWordCount(); markStarter(); updateExportSummary(); });
     if (subjectEl) subjectEl.addEventListener('change', function () { cancelClipRequest(); updateWordCount(); markStarter(); updateExportSummary(); });
     if (typeof window.addEventListener === 'function') window.addEventListener('st:voices-loaded', function () {
@@ -1527,6 +1931,8 @@
         applyForm();
       });
     }
+
+    var getActiveMailboxConfig = function () { return null; };
 
     function buildStationLinkUrl(cfg, optRoute) {
       var base = window.location ? window.location.href.split(/[?#]/)[0] : 'packets-story-trail.html';
@@ -1549,6 +1955,26 @@
       var routeParam = routeKeyForStops(route);
       if (routeParam) parts.push('route=' + routeParam);
       if (cfg.classicMechanics) parts.push('classic=1');
+      var udlNow = (trail && typeof trail.getUdlPrefs === 'function') ? trail.getUdlPrefs() : null;
+      if (udlNow) {
+        if (typeof udlNow.audioRate === 'number' && udlNow.audioRate !== 1) parts.push('rate=' + encodeURIComponent(String(udlNow.audioRate)));
+        if (udlNow.readFont && udlNow.readFont !== 'sans') parts.push('font=' + encodeURIComponent(udlNow.readFont));
+      }
+      var mbNow = getActiveMailboxConfig();
+      if (mbNow) {
+        var liteHelper = window.AlloPacketMailboxLiteTurnIn;
+        if (mbNow.mode === 'lite' && liteHelper && typeof liteHelper.buildStudentTurnInUrl === 'function') {
+          var liteHref = liteHelper.buildStudentTurnInUrl(base, { endpoint: mbNow.endpoint, code: mbNow.code, roomKey: mbNow.roomKey });
+          var mLitePart = /#lite-turnin=([^&]+)/.exec(liteHref);
+          if (mLitePart) parts.push('lite-turnin=' + mLitePart[1]);
+        } else if (mbNow.mode === 'full' && mbNow.endpoint && mbNow.packId && mbNow.secret) {
+          parts.push('mailbox=full');
+          parts.push('url=' + encodeURIComponent(mbNow.endpoint));
+          parts.push('packId=' + encodeURIComponent(mbNow.packId));
+          parts.push('secret=' + encodeURIComponent(mbNow.secret));
+          if (mbNow.expiresAt) parts.push('exp=' + encodeURIComponent(mbNow.expiresAt));
+        }
+      }
       // Explicitly omit learner code name for classroom privacy.
       return base + '#' + parts.join('&');
     }
@@ -1560,9 +1986,10 @@
         var url = buildStationLinkUrl(cfg);
         copyLinkBtn.setAttribute('data-st-last-link', url);
         var ok = copyTextOffline(url);
+        var mbSuffix = getActiveMailboxConfig() ? ' (Class Mailbox connected)' : '';
         var note = (Object.keys(cfg.pictures).length || Object.keys(cfg.audioClips).length) ?
           ' To include your pictures or recordings, download the one-file student trail.' : '';
-        setStatus((ok ? 'Copied station link without the student code name.' : ('Station link ready: ' + url)) + note);
+        setStatus((ok ? ('Copied station link without the student code name' + mbSuffix + '.') : ('Station link ready' + mbSuffix + ': ' + url)) + note);
       });
     }
 
@@ -1627,20 +2054,24 @@
         tags.push('sound: ' + (it.soundBook === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[it.soundBook] && api.SOUND_STORIES[it.soundBook].title) || it.soundBook)));
       }
       if (it && it.listening === 'read-all') {
-        tags.push(it.customPassage ? 'listen: 9 + custom passages' : 'listen: 9 animated passages');
+        var cCnt = Array.isArray(it.customPassages) ? it.customPassages.length : (it.customPassage ? 1 : 0);
+        tags.push(cCnt > 1 ? ('listen: 9 + ' + cCnt + ' custom passages') : (cCnt === 1 ? 'listen: 9 + custom passages' : 'listen: 9 animated passages'));
       } else if (it && it.listening === 'read-early') {
         tags.push('listen: Early passages (3)');
       } else if (it && it.listening === 'read-growing') {
         tags.push('listen: Growing passages (3)');
       } else if (it && it.listening === 'read-fluent') {
         tags.push('listen: Fluent passages (3)');
+      } else if (it && it.listening === 'custom-all') {
+        var aCnt = Array.isArray(it.customPassages) ? it.customPassages.length : (it.customPassage ? 1 : 0);
+        tags.push(aCnt > 1 ? ('listen: All ' + aCnt + ' custom passages') : 'listen: Saved custom passages');
       } else if (it && it.listening === 'custom-read') {
         tags.push('listen: Custom passage' + (it.customPassage && it.customPassage.title ? (': ' + it.customPassage.title) : ''));
       } else if (it && it.listening && typeof api.listeningTask === 'function') {
         var ltT = api.listeningTask(it.listening);
         if (ltT && ltT.title) tags.push('listen: ' + ltT.title);
       }
-      if (it && it.customPassage && it.customPassage.title && it.listening !== 'custom-read') {
+      if (it && it.customPassage && it.customPassage.title && it.listening !== 'custom-read' && it.listening !== 'custom-all') {
         tags.push('custom passage: ' + it.customPassage.title);
       }
       return tags;
@@ -2095,6 +2526,168 @@
 
     if (exportBtn) exportBtn.addEventListener('click', function () { exportResult(trail.getLastResult()); });
 
+    // Optional Google Mailbox Lite encrypted turn-in (zero Drive OAuth; strictly opt-in).
+    (function setupStoryTrailMailboxLite() {
+      var liteApi = window.AlloPacketMailboxLiteTurnIn;
+      var bar = document.getElementById('st-lite-bar');
+      var barText = document.getElementById('st-lite-bar-text');
+      var barTurnIn = document.getElementById('st-lite-turnin-btn');
+      var barClear = document.getElementById('st-lite-clear-btn');
+      var mbInput = document.getElementById('st-mailbox-input');
+      var mbConnect = document.getElementById('st-mailbox-connect');
+      var mbSend = document.getElementById('st-mailbox-send');
+      var mbDisconnect = document.getElementById('st-mailbox-disconnect');
+      var mbStatus = document.getElementById('st-mailbox-status');
+      var activeLite = null;
+      var sendingLite = false;
+      getActiveMailboxConfig = function () { return activeLite; };
+
+      function setMbStatus(msg) {
+        if (mbStatus) mbStatus.textContent = msg || '';
+        if (barText && activeLite) {
+          barText.textContent = msg || (activeLite.mode === 'full'
+            ? ('Connected to Full Class Mailbox (Pack ' + activeLite.packId + ') — finish a trail errand, then press Turn in.')
+            : ('Connected to Mailbox Lite room ' + activeLite.code + ' — finish a trail errand, then press Turn in.'));
+        }
+      }
+
+      function parseLiteInput(raw) {
+        if (!liteApi) return null;
+        var s = String(raw || '').trim();
+        if (!s) return null;
+        var hashIdx = s.indexOf('#');
+        var frag = hashIdx >= 0 ? s.slice(hashIdx) : (/(?:lite-turnin|mb|practice|mailbox)=/i.test(s) ? ('#' + s) : ('#lite-turnin=' + s));
+        var mLite = /#(?:[^&]*&)*lite-turnin=([^&]+)/i.exec(frag);
+        if (mLite && typeof liteApi.parseStudentTurnInHash === 'function') {
+          var pl = liteApi.parseStudentTurnInHash('#lite-turnin=' + mLite[1]);
+          if (pl) return Object.assign({ mode: 'lite' }, pl);
+        }
+        if (typeof liteApi.parseFullMailboxHash === 'function') {
+          var pf = liteApi.parseFullMailboxHash(frag);
+          if (pf) return pf;
+        }
+        if (typeof liteApi.parseStudentTurnInHash === 'function') {
+          var fallbackLite = liteApi.parseStudentTurnInHash(frag);
+          if (fallbackLite) return Object.assign({ mode: 'lite' }, fallbackLite);
+        }
+        return null;
+      }
+
+      function syncLiteUi() {
+        var connected = !!activeLite;
+        if (bar) bar.hidden = !connected;
+        if (mbSend) mbSend.disabled = !connected || sendingLite;
+        if (barTurnIn) barTurnIn.disabled = !connected || sendingLite;
+        if (mbDisconnect) mbDisconnect.hidden = !connected;
+        if (connected && barText && !barText.textContent) {
+          barText.textContent = activeLite.mode === 'full'
+            ? ('Connected to Full Class Mailbox (Pack ' + activeLite.packId + ') — finish a trail errand, then press Turn in.')
+            : ('Connected to Mailbox Lite room ' + activeLite.code + ' — finish a trail errand, then press Turn in.');
+        }
+      }
+
+      function connectLite(raw) {
+        var parsed = parseLiteInput(raw);
+        if (!parsed) {
+          setMbStatus('That does not look like a valid Class Mailbox or Mailbox Lite link (#lite-turnin=…, #mb=…, or #mailbox=full).');
+          return false;
+        }
+        activeLite = parsed;
+        if (mbInput) mbInput.value = '';
+        setMbStatus(parsed.mode === 'full'
+          ? ('Connected to Full Class Mailbox (Pack ' + parsed.packId + ') for this tab.')
+          : ('Connected to Mailbox Lite room ' + parsed.code + ' for this tab (key stays in memory only).'));
+        syncLiteUi();
+        return true;
+      }
+
+      function clearLite() {
+        activeLite = null;
+        if (barText) barText.textContent = '';
+        setMbStatus('Disconnected from Class Mailbox for this tab.');
+        syncLiteUi();
+      }
+
+      function sendLiteNow() {
+        if (!activeLite || sendingLite) return;
+        var res = trail.getLastResult();
+        if (!res) {
+          setMbStatus('Finish one trail errand first, then press Turn in trail results.');
+          return;
+        }
+        var learnerNow = (learnerEl && learnerEl.value ? learnerEl.value.trim() : '') || startLearner || 'Explorer';
+        var fname = 'Packets-story-trail-' + todayIso() + '.json';
+        sendingLite = true;
+        syncLiteUi();
+        var sendPromise;
+        if (activeLite.mode === 'full') {
+          if (!liteApi || typeof liteApi.sendFullClassMailbox !== 'function') {
+            sendingLite = false; syncLiteUi();
+            setMbStatus('Class Mailbox helper is unavailable on this page.');
+            return;
+          }
+          setMbStatus('Sending results to Full Class Mailbox (Pack ' + activeLite.packId + ')…');
+          sendPromise = Promise.resolve(liteApi.sendFullClassMailbox({
+            endpoint: activeLite.endpoint,
+            packId: activeLite.packId,
+            secret: activeLite.secret,
+            expiresAt: activeLite.expiresAt,
+            studentName: learnerNow,
+            resultObj: res
+          }));
+        } else {
+          if (!liteApi || typeof liteApi.sendStudentResult !== 'function') {
+            sendingLite = false; syncLiteUi();
+            setMbStatus('Mailbox Lite turn-in helper is unavailable on this page.');
+            return;
+          }
+          setMbStatus('Encrypting and sending results to room ' + activeLite.code + '…');
+          sendPromise = Promise.resolve(liteApi.sendStudentResult({
+            endpoint: activeLite.endpoint,
+            code: activeLite.code,
+            roomKey: activeLite.roomKey,
+            codeName: learnerNow,
+            name: fname,
+            text: JSON.stringify(res, null, 2)
+          }));
+        }
+        sendPromise.then(function () {
+          sendingLite = false;
+          syncLiteUi();
+          setMbStatus(activeLite.mode === 'full'
+            ? ('Turned in to Full Class Mailbox (Pack ' + activeLite.packId + ') as ' + learnerNow + '!')
+            : ('Turned in to Mailbox Lite room ' + activeLite.code + ' as ' + learnerNow + '!'));
+        }, function (err) {
+          sendingLite = false;
+          syncLiteUi();
+          if (res && typeof downloadText === 'function') {
+            downloadText(fname, JSON.stringify(res, null, 2), 'application/json');
+          }
+          setMbStatus((err && err.message) ? ('Could not turn in (' + err.message + '). Saved an offline JSON backup to this device.') : 'Could not reach Class Mailbox. Saved an offline JSON backup to this device.');
+        });
+      }
+
+      if (mbConnect) mbConnect.addEventListener('click', function () { connectLite(mbInput ? mbInput.value : ''); });
+      if (mbSend) mbSend.addEventListener('click', sendLiteNow);
+      if (barTurnIn) barTurnIn.addEventListener('click', sendLiteNow);
+      if (mbDisconnect) mbDisconnect.addEventListener('click', clearLite);
+      if (barClear) barClear.addEventListener('click', clearLite);
+
+      if (hashCfg && hashCfg['lite-turnin']) {
+        connectLite('#lite-turnin=' + hashCfg['lite-turnin']);
+      } else if (hashCfg && hashCfg.mb) {
+        connectLite('#mb=' + hashCfg.mb);
+      } else if (hashCfg && hashCfg.mailbox) {
+        var rebuilt = '#mailbox=' + encodeURIComponent(hashCfg.mailbox);
+        ['url', 'endpoint', 'u', 'packId', 'id', 'secret', 'k', 'code', 'c', 'key', 'roomKey', 'exp', 'expiresAt'].forEach(function (k) {
+          if (hashCfg[k]) rebuilt += '&' + k + '=' + encodeURIComponent(hashCfg[k]);
+        });
+        connectLite(rebuilt);
+      } else {
+        syncLiteUi();
+      }
+    })();
+
     if (studentHtmlBtn) {
       studentHtmlBtn.addEventListener('click', function () {
         if (typeof api.buildStandaloneStoryTrailHtml !== 'function') return;
@@ -2182,6 +2775,66 @@
         var current = api.createStoryRun(Object.assign({}, cfg, { unlockedIds: state.unlockedIds, previousRoute: state.lastRoute }));
         var ok = downloadText(name, api.buildTrailWorksheetHtml(current, state, document), 'text/html;charset=utf-8');
         setStatus(ok ? ('Saved printable trail map & cards ' + name + '.') : 'Download unavailable in this browser.');
+      });
+    }
+
+    if (flashcardsBtn) {
+      flashcardsBtn.addEventListener('click', function () {
+        if (typeof api.buildPrintableFlashcardsHtml !== 'function') return;
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'trail';
+        var name = 'Packets-study-flashcards-' + slug + '-' + todayIso() + '.html';
+        var state = trail.getCottageState();
+        var current = api.createStoryRun(Object.assign({}, cfg, { unlockedIds: state.unlockedIds, previousRoute: state.lastRoute }));
+        var html = api.buildPrintableFlashcardsHtml(current, document, { homeLang: cfg.homeLang });
+        var ok = html && downloadText(name, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable cut-out flashcards ' + name + '.') : 'Download unavailable in this browser.');
+      });
+    }
+
+    if (bingoBtn) {
+      bingoBtn.addEventListener('click', function () {
+        if (typeof api.buildPrintableBingoHtml !== 'function') return;
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'trail';
+        var name = 'Packets-partner-bingo-' + slug + '-' + todayIso() + '.html';
+        var state = trail.getCottageState();
+        var current = api.createStoryRun(Object.assign({}, cfg, { unlockedIds: state.unlockedIds, previousRoute: state.lastRoute }));
+        var html = api.buildPrintableBingoHtml(current, document, { homeLang: cfg.homeLang });
+        var ok = html && downloadText(name, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable Partner Study Bingo ' + name + '.') : 'Download unavailable in this browser.');
+      });
+    }
+
+    if (wordSearchBtn) {
+      wordSearchBtn.addEventListener('click', function () {
+        if (typeof api.buildPrintableWordSearchHtml !== 'function') return;
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'trail';
+        var name = 'Packets-word-search-' + slug + '-' + todayIso() + '.html';
+        var state = trail.getCottageState();
+        var current = api.createStoryRun(Object.assign({}, cfg, { unlockedIds: state.unlockedIds, previousRoute: state.lastRoute }));
+        var html = api.buildPrintableWordSearchHtml(current, document, { homeLang: cfg.homeLang });
+        var ok = html && downloadText(name, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved printable Word Search ' + name + '.') : 'Download unavailable in this browser.');
+      });
+    }
+
+    if (stationPackBtn) {
+      stationPackBtn.addEventListener('click', function () {
+        if (typeof api.buildPrintableStationPackHtml !== 'function') return;
+        var cfg = readConfigFromForm();
+        if (!checkItems(cfg)) return;
+        var slug = String(cfg.title || 'trail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36) || 'trail';
+        var name = 'Packets-3in1-station-pack-' + slug + '-' + todayIso() + '.html';
+        var state = trail.getCottageState();
+        var current = api.createStoryRun(Object.assign({}, cfg, { unlockedIds: state.unlockedIds, previousRoute: state.lastRoute }));
+        var html = api.buildPrintableStationPackHtml(current, document, { homeLang: cfg.homeLang });
+        var ok = html && downloadText(name, html, 'text/html;charset=utf-8');
+        setStatus(ok ? ('Saved 3-in-1 Study Station Packet ' + name + '.') : 'Download unavailable in this browser.');
       });
     }
 
@@ -2396,7 +3049,21 @@
       var seed = String(entry.seed || 'trail-1').replace(/[\u0000-\u001f\u007f]+/g, '').trim().slice(0, 40) || 'trail-1';
       var lang = (typeof entry.homeLang === 'string' && Object.prototype.hasOwnProperty.call(homePackMap, entry.homeLang)) ? entry.homeLang : '';
       var cleanCp = sanitizeCustomPassageHost(entry.customPassage);
-      var listen = (typeof entry.listening === 'string') ? normalizeListeningChoice(entry.listening, cleanCp) : '';
+      var cleanCps = [];
+      if (Array.isArray(entry.customPassages)) {
+        entry.customPassages.forEach(function (rawP) {
+          var cpItem = sanitizeCustomPassageHost(rawP);
+          if (cpItem && cleanCps.length < 5) {
+            var compact = { title: cpItem.title, scene: cpItem.scene, text: cpItem.text };
+            if (cpItem.question) {
+              compact.question = cpItem.question;
+              compact.answerLine = cpItem.answerLine || 0;
+            }
+            cleanCps.push(compact);
+          }
+        });
+      }
+      var listen = (typeof entry.listening === 'string') ? normalizeListeningChoice(entry.listening, cleanCp, cleanCps) : '';
       var story = (typeof entry.story === 'string') ? api.storyChoice(entry.story) : '';
       var book = (typeof entry.soundBook === 'string') ? api.soundBookChoice(entry.soundBook) : '';
       var route = (typeof entry.route === 'string') ? resolveRouteKey(entry.route, typeof entry.stop3 === 'string' ? entry.stop3 : '') : '';
@@ -2411,6 +3078,7 @@
           rec.customPassage.answerLine = cleanCp.answerLine || 0;
         }
       }
+      if (cleanCps.length) rec.customPassages = cleanCps;
       return rec;
     }
     function sortSavedTrails(list) {
@@ -2604,7 +3272,13 @@
           if (customTextEl) customTextEl.value = (item.customPassage && item.customPassage.text) || '';
           if (customQuestionEl) customQuestionEl.value = (item.customPassage && item.customPassage.question) || '';
           if (customAnswerLineEl) customAnswerLineEl.value = String((item.customPassage && typeof item.customPassage.answerLine === 'number') ? item.customPassage.answerLine : 0);
-          if (customPassageFold && item.customPassage) customPassageFold.open = true;
+          if (customPassageFold && (item.customPassage || (Array.isArray(item.customPassages) && item.customPassages.length))) customPassageFold.open = true;
+          if (Array.isArray(item.customPassages) && item.customPassages.length && !loadSavedCustomList().length && typeof api.saveCustomPassageToLibrary === 'function') {
+            for (var ci = item.customPassages.length - 1; ci >= 0; ci--) {
+              api.saveCustomPassageToLibrary(window, item.customPassages[ci]);
+            }
+            renderCustomPassageLibrary();
+          }
           updateCustomPassageUi();
           if (listeningEl) listeningEl.value = item.listening;
           syncPrintPassageButton();
@@ -2922,6 +3596,7 @@
           homeLang: cfg.homeLang,
           listening: cfg.listening,
           customPassage: cfg.customPassage || undefined,
+          customPassages: cfg.customPassages && cfg.customPassages.length ? cfg.customPassages : undefined,
           story: cfg.story,
           soundBook: cfg.soundBook,
           route: rawRoute,

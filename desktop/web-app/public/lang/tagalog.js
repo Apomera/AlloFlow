@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "Tumutok sa huling bahagi -{rime} — magkatulad ang huling tunog ng mga salitang magkakapamilya.",
     "take_home_player_word_families_di_sound_cue": "Pakinggan ang huling tunog ng bawat salita bago pumili.",
     "take_home_player_word_scramble_slow": "Pakinggan nang mabagal",
-    "take_home_player_word_scramble_di_retry": "Nasa tamang puwesto ang mga berdeng kahon. Bigkasin nang mabagal ang salita upang ilagay ang natitirang mga letra."
+    "take_home_player_word_scramble_di_retry": "Nasa tamang puwesto ang mga berdeng kahon. Bigkasin nang mabagal ang salita upang ilagay ang natitirang mga letra.",
+    "live_pace_region_aria": "Bilis ng item sa live na sesyon",
+    "live_pace_on": "Guro ang Nagpapabilis: ON",
+    "live_pace_start": "Sabayan ang bilis ng klase",
+    "live_pace_hint": "Panatilihin ang bawat nakakonektang mag-aaral sa parehong item ng Mga Tunog ng Salita.",
+    "live_pace_prev_aria": "Nakaraang itinakdang item",
+    "live_pace_select_aria": "Ilipat ang klase sa item ng salita",
+    "live_pace_next_aria": "Susunod na itinakdang item",
+    "live_pace_answered": "nasagutan",
+    "live_pace_synced": "Naka-sync sa klase",
+    "live_pace_release": "Ibalik sa sariling bilis",
+    "live_pace_released": "Ibinalik ang klase sa pagsasanay sa sariling bilis.",
+    "live_pace_announced": "Nasa item {n} sa {total} ang klase",
+    "live_pace_reveal": "Ipakita nang sabay",
+    "live_pace_revealed": "Ipinakita sa klase",
+    "live_pace_revealed_short": "Ipinakita",
+    "live_pace_revealed_announced": "Ipinakita ang sagot sa klase: {word}",
+    "live_pace_hidden_announced": "Itinago ang sagot sa mga screen ng mag-aaral.",
+    "present_pace_on": "Bilis ng klase: ON",
+    "present_pace_start": "Sabayan ang klase gamit ang pisara",
+    "student_paced_waiting": "Magaling! Naghihintay na ipakita ng iyong guro ang susunod na item…",
+    "student_paced_following": "Sinusundan ang iyong guro · Item {n} sa {total}",
+    "student_paced_following_short": "Sinusundan ang iyong guro",
+    "student_paced_moved": "Lumipat ang guro sa item {n} sa {total} sa {activity}",
+    "student_paced_moved_short": "Lumipat ang guro sa susunod na item",
+    "student_paced_check_together": "Suriin nang sabay",
+    "student_paced_check_together_aria": "Suriin ang sagot kasama ng iyong guro",
+    "student_paced_revealed_sr": "Ipinakita ng guro ang sagot: {word}",
+    "student_paced_revealed_sr_short": "Ipinakita ng guro ang sagot upang suriin nang sabay."
   },
   "common": {
     "audio_device_voice_no_file": "Nagbabasa nang malakas ang boses ng device, pero hindi ito mase-save bilang file. Para ma-download ang audio, pumili ng cloud na boses o lokal na boses sa mga setting ng tagapagsalaysay.",
@@ -11264,7 +11292,9 @@
       "move_right": "Ilipat pakanan"
     },
     "home": "Pangunahing Pahina",
-    "more": "Higit pa"
+    "more": "Higit pa",
+    "focus_mode": "Focus mode",
+    "focus": "Fokus"
   },
   "meta": {
     "engagement_ideas": "Mga Ideya sa Pakikilahok",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "Na-clear na ang mga kamakailang resulta. Hiwalay ang mga audit cache, progreso ng batch at pahina, at mga na-export na file.",
     "remediation_recent_clear_failed": "Hindi maalis ang ilang kamakailang resulta. Suriin ang access sa storage at subukang muli.",
     "remediation_recent_deleted": "Inalis ang resultang ito sa Mga kamakailang gawain.",
-    "remediation_no_recovery_download": "Naka-on ang «Tab na ito lamang». Walang na-download na recovery file. Panatilihing bukas ang tab upang subukang muli."
+    "remediation_no_recovery_download": "Naka-on ang «Tab na ito lamang». Walang na-download na recovery file. Panatilihing bukas ang tab upang subukang muli.",
+    "pop_up_blocked_downloaded": "Na-block ang pop-up — na-download ang batch-remediation-dashboard.html para mabuksan at ma-print mo."
   },
   "large_file": {
     "modal_title": "I-import Large audio file",
@@ -12920,7 +12951,23 @@
     "voice_fast_model_preparing": "Inihahanda ang mabilis na boses sa device. Sandali lang ito.",
     "voice_fast_model_saved": "Naka-save ang mabilis na boses sa device na ito. Magsisimula ito kapag nagsimula ang pagbabasa.",
     "voice_fast_model_missing": "Ang mabilis na mga boses sa device (~2.3–6.5 MB bawat isa) ay gumagana nang lokal at nagtitipid ng Gemini quota para sa iba pang wika.",
-    "voice_fast_model_get": "Ihanda ang Mabilis na Boses"
+    "voice_fast_model_get": "Ihanda ang Mabilis na Boses",
+    "quick_jump": "Mabilisang paglipat",
+    "audio_cache_cleared": "Nilinis ang pansamantalang cache ng pag-playback ng audio. Pinanatili ang mga na-save na clip ng aralin at na-download na boses.",
+    "audio_cache_already_clear": "Walang aktibong pansamantalang cache ng pag-playback ng audio ngayon.",
+    "audio_cache_ready": "Handa na",
+    "audio_cache_saved": "Na-save sa device",
+    "audio_cache_not_downloaded": "Hindi pa na-download",
+    "audio_cache_title": "Mga offline na boses & na-save na audio",
+    "audio_cache_lesson_clips": "Mga na-save na clip ng aralin",
+    "audio_cache_none": "Wala pa",
+    "audio_cache_fast_voice": "Mabilis na boses",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Mga boses ng Piper",
+    "audio_cache_saved_short": "na-save",
+    "audio_cache_whisper": "Whisper na input",
+    "audio_cache_storage": "Imbakan ng browser",
+    "audio_cache_clear_buffer": "Linisin ang pansamantalang cache ng pag-playback"
   },
   "translate": {
     "target_label": "Isalin sa",
@@ -19065,7 +19112,12 @@
     "zoom_in": "Palakihin (Zoom in)",
     "zoom_out": "Paliitin (Zoom out)",
     "blank_empty_hint": "Magdagdag ng pamagat ng paksa sa itaas, pagkatapos ay piliin ang Magdagdag ng seksyon upang buuin ang iyong organizer.",
-    "placeholder_main_title": "Pamagat ng paksa o organizer..."
+    "placeholder_main_title": "Pamagat ng paksa o organizer...",
+    "add_step": "Magdagdag ng hakbang",
+    "flow_empty_hint": "Simulan ang iyong flow chart sa pamamagitan ng pagdaragdag ng unang hakbang.",
+    "remove_step": "Alisin ang hakbang",
+    "remove_detail": "Alisin ang detalye",
+    "add_detail": "Magdagdag ng detalye"
   },
   "visuals": {
     "title": "biswal suporta",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "Alisin ang teksto/label sa larawang ito",
       "refine_placeholder": "hal., gawing mas cute",
       "remove_image_aria": "Alisin ang larawan para sa",
-      "upload_image_title": "Mag-upload ng larawan mula sa device"
+      "upload_image_title": "Mag-upload ng larawan mula sa device",
+      "read_error": "Hindi mabasa ang file ng larawan."
     },
     "progression_label_default": "Magkakasunod na Pagkakaayos",
     "order_by": "Ayusin:",
@@ -27887,7 +27940,8 @@
     "resource_default": "Sanggunian",
     "assign_student_group_aria": "Magtalaga ng pangkat para kay",
     "student_offline": "Hindi nakakonekta:",
-    "student_online": "Nakakonekta:"
+    "student_online": "Nakakonekta:",
+    "group_fallback": "Pangkat"
   },
   "roster": {
     "title": "klase Roster Susi",
@@ -31423,7 +31477,8 @@
     "offline_note_placeholder": "Isulat ang pangunahing natutunan mo at magbanggit ng detalye mula sa [¶1]...",
     "source_passage_aria": "Pinagmulang teksto ng aralin",
     "teachback_panel_aria": "Pagsusuri ng kahusayan sa pamamagitan ng sariling paliwanag",
-    "teachback_placeholder": "Sa sarili kong mga salita, gumagana ito dahil..."
+    "teachback_placeholder": "Sa sarili kong mga salita, gumagana ito dahil...",
+    "teachback_input_label": "Ipaliwanag ang pangunahing ideya sa sarili mong salita"
   },
   "hints": {
     "title": "Tulongful pahiwatig & Ideas",
@@ -32484,6 +32539,9 @@
       "hint": "Makinig: i-click o i-tap ang teksto sa tool upang marinig ito. Binabasa ng Alt+R ang napili o ang naka-focus na item. Pindutin muli ang Alt+R o Esc upang huminto.",
       "no_voice": "Walang boses para sa wikang ito sa device na ito",
       "sr_note": "Gumagamit ng screen reader? Iwanang naka-off ang Makinig."
+    },
+    "timeline": {
+      "blurb": "Mag-paste ng babasahin — isang handout sa kasaysayan, isang talambuhay, ang kuwento ng isang siyentipikong tuklas — at hahanapin ng AI ang mga pangyayaring may petsa at ilalatag ito bilang interactive na timeline na puwedeng i-scroll at daanan nang paisa-isa. Napakaganda para gawing malinaw na pagkakasunod-sunod ang siksik na teksto."
     }
   },
   "glossary_health": {
@@ -45745,7 +45803,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Mga babala, paghahatid, at mga update",
     "weight_in_final_evaluation_1uba7pk": "Bigat sa pinal na ebalwasyon: ",
     "weight_in_final_evaluation_c37rky": "Bigat sa pinal na ebalwasyon",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "Ang ipinagmamalaki ko ngayong taon… konteksto na nais kong kasama ng aking mga marka…",
     "what_the_documentation_shows_5puljg": "Kung ano ang ipinapakita ng dokumentasyon",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "Ano ang naging epektibo, anong ebidensya ang sumusuporta rito, at ano ang babaguhin mo?",
@@ -47246,7 +47304,27 @@
     "clear_student_signal": "Burahin ang signal mula kay {name}",
     "session_count": "Mga mag-aaral sa sesyon: {count}",
     "synced_seconds": "Huling pag-sync: {count} segundo ang nakalipas",
-    "synced_minutes": "Huling pag-sync: {count} minuto ang nakalipas"
+    "synced_minutes": "Huling pag-sync: {count} minuto ang nakalipas",
+    "code_copied": "Nakopya ang code ng sesyon:",
+    "copy_code_aria": "Kopyahin ang code ng sesyon",
+    "copy_code_title": "Kopyahin ang code ng sesyon nang hindi isinasara ang Live Dashboard",
+    "connection_qr": "Koneksiyon & QR",
+    "resume_screens_title": "Ipagpatuloy ang mga screen ng mag-aaral",
+    "eyes_up_title": "I-pause ang mga screen ng mag-aaral na may paalalang Tumingin sa Harap",
+    "unlock_room_title": "Payagan ang mga bagong mag-aaral na sumali",
+    "lock_room_title": "I-lock ang silid upang walang bagong mag-aaral na makasali",
+    "room_locked": "Naka-lock",
+    "lock_room": "I-lock ang silid",
+    "hand_chime_on_title": "May mahinang tunog kapag nagtaas ng kamay ang isang mag-aaral",
+    "hand_chime_off_title": "I-on ang mahinang tunog kapag nagtaas ng kamay ang isang mag-aaral",
+    "hand_chime": "Tunog ng kamay",
+    "forget_student_title": "Kalimutan ang nadiskonektang mag-aaral mula sa listahan",
+    "remove_student_title": "Alisin ang mag-aaral mula sa live na sesyong ito",
+    "forget_student": "Kalimutan",
+    "remove_student": "Alisin",
+    "ws_paced_active": "Mga Tunog ng Salita na Guro ang Nagpapabilis",
+    "item_label": "Item",
+    "open_word_sounds": "Buksan ang Mga Tunog ng Salita"
   },
   "live_lesson": {
     "activity_pulse": "Pulso ng aktibidad",
@@ -47399,7 +47477,16 @@
       "send_needs_time": "Ipadala sa mga mag-aaral na nangangailangan ng oras ({count})",
       "groups_active_summary": "{count} aktibong pangkat",
       "saved_presets_count": "{count} naka-save na preset"
-    }
+    },
+    "debrief_saved_html": "Na-save ang HTML ng buod ng klase na ligtas sa privacy.",
+    "debrief_save_failed": "Hindi ma-save ang HTML ng buod ng klase na ligtas sa privacy.",
+    "debrief_copied": "Nakopya ang buod ng klase na ligtas sa privacy.",
+    "debrief_copy_failed": "Hindi makopya ang buod ng klase na ligtas sa privacy.",
+    "spoken_walkthrough": "Preview ng Sinasalitang Gabay (Pribado)",
+    "save_debrief_html_aria": "I-save ang HTML ng buod ng klase na ligtas sa privacy",
+    "save_debrief_html": "📄 I-save ang Buod HTML",
+    "copy_debrief_aria": "Kopyahin ang buod ng klase na ligtas sa privacy",
+    "copy_debrief": "📋 Kopyahin ang Buod"
   },
   "live_signals": {
     "button": "✋ Senyas",
@@ -47542,7 +47629,9 @@
     "results": "Mga Resulta",
     "run": "Patakbuhin ang pagsusuri ng platform",
     "storage_probe": "Subukan ang storage ng device",
-    "storage_probe_hint": "Sinusuri lang ng Subukan ang storage ng device kung kaya ng browser na ito na magtabi ng datos. Upang tingnan, ibalik, o burahin ang iyong mga naka-save na pakete ng mapagkukunan, gamitin ang Lokal na storage at mga download sa itaas."
+    "storage_probe_hint": "Sinusuri lang ng Subukan ang storage ng device kung kaya ng browser na ito na magtabi ng datos. Upang tingnan, ibalik, o burahin ang iyong mga naka-save na pakete ng mapagkukunan, gamitin ang Lokal na storage at mga download sa itaas.",
+    "copied": "Nakopya",
+    "copy_failed": "Nabigo ang pagkopya"
   },
   "ptour": {
     "altformats_text": "Ang parehong aksesibleng nilalaman bilang tekstong handa sa braille, ePub para sa e-reader, simpleng teksto, at Markdown.\n**Bakit ito mahalaga:** hindi iisang format lang ang aksesibilidad — maaaring gusto ng mag-aaral na may mahinang paningin ang umaayon na teksto ng ePub, samantalang kailangan ng braille transcriber ng iyong distrito ang file na handa sa braille bilang simula. Iyon na ang paglilibot — nagbibigay ng tulong sa bawat button ang ? saanman.",
@@ -48975,7 +49064,11 @@
     "admin_autofill": "Admin token (kusang napupunan kapag kinopya mo ang script, o puwede mong i-paste ang dati nang token)",
     "update_setup_notice": "Mag-update sa v{version} para gawing mas madali ang pag-set up ng admin at ayusin ang mga problema sa seguridad at pagkapribado. Mananatili ang mga dati nang token, file sa Drive at datos ng klase. Panatilihin ang parehong URL ng deployment.",
     "live_retry": "Hindi ma-load ang Live Mailbox. Awtomatikong sinusubukang muli.",
-    "pack_shared": "Nagbahagi ang iyong guro ng {count} materyal — tuklasin ang mga ito sa iyong pakete."
+    "pack_shared": "Nagbahagi ang iyong guro ng {count} materyal — tuklasin ang mga ito sa iyong pakete.",
+    "forget_student_title": "Kalimutan mula sa listahan",
+    "remove_student_title": "Alisin mula sa live na sesyon",
+    "forget_student": "Kalimutan",
+    "remove_student": "Alisin"
   },
   "standards_finder": {
     "ambiguous_framework": "Maraming eksaktong tugma. Piliin ang nilalayong balangkas.",

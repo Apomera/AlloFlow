@@ -2967,7 +2967,13 @@
     return d;
   }
   function bkPrefersReducedMotion() {
-    try { return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+    try {
+      if (typeof document !== 'undefined') {
+        var de = document.documentElement, bd = document.body;
+        if ((de && de.classList && de.classList.contains('reduce-motion')) || (bd && bd.classList && bd.classList.contains('reduce-motion'))) return true;
+      }
+      return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && !!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch (e) { return false; }
   }
   // Live reduced-motion flag: the host flag OR the OS setting, re-read when the setting changes.
   function useBkReducedMotion(React, hostFlag) {
@@ -3009,19 +3015,41 @@
       };
       if (reducedRef.current || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') { finish(); return undefined; }
       setP(0);
+      var pausedAt = 0;
       var frame = function(now) {
         if (stopped) return;
         if (reducedRef.current || ctrl.skip) { finish(); return; }
+        if (typeof document !== 'undefined' && document.hidden) {
+          pausedAt = now;
+          raf = 0;
+          return;
+        }
+        if (pausedAt) {
+          if (startAt) startAt += Math.max(0, now - pausedAt);
+          pausedAt = 0;
+        }
         if (!startAt) startAt = now;
         var q = (now - startAt) / Math.max(1, durationMs);
         if (q >= 1) { finish(); return; }
         if (now - lastPaint >= 30) { lastPaint = now; setP(q); }
         raf = window.requestAnimationFrame(frame);
       };
+      var onVis = function() {
+        if (stopped) return;
+        if (typeof document !== 'undefined' && !document.hidden && !raf) {
+          raf = window.requestAnimationFrame(frame);
+        }
+      };
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', onVis);
+      }
       raf = window.requestAnimationFrame(frame);
       return function() {
         stopped = true;
         if (raf && typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(raf);
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('visibilitychange', onVis);
+        }
       };
     }, [token]);
     return st[0];
@@ -4050,6 +4078,53 @@
         ];
       }
     };
+  function getBakingGraphAccess() {
+    if (typeof window === 'undefined') return null;
+    return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+  }
+
+  function describeWave12Graph(input, opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var series = cfg.series === 'crumb' ? 'crumb' : (cfg.series === 'browning' ? 'browning' : 'crust');
+    var profile = null;
+    var samples = [];
+    if (Array.isArray(input) && input.length >= 2) {
+      samples = input.filter(function(p) { return p && typeof p.x === 'number' && isFinite(p.x) && typeof p.y === 'number' && isFinite(p.y); });
+    } else {
+      if (input && typeof input === 'object' && Array.isArray(input.points) && input.points.length) {
+        profile = input;
+      } else {
+        var ovenF = (input && typeof input === 'object' && typeof input.ovenTempF === 'number') ? input.ovenTempF : 375;
+        var mins = (input && typeof input === 'object' && typeof input.bakeMinutes === 'number') ? input.bakeMinutes : 35;
+        profile = BAKING_SCIENCE_ENGINE.simulateRadialBake(ovenF, mins);
+      }
+      samples = (profile.points || []).map(function(p) {
+        var yVal = series === 'crumb' ? p.crumbF : (series === 'browning' ? p.browningPct : p.crustF);
+        return { x: Number(p.minute), y: Number(yVal) };
+      });
+    }
+    var name = cfg.name || (series === 'crumb' ? 'Baking core crumb temperature curve' : (series === 'browning' ? 'Baking crust browning curve' : 'Baking crust temperature curve'));
+    var ga = getBakingGraphAccess();
+    var summary = '';
+    var plan = null;
+    var usedGraphAccess = false;
+    if (ga && typeof ga.describeGraph === 'function') {
+      try {
+        var out = ga.describeGraph(samples, { name: name, xLabel: 'minute', yLabel: series === 'browning' ? 'browning %' : 'temperature F' });
+        if (out && out.text) { summary = String(out.text); usedGraphAccess = true; }
+      } catch (_) {}
+    }
+    if (ga && typeof ga.sonifyPlan === 'function' && samples.length >= 2) {
+      try { plan = ga.sonifyPlan(samples, { seconds: 2.2 }); usedGraphAccess = true; } catch (_) {}
+    }
+    if (!summary) {
+      var first = samples[0] || { x: 0, y: 0 };
+      var last = samples[samples.length - 1] || first;
+      summary = name + ': starts at ' + Math.round(first.y) + ' and ends at ' + Math.round(last.y) + ' across ' + samples.length + ' samples.';
+    }
+    return { name: name, series: series, samples: samples, summary: summary, plan: plan, usedGraphAccess: usedGraphAccess };
+  }
+
   // Crisp HiDPI DPR-aware Canvas2D chart for 1D radial crust-vs-crumb thermal diffusion & browning
   function OvenRadialThermalCurveCanvas(props) {
     var React = props.React;
@@ -4059,10 +4134,43 @@
     var widthState = React.useState(520);
     var boxWidth = widthState[0];
     var setBoxWidth = widthState[1];
+    var descState = React.useState('');
+    var descText = descState[0];
+    var setDescText = descState[1];
+    var sonifyState = React.useState(false);
+    var sonifying = sonifyState[0];
+    var setSonifying = sonifyState[1];
     var profile = props.radialBake;
     var unit = props.unit === 'C' ? 'C' : 'F';
     var isDark = !!props.isDark;
     var isContrast = !!props.isContrast;
+
+    function handleDescribeCurve() {
+      var res = describeWave12Graph(profile, { series: 'crust' });
+      var ga = getBakingGraphAccess();
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(res.summary, props.announce);
+      else if (typeof props.announce === 'function') props.announce(res.summary);
+      setDescText(res.summary);
+    }
+
+    function handleSonifyCurve() {
+      var ga = getBakingGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'baking-radial-thermal';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var res = describeWave12Graph(profile, { series: 'crust' });
+      if (res.plan && typeof ga.playPlan === 'function') {
+        ga.playPlan(res.plan, { key: key, onEnd: function() { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
 
     React.useEffect(function() {
       var el = wrapRef.current;
@@ -4085,15 +4193,17 @@
     React.useEffect(function() {
       var cnv = canvasRef.current;
       if (!cnv || !profile || !profile.points || !profile.points.length) return;
-      var ctx2d = null;
-      try { ctx2d = cnv.getContext('2d'); } catch (_) {}
-      if (!ctx2d) return;
-      var dpr = Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 2);
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
       var W = Math.max(260, boxWidth);
       var H = 220;
       cnv.width = Math.round(W * dpr);
       cnv.height = Math.round(H * dpr);
+      cnv.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2d = null;
+      try { ctx2d = cnv.getContext('2d'); } catch (_) {}
+      if (!ctx2d) return;
       if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (typeof ctx2d.fillRect !== 'function' || typeof ctx2d.beginPath !== 'function' || typeof ctx2d.stroke !== 'function' || typeof ctx2d.save !== 'function' || typeof ctx2d.restore !== 'function') return;
 
       var padL = 48, padR = 44, padT = 20, padB = 34;
       var plotW = W - padL - padR;
@@ -4106,9 +4216,14 @@
       var yTemp = function(f) { return padT + plotH - ((Math.max(tMinF, Math.min(tMaxF, f)) - tMinF) / (tMaxF - tMinF)) * plotH; };
       var yBrown = function(pct) { return padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH; };
       var fmtT = function(f) { return unit === 'C' ? (Math.round((f - 32) * 5 / 9) + '\u00B0C') : (Math.round(f) + '\u00B0F'); };
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+        : null;
+      var safeDash = function(dArr) { if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash(dArr); };
+      var safeText = function(txt, tx0, ty0) { if (typeof ctx2d.fillText === 'function') ctx2d.fillText(txt, tx0, ty0); };
 
       // Background
-      ctx2d.fillStyle = isContrast ? '#000000' : (isDark ? '#0f172a' : '#fff7ed');
+      ctx2d.fillStyle = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : '#fff7ed');
       ctx2d.fillRect(0, 0, W, H);
 
       // Grid & reference thresholds (212 F boiling plateau, 310 F Maillard zone)
@@ -4123,19 +4238,19 @@
             ? (isContrast ? '#ffff00' : 'rgba(245,158,11,0.65)')
             : (isContrast ? 'rgba(255,255,255,0.28)' : (isDark ? 'rgba(148,163,184,0.2)' : 'rgba(15,23,42,0.12)'));
         ctx2d.lineWidth = (gf === 212 || gf === 310) ? 1.4 : 1;
-        if (gf === 212 || gf === 310) ctx2d.setLineDash([4, 4]);
+        if (gf === 212 || gf === 310) safeDash([4, 4]);
         ctx2d.beginPath(); ctx2d.moveTo(padL, gy); ctx2d.lineTo(W - padR, gy); ctx2d.stroke();
         ctx2d.restore();
         ctx2d.fillStyle = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
         ctx2d.textAlign = 'right';
-        ctx2d.fillText(fmtT(gf), padL - 6, gy + 4);
+        safeText(fmtT(gf), padL - 6, gy + 4);
       });
 
       // Right axis ticks for browning %
       [0, 50, 100].forEach(function(bp) {
         ctx2d.fillStyle = isContrast ? '#00ff00' : (isDark ? '#fbbf24' : '#92400e');
         ctx2d.textAlign = 'left';
-        ctx2d.fillText(bp + '%', W - padR + 5, yBrown(bp) + 4);
+        safeText(bp + '%', W - padR + 5, yBrown(bp) + 4);
       });
 
       // X axis time ticks
@@ -4143,7 +4258,7 @@
         var tx = xAt(tm);
         ctx2d.fillStyle = isContrast ? '#ffffff' : (isDark ? '#94a3b8' : '#64748b');
         ctx2d.textAlign = 'center';
-        ctx2d.fillText(tm + 'm', tx, H - 10);
+        safeText(tm + 'm', tx, H - 10);
       }
 
       // Shaded browning area (right axis)
@@ -4153,7 +4268,7 @@
       ctx2d.lineTo(xAt(pts[pts.length - 1].minute), padT + plotH);
       ctx2d.closePath();
       ctx2d.fillStyle = isContrast ? 'rgba(0,255,0,0.18)' : (isDark ? 'rgba(245,158,11,0.16)' : 'rgba(217,119,6,0.14)');
-      ctx2d.fill();
+      if (typeof ctx2d.fill === 'function') ctx2d.fill();
 
       // Plot browning curve
       ctx2d.beginPath();
@@ -4163,9 +4278,9 @@
       });
       ctx2d.strokeStyle = isContrast ? '#00ff00' : '#d97706';
       ctx2d.lineWidth = 1.6;
-      ctx2d.setLineDash([3, 3]);
+      safeDash([3, 3]);
       ctx2d.stroke();
-      ctx2d.setLineDash([]);
+      safeDash([]);
 
       // Plot Crust Temperature curve (amber-red)
       ctx2d.beginPath();
@@ -4192,15 +4307,26 @@
       ctx2d.textAlign = 'left';
       if (212 <= tMaxF) {
         ctx2d.fillStyle = isContrast ? '#00ffff' : (isDark ? '#7dd3fc' : '#0369a1');
-        ctx2d.fillText('212\u00B0F boiling plateau', padL + 6, yTemp(212) - 4);
+        safeText('212\u00B0F boiling plateau', padL + 6, yTemp(212) - 4);
       }
       if (310 <= tMaxF) {
         ctx2d.fillStyle = isContrast ? '#ffff00' : (isDark ? '#fcd34d' : '#b45309');
-        ctx2d.fillText('310\u00B0F Maillard crust', padL + 6, yTemp(310) - 4);
+        safeText('310\u00B0F Maillard crust', padL + 6, yTemp(310) - 4);
       }
     }, [profile, unit, isDark, isContrast, boxWidth]);
 
     var fmt = function(f) { return unit === 'C' ? (Math.round((f - 32) * 5 / 9) + '\u00B0C') : (Math.round(f) + '\u00B0F'); };
+    var gaBtnStyle = {
+      minHeight: 44,
+      padding: '8px 12px',
+      borderRadius: 10,
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? '#1e293b' : '#fffbeb'),
+      color: isContrast ? '#ffff00' : (isDark ? '#fde68a' : '#78350f'),
+      border: '2px solid ' + (isContrast ? '#ffff00' : (isDark ? '#f59e0b' : '#d97706'))
+    };
     return h('div', {
       ref: wrapRef,
       'data-bk-radial-thermal': 'true',
@@ -4209,10 +4335,10 @@
     },
       h('div', { className: 'flex flex-wrap items-center justify-between gap-2 mb-2' },
         h('div', null,
-          h('div', { className: 'text-sm font-black', style: { color: props.themeInk } }, '1D Radial Crust vs. Crumb Time\u2013Temperature & Browning Curve'),
-          h('div', { className: 'text-xs', style: { color: props.themeMuted } }, '35-minute bake at ' + fmt(profile.ovenTempF) + ': wet crumb plateaus near 208\u2013212\u00B0F while desiccated crust climbs into browning.')
+          h('div', { id: 'bk-radial-thermal-title', className: 'text-sm font-black', style: { color: props.themeInk } }, '1D Radial Crust vs. Crumb Time\u2013Temperature & Browning Curve'),
+          h('div', { id: 'bk-radial-thermal-caption', className: 'text-xs', style: { color: props.themeMuted } }, '35-minute bake at ' + fmt(profile.ovenTempF) + ': wet crumb plateaus near 208\u2013212\u00B0F while desiccated crust climbs into browning.')
         ),
-        h('div', { className: 'flex flex-wrap gap-2 text-xs font-bold' },
+        h('div', { id: 'bk-radial-thermal-metrics', className: 'flex flex-wrap gap-2 text-xs font-bold' },
           h('span', { style: { color: isContrast ? '#ffff00' : '#ea580c' } }, '\u25AC Crust: ' + fmt(profile.finalCrustF)),
           h('span', { style: { color: isContrast ? '#00ffff' : '#0284c7' } }, '\u25AC Crumb: ' + fmt(profile.finalCrumbF)),
           h('span', { style: { color: isContrast ? '#00ff00' : '#b45309' } }, '\u2504 Browning: ' + profile.finalBrowningPct + '%')
@@ -4221,13 +4347,29 @@
       h('canvas', {
         ref: canvasRef,
         role: 'img',
-        'aria-label': 'Crust vs crumb time-temperature and browning curve for a 35-minute bake at ' + fmt(profile.ovenTempF) + '. Final crust temperature ' + fmt(profile.finalCrustF) + ', final core crumb temperature ' + fmt(profile.finalCrumbF) + ', crust browning ' + profile.finalBrowningPct + ' percent.',
+        'aria-labelledby': 'bk-radial-thermal-title',
+        'aria-describedby': 'bk-radial-thermal-caption bk-radial-thermal-metrics',
         style: { width: '100%', height: '220px', display: 'block', borderRadius: '10px' }
-      })
+      }),
+      h('div', { 'data-bk-graph-access': 'true', className: 'mt-3 flex flex-wrap items-center gap-2' },
+        h('button', { type: 'button', 'data-bk-graph-describe': 'true', onClick: handleDescribeCurve, style: gaBtnStyle }, 'Describe thermal curve'),
+        h('button', { type: 'button', 'data-bk-graph-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', onClick: handleSonifyCurve, style: gaBtnStyle }, sonifying ? 'Stop curve audio' : 'Hear thermal curve')
+      ),
+      descText ? h('p', { 'data-bk-graph-description': 'true', role: 'status', 'aria-live': 'polite', className: 'mt-2 text-xs leading-relaxed', style: { color: props.themeInk } }, descText) : null
     );
   }
 
+  try {
+    window.__alloBakingSciencePure = Object.assign(window.__alloBakingSciencePure || {}, {
+      describeWave12Graph: describeWave12Graph,
+      simulateRadialBake: BAKING_SCIENCE_ENGINE.simulateRadialBake,
+      OvenRadialThermalCurveCanvas: OvenRadialThermalCurveCanvas,
+      engine: BAKING_SCIENCE_ENGINE
+    });
+  } catch (_) {}
+
   window.StemLab.registerTool('bakingScience', {
+    themeMode: 'native',
     icon: '\uD83E\uDD50', label: 'Baking Lab',
     desc: 'Explore the chemistry, ratios, and heat science that make baking work',
     color: 'amber', category: 'science',

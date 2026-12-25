@@ -7620,7 +7620,9 @@
       "move_right": "ښي لوري ته یې وخوځوئ"
     },
     "home": "کور",
-    "more": "نور"
+    "more": "نور",
+    "focus_mode": "د تمرکز حالت",
+    "focus": "تمرکز"
   },
   "header": {
     "accessible": "د نهسرسی وړ",
@@ -7907,7 +7909,23 @@
     "voice_fast_model_preparing": "په وسیله کې چټک غږ چمتو کیږي. یوازې یوه شیبه وخت نیسي.",
     "voice_fast_model_saved": "په وسیله کې چټک غږ پر دې وسیله خوندي شو. دا د لوستلو په پیل کې فعالېږي.",
     "voice_fast_model_missing": "په وسیله کې چټک غږونه (هر یو ~2.3–6.5 MB) په محلي توګه کار کوي او د نورو ژبو لپاره د Gemini کوټه سپموي.",
-    "voice_fast_model_get": "چټک غږ چمتو کړئ"
+    "voice_fast_model_get": "چټک غږ چمتو کړئ",
+    "quick_jump": "چټک تګ",
+    "audio_cache_cleared": "د غږ لنډمهاله کښې حافظه پاکه شوه. خوندي شوي د درس کلپونه او ډاونلوډ شوي غږونه وساتل شول.",
+    "audio_cache_already_clear": "اوس مهال د غږ هېڅ لنډمهاله کښې حافظه فعاله نه ده.",
+    "audio_cache_ready": "چمتو",
+    "audio_cache_saved": "په وسیله کې خوندي شوی",
+    "audio_cache_not_downloaded": "ډاونلوډ شوی نه دی",
+    "audio_cache_title": "آفلاین غږونه او خوندي شوی غږ",
+    "audio_cache_lesson_clips": "خوندي شوي د درس کلپونه",
+    "audio_cache_none": "تر اوسه هېڅ نه",
+    "audio_cache_fast_voice": "چټک غږ",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "د Piper غږونه",
+    "audio_cache_saved_short": "خوندي شوی",
+    "audio_cache_whisper": "د Whisper انپټ",
+    "audio_cache_storage": "د براوزر حافظه",
+    "audio_cache_clear_buffer": "د غږ لنډمهاله کښې حافظه پاکه کړئ"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "سلام! زه AlloBot یم. ستا د کار پر مهال به نکتې درسره شریکې کړم.",
@@ -12794,7 +12812,8 @@
     "remediation_recent_cleared": "وروستۍ پایلې پاکې شوې. د پلټنې کیش، د ډلې او پاڼې پرمختګ او صادر شوي فایلونه جلا دي.",
     "remediation_recent_clear_failed": "ځینې وروستۍ پایلې لرې نه شوې. د ذخیره کولو لاسرسی وګورئ او بیا هڅه وکړئ.",
     "remediation_recent_deleted": "دا پایله له وروستیو کارونو څخه لرې شوه.",
-    "remediation_no_recovery_download": "«یوازې همدا ټب» فعال دی. د بېرته ترلاسه کولو کوم فایل ډاونلوډ نه شو. د بیا هڅې لپاره ټب خلاص وساتئ."
+    "remediation_no_recovery_download": "«یوازې همدا ټب» فعال دی. د بېرته ترلاسه کولو کوم فایل ډاونلوډ نه شو. د بیا هڅې لپاره ټب خلاص وساتئ.",
+    "pop_up_blocked_downloaded": "پاپ اپ بند شو — batch-remediation-dashboard.html ډاونلوډ شو ترڅو یې خلاص او چاپ کړئ."
   },
   "process": {
     "source_missing": "لطفاً تپهانا متن منبع یالًا.",
@@ -14473,7 +14492,12 @@
     "zoom_in": "نږدې کول",
     "zoom_out": "لرې کول",
     "blank_empty_hint": "پورته د موضوع سرلیک ولیکئ، بیا د خپل تنظیموونکي د جوړولو لپاره «برخه ورزیاته کړئ» وټاکئ.",
-    "placeholder_main_title": "د موضوع یا تنظیموونکي سرلیک..."
+    "placeholder_main_title": "د موضوع یا تنظیموونکي سرلیک...",
+    "add_step": "ګام اضافه کړئ",
+    "flow_empty_hint": "د لومړي ګام په اضافه کولو د خپل فلوچارټ جوړول پیل کړئ.",
+    "remove_step": "ګام لرې کړئ",
+    "remove_detail": "جزییات لرې کړئ",
+    "add_detail": "جزییات اضافه کړئ"
   },
   "scaffolds": {
     "title": "د لیکلو مرستې",
@@ -20775,7 +20799,8 @@
       "remove_text_tooltip": "له دې انځور څخه متن/نښې لرې کړئ",
       "refine_placeholder": "لکه: لا ښکلی یې کړئ",
       "remove_image_aria": "د دې لپاره انځور لرې کړئ",
-      "upload_image_title": "له وسیلې انځور اپلوډ کړئ"
+      "upload_image_title": "له وسیلې انځور اپلوډ کړئ",
+      "read_error": "د انځور فایل ونه لوستل شو."
     },
     "progression_label_default": "پرله‌پسې ترتیب",
     "order_by": "ترتیب د دې له مخې:",
@@ -21239,7 +21264,8 @@
     "resource_default": "زده کړیزه سرچینه",
     "assign_student_group_aria": "ډله وټاکئ د",
     "student_offline": "پرې شوی:",
-    "student_online": "وصل شوی:"
+    "student_online": "وصل شوی:",
+    "group_fallback": "ډله"
   },
   "roster": {
     "title": "مفتاح لیست ټولګی",
@@ -27374,7 +27400,35 @@
     "take_home_player_word_families_di_rime_cue": "په وروستۍ برخه -{rime} تمرکز وکړئ — د یوې کورنۍ کلمې همدا وروستی غږ شریکوي.",
     "take_home_player_word_families_di_sound_cue": "له ټاکنې مخکې د هرې کلمې وروستي غږ ته غوږ ونیسئ.",
     "take_home_player_word_scramble_slow": "ورو واورئ",
-    "take_home_player_word_scramble_di_retry": "شنې خانې په سم ځای کې دي. د پاتې تورو د ایښودلو لپاره کلمه ورو ووایئ."
+    "take_home_player_word_scramble_di_retry": "شنې خانې په سم ځای کې دي. د پاتې تورو د ایښودلو لپاره کلمه ورو ووایئ.",
+    "live_pace_region_aria": "د ژوندۍ ناستې د توکي سرعت",
+    "live_pace_on": "د ښوونکي سرعت: فعال",
+    "live_pace_start": "ټولګی یوځای پر مخ یوسئ",
+    "live_pace_hint": "هر وصل شوی زده کوونکی پر همدې یوه د کلمو غږونو توکي وساتئ.",
+    "live_pace_prev_aria": "مخکینی توکی",
+    "live_pace_select_aria": "ټولګی د کلمې توکي ته بوځئ",
+    "live_pace_next_aria": "بل توکی",
+    "live_pace_answered": "ځواب شوی",
+    "live_pace_synced": "له ټولګي سره همغږی",
+    "live_pace_release": "خپلواک سرعت ته پرېښودل",
+    "live_pace_released": "ټولګی خپلواک تمرین ته پرېښودل شو.",
+    "live_pace_announced": "ټولګی په توکي {n} له {total} کې دی",
+    "live_pace_reveal": "یوځای ښکاره کول",
+    "live_pace_revealed": "ټولګي ته ښکاره شو",
+    "live_pace_revealed_short": "ښکاره شو",
+    "live_pace_revealed_announced": "ټولګي ته ځواب ښکاره شو: {word}",
+    "live_pace_hidden_announced": "د زده کوونکو پر پردو ځواب پټ شو.",
+    "present_pace_on": "د ټولګي سرعت: فعال",
+    "present_pace_start": "ټولګی له تختې سره پر مخ یوسئ",
+    "student_paced_waiting": "شاباش! منتظر شئ چې ښوونکی بل توکی وښیي…",
+    "student_paced_following": "د ښوونکي تعقیب · توکی {n} له {total}",
+    "student_paced_following_short": "د ښوونکي تعقیب",
+    "student_paced_moved": "ښوونکی په {activity} کې توکي {n} له {total} ته ولاړ",
+    "student_paced_moved_short": "ښوونکی بل توکي ته ولاړ",
+    "student_paced_check_together": "یوځای وګورئ",
+    "student_paced_check_together_aria": "ځواب له ښوونکي سره یوځای وګورئ",
+    "student_paced_revealed_sr": "ښوونکي ځواب ښکاره کړ: {word}",
+    "student_paced_revealed_sr_short": "ښوونکي د یوځای کتلو لپاره ځواب ښکاره کړ."
   },
   "escape_room": {
     "save_config": "محفاوظ کړئ تنظیمات",
@@ -32488,7 +32542,8 @@
     "offline_note_placeholder": "خپله اصلي پایله ولیکئ او د [¶1] یو جزئیات حواله کړئ...",
     "source_passage_aria": "د درس اصلي متن",
     "teachback_panel_aria": "په خپلو ټکو د بیان د مهارت کتنه",
-    "teachback_placeholder": "زما په خپلو ټکو کې، دا ځکه کار کوي چې..."
+    "teachback_placeholder": "زما په خپلو ټکو کې، دا ځکه کار کوي چې...",
+    "teachback_input_label": "اصلي نظر په خپلو ټکو بیان کړئ"
   },
   "blueprint": {
     "header": "مخطط درس",
@@ -33332,6 +33387,9 @@
       "finish": "پوه شوم!",
       "replay": "لارښوونې",
       "replay_aria": "ښوونه وښیه"
+    },
+    "timeline": {
+      "blurb": "یو متن ولګوئ — د تاریخ پاڼه، یو ژوندلیک، د یوې علمي کشفې کیسه — او AI نېټه‌لرونکې پېښې مومي او په یوه متقابله مهال‌کرښه کې یې ترتیبوي چې ګام په ګام یې لیدلای شئ. د ګڼ متن په څرګند ترتیب بدلولو لپاره ډېر ښه."
     }
   },
   "resource_builder": {
@@ -47112,7 +47170,27 @@
     "clear_student_signal": "د {name} نښه لرې کړئ",
     "session_count": "په ناسته کې زده‌کوونکي: {count}",
     "synced_seconds": "وروستی همغږي کول: {count} ثانیې مخکې",
-    "synced_minutes": "وروستی همغږي کول: {count} دقیقې مخکې"
+    "synced_minutes": "وروستی همغږي کول: {count} دقیقې مخکې",
+    "code_copied": "د ناستې کوډ کاپي شو:",
+    "copy_code_aria": "د ناستې کوډ کاپي کړئ",
+    "copy_code_title": "د ژوندي ډشبورډ له بندولو پرته د ناستې کوډ کاپي کړئ",
+    "connection_qr": "اړیکه او QR",
+    "resume_screens_title": "د زده کوونکو پردې بیا چالان کړئ",
+    "eyes_up_title": "د پورته کتلو خبرتیا سره د زده کوونکو پردې ودرول",
+    "unlock_room_title": "نویو زده کوونکو ته د ګډون اجازه ورکړئ",
+    "lock_room_title": "خونه بنده کړئ ترڅو نوي زده کوونکي ګډون ونه کړي",
+    "room_locked": "بند دی",
+    "lock_room": "خونه بنده کړئ",
+    "hand_chime_on_title": "کله چې زده کوونکی لاس پورته کړي، نرم زنګ غږېږي",
+    "hand_chime_off_title": "کله چې زده کوونکی لاس پورته کړي، نرم زنګ چالان کړئ",
+    "hand_chime": "د لاس زنګ",
+    "forget_student_title": "بې وصل شوی زده کوونکی له لېست څخه هېر کړئ",
+    "remove_student_title": "زده کوونکی له دې ژوندۍ ناستې لرې کړئ",
+    "forget_student": "هېرول",
+    "remove_student": "لرې کول",
+    "ws_paced_active": "د کلمو غږونه د ښوونکي په سرعت",
+    "item_label": "توکی",
+    "open_word_sounds": "د کلمو غږونه پرانیزئ"
   },
   "live_lesson": {
     "activity_pulse": "د فعالیت نبض",
@@ -47265,7 +47343,16 @@
       "send_needs_time": "وخت غوښتونکو زده‌کوونکو ته ولېږئ ({count})",
       "groups_active_summary": "{count} فعالې ډلې",
       "saved_presets_count": "{count} خوندي شوي مخکیني تنظیمات"
-    }
+    },
+    "debrief_saved_html": "د محرمیت خوندي د ټولګي لنډیز HTML خوندي شو.",
+    "debrief_save_failed": "د ټولګي لنډیز HTML خوندي نه شو.",
+    "debrief_copied": "د محرمیت خوندي د ټولګي لنډیز کاپي شو.",
+    "debrief_copy_failed": "د ټولګي لنډیز کاپي نه شو.",
+    "spoken_walkthrough": "د غږیزې کتنې مخکتنه (خصوصي)",
+    "save_debrief_html_aria": "د محرمیت خوندي د ټولګي لنډیز HTML خوندي کړئ",
+    "save_debrief_html": "📄 لنډیز HTML خوندي کړئ",
+    "copy_debrief_aria": "د محرمیت خوندي د ټولګي لنډیز کاپي کړئ",
+    "copy_debrief": "📋 لنډیز کاپي کړئ"
   },
   "live_signals": {
     "button": "✋ اشاره",
@@ -47408,7 +47495,9 @@
     "results": "پایلې",
     "run": "د پلیټفارم کتنه وچلوئ",
     "storage_probe": "د وسیلې حافظه وازمایئ",
-    "storage_probe_hint": "د وسیلې د حافظې ازموینه یوازې ګوري چې ایا دا براوزر ډاټا ساتلای شي. د خوندي شویو سرچینو بستو د لیدو، بېرته راګرځولو، یا پاکولو لپاره پورته «محلي حافظه او ډاونلوډونه» وکاروئ."
+    "storage_probe_hint": "د وسیلې د حافظې ازموینه یوازې ګوري چې ایا دا براوزر ډاټا ساتلای شي. د خوندي شویو سرچینو بستو د لیدو، بېرته راګرځولو، یا پاکولو لپاره پورته «محلي حافظه او ډاونلوډونه» وکاروئ.",
+    "copied": "کاپي شو",
+    "copy_failed": "کاپي ناکامه شوه"
   },
   "ptour": {
     "altformats_text": "هماغه د لاسرسي وړ منځپانګه د بریل چمتو متن، د بریښنایي لوستونکو لپاره ePub، ساده متن، او Markdown په بڼه.\n**ولې مهمه ده:** لاسرسی یوازې یوه بڼه نه ده — کم‌لیدونکی زده کوونکی ممکن د ePub روان متن وغواړي، پداسې حال کې چې ستاسو د ولسوالۍ بریل لیکونکی د پیل لپاره بریل چمتو فایل غواړي. دوره همدا وه — د ? تڼۍ هر ځای د هرې تڼۍ مرسته درکوي.",
@@ -48841,7 +48930,11 @@
     "admin_autofill": "د مدیر ټوکن (د سکرېپټ د کاپي کولو پر مهال په خپله ډکېږي، یا موجود ټوکن پیسټ کړئ)",
     "update_setup_notice": "د مدیر د اسانه تنظیم او د امنیت او محرمیت د ستونزو د حل لپاره v{version} ته تازه کړئ. شته ټوکنونه، د Drive فایلونه او د ټولګي معلومات خوندي پاتې کېږي. د خپرولو هماغه URL وساتئ.",
     "live_retry": "ژوندی میل بکس ونه لوډ شو. په اتومات ډول بیا هڅه کېږي.",
-    "pack_shared": "ستاسو ښوونکي {count} سرچینې شریکې کړې — په خپله بسته کې یې وګورئ."
+    "pack_shared": "ستاسو ښوونکي {count} سرچینې شریکې کړې — په خپله بسته کې یې وګورئ.",
+    "forget_student_title": "له لېست څخه هېرول",
+    "remove_student_title": "له ژوندۍ ناستې لرې کول",
+    "forget_student": "هېرول",
+    "remove_student": "لرې کول"
   },
   "standards_finder": {
     "ambiguous_framework": "څو دقیق سمونونه. مطلوب چوکاټ وټاکئ.",

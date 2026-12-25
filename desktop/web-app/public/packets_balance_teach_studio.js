@@ -1192,6 +1192,20 @@
       }
     }
 
+    function fmtMathDisplay(str) {
+      return String(str == null ? '' : str).replace(/\b([a-zA-Z])\/(\d+)\b/g, '\\frac{$1}{$2}');
+    }
+
+    function mountMath(el, expr) {
+      if (!el) return;
+      var s = fmtMathDisplay(expr);
+      if (CORE && typeof CORE.mountStudioMath === 'function') {
+        CORE.mountStudioMath(doc, el, s, langSel ? langSel.value : '');
+      } else {
+        el.textContent = String(expr == null ? '' : expr);
+      }
+    }
+
     function renderLive() {
       if (!session) return;
       if (session.done()) { finishSession(); return; }
@@ -1210,10 +1224,10 @@
       $('bs-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
       $('bs-tag').textContent = item.isTransfer && ph === 'check' ? 'Near-transfer check'
         : (independent && !item.isRecheck && !item.isFirmUp ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isFirmUp ? '1-min firm-up' : eq.tag));
-      $('bs-eq-text').textContent = eq.displayEq;
+      mountMath($('bs-eq-text'), eq.displayEq);
 
       var ansBox = $('bs-ans-box');
-      ansBox.textContent = rev ? (v + ' = ' + fmtSigned(eq.x)) : (v + ' = ?');
+      mountMath(ansBox, rev ? (v + ' = ' + fmtSigned(eq.x)) : (v + ' = ?'));
       ansBox.classList.toggle('bs-ans-revealed', rev);
 
       $('bs-cue-box').hidden = independent && !tiltDemoOn;
@@ -1277,8 +1291,8 @@
         stopWaitTimer(); renderGroupChips(false);
         $('bs-step-label').textContent = 'Correction · Fix an equation error right away';
         $('bs-prompt').textContent = 'Check that the inverse move happened on BOTH sides, then verify by substitution.';
-        $('bs-fix-steps').textContent = eq.stepsText;
-        $('bs-fix-check').textContent = eq.checkText;
+        mountMath($('bs-fix-steps'), eq.stepsText);
+        mountMath($('bs-fix-check'), eq.checkText);
         $('bs-next-phase').hidden = true; $('bs-reveal').hidden = true;
         $('bs-got-it').hidden = true; $('bs-not-yet').hidden = true;
         $('bs-save-group-turn').hidden = true;
@@ -1322,6 +1336,9 @@
       }
       if ($('bs-done-lesson-block')) {
         $('bs-done-lesson-block').setAttribute('href', buildLessonBlockHandoffHref(lastSummary && lastSummary.learners));
+      }
+      if ($('bs-done-secondary')) {
+        $('bs-done-secondary').setAttribute('href', buildSecondaryMathHandoffHref(lastSummary && lastSummary.learners));
       }
       if ($('bs-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
         win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('bs-group-breakdown'), lastSummary, {
@@ -1370,6 +1387,43 @@
     }
     $('bs-print-sheet').addEventListener('click', function () { downloadSheet(null, $('bs-setup-status')); });
     $('bs-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('bs-done-status')); });
+    function downloadDocx(list, statusEl) {
+      var entries = list && list.length ? list : parseEquationLines($('bs-equations').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one equation first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioVisualDocx !== 'function') {
+        if (statusEl) statusEl.textContent = 'Word (.docx) export is unavailable on this page.';
+        return;
+      }
+      CORE.downloadStudioVisualDocx({
+        doc: doc,
+        win: win,
+        studioKey: 'bs',
+        studioLabel: 'Balance-Scale Equations',
+        title: activeTitle,
+        learners: $('bs-learner') ? $('bs-learner').value : '',
+        homeLang: langSel ? String(langSel.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        workspaceType: 'equation_steps',
+        directions: 'Apply the same inverse operation to both sides to keep the balance scale level, then verify by substitution.',
+        bigIdea: 'Equality stays true only when identical operations are applied to both sides of the equation.',
+        items: entries.map(function (eq) {
+          var v = eq.varName || 'x';
+          return {
+            prompt: 'Solve for ' + v + ': ' + fmtMathDisplay(eq.displayEq),
+            expression: fmtMathDisplay(eq.displayEq),
+            answer: v + ' = ' + fmtSigned(eq.x),
+            note: eq.stepsText + ' ' + eq.checkText,
+            steps: Array.isArray(eq.steps) ? eq.steps : [eq.stepsText, eq.checkText],
+            svg: buildBalanceSvgString(eq),
+            imageAlt: 'Balance scale diagram for ' + eq.displayEq,
+            workspaceType: 'equation_steps'
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('bs-download-docx')) $('bs-download-docx').addEventListener('click', function () { downloadDocx(null, $('bs-setup-status')); });
+    if ($('bs-done-docx')) $('bs-done-docx').addEventListener('click', function () { downloadDocx(lastSummary && lastSummary.taughtEntries, $('bs-done-status')); });
     function downloadVisualPractice(list, statusEl) {
       var entries = list && list.length ? list : parseEquationLines($('bs-equations').value);
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one equation first.'; return; }
@@ -1413,6 +1467,47 @@
       var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
         ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
       downloadVisualPractice(missed || (lastSummary && lastSummary.taughtEntries), $('bs-done-status'));
+    });
+    function downloadQuickCheck(list, statusEl) {
+      var entries = list && list.length ? list : parseEquationLines($('bs-equations').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one equation first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioQuickCheck !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline Student Exit Check builder is unavailable on this page.';
+        return;
+      }
+      var langCode = langSel ? String(langSel.value || '') : '';
+      return CORE.downloadStudioQuickCheck({
+        doc: doc,
+        win: win,
+        prefix: 'bs',
+        studioTitle: 'Balance-Scale Equations',
+        title: activeTitle + ' — Student Exit Check',
+        maxItems: 5,
+        learners: parseLearnerCodes($('bs-learner') ? $('bs-learner').value : ''),
+        homeLang: langCode,
+        stationBilingual: win.AlloPacketStationBilingual,
+        mathRender: win.AlloPacketMathRender,
+        items: entries.slice(0, 5).map(function (eq, i) {
+          var v = eq.varName || 'x';
+          return {
+            id: 'bs-chk-' + (i + 1),
+            prompt: 'Solve for ' + v + ': ' + eq.displayEq,
+            word: eq.displayEq,
+            target: String(eq.x),
+            acceptedAnswers: [String(eq.x), v + '=' + eq.x, v + ' = ' + eq.x],
+            answerKind: 'number',
+            svgEl: buildBalanceScaleSvg(doc, eq, 'start', { revealAnswer: false }),
+            tag: eq.tag
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('bs-exit-check')) $('bs-exit-check').addEventListener('click', function () { downloadQuickCheck(null, $('bs-setup-status')); });
+    if ($('bs-done-exit-check')) $('bs-done-exit-check').addEventListener('click', function () {
+      var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
+        ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
+      downloadQuickCheck(missed || (lastSummary && lastSummary.taughtEntries), $('bs-done-status'));
     });
     if ($('bs-done-family-note')) {
       $('bs-done-family-note').addEventListener('click', function () {
@@ -1614,6 +1709,12 @@
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref('algebra_balance_20', learners); }
 
+  function buildSecondaryMathHandoffHref(learners) {
+    return CORE && typeof CORE.buildSecondaryMathHandoffHref === 'function'
+      ? CORE.buildSecondaryMathHandoffHref('algebra', 'ms_alg_u5', learners)
+      : 'packets-math-secondary.html#strand=algebra&unit=ms_alg_u5';
+  }
+
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
@@ -1628,6 +1729,7 @@
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
     buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
+    buildSecondaryMathHandoffHref: buildSecondaryMathHandoffHref,
     normalizeFirmUpStore: normalizeFirmUpStore,
     mergeFirmUpStores: mergeFirmUpStores,
     exportFirmUpStoreJson: exportFirmUpStoreJson,

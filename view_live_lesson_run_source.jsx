@@ -1742,6 +1742,9 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
     onChangePresenterCue,
     onLaunchPreparedInteraction,
     onStartWalkthrough,
+    wordSoundsLivePace = null,
+    onOpenWordSounds,
+    onReleaseWordSoundsLivePace,
     preparationOnly = false,
     now = Date.now(),
     signalFreshMs = LIVE_ATTENTION_SIGNAL_FRESH_MS,
@@ -2331,7 +2334,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               setCompanionMode(current => !current);
             }}
             style={{
-              marginLeft: 'auto',
+              marginInlineStart: 'auto',
               minHeight: 44,
               minWidth: 44,
               border: '1px solid #818cf8',
@@ -2352,7 +2355,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
         )}
         <span
           style={{
-            marginLeft: preparationOnly ? 'auto' : 0,
+            marginInlineStart: preparationOnly ? 'auto' : 0,
             color: '#1d4ed8',
             fontSize: '0.75rem',
             fontWeight: 800,
@@ -2475,6 +2478,56 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
         </section>
       )}
 
+      {!preparationOnly && wordSoundsLivePace && wordSoundsLivePace.active && (
+        <div
+          data-live-lesson-ws-pace="true"
+          role="status"
+          aria-live="polite"
+          style={{
+            marginTop: 7,
+            padding: '0.45rem 0.55rem',
+            borderRadius: 8,
+            border: '1px solid #6ee7b7',
+            background: '#ecfdf5',
+            color: '#065f46',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 6,
+            fontSize: '0.75rem',
+            fontWeight: 800,
+          }}
+        >
+          <span>
+            <span aria-hidden="true">📡 </span>
+            {_alloW2T('live_dock.ws_paced_active', 'Word Sounds Teacher-Paced') + ' · ' + _alloW2T('live_dock.item_label', 'Item') + ' ' + ((Number(wordSoundsLivePace.itemIndex) || 0) + 1) + (Number(wordSoundsLivePace.totalItems) > 0 ? (' / ' + Number(wordSoundsLivePace.totalItems)) : '') + (wordSoundsLivePace.revealed ? (' · ' + _alloW2T('word_sounds.live_pace_revealed_short', 'Revealed')) : '')}
+          </span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+            {typeof onOpenWordSounds === 'function' && (
+              <button
+                type="button"
+                data-live-lesson-ws-pace-open="true"
+                onClick={onOpenWordSounds}
+                style={{ ...buttonBase, borderColor: '#047857', background: '#047857', color: '#ffffff', fontSize: '0.75rem' }}
+              >
+                {_alloW2T('live_dock.open_word_sounds', 'Open Word Sounds')}
+              </button>
+            )}
+            {typeof onReleaseWordSoundsLivePace === 'function' && (
+              <button
+                type="button"
+                data-live-lesson-ws-pace-release="true"
+                onClick={onReleaseWordSoundsLivePace}
+                style={{ ...buttonBase, borderColor: '#047857', background: '#ffffff', color: '#065f46', fontSize: '0.75rem' }}
+              >
+                {_alloW2T('word_sounds.live_pace_release', 'Release to self-paced')}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {preparationOnly && steps.length > 0 && typeof onStartWalkthrough === 'function' && (
         <button
           type="button"
@@ -2543,7 +2596,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
               <strong style={{ color: liveRunReadinessTone.text, fontSize: '0.75rem' }}>{_alloW2T("live_lesson.ui.before_class", "Before class")}</strong>
               <ul
                 aria-label={_alloW2T("live_lesson.ui.readiness_items_to_review", "Readiness items to review")}
-                style={{ display: 'grid', gap: 3, margin: '0.28rem 0 0', paddingLeft: '1.05rem', color: liveRunReadinessTone.text, fontSize: '0.75rem', lineHeight: 1.35 }}
+                style={{ display: 'grid', gap: 3, margin: '0.28rem 0 0', paddingInlineStart: '1.05rem', color: liveRunReadinessTone.text, fontSize: '0.75rem', lineHeight: 1.35 }}
               >
                 {liveRunReadiness.issues.map((issue, issueIndex) => (
                   <li key={issue.code + ':' + issue.stepIndex + ':' + issueIndex}>
@@ -2584,7 +2637,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             </strong>
             <span
               style={{
-                marginLeft: 'auto',
+                marginInlineStart: 'auto',
                 borderRadius: 999,
                 padding: '0.12rem 0.42rem',
                 background: activityPulse.phase === 'collecting' ? '#dcfce7' : '#e0e7ff',
@@ -2763,7 +2816,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
             <strong style={{ color: attentionQueue.length ? '#92400e' : '#166534', fontSize: '0.72rem' }}>
               {t('live_lesson.needs_attention') || 'Needs attention'}
             </strong>
-            <span style={{ marginLeft: 'auto', fontSize: '0.75rem', fontWeight: 900, color: attentionQueue.length ? '#92400e' : '#166534' }}>
+            <span style={{ marginInlineStart: 'auto', fontSize: '0.75rem', fontWeight: 900, color: attentionQueue.length ? '#92400e' : '#166534' }}>
               {attentionOverflowCount > 0 ? _alloW2T("live_lesson.ui.more", "{v1} (+{v2} more)", { v1: attentionQueue.length, v2: attentionOverflowCount }) : attentionQueue.length}
             </span>
           </div>
@@ -3072,7 +3125,7 @@ function LiveLessonRunPanel(props) { if (props && typeof props.t === 'function')
                 <article key={finding.id} data-live-debrief-kind={finding.kind} style={{ border: '1px solid ' + tone.border, borderRadius: 8, background: tone.background, padding: '0.42rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                     <strong style={{ color: tone.text, fontSize: '0.75rem' }}>{finding.label}</strong>
-                    <span style={{ marginLeft: 'auto', color: tone.text, fontSize: '0.75rem', fontWeight: 900 }}>{liveActivityKindLabel(finding.activityKind)}</span>
+                    <span style={{ marginInlineStart: 'auto', color: tone.text, fontSize: '0.75rem', fontWeight: 900 }}>{liveActivityKindLabel(finding.activityKind)}</span>
                   </div>
                   <p style={{ margin: '0.2rem 0 0', color: tone.text, fontSize: '0.75rem', lineHeight: 1.35 }}>{finding.detail}</p>
                   {(canSend || (finding.canOpenActivity && typeof onOpenActivity === 'function')) && (

@@ -140,7 +140,7 @@
 .asr-pill { padding: 4px 10px; border-radius: 999px; background: #1e293b; border: 1px solid #475569; font-size: 13px; font-weight: 700; }
 .asr-hc .asr-pill { background: #000; border-color: #ff0; color: #ff0; }
 .asr-controls { display: flex; flex-wrap: wrap; gap: 6px; }
-.asr-btn { min-height: 40px; padding: 6px 12px; border-radius: 9px; border: 1px solid #64748b; background: #1e293b; color: #f8fafc; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.asr-btn { min-height: 44px; padding: 6px 12px; border-radius: 9px; border: 1px solid #64748b; background: #1e293b; color: #f8fafc; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .asr-btn:hover { border-color: #93c5fd; }
 .asr-btn[aria-pressed="true"] { background: #312e81; border-color: #818cf8; color: #fff; }
 .asr-hc .asr-btn { background: #000; color: #ff0; border-color: #ff0; }
@@ -222,7 +222,31 @@
   }
 }
 
+.sr-preset-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.sr-preset-btn {
+  min-height: 44px;
+}
+
+.am-math { display: inline; font-variant-numeric: tabular-nums; }
+.am-math-display { display: block; text-align: center; margin: 0.4em 0; }
+.am-math-vis { display: inline; }
+.am-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: -0.35em; margin: 0 0.14em; line-height: 1.06; font-size: 0.9em; }
+.am-frac-num { display: block; padding: 0 0.16em; text-align: center; border-bottom: 1.5px solid currentColor; }
+.am-frac-den { display: block; padding: 0.06em 0.16em 0; text-align: center; }
+.am-sqrt { display: inline-flex; align-items: baseline; white-space: nowrap; margin: 0 0.06em; }
+.am-sqrt-sign { font-size: 1.05em; line-height: 1; margin-right: 0.04em; }
+.am-sqrt-rad { display: inline-block; border-top: 1.5px solid currentColor; padding: 0.04em 0.14em 0; }
+.am-sup, .am-sub { font-size: 0.74em; line-height: 0; }
+
 @media (forced-colors: active) {
+  .am-frac-num { border-bottom-color: CanvasText; }
+  .am-sqrt-rad { border-top-color: CanvasText; }
   .sr-fieldset, .sr-pics-panel, .sr-pic-card, .asr-summary, .asr-tricky-sym, .asr-ran-cell, .asr-input {
     border-color: CanvasText;
   }

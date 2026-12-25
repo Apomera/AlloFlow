@@ -5841,7 +5841,7 @@ function buildWorld(T,kit) {
       var tracking={id:'',clock:0,x:0,y:0,z:0};
       function paintMap(){
         var g=cv.getContext('2d');if(!g)return;
-        var dpr=Math.min(window.devicePixelRatio||1,2);g.setTransform(dpr,0,0,dpr,0,0);
+        var dpr=_bfClampedDpr();g.setTransform(dpr,0,0,dpr,0,0);
         var isRed=motionIsReduced();
         var feeding=feedRef.current?feedingVisual(s):null;if(feeding){paintFeedingDiagram(g,width,height,feeding,feedMotion.current.phase,feedMotion.current.progress,isRed,feedMotion.current.contact,feedMotion.current.focus);return;}
         var specimen=lifeRef.current?lifecycleVisual(s):null;if(specimen){paintLifecycleDiagram(g,width,height,specimen,lifeMotion.current.progress,isRed,lifeMotion.current.focus);return;}
@@ -5949,7 +5949,7 @@ function buildWorld(T,kit) {
         }
         node.dataset.clock=s.clock.toFixed(3);node.dataset.position=[s.x,s.y,s.z].map(function(v){return v.toFixed(2);}).join(',');
       }
-      function resize(){width=Math.max(1,viewport.clientWidth);height=Math.max(1,viewport.clientHeight);var dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(width*dpr);cv.height=Math.round(height*dpr);if(gl){gl.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();}draw();}
+      function resize(){width=Math.max(1,viewport.clientWidth);height=Math.max(1,viewport.clientHeight);var dpr=_bfClampedDpr();cv.width=Math.round(width*dpr);cv.height=Math.round(height*dpr);if(gl){gl.setPixelRatio(dpr);gl.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();}draw();}
       function disposeWorld(){
         if(world){if(world.watchVisitor)world.watchVisitor(null);var geometries=new Set(),materials=new Set();world.scene.traverse(function(o){if(o.geometry)geometries.add(o.geometry);if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){materials.add(m);});});geometries.forEach(function(g){g.dispose();});materials.forEach(function(m){m.dispose();});world=null;}
         if(gl){var old=gl;gl=null;old.domElement.removeEventListener('webglcontextlost',lost);old.dispose();if(window.StemLab.releaseGl)window.StemLab.releaseGl(old);old.domElement.remove();}
@@ -6025,7 +6025,7 @@ function buildWorld(T,kit) {
         Promise.resolve().then(function(){return window.StemMeadow||window.StemLab.ensureMeadow();})
       ]).then(function(deps){
         if(!alive)return;var T=deps[0];
-        try{gl=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});gl.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));gl.outputEncoding=T.sRGBEncoding;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=.95;
+        try{gl=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});gl.setPixelRatio(_bfClampedDpr());gl.outputEncoding=T.sRGBEncoding;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=.95;
           gl.domElement.className='bf-gl';gl.domElement.setAttribute('aria-hidden','true');gl.domElement.addEventListener('webglcontextlost',lost);viewport.insertBefore(gl.domElement,cv);world=buildWorld(T,deps[1]);camera=new T.PerspectiveCamera(52,1,.1,600);setRenderer('three');resize();
         }catch(error){fallback();}
       }).catch(function(){if(alive)fallback();});
@@ -6454,9 +6454,458 @@ function buildWorld(T,kit) {
         h('li',null,h('a',{href:'https://www.nrcs.usda.gov/programs-initiatives/monarch-butterflies',target:'_blank',rel:'noopener noreferrer'},__alloT('stem.butterfly.src_link_nrcs_monarch_habitat','USDA NRCS · Monarch habitat and feeding needs'))),
         h('li',null,h('a',{href:'https://plants.ces.ncsu.edu/plants/asclepias-syriaca/',target:'_blank',rel:'noopener noreferrer'},__alloT('stem.butterfly.src_link_ncsu_milkweed','NC State Extension · Common milkweed plant structure'))),
         h('li',null,h('a',{href:'https://plants.ces.ncsu.edu/plants/monarda-fistulosa/',target:'_blank',rel:'noopener noreferrer'},__alloT('stem.butterfly.src_link_ncsu_bergamot','NC State Extension · Wild bergamot plant structure'))))),
+      h(ButterflyDegreeDayCanvas,{React:R,isDark:isDark,isContrast:isContrast,reduceMotion:motionReduced}),
       h('p',{className:'bf-help'},__alloT('stem.butterfly.src_footer','Butterfly Habitat Lab · Local habitat exploration. Find the long-distance monarch journey in Animal Migration Lab.'))
     );
   }
+  function _bfClampedDpr(){
+    var raw=(typeof window!=='undefined'&&Number(window.devicePixelRatio))||1;
+    if(!isFinite(raw)||raw<=0)raw=1;
+    return Math.max(1,Math.min(2.5,raw));
+  }
+  function _bfClampNum(v,lo,hi,fb){
+    var n=Number(v);
+    if(!isFinite(n))n=fb;
+    return Math.max(lo,Math.min(hi,n));
+  }
+
+  // Monarch thermal-time degree-day metamorphosis (Zalucki 1982 / Monarch Watch):
+  // Egg -> 5 Larval Instars -> Chrysalis -> Adult eclosion (~410 GDD above T_base = 11.5 C),
+  // accelerating linearly up to thermal optimum (~30 C) before heat stress slows/stalls growth.
+  var BF_GDD_STAGES=[
+    {id:'egg',label:'Egg',gddStart:0,gddEnd:45},
+    {id:'instar1',label:'Instar 1',gddStart:45,gddEnd:80},
+    {id:'instar2',label:'Instar 2',gddStart:80,gddEnd:115},
+    {id:'instar3',label:'Instar 3',gddStart:115,gddEnd:150},
+    {id:'instar4',label:'Instar 4',gddStart:150,gddEnd:195},
+    {id:'instar5',label:'Instar 5',gddStart:195,gddEnd:260},
+    {id:'chrysalis',label:'Chrysalis',gddStart:260,gddEnd:410},
+    {id:'adult',label:'Adult',gddStart:410,gddEnd:410}
+  ];
+
+  function simulateDegreeDayMetamorphosis(opts){
+    var cfg=opts&&typeof opts==='object'?opts:{};
+    var baseTempC=_bfClampNum(cfg.baseTempC,4,20,11.5);
+    var startDay=Math.round(_bfClampNum(cfg.startDay,0,365,1));
+    var tempArray=Array.isArray(cfg.dailyTempC)&&cfg.dailyTempC.length>0?cfg.dailyTempC:null;
+    var scalarTempC=_bfClampNum(tempArray?tempArray[0]:cfg.dailyTempC,-10,48,24);
+    var tOpt=30;
+    var tLethal=40;
+    var totalGddReq=410;
+    var maxDays=180;
+
+    function dailyEffGdd(tempC){
+      if(tempC<=baseTempC)return {gdd:0,stressed:false};
+      if(tempC<=tOpt)return {gdd:tempC-baseTempC,stressed:false};
+      if(tempC>=tLethal)return {gdd:0,stressed:true};
+      var maxRate=Math.max(0.5,tOpt-baseTempC);
+      var frac=1-(tempC-tOpt)/(tLethal-tOpt);
+      return {gdd:maxRate*frac,stressed:true};
+    }
+
+    function stageAtGdd(gdd){
+      if(gdd>=totalGddReq)return BF_GDD_STAGES[7];
+      for(var si=0;si<7;si++){
+        if(gdd<BF_GDD_STAGES[si].gddEnd)return BF_GDD_STAGES[si];
+      }
+      return BF_GDD_STAGES[7];
+    }
+
+    var cumGdd=0;
+    var dailySeries=[];
+    var thermalStress=false;
+    var stageStart={egg:startDay};
+    var stageEnd={};
+    var completed=false;
+    var totalDaysToAdult=null;
+    var eclosionDay=null;
+
+    for(var d=1;d<=maxDays;d++){
+      var rawT=tempArray?tempArray[(d-1)%tempArray.length]:scalarTempC;
+      var dayT=_bfClampNum(rawT,-10,48,scalarTempC);
+      var stepG=dailyEffGdd(dayT);
+      if(stepG.stressed)thermalStress=true;
+      var prevGdd=cumGdd;
+      cumGdd+=stepG.gdd;
+
+      for(var sIdx=0;sIdx<7;sIdx++){
+        var stDef=BF_GDD_STAGES[sIdx];
+        if(prevGdd<stDef.gddEnd&&cumGdd>=stDef.gddEnd&&stepG.gdd>0){
+          var fracDay=(stDef.gddEnd-prevGdd)/stepG.gdd;
+          var exactDay=startDay+(d-1)+fracDay;
+          stageEnd[stDef.id]=exactDay;
+          var nextDef=BF_GDD_STAGES[sIdx+1];
+          if(nextDef&&stageStart[nextDef.id]==null)stageStart[nextDef.id]=exactDay;
+        }
+      }
+
+      var curSt=stageAtGdd(cumGdd);
+      dailySeries.push({
+        day:d,
+        calendarDay:startDay+d,
+        tempC:dayT,
+        dailyGdd:stepG.gdd,
+        cumulativeGdd:cumGdd,
+        stageId:curSt.id,
+        stageLabel:curSt.label,
+        heatStressed:stepG.stressed
+      });
+
+      if(cumGdd>=totalGddReq&&!completed){
+        completed=true;
+        eclosionDay=stageEnd.chrysalis!=null?stageEnd.chrysalis:(startDay+d);
+        totalDaysToAdult=eclosionDay-startDay;
+        stageStart.adult=eclosionDay;
+        stageEnd.adult=eclosionDay;
+        break;
+      }
+    }
+
+    var stages=BF_GDD_STAGES.map(function(st){
+      var sDay=stageStart[st.id]!=null?stageStart[st.id]:null;
+      var eDay=stageEnd[st.id]!=null?stageEnd[st.id]:null;
+      var reached=st.id==='egg'?true:(cumGdd>=st.gddStart);
+      var dur=(sDay!=null&&eDay!=null)?Math.max(0,eDay-sDay):null;
+      return {
+        id:st.id,
+        label:st.label,
+        gddStart:st.gddStart,
+        gddEnd:st.gddEnd,
+        gddRequired:st.gddEnd-st.gddStart,
+        startDay:sDay,
+        endDay:eDay,
+        durationDays:dur,
+        reached:reached
+      };
+    });
+
+    var meanTemp=dailySeries.length?dailySeries.reduce(function(acc,row){return acc+row.tempC;},0)/dailySeries.length:scalarTempC;
+    return {
+      dailyTempC:meanTemp,
+      baseTempC:baseTempC,
+      optimalTempC:tOpt,
+      lethalTempC:tLethal,
+      startDay:startDay,
+      totalGddRequired:totalGddReq,
+      finalCumulativeGdd:cumGdd,
+      completed:completed,
+      totalDaysToAdult:totalDaysToAdult,
+      eclosionDay:eclosionDay,
+      thermalStress:thermalStress,
+      tooCold:meanTemp<=baseTempC,
+      stages:stages,
+      dailySeries:dailySeries
+    };
+  }
+
+  function simulateMonarchMigrationCohort(opts){
+    var cfg=opts&&typeof opts==='object'?opts:{};
+    var initialCount=Math.round(_bfClampNum(cfg.initialCount,10,1000000,1000));
+    var milkweedHa=_bfClampNum(cfg.milkweedHa,0,500,12);
+    var nectarQuality=_bfClampNum(cfg.nectarCorridorQuality,0,1,0.72);
+    var stormSeverity=_bfClampNum(cfg.stormSeverity,0,1,0.20);
+
+    var hostCapacity=milkweedHa*220;
+    var hostFactor=milkweedHa<=0?0:(hostCapacity/(hostCapacity+initialCount*0.35));
+    var sEarly=milkweedHa<=0?0:(0.54*hostFactor);
+    var sLate=milkweedHa<=0?0:(0.46+0.28*hostFactor);
+    var sPupa=0.82*(1-0.22*stormSeverity);
+    var sEclose=0.92;
+    var sCorridor=(0.20+0.70*nectarQuality)*(1-0.38*stormSeverity);
+    var sOverwinter=Math.max(0.05,0.88-0.70*stormSeverity);
+
+    var rawStages=[
+      {id:'egg',label:'Eggs Laid',rate:1},
+      {id:'earlyLarva',label:'Instars 1–2',rate:sEarly},
+      {id:'lateLarva',label:'Instars 3–5',rate:sLate},
+      {id:'chrysalis',label:'Chrysalis',rate:sPupa},
+      {id:'adultEclosion',label:'Adults Eclosed',rate:sEclose},
+      {id:'southboundCorridor',label:'Nectar Corridor',rate:sCorridor},
+      {id:'overwinterSurvival',label:'Overwinter Roost',rate:sOverwinter}
+    ];
+
+    var stages=[];
+    var cur=initialCount;
+    var worstDropId='earlyLarva';
+    var worstRate=2;
+    for(var i=0;i<rawStages.length;i++){
+      var item=rawStages[i];
+      var prev=cur;
+      var nextCount=i===0?initialCount:Math.min(prev,Math.max(0,Math.round(prev*item.rate)));
+      var stepSurv=prev>0?nextCount/prev:0;
+      if(i>0&&item.rate<worstRate){worstRate=item.rate;worstDropId=item.id;}
+      stages.push({
+        id:item.id,
+        label:item.label,
+        count:nextCount,
+        survivalFromPrev:stepSurv,
+        survivalFromStart:initialCount>0?nextCount/initialCount:0
+      });
+      cur=nextCount;
+    }
+
+    var adultsEclosed=stages[4].count;
+    var overwinterSurvivors=stages[6].count;
+    return {
+      initialCount:initialCount,
+      milkweedHa:milkweedHa,
+      nectarCorridorQuality:nectarQuality,
+      stormSeverity:stormSeverity,
+      adultsEclosed:adultsEclosed,
+      overwinterSurvivors:overwinterSurvivors,
+      overallSurvivalPct:initialCount>0?(overwinterSurvivors/initialCount)*100:0,
+      bottleneckStage:worstDropId,
+      stages:stages
+    };
+  }
+
+  function ButterflyDegreeDayCanvas(props){
+    var R=(props&&props.React)||(typeof window!=='undefined'&&window.React);
+    if(!R)return null;
+    var el=R.createElement;
+    var isContrast=!!(props&&(props.isContrast||props.theme==='contrast'));
+    var isDark=!isContrast&&!!(props&&(props.isDark||props.theme==='dark'));
+
+    var tempSt=R.useState(props&&props.initialDailyTempC!=null?props.initialDailyTempC:24);
+    var dailyTempC=tempSt[0],setDailyTempC=tempSt[1];
+    var mwSt=R.useState(props&&props.initialMilkweedHa!=null?props.initialMilkweedHa:14);
+    var milkweedHa=mwSt[0],setMilkweedHa=mwSt[1];
+    var necSt=R.useState(props&&props.initialNectarQuality!=null?props.initialNectarQuality:0.75);
+    var nectarQuality=necSt[0],setNectarQuality=necSt[1];
+    var stormSt=R.useState(props&&props.initialStormSeverity!=null?props.initialStormSeverity:0.18);
+    var stormSeverity=stormSt[0],setStormSeverity=stormSt[1];
+    var descSt=R.useState(false);
+    var descOpen=descSt[0],setDescOpen=descSt[1];
+
+    var canvasRef=R.useRef(null);
+    var wrapRef=R.useRef(null);
+
+    var gddSim=R.useMemo(function(){
+      return simulateDegreeDayMetamorphosis({dailyTempC:dailyTempC,baseTempC:11.5,startDay:1});
+    },[dailyTempC]);
+
+    var cohortSim=R.useMemo(function(){
+      return simulateMonarchMigrationCohort({initialCount:1000,milkweedHa:milkweedHa,nectarCorridorQuality:nectarQuality,stormSeverity:stormSeverity});
+    },[milkweedHa,nectarQuality,stormSeverity]);
+
+    var headingId='bf-gdd-panel-heading';
+    var summaryId='bf-gdd-panel-summary';
+    var tempId='bf-gdd-temp-slider';
+    var mwId='bf-gdd-milkweed-slider';
+    var necId='bf-gdd-nectar-slider';
+    var stormId='bf-gdd-storm-slider';
+
+    R.useEffect(function(){
+      var cv=canvasRef.current;
+      var wrap=wrapRef.current;
+      if(!cv)return undefined;
+
+      function draw(){
+        var ctx2=cv.getContext&&cv.getContext('2d');
+        if(!ctx2)return;
+        var rectW=(wrap&&wrap.clientWidth)?wrap.clientWidth:(cv.clientWidth||700);
+        var W=Math.max(300,Math.min(940,Math.round(rectW)));
+        var H=Math.round(Math.max(220,Math.min(280,W*0.36)));
+        var dpr=_bfClampedDpr();
+        var tw=Math.round(W*dpr),th=Math.round(H*dpr);
+        if(cv.width!==tw||cv.height!==th){cv.width=tw;cv.height=th;}
+        cv.setAttribute('data-hidpi-dpr',String(dpr));
+        if(typeof ctx2.setTransform==='function')ctx2.setTransform(dpr,0,0,dpr,0,0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+
+        var safeStrokeRect=function(rx,ry,rw,rh){if(typeof ctx2.strokeRect==='function')ctx2.strokeRect(rx,ry,rw,rh);};
+        var safeFillText=function(txt,tx,ty){if(typeof ctx2.fillText==='function')ctx2.fillText(txt,tx,ty);};
+        var safeDash=function(arr){if(typeof ctx2.setLineDash==='function')ctx2.setLineDash(arr);};
+
+        var ast=(typeof window!=='undefined'&&window.AlloStemTheme&&typeof window.AlloStemTheme.palette==='function')
+          ?window.AlloStemTheme.palette(isContrast?'contrast':(isDark?'dark':'light')):null;
+        var bg=isContrast?'#000000':(isDark?((ast&&ast.canvas)||'#122620'):((ast&&ast.canvas)||'#f8fafc'));
+        var panelBg=isContrast?'#000000':(isDark?'#1a332b':'#ffffff');
+        var ink=isContrast?'#ffffff':(isDark?'#f1f5f9':'#0f172a');
+        var muted=isContrast?'#ffff00':(isDark?'#cbd5e1':'#334155');
+        var border=isContrast?'#ffff00':(isDark?'#4b6b5c':'#94a3b8');
+
+        ctx2.clearRect(0,0,W,H);
+        ctx2.fillStyle=bg;
+        ctx2.fillRect(0,0,W,H);
+
+        var gap=10;
+        var colW=Math.floor((W-gap*3)/2);
+        var pT=26,pH=H-46;
+
+        // Panel 1: Degree-Day Metamorphosis Curve & Stage Bands
+        var x1=gap;
+        ctx2.fillStyle=panelBg;
+        ctx2.fillRect(x1,pT,colW,pH);
+        ctx2.strokeStyle=border;
+        safeStrokeRect(x1,pT,colW,pH);
+        ctx2.fillStyle=ink;
+        ctx2.font='700 11px system-ui, sans-serif';
+        safeFillText('Degree-Day Metamorphosis (GDD vs Days)',x1+4,17);
+
+        var stageCols=isContrast
+          ?['#ffff00','#00ffff','#00ff66','#ff66ff','#ffff00','#00ffff','#00ff66']
+          :['#fde047','#86efac','#4ade80','#22c55e','#16a34a','#15803d','#38bdf8'];
+        var maxGdd=440;
+        var maxDayPlot=Math.max(30,gddSim.completed?Math.ceil(gddSim.totalDaysToAdult*1.12):90);
+        // Horizontal stage GDD bands
+        for(var si=0;si<7;si++){
+          var st=BF_GDD_STAGES[si];
+          var yBot=pT+pH-14-(st.gddStart/maxGdd)*(pH-26);
+          var yTop=pT+pH-14-(st.gddEnd/maxGdd)*(pH-26);
+          ctx2.fillStyle=isContrast?'rgba(255,255,0,0.08)':(stageCols[si]+'22');
+          ctx2.fillRect(x1+4,yTop,colW-8,Math.max(1,yBot-yTop));
+        }
+        // Eclosion 410 GDD dashed threshold
+        var y410=pT+pH-14-(410/maxGdd)*(pH-26);
+        ctx2.strokeStyle=isContrast?'#ffff00':'#f59e0b';
+        ctx2.lineWidth=1.2;
+        safeDash([4,3]);
+        ctx2.beginPath();
+        ctx2.moveTo(x1+6,y410);ctx2.lineTo(x1+colW-6,y410);
+        ctx2.stroke();
+        safeDash([]);
+        ctx2.fillStyle=muted;
+        ctx2.font='600 9px system-ui, sans-serif';
+        safeFillText('410 GDD Adult',x1+colW-74,Math.max(pT+11,y410-3));
+
+        // Cumulative GDD curve
+        var series=gddSim.dailySeries;
+        ctx2.strokeStyle=isContrast?'#00ffff':(gddSim.thermalStress?'#ef4444':'#f97316');
+        ctx2.lineWidth=2.4;
+        ctx2.beginPath();
+        series.forEach(function(pt,idx){
+          var px=x1+8+(Math.min(maxDayPlot,pt.day)/maxDayPlot)*(colW-16);
+          var py=pT+pH-14-(Math.min(maxGdd,pt.cumulativeGdd)/maxGdd)*(pH-26);
+          if(idx===0)ctx2.moveTo(px,py);else ctx2.lineTo(px,py);
+        });
+        ctx2.stroke();
+
+        // Panel 2: Migration Cohort Survivorship Curve
+        var x2=gap*2+colW;
+        ctx2.fillStyle=panelBg;
+        ctx2.fillRect(x2,pT,colW,pH);
+        ctx2.strokeStyle=border;
+        safeStrokeRect(x2,pT,colW,pH);
+        ctx2.fillStyle=ink;
+        ctx2.font='700 11px system-ui, sans-serif';
+        safeFillText('Migration Cohort Survival (N=' + cohortSim.initialCount + ')',x2+4,17);
+
+        var cStages=cohortSim.stages;
+        var bw=Math.max(12,Math.floor((colW-20)/cStages.length)-6);
+        cStages.forEach(function(cs,idx){
+          var bx=x2+10+idx*(bw+6);
+          var bh=Math.max(2,Math.round((cs.count/Math.max(1,cohortSim.initialCount))*(pH-34)));
+          ctx2.fillStyle=isContrast?(idx>=5?'#00ff66':'#00ffff'):(idx>=5?'#0ea5e9':'#f59e0b');
+          ctx2.fillRect(bx,pT+pH-20-bh,bw,bh);
+          ctx2.fillStyle=muted;
+          ctx2.font='700 8.5px system-ui, sans-serif';
+          safeFillText(['Egg','L1-2','L3-5','Pupa','Adlt','Corr','Roost'][idx]||cs.id,bx,pT+pH-6);
+        });
+
+        ctx2.fillStyle=muted;
+        ctx2.font='600 10px system-ui, sans-serif';
+        safeFillText(
+          (gddSim.completed?('Eclosion: ' + gddSim.totalDaysToAdult.toFixed(1) + ' d'):'Incomplete (>180 d)') +
+          (gddSim.thermalStress?' [Thermal Stress]':'') +
+          ' | Overwinter survivors: ' + cohortSim.overwinterSurvivors + '/' + cohortSim.initialCount + ' (' + cohortSim.overallSurvivalPct.toFixed(1) + '%)',
+          gap,H-5
+        );
+      }
+
+      draw();
+      var ro=null;
+      if(typeof ResizeObserver==='function'){
+        ro=new ResizeObserver(function(){draw();});
+        ro.observe(wrap||cv);
+      }
+      return function(){if(ro)ro.disconnect();};
+    },[gddSim,cohortSim,isContrast,isDark]);
+
+    var cardBg=isContrast?'#000000':(isDark?'#1a332b':'#ffffff');
+    var cardBorder=isContrast?'#ffff00':(isDark?'#4b6b5c':'#94a3b8');
+    var textCol=isContrast?'#ffffff':(isDark?'#f1f5f9':'#0f172a');
+    var subCol=isContrast?'#ffff00':(isDark?'#cbd5e1':'#334155');
+    var btnStyle=function(active){
+      return {
+        minHeight:44,padding:'6px 12px',borderRadius:8,fontSize:12,fontWeight:700,cursor:'pointer',
+        border:'1px solid '+(isContrast?'#ffff00':(active?'#ea580c':'#64748b')),
+        background:isContrast?(active?'#ffff00':'#000000'):(active?'#c2410c':(isDark?'#244237':'#f1f5f9')),
+        color:isContrast?(active?'#000000':'#ffffff'):(active?'#ffffff':textCol)
+      };
+    };
+
+    var presets=[
+      {id:'cool',label:'Cool Spring (18°C)',t:18,mw:14,nec:0.75,st:0.15},
+      {id:'optimal',label:'Optimal Summer (26°C)',t:26,mw:20,nec:0.85,st:0.10},
+      {id:'heatwave',label:'Heatwave (35°C)',t:35,mw:12,nec:0.55,st:0.35},
+      {id:'storm',label:'Severe Storm Year',t:24,mw:8,nec:0.40,st:0.75}
+    ];
+
+    return el('section',{
+      'data-butterfly-degreeday-panel':'true',
+      'aria-labelledby':headingId,
+      style:{borderRadius:14,border:'1px solid '+cardBorder,background:cardBg,color:textCol,padding:14,marginTop:14}
+    },
+      el('div',{style:{display:'flex',flexWrap:'wrap',justifyContent:'space-between',alignItems:'center',gap:8,marginBottom:8}},
+        el('h3',{id:headingId,style:{margin:0,fontSize:15,fontWeight:800,color:textCol}},'Degree-Day Metamorphosis Timeline & Migration Cohort Survival'),
+        el('span',{style:{fontSize:12,fontWeight:700,color:subCol}},
+          (gddSim.completed?(gddSim.totalDaysToAdult.toFixed(1)+' days to adult'):'No eclosion in 180 d')+' · '+cohortSim.overwinterSurvivors+' overwinter survivors')
+      ),
+      el('div',{style:{display:'flex',flexWrap:'wrap',gap:6,marginBottom:10}},
+        presets.map(function(pr){
+          return el('button',{
+            key:pr.id,type:'button','data-bf-gdd-preset':pr.id,style:btnStyle(false),
+            onClick:function(){setDailyTempC(pr.t);setMilkweedHa(pr.mw);setNectarQuality(pr.nec);setStormSeverity(pr.st);}
+          },pr.label);
+        }),
+        el('button',{type:'button','aria-pressed':descOpen?'true':'false',style:btnStyle(descOpen),onClick:function(){setDescOpen(function(o){return !o;});}},descOpen?'Hide Stage Table':'Show Stage Durations')
+      ),
+      el('div',{ref:wrapRef,style:{width:'100%'}},
+        el('canvas',{
+          ref:canvasRef,
+          role:'img',
+          'aria-labelledby':headingId,
+          'aria-describedby':summaryId,
+          'data-butterfly-degreeday-canvas':'true',
+          style:{width:'100%',height:'auto',display:'block',borderRadius:10,border:'1px solid '+cardBorder}
+        })
+      ),
+      el('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(150px, 1fr))',gap:10,marginTop:10}},
+        el('div',null,
+          el('label',{htmlFor:tempId,style:{display:'block',fontSize:12,fontWeight:700,color:textCol,marginBottom:4}},'Daily Temp: '+dailyTempC.toFixed(1)+' °C'),
+          el('input',{id:tempId,type:'range',min:10,max:40,step:0.5,value:dailyTempC,onChange:function(e){setDailyTempC(Number(e.target.value));},style:{width:'100%',minHeight:32}})
+        ),
+        el('div',null,
+          el('label',{htmlFor:mwId,style:{display:'block',fontSize:12,fontWeight:700,color:textCol,marginBottom:4}},'Milkweed Habitat: '+milkweedHa.toFixed(0)+' ha'),
+          el('input',{id:mwId,type:'range',min:0,max:40,step:1,value:milkweedHa,onChange:function(e){setMilkweedHa(Number(e.target.value));},style:{width:'100%',minHeight:32}})
+        ),
+        el('div',null,
+          el('label',{htmlFor:necId,style:{display:'block',fontSize:12,fontWeight:700,color:textCol,marginBottom:4}},'Nectar Corridor: '+Math.round(nectarQuality*100)+'%'),
+          el('input',{id:necId,type:'range',min:0,max:100,step:5,value:Math.round(nectarQuality*100),onChange:function(e){setNectarQuality(Number(e.target.value)/100);},style:{width:'100%',minHeight:32}})
+        ),
+        el('div',null,
+          el('label',{htmlFor:stormId,style:{display:'block',fontSize:12,fontWeight:700,color:textCol,marginBottom:4}},'Storm Severity: '+Math.round(stormSeverity*100)+'%'),
+          el('input',{id:stormId,type:'range',min:0,max:100,step:5,value:Math.round(stormSeverity*100),onChange:function(e){setStormSeverity(Number(e.target.value)/100);},style:{width:'100%',minHeight:32}})
+        )
+      ),
+      el('p',{id:summaryId,style:{margin:'8px 0 0',fontSize:12,lineHeight:1.5,color:subCol}},
+        'Base threshold 11.5 °C · Optimum 30 °C · Adult eclosion requires 410 GDD. Cohort bottleneck: '+cohortSim.bottleneckStage+'. '+
+        (descOpen?gddSim.stages.filter(function(st){return st.durationDays!=null;}).map(function(st){return st.label+': '+st.durationDays.toFixed(1)+'d';}).join(' · '):'')
+      )
+    );
+  }
+
+  var __alloButterflyPure=Object.freeze({
+    simulateDegreeDayMetamorphosis:simulateDegreeDayMetamorphosis,
+    simulateMonarchMigrationCohort:simulateMonarchMigrationCohort,
+    ButterflyDegreeDayCanvas:ButterflyDegreeDayCanvas,
+    clampedDpr:_bfClampedDpr
+  });
+  if(typeof window!=='undefined'){
+    window.__alloButterflyPure=__alloButterflyPure;
+  }
+
   var ButterflyPure=Object.freeze({
     meadowSpeciesList:MEADOW_SPECIES,visitorSpecies:VISITOR_SPECIES,meadowSpecies:meadowSpecies,visitorPatch:visitorPatch,watchedVisitorIndex:watchedVisitorIndex,
     plants:PLANTS,designs:DESIGNS,predictions:PREDICTIONS,restoreOutcomeHypotheses:RESTORE_OUTCOME_HYPOTHESES,
@@ -6480,7 +6929,7 @@ function buildWorld(T,kit) {
     lifecycleVisual:lifecycleVisual,lifecyclePose:lifecyclePose,lifecycleInspection:lifecycleInspection,monarchWingHeight:monarchWingHeight,lifecycleCamera:lifecycleCamera
   });
   window.ButterflyPure=ButterflyPure;
-  window.StemLab.registerTool('butterfly',{label:'Butterfly Habitat Lab',icon:'🦋',desc:'Explore a summer meadow as a monarch, compare nectar and host plants, and build a field journal.',category:'science',color:'orange',gradeRange:'4-12',aliases:['monarch','butterflies','milkweed','pollinator','habitat'],_engine:ButterflyPure,render:function(ctx){return ctx.React.createElement(ButterflyLab,{ctx:ctx});}});
+  window.StemLab.registerTool('butterfly',{themeMode:'native',label:'Butterfly Habitat Lab',icon:'🦋',desc:'Explore a summer meadow as a monarch, compare nectar and host plants, and build a field journal.',category:'science',color:'orange',gradeRange:'4-12',aliases:['monarch','butterflies','milkweed','pollinator','habitat'],_engine:ButterflyPure,render:function(ctx){return ctx.React.createElement(ButterflyLab,{ctx:ctx});}});
   if(window.__RR_TEST_EXPORTS__)window.__RR_TEST_EXPORTS__.butterfly={meadowSpeciesList:MEADOW_SPECIES,visitorSpecies:VISITOR_SPECIES,meadowSpecies:meadowSpecies,visitorPatch:visitorPatch,watchedVisitorIndex:watchedVisitorIndex,createMeadowButterfly:createMeadowButterfly,plants:PLANTS,freshState:freshState,nearest:nearest,steeringPad:steeringPad,step:step,advanceFrame:advanceFrame,land:land,observe:observe,save:save,buildWorld:buildWorld,designs:DESIGNS,habitats:habitats,applyPlan:applyPlan,cleanRestoration:cleanRestoration,fieldDetail:fieldDetail,evidenceRecorded:evidenceRecorded,broodIsCurrent:broodIsCurrent,broodRowsFor:broodRowsFor,fieldReport:fieldReport,reportLines:reportLines,reportIsEmpty:reportIsEmpty,glossary:GLOSSARY,glossaryTerm:glossaryTerm,mowings:MOWINGS,stageWeek:STAGE_WEEK,stageDays:STAGE_DAYS,seasonOutcome:seasonOutcome,cleanSeason:cleanSeason,runSeason:runSeason,seasonRunFor:seasonRunFor,timingPairs:timingPairs,currentSeasonRuns:currentSeasonRuns,seasonRunIsCurrent:seasonRunIsCurrent,mowing:mowing,
     stages:STAGES,outcomes:OUTCOMES,layEggs:layEggs,advanceStage:advanceStage,broodResult:broodResult,broodFor:broodFor,larvalFeeding:larvalFeeding,larvalLeafOutline:larvalLeafOutline,larvalLeafHeight:larvalLeafHeight,chrysalisMaturation:chrysalisMaturation,chrysalisSurface:chrysalisSurface,
     cleanLifecycle:cleanLifecycle,clampStage:clampStage,abandonBrood:abandonBrood,reachedStage:reachedStage,stageStatus:stageStatus,expectedOutcome:expectedOutcome,

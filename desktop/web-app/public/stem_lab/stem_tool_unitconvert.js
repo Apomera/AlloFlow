@@ -6898,9 +6898,11 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
             footLines = metricPrefixWrap(labels.footerText || '', W - L.pad * 2, measureWith(L.fonts.foot));
             H = full ? avail : metricPrefixHeight(L, footLines.length);
             offY = Math.max(0, (H - metricPrefixHeight(L, footLines.length)) / 2);
-            cvEl.width = W * 2; cvEl.height = H * 2;
-            if (c2.setTransform) c2.setTransform(2, 0, 0, 2, 0, 0);
-            else c2.scale(2, 2);
+            var mpDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+            cvEl.width = Math.round(W * mpDpr); cvEl.height = Math.round(H * mpDpr);
+            if (cvEl.setAttribute) cvEl.setAttribute('data-hidpi-dpr', String(mpDpr));
+            if (c2.setTransform) c2.setTransform(mpDpr, 0, 0, mpDpr, 0, 0);
+            else c2.scale(mpDpr, mpDpr);
           }
           function resizeMetricPrefixCanvas() {
             if (!alive || !cvEl.isConnected) { cleanupMetricPrefixCanvas(); return; }

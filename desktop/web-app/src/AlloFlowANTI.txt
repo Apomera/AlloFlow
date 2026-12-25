@@ -8340,10 +8340,35 @@ function _alloResolveStemShardIndices(toolOrModule, index) {
   const norm = _alloNormalizeStemToolKey(raw);
   const maxShard = Math.max(1, Number(index.shardCount) || ALLO_LANG_STEM_SHARD_COUNT);
   const out = new Set();
+  const fnv1a = (str) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  };
+  const companionsMap = {
+    papertrail: ['paperTrail', 'papertrail'],
+    openbim: ['openbim'],
+    molecule: ['periodic', 'chem_balance'],
+    music: ['synth', 'synth_ui'],
+    musicsynth: ['music', 'synth', 'synth_ui'],
+    spacestation: ['iss'],
+  };
+  const companions = (norm && companionsMap[norm]) ? companionsMap[norm] : [];
+  const wantedNorms = new Set();
+  if (norm) wantedNorms.add(norm);
+  for (const c of companions) wantedNorms.add(_alloNormalizeStemToolKey(c));
   for (const [k, v] of Object.entries(index.tools)) {
     const n = Number(v);
     if (!(n >= 1 && n <= maxShard)) continue;
-    if (k === raw || (norm && _alloNormalizeStemToolKey(k) === norm)) out.add(n);
+    if (k === raw || wantedNorms.has(_alloNormalizeStemToolKey(k))) out.add(n);
+  }
+  for (const c of companions) {
+    if (!Object.prototype.hasOwnProperty.call(index.tools, c)) {
+      out.add((fnv1a(String(c)) % maxShard) + 1);
+    }
   }
   return out.size ? [...out].sort((a, b) => a - b) : null;
 }
@@ -19250,6 +19275,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
         // window over Smithsonian CC0 (IIIF) + NASA public-domain images with a
         // Notice→Wonder coach; launcher + AI bridge in the tool.
         'stem_lab/stem_tool_zoomgallery.js',
+        'stem_lab/stem_tool_timeline.js',
         // Sep 2026: Scale Explorer — one continuous zoom across ~42 powers of
         // ten (observable universe → proton) on a true log axis, keyboard-driven
         // with a scale-ladder list and a written description of every object.
@@ -19429,6 +19455,7 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
           rockCycle: 'stem_lab/stem_tool_rocks.js',
           stewardshipHub: 'stem_lab/stem_tool_stewardship.js',
           fieldJourneys: 'stem_lab/stem_tool_fieldjourneys.js',
+          timelineStudio: 'stem_lab/stem_tool_timeline.js',
           titrationLab: 'stem_lab/stem_tool_titration.js'
         };
 
@@ -26781,22 +26808,38 @@ loadModule('PersonaRigor', 'https://alloflow-cdn.pages.dev/persona_rigor_module.
       try {
           const paceRef = doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode);
           const now = Date.now();
+          const prev = sessionData?.wordSoundsLivePace || null;
           const next = (!patch || !patch.active)
               ? { active: false, updatedAt: now }
-              : {
-                  active: true,
-                  resourceId: patch.resourceId || wordSoundsSessionConfig?.resourceId || generatedContent?.id || null,
-                  activityId: String(patch.activityId || wordSoundsActivity || 'counting').slice(0, 32),
-                  itemIndex: Math.max(0, Number(patch.itemIndex) || 0),
-                  word: patch.word ? String(patch.word).slice(0, 120) : '',
-                  totalItems: Math.max(0, Number(patch.totalItems) || 0),
-                  paceNonce: Number(patch.paceNonce) || now,
-                  updatedAt: now,
-              };
+              : (() => {
+                  const nextAct = String(patch.activityId || wordSoundsActivity || 'counting').slice(0, 32);
+                  const nextIdx = Math.max(0, Number(patch.itemIndex) || 0);
+                  const nextWord = patch.word ? String(patch.word).slice(0, 120) : '';
+                  const sameItem = Boolean(
+                      prev && prev.active &&
+                      String(prev.activityId || '') === nextAct &&
+                      Number(prev.itemIndex) === nextIdx &&
+                      String(prev.word || '').toLowerCase() === nextWord.toLowerCase()
+                  );
+                  const revealed = Boolean(patch.revealed);
+                  return {
+                      active: true,
+                      resourceId: patch.resourceId || wordSoundsSessionConfig?.resourceId || generatedContent?.id || null,
+                      activityId: nextAct,
+                      itemIndex: nextIdx,
+                      word: nextWord,
+                      totalItems: Math.max(0, Number(patch.totalItems) || 0),
+                      revealed,
+                      revealedAt: revealed ? (Number(patch.revealedAt) || now) : 0,
+                      itemStartedAt: sameItem && Number(prev?.itemStartedAt) ? Number(prev.itemStartedAt) : (Number(patch.itemStartedAt) || now),
+                      paceNonce: Number(patch.paceNonce) || now,
+                      updatedAt: now,
+                  };
+              })();
           await writeToSession(paceRef, { wordSoundsLivePace: next });
           return true;
       } catch (_) { return false; }
-  }, [isTeacherMode, activeSessionCode, activeSessionAppId, wordSoundsSessionConfig?.resourceId, generatedContent?.id, wordSoundsActivity]);
+  }, [isTeacherMode, activeSessionCode, activeSessionAppId, wordSoundsSessionConfig?.resourceId, generatedContent?.id, wordSoundsActivity, sessionData?.wordSoundsLivePace]);
   // ── Teacher side: bank arriving Word Sounds probe results ──
   // The roster leaf is transport, not storage — the durable record lands in
   // the teacher's local probeHistory (localStorage + project file) the moment
@@ -50687,10 +50730,109 @@ function AlloWordwrightCottageModal({ isOpen, onClose, onSwitchClassic, studentN
   const [ready, setReady] = useState(() => Boolean(typeof window !== 'undefined' && window.AlloPacketStoryTrail));
   const [loadFailed, setLoadFailed] = useState(false);
   const [notice, setNotice] = useState('');
+  const [exportSummary, setExportSummary] = useState('');
+
+  const MODAL_SHORT_STOPS = {
+    brook: 'Brook',
+    train: 'Express',
+    bridge: 'Mill Bridge',
+    crates: 'Dock',
+    garden: 'Orchard',
+    meadow: 'Meadow',
+    lantern: 'Lantern',
+    lighthouse: 'Lighthouse',
+  };
+
+  const formatModalUdlLabels = (du) => {
+    const labels = [];
+    if (!du || typeof du !== 'object') return labels;
+    if (du.largePrint) labels.push('Large print');
+    if (du.textSpacing) labels.push('Wide spacing');
+    if (du.slowAudio) labels.push('0.8\u00d7 pace');
+    if (du.calm) labels.push('Calm paper');
+    if (du.reducedMotion) labels.push('Less motion');
+    if (du.duskMode) labels.push('Warm dusk');
+    if (du.boardView) labels.push('Board view');
+    if (du.sound === false) labels.push('Quiet sound');
+    if (du.autoAsk === true) labels.push('Auto-read questions');
+    else if (du.autoAsk === false) labels.push('Manual question audio');
+    if (du.readAloud) labels.push('Read aloud');
+    return labels;
+  };
+
+  const formatModalListeningLabel = (api, ltId, customPassage, customPassages) => {
+    if (!ltId) return '';
+    if (ltId === 'read-all' || ltId === 'read-early' || ltId === 'read-growing' || ltId === 'read-fluent' || ltId === 'custom-all' || (typeof ltId === 'string' && ltId.indexOf('custom-read') === 0)) {
+      if (api && typeof api.listeningBundleLabel === 'function') {
+        const lbl = api.listeningBundleLabel(ltId, customPassage, customPassages);
+        if (lbl) return lbl;
+      }
+      const cList = Array.isArray(customPassages) && customPassages.length ? customPassages : (customPassage ? [customPassage] : []);
+      if (ltId === 'read-all') {
+        if (cList.length > 1) return 'All 9 animated passages + ' + cList.length + ' Custom';
+        return cList.length ? 'All 9 animated passages + custom' : 'All 9 animated passages';
+      }
+      if (ltId === 'read-early') return 'Early animated passages (3 \u00b7 Gr 1\u20132)';
+      if (ltId === 'read-growing') return 'Growing animated passages (3 \u00b7 Gr 3\u20135)';
+      if (ltId === 'read-fluent') return 'Fluent animated passages (3 \u00b7 Gr 4\u20136)';
+      if (ltId === 'custom-all') {
+        if (cList.length === 1) return 'Custom passage: ' + cList[0].title;
+        return cList.length > 1 ? ('All ' + cList.length + ' saved custom passages') : 'All saved custom passages';
+      }
+      if (ltId === 'custom-read') return (customPassage && customPassage.title) ? ('Custom passage: ' + customPassage.title) : 'Custom teacher passage';
+    }
+    if (api && typeof api.listeningTask === 'function') {
+      const lt = api.listeningTask(ltId);
+      if (lt && lt.title) return lt.title;
+    }
+    return '';
+  };
+
+  const buildModalExportSummary = (api, ctrl) => {
+    if (!api || !ctrl || typeof ctrl.getCurrentRun !== 'function') return '';
+    const curRun = ctrl.getCurrentRun();
+    const liveCfg = typeof ctrl.getCurrentConfig === 'function' ? ctrl.getCurrentConfig() : null;
+    const subj = (curRun && curRun.subject) || (liveCfg && liveCfg.subject) || 'phonics';
+    const count = (curRun && Array.isArray(curRun.words)) ? curRun.words.length : 0;
+    const subjLabel = subj === 'math' ? 'math facts' : (subj === 'vocab' ? 'vocabulary words' : 'phonics words');
+    const parts = [count + ' ' + subjLabel];
+    const stId = (curRun && curRun.visitor && curRun.visitor.id) || (liveCfg && liveCfg.story) || '';
+    if (stId && typeof api.storyTitle === 'function') {
+      const stT = api.storyTitle(stId);
+      if (stT) parts.push('Story: ' + stT);
+    }
+    const sbId = (liveCfg && liveCfg.soundBook) || '';
+    if (sbId) {
+      parts.push('Sound stories: ' + (sbId === 'all' ? 'all 8' : ((api.SOUND_STORIES && api.SOUND_STORIES[sbId] && api.SOUND_STORIES[sbId].title) || sbId)));
+    }
+    const customPassage = (liveCfg && liveCfg.customPassage) || null;
+    const customPassages = (liveCfg && Array.isArray(liveCfg.customPassages) && liveCfg.customPassages.length) ? liveCfg.customPassages : undefined;
+    const ltId = (liveCfg && liveCfg.listening) || '';
+    const ltLabel = formatModalListeningLabel(api, ltId, customPassage, customPassages);
+    if (ltLabel) parts.push('Listening: ' + ltLabel);
+    if (customPassage && customPassage.title && ltId !== 'custom-read' && ltId !== 'custom-all') {
+      parts.push('Custom passage: ' + customPassage.title);
+    }
+    const hl = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    if (hl && api.HOME_ENCOURAGEMENT && api.HOME_ENCOURAGEMENT[hl]) {
+      parts.push('Home language: ' + hl);
+    }
+    if (curRun && Array.isArray(curRun.route) && curRun.route.length) {
+      const stopMap = (api && api.SCENE_SHORT_LABELS) || MODAL_SHORT_STOPS;
+      parts.push('Route: ' + curRun.route.map((id) => stopMap[id] || id).join(' \u2192 '));
+    }
+    if ((liveCfg && liveCfg.classicMechanics) || (curRun && curRun.classicMechanics)) {
+      parts.push('Classic multiple-choice');
+    }
+    const udlLabels = formatModalUdlLabels(typeof ctrl.getUdlPrefs === 'function' ? ctrl.getUdlPrefs() : null);
+    if (udlLabels.length) parts.push('Default supports: ' + udlLabels.join(', '));
+    return 'Next offline student file: ' + parts.join(' \u00b7 ') + '.';
+  };
 
   useEffect(() => {
     if (!isOpen) {
       setNotice('');
+      setExportSummary('');
       setLoadFailed(false);
       return undefined;
     }
@@ -50808,19 +50950,50 @@ function AlloWordwrightCottageModal({ isOpen, onClose, onSwitchClassic, studentN
       },
       onListeningChange: (id) => {
         const api = window.AlloPacketStoryTrail;
-        const task = api && typeof api.listeningTask === 'function' ? api.listeningTask(id) : null;
-        setNotice(task ? 'Added \u201c' + task.title + '\u201d to the next student file.' : 'Removed the extra listening activity.');
+        const liveCfg = ctrlRef.current && typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+        if (ctrlRef.current) setExportSummary(buildModalExportSummary(api, ctrlRef.current));
+        if (id === 'read-all') {
+          setNotice('Added all 9 animated passages (Early + Growing + Fluent) to the next student file.');
+          return;
+        }
+        if (id === 'read-early') {
+          setNotice('Added Early animated passages (3 \u00b7 Gr 1\u20132) to the next student file.');
+          return;
+        }
+        if (id === 'read-growing') {
+          setNotice('Added Growing animated passages (3 \u00b7 Gr 3\u20135) to the next student file.');
+          return;
+        }
+        if (id === 'read-fluent') {
+          setNotice('Added Fluent animated passages (3 \u00b7 Gr 4\u20136) to the next student file.');
+          return;
+        }
+        if (id === 'custom-all') {
+          const cnt = (liveCfg && Array.isArray(liveCfg.customPassages) && liveCfg.customPassages.length) || 0;
+          setNotice(cnt ? ('Added all ' + cnt + ' saved custom passage(s) to the next student file.') : 'Added all saved custom passages to the next student file.');
+          return;
+        }
+        const label = formatModalListeningLabel(api, id, liveCfg && liveCfg.customPassage, liveCfg && liveCfg.customPassages);
+        setNotice(label ? 'Added \u201c' + label + '\u201d to the next student file.' : 'Removed the extra listening activity.');
+      },
+      onRunChange: () => {
+        if (ctrlRef.current) setExportSummary(buildModalExportSummary(window.AlloPacketStoryTrail, ctrlRef.current));
+      },
+      onUdlChange: () => {
+        if (ctrlRef.current) setExportSummary(buildModalExportSummary(window.AlloPacketStoryTrail, ctrlRef.current));
       },
       onSoundList: (words) => {
         if (!ctrlRef.current || !Array.isArray(words) || !words.length) return;
         const title = 'Sound bank \u00b7 ' + words.slice(0, 3).join(', ');
         ctrlRef.current.updateConfig({ subject: 'phonics', words: words.join(', '), title });
+        setExportSummary(buildModalExportSummary(window.AlloPacketStoryTrail, ctrlRef.current));
         setNotice('Applied "' + title + '" (' + words.length + ' phonics words).');
         const go = hostRef.current && hostRef.current.querySelector('[data-st-action="start-trail"]');
         if (go && typeof go.focus === 'function') go.focus({ preventScroll: true });
       },
     });
     ctrlRef.current = ctrl;
+    setExportSummary(buildModalExportSummary(window.AlloPacketStoryTrail, ctrl));
     if (disableAnimationsRef.current && hostRef.current) {
       const rmBtn = hostRef.current.querySelector('[data-st-udl="reducedMotion"]');
       if (rmBtn && rmBtn.getAttribute('aria-pressed') === 'false') rmBtn.click();
@@ -50913,7 +51086,12 @@ function AlloWordwrightCottageModal({ isOpen, onClose, onSwitchClassic, studentN
         }
       }
     }
-    downloadFile('AlloFlow-teacher-prep.html', api.buildTeacherPrepHtml(curRun, { soundBook: (liveCfg && liveCfg.soundBook) || '', diagText }), 'text/html;charset=utf-8', 'Downloaded printable Teacher Prep & Answer Key.', 'Teacher prep download unavailable in this browser.');
+    downloadFile('AlloFlow-teacher-prep.html', api.buildTeacherPrepHtml(curRun, {
+      soundBook: (liveCfg && liveCfg.soundBook) || '',
+      listening: (liveCfg && liveCfg.listening) || '',
+      customPassage: (liveCfg && liveCfg.customPassage) || undefined,
+      diagText
+    }), 'text/html;charset=utf-8', 'Downloaded printable Teacher Prep & Answer Key.', 'Teacher prep download unavailable in this browser.');
   };
 
   const handleDownloadFamilyCard = () => {
@@ -50929,6 +51107,131 @@ function AlloWordwrightCottageModal({ isOpen, onClose, onSwitchClassic, studentN
   const handleDownloadCertificate = () => {
     if (!ctrlRef.current || typeof ctrlRef.current.getCertificateHtml !== 'function') return;
     downloadFile('AlloFlow-trail-certificate.html', ctrlRef.current.getCertificateHtml(), 'text/html;charset=utf-8', 'Downloaded printable Trail Milestone Certificate.', 'Certificate download unavailable in this browser.');
+  };
+
+  const handleDownloadPassport = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildValleyPassportHtml !== 'function') return;
+    const state = typeof ctrlRef.current.getCottageState === 'function' ? ctrlRef.current.getCottageState() : null;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    downloadFile('AlloFlow-valley-passport.html', api.buildValleyPassportHtml(state, curRun, document), 'text/html;charset=utf-8', 'Downloaded printable Valley Explorer Passport.', 'Valley passport download unavailable in this browser.');
+  };
+
+  const handlePrintPassage = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const printOpts = homeLang ? { homeLang } : undefined;
+    const cpList = (liveCfg && Array.isArray(liveCfg.customPassages) && liveCfg.customPassages.length) ? liveCfg.customPassages : [];
+    const cp = (liveCfg && liveCfg.customPassage) || cpList[0] || null;
+    const rawId = String((liveCfg && liveCfg.listening) || '');
+    const direct = rawId && typeof api.listeningTask === 'function' ? api.listeningTask(rawId) : null;
+    if (direct && direct.kind === 'math' && typeof api.buildPrintableMathStoryHtml === 'function') {
+      const html = api.buildPrintableMathStoryHtml(direct, document, printOpts);
+      if (!html) return;
+      const slug = String(direct.title || direct.id || 'math').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'math';
+      downloadFile('AlloFlow-math-sheet-' + slug + '.html', html, 'text/html;charset=utf-8', 'Downloaded printable math story sheet (' + direct.title + ').', 'Math sheet download unavailable in this browser.');
+      return;
+    }
+    if (direct && direct.kind === 'sentence' && typeof api.buildPrintableSentenceHtml === 'function') {
+      const html = api.buildPrintableSentenceHtml(direct, document, printOpts);
+      if (!html) return;
+      const slug = String(direct.title || direct.id || 'sentence').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'sentence';
+      downloadFile('AlloFlow-sentence-sheet-' + slug + '.html', html, 'text/html;charset=utf-8', 'Downloaded printable sentence sheet (' + direct.title + ').', 'Sentence sheet download unavailable in this browser.');
+      return;
+    }
+    if (typeof api.buildPrintablePassageHtml !== 'function') return;
+    let task = null;
+    if ((rawId === 'custom-read' || rawId === 'custom-all' || (!rawId && cp)) && cp) {
+      task = typeof api.buildCustomPassageTask === 'function'
+        ? api.buildCustomPassageTask(cp)
+        : { id: 'custom-read', kind: 'read', title: cp.title || 'Class reading passage', data: { id: 'custom-read', title: cp.title || 'Class reading passage', picture: cp.scene || 'pond', band: 'custom', bandLabel: 'Custom', isCustom: true, sentences: Array.isArray(cp.sentences) && cp.sentences.length ? cp.sentences : [cp.text], questions: cp.question ? [[cp.answerLine || 0, cp.question, 'Look back at each sentence to find the clue.', 'Sentence ' + ((cp.answerLine || 0) + 1) + ' gives the key detail.']] : [], retell: 'Tell what happened in your own words.' } };
+    } else {
+      const mappedId = (rawId === 'read-all' || rawId === 'read-early') ? 'read1'
+        : (rawId === 'read-growing' ? 'read2'
+          : (rawId === 'read-fluent' ? 'read7' : rawId));
+      const cand = mappedId && typeof api.listeningTask === 'function' ? api.listeningTask(mappedId) : null;
+      task = (cand && cand.kind === 'read') ? cand : (typeof api.listeningTask === 'function' ? api.listeningTask('read1') : null);
+    }
+    if (!task) return;
+    const html = api.buildPrintablePassageHtml(task, document, printOpts);
+    if (!html) return;
+    const slug = String(task.title || task.id || 'passage').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'passage';
+    downloadFile('AlloFlow-passage-' + slug + '.html', html, 'text/html;charset=utf-8', 'Downloaded printable passage sheet (' + task.title + ').', 'Passage sheet download unavailable in this browser.');
+  };
+
+  const handlePrintAnthology = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintableAnthologyHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const cpList = (liveCfg && Array.isArray(liveCfg.customPassages) && liveCfg.customPassages.length) ? liveCfg.customPassages : [];
+    const cp = (liveCfg && liveCfg.customPassage) || undefined;
+    const rawId = String((liveCfg && liveCfg.listening) || '');
+    const isBundle = rawId === 'read-all' || rawId === 'read-early' || rawId === 'read-growing' || rawId === 'read-fluent' || rawId === 'math-all' || rawId === 'math-combine' || rawId === 'math-change' || rawId === 'math-compare' || rawId === 'math-equal' || rawId === 'sentence-all' || (rawId === 'custom-all' && (cpList.length > 0 || Boolean(cp)));
+    const bundleId = isBundle ? rawId : 'read-all';
+    const packFn = typeof api.buildPrintableListeningPackHtml === 'function' ? api.buildPrintableListeningPackHtml : api.buildPrintableAnthologyHtml;
+    const html = packFn(bundleId, document, {
+      homeLang,
+      customPassage: cp,
+      customPassages: cpList.length ? cpList : undefined
+    });
+    if (!html) return;
+    const filePrefix = bundleId.indexOf('math-') === 0 ? 'AlloFlow-math-pack-' : (bundleId === 'sentence-all' ? 'AlloFlow-sentence-pack-' : 'AlloFlow-reading-pack-');
+    downloadFile(filePrefix + bundleId + '.html', html, 'text/html;charset=utf-8', 'Downloaded printable classroom pack (.html).', 'Classroom pack download unavailable in this browser.');
+  };
+
+  const handlePrintFlashcards = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintableFlashcardsHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const html = api.buildPrintableFlashcardsHtml(curRun, document, { homeLang });
+    if (!html) return;
+    downloadFile('AlloFlow-study-flashcards.html', html, 'text/html;charset=utf-8', 'Downloaded printable cut-out flashcards (.html).', 'Flashcards download unavailable in this browser.');
+  };
+
+  const handlePrintBingo = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintableBingoHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const html = api.buildPrintableBingoHtml(curRun, document, { homeLang });
+    if (!html) return;
+    downloadFile('AlloFlow-partner-bingo.html', html, 'text/html;charset=utf-8', 'Downloaded printable Partner Study Bingo (.html).', 'Partner Bingo download unavailable in this browser.');
+  };
+
+  const handlePrintWordSearch = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintableWordSearchHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const html = api.buildPrintableWordSearchHtml(curRun, document, { homeLang });
+    if (!html) return;
+    downloadFile('AlloFlow-word-search.html', html, 'text/html;charset=utf-8', 'Downloaded printable Word Search (.html).', 'Word Search download unavailable in this browser.');
+  };
+
+  const handlePrintStationPack = () => {
+    if (!ctrlRef.current || typeof window === 'undefined' || !window.AlloPacketStoryTrail || typeof document === 'undefined') return;
+    const api = window.AlloPacketStoryTrail;
+    if (typeof api.buildPrintableStationPackHtml !== 'function') return;
+    const curRun = typeof ctrlRef.current.getCurrentRun === 'function' ? ctrlRef.current.getCurrentRun() : null;
+    const liveCfg = typeof ctrlRef.current.getCurrentConfig === 'function' ? ctrlRef.current.getCurrentConfig() : null;
+    const homeLang = (curRun && curRun.homeLang) || (liveCfg && liveCfg.homeLang) || '';
+    const html = api.buildPrintableStationPackHtml(curRun, document, { homeLang });
+    if (!html) return;
+    downloadFile('AlloFlow-3in1-station-pack.html', html, 'text/html;charset=utf-8', 'Downloaded 3-in-1 Study Station Packet (.html).', '3-in-1 station pack download unavailable in this browser.');
   };
 
   const handleDownloadStandalone = () => {
@@ -50965,6 +51268,8 @@ function AlloWordwrightCottageModal({ isOpen, onClose, onSwitchClassic, studentN
       homeLang: (curRun && curRun.homeLang) || '',
       story: (curRun && curRun.visitor && curRun.visitor.id) || '',
       listening: (liveCfg && liveCfg.listening) || '',
+      customPassage: (liveCfg && liveCfg.customPassage) || undefined,
+      customPassages: (liveCfg && Array.isArray(liveCfg.customPassages) && liveCfg.customPassages.length) ? liveCfg.customPassages : undefined,
       soundBook: (liveCfg && liveCfg.soundBook) || '',
       pictures: liveCfg && liveCfg.pictures,
       audioClips: liveCfg && liveCfg.audioClips,
@@ -50973,13 +51278,16 @@ function AlloWordwrightCottageModal({ isOpen, onClose, onSwitchClassic, studentN
       stop1: (curRun && curRun.route && (curRun.route[0] === 'brook' || curRun.route[0] === 'train' || curRun.route[0] === 'bridge')) ? curRun.route[0] : '',
       stop2: (curRun && curRun.route && (curRun.route[1] === 'crates' || curRun.route[1] === 'garden' || curRun.route[1] === 'meadow')) ? curRun.route[1] : '',
       stop3: (curRun && curRun.route && (curRun.route[2] === 'lantern' || curRun.route[2] === 'lighthouse')) ? curRun.route[2] : '',
+      ...(((liveCfg && liveCfg.classicMechanics) || (curRun && curRun.classicMechanics)) ? { classicMechanics: true } : {}),
     };
     const exportNow = () => {
       if (!ctrlRef.current) return;
       try {
         const html = api.buildStandaloneStoryTrailHtml(cfg);
         const hasVoices = html.indexOf('window.AlloPacketStoryTrailVoices=') >= 0;
-        downloadFile('AlloFlow-story-trail-student.html', html, 'text/html;charset=utf-8', hasVoices ? 'Downloaded 1-file Student Story Trail (with embedded Kokoro voices).' : 'Downloaded 1-file Student Story Trail (.html).', 'Standalone Story Trail export unavailable in this browser.');
+        const udlLabels = formatModalUdlLabels(cfg.defaultUdl);
+        const supportSuffix = udlLabels.length ? (' \u00b7 defaults: ' + udlLabels.join(', ')) : '';
+        downloadFile('AlloFlow-story-trail-student.html', html, 'text/html;charset=utf-8', (hasVoices ? 'Downloaded 1-file Student Story Trail (with embedded Kokoro voices' : 'Downloaded 1-file Student Story Trail (.html') + supportSuffix + (hasVoices ? ').' : ').'), 'Standalone Story Trail export unavailable in this browser.');
       } catch (_) {
         setNotice('Standalone Story Trail export unavailable in this browser.');
       }
@@ -51064,6 +51372,39 @@ function AlloWordwrightCottageModal({ isOpen, onClose, onSwitchClassic, studentN
             <button type="button" onClick={handleDownloadCertificate} disabled={!ready} className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
               Print Certificate (.html)
             </button>
+            <button type="button" onClick={handleDownloadPassport} disabled={!ready} data-st-valley-passport="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+              Print Valley Passport (.html)
+            </button>
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintablePassageHtml === 'function' ? (
+              <button type="button" onClick={handlePrintPassage} disabled={!ready} data-st-print-passage="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print passage sheet (.html)
+              </button>
+            ) : null}
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableAnthologyHtml === 'function' ? (
+              <button type="button" onClick={handlePrintAnthology} disabled={!ready} data-st-print-anthology="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print reading pack (.html)
+              </button>
+            ) : null}
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableFlashcardsHtml === 'function' ? (
+              <button type="button" onClick={handlePrintFlashcards} disabled={!ready} data-st-print-flashcards="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print flashcards (.html)
+              </button>
+            ) : null}
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableBingoHtml === 'function' ? (
+              <button type="button" onClick={handlePrintBingo} disabled={!ready} data-st-print-bingo="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print partner Bingo (.html)
+              </button>
+            ) : null}
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableWordSearchHtml === 'function' ? (
+              <button type="button" onClick={handlePrintWordSearch} disabled={!ready} data-st-print-wordsearch="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print word search (.html)
+              </button>
+            ) : null}
+            {typeof window !== 'undefined' && window.AlloPacketStoryTrail && typeof window.AlloPacketStoryTrail.buildPrintableStationPackHtml === 'function' ? (
+              <button type="button" onClick={handlePrintStationPack} disabled={!ready} data-st-print-station-pack="1" className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
+                Print 3-in-1 station pack (.html)
+              </button>
+            ) : null}
             <button type="button" onClick={handleDownloadPrep} disabled={!ready} className="px-3 py-1.5 rounded-lg border border-stone-600 bg-white hover:bg-stone-100 text-xs font-semibold disabled:opacity-50">
               Print Teacher Prep (.html)
             </button>
@@ -51085,6 +51426,7 @@ function AlloWordwrightCottageModal({ isOpen, onClose, onSwitchClassic, studentN
         {notice ? <p role="status" aria-live="polite" className="text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-300 rounded-lg px-3 py-2 mb-3">{notice}</p> : null}
         {loadFailed ? <p role="alert" className="text-sm text-red-900 bg-red-50 border border-red-300 rounded-lg px-3 py-2 mb-3">Could not load the offline Story Trail engine (packets_story_trail.js).</p> : null}
         <div ref={hostRef} />
+        {exportSummary ? <p className="text-xs text-stone-700 mt-2 mb-0" data-st-export-summary="1">{exportSummary}</p> : null}
         <p className="text-xs text-stone-700 mt-3 mb-0" data-st-react-keys="1">
           <strong>Keyboard shortcuts:</strong> 1–4 choose &middot; H hear a clue &middot; B blend &middot; S math model &middot; N next &middot; Esc close a panel &middot; Comfort bar: 0.8&times; pace, Wide spacing &amp; Warm dusk
         </p>

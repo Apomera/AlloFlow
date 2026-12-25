@@ -396,7 +396,9 @@
     '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten',
     '11': 'eleven', '12': 'twelve', '13': 'thirteen', '14': 'fourteen', '15': 'fifteen',
     '16': 'sixteen', '17': 'seventeen', '18': 'eighteen', '19': 'nineteen', '20': 'twenty',
-    '30': 'thirty', '40': 'forty', '50': 'fifty', '60': 'sixty', '70': 'seventy', '80': 'eighty', '90': 'ninety',
+    '24': 'twenty-four', '25': 'twenty-five', '30': 'thirty', '35': 'thirty-five', '36': 'thirty-six',
+    '40': 'forty', '49': 'forty-nine', '50': 'fifty', '60': 'sixty', '64': 'sixty-four',
+    '70': 'seventy', '80': 'eighty', '81': 'eighty-one', '90': 'ninety', '100': 'one hundred',
     red: 'red', blue: 'blue', green: 'green', yellow: 'yellow', orange: 'orange', purple: 'purple', gold: 'gold',
     up: 'up', down: 'down', left: 'left', right: 'right',
   };
@@ -799,10 +801,117 @@
       if (force) titleEdited = false;
     }
   }
+  var SR_SECONDARY_MATH_PRESETS = {
+    sec_frac_pct: {
+      id: 'sec_frac_pct',
+      label: 'Benchmark fractions & percents',
+      title: 'Benchmark fractions and percents',
+      strand: 'rational',
+      unit: 'ms_rat_u4',
+      items: '1/2|50%, 1/4|25%, 3/4|75%, 1/5|20%, 2/5|40%, 3/5|60%, 4/5|80%, 1/10|10%, 3/10|30%, 1/8|12.5%',
+      workedExamples: [
+        { label: 'Benchmark Fraction to Percent', text: 'Parallel example: Think of percent as parts per 100. Since 1/4 = 25/100, 1/4 = 25% and 3/4 = 75%.' },
+        { label: 'Halves, Fifths & Tenths Anchors', text: 'Parallel example: 1/10 = 10%, so 3/10 = 30%; 1/5 = 20%, so 2/5 = 40% and 4/5 = 80%.' },
+      ],
+    },
+    sec_signed_int: {
+      id: 'sec_signed_int',
+      label: 'Signed integer operations',
+      title: 'Signed integer operations',
+      strand: 'rational',
+      unit: 'ms_rat_u1',
+      items: '-7 + 12|5, -8 + 3|-5, 4 - 11|-7, -6 - 4|-10, 5 - (-3)|8, -9 + 9|0, -4 \u00d7 3|-12, -6 \u00d7 (-2)|12, -24 \u00f7 6|-4, -15 \u00f7 (-3)|5',
+      workedExamples: [
+        { label: 'Zero Pairs & Number-Line Direction', text: 'Parallel example: For -7 + 12, picture 7 negative chips canceling 7 positive chips (zero pairs), leaving +5.' },
+        { label: 'Subtracting a Negative & Product Signs', text: 'Parallel example: 5 - (-3) = 5 + 3 = 8; same signs multiply or divide to a positive, opposite signs to a negative.' },
+      ],
+    },
+    sec_squares_roots: {
+      id: 'sec_squares_roots',
+      label: 'Squares, roots & exponents',
+      title: 'Squares, roots and exponents',
+      strand: 'rational',
+      unit: 'ms_rat_u6',
+      items: '\u221a16|4, \u221a25|5, \u221a36|6, \u221a49|7, \u221a64|8, \u221a81|9, \u221a100|10, \u221a144|12, 2^3|8, 3^2|9, 10^2|100, 10^3|1000',
+      workedExamples: [
+        { label: 'Square Roots Undo Squaring', text: 'Parallel example: Ask "Which positive number times itself gives the value inside the root?" Since 8 \u00d7 8 = 64, \u221a64 = 8.' },
+        { label: 'Repeated Multiplication for Exponents', text: 'Parallel example: 2^3 means 2 \u00d7 2 \u00d7 2 = 8 (not 2 \u00d7 3); 10^3 has 3 zeros (1000).' },
+      ],
+    },
+    sec_one_step_eq: {
+      id: 'sec_one_step_eq',
+      label: '1-step equation inverse moves',
+      title: '1-step equation inverse moves',
+      strand: 'algebra',
+      unit: 'ms_alg_u5',
+      items: 'x + 7 = 15|8, x - 6 = 9|15, 3x = 24|8, 5x = 45|9, x/4 = 6|24, x/3 = 7|21, x + 9 = 4|-5, 2x = -14|-7, -4x = 20|-5, x - 8 = -2|6',
+      workedExamples: [
+        { label: 'Undo with the Inverse Operation', text: 'Parallel example: In x + 7 = 15, subtract 7 from both sides to get x = 8. In 3x = 24, divide both sides by 3 to get x = 8.' },
+        { label: 'Check by Substitution', text: 'Parallel example: Plug your value back into the equation (3 \u00d7 8 = 24) to verify both sides match.' },
+      ],
+    },
+    sec_rates_pct: {
+      id: 'sec_rates_pct',
+      label: 'Unit rates & benchmark percents',
+      title: 'Unit rates and benchmark percents',
+      strand: 'algebra',
+      unit: 'ms_alg_u1',
+      items: '24 mi in 3 hr|8, 18 in 6 packs|3, 35 in 5 min|7, 48 in 4 boxes|12, 10% of 80|8, 25% of 60|15, 50% of 90|45, 20% of 50|10, 75% of 40|30, 10% of 120|12',
+      workedExamples: [
+        { label: 'Divide for 1 Unit (Unit Rate)', text: 'Parallel example: 24 miles in 3 hours means 24 \u00f7 3 = 8 miles per 1 hour.' },
+        { label: 'Benchmark Percent Splits', text: 'Parallel example: Find 10% by dividing by 10 (10% of 80 = 8); find 25% by dividing by 4 (25% of 60 = 15).' },
+      ],
+    },
+  };
+  var activeSecondaryPreset = '';
+
+  function detectSecondaryMathMeta(rawCustom) {
+    var val = String(rawCustom || '').trim();
+    if (!val) return null;
+    if (activeSecondaryPreset && Object.prototype.hasOwnProperty.call(SR_SECONDARY_MATH_PRESETS, activeSecondaryPreset)) {
+      return SR_SECONDARY_MATH_PRESETS[activeSecondaryPreset];
+    }
+    if (val.indexOf('|') < 0) return null;
+    if (/x\s*[+\-\u2212=/*]|[0-9]x\b|in\s+\d+\s*(?:hr|min|packs|boxes)/i.test(val)) {
+      return { id: 'sec_one_step_eq', strand: 'algebra', unit: 'ms_alg_u5', workedExamples: SR_SECONDARY_MATH_PRESETS.sec_one_step_eq.workedExamples };
+    }
+    if (/[\u221a^%]|\d+\/\d+|(?:^|[,;\s])-\d/.test(val)) {
+      var unit = /\u221a|\^/.test(val) ? 'ms_rat_u6' : (/%|\d+\/\d+/.test(val) ? 'ms_rat_u4' : 'ms_rat_u1');
+      var exKey = /\u221a|\^/.test(val) ? 'sec_squares_roots' : (/%|\d+\/\d+/.test(val) ? 'sec_frac_pct' : 'sec_signed_int');
+      return { id: exKey, strand: 'rational', unit: unit, workedExamples: SR_SECONDARY_MATH_PRESETS[exKey].workedExamples };
+    }
+    return null;
+  }
+
+  function applySecondaryMathPreset(presetId) {
+    var preset = Object.prototype.hasOwnProperty.call(SR_SECONDARY_MATH_PRESETS, presetId)
+      ? SR_SECONDARY_MATH_PRESETS[presetId]
+      : null;
+    if (!preset) return false;
+    activeSecondaryPreset = preset.id;
+    if (modeSelect) modeSelect.value = 'custom';
+    if (customInput) customInput.value = preset.items;
+    var pMode = packetModeValue();
+    if (titleInput) {
+      titleInput.value = (preset.title + (pMode === 'check' ? ' check' : ' practice')).slice(0, 120);
+      titleEdited = true;
+    }
+    drawModeLine();
+    drawCustomChips();
+    choicesChanged();
+    savePreferences();
+    renderPictureList();
+    startLive();
+    say('Loaded secondary math set: ' + preset.label + '.');
+    return true;
+  }
+
   function splitCustomTokens(raw) {
     var seen = Object.create(null);
     var out = [];
-    String(raw || '').split(/[\s,;\r\n]+/).forEach(function (part) {
+    var s = String(raw || '');
+    var parts = s.indexOf('|') >= 0 ? s.split(/[,;\r\n]+/) : s.split(/[\s,;\r\n]+/);
+    parts.forEach(function (part) {
       var tok = String(part || '').trim();
       if (!tok || seen[tok] || out.length >= 40) return;
       seen[tok] = true;
@@ -832,7 +941,7 @@
       rm.textContent = '\u00d7';
       rm.addEventListener('click', function () {
         var next = tokens.filter(function (_, i) { return i !== idx; });
-        customInput.value = next.join(', ').slice(0, 200);
+        customInput.value = next.join(', ').slice(0, 400);
         customInput.dispatchEvent(new window.Event('input', { bubbles: true }));
         customInput.dispatchEvent(new window.Event('change', { bubbles: true }));
         var rem = list.querySelectorAll('[data-remove-sr-sym]');
@@ -865,8 +974,9 @@
     var commit = function () {
       var incoming = splitCustomTokens(inp.value);
       if (!incoming.length) { inp.focus(); return; }
-      var merged = splitCustomTokens(customInput.value + ' ' + incoming.join(' '));
-      customInput.value = merged.join(', ').slice(0, 200);
+      var sep = (customInput.value.indexOf('|') >= 0 || inp.value.indexOf('|') >= 0) ? ', ' : ' ';
+      var merged = splitCustomTokens(customInput.value + sep + incoming.join(', '));
+      customInput.value = merged.join(', ').slice(0, 400);
       inp.value = '';
       customInput.dispatchEvent(new window.Event('input', { bubbles: true }));
       customInput.dispatchEvent(new window.Event('change', { bubbles: true }));
@@ -901,15 +1011,22 @@
     drawCustomChips();
   }
   var SR_MATH_TEACH_HREFS = {
-    digits_single: 'packets-math-teach.html',
-    digits_teen_decade: 'packets-math-teach.html',
-    subitize_dots: 'packets-math-teach.html',
+    digits_single: 'packets-place-value-teach.html',
+    digits_teen_decade: 'packets-place-value-teach.html',
+    subitize_dots: 'packets-math-routines.html',
     math_make_10: 'packets-math-teach.html#family=add-make-10',
     math_doubles: 'packets-math-teach.html#family=add-doubles',
     math_mult_2_5_10: 'packets-math-teach.html#family=mul-5',
     math_squares: 'packets-math-teach.html#family=mul-squares',
-    quantity_stroop: 'packets-math-teach.html',
-    number_size_stroop: 'packets-math-teach.html',
+    quantity_stroop: 'packets-math-routines.html',
+    number_size_stroop: 'packets-number-line-teach.html',
+  };
+  var SR_MATH_TEACH_LABELS = {
+    digits_single: 'Teach place value live first',
+    digits_teen_decade: 'Teach place value live first',
+    subitize_dots: 'Open visual math routines first',
+    quantity_stroop: 'Open visual math routines first',
+    number_size_stroop: 'Teach open number lines live first',
   };
   var SR_LITERACY_MODES = {
     confusable_letters: 1, letters_lower: 1, letters_upper: 1, letter_sounds: 1,
@@ -995,13 +1112,18 @@
     syncLiteracyDiLinks();
     if (!teachMathLiveBtn) return;
     var isCheck = packetModeValue() === 'check';
-    var hasCustom = !!(customInput && customInput.value && customInput.value.trim());
+    var customVal = customInput && customInput.value ? customInput.value.trim() : '';
+    var hasCustom = !!customVal;
     var modeId = !hasCustom && modeSelect ? String(modeSelect.value || '') : '';
+    var secMeta = hasCustom ? detectSecondaryMathMeta(customVal) : null;
     var href = modeId && Object.prototype.hasOwnProperty.call(SR_MATH_TEACH_HREFS, modeId)
       ? SR_MATH_TEACH_HREFS[modeId]
-      : '';
+      : (secMeta ? ('packets-math-secondary.html#strand=' + encodeURIComponent(secMeta.strand) + '&unit=' + encodeURIComponent(secMeta.unit)) : '');
     teachMathLiveBtn.hidden = isCheck || !href;
     teachMathLiveBtn.href = href || 'packets-math-teach.html';
+    teachMathLiveBtn.textContent = secMeta
+      ? 'Practice multi-step secondary math'
+      : ((modeId && Object.prototype.hasOwnProperty.call(SR_MATH_TEACH_LABELS, modeId)) ? SR_MATH_TEACH_LABELS[modeId] : 'Teach math facts live first');
     var srLbLink = $('sr-lesson-block-link');
     if (!srLbLink && !isCheck && href && teachMathLiveBtn.parentNode) {
       srLbLink = document.createElement('a');
@@ -1546,6 +1668,7 @@
       letterAudio: letterAudio,
       wordAudio: mergedWordAudio(wordAudio),
       audioMode: audioModeValue(),
+      lang: (selectedHomeLangs && selectedHomeLangs.length) ? selectedHomeLangs[0] : 'en',
     });
     ensurePoolWordAudio(pool, resolvedMode, false);
   }
@@ -2482,11 +2605,18 @@
       { label: 'Compare Value, Ignore Font Size', text: 'Parallel example (Number Size Stroop): Pick the greater mathematical VALUE even when printed small (a tiny 9 is greater than a giant 2).' },
       { label: 'Value-First Check', text: 'Parallel example: Ask "Which number is larger on a number line?" before pointing.' }
     ],
+    sec_frac_pct: SR_SECONDARY_MATH_PRESETS.sec_frac_pct.workedExamples,
+    sec_signed_int: SR_SECONDARY_MATH_PRESETS.sec_signed_int.workedExamples,
+    sec_squares_roots: SR_SECONDARY_MATH_PRESETS.sec_squares_roots.workedExamples,
+    sec_one_step_eq: SR_SECONDARY_MATH_PRESETS.sec_one_step_eq.workedExamples,
+    sec_rates_pct: SR_SECONDARY_MATH_PRESETS.sec_rates_pct.workedExamples,
   };
 
   function srWorkedExamplesForSheet(sheetKind, explicitModeId) {
-    var hasCustom = !!(customInput && customInput.value && customInput.value.trim());
-    var activeMode = explicitModeId || (!hasCustom && modeSelect ? String(modeSelect.value || '') : '');
+    var customVal = customInput && customInput.value ? customInput.value.trim() : '';
+    var hasCustom = !!customVal;
+    var secMeta = hasCustom ? detectSecondaryMathMeta(customVal) : null;
+    var activeMode = explicitModeId || (!hasCustom && modeSelect ? String(modeSelect.value || '') : (secMeta ? secMeta.id : ''));
     if (sheetKind === 'cards') {
       if (activeMode && Object.prototype.hasOwnProperty.call(SR_MATH_MODE_EXAMPLES, activeMode)) {
         return [
@@ -3398,17 +3528,23 @@
           modeSelect.value = 'custom';
           drawModeLine();
         }
+        if (activeSecondaryPreset && (!SR_SECONDARY_MATH_PRESETS[activeSecondaryPreset] || customInput.value.trim() !== SR_SECONDARY_MATH_PRESETS[activeSecondaryPreset].items)) {
+          activeSecondaryPreset = '';
+        }
         drawCustomChips();
-        syncLiteracyDiLinks();
+        syncMathTeachLiveLink();
         syncAutoTitle(false);
       });
       customInput.addEventListener('change', function () {
+        if (activeSecondaryPreset && (!SR_SECONDARY_MATH_PRESETS[activeSecondaryPreset] || customInput.value.trim() !== SR_SECONDARY_MATH_PRESETS[activeSecondaryPreset].items)) {
+          activeSecondaryPreset = '';
+        }
         if (customInput.value.trim() && modeSelect && modeSelect.value !== 'custom') {
           modeSelect.value = 'custom';
           drawModeLine();
         }
         drawCustomChips();
-        syncLiteracyDiLinks();
+        syncMathTeachLiveLink();
         syncAutoTitle(false);
         savePreferences();
         loadMyWordsPictures().then(function () {
@@ -3418,6 +3554,11 @@
         });
       });
     }
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-sr-math-preset]'), function (btn) {
+      btn.addEventListener('click', function () {
+        applySecondaryMathPreset(btn.getAttribute('data-sr-math-preset'));
+      });
+    });
     if (titleInput) {
       titleInput.addEventListener('input', function () {
         titleEdited = !!titleInput.value.trim();
@@ -4140,6 +4281,8 @@
 
   root.AlloPacketsSymbolRunner = {
     WS_PRINT_FONTS: WS_PRINT_FONTS,
+    SR_SECONDARY_MATH_PRESETS: SR_SECONDARY_MATH_PRESETS,
+    applySecondaryMathPreset: applySecondaryMathPreset,
     getPrintOpts: getPrintOpts,
     buildPrintableRanHtml: buildPrintableRanHtml,
     buildPrintableCardsHtml: buildPrintableCardsHtml,

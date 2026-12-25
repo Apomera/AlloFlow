@@ -395,7 +395,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   }
 
   function wsReducedMotion() {
-    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) { return false; }
   }
 
   // The rising parcel layer inside the atmosphere profile. It owns its own clock so only this
@@ -4922,17 +4928,21 @@ var GEOGRAPHY_PROFILES = {
     if (!canvas || !canvas.getContext) return;
     var logicalWidth = 960;
     var logicalHeight = 500;
+    var fallbackDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
     if (window.StemLab && window.StemLab.setupHiDPI) window.StemLab.setupHiDPI(canvas, logicalWidth, logicalHeight);
     else {
-      canvas.width = logicalWidth;
-      canvas.height = logicalHeight;
+      canvas.width = Math.round(logicalWidth * fallbackDpr);
+      canvas.height = Math.round(logicalHeight * fallbackDpr);
+      canvas._dpr = fallbackDpr;
     }
-    canvas.style.width = '100%';
-    canvas.style.height = 'auto';
+    if (canvas.style) {
+      canvas.style.width = '100%';
+      canvas.style.height = 'auto';
+    }
     var g = canvas.getContext('2d');
-    if (!g) return;
-    var dpr = canvas._dpr || 1;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!g || typeof g.fillRect !== 'function' || typeof g.beginPath !== 'function' || typeof g.stroke !== 'function' || typeof g.arc !== 'function' || typeof g.save !== 'function' || typeof g.restore !== 'function') return;
+    var dpr = Math.max(1, Math.min(2.5, canvas._dpr || fallbackDpr || 1));
+    if (typeof g.setTransform === 'function') g.setTransform(dpr, 0, 0, dpr, 0, 0);
     var W = logicalWidth;
     var H = logicalHeight;
     var current = projectConditions(state, state.simHour);
@@ -6325,12 +6335,144 @@ var GEOGRAPHY_PROFILES = {
     st.textContent = '.ws-map-grid{display:grid;gap:.75rem;padding:.75rem}@media(min-width:640px){.ws-map-grid{gap:1rem;padding:1rem}}@media(min-width:1024px){.ws-map-grid{grid-template-columns:minmax(0,1fr) 285px;align-items:start}}';
     document.head.appendChild(st);
   })();
+  function _wsGetGraphAccess() {
+    return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+  }
+
+  function describeWave12Graph(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var ga = _wsGetGraphAccess();
+    if (cfg.kind === 'sounding') {
+      var prof = atmosphericProfile(cfg);
+      var sPts = prof.levels.map(function (lv) { return { x: lv.altitudeKm, y: lv.parcelTemperature }; });
+      var sBase = 'Vertical atmospheric sounding above ' + prof.station.name + ': surface ' + prof.surface.temperature + ' C, cloud base ' + (prof.cloudBaseWithinProfile ? prof.cloudBaseKm.toFixed(1) + ' km' : 'above 6 km') + ', stability ' + prof.stability.label + '.';
+      var sDesc = (ga && typeof ga.describeGraph === 'function') ? ga.describeGraph(sPts, { name: 'Lifted parcel temperature vs altitude (km)' }) : { text: sBase, points: sPts };
+      var sPlan = (ga && typeof ga.sonifyPlan === 'function') ? ga.sonifyPlan(sPts, {}) : null;
+      return { kind: 'sounding', points: sPts, summary: sBase, description: sBase + (sDesc && sDesc.text ? ' ' + sDesc.text : ''), sonifyPlan: sPlan };
+    }
+    var st = resolvedState(cfg);
+    var fPts = [];
+    for (var hr = 0; hr <= 24; hr += 2) {
+      var cond = projectConditions(st, hr);
+      fPts.push({ x: hr, y: cond.temperature });
+    }
+    var sc = scenarioById(st.scenario);
+    var fBase = sc.name + ' 24-hour baroclinic front temperature profile from T+0h (' + fPts[0].y + ' C) to T+24h (' + fPts[fPts.length - 1].y + ' C).';
+    var fDesc = (ga && typeof ga.describeGraph === 'function') ? ga.describeGraph(fPts, { name: '24-hour front temperature profile (C)' }) : { text: fBase, points: fPts };
+    var fPlan = (ga && typeof ga.sonifyPlan === 'function') ? ga.sonifyPlan(fPts, {}) : null;
+    return { kind: 'front', points: fPts, summary: fBase, description: fBase + (fDesc && fDesc.text ? ' ' + fDesc.text : ''), sonifyPlan: fPlan };
+  }
+
+  function WsGraphAccessBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var pts = Array.isArray(props.points) ? props.points : [];
+    var scopeId = String(props.scopeId || 'front');
+    var openSt = R.useState(false);
+    var descOpen = openSt[0], setDescOpen = openSt[1];
+    var playSt = R.useState(false);
+    var playing = playSt[0], setPlaying = playSt[1];
+    var gaKey = 'ws-ga-' + scopeId;
+
+    R.useEffect(function () {
+      return function () {
+        try {
+          var g = _wsGetGraphAccess();
+          if (g && g.isPlaying && g.isPlaying(gaKey) && g.stop) g.stop();
+        } catch (_e) {}
+      };
+    }, [gaKey]);
+
+    if (pts.length < 2) return null;
+    var ga = _wsGetGraphAccess();
+    var isDark = !!props.dark;
+    var isContrast = !!props.contrast;
+    var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(pts, { name: props.primaryName || 'Atmospheric profile' })
+      : { text: props.summary || '', points: pts };
+    var fullDesc = (props.summary ? props.summary + ' ' : '') + (descObj && descObj.text ? descObj.text : '');
+    var btnStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? (isContrast ? '#ffff00' : '#0284c7') : (isContrast ? '#000000' : (ast && ast.panel ? ast.panel : (isDark ? '#1e293b' : '#ffffff'))),
+        color: on ? (isContrast ? '#000000' : '#ffffff') : (isContrast ? '#ffffff' : (ast && ast.text ? ast.text : (isDark ? '#f8fafc' : '#0f172a'))),
+        border: '1px solid ' + (isContrast ? '#ffff00' : (on ? '#38bdf8' : (ast && ast.border ? ast.border : (isDark ? '#475569' : '#bae6fd'))))
+      };
+    };
+
+    var togglePlay = function () {
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+        else if (props.announce) props.announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(gaKey)) {
+        if (ga.stop) ga.stop();
+        setPlaying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(pts, {});
+      if (plan) {
+        setPlaying(true);
+        var hd = ga.playPlan(plan, { key: gaKey, onEnd: function () { setPlaying(false); } });
+        if (!hd) setPlaying(false);
+      }
+    };
+
+    return el('div', {
+      'data-ws-graph-access': scopeId,
+      style: {
+        marginTop: 8, padding: '8px 10px', borderRadius: 10,
+        border: '1px solid ' + (isContrast ? '#ffff00' : (isDark ? '#334155' : '#bae6fd')),
+        background: isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.75)' : '#f0f9ff'),
+        display: 'flex', flexDirection: 'column', gap: 6
+      }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' } },
+        el('button', {
+          type: 'button',
+          'data-ws-ga-describe': scopeId,
+          'aria-expanded': descOpen ? 'true' : 'false',
+          style: btnStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+            else if (props.announce) props.announce(fullDesc);
+          }
+        }, descOpen ? 'Hide profile summary' : 'Describe profile'),
+        el('button', {
+          type: 'button',
+          'data-ws-ga-sonify': scopeId,
+          'aria-pressed': playing ? 'true' : 'false',
+          style: btnStyle(playing),
+          onClick: togglePlay
+        }, playing ? 'Stop audio' : 'Hear profile')
+      ),
+      descOpen ? el('p', { 'data-ws-ga-summary': scopeId, style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a') } }, fullDesc) : null
+    );
+  }
+
+  try {
+    if (typeof window !== 'undefined') {
+      window.__alloWeatherSystemsPure = Object.freeze(Object.assign({}, window.WeatherSystemsVisuals1129 || {}, {
+        atmosphericProfile: atmosphericProfile,
+        projectConditions: projectConditions,
+        describeWave12Graph: describeWave12Graph
+      }));
+    }
+  } catch (_e) {}
+
   window.StemLab.registerTool('weatherSystems', {
     icon: '\uD83C\uDF26\uFE0F',
     label: 'Weather Systems & Forecasting',
     desc: 'Explore fronts, pressure, humidity, wind, radar, station models, severe-weather hazards, and evidence-based forecasting.',
     color: 'sky',
     category: 'science',
+    themeMode: 'native',
     aliases: ['weather', 'forecast', 'meteorology', 'fronts', 'radar'],
     questHooks: [
       { id: 'inspect_stations', label: 'Inspect three weather stations', icon: '\uD83D\uDCCD', check: function (d) { return Object.keys(d.stationsViewed || {}).length >= 3; }, progress: function (d) { return Object.keys(d.stationsViewed || {}).length + '/3 stations'; } },
@@ -7460,8 +7602,7 @@ var GEOGRAPHY_PROFILES = {
           return;
         }
         var view = geographicCameraView(preset);
-        var reduceMotion = false;
-        try { reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduceMotion = false; }
+        var reduceMotion = wsReducedMotion();
         runtime.map.easeTo({ center: [geographic.longitude, geographic.latitude], zoom: view.zoom, pitch: view.pitch, bearing: view.bearing, duration: reduceMotion ? 0 : 850, essential: false });
         update({ geographicCameraPreset: view.id, geographicAnalysisLens: 'custom', geographicInvestigationPaused: true, geographicViewport: { zoom: view.zoom, pitch: view.pitch, bearing: view.bearing } });
         if (announce) announce(__alloFill(__alloT('stem.weathersystems.sr_geographic_camera_moved_to_analysis_view_is_now_c', 'Geographic camera moved to {value1}. Analysis view is now custom.'), { value1: view.label }));
@@ -7499,8 +7640,7 @@ var GEOGRAPHY_PROFILES = {
         buildingLayerIds.forEach(function (layerId) {
           if (runtime.map.getLayer(layerId)) runtime.map.setLayoutProperty(layerId, 'visibility', buildingsVisible ? 'visible' : 'none');
         });
-        var reduceMotion = false;
-        try { reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduceMotion = false; }
+        var reduceMotion = wsReducedMotion();
         runtime.map.easeTo({ center: [geographic.longitude, geographic.latitude], zoom: view.zoom, pitch: view.pitch, bearing: view.bearing, duration: reduceMotion ? 0 : 850, essential: false });
         var patch = {
           geographicAnalysisLens: lens.id,
@@ -8292,8 +8432,7 @@ function openImmersiveTourStep(stepId) {
       React.useEffect(function () {
         var frame = 0;
         var started = Date.now();
-        var reduce = false;
-        try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
+        var reduce = wsReducedMotion();
         function draw() {
           if (typeof document !== 'undefined' && document.hidden) {
             if (state.motion && !reduce) frame = window.requestAnimationFrame(draw);
@@ -8453,8 +8592,7 @@ function openImmersiveTourStep(stepId) {
         var precipitation = live ? live.precipitation : (model.precipPotential >= 45 ? model.precipPotential / 35 : 0);
         var weatherCode = live ? live.weatherCode : (model.precipType === 'storms' ? 95 : model.precipType === 'snow' ? 73 : model.precipType === 'rain' ? 63 : 2);
         var geography = geographyProfile(d.immersiveGeography, state.scenario);
-        var reduceMotion = false;
-        try { reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduceMotion = false; }
+        var reduceMotion = wsReducedMotion();
         var quality = d.immersiveQuality || 'high';
         var qualityProfiles = {
           performance: { pixelRatio: 1, terrainX: 22, terrainY: 16, cloudPuffs: 4, maxClouds: 10, maxParticles: 720, shadows: false },
@@ -8637,7 +8775,7 @@ function openImmersiveTourStep(stepId) {
             update({ immersiveRenderError: 'WebGL stopped unexpectedly. The Canvas 2D map remains available.' });
           });
         }
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.pixelRatio));
+        renderer.setPixelRatio(Math.max(1, Math.min(2.5, Math.min((typeof window !== 'undefined' && window.devicePixelRatio) || 1, profile.pixelRatio || 2))));
         renderer.setSize(width, height, false);
         if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
         else if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
@@ -13237,6 +13375,24 @@ function openImmersiveTourStep(stepId) {
                 h('span', null, '\uD83D\uDFE9\uD83D\uDFE8\uD83D\uDFE5 Radar: light to intense'),
                 h('span', null, '\uD83C\uDF24\uFE0F Sky and ground colour follow the model: ' + appearance.skyLabel + ' over ' + appearance.groundLabel)
               ),
+              h('div', { className: 'px-3 pb-2' },
+                h(WsGraphAccessBar, {
+                  React: React,
+                  scopeId: 'front-series',
+                  primaryName: scenario.name + ' 24-hour temperature profile (C)',
+                  points: (function () {
+                    var pts = [];
+                    for (var hr = 0; hr <= 24; hr += 2) {
+                      pts.push({ x: hr, y: projectConditions(state, hr).temperature });
+                    }
+                    return pts;
+                  })(),
+                  summary: scenario.name + ' at T+' + state.simHour + 'h: ' + current.temperature + ' C, ' + current.pressure + ' hPa, wind ' + current.windSpeed + ' km/h.',
+                  dark: dark,
+                  contrast: contrast,
+                  announce: announce
+                })
+              ),
               h('div', {
                 className: 'border-t px-3 py-3 ' + (dark ? 'border-slate-700 bg-slate-950/45' : 'border-sky-100 bg-white/70'),
                 role: 'group',
@@ -15219,6 +15375,16 @@ function openImmersiveTourStep(stepId) {
                   h('p', { className: 'flex-1 text-xs leading-relaxed ' + mutedClass, style: { minWidth: '12rem' } }, __alloT('stem.weathersystems.parcel_lift_hint', 'Watch the gap between the parcel and its dew point close as it rises and cools.'))
                 ),
                 parcelLiftShown && parcelLift.done === parcelLift.token && h('p', { className: 'mt-2 text-sm font-bold leading-relaxed', 'data-ws-parcel-summary': true }, parcelLiftText),
+                h(WsGraphAccessBar, {
+                  React: React,
+                  scopeId: 'sounding',
+                  primaryName: 'Atmospheric sounding parcel temperature vs altitude (km)',
+                  points: profile.levels.map(function (lv) { return { x: lv.altitudeKm, y: lv.parcelTemperature }; }),
+                  summary: parcelLiftText,
+                  dark: dark,
+                  contrast: contrast,
+                  announce: announce
+                }),
                 h('div', { className: 'flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold' }, [
                   ['━', 'Surrounding air', airColor], ['┄', 'Rising parcel', parcelColor], ['···', 'Parcel dew point', dewColor]
                 ].map(function (item) { return h('span', { key: item[1] }, h('span', { 'aria-hidden': true, style: { color: item[2], fontSize: '1.2rem' } }, item[0] + ' '), item[1]); }), showingTest && h('span', { className: mutedClass }, '– – Gray: baseline paths')),
@@ -16245,14 +16411,15 @@ function openImmersiveTourStep(stepId) {
                 h('h3', { className: 'mt-1 text-2xl font-black' }, 'Immersive 3D Weather Space'),
                 h('p', { className: 'mt-2 text-sm leading-relaxed text-slate-300' }, geographicMode ? 'Explore the selected location with an open vector map, published administrative labels, hillshade, and 3D elevation. The highlighted site connects the geographic context to the live observation.' : 'A high-fidelity atmospheric digital twin for inspecting air masses, frontal structure, terrain, cloud layers, precipitation, wind vectors, and observation stations. Live observations can drive the scene while the Canvas map remains the evidence-analysis view.')
               ),
-              h('div', { className: 'flex flex-wrap items-center gap-2', 'data-weather-immersive-status-bar': true, role: 'status', 'aria-label': geographicMode ? 'Geographic 3D status' : 'Conceptual 3D status' },
+              h('div', { className: 'flex flex-wrap items-center gap-2', 'data-weather-immersive-status-bar': true, role: 'status', 'aria-labelledby': 'weather-3d-status-label' },
+                h('span', { id: 'weather-3d-status-label', className: 'sr-only' }, geographicMode ? 'Geographic 3D status' : 'Conceptual 3D status'),
                 h('span', { className: 'rounded-full bg-cyan-300 px-3 py-1.5 text-[0.6875rem] font-black text-cyan-950' }, geographicMode ? (d.geographicMapReady ? '\u25CF Geographic layers ready' : '\u25CB Loading geographic layers') : (engineReady ? '\u25CF 3D engine ready' : '\u25CB Loading 3D engine')),
                 h('span', { className: 'rounded-full px-3 py-1.5 text-[0.6875rem] font-black ' + (geographicMode ? 'bg-emerald-300 text-emerald-950' : (xrAvailable ? 'bg-violet-300 text-violet-950' : 'bg-white/10 text-slate-300')) }, geographicMode ? 'Open geographic data' : (xrAvailable ? 'WebXR detected' : 'Desktop 3D available')),
                 h('span', { className: 'rounded-full bg-white/10 px-3 py-1.5 text-[0.6875rem] font-black text-slate-200', 'data-weather-geographic-terrain-capability': geographicMode ? geographicTerrainCapability.code : undefined }, geographicMode ? geographicTerrainCapability.label : (immersiveQuality === 'high' ? 'High fidelity' : immersiveQuality === 'balanced' ? 'Balanced quality' : 'Performance mode')),
-                h('button', { type: 'button', onClick: toggleImmersiveSceneSummary, 'aria-pressed': immersiveSceneSummaryOpen, 'aria-label': immersiveSceneSummaryOpen ? 'Hide text scene summary' : 'Open text scene summary', className: 'min-h-11 rounded-lg border border-sky-300/35 bg-sky-300/10 px-3 py-1.5 text-[0.625rem] font-black text-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200' }, immersiveSceneSummaryOpen ? 'Hide text summary' : 'Text summary'),
-                teacherMode && h('button', { type: 'button', onClick: toggleImmersiveCheckpointRunner, 'aria-pressed': immersiveCheckpointRunnerOpen, 'aria-label': immersiveCheckpointRunnerOpen ? 'Pause guided checkpoint run' : 'Start guided checkpoint run', className: 'min-h-11 rounded-lg border border-emerald-300/35 bg-emerald-300/10 px-3 py-1.5 text-[0.625rem] font-black text-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200' }, immersiveCheckpointRunnerOpen ? 'Pause run' : 'Start guided run'),
-                teacherMode && h('button', { type: 'button', onClick: toggleImmersivePresenterMode, 'aria-pressed': immersivePresenterMode, 'aria-label': immersivePresenterMode ? 'Exit presenter mode' : 'Open presenter mode', className: 'min-h-11 rounded-lg border border-fuchsia-300/35 bg-fuchsia-300/10 px-3 py-1.5 text-[0.625rem] font-black text-fuchsia-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-200' }, immersivePresenterMode ? 'Exit presenter' : 'Presenter mode'),
-                h('button', { type: 'button', onClick: toggleImmersiveStageMode, 'aria-pressed': immersiveStageMode, 'aria-label': immersiveStageMode ? 'Exit 3D stage mode' : 'Enter 3D stage mode', className: 'min-h-11 rounded-lg border border-amber-300/35 bg-amber-300/10 px-3 py-1.5 text-[0.625rem] font-black text-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200' }, immersiveStageMode ? 'Exit stage mode' : 'Enter stage mode')
+                h('button', { type: 'button', onClick: toggleImmersiveSceneSummary, 'aria-pressed': immersiveSceneSummaryOpen, className: 'min-h-11 rounded-lg border border-sky-300/35 bg-sky-300/10 px-3 py-1.5 text-[0.625rem] font-black text-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200' }, immersiveSceneSummaryOpen ? 'Hide text summary' : 'Text summary'),
+                teacherMode && h('button', { type: 'button', onClick: toggleImmersiveCheckpointRunner, 'aria-pressed': immersiveCheckpointRunnerOpen, className: 'min-h-11 rounded-lg border border-emerald-300/35 bg-emerald-300/10 px-3 py-1.5 text-[0.625rem] font-black text-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200' }, immersiveCheckpointRunnerOpen ? 'Pause run' : 'Start guided run'),
+                teacherMode && h('button', { type: 'button', onClick: toggleImmersivePresenterMode, 'aria-pressed': immersivePresenterMode, className: 'min-h-11 rounded-lg border border-fuchsia-300/35 bg-fuchsia-300/10 px-3 py-1.5 text-[0.625rem] font-black text-fuchsia-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fuchsia-200' }, immersivePresenterMode ? 'Exit presenter' : 'Presenter mode'),
+                h('button', { type: 'button', onClick: toggleImmersiveStageMode, 'aria-pressed': immersiveStageMode, className: 'min-h-11 rounded-lg border border-amber-300/35 bg-amber-300/10 px-3 py-1.5 text-[0.625rem] font-black text-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200' }, immersiveStageMode ? 'Exit stage mode' : 'Enter stage mode')
               )
             ),
             h('div', { className: 'grid gap-4 p-3 sm:p-5 ' + (immersiveStageMode ? 'xl:grid-cols-1' : 'xl:grid-cols-[minmax(0,1fr)_380px]'), 'data-weather-immersive-layout': immersiveStageMode ? 'stage' : 'control-rail' },

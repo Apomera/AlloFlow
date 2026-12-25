@@ -8036,7 +8036,7 @@
                   immersiveSettings={immersiveWordSettings} reduceMotion={reduceMotion}
                   ImmersiveWord={ImmersiveWord} onWordClick={handleImmersiveWordClick} supportsAfter={immersiveSupportsAfter} />;
               });
-            })()}</div></div></div>}{renderClozeWordCard()}{interactionMode === 'cloze' && clozeAllSolved && <div className="fixed inset-0 pointer-events-none z-[100] flex items-center justify-center" data-a11y-overlay="nonmodal-status" role="status" aria-live="polite" aria-atomic="true"><ConfettiExplosion /><div className="mt-40 bg-green-100 text-green-800 px-6 py-3 rounded-full font-bold border-4 border-white shadow-xl animate-in motion-reduce:animate-none zoom-in duration-500 motion-reduce:animate-none motion-reduce:transition-none flex items-center gap-2"><Trophy size={24} className="text-yellow-500 fill-current" aria-hidden="true" /> {simplifiedActivityCompleteLabel}</div></div>}<div data-reading-card className={`bg-orange-50 border-l-4 border-orange-400 shadow-sm rounded-r-lg relative ${isZenMode ? 'p-3 sm:p-4' : 'p-3 sm:p-6 lg:p-8'}`}><button type="button" data-reader-skip className="sr-only focus:not-sr-only focus:mb-2 focus:inline-block focus:rounded focus:bg-indigo-700 focus:px-3 focus:py-2 focus:font-bold focus:text-white" onClick={() => { var target = readingStartRef.current || readerSurfaceRef.current?.querySelector('[data-reading-comparison] [data-reading-passage]') || readerSurfaceRef.current?.querySelector('[data-reading-passage]') || readerSurfaceRef.current?.querySelector('[data-reading-comparison]'); if (!target) return; if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1'); target.focus(); try { var reduceMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (_) {} }}>{readerText('simplified.skip_passage', 'Skip reading controls')}</button>{!isZenMode && <div data-reader-metadata className="flex items-center mb-3 flex-wrap gap-2">{(() => {
+            })()}</div></div></div>}{renderClozeWordCard()}{interactionMode === 'cloze' && clozeAllSolved && <div className="fixed inset-0 pointer-events-none z-[100] flex items-center justify-center" data-a11y-overlay="nonmodal-status" role="status" aria-live="polite" aria-atomic="true"><ConfettiExplosion /><div className="mt-40 bg-green-100 text-green-800 px-6 py-3 rounded-full font-bold border-4 border-white shadow-xl animate-in motion-reduce:animate-none zoom-in duration-500 motion-reduce:animate-none motion-reduce:transition-none flex items-center gap-2"><Trophy size={24} className="text-yellow-500 fill-current" aria-hidden="true" /> {simplifiedActivityCompleteLabel}</div></div>}<div data-reading-card className={`bg-orange-50 border-s-4 border-orange-400 shadow-sm rounded-e-lg relative ${isZenMode ? 'p-3 sm:p-4' : 'p-3 sm:p-6 lg:p-8'}`}><button type="button" data-reader-skip className="sr-only focus:not-sr-only focus:mb-2 focus:inline-block focus:rounded focus:bg-indigo-700 focus:px-3 focus:py-2 focus:font-bold focus:text-white" onClick={() => { var target = readingStartRef.current || readerSurfaceRef.current?.querySelector('[data-reading-comparison] [data-reading-passage]') || readerSurfaceRef.current?.querySelector('[data-reading-passage]') || readerSurfaceRef.current?.querySelector('[data-reading-comparison]'); if (!target) return; if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1'); target.focus(); try { var reduceMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' }); } catch (_) {} }}>{readerText('simplified.skip_passage', 'Skip reading controls')}</button>{!isZenMode && <div data-reader-metadata className="flex items-center mb-3 flex-wrap gap-2">{(() => {
             const displayGrade = generatedContent?.config?.grade || gradeLevel;
             const displayLang = generatedContent?.config?.language || leveledTextLanguage;
             const displayInterests = generatedContent?.config?.interests || studentInterests || [];
@@ -8200,9 +8200,66 @@
                 >
                   📄 Reading Copy HTML
                 </button>
+                {isTeacherMode && (
+                  <button
+                    type="button"
+                    data-simplified-open-readalong="true"
+                    onClick={() => {
+                      const rawPassage = typeof simplifiedReadAloudText === 'string' && simplifiedReadAloudText.trim()
+                        ? simplifiedReadAloudText.trim()
+                        : (typeof generatedContent?.data === 'string' ? generatedContent.data.trim() : '');
+                      if (!rawPassage) return;
+                      try { if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(rawPassage).catch(() => {}); } catch (_) {}
+                      const titleVal = String(generatedContent?.title || generatedContent?.config?.topic || 'Adapted Reading').trim().slice(0, 100);
+                      const langVal = String(leveledTextLanguage || 'en').trim().toLowerCase().slice(0, 12) || 'en';
+                      const base = (typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || ''))
+                        ? './packets-read-along.html'
+                        : 'https://alloflow-cdn.pages.dev/packets-read-along.html';
+                      const clipped = rawPassage.length > 3200 ? rawPassage.slice(0, 3200) : rawPassage;
+                      const url = base + '#title=' + encodeURIComponent(titleVal) + '&lang=' + encodeURIComponent(langVal) + '&passage=' + encodeURIComponent(clipped) + '&from=alloflow';
+                      if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+                      if (typeof addToast === 'function') {
+                        addToast(rawPassage.length > 3200
+                          ? 'Opened Offline Read-Along Packet Maker (full passage also copied to clipboard).'
+                          : 'Opened Offline Read-Along Packet Maker pre-loaded with this passage (zero AI, Mailbox Lite ready).', 'info');
+                      }
+                    }}
+                    className="min-h-11 inline-flex items-center gap-2 rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm font-bold text-teal-800 hover:bg-teal-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+                    title="Open zero-AI Offline Read-Along Packet Maker with Syllables, Dictionary, Heart Fast / Piper audio, and Mailbox Lite"
+                  >
+                    Offline Read-Along Packet
+                  </button>
+                )}
+                {isTeacherMode && (
+                  <button
+                    type="button"
+                    data-simplified-open-maze="true"
+                    onClick={() => {
+                      const rawPassage = typeof simplifiedReadAloudText === 'string' && simplifiedReadAloudText.trim()
+                        ? simplifiedReadAloudText.trim()
+                        : (typeof generatedContent?.data === 'string' ? generatedContent.data.trim() : '');
+                      if (!rawPassage) return;
+                      try { if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(rawPassage).catch(() => {}); } catch (_) {}
+                      const titleVal = String(generatedContent?.title || generatedContent?.config?.topic || 'Adapted Reading Maze').trim().slice(0, 80);
+                      const base = (typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || ''))
+                        ? './packets-maze.html'
+                        : 'https://alloflow-cdn.pages.dev/packets-maze.html';
+                      const clipped = rawPassage.length > 3200 ? rawPassage.slice(0, 3200) : rawPassage;
+                      const url = base + '#title=' + encodeURIComponent(titleVal) + '&passage=' + encodeURIComponent(clipped) + '&from=alloflow';
+                      if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+                      if (typeof addToast === 'function') {
+                        addToast('Opened Offline Maze Comprehension Builder pre-loaded with this passage (zero AI).', 'info');
+                      }
+                    }}
+                    className="min-h-11 inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                    title="Open zero-AI Offline Maze Comprehension Packet Maker (3-choice cloze comprehension check & practice)"
+                  >
+                    Offline Maze Check
+                  </button>
+                )}
               </div>
             </div>
-            {isSyllablePrepOpen && isTeacherMode && window.AlloModules?.SyllablePrepPanel && React.createElement(window.AlloModules.SyllablePrepPanel, { text: viewText, language: leveledTextLanguage, sourceText: simplifiedReadAloudText, savedPrep: generatedContent?.syllablePrep, aiFn: syllablePrepAi(), onSave: saveSyllablePrep, onClose: closeSyllablePrep, containFocus: containSimplifiedModalFocus })}{isTeacherMode && !props.isStudentPreview && <section data-teacher-setup hidden={isZenMode} style={{ display: isZenMode ? 'none' : undefined }} className="mt-2 w-full min-w-0 rounded-xl border border-slate-200 bg-white text-start">{renderTeacherSetupToggle()}<div id={readerId('simplified-teacher-setup-panel')} data-teacher-setup-panel hidden={!teacherSetupOpen} style={{ display: teacherSetupOpen ? undefined : 'none' }} onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); closeTeacherSetup(); } }} className="border-t border-slate-200 px-3 pb-3">{instructionalRoleControl}{!protectedOriginal && !isZenMode && <div data-reader-purpose className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3"><p className="text-sm leading-relaxed text-slate-600">{(() => {
+            {isSyllablePrepOpen && isTeacherMode && window.AlloModules?.SyllablePrepPanel && React.createElement(window.AlloModules.SyllablePrepPanel, { text: viewText, language: leveledTextLanguage, sourceText: simplifiedReadAloudText, savedPrep: generatedContent?.syllablePrep, aiFn: syllablePrepAi(), onSave: saveSyllablePrep, onClose: closeSyllablePrep, containFocus: containSimplifiedModalFocus })}{isTeacherMode && !props.isStudentPreview && <section data-teacher-setup hidden={isZenMode} style={{ display: isZenMode ? 'none' : undefined }} className="no-print print:hidden mt-2 w-full min-w-0 rounded-xl border border-slate-200 bg-white text-start">{renderTeacherSetupToggle()}<div id={readerId('simplified-teacher-setup-panel')} data-teacher-setup-panel hidden={!teacherSetupOpen} style={{ display: teacherSetupOpen ? undefined : 'none' }} onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); event.stopPropagation(); closeTeacherSetup(); } }} className="border-t border-slate-200 px-3 pb-3">{instructionalRoleControl}{!protectedOriginal && !isZenMode && <div data-reader-purpose className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3"><p className="text-sm leading-relaxed text-slate-600">{(() => {
               // Split once at the first colon, ASCII or full-width: the Chinese and
               // Japanese packs use "：", which left the goal bold with an empty body.
               const goal = String(_simplifiedSafeT(t, 'simplified.udl_goal', 'UDL Goal: Providing options for comprehension. This text reduces syntax complexity while maintaining the core concepts.')), at = goal.search(/[:：]/);

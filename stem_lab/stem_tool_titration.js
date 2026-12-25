@@ -7401,7 +7401,7 @@ if (!safetyChecked) {
         React.createElement("div", { style: { display:'flex', gap:'8px', justifyContent:'center', marginTop:'16px', animation:'safetyFadeUp 0.5s ease 1s both' } },
           ['\uD83E\uDD7D Goggles', '\uD83E\uDDE4 Gloves', '\uD83E\uDD7C Coat', '\uD83D\uDC5F Shoes'].map(function(label, i) {
             return React.createElement("div", { key:i, style: {
-              padding:'4px 10px', borderRadius:'20px', fontSize:'9px', fontWeight:700, color:'#34d399',
+              padding:'4px 10px', borderRadius:'20px', fontSize: '0.75rem', fontWeight:700, color:'#34d399',
               background:'rgba(16,185,129,0.15)', border:'1px solid rgba(16,185,129,0.3)',
               animation:'safetyFadeUp 0.3s ease ' + (1.2 + i * 0.1) + 's both'
             } }, '\u2714 ' + label);
@@ -7572,7 +7572,7 @@ if (!safetyChecked) {
                 className:'titr-ppe-status', style: { marginTop:'2px', padding:'4px', borderRadius:'6px', textAlign:'center',
                   background:'rgba(16,185,129,0.1)', border:'1px solid rgba(16,185,129,0.2)' }
               },
-                React.createElement("span", { style: { fontSize:'11px', fontWeight:700, color:'#34d399' } }, __alloT('stem.titration.equipped_protected', "\u2714 EQUIPPED \u2014 Protected"))
+                React.createElement("span", { style: { fontSize: '0.75rem', fontWeight:700, color:'#34d399' } }, __alloT('stem.titration.equipped_protected', "\u2714 EQUIPPED \u2014 Protected"))
               )
             );
           })
@@ -7617,24 +7617,24 @@ if (!safetyChecked) {
           className: "rounded-xl p-3 border",
           style: { background:'rgba(56,189,248,0.1)', borderColor:'rgba(56,189,248,0.3)', animation:'safetyFadeUp 0.3s ease' }
         },
-          React.createElement("div", { style: { fontSize:'11px', fontWeight:800, color:'#38bdf8' } }, __alloT('stem.titration.eyewash_station_located_2', "\uD83D\uDEBF Eyewash Station Located!")),
-          React.createElement("div", { style: { fontSize:'10px', color:'rgba(255,255,255,0.6)', marginTop:'4px' } }, __alloT('stem.titration.the_10_second_rule_if_chemicals_splash', "Start flushing immediately. Hold the eyelids open and rinse continuously for at least 15 minutes, alert the teacher, and follow the SDS/local plan; longer flushing or medical evaluation may be required."))
+          React.createElement("div", { style: { fontSize: '0.75rem', fontWeight:800, color:'#38bdf8' } }, __alloT('stem.titration.eyewash_station_located_2', "\uD83D\uDEBF Eyewash Station Located!")),
+          React.createElement("div", { style: { fontSize: '0.75rem', color:'rgba(255,255,255,0.6)', marginTop:'4px' } }, __alloT('stem.titration.the_10_second_rule_if_chemicals_splash', "Start flushing immediately. Hold the eyelids open and rinse continuously for at least 15 minutes, alert the teacher, and follow the SDS/local plan; longer flushing or medical evaluation may be required."))
         ),
         mapTooltip === 'extinguisher' && React.createElement("div", {
           role: "status", "aria-live": "polite",
           className: "rounded-xl p-3 border",
           style: { background:'rgba(249,115,22,0.1)', borderColor:'rgba(249,115,22,0.3)', animation:'safetyFadeUp 0.3s ease' }
         },
-          React.createElement("div", { style: { fontSize:'11px', fontWeight:800, color:'#f97316' } }, __alloT('stem.titration.fire_extinguisher_located_2', "\uD83E\uDDEF Fire Extinguisher Located!")),
-          React.createElement("div", { style: { fontSize:'10px', color:'rgba(255,255,255,0.6)', marginTop:'4px' } }, __alloT('stem.titration.remember_p_a_s_s_pull_the_pin_aim_at_b', "Know the alarm, exit route, and extinguisher location. Warn others and alert the teacher first; students should not fight a fire unless specifically trained and directed under the site fire plan."))
+          React.createElement("div", { style: { fontSize: '0.75rem', fontWeight:800, color:'#f97316' } }, __alloT('stem.titration.fire_extinguisher_located_2', "\uD83E\uDDEF Fire Extinguisher Located!")),
+          React.createElement("div", { style: { fontSize: '0.75rem', color:'rgba(255,255,255,0.6)', marginTop:'4px' } }, __alloT('stem.titration.remember_p_a_s_s_pull_the_pin_aim_at_b', "Know the alarm, exit route, and extinguisher location. Warn others and alert the teacher first; students should not fight a fire unless specifically trained and directed under the site fire plan."))
         ),
         mapTooltip === 'sds' && React.createElement("div", {
           role: "status", "aria-live": "polite",
           className: "rounded-xl p-3 border",
           style: { background:'rgba(167,139,250,0.1)', borderColor:'rgba(167,139,250,0.3)', animation:'safetyFadeUp 0.3s ease' }
         },
-          React.createElement("div", { style: { fontSize:'11px', fontWeight:800, color:'#a78bfa' } }, __alloT('stem.titration.safety_data_sheets_located', "\uD83D\uDCCB Safety Data Sheets Located!")),
-          React.createElement("div", { style: { fontSize:'10px', color:'rgba(255,255,255,0.6)', marginTop:'4px' } }, __alloT('stem.titration.sds_documents_list_all_hazards_require', "SDS documents list ALL hazards, required PPE, first aid procedures, and emergency contacts for every chemical in the lab. Review them BEFORE handling any substance."))
+          React.createElement("div", { style: { fontSize: '0.75rem', fontWeight:800, color:'#a78bfa' } }, __alloT('stem.titration.safety_data_sheets_located', "\uD83D\uDCCB Safety Data Sheets Located!")),
+          React.createElement("div", { style: { fontSize: '0.75rem', color:'rgba(255,255,255,0.6)', marginTop:'4px' } }, __alloT('stem.titration.sds_documents_list_all_hazards_require', "SDS documents list ALL hazards, required PPE, first aid procedures, and emergency contacts for every chemical in the lab. Review them BEFORE handling any substance."))
         ),
 
         // Map complete celebration
@@ -7675,7 +7675,7 @@ if (!safetyChecked) {
       },
         React.createElement("div", { className: "text-center mb-2" },
           React.createElement("div", { style: { fontSize:'14px', fontWeight:900, color:'#f87171', letterSpacing:'2px', textTransform:'uppercase' } }, __alloT('stem.titration.chemical_hazard_briefing', "SDS Chemical Hazard Briefing")),
-          React.createElement("p", { style: { fontSize:'11px', color:'rgba(226,232,240,0.88)', marginTop:'4px' } }, __alloT('stem.titration.review_every_chemical_you_will_handle_', "Review EVERY chemical you will handle today. Tap each card to acknowledge you understand the hazards."))
+          React.createElement("p", { style: { fontSize: '0.75rem', color:'rgba(226,232,240,0.88)', marginTop:'4px' } }, __alloT('stem.titration.review_every_chemical_you_will_handle_', "Review EVERY chemical you will handle today. Tap each card to acknowledge you understand the hazards."))
         ),
 
         // Chemical cards
@@ -7739,7 +7739,7 @@ if (!safetyChecked) {
         React.createElement("div", { className: "text-center mb-2" },
           React.createElement("div", { style: { fontSize:'14px', fontWeight:900, color:'#f97316', letterSpacing:'2px', textTransform:'uppercase',
             animation: drillActive && drillTimeLeft <= 5 ? 'safetyTimerWarn 0.5s ease infinite' : 'none' } }, __alloT('stem.titration.emergency_response_drill', "\uD83D\uDEA8 Emergency Response Drill")),
-          React.createElement("p", { style: { fontSize:'11px', color:'rgba(226,232,240,0.88)', marginTop:'4px' } },
+          React.createElement("p", { style: { fontSize: '0.75rem', color:'rgba(226,232,240,0.88)', marginTop:'4px' } },
             drillResult ? "Drill complete \u2014 review the outcome below." :
             drillActive ? "Choose the safest first action. Pause or add time whenever you need it." :
             "Practice the first response at your own pace. The optional timer can be paused or extended at any time.")
@@ -7818,7 +7818,7 @@ if (!safetyChecked) {
               React.createElement("h4", { style: { fontSize:'14px', fontWeight:900, color:'#fca5a5',
                 animation: drillActive && !drillResult && drillScenario.urgency === 'critical' ? 'safetyFireGlow 1s ease infinite' : 'none' } }, drillScenario.title),
               React.createElement("span", {
-                style: { fontSize:'9px', fontWeight:700, padding:'2px 8px', borderRadius:'4px', textTransform:'uppercase',
+                style: { fontSize: '0.75rem', fontWeight:700, padding:'2px 8px', borderRadius:'4px', textTransform:'uppercase',
                   // White on amber-600 is 3.2:1; amber-700 gives the 9 px badge 5:1.
                   background: drillScenario.urgency === 'critical' ? '#dc2626' : '#b45309', color:'white' }
               }, drillScenario.urgency + " URGENCY")
@@ -7854,7 +7854,7 @@ if (!safetyChecked) {
                 style: Object.assign({ cursor: showResult ? 'default' : 'pointer' }, bgStyle)
               },
                 React.createElement("span", { style: { fontSize:'16px', shrink:0 } }, opt.icon),
-                React.createElement("span", { style: { fontSize:'11px', fontWeight:600, color:'rgba(255,255,255,0.8)' } }, opt.label)
+                React.createElement("span", { style: { fontSize: '0.75rem', fontWeight:600, color:'rgba(255,255,255,0.8)' } }, opt.label)
               );
             })
           ),
@@ -7883,16 +7883,16 @@ if (!safetyChecked) {
                 isTimeout ? "\u23F0 Practice time ended. Review the protocol and try again when ready." :
                 "\u274C Review this response against the protocol-first action."
               ),
-              !isTimeout && selected && React.createElement("p", { style: { fontSize:'11px', color:'rgba(255,255,255,0.6)', lineHeight:'1.5' } }, selected.feedback),
-              isTimeout && React.createElement("p", { style: { fontSize:'11px', color:'rgba(255,255,255,0.6)', lineHeight:'1.5' } },
+              !isTimeout && selected && React.createElement("p", { style: { fontSize: '0.75rem', color:'rgba(255,255,255,0.6)', lineHeight:'1.5' } }, selected.feedback),
+              isTimeout && React.createElement("p", { style: { fontSize: '0.75rem', color:'rgba(255,255,255,0.6)', lineHeight:'1.5' } },
                 "The correct response was: " + (correctOpt ? correctOpt.label : '(no correct option defined)')),
               !isCorrect && correctOpt && React.createElement("div", {
                 style: { marginTop:'8px', padding:'8px', borderRadius:'8px', background:'rgba(16,185,129,0.1)', border:'1px solid rgba(16,185,129,0.3)' }
               },
-                React.createElement("div", { style: { fontSize:'10px', fontWeight:800, color:'#34d399', marginBottom:'4px' } }, __alloT('stem.titration.correct_response', "\u2705 Correct response:")),
-                React.createElement("div", { style: { fontSize:'10px', color:'rgba(255,255,255,0.6)' } },
+                React.createElement("div", { style: { fontSize: '0.75rem', fontWeight:800, color:'#34d399', marginBottom:'4px' } }, __alloT('stem.titration.correct_response', "\u2705 Correct response:")),
+                React.createElement("div", { style: { fontSize: '0.75rem', color:'rgba(255,255,255,0.6)' } },
                   correctOpt.label),
-                React.createElement("div", { style: { fontSize:'10px', color:'rgba(255,255,255,0.5)', marginTop:'4px' } },
+                React.createElement("div", { style: { fontSize: '0.75rem', color:'rgba(255,255,255,0.5)', marginTop:'4px' } },
                   correctOpt.feedback)
               )
             );
@@ -8548,7 +8548,7 @@ return React.createElement("div", {
 
           return React.createElement("div", { key: ml, style: { position: 'absolute', left: '0px', top: yPos + 'px', display: 'flex', alignItems: 'center', gap: '2px' } },
 
-            React.createElement("span", { style: { fontSize: '11px', color: major ? '#cbd5e1' : 'transparent', width: '18px', textAlign: 'right', fontFamily: 'monospace' }, "aria-hidden": !major }, major ? ml : ''),
+            React.createElement("span", { style: { fontSize: '0.75rem', color: major ? '#cbd5e1' : 'transparent', width: '18px', textAlign: 'right', fontFamily: 'monospace' }, "aria-hidden": !major }, major ? ml : ''),
 
             React.createElement("div", { style: { width: major ? '7px' : '4px', height: '1px', background: major ? '#94a3b8' : '#475569' } })
 

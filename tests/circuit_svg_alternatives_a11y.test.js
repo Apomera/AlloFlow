@@ -94,7 +94,10 @@ describe('Circuit Lab SVG alternatives', () => {
             : undefined);
         expect(labelText).toContain('connections list');
       }
-      const interactive = construction || source.slice(label.start, label.end).includes("'Interactive ' + mode");
+      const labelSource = source.slice(label.start, label.end);
+      const interactive = construction
+        || labelSource.includes("'Interactive ' + mode")
+        || (labelSource.includes("'stem.circuit.a11y_schematic_aria'") && labelSource.includes('Interactive {mode}'));
       expect(property('role')?.value).toBe(interactive ? 'group' : 'img');
     }
     expect(informativeCount).toBeGreaterThanOrEqual(20);

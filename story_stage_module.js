@@ -31,32 +31,52 @@
     if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || document.getElementById('litlab-a11y-styles')) return;
     var style = document.createElement('style');
     style.id = 'litlab-a11y-styles';
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]'];
+    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]'];
+    var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + suf; }).join(', '); };
     style.textContent = [
       '.litlab-dialog :where(button,input,select,textarea,a,summary,[role="button"],[role="tab"]){touch-action:manipulation}',
-      '.litlab-dialog button,.litlab-dialog input,.litlab-dialog select,.litlab-dialog textarea{min-height:24px}',
-      '.litlab-dialog button{min-width:24px}',
+      ':where(.litlab-dialog button,.litlab-dialog input,.litlab-dialog select,.litlab-dialog textarea){min-height:24px}',
+      ':where(.litlab-dialog button){min-width:24px}',
       '.litlab-dialog,.litlab-dialog *{box-sizing:border-box}',
       '.litlab-dialog{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1e293b}',
-      '.litlab-dialog button,.litlab-dialog select,.litlab-dialog input{min-height:40px}',
+      ':where(.litlab-dialog button,.litlab-dialog select,.litlab-dialog input){min-height:40px}',
       '.litlab-dialog button:disabled{cursor:not-allowed}',
       '.litlab-dialog textarea{background:#fff;color:#1e293b}',
       '.litlab-dialog h3,.litlab-dialog h4{line-height:1.3}',
       '.litlab-header{gap:12px;flex-shrink:0}.litlab-header>div{min-width:0}.litlab-header h2,.litlab-header p{overflow-wrap:anywhere}',
       '.litlab-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:0;padding:16px 24px;border-bottom:1px solid #e8e3f1;background:#fff;gap:12px;flex-shrink:0}',
-      '.litlab-step{display:flex;gap:9px;align-items:center;font-size:12px;font-weight:650;color:#64748b;min-width:0}',
-      '.litlab-step-number{display:grid;place-items:center;flex-shrink:0;width:28px;height:28px;border:1px solid #d7d1e4;border-radius:50%;font-size:12px;background:#faf9fc}',
+      '.litlab-step{display:flex;gap:9px;align-items:center;font-size:0.75rem;font-weight:650;color:#64748b;min-width:0}',
+      '.litlab-step-number{display:grid;place-items:center;flex-shrink:0;width:28px;height:28px;border:1px solid #d7d1e4;border-radius:50%;font-size:0.75rem;background:#faf9fc}',
       '.litlab-step[aria-current="step"]{color:#6d28d9}.litlab-step[aria-current="step"] .litlab-step-number{background:#6d28d9;border-color:#6d28d9;color:#fff}',
       '.litlab-step[data-complete="true"] .litlab-step-number{background:#ede9fe;border-color:#ddd6fe;color:#6d28d9}',
-      '.theme-contrast .litlab-dialog,.theme-contrast .litlab-steps,.theme-contrast .litlab-step-number{background:#000!important;background-image:none!important;color:#ffff00!important;border-color:#ffff00!important}',
-      '.theme-contrast .litlab-dialog :is(h1,h2,h3,h4,p,span,label,li,div):not(button):not(button *){color:#ffff00!important}',
       '.litlab-mode-picker{padding:5px;border:1px solid #ddd6ed;background:#f0edf6;border-radius:14px}.litlab-mode-picker button{flex:1}',
-      '.litlab-story-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#64748b;margin-top:10px;line-height:1.5}',
+      '.litlab-story-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.75rem;color:#64748b;margin-top:10px;line-height:1.5}',
       '.litlab-options{flex-wrap:wrap}.litlab-options>button{min-width:64px}.litlab-options>label{width:100%}',
       '.litlab-performer{flex-wrap:wrap}.litlab-performer select{max-width:100%}',
-      '@media(max-width:600px){.litlab-dialog{max-height:96dvh!important;border-radius:16px!important}.litlab-header{padding:14px!important}.litlab-body{padding:16px!important}.litlab-steps{padding:12px;gap:6px}.litlab-step{flex-direction:column;gap:5px;text-align:center;font-size:11px}.litlab-performer{padding:10px!important;gap:6px!important}.litlab-performer>span{width:100%;text-align:center}.litlab-voice-grid{grid-template-columns:minmax(0,1fr)!important}}',
+      '@media(max-width:600px){.litlab-dialog{max-height:96dvh!important;border-radius:16px!important}.litlab-header{padding:14px!important}.litlab-body{padding:16px!important}.litlab-steps{padding:12px;gap:6px}.litlab-step{flex-direction:column;gap:5px;text-align:center;font-size:0.75rem}.litlab-performer{padding:10px!important;gap:6px!important}.litlab-performer>span{width:100%;text-align:center}.litlab-voice-grid{grid-template-columns:minmax(0,1fr)!important}}',
       '.litlab-dialog :where(button,input,select,textarea,[tabindex],summary):focus-visible{outline:3px solid #0f172a;outline-offset:3px;box-shadow:0 0 0 2px #fff}',
-      '@media (forced-colors:active){.litlab-dialog :where(button,input,select,textarea,[tabindex]):focus-visible{outline-color:Highlight;box-shadow:none}}',
-      '@media (prefers-reduced-motion:reduce){.litlab-dialog,.litlab-dialog *,.litlab-dialog *::before,.litlab-dialog *::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}'
+      '@media (forced-colors:active){.litlab-dialog,.litlab-steps,.litlab-mode-picker{background:Canvas!important;color:CanvasText!important;border:2px solid CanvasText!important}.litlab-dialog :where(button,input,select,textarea){background:ButtonFace!important;color:ButtonText!important;border:2px solid ButtonText!important}.litlab-step[aria-current="step"] .litlab-step-number,.litlab-dialog button[aria-pressed="true"]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border-color:Highlight!important}.litlab-dialog :where(button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid Highlight!important;box-shadow:none}}',
+      '@media (prefers-reduced-motion:reduce){.litlab-dialog,.litlab-dialog *,.litlab-dialog *::before,.litlab-dialog *::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}',
+      '@media print{[data-litlab-backdrop="true"],.litlab-dialog{display:none!important}}',
+      '@media screen{',
+      RT + ' .litlab-dialog{background:var(--allo-rt-surface,#faf5eb)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#cbd5e1)!important}',
+      RT + ' .litlab-steps,' + RT + ' .litlab-mode-picker,' + RT + ' .litlab-dialog :where(div,section,article)[style*="background"]{background:var(--allo-rt-surface-raised,#fffdf8)!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#cbd5e1)!important}',
+      RT + ' .litlab-dialog :where(h2,h3,h4,p,span,label,li,div):not(.litlab-header):not(.litlab-header *):not(button):not(button *){color:var(--allo-rt-fg,#1f2937)!important}',
+      RT + ' .litlab-dialog :where(input,select,textarea){background:var(--allo-rt-control,var(--allo-rt-surface-raised,#fffdf8))!important;color:var(--allo-rt-fg,#1f2937)!important;border-color:var(--allo-rt-border,#94a3b8)!important}',
+      on(DARK, '.litlab-dialog') + '{background:#0f172a!important;color:#f1f5f9!important;border-color:#475569!important;color-scheme:dark}',
+      on(DARK, '.litlab-steps') + ',' + on(DARK, '.litlab-mode-picker') + ',' + on(DARK, '.litlab-dialog :where(div,section,article)[style*="background"]:not(.litlab-header)') + '{background:#1e293b!important;color:#f1f5f9!important;border-color:#475569!important}',
+      on(DARK, '.litlab-step-number') + '{background:#0f172a!important;border-color:#64748b!important;color:#e2e8f0!important}',
+      on(DARK, '.litlab-dialog :where(h2,h3,h4,p,span,label,li,div):not(.litlab-header):not(.litlab-header *):not(button):not(button *)') + '{color:#f1f5f9!important}',
+      on(DARK, '.litlab-dialog :where(input,select,textarea)') + '{background:#020617!important;color:#f8fafc!important;border-color:#64748b!important}',
+      on(DARK, '.litlab-dialog button:not([style*="#6d28d9"]):not([style*="#7c3aed"])') + '{background:#1e293b!important;color:#f8fafc!important;border-color:#64748b!important}',
+      on(HC, '.litlab-dialog') + ',' + on(HC, '.litlab-steps') + ',' + on(HC, '.litlab-step-number') + ',' + on(HC, '.litlab-mode-picker') + '{background:#000!important;background-image:none!important;color:#ffff00!important;border-color:#ffff00!important;color-scheme:dark}',
+      on(HC, '.litlab-dialog :is(h1,h2,h3,h4,p,span,label,li,div):not(button):not(button *)') + '{color:#ffff00!important}',
+      on(HC, '.litlab-dialog :where(input,select,textarea)') + '{background:#000!important;color:#ffffff!important;border:2px solid #ffff00!important}',
+      on(HC, '.litlab-dialog button') + '{background:#000!important;color:#ffff00!important;border:2px solid #ffff00!important}',
+      on(HC, '.litlab-dialog :focus-visible') + '{outline:3px solid #ffff00!important;outline-offset:2px!important;box-shadow:none!important}',
+      '}'
     ].join('');
     document.head.appendChild(style);
   })();
@@ -158,6 +178,7 @@
 
     return e('div', {
       role: 'presentation',
+      'data-litlab-backdrop': 'true',
       style: { position: 'fixed', inset: 0, zIndex: 71, background: 'rgba(15,23,42,0.68)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' },
       onMouseDown: function (event) { if (event.target === event.currentTarget) props.onCancel(); }
     },
@@ -2211,6 +2232,7 @@
 
     return e('div', {
       role: 'presentation',
+      'data-litlab-backdrop': 'true',
       style: S.modal,
       onClick: function (ev) { if (ev.target === ev.currentTarget) onClose(); }
     },
@@ -2283,23 +2305,23 @@
           phase === 'input' && e('div', { style: { maxWidth: '700px', margin: '0 auto' } },
             // Codename bar
             e('div', { className: 'litlab-performer', style: { display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'center', marginBottom: '16px', padding: '8px 16px', background: LIGHT_PURPLE, borderRadius: '12px', border: '1px solid #c4b5fd' } },
-              e('span', { style: { fontSize: '11px', fontWeight: 700, color: PURPLE } }, tr('🎭 Performer:')),
+              e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: PURPLE } }, tr('🎭 Performer:')),
               e('select', { value: performerName.split(' ')[0] || '', onChange: function (ev) {
                 var animal = performerName.split(' ').slice(1).join(' ') || CN_ANI[0];
                 setPerformerName(ev.target.value ? ev.target.value + ' ' + animal : animal);
-              }, style: { fontSize: '11px', padding: '3px 6px', borderRadius: '6px', border: '1px solid #c4b5fd', color: PURPLE, fontWeight: 600 }, 'aria-label': tr('Codename adjective') },
+              }, style: { fontSize: '0.75rem', padding: '3px 6px', borderRadius: '6px', border: '1px solid #c4b5fd', color: PURPLE, fontWeight: 600 }, 'aria-label': tr('Codename adjective') },
                 e('option', { value: '' }, tr('— Adjective —')),
                 CN_ADJ.map(function (a) { return e('option', { key: a, value: a }, a); })
               ),
               e('select', { value: performerName.split(' ').slice(1).join(' ') || '', onChange: function (ev) {
                 var adj = performerName.split(' ')[0] || CN_ADJ[0];
                 setPerformerName(ev.target.value ? adj + ' ' + ev.target.value : adj);
-              }, style: { fontSize: '11px', padding: '3px 6px', borderRadius: '6px', border: '1px solid #c4b5fd', color: PURPLE, fontWeight: 600 }, 'aria-label': tr('Codename animal') },
+              }, style: { fontSize: '0.75rem', padding: '3px 6px', borderRadius: '6px', border: '1px solid #c4b5fd', color: PURPLE, fontWeight: 600 }, 'aria-label': tr('Codename animal') },
                 e('option', { value: '' }, tr('— Animal —')),
                 CN_ANI.map(function (a) { return e('option', { key: a, value: a }, a); })
               ),
               e('button', { type: 'button', onClick: function () { setPerformerName(CN_ADJ[Math.floor(Math.random() * CN_ADJ.length)] + ' ' + CN_ANI[Math.floor(Math.random() * CN_ANI.length)]); },
-                style: { fontSize: '11px', background: '#fff', border: '1px solid #94a3b8', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' }, 'aria-label': tr('Randomize codename') }, '🎲')
+                style: { fontSize: '0.75rem', background: '#fff', border: '1px solid #94a3b8', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' }, 'aria-label': tr('Randomize codename') }, '🎲')
             ),
             e('div', { style: { textAlign: 'center', marginBottom: '24px' } },
               e('h3', { style: { fontSize: '22px', fontWeight: 800, color: '#1e293b' } }, tr('🎭 Create Your Performance')),
@@ -2308,7 +2330,7 @@
 
             // ── Assignment prompt banner (visible to students when teacher set a prompt) ──
             teacherPrompt && !onSaveConfig && e('div', { role: 'note', 'aria-label': tr('Assignment prompt from teacher'), style: { background: '#fffbeb', border: '2px solid #fde68a', borderRadius: '12px', padding: '12px 14px', marginBottom: '16px' } },
-              e('div', { style: { fontSize: '11px', fontWeight: 800, color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, tr('📋 Assignment')),
+              e('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, tr('📋 Assignment')),
               e('p', { style: { fontSize: '13px', color: '#78350f', margin: 0, lineHeight: 1.6 } }, teacherPrompt)
             ),
 
@@ -2316,12 +2338,12 @@
             onSaveConfig && e('div', { role: 'region', 'aria-label': tr('Teacher Assignment Builder'), style: { background: '#eff6ff', border: '2px solid #bfdbfe', borderRadius: '12px', padding: '14px', marginBottom: '16px' } },
               e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '6px' } },
                 e('h4', { style: { fontSize: '13px', fontWeight: 800, color: '#1e40af', margin: 0 } }, tr('🧑‍🏫 Teacher Assignment Builder')),
-                e('span', { style: { fontSize: '10px', color: '#1e40af', background: '#dbeafe', padding: '2px 8px', borderRadius: '999px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } }, tr('Teacher mode'))
+                e('span', { style: { fontSize: '0.75rem', color: '#1e40af', background: '#dbeafe', padding: '2px 8px', borderRadius: '999px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' } }, tr('Teacher mode'))
               ),
-              e('p', { style: { fontSize: '11px', color: '#1e3a8a', margin: '0 0 10px', lineHeight: 1.5 } },
+              e('p', { style: { fontSize: '0.75rem', color: '#1e3a8a', margin: '0 0 10px', lineHeight: 1.5 } },
                 tr('Paste or generate the source text below, give it a title, and add a focus prompt. Save it as an assignment so students can load it from My Resources.')
               ),
-              e('label', { htmlFor: 'll-teacher-prompt', style: { display: 'block', fontSize: '11px', fontWeight: 700, color: '#1e40af', marginBottom: '4px' } }, tr('Performance focus / instructions for students')),
+              e('label', { htmlFor: 'll-teacher-prompt', style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#1e40af', marginBottom: '4px' } }, tr('Performance focus / instructions for students')),
               e('textarea', {
                 id: 'll-teacher-prompt',
                 value: teacherPrompt,
@@ -2474,10 +2496,10 @@
               e('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: '6px', marginBottom: '12px' } },
                 GENRES.map(function (g) {
                   return e('button', { type: 'button', key: g.id, 'aria-pressed': genGenre === g.id, onClick: function () { setGenGenre(g.id); },
-                    style: { padding: '8px', borderRadius: '10px', border: '2px solid ' + (genGenre === g.id ? PURPLE : '#e5e7eb'), background: genGenre === g.id ? LIGHT_PURPLE : '#fff', cursor: 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px', borderRadius: '10px', border: '2px solid ' + (genGenre === g.id ? PURPLE : '#e5e7eb'), background: genGenre === g.id ? LIGHT_PURPLE : '#fff', cursor: 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   },
                     e('div', { style: { fontWeight: 700, color: genGenre === g.id ? PURPLE : '#374151' } }, g.icon + ' ' + tr(g.label)),
-                    e('div', { style: { color: '#64748b', fontSize: '10px' } }, tr(g.desc))
+                    e('div', { style: { color: '#64748b', fontSize: '0.75rem' } }, tr(g.desc))
                   );
                 })
               ),
@@ -2510,10 +2532,10 @@
                 LENGTH_OPTIONS.map(function (lo) {
                   return e('button', { type: 'button', key: lo.id, 'aria-pressed': genLength === lo.id, onClick: function () { setGenLength(lo.id); },
                     'aria-label': tr(lo.label) + ' story' + (lo.words ? ': ' + lo.words + ' words' : ''),
-                    style: { flex: 1, padding: '6px 10px', borderRadius: '10px', border: '2px solid ' + (genLength === lo.id ? PURPLE : '#e5e7eb'), background: genLength === lo.id ? LIGHT_PURPLE : '#fff', cursor: 'pointer', textAlign: 'center', fontSize: '11px' }
+                    style: { flex: 1, padding: '6px 10px', borderRadius: '10px', border: '2px solid ' + (genLength === lo.id ? PURPLE : '#e5e7eb'), background: genLength === lo.id ? LIGHT_PURPLE : '#fff', cursor: 'pointer', textAlign: 'center', fontSize: '0.75rem' }
                   },
                     e('div', { style: { fontWeight: 700, color: genLength === lo.id ? PURPLE : '#374151' } }, tr(lo.label)),
-                    e('div', { style: { color: '#64748b', fontSize: '9px' } }, lo.words ? lo.words + ' words' : tr('You choose'))
+                    e('div', { style: { color: '#64748b', fontSize: '0.75rem' } }, lo.words ? lo.words + ' words' : tr('You choose'))
                   );
                 })
               ),
@@ -2543,7 +2565,7 @@
                     style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', background: '#fff', border: '1px solid #e5e7eb', borderRadius: '8px', cursor: 'pointer', textAlign: 'left', fontSize: '12px' }
                   },
                     e('span', { style: { fontWeight: 600, color: '#1e293b' } }, s.title),
-                    e('span', { style: { color: '#64748b', fontSize: '10px' } }, new Date(s.savedAt).toLocaleDateString())
+                    e('span', { style: { color: '#64748b', fontSize: '0.75rem' } }, new Date(s.savedAt).toLocaleDateString())
                   );
                 })
               )
@@ -2565,10 +2587,10 @@
                       : e('div', { style: { width: '48px', height: '48px', borderRadius: '50%', background: ch.color || '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', color: '#fff', fontWeight: 800 } }, ch.name.charAt(0)),
                     e('div', { style: { flex: 1 } },
                       e('div', { style: { fontWeight: 800, fontSize: '14px', color: '#1e293b' } }, ch.name),
-                      e('div', { style: { fontSize: '11px', color: '#475569' } }, ch.description || '')
+                      e('div', { style: { fontSize: '0.75rem', color: '#475569' } }, ch.description || '')
                     ),
                     canImgAi && !ch.portrait && e('button', { type: 'button', onClick: function () { generatePortrait(ch.id); },
-                      style: { fontSize: '10px', background: '#f1f5f9', border: '1px solid #94a3b8', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' },
+                      style: { fontSize: '0.75rem', background: '#f1f5f9', border: '1px solid #94a3b8', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' },
                       'aria-label': tr('Generate portrait') }, '🎨')
                   ),
                   e('select', { value: ch.voice || '',
@@ -2608,13 +2630,13 @@
                 ? e('button', { type: 'button', onClick: resumePlayback, style: S.btn('#15803d', '#fff', false) }, tr('▶ Resume'))
                 : e('button', { type: 'button', onClick: pausePlayback, style: S.btn('#92400e', '#fff', false) }, tr('⏸ Pause'))),
               isPlaying && e('button', { type: 'button', onClick: stopPlayback, 'aria-label': tr('Stop playback'), style: S.btn('#b91c1c', '#fff', false) }, tr('⏹ Stop')),
-              e('div', { style: { display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', color: '#475569' } },
+              e('div', { style: { display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: '#475569' } },
                 e('span', null, tr('Speed:')),
                 [0.75, 1, 1.25, 1.5].map(function (spd) {
                   return e('button', { type: 'button', key: spd, disabled: isPlaying, onClick: function () { setPlaybackSpeed(spd); },
                     'aria-pressed': playbackSpeed === spd ? 'true' : 'false',
                     'aria-label': 'Playback speed ' + spd + ' times',
-                    style: { padding: '3px 8px', borderRadius: '6px', border: '1px solid ' + (playbackSpeed === spd ? PURPLE : '#d1d5db'), background: playbackSpeed === spd ? LIGHT_PURPLE : '#fff', color: playbackSpeed === spd ? PURPLE : '#475569', fontWeight: 600, fontSize: '11px', cursor: 'pointer' }
+                    style: { padding: '3px 8px', borderRadius: '6px', border: '1px solid ' + (playbackSpeed === spd ? PURPLE : '#d1d5db'), background: playbackSpeed === spd ? LIGHT_PURPLE : '#fff', color: playbackSpeed === spd ? PURPLE : '#475569', fontWeight: 600, fontSize: '0.75rem', cursor: 'pointer' }
                   }, spd + 'x');
                 })
               ),
@@ -2628,12 +2650,12 @@
                 },
                 'aria-pressed': largeText ? 'true' : 'false',
                 'aria-label': largeText ? tr('Turn off reading-friendly text') : tr('Turn on reading-friendly text (larger, sans-serif, more spacing)'),
-                style: { padding: '4px 10px', borderRadius: '6px', border: '1px solid ' + (largeText ? PURPLE : '#d1d5db'), background: largeText ? LIGHT_PURPLE : '#fff', color: largeText ? PURPLE : '#475569', fontWeight: 600, fontSize: '11px', cursor: 'pointer' }
+                style: { padding: '4px 10px', borderRadius: '6px', border: '1px solid ' + (largeText ? PURPLE : '#d1d5db'), background: largeText ? LIGHT_PURPLE : '#fff', color: largeText ? PURPLE : '#475569', fontWeight: 600, fontSize: '0.75rem', cursor: 'pointer' }
               }, '🔠 ' + (largeText ? 'Reading mode on' : tr('Reading mode'))),
-              e('div', { style: { marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '6px' } },
-                e('span', { style: { fontSize: '11px', color: '#475569' } }, tr('My Role:')),
+              e('div', { style: { marginInlineStart: 'auto', display: 'flex', alignItems: 'center', gap: '6px' } },
+                e('span', { style: { fontSize: '0.75rem', color: '#475569' } }, tr('My Role:')),
                 e('select', { disabled: isPlaying, value: myRole || '', onChange: function (ev) { setMyRole(ev.target.value || null); },
-                  style: { fontSize: '11px', padding: '4px 8px', borderRadius: '6px', border: '1px solid #94a3b8' },
+                  style: { fontSize: '0.75rem', padding: '4px 8px', borderRadius: '6px', border: '1px solid #94a3b8' },
                   'aria-label': tr('Select your character role')
                 },
                   e('option', { value: '' }, tr('Audience (listen only)')),
@@ -2672,7 +2694,7 @@
               canImgEditAi && e('button', { type: 'button', onClick: requestSceneImageRefinement, disabled: sceneImageLoading,
                 'aria-busy': sceneImageLoading ? 'true' : 'false',
                 'aria-label': sceneImageLoading ? 'Refining cover, please wait' : tr('Refine cover image with a custom instruction'),
-                style: { fontSize: '11px', color: '#475569', background: 'none', border: '1px dashed #d1d5db', borderRadius: '8px', padding: '4px 10px', cursor: sceneImageLoading ? 'wait' : 'pointer' }
+                style: { fontSize: '0.75rem', color: '#475569', background: 'none', border: '1px dashed #d1d5db', borderRadius: '8px', padding: '4px 10px', cursor: sceneImageLoading ? 'wait' : 'pointer' }
               }, sceneImageLoading ? '⏳ Refining…' : tr('✨ Refine Cover'))
             ),
             // Page illustration
@@ -2681,13 +2703,13 @@
               canImgEditAi && e('button', { type: 'button', onClick: function (event) { requestPageImageRefinement(currentPage, event); }, disabled: pageImgLoading[currentPage],
                 'aria-busy': pageImgLoading[currentPage] ? 'true' : 'false',
                 'aria-label': pageImgLoading[currentPage] ? 'Refining illustration, please wait' : tr('Refine this page illustration with a custom instruction'),
-                style: { position: 'absolute', top: '6px', right: '6px', fontSize: '11px', color: '#374151', background: 'rgba(255,255,255,0.92)', border: '1px solid #94a3b8', borderRadius: '8px', padding: '4px 10px', cursor: pageImgLoading[currentPage] ? 'wait' : 'pointer', fontWeight: 700 }
+                style: { position: 'absolute', top: '6px', right: '6px', fontSize: '0.75rem', color: '#374151', background: 'rgba(255,255,255,0.92)', border: '1px solid #94a3b8', borderRadius: '8px', padding: '4px 10px', cursor: pageImgLoading[currentPage] ? 'wait' : 'pointer', fontWeight: 700 }
               }, pageImgLoading[currentPage] ? '⏳' : '✨ Refine')
             ),
             !pageImages[currentPage] && canImgAi && e('button', { type: 'button', onClick: function () { generatePageImage(currentPage); }, disabled: pageImgLoading[currentPage],
               'aria-busy': pageImgLoading[currentPage] ? 'true' : 'false',
               'aria-label': pageImgLoading[currentPage] ? 'Generating illustration, please wait' : tr('Illustrate this page with AI'),
-              style: { fontSize: '11px', color: '#475569', background: 'none', border: '1px dashed #d1d5db', borderRadius: '8px', padding: '6px 12px', cursor: pageImgLoading[currentPage] ? 'wait' : 'pointer', marginBottom: '10px', display: 'block', margin: '0 auto 10px' }
+              style: { fontSize: '0.75rem', color: '#475569', background: 'none', border: '1px dashed #d1d5db', borderRadius: '8px', padding: '6px 12px', cursor: pageImgLoading[currentPage] ? 'wait' : 'pointer', marginBottom: '10px', display: 'block', margin: '0 auto 10px' }
             }, pageImgLoading[currentPage] ? '⏳ Generating...' : tr('🎨 Illustrate This Page')),
             e('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '8px' } },
               e('span', { style: { fontSize: '13px', fontWeight: 700, color: '#475569' } }, tr('Line {current} of {total}', { current: currentLine + 1, total: script.lines.length })),
@@ -2710,7 +2732,7 @@
                 var borderColor = isCurrent ? (isMyLine ? '#f59e0b' : character ? character.color : '#22c55e') : 'transparent';
                 return e('div', { key: line.id, id: 'ss-line-' + idx,
 
-                  style: { padding: line.type === 'stage-direction' ? '4px 16px' : '10px 16px', borderLeft: '4px solid ' + borderColor, background: bgColor, borderRadius: '0 8px 8px 0', marginBottom: '4px', transition: 'background 0.2s' }
+                  style: { padding: line.type === 'stage-direction' ? '4px 16px' : '10px 16px', borderInlineStart: '4px solid ' + borderColor, background: bgColor, borderStartEndRadius: '8px', borderEndEndRadius: '8px', marginBottom: '4px', transition: 'background 0.2s' }
                 },
                   e('button', { type: 'button', disabled: isPlaying || preparing, 'aria-label': tr('Read line {number} aloud', { number: idx + 1 }), onClick: function () { setCurrentLine(idx); speakLine(line.text, character ? character.voice : 'Aoede', playbackSpeed, line.id); }, style: { float: 'right', margin: '0 0 4px 8px', border: '1px solid #c4b5fd', borderRadius: '8px', background: '#f5f3ff', color: '#5b21b6', padding: '4px 8px', cursor: 'pointer' } }, '▶'),
                   lineAudio && e('details', { style: { margin: '0 48px 6px 0', fontSize: '12px', color: '#475569' } },
@@ -2733,7 +2755,7 @@
                           character && character.portrait && e('img', { src: character.portrait, alt: '', style: { width: '20px', height: '20px', borderRadius: '50%', objectFit: 'cover' } }),
                           e('span', { style: { fontSize: largeText ? '13px' : '11px', fontWeight: 800, color: '#334155' } },
                             character ? character.name : 'Unknown'),
-                          isMyLine && e('span', { style: { fontSize: '9px', background: '#fef3c7', color: '#92400e', padding: '1px 6px', borderRadius: '8px', fontWeight: 700 } }, tr('🎤 YOUR LINE'))
+                          isMyLine && e('span', { style: { fontSize: '0.75rem', background: '#fef3c7', color: '#92400e', padding: '1px 6px', borderRadius: '8px', fontWeight: 700 } }, tr('🎤 YOUR LINE'))
                         ),
                         e('p', { style: { fontSize: largeText ? (line.type === 'narration' ? '16px' : '17px') : (line.type === 'narration' ? '13px' : '14px'), color: '#1e293b', margin: 0, fontStyle: line.type === 'narration' ? 'italic' : 'normal', lineHeight: largeText ? 1.85 : 1.6 } }, line.text),
                         // Emotion reaction buttons (visible on current/past lines)
@@ -2760,31 +2782,31 @@
             e('details', { style: Object.assign({}, S.card, { marginBottom: '16px' }) },
               e('summary', { style: { cursor: 'pointer', fontSize: '14px', fontWeight: 750, color: '#5b21b6' } }, tr('Review story evidence')),
               e('p', { style: { fontSize: '12px', color: '#475569', lineHeight: 1.6 } }, tr('Find a line that supports your idea. Quote it or explain it in your own words.')),
-              e('ol', { 'aria-label': tr('Story lines for reference'), style: { maxHeight: '260px', overflowY: 'auto', paddingLeft: '28px', fontSize: '14px', lineHeight: 1.8 } },
-                script.lines.map(function (line) { var speaker = script.characters.find(function (character) { return character.id === line.speaker; }); return e('li', { key: line.id, style: { marginBottom: '8px', paddingLeft: '4px' } }, e('strong', null, (speaker ? speaker.name : tr('Stage direction')) + ': '), line.text); })
+              e('ol', { 'aria-label': tr('Story lines for reference'), style: { maxHeight: '260px', overflowY: 'auto', paddingInlineStart: '28px', fontSize: '14px', lineHeight: 1.8 } },
+                script.lines.map(function (line) { var speaker = script.characters.find(function (character) { return character.id === line.speaker; }); return e('li', { key: line.id, style: { marginBottom: '8px', paddingInlineStart: '4px' } }, e('strong', null, (speaker ? speaker.name : tr('Stage direction')) + ': '), line.text); })
               )
             ),
             // Standards alignment
             e('div', { style: { marginBottom: '16px', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '12px', padding: '12px' } },
-              e('div', { style: { fontSize: '11px', fontWeight: 700, color: '#1e40af', marginBottom: '6px' } }, '📐 CCSS ELA Standards — Literature (' + getGradeBand() + ')'),
+              e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#1e40af', marginBottom: '6px' } }, '📐 CCSS ELA Standards — Literature (' + getGradeBand() + ')'),
               e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
                 (CCSS_STANDARDS[getGradeBand()] || []).map(function (std, i) {
                   return e('button', { type: 'button', key: i, 'aria-pressed': selectedStandard === std, style: { textAlign: 'left', fontSize: '12px', background: selectedStandard === std ? '#1d4ed8' : '#dbeafe', color: selectedStandard === std ? '#fff' : '#1e40af', padding: '3px 8px', borderRadius: '8px', cursor: 'pointer', border: '1px solid ' + (selectedStandard === std ? '#2563eb' : '#93c5fd'), fontWeight: selectedStandard === std ? 700 : 500 },
                     onClick: function () { invalidateFeedback(); setSelectedStandard(selectedStandard === std ? '' : std); } }, std);
                 })
               ),
-              selectedStandard && e('p', { style: { fontSize: '10px', color: '#1e40af', marginTop: '6px', fontStyle: 'italic' } }, 'Focus your analysis on this standard: ' + selectedStandard)
+              selectedStandard && e('p', { style: { fontSize: '0.75rem', color: '#1e40af', marginTop: '6px', fontStyle: 'italic' } }, 'Focus your analysis on this standard: ' + selectedStandard)
             ),
             // Emotion summary from performance
             Object.keys(emotionLog).length > 0 && e('div', { style: { marginBottom: '16px', background: '#fef3c7', border: '1px solid #fde68a', borderRadius: '12px', padding: '12px' } },
-              e('div', { style: { fontSize: '11px', fontWeight: 700, color: '#92400e', marginBottom: '6px' } }, tr('🎭 Your Emotional Journey')),
+              e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#92400e', marginBottom: '6px' } }, tr('🎭 Your Emotional Journey')),
               e('div', { style: { display: 'flex', gap: '3px', flexWrap: 'wrap', fontSize: '18px' } },
                 script.lines.map(function (line, i) {
                   var em = emotionLog[line.id];
                   return em ? e('span', { key: i, title: (script.characters.find(function (c) { return c.id === line.speaker; }) || {}).name + ': "' + line.text.substring(0, 40) + '..."', style: { cursor: 'help' } }, em) : null;
                 }).filter(Boolean)
               ),
-              e('p', { style: { fontSize: '10px', color: '#92400e', marginTop: '6px' } }, 'You reacted to ' + Object.keys(emotionLog).filter(function (k) { return emotionLog[k]; }).length + ' moments in the story. Consider how these emotions connect to the theme.')
+              e('p', { style: { fontSize: '0.75rem', color: '#92400e', marginTop: '6px' } }, 'You reacted to ' + Object.keys(emotionLog).filter(function (k) { return emotionLog[k]; }).length + ' moments in the story. Consider how these emotions connect to the theme.')
             ),
             // Character analysis
             e('div', { style: S.card },
@@ -2815,7 +2837,7 @@
             script.literaryElements && script.literaryElements.length > 0 && e('div', { style: S.card },
               e('h4', { style: { fontSize: '14px', fontWeight: 700, color: '#92400e', marginBottom: '6px' } }, '✍️ Author\'s Craft'),
               e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '8px' } },
-                script.literaryElements.map(function (el, i) { return e('span', { key: i, style: { fontSize: '10px', background: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: '8px', border: '1px solid #fde68a' } }, el); })
+                script.literaryElements.map(function (el, i) { return e('span', { key: i, style: { fontSize: '0.75rem', background: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: '8px', border: '1px solid #fde68a' } }, el); })
               ),
               e('textarea', { value: analysisResponses.craft || '', onChange: function (ev) { invalidateFeedback(); setAnalysisResponses(function (prev) { return Object.assign({}, prev, { craft: ev.target.value }); }); },
                 placeholder: /k|1st|2nd|3rd|4th|5th/i.test(gradeLevel) ? tr('What did the author do to make the story interesting or exciting?') : /6th|7th|8th/i.test(gradeLevel) ? 'Choose one literary element from above. Find an example in the story and explain how it affects the reader.' : 'Analyze the author\'s use of the literary elements listed above. How do these choices contribute to meaning, mood, or reader experience? Cite specific passages.',
@@ -2840,12 +2862,12 @@
                   e('h4', { style: { fontSize: '13px', fontWeight: 800, color: '#7c3aed', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' } },
                     e('span', { 'aria-hidden': 'true' }, '⭐'), tr('Rate yourself first')
                   ),
-                  e('p', { style: { fontSize: '11px', color: '#6b21a8', margin: '2px 0 0' } }, 'Score your own performance + analysis on 5 criteria before the AI does. Builds reflection.')
+                  e('p', { style: { fontSize: '0.75rem', color: '#6b21a8', margin: '2px 0 0' } }, 'Score your own performance + analysis on 5 criteria before the AI does. Builds reflection.')
                 ),
                 e('button', { type: 'button',
                   onClick: function () { invalidatePlan(); setSelfAssessmentSubmitted(true); announceLitLab(tr('Self-assessment skipped.')); },
                   'aria-label': tr('Skip self-assessment'),
-                  style: { fontSize: '10px', color: '#7c3aed', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', fontWeight: 700 }
+                  style: { fontSize: '0.75rem', color: '#7c3aed', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', fontWeight: 700 }
                 }, tr('Skip'))
               ),
               e('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '8px' } },
@@ -2853,8 +2875,8 @@
                   var val = selfAssessment[c.id] || 3;
                   return e('div', { key: c.id, style: { display: 'flex', alignItems: 'center', gap: '10px', background: '#fff', border: '1px solid #e9d5ff', borderRadius: '8px', padding: '6px 10px', flexWrap: 'wrap' } },
                     e('div', { style: { flex: 1, minWidth: 0 } },
-                      e('label', { htmlFor: 'll-self-' + c.id, style: { display: 'block', fontSize: '11px', fontWeight: 700, color: '#581c87' } }, c.label),
-                      e('p', { style: { fontSize: '10px', color: '#6b21a8', margin: '1px 0 0', fontStyle: 'italic' } }, c.desc)
+                      e('label', { htmlFor: 'll-self-' + c.id, style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: '#581c87' } }, c.label),
+                      e('p', { style: { fontSize: '0.75rem', color: '#6b21a8', margin: '1px 0 0', fontStyle: 'italic' } }, c.desc)
                     ),
                     e('input', {
                       id: 'll-self-' + c.id, type: 'range', min: '1', max: '5', step: '1', value: val,
@@ -2867,7 +2889,7 @@
                       'aria-valuetext': val + ' / 5',
                       style: { width: '110px', accentColor: '#7c3aed' }
                     }),
-                    e('div', { style: { background: '#ede9fe', color: '#6b21a8', fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', minWidth: '36px', textAlign: 'center' } }, val + '/5')
+                    e('div', { style: { background: '#ede9fe', color: '#6b21a8', fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px', minWidth: '36px', textAlign: 'center' } }, val + '/5')
                   );
                 })
               ),
@@ -2886,7 +2908,7 @@
               }, tr('✓ Submit Self-Assessment'))
             ),
             selfAssessmentSubmitted && Object.keys(selfAssessment).length > 0 && e('div', { style: { background: '#faf5ff', border: '1px solid #e9d5ff', borderRadius: '10px', padding: '8px 12px', marginTop: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' } },
-              e('div', { style: { fontSize: '11px', color: '#6b21a8' } },
+              e('div', { style: { fontSize: '0.75rem', color: '#6b21a8' } },
                 e('strong', null, '⭐ Your self-rating: '),
                 LITLAB_RUBRIC.map(function (c, i) {
                   return c.label.split(' ')[0] + ' ' + (selfAssessment[c.id] || 3) + (i < LITLAB_RUBRIC.length - 1 ? ' · ' : '');
@@ -2895,7 +2917,7 @@
               e('button', { type: 'button',
                 onClick: function () { invalidatePlan(); setSelfAssessmentSubmitted(false); },
                 'aria-label': tr('Edit self-assessment'),
-                style: { fontSize: '10px', color: '#7c3aed', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', fontWeight: 700 }
+                style: { fontSize: '0.75rem', color: '#7c3aed', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', fontWeight: 700 }
               }, 'Edit')
             ),
             feedbackNotice && e('p', { role: 'status', style: { fontSize: '13px', color: '#92400e', lineHeight: 1.5, padding: '12px', background: '#fffbeb', borderRadius: '10px' } }, feedbackNotice),
@@ -2915,11 +2937,11 @@
                 e('span', { style: { fontSize: '12px', fontWeight: 800, padding: '4px 12px', borderRadius: '20px', background: analysisFeedback.overallRating === 'exemplary' ? '#dcfce7' : analysisFeedback.overallRating === 'proficient' ? '#dbeafe' : '#fef3c7', color: analysisFeedback.overallRating === 'exemplary' ? '#166534' : analysisFeedback.overallRating === 'proficient' ? '#1e40af' : '#92400e', border: '1px solid ' + (analysisFeedback.overallRating === 'exemplary' ? '#86efac' : analysisFeedback.overallRating === 'proficient' ? '#93c5fd' : '#fde68a') } },
                   analysisFeedback.overallRating === 'exemplary' ? tr('⭐ Exemplary') : analysisFeedback.overallRating === 'proficient' ? tr('✅ Proficient') : tr('📈 Developing'))
               ),
-              analysisFeedback.characterInsight && e('div', { style: { background: '#fff', borderRadius: '10px', padding: '12px', marginBottom: '8px', border: '1px solid #bbf7d0' } }, e('div', { style: { fontSize: '10px', fontWeight: 700, color: PURPLE, marginBottom: '2px' } }, 'CHARACTERS'), e('p', { style: { fontSize: '13px', color: '#374151', margin: 0 } }, analysisFeedback.characterInsight)),
-              analysisFeedback.themeInsight && e('div', { style: { background: '#fff', borderRadius: '10px', padding: '12px', marginBottom: '8px', border: '1px solid #bbf7d0' } }, e('div', { style: { fontSize: '10px', fontWeight: 700, color: '#047857', marginBottom: '2px' } }, 'THEME'), e('p', { style: { fontSize: '13px', color: '#374151', margin: 0 } }, analysisFeedback.themeInsight)),
-              analysisFeedback.craftInsight && e('div', { style: { background: '#fff', borderRadius: '10px', padding: '12px', marginBottom: '8px', border: '1px solid #bbf7d0' } }, e('div', { style: { fontSize: '10px', fontWeight: 700, color: '#92400e', marginBottom: '2px' } }, 'CRAFT'), e('p', { style: { fontSize: '13px', color: '#374151', margin: 0 } }, analysisFeedback.craftInsight)),
-              analysisFeedback.strengths && analysisFeedback.strengths.length > 0 && e('div', { style: { marginBottom: '8px' } }, e('div', { style: { fontSize: '11px', fontWeight: 700, color: '#15803d', marginBottom: '4px' } }, tr('💪 Strengths')), e('ul', { style: { margin: 0, paddingLeft: '16px', fontSize: '12px', color: '#166534' } }, analysisFeedback.strengths.map(function (s, i) { return e('li', { key: i }, s); }))),
-              analysisFeedback.nudges && analysisFeedback.nudges.length > 0 && e('div', null, e('div', { style: { fontSize: '11px', fontWeight: 700, color: '#92400e', marginBottom: '4px' } }, tr('🤔 Think Deeper')), e('ul', { style: { margin: 0, paddingLeft: '16px', fontSize: '12px', color: '#92400e' } }, analysisFeedback.nudges.map(function (s, i) { return e('li', { key: i }, s); })))
+              analysisFeedback.characterInsight && e('div', { style: { background: '#fff', borderRadius: '10px', padding: '12px', marginBottom: '8px', border: '1px solid #bbf7d0' } }, e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: PURPLE, marginBottom: '2px' } }, 'CHARACTERS'), e('p', { style: { fontSize: '13px', color: '#374151', margin: 0 } }, analysisFeedback.characterInsight)),
+              analysisFeedback.themeInsight && e('div', { style: { background: '#fff', borderRadius: '10px', padding: '12px', marginBottom: '8px', border: '1px solid #bbf7d0' } }, e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#047857', marginBottom: '2px' } }, 'THEME'), e('p', { style: { fontSize: '13px', color: '#374151', margin: 0 } }, analysisFeedback.themeInsight)),
+              analysisFeedback.craftInsight && e('div', { style: { background: '#fff', borderRadius: '10px', padding: '12px', marginBottom: '8px', border: '1px solid #bbf7d0' } }, e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#92400e', marginBottom: '2px' } }, 'CRAFT'), e('p', { style: { fontSize: '13px', color: '#374151', margin: 0 } }, analysisFeedback.craftInsight)),
+              analysisFeedback.strengths && analysisFeedback.strengths.length > 0 && e('div', { style: { marginBottom: '8px' } }, e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#15803d', marginBottom: '4px' } }, tr('💪 Strengths')), e('ul', { style: { margin: 0, paddingInlineStart: '16px', fontSize: '0.75rem', color: '#166534' } }, analysisFeedback.strengths.map(function (s, i) { return e('li', { key: i }, s); }))),
+              analysisFeedback.nudges && analysisFeedback.nudges.length > 0 && e('div', null, e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#92400e', marginBottom: '4px' } }, tr('🤔 Think Deeper')), e('ul', { style: { margin: 0, paddingInlineStart: '16px', fontSize: '0.75rem', color: '#92400e' } }, analysisFeedback.nudges.map(function (s, i) { return e('li', { key: i }, s); })))
             ),
             analysisFeedback && analysisFeedback.error && e('p', { role: 'alert', style: { color: '#dc2626', fontSize: '13px', marginTop: '12px' } }, analysisFeedback.error),
 
@@ -2934,7 +2956,7 @@
                   e('h4', { style: { fontSize: '13px', fontWeight: 800, color: '#6d28d9', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' } },
                     e('span', { 'aria-hidden': 'true' }, '🗺️'), tr('Revision Plan')
                   ),
-                  e('p', { style: { fontSize: '11px', color: '#5b21b6', margin: '2px 0 0' } }, tr('Try these three steps, then mark each one complete as you practice.'))
+                  e('p', { style: { fontSize: '0.75rem', color: '#5b21b6', margin: '2px 0 0' } }, tr('Try these three steps, then mark each one complete as you practice.'))
                 ),
                 canTextAi && e('button', { type: 'button',
                   onClick: synthesizeRevisionPlan, disabled: revisionPlanLoading,
@@ -2943,10 +2965,10 @@
                   style: { padding: '7px 14px', background: revisionPlanLoading ? '#cbd5e1' : '#7c3aed', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 700, fontSize: '12px', cursor: revisionPlanLoading ? 'wait' : 'pointer' }
                 }, revisionPlanLoading ? '⏳ Synthesizing…' : (revisionPlan && !revisionPlan.error ? tr('🔄 Rebuild') : tr('🗺️ Build plan')))
               ),
-              revisionPlan && revisionPlan.error && e('p', { role: 'alert', style: { fontSize: '11px', color: '#b91c1c', fontStyle: 'italic', margin: '6px 0 0' } }, revisionPlan.error),
+              revisionPlan && revisionPlan.error && e('p', { role: 'alert', style: { fontSize: '0.75rem', color: '#b91c1c', fontStyle: 'italic', margin: '6px 0 0' } }, revisionPlan.error),
               revisionPlan && !revisionPlan.error && e('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '6px' } },
                 revisionPlan.encouragement && e('div', { style: { background: '#fff', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '8px 10px' } },
-                  e('p', { style: { fontSize: '11px', color: '#166534', margin: 0, lineHeight: 1.6 } }, '✨ ' + revisionPlan.encouragement)
+                  e('p', { style: { fontSize: '0.75rem', color: '#166534', margin: 0, lineHeight: 1.6 } }, '✨ ' + revisionPlan.encouragement)
                 ),
                 e('p', { role: 'status', style: { fontSize: '13px', fontWeight: 700, color: '#5b21b6', margin: '4px 0' } }, tr('{done} of {total} steps complete', { done: Object.values(completedTasks).filter(Boolean).length, total: revisionPlan.tasks.length })),
                 e('ol', { 'aria-label': tr('Prioritized revision tasks'), style: { listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' } },
@@ -2957,20 +2979,20 @@
                         e('div', { style: { minWidth: 0, flex: 1 } },
                           e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', marginBottom: '4px', flexWrap: 'wrap' } },
                             e('h5', { style: { fontSize: '12px', fontWeight: 800, color: '#581c87', margin: 0 } }, t.title || 'Task ' + (ti + 1)),
-                            t.source && e('span', { style: { fontSize: '9px', fontWeight: 700, color: '#7c3aed', background: '#ede9fe', padding: '2px 6px', borderRadius: '999px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, t.source)
+                            t.source && e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#7c3aed', background: '#ede9fe', padding: '2px 6px', borderRadius: '999px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, t.source)
                           ),
                           e('label', { style: { display: 'flex', alignItems: 'center', gap: '8px', minHeight: '44px', fontSize: '12px', color: '#5b21b6', cursor: 'pointer' } },
                             e('input', { type: 'checkbox', checked: !!completedTasks[ti], 'aria-label': tr('Mark step {number} complete: {title}', { number: ti + 1, title: t.title }), onChange: function (event) { var checked = event.target.checked; setCompletedTasks(function (previous) { return Object.assign({}, previous, { [ti]: checked }); }); }, style: { accentColor: PURPLE, width: '18px', minHeight: '18px' } }), tr('Completed')
                           ),
                           t.detail && e('p', { style: { fontSize: '12px', color: '#1e293b', margin: 0, lineHeight: 1.55 } }, t.detail),
-                          t.why && e('p', { style: { fontSize: '11px', color: '#6b21a8', margin: '4px 0 0', fontStyle: 'italic' } }, t.why)
+                          t.why && e('p', { style: { fontSize: '0.75rem', color: '#6b21a8', margin: '4px 0 0', fontStyle: 'italic' } }, t.why)
                         )
                       )
                     );
                   })
                 )
               ),
-              !revisionPlan && e('p', { style: { fontSize: '11px', color: '#5b21b6', fontStyle: 'italic', margin: '6px 0 0' } }, tr('Click "Build plan" to weave your inputs into one prioritized next step.'))
+              !revisionPlan && e('p', { style: { fontSize: '0.75rem', color: '#5b21b6', fontStyle: 'italic', margin: '6px 0 0' } }, tr('Click "Build plan" to weave your inputs into one prioritized next step.'))
             )
           )
         )

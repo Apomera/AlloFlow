@@ -5549,6 +5549,35 @@ const LIVE_SHARE_THEME_CSS = `
 :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(.bg-indigo-700, .bg-emerald-700, [aria-pressed="true"]):hover:not(:disabled):not([aria-disabled="true"]) * { color: #fef08a !important; }
 :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(:disabled, [aria-disabled="true"]) { background: #000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; opacity: 1 !important; }
 :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(.allo-live-share-dialog, [data-live-share-student-workspace], [data-live-share-student-bar]) button:is(:disabled, [aria-disabled="true"]) * { color: #cbd5e1 !important; }
+@media (forced-colors: active) {
+  .allo-live-share-dialog,
+  .allo-live-share-card,
+  [data-live-share-student-bar] .allo-live-share-student-strip,
+  [data-live-share-student-bar] .allo-live-share-student-strip-warn,
+  [data-live-share-student-pulse],
+  [data-live-share-student-workspace],
+  [data-live-share-student-bar] .allo-live-share-student-chip { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; }
+  :is(.allo-live-share-dialog, [data-live-share-student-bar], [data-live-share-student-workspace], [data-live-share-student-join]) :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; }
+  :is(.allo-live-share-dialog, [data-live-share-student-bar], [data-live-share-student-workspace], [data-live-share-student-join]) button:is([aria-pressed="true"], [aria-selected="true"]) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; }
+  .allo-live-share-color-swatch[aria-pressed="true"] { forced-color-adjust: none; outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+  :is(.allo-live-share-dialog, [data-live-share-student-bar], [data-live-share-student-workspace], [data-live-share-student-join]) :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.allo-live-share-dialog, [data-live-share-dock], [data-live-share-panel], [data-live-share-student-bar], [data-live-share-student-pulse], [data-live-share-student-workspace], [data-live-share-attention-overlay], [data-live-share-student-join]),
+  :is(.allo-live-share-dialog, [data-live-share-dock], [data-live-share-panel], [data-live-share-student-bar], [data-live-share-student-pulse], [data-live-share-student-workspace], [data-live-share-attention-overlay], [data-live-share-student-join]) * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media print {
+  .allo-live-share-dialog,
+  [data-live-share-dock],
+  [data-live-share-panel],
+  [data-live-share-shortcuts-popover],
+  [data-live-share-student-shortcuts-popover],
+  [data-live-share-student-bar],
+  [data-live-share-student-pulse],
+  [data-live-share-student-workspace],
+  [data-live-share-attention-overlay],
+  [data-live-share-student-join] { display: none !important; }
+}
 `;
 function _lsSvgToDataUrl(svgText) {
   const s = String(svgText || '').trim();

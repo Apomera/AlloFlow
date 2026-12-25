@@ -1131,7 +1131,9 @@
       "move_right": "Mover a la derecha"
     },
     "home": "Inicio",
-    "more": "Más"
+    "more": "Más",
+    "focus_mode": "Modo enfoque",
+    "focus": "Enfoque"
   },
   "header": {
     "accessible": "Accesible",
@@ -1418,7 +1420,23 @@
     "voice_fast_model_preparing": "La voz rápida en el dispositivo se está preparando. Solo tomará un momento.",
     "voice_fast_model_saved": "La voz rápida en el dispositivo está guardada en este equipo. Se inicia al comenzar la lectura.",
     "voice_fast_model_missing": "Las voces rápidas en el dispositivo (~2.3–6.5 MB cada una) funcionan de forma local y ahorran cuota de Gemini para otros idiomas.",
-    "voice_fast_model_get": "Preparar voz rápida"
+    "voice_fast_model_get": "Preparar voz rápida",
+    "quick_jump": "Acceso rápido",
+    "audio_cache_cleared": "Se limpió la caché temporal de reproducción de audio. Se conservaron los clips de lección guardados y las voces descargadas.",
+    "audio_cache_already_clear": "No hay ninguna caché temporal de reproducción de audio activa en este momento.",
+    "audio_cache_ready": "Listo",
+    "audio_cache_saved": "Guardado en el dispositivo",
+    "audio_cache_not_downloaded": "No descargado",
+    "audio_cache_title": "Voces sin conexión y audio guardado",
+    "audio_cache_lesson_clips": "Clips de lección guardados",
+    "audio_cache_none": "Ninguno todavía",
+    "audio_cache_fast_voice": "Voz rápida",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Voces Piper",
+    "audio_cache_saved_short": "guardadas",
+    "audio_cache_whisper": "Entrada Whisper",
+    "audio_cache_storage": "Almacenamiento del navegador",
+    "audio_cache_clear_buffer": "Limpiar caché temporal de reproducción"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "¡Hola! Soy AlloBot. Te daré consejos mientras trabajas.",
@@ -6874,7 +6892,8 @@
     "remediation_recent_cleared": "Resultados recientes borrados. Las cachés de auditoría, el progreso de lotes y páginas y los archivos exportados son independientes.",
     "remediation_recent_clear_failed": "No se pudieron eliminar algunos resultados recientes. Revisa el acceso al almacenamiento e inténtalo de nuevo.",
     "remediation_recent_deleted": "Se eliminó este resultado de Trabajo reciente.",
-    "remediation_no_recovery_download": "El modo «Solo esta pestaña» está activado. No se descargó ningún archivo de recuperación. Mantén la pestaña abierta para volver a intentarlo."
+    "remediation_no_recovery_download": "El modo «Solo esta pestaña» está activado. No se descargó ningún archivo de recuperación. Mantén la pestaña abierta para volver a intentarlo.",
+    "pop_up_blocked_downloaded": "Ventana emergente bloqueada — se descargó batch-remediation-dashboard.html para que puedas abrirlo e imprimirlo."
   },
   "analysis": {
     "passage_versions_not_needed": "No es necesario",
@@ -8013,7 +8032,12 @@
     "zoom_in": "Acercar",
     "zoom_out": "Alejar",
     "blank_empty_hint": "Agrega un título de tema arriba y luego elige Agregar sección para armar tu organizador.",
-    "placeholder_main_title": "Título del tema o del organizador..."
+    "placeholder_main_title": "Título del tema o del organizador...",
+    "add_step": "Agregar paso",
+    "flow_empty_hint": "Comienza a armar tu diagrama de flujo agregando el primer paso.",
+    "remove_step": "Quitar paso",
+    "remove_detail": "Quitar detalle",
+    "add_detail": "Agregar detalle"
   },
   "scaffolds": {
     "title": "Apoyos de Escritura",
@@ -14315,7 +14339,8 @@
       "remove_text_tooltip": "Quitar texto/etiquetas de esta imagen",
       "refine_placeholder": "p. ej., hazlo más tierno",
       "remove_image_aria": "Quitar imagen de",
-      "upload_image_title": "Subir imagen desde el dispositivo"
+      "upload_image_title": "Subir imagen desde el dispositivo",
+      "read_error": "No se pudo leer el archivo de imagen."
     },
     "progression_label_default": "Orden Secuencial",
     "order_by": "Ordenar por:",
@@ -15332,7 +15357,8 @@
     "student_online": "Conectado:",
     "moved_earlier": " movido antes",
     "moved_later": " movido después",
-    "resource_default": "Recurso"
+    "resource_default": "Recurso",
+    "group_fallback": "Grupo"
   },
   "roster": {
     "title": "Lista de Clase",
@@ -18013,7 +18039,35 @@
     "take_home_player_word_families_di_rime_cue": "Concéntrate en la terminación -{rime} — las palabras de la familia comparten ese mismo sonido final.",
     "take_home_player_word_families_di_sound_cue": "Escucha el sonido final de cada palabra antes de elegir.",
     "take_home_player_word_scramble_slow": "Escuchar despacio",
-    "take_home_player_word_scramble_di_retry": "Los recuadros verdes están en el lugar correcto. Di la palabra despacio para colocar las letras restantes."
+    "take_home_player_word_scramble_di_retry": "Los recuadros verdes están en el lugar correcto. Di la palabra despacio para colocar las letras restantes.",
+    "live_pace_region_aria": "Ritmo de los elementos en la sesión en vivo",
+    "live_pace_on": "Ritmo docente: ACTIVADO",
+    "live_pace_start": "Guiar el ritmo de la clase",
+    "live_pace_hint": "Mantén a todos los estudiantes conectados en el mismo elemento de Sonidos de las palabras.",
+    "live_pace_prev_aria": "Elemento anterior guiado",
+    "live_pace_select_aria": "Llevar a la clase al elemento de palabra",
+    "live_pace_next_aria": "Siguiente elemento guiado",
+    "live_pace_answered": "respondieron",
+    "live_pace_synced": "Sincronizado con la clase",
+    "live_pace_release": "Liberar a ritmo propio",
+    "live_pace_released": "La clase volvió a la práctica a ritmo propio.",
+    "live_pace_announced": "Clase situada en el elemento {n} de {total}",
+    "live_pace_reveal": "Mostrar juntos",
+    "live_pace_revealed": "Mostrado a la clase",
+    "live_pace_revealed_short": "Mostrado",
+    "live_pace_revealed_announced": "Respuesta mostrada a la clase: {word}",
+    "live_pace_hidden_announced": "Se ocultó la respuesta en las pantallas de los estudiantes.",
+    "present_pace_on": "Guiando el ritmo: ACTIVADO",
+    "present_pace_start": "Guiar el ritmo con el pizarrón",
+    "student_paced_waiting": "¡Excelente trabajo! Esperando a que tu docente muestre el siguiente elemento…",
+    "student_paced_following": "Siguiendo a tu docente · Elemento {n} de {total}",
+    "student_paced_following_short": "Siguiendo a tu docente",
+    "student_paced_moved": "Tu docente pasó al elemento {n} de {total} en {activity}",
+    "student_paced_moved_short": "Tu docente pasó al siguiente elemento",
+    "student_paced_check_together": "Revisar juntos",
+    "student_paced_check_together_aria": "Revisar la respuesta junto con tu docente",
+    "student_paced_revealed_sr": "Tu docente mostró la respuesta: {word}",
+    "student_paced_revealed_sr_short": "Tu docente mostró la respuesta para revisarla juntos."
   },
   "escape_room": {
     "save_config": "Guardar Configuración",
@@ -23315,7 +23369,8 @@
     "offline_note_placeholder": "Escribe tu conclusión principal y cita un detalle de [¶1]...",
     "source_passage_aria": "Pasaje fuente de la lección",
     "teachback_panel_aria": "Verificación de dominio explicándolo con tus palabras",
-    "teachback_placeholder": "Con mis propias palabras, esto funciona porque..."
+    "teachback_placeholder": "Con mis propias palabras, esto funciona porque...",
+    "teachback_input_label": "Explica la idea principal con tus propias palabras"
   },
   "research": {
     "construct": "Construir",
@@ -31481,6 +31536,9 @@
     },
     "narration": {
       "tool_voice_title": "Esta herramienta lee en voz alta de forma predeterminada — haz clic para desactivar la narración"
+    },
+    "timeline": {
+      "blurb": "Pega una lectura — un material de historia, una biografía, la historia de un descubrimiento científico — y la IA encuentra los sucesos con fecha y los presenta como una línea de tiempo interactiva que puedes recorrer paso a paso. Ideal para convertir un texto denso en una secuencia clara."
     }
   },
   "_version": "2026-03-29T1774812000",
@@ -38951,7 +39009,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Advertencias, entrega y actualizaciones",
     "weight_in_final_evaluation_1uba7pk": "Ponderación en la evaluación final: ",
     "weight_in_final_evaluation_c37rky": "Ponderación en la evaluación final",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "De lo que me siento orgulloso este año… contexto que quiero incluir junto a mis calificaciones…",
     "what_the_documentation_shows_5puljg": "Lo que muestra la documentación",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "¿Qué funcionó, qué evidencia lo respalda y qué cambiarías?",
@@ -40452,7 +40510,27 @@
     "clear_student_signal": "Quitar la señal de {name}",
     "session_count": "Estudiantes en la sesión: {count}",
     "synced_seconds": "Última sincronización: hace {count} s",
-    "synced_minutes": "Última sincronización: hace {count} min"
+    "synced_minutes": "Última sincronización: hace {count} min",
+    "code_copied": "Código de sesión copiado:",
+    "copy_code_aria": "Copiar código de sesión",
+    "copy_code_title": "Copiar el código de sesión sin cerrar el Panel en vivo",
+    "connection_qr": "Conexión y QR",
+    "resume_screens_title": "Reanudar las pantallas de los estudiantes",
+    "eyes_up_title": "Pausar las pantallas de los estudiantes con un aviso de ¡Miren al frente!",
+    "unlock_room_title": "Permitir que entren nuevos estudiantes",
+    "lock_room_title": "Bloquear el aula para que no entren nuevos estudiantes",
+    "room_locked": "Bloqueada",
+    "lock_room": "Bloquear aula",
+    "hand_chime_on_title": "Suena una campanilla suave cuando un estudiante levanta la mano",
+    "hand_chime_off_title": "Activar una campanilla suave cuando un estudiante levante la mano",
+    "hand_chime": "Timbre de mano",
+    "forget_student_title": "Olvidar al estudiante desconectado de la lista",
+    "remove_student_title": "Quitar al estudiante de esta sesión en vivo",
+    "forget_student": "Olvidar",
+    "remove_student": "Quitar",
+    "ws_paced_active": "Sonidos de las palabras a ritmo docente",
+    "item_label": "Elemento",
+    "open_word_sounds": "Abrir Sonidos de las palabras"
   },
   "live_lesson": {
     "activity_pulse": "Pulso de actividad",
@@ -40605,7 +40683,16 @@
       "send_needs_time": "Enviar a estudiantes que necesitan tiempo ({count})",
       "groups_active_summary": "{count} grupos activos",
       "saved_presets_count": "{count} preajustes guardados"
-    }
+    },
+    "debrief_saved_html": "Se guardó el informe de cierre HTML respetuoso con la privacidad.",
+    "debrief_save_failed": "No se pudo guardar el informe de cierre HTML de la clase.",
+    "debrief_copied": "Se copió el resumen de cierre de la clase respetuoso con la privacidad.",
+    "debrief_copy_failed": "No se pudo copiar el resumen de cierre de la clase.",
+    "spoken_walkthrough": "Vista previa del recorrido narrado (privado)",
+    "save_debrief_html_aria": "Guardar informe de cierre HTML respetuoso con la privacidad",
+    "save_debrief_html": "📄 Guardar resumen HTML",
+    "copy_debrief_aria": "Copiar resumen de cierre de la clase respetuoso con la privacidad",
+    "copy_debrief": "📋 Copiar resumen"
   },
   "live_signals": {
     "button": "✋ Señal",
@@ -40748,7 +40835,9 @@
     "results": "Resultados",
     "run": "Ejecutar verificación de plataforma",
     "storage_probe": "Probar almacenamiento del dispositivo",
-    "storage_probe_hint": "Probar almacenamiento del dispositivo solo verifica si este navegador puede guardar datos. Para ver, restaurar o borrar tus paquetes de recursos guardados, usa Almacenamiento local y descargas arriba."
+    "storage_probe_hint": "Probar almacenamiento del dispositivo solo verifica si este navegador puede guardar datos. Para ver, restaurar o borrar tus paquetes de recursos guardados, usa Almacenamiento local y descargas arriba.",
+    "copied": "Copiado",
+    "copy_failed": "Error al copiar"
   },
   "ptour": {
     "altformats_text": "El mismo contenido accesible como texto listo para braille, ePub para lectores electrónicos, texto sin formato y Markdown.\n**Por qué importa:** la accesibilidad no es un solo formato — un estudiante con baja visión puede necesitar el texto adaptable de ePub, mientras que el transcriptor de braille de tu distrito necesita el archivo listo para braille como punto de partida. Ese es el recorrido — el botón ? ofrece ayuda por botón en cualquier lugar.",
@@ -42181,7 +42270,11 @@
     "admin_autofill": "Token de administrador (se completa al copiar el script o pegar un token existente)",
     "update_setup_notice": "Actualiza a v{version} para simplificar la configuración del administrador y corregir problemas de seguridad y privacidad. Se conservan los tokens, los archivos de Drive y los datos de la clase. Mantén la misma URL de implementación.",
     "live_retry": "No se pudo cargar el Buzón en vivo. Reintentando automáticamente.",
-    "pack_shared": "Tu docente compartió {count} recursos — explóralos en tu paquete."
+    "pack_shared": "Tu docente compartió {count} recursos — explóralos en tu paquete.",
+    "forget_student_title": "Olvidar de la lista de estudiantes",
+    "remove_student_title": "Quitar de la sesión en vivo",
+    "forget_student": "Olvidar",
+    "remove_student": "Quitar"
   },
   "standards_finder": {
     "ambiguous_framework": "Múltiples coincidencias exactas. Elige el marco previsto.",

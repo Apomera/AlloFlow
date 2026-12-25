@@ -44,6 +44,7 @@
         ['High School Reading Pathway (Grades 9–12 · 3 tracks)', 'packets-packs.html#path=path_912_reading']
       ] },
       'math-practice': { parent: 'practice', title: 'Which math skill?', choices: [
+        ['Guided Math Pathway (K–8 visual CRA)', 'packets-math-pathway.html'],
         ['Practice math facts', 'packets-math-practice.html'],
         ['Build with visual math manipulatives', 'packets-manipulatives.html'],
         ['Find the number that makes 10', 'packets-symbol-runner.html#mode=math_make_10'],
@@ -221,6 +222,7 @@
     {
       label: 'Math & STEM',
       links: [
+        ['packets-math-pathway.html', 'Guided Math Pathway'],
         ['packets-math-practice.html', 'Math Fact Practice'],
         ['packets-math-teach.html', 'Teach Math Facts (On Screen)'],
         ['packets-math-routines.html', 'Visual Math Lessons'],

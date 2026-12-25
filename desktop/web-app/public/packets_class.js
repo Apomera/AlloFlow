@@ -9,9 +9,18 @@
     vocab_meaning: 'Match words to meanings', read_along: 'Read a passage',
     math_ccc: 'Practice math facts', math_rehearsal: 'Rehearse math facts (IR)',
     math_comp_practice: 'Solve math computation (multi-digit & secondary)',
-    missing_number: 'Solve missing-number & algebra equations'
+    missing_number: 'Solve missing-number & algebra equations',
+    math_visual_routine: 'Practice visual math lessons',
+    math_secondary: 'Practice Grades 6\u201312 math (3 strands)',
+    manip_base_ten: 'Visual math: Base-Ten Blocks',
+    manip_fraction_bars: 'Visual math: Fraction Bars',
+    manip_number_line: 'Visual math: Number Line',
+    manip_balance_scale: 'Visual math: Balance-Scale Equations',
+    manip_clock: 'Visual math: Clock & Elapsed Time',
+    manip_area_model: 'Visual math: Area Model & Arrays'
   };
-  const isMathFocus = id => id === 'math_ccc' || id === 'math_rehearsal' || id === 'math_comp_practice' || id === 'missing_number';
+  const isMathFocus = id => id === 'math_ccc' || id === 'math_rehearsal' || id === 'math_comp_practice' || id === 'missing_number' || id === 'math_visual_routine' || id === 'math_secondary';
+  const isManipFocus = id => typeof id === 'string' && id.indexOf('manip_') === 0 && own(focus, id);
   const language = { en: 'English only', es: 'Spanish', fr: 'French', pt: 'Portuguese', zh: 'Chinese',
     ar: 'Arabic', vi: 'Vietnamese', so: 'Somali', ht: 'Haitian Creole', sw: 'Swahili', fa: 'Dari / Farsi',
     ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto',
@@ -249,7 +258,7 @@
     return Object.assign({}, defaults, group.defaults, student.profile, today || {});
   }
   function material(id) {
-    return id === 'read_along' ? 'passage' : isMathFocus(id) ? 'facts' : 'words';
+    return id === 'read_along' ? 'passage' : isManipFocus(id) ? 'manip' : isMathFocus(id) ? 'facts' : 'words';
   }
   function passageWords(text) {
     const tokens = String(text).toLowerCase().replace(/’/g, "'").match(/[\p{L}\p{M}\p{N}]+(?:['-][\p{L}\p{M}\p{N}]+)*/gu) || [];
@@ -343,7 +352,7 @@
     });
     return { kind: data.kind, version: 1, mailboxHash: data.mailboxHash, rows };
   }
-  const api = { focus, isMathFocus, language, difficulty, wordStage, supports, decisionReasons, teachingMethods, outsideMeasures, defaults, kind, codeValid, profile, parse, roster, resolve, material, passageWords, tools, plan, track,
+  const api = { focus, isMathFocus, isManipFocus, language, difficulty, wordStage, supports, decisionReasons, teachingMethods, outsideMeasures, defaults, kind, codeValid, profile, parse, roster, resolve, material, passageWords, tools, plan, track,
     checkInFor, keptFor, teacherFile, lesson, checklist, decisionRecordCsv };
   root.AlloPacketClass = api;
   if (typeof module === 'object' && module.exports) module.exports = api;

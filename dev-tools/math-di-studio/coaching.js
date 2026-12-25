@@ -1,5 +1,6 @@
 // Response patterns suggest a question to ask, never a diagnosis.
 function cue(id,item,value){
+ if(!item||!item.visual||item.visual[0]==='svg')return item?.cue||item?.steps?.[0]?.repair||'Check each part of the model.';
  const [,a,b,k]=item.visual;
  const choices={
   parts:[a,'Which part did you move away? Count only the counters still there.'],

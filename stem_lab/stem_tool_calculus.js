@@ -5265,7 +5265,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
               m.segs.map(function(seg, si) { return h('polyline', { key: si, points: seg.join(' '), fill: 'none', stroke: isContrast ? '#ffff00' : '#1e293b', strokeWidth: 2.5 }); }),
               Lv !== null && h('circle', { cx: m.toSX(aL), cy: m.toSY(Lv), r: 6, fill: 'white', stroke: '#0f766e', strokeWidth: 2.5 }),
               probe && probe.value !== null && h('circle', { cx: m.toSX(aL), cy: m.toSY(probe.value), r: 5, fill: '#0f766e' }),
-              h('text', { x: W / 2, y: H - 6, textAnchor: 'middle', fill: isContrast ? '#ffff00' : '#475569', style: { fontSize: '10px', fontWeight: 'bold' } }, 'f(x) = ' + labelL));
+              h('text', { x: W / 2, y: H - 6, textAnchor: 'middle', fill: isContrast ? '#ffff00' : '#475569', style: { fontSize: '0.75rem', fontWeight: 'bold' } }, 'f(x) = ' + labelL));
           };
           var table = function(side, data) {
             return h('div', { tabIndex: 0, role: 'region', 'aria-label': side, className: 'overflow-x-auto' },
@@ -6883,7 +6883,7 @@ window.StemLab = window.StemLab || { registerTool: function(){}, registerModule:
                   h('line',{x1:Cpad,y1:55,x2:CW-Cpad,y2:55,stroke:'#94a3b8',strokeWidth:0.5}),
                   convData.length > 1 && h('polyline',{points:convData.map(function(cd){return convToX(finiteNum(cd.n, 2))+','+convToY(cd.err);}).join(' '),fill:'none',stroke:'#dc2626',strokeWidth:1.5}),
                   finiteCoord(err) && nRects <= 50 && h('circle',{cx:convToX(Math.max(2, nRects)),cy:convToY(err),r:3,fill:'#dc2626',stroke:'white',strokeWidth:1}),
-                  h('text',{x:CW/2,y:11,textAnchor:'middle',fill:isContrast?'#ffff00':'#475569',style:{fontSize:'10px'}},__alloT('stem.calculus.chart_caption', 'error \u2192 0 as n \u2192 \u221E'))
+                  h('text',{x:CW/2,y:11,textAnchor:'middle',fill:isContrast?'#ffff00':'#475569',style:{fontSize: '0.75rem'}},__alloT('stem.calculus.chart_caption', 'error \u2192 0 as n \u2192 \u221E'))
                 )
               )
             ),

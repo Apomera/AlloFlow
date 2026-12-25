@@ -14810,6 +14810,7 @@ function createCLHuntFish(T,index){
         }
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality==='low'?1:quality==='high'?2:1.5));
         renderer.outputEncoding=THREE.sRGBEncoding;
+        renderer.setPixelRatio(Math.max(1, Math.min(2.5, Math.min(Number(window.devicePixelRatio) || 1, quality==='low'?1:quality==='high'?2:1.5))));
         renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
         renderer.shadowMap.enabled=quality!=='low';renderer.shadowMap.type=THREE.PCFSoftShadowMap;
         // Third arg false: three.js would otherwise write width/height px into
@@ -23028,7 +23029,8 @@ function createCLHuntFish(T,index){
                     h('div', { style: { fontSize: 11, color: '#fde68a', marginBottom: 4 } },
                       h('b', null, 'Use: '), p.use),
                     h('div', { style: { fontSize: 11, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.5 } }, p.science));
-                }))))
+                })))),
+          h(CephalopodBiomechCanvas, { React: React, initialMode: 'camo', isDark: !(ctx && ctx.isContrast), isContrast: !!(ctx && ctx.isContrast), reduceMotion: clReducedMotion })
         );
       }
 
@@ -24637,7 +24639,8 @@ function createCLHuntFish(T,index){
               h('p', { style: { margin: 0 } },
                 __alloT('stem.cephalopodlab.this_is_part_of_why_octopuses_prefer', 'This is part of why octopuses prefer '),
                 h('b', null, 'crawling'),
-                __alloT('stem.cephalopodlab.using_their_arms_on_the_substrate_for_', ' (using their arms on the substrate) for any distance over a few body-lengths — their circulatory system can\'t sustain a long jet swim. Squid, with more streamlined bodies + denser muscle, manage longer jet phases but still pay the cost. Humboldt squid pack-hunts feature short sprint pulses interspersed with recovery glides.'))))
+                __alloT('stem.cephalopodlab.using_their_arms_on_the_substrate_for_', ' (using their arms on the substrate) for any distance over a few body-lengths — their circulatory system can\'t sustain a long jet swim. Squid, with more streamlined bodies + denser muscle, manage longer jet phases but still pay the cost. Humboldt squid pack-hunts feature short sprint pulses interspersed with recovery glides.')))) ,
+          h(CephalopodBiomechCanvas, { React: React, initialMode: 'jet', isDark: !(ctx && ctx.isContrast), isContrast: !!(ctx && ctx.isContrast), reduceMotion: clReducedMotion })
         );
       }
 
@@ -29798,7 +29801,638 @@ function createCLHuntFish(T,index){
           style: { padding: isEmbedded ? 12 : 20 } }, content),
         renderDayAbandonConfirmation()
       );
-    }
+    },
+    themeMode: 'native'
   });
+
+  // ── Wave 9: Unsteady Jet Propulsion & Chromatophore Camouflage Pure Engines + CephalopodBiomechCanvas ──
+  function _clClamp(v, lo, hi, fb) {
+    var n = (typeof v === 'number') ? v : Number(v);
+    if (typeof v === 'boolean' || v === null || v === '' || !isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function _clSrgbToLinear(c) {
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+
+  function _clRgbToLab(r, g, b) {
+    var rl = _clSrgbToLinear(Math.max(0, Math.min(1, r)));
+    var gl = _clSrgbToLinear(Math.max(0, Math.min(1, g)));
+    var bl = _clSrgbToLinear(Math.max(0, Math.min(1, b)));
+    var x = (rl * 0.4124564 + gl * 0.3575761 + bl * 0.1804375) / 0.95047;
+    var y = (rl * 0.2126729 + gl * 0.7151522 + bl * 0.0721750) / 1.00000;
+    var z = (rl * 0.0193339 + gl * 0.1191920 + bl * 0.9503041) / 1.08883;
+    function f(t) { return t > 0.008856 ? Math.cbrt(t) : (7.787 * t + 16 / 116); }
+    var fx = f(x), fy = f(y), fz = f(z);
+    return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+  }
+
+  function _clHslToRgb(hDeg, s, l) {
+    var h = (((hDeg % 360) + 360) % 360) / 360;
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    var p = 2 * l - q;
+    function hue2rgb(t) {
+      var tt = t < 0 ? t + 1 : (t > 1 ? t - 1 : t);
+      if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+      if (tt < 1 / 2) return q;
+      if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+      return p;
+    }
+    return { r: hue2rgb(h + 1 / 3), g: hue2rgb(h), b: hue2rgb(h - 1 / 3) };
+  }
+
+  function _clRgbToHex(r, g, b) {
+    function ch(x) {
+      var s = Math.round(Math.max(0, Math.min(255, x * 255))).toString(16);
+      return s.length === 1 ? '0' + s : s;
+    }
+    return '#' + ch(r) + ch(g) + ch(b);
+  }
+
+  function simulateCephalopodJetPropulsion(params) {
+    var o = (params && typeof params === 'object') ? params : {};
+    var rho = 1025; // seawater density kg/m^3
+    var mantleVolumeL = _clClamp(o.mantleVolumeL, 0.02, 5.0, 0.40);
+    var funnelDiamMm = _clClamp(o.funnelDiamMm, 4, 80, 22);
+    var pulseDurationS = _clClamp(o.pulseDurationS, 0.05, 3.0, 0.35);
+    var bodyMassKg = _clClamp(o.bodyMassKg, 0.05, 50.0, 3.0);
+    var dragCdA = _clClamp(o.dragCdA, 0, 0.5, 0.012);
+
+    var volumeM3 = mantleVolumeL * 1e-3;
+    var diamM = funnelDiamMm * 1e-3;
+    var funnelAreaM2 = Math.PI * Math.pow(diamM * 0.5, 2);
+    var expelledWaterMassKg = rho * volumeM3;
+    var volumeFlowM3s = volumeM3 / pulseDurationS;
+    var jetVelocityMs = volumeFlowM3s / funnelAreaM2;
+    var massFlowKgs = rho * funnelAreaM2 * jetVelocityMs;
+    var meanThrustN = rho * funnelAreaM2 * jetVelocityMs * jetVelocityMs;
+    // Unsteady half-sine pulse F(t) = F_peak * sin(pi * t / dt) with F_peak = (pi/2) * F_mean
+    // so integral_0^dt F(t) dt = F_mean * dt = rho * A * v_j^2 * dt = J identically.
+    var peakThrustN = meanThrustN * (Math.PI * 0.5);
+    var jetImpulseNs = rho * funnelAreaM2 * jetVelocityMs * jetVelocityMs * pulseDurationS;
+    var idealDeltaVMs = jetImpulseNs / bodyMassKg;
+    var jetEnergyJ = 0.5 * expelledWaterMassKg * jetVelocityMs * jetVelocityMs;
+    var peakAccelMs2 = peakThrustN / bodyMassKg;
+    var strokeRatioLD = (jetVelocityMs * pulseDurationS) / diamM;
+
+    // Integrate unsteady momentum + quadratic hydrodynamic drag over pulse + coast
+    var pulseSteps = 64;
+    var coastSteps = 32;
+    var dtPulse = pulseDurationS / pulseSteps;
+    var dtCoast = (pulseDurationS * 1.2) / coastSteps;
+    var v = 0;
+    var maxV = 0;
+    var thrustCurve = [];
+    function dvdt(vel, thrust) {
+      var dragN = 0.5 * rho * dragCdA * vel * Math.abs(vel);
+      return (thrust - dragN) / bodyMassKg;
+    }
+    for (var si = 0; si <= pulseSteps; si++) {
+      var t = si * dtPulse;
+      var thrust = si < pulseSteps ? peakThrustN * Math.sin(Math.PI * t / pulseDurationS) : 0;
+      if (si % 2 === 0 || si === pulseSteps) {
+        thrustCurve.push({ t: t, thrustN: thrust, velocityMs: v, phase: 'pulse' });
+      }
+      if (si < pulseSteps) {
+        var tMid = t + 0.5 * dtPulse;
+        var fMid = peakThrustN * Math.sin(Math.PI * tMid / pulseDurationS);
+        var fEnd = peakThrustN * Math.sin(Math.PI * (t + dtPulse) / pulseDurationS);
+        var k1 = dvdt(v, thrust);
+        var k2 = dvdt(Math.max(0, v + 0.5 * dtPulse * k1), fMid);
+        var k3 = dvdt(Math.max(0, v + 0.5 * dtPulse * k2), fMid);
+        var k4 = dvdt(Math.max(0, v + dtPulse * k3), fEnd);
+        v = Math.max(0, v + (dtPulse / 6) * (k1 + 2 * k2 + 2 * k3 + k4));
+        if (v > maxV) maxV = v;
+      }
+    }
+    for (var ci = 1; ci <= coastSteps; ci++) {
+      var tc = pulseDurationS + ci * dtCoast;
+      var ck1 = dvdt(v, 0);
+      var ck2 = dvdt(Math.max(0, v + 0.5 * dtCoast * ck1), 0);
+      var ck3 = dvdt(Math.max(0, v + 0.5 * dtCoast * ck2), 0);
+      var ck4 = dvdt(Math.max(0, v + dtCoast * ck3), 0);
+      v = Math.max(0, v + (dtCoast / 6) * (ck1 + 2 * ck2 + 2 * ck3 + ck4));
+      if (ci % 2 === 0 || ci === coastSteps) {
+        thrustCurve.push({ t: tc, thrustN: 0, velocityMs: v, phase: 'coast' });
+      }
+    }
+
+    var burstSpeedMs = maxV;
+    var froudeEfficiency = (burstSpeedMs + jetVelocityMs) > 0
+      ? Math.max(0, Math.min(1, (2 * burstSpeedMs) / (burstSpeedMs + jetVelocityMs)))
+      : 0;
+    var bodyKineticEnergyJ = 0.5 * bodyMassKg * burstSpeedMs * burstSpeedMs;
+
+    return {
+      mantleVolumeL: mantleVolumeL,
+      funnelDiamMm: funnelDiamMm,
+      pulseDurationS: pulseDurationS,
+      bodyMassKg: bodyMassKg,
+      dragCdA: dragCdA,
+      seawaterDensity: rho,
+      funnelAreaM2: funnelAreaM2,
+      expelledWaterMassKg: expelledWaterMassKg,
+      massFlowKgs: massFlowKgs,
+      jetVelocityMs: jetVelocityMs,
+      meanThrustN: meanThrustN,
+      peakThrustN: peakThrustN,
+      jetImpulseNs: jetImpulseNs,
+      idealDeltaVMs: idealDeltaVMs,
+      burstSpeedMs: burstSpeedMs,
+      peakAccelMs2: peakAccelMs2,
+      froudeEfficiency: froudeEfficiency,
+      froudeEfficiencyPct: froudeEfficiency * 100,
+      jetEnergyJ: jetEnergyJ,
+      bodyKineticEnergyJ: bodyKineticEnergyJ,
+      strokeRatioLD: strokeRatioLD,
+      thrustCurve: thrustCurve
+    };
+  }
+
+  function computeChromatophoreCamouflage(params) {
+    var o = (params && typeof params === 'object') ? params : {};
+    var bgLuma = _clClamp(o.bgLuma, 0, 100, 55);
+    var bgHueDeg = (((_clClamp(o.bgHueDeg, -720, 720, 42) % 360) + 360) % 360);
+    var yellowPct = _clClamp(o.yellowPct, 0, 100, 35);
+    var redPct = _clClamp(o.redPct, 0, 100, 25);
+    var brownPct = _clClamp(o.brownPct, 0, 100, 20);
+    var iridophorePct = _clClamp(o.iridophorePct, 0, 100, 20);
+
+    var y = yellowPct / 100;
+    var r = redPct / 100;
+    var b = brownPct / 100;
+    var ir = iridophorePct / 100;
+
+    // Subtractive chromatophore pigment absorption over diffuse white leucophore base (0.92)
+    var tR = (1 - 0.06 * y) * (1 - 0.16 * r) * (1 - 0.78 * b);
+    var tG = (1 - 0.14 * y) * (1 - 0.72 * r) * (1 - 0.84 * b);
+    var tB = (1 - 0.82 * y) * (1 - 0.78 * r) * (1 - 0.88 * b);
+
+    // Structural iridophore reflectin plates add thin-film cyan/blue-green reflectance
+    var skinR = Math.max(0, Math.min(1, 0.92 * tR + 0.08 * ir));
+    var skinG = Math.max(0, Math.min(1, 0.92 * tG + 0.34 * ir));
+    var skinB = Math.max(0, Math.min(1, 0.92 * tB + 0.42 * ir));
+
+    var bgRgb = _clHslToRgb(bgHueDeg, 0.42, bgLuma / 100);
+    var skinLab = _clRgbToLab(skinR, skinG, skinB);
+    var bgLab = _clRgbToLab(bgRgb.r, bgRgb.g, bgRgb.b);
+
+    var dL = skinLab.L - bgLab.L;
+    var dA = skinLab.a - bgLab.a;
+    var dB = skinLab.b - bgLab.b;
+    var deltaE = Math.sqrt(dL * dL + dA * dA + dB * dB);
+
+    var predatorDetectionRisk = Math.max(0, Math.min(1, 1 - Math.exp(-Math.pow(deltaE / 18, 1.4))));
+    var camouflageScore = Math.round(Math.max(0, Math.min(100, 100 * Math.exp(-deltaE / 28))));
+    var riskBand = deltaE < 10 ? 'cryptic' : (deltaE < 25 ? 'moderate' : 'high');
+
+    return {
+      bgLuma: bgLuma,
+      bgHueDeg: bgHueDeg,
+      yellowPct: yellowPct,
+      redPct: redPct,
+      brownPct: brownPct,
+      iridophorePct: iridophorePct,
+      reflectance: { r: skinR, g: skinG, b: skinB },
+      skinRgb: { r: Math.round(skinR * 255), g: Math.round(skinG * 255), b: Math.round(skinB * 255) },
+      bgRgb: { r: Math.round(bgRgb.r * 255), g: Math.round(bgRgb.g * 255), b: Math.round(bgRgb.b * 255) },
+      skinHex: _clRgbToHex(skinR, skinG, skinB),
+      bgHex: _clRgbToHex(bgRgb.r, bgRgb.g, bgRgb.b),
+      skinLab: skinLab,
+      bgLab: bgLab,
+      skinLuma: skinLab.L,
+      deltaE: deltaE,
+      predatorDetectionRisk: predatorDetectionRisk,
+      predatorDetectionPct: predatorDetectionRisk * 100,
+      camouflageScore: camouflageScore,
+      riskBand: riskBand,
+      iridophoreShift: ir * 0.42
+    };
+  }
+
+  function _clCheckReducedMotion(propFlag) {
+    if (propFlag === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function CephalopodBiomechCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var el = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : ((props && props.idPrefix) || 'clbm');
+
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && (props && props.isDark !== undefined ? !!props.isDark : true);
+    var reduceMotionProp = !!(props && props.reduceMotion);
+
+    var stMode = useState(props && props.initialMode === 'camo' ? 'camo' : 'jet');
+    var mode = stMode[0], setMode = stMode[1];
+
+    // Jet propulsion telemetry state
+    var stVol = useState(0.40), mantleVolumeL = stVol[0], setMantleVolumeL = stVol[1];
+    var stFunnel = useState(22), funnelDiamMm = stFunnel[0], setFunnelDiamMm = stFunnel[1];
+    var stDur = useState(0.35), pulseDurationS = stDur[0], setPulseDurationS = stDur[1];
+    var stMass = useState(3.0), bodyMassKg = stMass[0], setBodyMassKg = stMass[1];
+    var stDrag = useState(0.012), dragCdA = stDrag[0], setDragCdA = stDrag[1];
+
+    // Chromatophore skin micro-array state
+    var stBgLuma = useState(55), bgLuma = stBgLuma[0], setBgLuma = stBgLuma[1];
+    var stBgHue = useState(42), bgHueDeg = stBgHue[0], setBgHueDeg = stBgHue[1];
+    var stYel = useState(35), yellowPct = stYel[0], setYellowPct = stYel[1];
+    var stRed = useState(25), redPct = stRed[0], setRedPct = stRed[1];
+    var stBrn = useState(20), brownPct = stBrn[0], setBrownPct = stBrn[1];
+    var stIrid = useState(20), iridophorePct = stIrid[0], setIridophorePct = stIrid[1];
+
+    var stPaused = useState(false), paused = stPaused[0], setPaused = stPaused[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+    var phaseRef = useRef(0.3);
+
+    var jetRes = simulateCephalopodJetPropulsion({
+      mantleVolumeL: mantleVolumeL,
+      funnelDiamMm: funnelDiamMm,
+      pulseDurationS: pulseDurationS,
+      bodyMassKg: bodyMassKg,
+      dragCdA: dragCdA
+    });
+    var camoRes = computeChromatophoreCamouflage({
+      bgLuma: bgLuma,
+      bgHueDeg: bgHueDeg,
+      yellowPct: yellowPct,
+      redPct: redPct,
+      brownPct: brownPct,
+      iridophorePct: iridophorePct
+    });
+
+    function applyJetPreset(presetId) {
+      if (presetId === 'humboldt') {
+        setMantleVolumeL(0.45); setFunnelDiamMm(22); setPulseDurationS(0.28); setBodyMassKg(6.0); setDragCdA(0.008);
+      } else if (presetId === 'octopus') {
+        setMantleVolumeL(0.25); setFunnelDiamMm(15); setPulseDurationS(0.40); setBodyMassKg(3.0); setDragCdA(0.018);
+      } else {
+        setMantleVolumeL(0.20); setFunnelDiamMm(14); setPulseDurationS(0.85); setBodyMassKg(1.6); setDragCdA(0.022);
+      }
+      setMode('jet');
+    }
+
+    function applyCamoPreset(presetId) {
+      if (presetId === 'sand') {
+        setBgLuma(68); setBgHueDeg(44); setYellowPct(42); setRedPct(12); setBrownPct(10); setIridophorePct(8);
+      } else if (presetId === 'kelp') {
+        setBgLuma(36); setBgHueDeg(128); setYellowPct(55); setRedPct(10); setBrownPct(52); setIridophorePct(62);
+      } else {
+        setBgLuma(48); setBgHueDeg(20); setYellowPct(30); setRedPct(62); setBrownPct(28); setIridophorePct(24);
+      }
+      setMode('camo');
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 220) setCssWidth(Math.min(960, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var alive = true;
+      var rafId = null;
+
+      function drawFrame(phase) {
+        var cssW = Math.max(260, cssWidth);
+        var cssH = 260;
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        canvas.style.width = cssW + 'px';
+        canvas.style.height = cssH + 'px';
+        canvas.setAttribute('data-hidpi-dpr', String(dpr));
+        var ctx2 = null;
+        try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+        if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+          : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0b1224') : ((astPal && astPal.canvas) || '#f8fafc'));
+        var panelBg = isContrast ? '#000000' : (isDark ? '#131d36' : '#ffffff');
+        var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var muted = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+        var thrustCol = isContrast ? '#ffff00' : '#38bdf8';
+        var speedCol = isContrast ? '#00ff00' : '#34d399';
+        var accentCol = isContrast ? '#00ffff' : '#a78bfa';
+
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, cssW, cssH);
+
+        if (mode === 'jet') {
+          var padL = 48, padR = 20, padT = 28, padB = 34;
+          var plotW = Math.max(120, cssW - padL - padR);
+          var plotH = Math.max(100, cssH - padT - padB);
+          ctx2.fillStyle = panelBg;
+          ctx2.fillRect(padL, padT, plotW, plotH);
+          ctx2.strokeStyle = borderCol;
+          ctx2.lineWidth = 1.2;
+          ctx2.strokeRect(padL, padT, plotW, plotH);
+
+          var pts = jetRes.thrustCurve;
+          var maxT = Math.max(0.1, pts[pts.length - 1].t);
+          var maxF = Math.max(1, jetRes.peakThrustN * 1.15);
+          var maxV = Math.max(0.5, jetRes.burstSpeedMs * 1.2);
+          function sx(tVal) { return padL + (tVal / maxT) * plotW; }
+          function syF(fVal) { return padT + plotH - (fVal / maxF) * plotH; }
+          function syV(vVal) { return padT + plotH - (vVal / maxV) * plotH; }
+
+          // Pulse end dashed divider
+          var pulseX = sx(jetRes.pulseDurationS);
+          if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
+          ctx2.strokeStyle = accentCol;
+          ctx2.lineWidth = 1;
+          ctx2.beginPath();
+          ctx2.moveTo(pulseX, padT);
+          ctx2.lineTo(pulseX, padT + plotH);
+          ctx2.stroke();
+          if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+          // Thrust curve F(t)
+          ctx2.strokeStyle = thrustCol;
+          ctx2.lineWidth = 2.5;
+          ctx2.beginPath();
+          for (var i = 0; i < pts.length; i++) {
+            var px = sx(pts[i].t), py = syF(pts[i].thrustN);
+            if (i === 0) ctx2.moveTo(px, py);
+            else ctx2.lineTo(px, py);
+          }
+          ctx2.stroke();
+
+          // Velocity curve v(t)
+          ctx2.strokeStyle = speedCol;
+          ctx2.lineWidth = 2.2;
+          ctx2.beginPath();
+          for (var j = 0; j < pts.length; j++) {
+            var vx = sx(pts[j].t), vy = syV(pts[j].velocityMs);
+            if (j === 0) ctx2.moveTo(vx, vy);
+            else ctx2.lineTo(vx, vy);
+          }
+          ctx2.stroke();
+
+          // Live telemetry beacon
+          var idx = Math.min(pts.length - 1, Math.floor(phase * (pts.length - 1)));
+          var cur = pts[idx];
+          if (cur) {
+            ctx2.fillStyle = thrustCol;
+            ctx2.beginPath(); ctx2.arc(sx(cur.t), syF(cur.thrustN), 5, 0, Math.PI * 2); ctx2.fill();
+            ctx2.fillStyle = speedCol;
+            ctx2.beginPath(); ctx2.arc(sx(cur.t), syV(cur.velocityMs), 4.5, 0, Math.PI * 2); ctx2.fill();
+          }
+
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 12px sans-serif';
+          ctx2.fillText('Thrust F(t) peak ' + jetRes.peakThrustN.toFixed(1) + ' N | J = ' + jetRes.jetImpulseNs.toFixed(2) + ' N*s', padL + 8, padT + 16);
+          ctx2.fillStyle = speedCol;
+          ctx2.fillText('Burst v = ' + jetRes.burstSpeedMs.toFixed(2) + ' m/s | Froude \u03B7_p = ' + jetRes.froudeEfficiencyPct.toFixed(1) + '%', padL + 8, padT + 33);
+          ctx2.fillStyle = muted;
+          ctx2.font = '11px sans-serif';
+          ctx2.fillText('Time (0 to ' + maxT.toFixed(2) + ' s) | v_j = ' + jetRes.jetVelocityMs.toFixed(1) + ' m/s | L/D = ' + jetRes.strokeRatioLD.toFixed(1), padL, cssH - 10);
+        } else {
+          // Chromatophore skin micro-array + background swatch + Delta E bar
+          var pad = 16;
+          var leftW = Math.floor((cssW - pad * 3) * 0.56);
+          var rightX = pad * 2 + leftW;
+          var rightW = cssW - rightX - pad;
+          var boxH = cssH - pad * 2 - 24;
+
+          // Left: substrate surround + cephalopod dermal chromatophore micro-array
+          ctx2.fillStyle = camoRes.bgHex;
+          ctx2.fillRect(pad, pad, leftW, boxH);
+          ctx2.strokeStyle = borderCol;
+          ctx2.lineWidth = 1.5;
+          ctx2.strokeRect(pad, pad, leftW, boxH);
+
+          var patchX = pad + Math.round(leftW * 0.16);
+          var patchY = pad + Math.round(boxH * 0.14);
+          var patchW = Math.round(leftW * 0.68);
+          var patchH = Math.round(boxH * 0.72);
+          ctx2.fillStyle = camoRes.skinHex;
+          ctx2.fillRect(patchX, patchY, patchW, patchH);
+          ctx2.strokeStyle = isContrast ? '#ffff00' : 'rgba(255,255,255,0.35)';
+          ctx2.strokeRect(patchX, patchY, patchW, patchH);
+
+          // Micro-array of yellow, red, brown chromatophore sacs & iridophore platelets
+          var cols = 8, rows = 5;
+          var cellW = patchW / cols, cellH = patchH / rows;
+          var pulse = 1 + 0.08 * Math.sin(phase * Math.PI * 2);
+          for (var rIdx = 0; rIdx < rows; rIdx++) {
+            for (var cIdx = 0; cIdx < cols; cIdx++) {
+              var cx = patchX + (cIdx + 0.5) * cellW;
+              var cy = patchY + (rIdx + 0.5) * cellH;
+              var kind = (rIdx * 3 + cIdx) % 4;
+              var pct = kind === 0 ? camoRes.yellowPct : (kind === 1 ? camoRes.redPct : (kind === 2 ? camoRes.brownPct : camoRes.iridophorePct));
+              var rad = Math.max(1.5, Math.min(cellW, cellH) * 0.38 * (pct / 100) * pulse);
+              ctx2.fillStyle = kind === 0 ? 'rgba(250,204,21,0.82)' : (kind === 1 ? 'rgba(220,38,38,0.82)' : (kind === 2 ? 'rgba(69,26,3,0.86)' : 'rgba(56,189,248,0.68)'));
+              ctx2.beginPath();
+              ctx2.arc(cx, cy, rad, 0, Math.PI * 2);
+              ctx2.fill();
+            }
+          }
+
+          // Right: perceptual Delta E & reflectance telemetry panel
+          ctx2.fillStyle = panelBg;
+          ctx2.fillRect(rightX, pad, rightW, boxH);
+          ctx2.strokeStyle = borderCol;
+          ctx2.strokeRect(rightX, pad, rightW, boxH);
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 12px sans-serif';
+          ctx2.fillText('Predator \u0394E = ' + camoRes.deltaE.toFixed(1), rightX + 10, pad + 22);
+          ctx2.fillStyle = camoRes.riskBand === 'cryptic' ? speedCol : (camoRes.riskBand === 'moderate' ? '#fbbf24' : '#f87171');
+          ctx2.fillText('Risk: ' + camoRes.predatorDetectionPct.toFixed(0) + '% (' + camoRes.riskBand + ')', rightX + 10, pad + 42);
+          ctx2.fillStyle = ink;
+          ctx2.font = '11px sans-serif';
+          ctx2.fillText('Camo score: ' + camoRes.camouflageScore + '/100', rightX + 10, pad + 64);
+
+          // RGB reflectance bars
+          var barSpecs = [
+            { lbl: 'R', v: camoRes.reflectance.r, col: '#f87171' },
+            { lbl: 'G', v: camoRes.reflectance.g, col: '#4ade80' },
+            { lbl: 'B', v: camoRes.reflectance.b, col: '#38bdf8' }
+          ];
+          var barWMax = Math.max(36, rightW - 56);
+          for (var bi = 0; bi < barSpecs.length; bi++) {
+            var by = pad + 82 + bi * 26;
+            ctx2.fillStyle = muted;
+            ctx2.fillText(barSpecs[bi].lbl, rightX + 10, by + 12);
+            ctx2.fillStyle = isContrast ? '#ffff00' : barSpecs[bi].col;
+            ctx2.fillRect(rightX + 26, by, Math.max(3, barSpecs[bi].v * barWMax), 14);
+          }
+
+          ctx2.fillStyle = muted;
+          ctx2.font = '11px sans-serif';
+          ctx2.fillText('Substrate ' + camoRes.bgHex + ' vs Skin ' + camoRes.skinHex + ' | Iridophore boost +' + (camoRes.iridophoreShift * 100).toFixed(0) + '%', pad, cssH - 8);
+        }
+      }
+
+      drawFrame(phaseRef.current);
+
+      var reduced = _clCheckReducedMotion(reduceMotionProp);
+      function scheduleTick() {
+        if (!alive || paused || reduced) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
+        if (typeof requestAnimationFrame !== 'function') return;
+        rafId = requestAnimationFrame(function () {
+          rafId = null;
+          if (!alive || paused || _clCheckReducedMotion(reduceMotionProp) || (typeof document !== 'undefined' && document.hidden)) return;
+          phaseRef.current = (phaseRef.current + 0.008) % 1;
+          drawFrame(phaseRef.current);
+          scheduleTick();
+        });
+      }
+      function onVisChange() {
+        if (typeof document !== 'undefined' && document.hidden) {
+          if (rafId != null && typeof cancelAnimationFrame === 'function') { cancelAnimationFrame(rafId); rafId = null; }
+        } else {
+          scheduleTick();
+        }
+      }
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', onVisChange);
+      }
+      scheduleTick();
+
+      return function () {
+        alive = false;
+        if (rafId != null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('visibilitychange', onVisChange);
+        }
+      };
+    }, [cssWidth, mode, mantleVolumeL, funnelDiamMm, pulseDurationS, bodyMassKg, dragCdA, bgLuma, bgHueDeg, yellowPct, redPct, brownPct, iridophorePct, paused, isDark, isContrast, reduceMotionProp]);
+
+    var panelBg = isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.84)' : '#ffffff');
+    var borderCol = isContrast ? '#ffff00' : (isDark ? 'rgba(129,140,248,0.45)' : '#cbd5e1');
+    var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnStyle = {
+      minHeight: 44, padding: '8px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? '#1e293b' : '#f1f5f9'), color: ink, border: '1px solid ' + borderCol
+    };
+    var btnActive = Object.assign({}, btnStyle, {
+      background: isContrast ? '#ffff00' : '#4338ca', color: isContrast ? '#000000' : '#ffffff', border: '2px solid ' + (isContrast ? '#ffff00' : '#a5b4fc')
+    });
+
+    var headingId = uid + '-ceph-biomech-heading';
+    var summaryId = uid + '-ceph-biomech-summary';
+
+    return el('section', {
+      'data-cephalopod-biomech-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { marginTop: 16, marginBottom: 16, padding: 16, borderRadius: 14, background: panelBg, color: ink, border: '1px solid ' + borderCol }
+    },
+      el('h3', { id: headingId, style: { margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: ink } }, 'Jet-Impulse Thrust Telemetry & Chromatophore Skin Micro-Array'),
+      el('p', { id: summaryId, style: { margin: '0 0 10px', fontSize: 12.5, lineHeight: 1.5, color: muted } },
+        mode === 'jet'
+          ? ('Unsteady jet impulse J = ' + jetRes.jetImpulseNs.toFixed(2) + ' N*s, peak thrust ' + jetRes.peakThrustN.toFixed(1) + ' N, burst escape speed ' + jetRes.burstSpeedMs.toFixed(2) + ' m/s, Froude efficiency ' + jetRes.froudeEfficiencyPct.toFixed(1) + '%.')
+          : ('Chromatophore + iridophore reflectance vs substrate: CIE \u0394E = ' + camoRes.deltaE.toFixed(1) + ', predator detection risk ' + camoRes.predatorDetectionPct.toFixed(0) + '% (' + camoRes.riskBand + ').')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        el('button', { type: 'button', 'aria-pressed': mode === 'jet' ? 'true' : 'false', 'data-ceph-biomech-mode': 'jet', onClick: function () { setMode('jet'); }, style: mode === 'jet' ? btnActive : btnStyle }, 'Jet Impulse Telemetry'),
+        el('button', { type: 'button', 'aria-pressed': mode === 'camo' ? 'true' : 'false', 'data-ceph-biomech-mode': 'camo', onClick: function () { setMode('camo'); }, style: mode === 'camo' ? btnActive : btnStyle }, 'Chromatophore Micro-Array'),
+        mode === 'jet'
+          ? el(R.Fragment, null,
+              el('button', { type: 'button', 'data-ceph-jet-preset': 'humboldt', onClick: function () { applyJetPreset('humboldt'); }, style: btnStyle }, 'Humboldt Sprint'),
+              el('button', { type: 'button', 'data-ceph-jet-preset': 'octopus', onClick: function () { applyJetPreset('octopus'); }, style: btnStyle }, 'Octopus Escape'),
+              el('button', { type: 'button', 'data-ceph-jet-preset': 'nautilus', onClick: function () { applyJetPreset('nautilus'); }, style: btnStyle }, 'Nautilus Cruise')
+            )
+          : el(R.Fragment, null,
+              el('button', { type: 'button', 'data-ceph-camo-preset': 'sand', onClick: function () { applyCamoPreset('sand'); }, style: btnStyle }, 'Sand Match'),
+              el('button', { type: 'button', 'data-ceph-camo-preset': 'kelp', onClick: function () { applyCamoPreset('kelp'); }, style: btnStyle }, 'Kelp Iridophore'),
+              el('button', { type: 'button', 'data-ceph-camo-preset': 'reef', onClick: function () { applyCamoPreset('reef'); }, style: btnStyle }, 'Coral Reef')
+            ),
+        el('button', { type: 'button', 'aria-pressed': paused ? 'true' : 'false', 'data-ceph-biomech-pause': 'true', onClick: function () { setPaused(!paused); }, style: btnStyle }, paused ? 'Resume Motion' : 'Pause Motion')
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10 } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-cephalopod-biomech-canvas': 'true',
+          style: { display: 'block', width: '100%', maxWidth: '100%', borderRadius: 10 }
+        })
+      ),
+      mode === 'jet'
+        ? el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: 10, marginTop: 10 } },
+            el('div', null,
+              el('label', { htmlFor: uid + '-cl-vol', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Mantle volume: ' + mantleVolumeL.toFixed(2) + ' L'),
+              el('input', { id: uid + '-cl-vol', type: 'range', min: 0.05, max: 1.5, step: 0.05, value: mantleVolumeL, onChange: function (e) { setMantleVolumeL(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            el('div', null,
+              el('label', { htmlFor: uid + '-cl-fun', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Funnel diameter: ' + funnelDiamMm + ' mm'),
+              el('input', { id: uid + '-cl-fun', type: 'range', min: 8, max: 45, step: 1, value: funnelDiamMm, onChange: function (e) { setFunnelDiamMm(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            el('div', null,
+              el('label', { htmlFor: uid + '-cl-dur', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Pulse duration: ' + pulseDurationS.toFixed(2) + ' s'),
+              el('input', { id: uid + '-cl-dur', type: 'range', min: 0.1, max: 1.2, step: 0.05, value: pulseDurationS, onChange: function (e) { setPulseDurationS(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            el('div', null,
+              el('label', { htmlFor: uid + '-cl-mass', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Body mass: ' + bodyMassKg.toFixed(1) + ' kg'),
+              el('input', { id: uid + '-cl-mass', type: 'range', min: 0.5, max: 25, step: 0.5, value: bodyMassKg, onChange: function (e) { setBodyMassKg(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            )
+          )
+        : el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 10 } },
+            el('div', null,
+              el('label', { htmlFor: uid + '-cl-yel', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Yellow sacs: ' + yellowPct + '%'),
+              el('input', { id: uid + '-cl-yel', type: 'range', min: 0, max: 100, step: 1, value: yellowPct, onChange: function (e) { setYellowPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            el('div', null,
+              el('label', { htmlFor: uid + '-cl-red', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Red sacs: ' + redPct + '%'),
+              el('input', { id: uid + '-cl-red', type: 'range', min: 0, max: 100, step: 1, value: redPct, onChange: function (e) { setRedPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            el('div', null,
+              el('label', { htmlFor: uid + '-cl-brn', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Brown sacs: ' + brownPct + '%'),
+              el('input', { id: uid + '-cl-brn', type: 'range', min: 0, max: 100, step: 1, value: brownPct, onChange: function (e) { setBrownPct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            ),
+            el('div', null,
+              el('label', { htmlFor: uid + '-cl-irid', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Iridophores: ' + iridophorePct + '%'),
+              el('input', { id: uid + '-cl-irid', type: 'range', min: 0, max: 100, step: 1, value: iridophorePct, onChange: function (e) { setIridophorePct(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+            )
+          )
+    );
+  }
+
+  var __alloCephalopodPureApi = Object.freeze({
+    simulateCephalopodJetPropulsion: simulateCephalopodJetPropulsion,
+    computeChromatophoreCamouflage: computeChromatophoreCamouflage,
+    CephalopodBiomechCanvas: CephalopodBiomechCanvas
+  });
+  if (typeof window !== 'undefined') {
+    try { window.__alloCephalopodPure = __alloCephalopodPureApi; } catch (_) {}
+  }
+
 })();
 }

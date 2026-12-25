@@ -8507,7 +8507,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
         </div>
         <style>{`
             @media print {
-                body * { visibility: hidden; }
+                :where(body:has(#bingo-print-area)) * { visibility: hidden; }
                 #bingo-print-area, #bingo-print-area * { visibility: visible; }
                 #bingo-print-area {
                     position: absolute;
@@ -9449,9 +9449,14 @@ const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
         speakText(st.phase === 'answered' ? st.fullSentence(st.current) : st.spokenSentence(st.current));
         return;
       }
-      if (st.phase === 'answered' && event.key === 'ArrowRight') {
-        event.preventDefault();
-        st.next();
+      if (st.phase === 'answered') {
+        if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+          event.preventDefault();
+          st.next();
+        } else if (event.key === 'Enter' && !(target && target.closest && target.closest('button,a'))) {
+          event.preventDefault();
+          st.next();
+        }
       }
     };
     dialog.addEventListener('keydown', onKeyDown);
@@ -9880,7 +9885,7 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
         return;
       }
       if (st.phase === 'feedback' && st.answer) {
-        if (event.key === 'ArrowRight') {
+        if (event.key === 'ArrowRight' || event.key === 'PageDown') {
           event.preventDefault();
           st.next();
         } else if (event.key === 'Enter' && !(target && target.closest && target.closest('button,a'))) {

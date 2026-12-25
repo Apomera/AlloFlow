@@ -39,6 +39,11 @@ const _SIDEBAR_TABS_NAV_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-sidebar-tabs-nav="true"] {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-sidebar-tabs-nav="true"] [role="tablist"] {
     background-color: var(--allo-rt-surface-muted, #f6dcc9) !important;
@@ -332,7 +337,7 @@ function WorkspaceStudentStatus({
           type="button"
           data-checkpoint-offer="true"
           onClick={_alloGenerateCheckpoints}
-          className="w-full mb-4 rounded-2xl border border-slate-300 bg-white text-slate-900 p-3 text-left text-xs font-bold hover:border-indigo-400"
+          className="min-h-11 w-full mb-4 rounded-2xl border border-slate-300 bg-white text-slate-900 p-3 text-start text-xs font-bold hover:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
         >
           💬 {t('checkpoint.offer', 'Talk about your work') }
           <span className="block font-normal opacity-75 mt-0.5">

@@ -1573,3 +1573,32 @@ html[class~="theme-contrast"] .meter-fill {
   gap: 0.6rem;
   align-items: center;
 }
+
+.math-skills-section {
+  margin-top: 1.5rem;
+}
+
+.math-skill-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  margin: 0.25rem 0.35rem 0.25rem 0;
+  border: 1.5px solid var(--line-strong, #94a3b8);
+  border-radius: 999px;
+  background: var(--surface, #ffffff);
+  color: var(--ink, #111827);
+  font-size: 0.88rem;
+}
+
+.math-skill-pill.is-mastered {
+  border-color: #065f46;
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+@media (forced-colors: active) {
+  .math-skill-pill {
+    border-color: CanvasText;
+  }
+}

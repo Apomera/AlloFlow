@@ -888,7 +888,21 @@ function DirectionsResultView({
     onClick: downloadDirectionsChecklist,
     "aria-label": tr('directions_result.download_offline_html_checklist_aria', 'Download offline HTML checklist'),
     className: "min-h-11 text-xs font-bold border rounded-lg px-2.5 py-1 text-slate-700 bg-white border-slate-300 hover:bg-slate-50 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
-  }, "\uD83D\uDCC4 Checklist HTML"), stations.length > 0 && /*#__PURE__*/React.createElement("button", {
+  }, "\uD83D\uDCC4 Checklist HTML"), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-directions-open-readalong": "true",
+    onClick: () => {
+      const plainBody = htmlToPlainText(trustedBodyHtml);
+      const goalLines = goals.filter(g => !g.missing && g.label).map((g, i) => `${i + 1}. ${g.label}`);
+      const passage = [plainBody, goalLines.length ? 'Goals:\n' + goalLines.join('\n') : ''].filter(Boolean).join('\n\n').trim();
+      if (!passage) return;
+      const base = typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || '') ? './packets-read-along.html' : 'https://alloflow-cdn.pages.dev/packets-read-along.html';
+      const url = base + '#title=' + encodeURIComponent(String(resolvedTitle || 'Directions').slice(0, 100)) + '&lang=en&passage=' + encodeURIComponent(passage.slice(0, 3200)) + '&from=alloflow';
+      if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+    },
+    title: "Open in AlloFlow Packets to build an offline read-along audio file for these directions",
+    className: "min-h-11 text-xs font-bold border rounded-lg px-2.5 py-1 text-teal-800 bg-white border-teal-300 hover:bg-teal-50 transition-all motion-reduce:transition-none flex-shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+  }, "Offline Read-Along \u2192"), stations.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-help-key": "directions_quest_map",
     onClick: onToggleMap,
@@ -1190,7 +1204,7 @@ function DirectionsResultView({
     "data-directions-all-goals-done": "true",
     className: "rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700"
   }, "\uD83C\uDF89 ", text('directions.all_goals_done', 'All goals complete!')), canFilterGoals && /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-1",
+    className: "no-print print:hidden flex items-center gap-1",
     role: "group",
     "aria-label": text('directions.goal_filter_group', 'Filter goals')
   }, /*#__PURE__*/React.createElement("button", {

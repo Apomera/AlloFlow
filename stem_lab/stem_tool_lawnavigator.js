@@ -426,7 +426,686 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
     }
   };
 
+  // ── Educational IDEA Timeline Calculator & Procedural-Safeguards Canvas ──
+  // Pure educational date arithmetic only; never substitutes for official
+  // regulation text or legal advice.
+  function _lnClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _lnIsReducedMotion(propRM) {
+    if (propRM) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _lnStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000',
+        canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff',
+        muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00',
+        buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#ffff00',
+        activeBg: '#ffff00',
+        activeText: '#000000',
+        accent: '#00ffff',
+        accent2: '#00ff66',
+        warn: '#ffff00',
+        track: '#333333',
+        grid: '#475569'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#0f172a',
+        canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc',
+        muted: (p && p.muted) || '#cbd5e1',
+        border: (p && p.border) || '#334155',
+        buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        activeBg: '#4f46e5',
+        activeText: '#ffffff',
+        accent: '#818cf8',
+        accent2: '#34d399',
+        warn: '#fbbf24',
+        track: '#1e293b',
+        grid: '#334155'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#ffffff',
+      canvas: (p && p.canvas) || '#f8fafc',
+      ink: (p && p.ink) || '#0f172a',
+      muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1',
+      buttonBg: (p && p.buttonBg) || '#f1f5f9',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      activeBg: '#3730a3',
+      activeText: '#ffffff',
+      accent: '#4338ca',
+      accent2: '#047857',
+      warn: '#b45309',
+      track: '#e2e8f0',
+      grid: '#cbd5e1'
+    };
+  }
+
+  function _lnParseIsoUtc(isoStr) {
+    var fallback = Date.UTC(2026, 8, 1);
+    if (typeof isoStr !== 'string') return fallback;
+    var m = isoStr.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return fallback;
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return fallback;
+    var ms = Date.UTC(y, mo - 1, d);
+    var dt = new Date(ms);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return fallback;
+    return ms;
+  }
+
+  function _lnFormatIsoUtc(ms) {
+    var dt = new Date(ms);
+    var y = String(dt.getUTCFullYear()).padStart(4, '0');
+    var mo = String(dt.getUTCMonth() + 1).padStart(2, '0');
+    var d = String(dt.getUTCDate()).padStart(2, '0');
+    return y + '-' + mo + '-' + d;
+  }
+
+  function _lnAddCalendarDaysUtc(startMs, days) {
+    return startMs + Math.round(days) * 86400000;
+  }
+
+  function _lnAddSchoolDaysUtc(startMs, schoolDays) {
+    var target = Math.max(0, Math.round(schoolDays));
+    var cur = startMs;
+    var counted = 0;
+    var calendarElapsed = 0;
+    var weekendsSkipped = 0;
+    while (counted < target) {
+      cur += 86400000;
+      calendarElapsed += 1;
+      var dow = new Date(cur).getUTCDay();
+      if (dow === 0 || dow === 6) {
+        weekendsSkipped += 1;
+      } else {
+        counted += 1;
+      }
+    }
+    return {
+      endMs: cur,
+      calendarElapsedDays: calendarElapsed,
+      weekendsSkipped: weekendsSkipped
+    };
+  }
+
+  function _lnAddYearsUtc(startMs, years) {
+    var dt = new Date(startMs);
+    var y = dt.getUTCFullYear() + years;
+    var mo = dt.getUTCMonth();
+    var d = dt.getUTCDate();
+    var candidate = Date.UTC(y, mo, d);
+    var check = new Date(candidate);
+    if (check.getUTCMonth() !== mo) {
+      // Leap-day clamp (Feb 29 -> Feb 28 in non-leap year)
+      return Date.UTC(y, mo, 28);
+    }
+    return candidate;
+  }
+
+  var IDEA_TIMELINE_PRESETS = [
+    { id: 'federal60cal', label: 'Federal 60d Calendar', evalWindowDays: 60, calendarMode: 'calendar', iepMeetingWindowDays: 30 },
+    { id: 'state45school', label: '45 School Days (M\u2013F)', evalWindowDays: 45, calendarMode: 'school-days', iepMeetingWindowDays: 30 },
+    { id: 'school60', label: '60 School Days (M\u2013F)', evalWindowDays: 60, calendarMode: 'school-days', iepMeetingWindowDays: 30 }
+  ];
+
+  function computeIdeaTimeline(input) {
+    var opts = (input && typeof input === 'object') ? input : {};
+    var consentMs = _lnParseIsoUtc(opts.consentDateIso);
+    var consentIso = _lnFormatIsoUtc(consentMs);
+
+    var rawEval = Number(opts.evalWindowDays);
+    var evalWindowDays = isFinite(rawEval) ? Math.max(10, Math.min(120, Math.round(rawEval))) : 60;
+
+    var rawMode = String(opts.calendarMode || 'calendar').toLowerCase().trim();
+    var isSchoolMode = rawMode === 'school-days' || rawMode === 'school' || rawMode === 'school_days' || rawMode === 'schooldays';
+    var calendarMode = isSchoolMode ? 'school-days' : 'calendar';
+
+    var rawIep = Number(opts.iepMeetingWindowDays);
+    var iepMeetingWindowDays = isFinite(rawIep) ? Math.max(1, Math.min(90, Math.round(rawIep))) : 30;
+
+    var calEvalMs = _lnAddCalendarDaysUtc(consentMs, evalWindowDays);
+    var schoolEval = _lnAddSchoolDaysUtc(consentMs, evalWindowDays);
+
+    var evalMs = isSchoolMode ? schoolEval.endMs : calEvalMs;
+    var evalCalendarSpanDays = isSchoolMode ? schoolEval.calendarElapsedDays : evalWindowDays;
+    var evalWeekendsSkipped = isSchoolMode ? schoolEval.weekendsSkipped : 0;
+
+    var iepMs = _lnAddCalendarDaysUtc(evalMs, iepMeetingWindowDays);
+    var annualReviewMs = _lnAddCalendarDaysUtc(iepMs, 365);
+    var triennialMs = _lnAddYearsUtc(evalMs, 3);
+
+    var daysToIep = Math.round((iepMs - consentMs) / 86400000);
+    var daysToAnnual = Math.round((annualReviewMs - consentMs) / 86400000);
+    var daysToTriennial = Math.round((triennialMs - consentMs) / 86400000);
+    var triennialFromEvalDays = Math.round((triennialMs - evalMs) / 86400000);
+
+    var milestones = [
+      { id: 'consent', label: 'Parental Consent', shortLabel: 'Consent', dateIso: consentIso, calendarDayOffset: 0, citation: '34 CFR \u00A7 300.300' },
+      { id: 'evaluation', label: 'Initial Evaluation Window', shortLabel: 'Evaluation', dateIso: _lnFormatIsoUtc(evalMs), calendarDayOffset: evalCalendarSpanDays, citation: '34 CFR \u00A7 300.301' },
+      { id: 'iepMeeting', label: 'IEP Meeting (30d Baseline)', shortLabel: 'IEP Meeting', dateIso: _lnFormatIsoUtc(iepMs), calendarDayOffset: daysToIep, citation: '34 CFR \u00A7 300.323' },
+      { id: 'annualReview', label: 'Annual IEP Review (365d)', shortLabel: 'Annual Review', dateIso: _lnFormatIsoUtc(annualReviewMs), calendarDayOffset: daysToAnnual, citation: '34 CFR \u00A7 300.324' },
+      { id: 'triennialReeval', label: 'Triennial Reevaluation (3 yr)', shortLabel: 'Triennial (3 yr)', dateIso: _lnFormatIsoUtc(triennialMs), calendarDayOffset: daysToTriennial, citation: '34 CFR \u00A7 300.303' }
+    ];
+
+    var safeguardsChecklist = [
+      { id: 'pwn_eval', label: 'Prior Written Notice (PWN) before proposing or refusing evaluation', citation: '34 CFR \u00A7 300.503' },
+      { id: 'consent_eval', label: 'Informed written parental consent to start the evaluation clock', citation: '34 CFR \u00A7 300.300(a)' },
+      { id: 'safeguards_notice', label: 'Procedural safeguards notice upon initial referral or parent request', citation: '34 CFR \u00A7 300.504' },
+      { id: 'eval_report', label: 'Evaluation report & eligibility documentation copy for parent', citation: '34 CFR \u00A7 300.306' },
+      { id: 'consent_services', label: 'Separate written parental consent before initial special education services', citation: '34 CFR \u00A7 300.300(b)' }
+    ];
+
+    return {
+      educationalReferenceOnly: true,
+      isLegalAdvice: false,
+      disclaimer: 'Educational planning reference only \u2014 not legal advice. State timeframes, school holidays, and regulatory exceptions vary; confirm in the official text.',
+      consentDateIso: consentIso,
+      evalWindowDays: evalWindowDays,
+      calendarMode: calendarMode,
+      iepMeetingWindowDays: iepMeetingWindowDays,
+      evaluationDueIso: _lnFormatIsoUtc(evalMs),
+      evaluationCalendarSpanDays: evalCalendarSpanDays,
+      evaluationWeekendsSkipped: evalWeekendsSkipped,
+      iepMeetingDueIso: _lnFormatIsoUtc(iepMs),
+      iepMeetingOffsetDays: daysToIep,
+      annualReviewDueIso: _lnFormatIsoUtc(annualReviewMs),
+      annualReviewOffsetDays: daysToAnnual,
+      triennialReevalDueIso: _lnFormatIsoUtc(triennialMs),
+      triennialOffsetDays: daysToTriennial,
+      triennialFromEvalDays: triennialFromEvalDays,
+      modeComparison: {
+        calendarDueIso: _lnFormatIsoUtc(calEvalMs),
+        calendarSpanDays: evalWindowDays,
+        schoolDaysDueIso: _lnFormatIsoUtc(schoolEval.endMs),
+        schoolDaysCalendarSpan: schoolEval.calendarElapsedDays,
+        schoolDaysWeekendsSkipped: schoolEval.weekendsSkipped,
+        deltaCalendarDays: schoolEval.calendarElapsedDays - evalWindowDays
+      },
+      milestones: milestones,
+      safeguardsChecklist: safeguardsChecklist
+    };
+  }
+
+  function LawNavigatorTimelineCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var __alloT = function (k, fb) { var v; try { v = (props && typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var propRM = !!(props && props.reduceMotion);
+    var pal = _lnStemPalette(isDark, isContrast);
+
+    var stStartOffset = React.useState(0), startOffsetDays = stStartOffset[0], setStartOffsetDays = stStartOffset[1];
+    var stEvalDays = React.useState(60), evalDays = stEvalDays[0], setEvalDays = stEvalDays[1];
+    var stMode = React.useState('calendar'), calMode = stMode[0], setCalMode = stMode[1];
+    var stIepDays = React.useState(30), iepDays = stIepDays[0], setIepDays = stIepDays[1];
+    var stChecks = React.useState({ pwn_eval: true, consent_eval: true, safeguards_notice: true }), checks = stChecks[0], setChecks = stChecks[1];
+    var stWidth = React.useState(560), boxW = stWidth[0], setBoxW = stWidth[1];
+    var stDesc = React.useState(''), gaDesc = stDesc[0], setGaDesc = stDesc[1];
+    var stStep = React.useState(0), stepIdx = stStep[0], setStepIdx = stStep[1];
+    var stPlay = React.useState(false), isSonifying = stPlay[0], setIsSonifying = stPlay[1];
+    var stSweep = React.useState(1), sweepT = stSweep[0], setSweepT = stSweep[1];
+    var stAnim = React.useState(false), animating = stAnim[0], setAnimating = stAnim[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var baseConsentMs = Date.UTC(2026, 8, 1);
+    var consentDateIso = _lnFormatIsoUtc(_lnAddCalendarDaysUtc(baseConsentMs, startOffsetDays));
+    var timeline = computeIdeaTimeline({
+      consentDateIso: consentDateIso,
+      evalWindowDays: evalDays,
+      calendarMode: calMode,
+      iepMeetingWindowDays: iepDays
+    });
+
+    var gaSamples = timeline.milestones.map(function(m, idx) {
+      return { x: idx, y: m.calendarDayOffset, label: m.shortLabel + ' (' + m.dateIso + ')' };
+    });
+
+    React.useEffect(function() {
+      var el = wrapRef.current;
+      if (!el) return undefined;
+      var measure = function() {
+        var w = el.clientWidth || 560;
+        setBoxW(Math.max(280, Math.min(840, Math.round(w))));
+      };
+      measure();
+      var ro = (typeof ResizeObserver === 'function')
+        ? new ResizeObserver(measure)
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? new window.ResizeObserver(measure) : null);
+      if (ro) {
+        ro.observe(el);
+        return function() { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function() { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function() {
+      if (!animating) return undefined;
+      if (_lnIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+        setSweepT(1);
+        setAnimating(false);
+        return undefined;
+      }
+      var rafId = null;
+      var t0 = null;
+      var tick = function(now) {
+        if (_lnIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+          setSweepT(1);
+          setAnimating(false);
+          return;
+        }
+        if (t0 === null) t0 = now;
+        var prog = Math.min(1, (now - t0) / 1100);
+        setSweepT(prog);
+        if (prog < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          setAnimating(false);
+        }
+      };
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setSweepT(1);
+        setAnimating(false);
+      }
+      return function() {
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+      };
+    }, [animating, propRM]);
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(280, boxW);
+      var cssH = 244;
+      var dpr = _lnClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      canvas.setAttribute('data-lawnav-timeline-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padL = 28;
+      var padR = 28;
+      var spanW = Math.max(120, cssW - padL - padR);
+      var railY = 66;
+      var fracPositions = [0, 0.27, 0.48, 0.75, 1.0];
+      var progressPx = spanW * Math.max(0.05, Math.min(1, sweepT));
+
+      // Title header inside canvas
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 12px system-ui, sans-serif';
+        ctx2.fillText('IDEA Procedural-Safeguards Milestones (' + (calMode === 'school-days' ? 'School Days M\u2013F' : 'Calendar Days') + ')', padL, 22);
+      }
+
+      // Background timeline rail
+      ctx2.strokeStyle = pal.track;
+      ctx2.lineWidth = 8;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(padL, railY);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(padL + spanW, railY);
+      ctx2.stroke();
+
+      // Active animated progress rail
+      ctx2.strokeStyle = pal.accent;
+      ctx2.lineWidth = 4;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(padL, railY);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(padL + progressPx, railY);
+      ctx2.stroke();
+
+      // Scale-break ticks between 90d initial phase and 1-year / 3-year review horizons
+      if (typeof ctx2.save === 'function') ctx2.save();
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([3, 3]);
+      ctx2.strokeStyle = pal.muted;
+      ctx2.lineWidth = 1.2;
+      [0.615, 0.875].forEach(function(bf) {
+        var bx = padL + spanW * bf;
+        ctx2.beginPath();
+        if (typeof ctx2.moveTo === 'function') ctx2.moveTo(bx - 3, railY - 9);
+        if (typeof ctx2.lineTo === 'function') ctx2.lineTo(bx + 3, railY + 9);
+        ctx2.stroke();
+      });
+      if (typeof ctx2.restore === 'function') ctx2.restore();
+
+      // Milestone nodes
+      var activeIdx = stepIdx % timeline.milestones.length;
+      timeline.milestones.forEach(function(m, idx) {
+        var nx = padL + spanW * fracPositions[idx];
+        var isSel = idx === activeIdx;
+        var col = idx <= 1 ? pal.accent : (idx === 2 ? pal.accent2 : pal.warn);
+        if (isSel) {
+          ctx2.strokeStyle = pal.ink;
+          ctx2.lineWidth = 2;
+          ctx2.beginPath();
+          ctx2.arc(nx, railY, 12, 0, Math.PI * 2);
+          ctx2.stroke();
+        }
+        ctx2.fillStyle = pal.canvas;
+        ctx2.strokeStyle = col;
+        ctx2.lineWidth = 2.5;
+        ctx2.beginPath();
+        ctx2.arc(nx, railY, 7.5, 0, Math.PI * 2);
+        if (typeof ctx2.fill === 'function') ctx2.fill();
+        ctx2.stroke();
+
+        ctx2.fillStyle = col;
+        ctx2.beginPath();
+        ctx2.arc(nx, railY, 3.5, 0, Math.PI * 2);
+        if (typeof ctx2.fill === 'function') ctx2.fill();
+
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = pal.ink;
+          ctx2.font = 'bold 10px system-ui, sans-serif';
+          var alignX = idx === 0 ? nx : (idx === 4 ? nx - 72 : nx - 34);
+          ctx2.fillText(m.shortLabel, Math.max(8, Math.min(cssW - 86, alignX)), railY - 16);
+          ctx2.fillStyle = pal.muted;
+          ctx2.font = '10px ui-monospace, monospace';
+          ctx2.fillText(m.dateIso, Math.max(8, Math.min(cssW - 86, alignX)), railY + 24);
+          ctx2.fillText('+' + m.calendarDayOffset + 'd', Math.max(8, Math.min(cssW - 86, alignX)), railY + 37);
+        }
+      });
+
+      // Lower panel: Calendar Days vs. School Days (M-F) Comparison Bars
+      var cmpTop = 132;
+      var maxSpan = Math.max(timeline.modeComparison.schoolDaysCalendarSpan, timeline.modeComparison.calendarSpanDays, 60);
+      var barMaxW = Math.max(100, spanW - 148);
+      var barX = padL + 136;
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Evaluation Span Comparison (' + evalDays + 'd window):', padL, cmpTop);
+      }
+
+      var rows = [
+        { label: 'Calendar (' + timeline.modeComparison.calendarSpanDays + 'd)', span: timeline.modeComparison.calendarSpanDays, col: pal.accent, active: calMode === 'calendar', due: timeline.modeComparison.calendarDueIso },
+        { label: 'School M\u2013F (' + timeline.modeComparison.schoolDaysCalendarSpan + ' cal d)', span: timeline.modeComparison.schoolDaysCalendarSpan, col: pal.accent2, active: calMode === 'school-days', due: timeline.modeComparison.schoolDaysDueIso }
+      ];
+
+      rows.forEach(function(r, ri) {
+        var ry = cmpTop + 14 + ri * 30;
+        var bw = Math.max(12, Math.round((r.span / maxSpan) * barMaxW));
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = r.active ? pal.ink : pal.muted;
+          ctx2.font = (r.active ? 'bold ' : '') + '10.5px system-ui, sans-serif';
+          ctx2.fillText(r.label, padL, ry + 13);
+        }
+        ctx2.fillStyle = pal.track;
+        ctx2.fillRect(barX, ry, barMaxW, 18);
+        ctx2.fillStyle = r.col;
+        ctx2.fillRect(barX, ry, bw, 18);
+        if (typeof ctx2.strokeRect === 'function' && r.active) {
+          ctx2.strokeStyle = pal.ink;
+          ctx2.lineWidth = 1.5;
+          ctx2.strokeRect(barX, ry, bw, 18);
+        }
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = pal.ink;
+          ctx2.font = 'bold 10px ui-monospace, monospace';
+          var textX = Math.min(barX + bw + 6, cssW - 76);
+          ctx2.fillText(r.due, textX, ry + 13);
+        }
+      });
+
+      // Educational reference footer line inside canvas
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText('Educational reference only \u2014 confirm state timelines, holidays & exceptions in official text.', padL, cssH - 12);
+      }
+    }, [boxW, consentDateIso, evalDays, calMode, iepDays, sweepT, stepIdx, isDark, isContrast]);
+
+    var getGA = function() {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    };
+
+    var handleDescribe = function() {
+      var ga = getGA();
+      var summary = 'IDEA educational timeline starting ' + timeline.consentDateIso + ': '
+        + evalDays + ' ' + (calMode === 'school-days' ? 'school days (M\u2013F)' : 'calendar days')
+        + ' \u2192 evaluation due ' + timeline.evaluationDueIso + ' (+' + timeline.evaluationCalendarSpanDays + ' calendar days), '
+        + 'IEP meeting due ' + timeline.iepMeetingDueIso + ', annual review ' + timeline.annualReviewDueIso
+        + ', triennial reevaluation ' + timeline.triennialReevalDueIso + '. Educational reference only, not legal advice.';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var dRes = ga.describeGraph(gaSamples, { name: 'IDEA Procedural-Safeguards Timeline', xLabel: 'Milestone', yLabel: 'Calendar Days' });
+        if (dRes && dRes.text) summary = dRes.text + ' ' + summary;
+      }
+      setGaDesc(summary);
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
+      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
+    };
+
+    var handleSonify = function() {
+      var ga = getGA();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaDesc('Audio sonification helper unavailable in this environment.');
+        return;
+      }
+      if (isSonifying && typeof ga.stop === 'function') {
+        ga.stop();
+        setIsSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaSamples, { name: 'IDEA timeline milestones' });
+      ga.playPlan(plan, { key: 'lawnav-idea-timeline' });
+      setIsSonifying(true);
+    };
+
+    var handleStepKeyDown = function(e) {
+      var ga = getGA();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaSamples,
+          index: stepIdx,
+          onMove: function(nextIdx) {
+            setStepIdx(nextIdx);
+            var m = timeline.milestones[nextIdx];
+            var msg = m ? (m.label + ': ' + m.dateIso + ' (+' + m.calendarDayOffset + 'd, ' + m.citation + ')') : ('Milestone ' + (nextIdx + 1));
+            setGaDesc(msg);
+            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
+          }
+        });
+      }
+    };
+
+    var btnStyle = function(active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 10,
+        border: '1px solid ' + (active ? pal.activeBg : pal.border),
+        background: active ? pal.activeBg : pal.buttonBg,
+        color: active ? pal.activeText : pal.buttonText,
+        fontWeight: 700,
+        fontSize: 12,
+        cursor: 'pointer'
+      };
+    };
+
+    var checkedCount = timeline.safeguardsChecklist.filter(function(item) { return !!checks[item.id]; }).length;
+
+    return h('section', {
+      'data-lawnav-timeline-lab': 'true',
+      'aria-labelledby': 'lawnav-timeline-heading',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 16,
+        padding: 16,
+        marginTop: 18
+      }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+        h('div', { style: { minWidth: 0, flex: '1 1 220px' } },
+          h('h3', { id: 'lawnav-timeline-heading', style: { margin: 0, fontSize: 15, fontWeight: 900, color: pal.ink } },
+            'IDEA Procedural-Safeguards Timeline Explorer (Educational Reference)'),
+          h('p', { id: 'lawnav-timeline-caption', style: { margin: '3px 0 0', fontSize: 12, color: pal.muted } },
+            'Consent ' + timeline.consentDateIso + ' \u2192 Eval ' + timeline.evaluationDueIso + ' \u2192 IEP ' + timeline.iepMeetingDueIso + ' \u2192 Annual ' + timeline.annualReviewDueIso + ' \u2192 Triennial ' + timeline.triennialReevalDueIso)
+        ),
+        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+          h('button', { type: 'button', 'data-ln-calendar-mode': 'calendar', 'aria-pressed': calMode === 'calendar' ? 'true' : 'false', style: btnStyle(calMode === 'calendar'), onClick: function() { setCalMode('calendar'); } }, 'Calendar Days'),
+          h('button', { type: 'button', 'data-ln-calendar-mode': 'school-days', 'aria-pressed': calMode === 'school-days' ? 'true' : 'false', style: btnStyle(calMode === 'school-days'), onClick: function() { setCalMode('school-days'); } }, 'School Days (M\u2013F)'),
+          h('button', { type: 'button', 'data-ln-timeline-animate': 'true', style: btnStyle(animating), onClick: function() { setSweepT(0); setAnimating(true); } }, 'Trace Timeline')
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 12, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-label': __alloT('stem.lawNav.title', 'Education Law Navigator'),
+          'aria-labelledby': 'lawnav-timeline-heading',
+          'aria-describedby': 'lawnav-timeline-caption',
+          'data-lawnav-timeline-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 244 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        IDEA_TIMELINE_PRESETS.map(function(pr) {
+          var active = evalDays === pr.evalWindowDays && calMode === pr.calendarMode && iepDays === pr.iepMeetingWindowDays;
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-ln-timeline-preset': pr.id,
+            'aria-pressed': active ? 'true' : 'false',
+            style: btnStyle(active),
+            onClick: function() {
+              setEvalDays(pr.evalWindowDays);
+              setCalMode(pr.calendarMode);
+              setIepDays(pr.iepMeetingWindowDays);
+            }
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: 'ln-consent-offset', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Consent Date: ' + timeline.consentDateIso),
+          h('input', {
+            id: 'ln-consent-offset', type: 'range', min: 0, max: 300, step: 7, value: startOffsetDays,
+            style: { width: '100%' },
+            onChange: function(e) { setStartOffsetDays(Number(e.target.value)); }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'ln-eval-window', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Evaluation Window: ' + evalDays + (calMode === 'school-days' ? ' school days' : ' calendar days')),
+          h('input', {
+            id: 'ln-eval-window', type: 'range', min: 30, max: 90, step: 5, value: evalDays,
+            style: { width: '100%' },
+            onChange: function(e) { setEvalDays(Number(e.target.value)); }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'ln-iep-window', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'IEP Meeting Window: ' + iepDays + ' calendar days'),
+          h('input', {
+            id: 'ln-iep-window', type: 'range', min: 10, max: 45, step: 5, value: iepDays,
+            style: { width: '100%' },
+            onChange: function(e) { setIepDays(Number(e.target.value)); }
+          })
+        )
+      ),
+      h('div', { style: { marginTop: 10, padding: 10, borderRadius: 10, border: '1px solid ' + pal.border } },
+        h('div', { style: { fontSize: 12, fontWeight: 800, color: pal.ink, marginBottom: 6 } },
+          'PWN & Consent Reference Checklist (' + checkedCount + '/' + timeline.safeguardsChecklist.length + ' noted)'),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
+          timeline.safeguardsChecklist.map(function(item) {
+            var on = !!checks[item.id];
+            return h('button', {
+              key: item.id,
+              type: 'button',
+              'aria-pressed': on ? 'true' : 'false',
+              style: btnStyle(on),
+              onClick: function() {
+                setChecks(function(prev) {
+                  var next = Object.assign({}, prev);
+                  next[item.id] = !prev[item.id];
+                  return next;
+                });
+              }
+            }, (on ? '\u2713 ' : '') + item.citation + ' \u00B7 ' + item.label);
+          })
+        )
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-ln-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Timeline'),
+        h('button', { type: 'button', 'data-ln-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Milestones'),
+        h('button', {
+          type: 'button',
+          'data-ln-ga-step': 'true',
+          style: btnStyle(false),
+          onKeyDown: handleStepKeyDown,
+          onClick: function() {
+            var next = (stepIdx + 1) % timeline.milestones.length;
+            setStepIdx(next);
+            var m = timeline.milestones[next];
+            setGaDesc(m.label + ': ' + m.dateIso + ' (+' + m.calendarDayOffset + 'd, ' + m.citation + ')');
+          }
+        }, 'Step Milestones (Arrows)')
+      ),
+      gaDesc ? h('p', { 'data-ln-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
+    );
+  }
+
+  var _LAW_NAV_PURE_EXPORT = Object.freeze({
+    computeIdeaTimeline: computeIdeaTimeline,
+    LawNavigatorTimelineCanvas: LawNavigatorTimelineCanvas,
+    IDEA_TIMELINE_PRESETS: IDEA_TIMELINE_PRESETS
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloLawNavigatorPure = _LAW_NAV_PURE_EXPORT;
+  }
+
   window.StemLab.registerTool('lawNavigator', {
+    themeMode: 'native',
     icon: '⚖️',
     label: 'Education Law Navigator',
     desc: 'Read what special-education law actually says, in its own words. Browse the real text of IDEA Part B and Section 504 (fetched from eCFR and date-stamped), search by topic, and see federal and state rules side by side. Nothing here is paraphrased or generated: if the official text is not loaded, the tool says so rather than guessing.',
@@ -1153,6 +1832,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
               );
             })
           ),
+          h(LawNavigatorTimelineCanvas, {
+            React: React,
+            t: ctx.t,
+            isDark: isDark,
+            isContrast: isContrast,
+            reduceMotion: !!ctx.reduceMotion,
+            announceToSR: announceToSR
+          }),
           disclaimer
         );
       }

@@ -2278,6 +2278,170 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     }
   };
 
+  function CasGraphAccessBar(props) {
+    var React = props.React, h = React.createElement;
+    var expr = String(props.expression || '').trim();
+    var stepState = React.useState(-1); var stepIdx = stepState[0], setStepIdx = stepState[1];
+    var openState = React.useState(false); var descOpen = openState[0], setDescOpen = openState[1];
+    var playState = React.useState(''); var playSide = playState[0], setPlaySide = playState[1];
+
+    React.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && (g.isPlaying('cas-ga-lhs') || g.isPlaying('cas-ga-rhs')) && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, []);
+
+    var parsed = expr ? __alloCASPure.parseEquation(expr) : null;
+    if (!parsed || !parsed.lhs) return null;
+    var evalSafe = function (sideStr, x) {
+      try {
+        var v = __alloCASPure.evalAt(sideStr, x);
+        return typeof v === 'number' && isFinite(v) ? Math.round(v * 1000) / 1000 : null;
+      } catch (_) { return null; }
+    };
+    var xMin = typeof props.xMin === 'number' && isFinite(props.xMin) ? props.xMin : -6;
+    var xMax = typeof props.xMax === 'number' && isFinite(props.xMax) && props.xMax > xMin ? props.xMax : 6;
+    var N = 24, lhsPts = [], rhsPts = [];
+    for (var i = 0; i <= N; i++) {
+      var xv = Math.round((xMin + ((xMax - xMin) * i) / N) * 100) / 100;
+      var ly = evalSafe(parsed.lhs, xv);
+      var ry = evalSafe(parsed.rhs, xv);
+      if (ly !== null) lhsPts.push({ x: xv, y: ly, label: 'x=' + xv + ': LHS=' + ly + (ry !== null ? (', RHS=' + ry) : '') });
+      if (ry !== null) rhsPts.push({ x: xv, y: ry, label: 'x=' + xv + ': RHS=' + ry });
+    }
+    if (lhsPts.length < 2) return null;
+    var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(lhsPts, { name: 'LHS ' + parsed.lhs + ' vs RHS ' + parsed.rhs })
+      : { text: 'Equation curve preview for ' + parsed.lhs + ' = ' + parsed.rhs + '.', points: [] };
+    var fullDesc = 'LHS = ' + parsed.lhs + ', RHS = ' + parsed.rhs + '. ' + (descObj && descObj.text ? descObj.text : '');
+    var explorePts = lhsPts.map(function (p) { return { x: p.x, y: p.y, kind: '', feature: p.label }; });
+    var activePt = stepIdx >= 0 && stepIdx < explorePts.length ? explorePts[stepIdx] : null;
+    var activeText = activePt ? activePt.feature : 'Focus & press Left/Right arrows';
+
+    var isContrast = !!props.isContrast, isDark = !!props.isDark;
+    var allY = lhsPts.map(function (p) { return p.y; }).concat(rhsPts.map(function (p) { return p.y; }));
+    var yLo = Math.min.apply(null, allY), yHi = Math.max.apply(null, allY);
+    if (!(yHi > yLo)) { yLo -= 2; yHi += 2; }
+    var yPad = (yHi - yLo) * 0.15;
+    var yMin = yLo - yPad, yMax = yHi + yPad;
+    var colL = isContrast ? '#00ff00' : (isDark ? '#818cf8' : '#4f46e5');
+    var colR = isContrast ? '#ffff00' : (isDark ? '#34d399' : '#059669');
+    var btnBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
+    var btnInk = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+    var btnBorder = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+    var mkStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? (isContrast ? '#ffff00' : '#7c3aed') : btnBg,
+        color: on ? (isContrast ? '#000000' : '#ffffff') : btnInk,
+        border: '1px solid ' + btnBorder
+      };
+    };
+
+    var togglePlay = function (side, pts) {
+      var k = 'cas-ga-' + side;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function' || pts.length < 2) {
+        if (props.announce) props.announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(k)) {
+        if (ga.stop) ga.stop();
+        setPlaySide('');
+        return;
+      }
+      var plan = ga.sonifyPlan(pts, { ymin: yMin, ymax: yMax });
+      if (plan) {
+        setPlaySide(side);
+        var hd = ga.playPlan(plan, { key: k, onEnd: function () { setPlaySide(''); } });
+        if (!hd) setPlaySide('');
+      }
+    };
+
+    var onStepKey = function (e) {
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, { points: explorePts, index: stepIdx, announce: props.announce, onMove: function (idx) { setStepIdx(idx); } });
+        return;
+      }
+      if (!explorePts.length) return;
+      var next = stepIdx;
+      if (e.key === 'ArrowRight') next = Math.min(explorePts.length - 1, stepIdx + 1);
+      else if (e.key === 'ArrowLeft') next = stepIdx < 0 ? 0 : Math.max(0, stepIdx - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = explorePts.length - 1;
+      else return;
+      e.preventDefault();
+      setStepIdx(next);
+      if (props.announce) props.announce(explorePts[next].feature);
+    };
+
+    var VW = 340, VH = 122, pX = 30, pY = 14;
+    var gx = function (x) { return pX + ((x - xMin) / (xMax - xMin)) * (VW - 2 * pX); };
+    var gy = function (y) { return (VH - pY) - ((y - yMin) / (yMax - yMin)) * (VH - 2 * pY); };
+    var polyL = lhsPts.map(function (p) { return gx(p.x).toFixed(1) + ',' + gy(p.y).toFixed(1); }).join(' ');
+    var polyR = rhsPts.map(function (p) { return gx(p.x).toFixed(1) + ',' + gy(p.y).toFixed(1); }).join(' ');
+
+    return h('div', {
+      'data-algebracas-graph-access': 'true',
+      style: { marginTop: 8, marginBottom: 10, padding: '10px', borderRadius: 10, border: '1px solid ' + btnBorder, background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc'), display: 'flex', flexDirection: 'column', gap: 8 }
+    },
+      !props.hidePreviewSvg && h('svg', {
+        'data-algebracas-preview-svg': 'true',
+        viewBox: '0 0 ' + VW + ' ' + VH, width: '100%', role: 'img',
+        'aria-labelledby': 'algebracas-preview-title',
+        style: { display: 'block', borderRadius: 8, background: isContrast ? '#000000' : (isDark ? '#020617' : '#ffffff'), border: '1px solid ' + btnBorder }
+      },
+        h('title', { id: 'algebracas-preview-title' }, parsed.lhs + ' = ' + parsed.rhs),
+        h('line', { x1: pX, y1: VH - pY, x2: VW - pX, y2: VH - pY, stroke: btnBorder, strokeWidth: 1 }),
+        h('line', { x1: pX, y1: pY, x2: pX, y2: VH - pY, stroke: btnBorder, strokeWidth: 1 }),
+        h('polyline', { fill: 'none', stroke: colL, strokeWidth: 2.4, points: polyL }),
+        rhsPts.length >= 2 && h('polyline', { fill: 'none', stroke: colR, strokeWidth: 2.2, strokeDasharray: '6 4', points: polyR }),
+        activePt && h('circle', { cx: gx(activePt.x), cy: gy(activePt.y), r: 4.5, fill: '#f59e0b', stroke: '#ffffff', strokeWidth: 1.5 }),
+        h('text', { x: pX + 4, y: VH - 3, fontSize: 10, fontWeight: 700, fill: colL }, 'LHS: ' + parsed.lhs),
+        h('text', { x: VW - pX - 4, y: VH - 3, textAnchor: 'end', fontSize: 10, fontWeight: 700, fill: colR }, 'RHS: ' + parsed.rhs)
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
+        h('button', {
+          type: 'button', 'data-cas-ga-describe': 'true', 'aria-expanded': descOpen ? 'true' : 'false',
+          style: mkStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+            else if (props.announce) props.announce(fullDesc);
+            if (next && ga && typeof ga.speak === 'function') ga.speak(fullDesc, props.callTTS);
+          }
+        }, descOpen ? 'Hide curve summary' : 'Describe LHS vs RHS'),
+        h('button', {
+          type: 'button', 'data-cas-ga-sonify': 'lhs', 'aria-pressed': playSide === 'lhs' ? 'true' : 'false',
+          style: mkStyle(playSide === 'lhs'),
+          onClick: function () { togglePlay('lhs', lhsPts); }
+        }, playSide === 'lhs' ? 'Stop LHS audio' : 'Hear LHS curve'),
+        rhsPts.length >= 2 && h('button', {
+          type: 'button', 'data-cas-ga-sonify': 'rhs', 'aria-pressed': playSide === 'rhs' ? 'true' : 'false',
+          style: mkStyle(playSide === 'rhs'),
+          onClick: function () { togglePlay('rhs', rhsPts); }
+        }, playSide === 'rhs' ? 'Stop RHS audio' : 'Hear RHS curve'),
+        h('button', {
+          type: 'button', 'data-cas-ga-step': 'true', style: mkStyle(stepIdx >= 0),
+          onKeyDown: onStepKey,
+          onClick: function () {
+            if (!explorePts.length) return;
+            var next = (stepIdx + 1) % explorePts.length;
+            setStepIdx(next);
+            var msg = explorePts[next].feature;
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg, props.announce);
+            else if (props.announce) props.announce(msg);
+          }
+        }, 'Step curve (' + (stepIdx >= 0 ? (stepIdx + 1) + '/' + explorePts.length : explorePts.length) + '): ' + activeText)
+      ),
+      descOpen ? h('p', { 'data-cas-ga-summary': 'true', style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: btnInk } }, fullDesc) : null
+    );
+  }
+
   /* ============ Register Tool ============ */
   window.StemLab.registerTool('algebraCAS', {
     _engine: __alloCASPure,
@@ -3224,6 +3388,9 @@ onSpeak: function(formats) {
                   style: { padding: '3px 8px', borderRadius: '8px', fontSize: '10px', fontFamily: 'monospace', background: CARD, border: '1px solid ' + BORDER, color: ACCENT, cursor: 'pointer' } }, ex);
               })
             ),
+            mode === 'solve' && expression && expression.trim() && !(result && verify && verify.exact) && h(CasGraphAccessBar, {
+              React: React, expression: expression, isDark: isDark, isContrast: isContrast, announce: announceToSR, callTTS: ctx.callTTS
+            }),
             result ? h('div', { style: _safeMerge(cardStyle, { marginBottom: '10px' }) },
               h('div', { style: { fontSize: '11px', fontWeight: '700', color: ACCENT, marginBottom: '8px' } }, __alloT('stem.algebraCAS.step_by_step_solution_2', '\uD83D\uDCCB Step-by-Step Solution')),
               h('div', { style: { fontSize: '12px', fontFamily: 'monospace', whiteSpace: 'pre-wrap', lineHeight: '1.6' } },
@@ -3318,7 +3485,11 @@ onSpeak: function(formats) {
                     ),
                     h('text', { x: pX + 4, y: VH - 4, fontSize: 9.5, fontWeight: 700, fill: colL }, '— Left: ' + parsed.lhs),
                     h('text', { x: VW - pX - 4, y: VH - 4, textAnchor: 'end', fontSize: 9.5, fontWeight: 700, fill: colR }, '— Right: ' + parsed.rhs)
-                  )
+                  ),
+                  h(CasGraphAccessBar, {
+                    React: React, expression: expression, xMin: xMin, xMax: xMax, hidePreviewSvg: true,
+                    isDark: isDark, isContrast: isContrast, announce: announceToSR, callTTS: ctx.callTTS
+                  })
                 );
               })(),
               h('p', { role: 'status', 'data-cas-verification': verify && verify.exact ? 'exact' : 'ai', style: { color: TEXT, fontSize: 12, lineHeight: 1.6 } },

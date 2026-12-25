@@ -7614,7 +7614,9 @@
       "move_right": "右に移動"
     },
     "home": "ホーム",
-    "more": "その他"
+    "more": "その他",
+    "focus_mode": "集中モード",
+    "focus": "集中"
   },
   "header": {
     "accessible": "アクセシブル",
@@ -7901,7 +7903,23 @@
     "voice_fast_model_preparing": "高速な端末内音声を準備しています。しばらくお待ちください。",
     "voice_fast_model_saved": "高速な端末内音声はこの端末に保存されています。読み上げの開始時に起動します。",
     "voice_fast_model_missing": "高速な端末内音声 (~2.3–6.5 MB/個) はローカルで動作し、他の言語用の Gemini 使用量を節約できます。",
-    "voice_fast_model_get": "高速音声を準備"
+    "voice_fast_model_get": "高速音声を準備",
+    "quick_jump": "クイックジャンプ",
+    "audio_cache_cleared": "一時的な音声再生キャッシュを消去しました。保存済みレッスン音声とダウンロード済み音声は保持されています。",
+    "audio_cache_already_clear": "現在有効な一時再生キャッシュはありません。",
+    "audio_cache_ready": "準備完了",
+    "audio_cache_saved": "端末に保存済み",
+    "audio_cache_not_downloaded": "未ダウンロード",
+    "audio_cache_title": "オフライン音声と保存済みオーディオ",
+    "audio_cache_lesson_clips": "保存済みレッスン音声",
+    "audio_cache_none": "まだありません",
+    "audio_cache_fast_voice": "高速音声",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper 音声",
+    "audio_cache_saved_short": "保存済み",
+    "audio_cache_whisper": "Whisper 入力",
+    "audio_cache_storage": "ブラウザー保存領域",
+    "audio_cache_clear_buffer": "一時再生キャッシュを消去"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "こんにちは！ AlloBot です。作業中にヒントをお伝えします。",
@@ -11628,7 +11646,8 @@
     "remediation_recent_cleared": "最近の結果を消去しました。監査キャッシュ、バッチ・ページ進捗、エクスポート済みファイルは別管理です。",
     "remediation_recent_clear_failed": "一部の最近の結果を削除できませんでした。ストレージへのアクセスを確認して再試行してください。",
     "remediation_recent_deleted": "この結果を「最近の作業」から削除しました。",
-    "remediation_no_recovery_download": "「このタブのみ」がオンです。復元ファイルはダウンロードされていません。再試行するにはタブを開いたままにしてください。"
+    "remediation_no_recovery_download": "「このタブのみ」がオンです。復元ファイルはダウンロードされていません。再試行するにはタブを開いたままにしてください。",
+    "pop_up_blocked_downloaded": "ポップアップがブロックされました — 開いて印刷できるよう batch-remediation-dashboard.html をダウンロードしました。"
   },
   "settings": {
     "immersive_options": "イマーシブオプション",
@@ -13872,7 +13891,12 @@
     "zoom_in": "拡大",
     "zoom_out": "縮小",
     "blank_empty_hint": "上にテーマタイトルを入力し、「セクションを追加」を選んで整理図を作成してください。",
-    "placeholder_main_title": "テーマまたは整理図のタイトル..."
+    "placeholder_main_title": "テーマまたは整理図のタイトル...",
+    "add_step": "ステップを追加",
+    "flow_empty_hint": "最初のステップを追加してフローチャートを作り始めましょう。",
+    "remove_step": "ステップを削除",
+    "remove_detail": "詳細を削除",
+    "add_detail": "詳細を追加"
   },
   "scaffolds": {
     "title": "ライティング支援",
@@ -19245,7 +19269,8 @@
       "remove_text_tooltip": "この画像からテキスト/ラベルを削除",
       "refine_placeholder": "例： もっとかわいくして",
       "remove_image_aria": "画像を削除：",
-      "upload_image_title": "端末から画像をアップロード"
+      "upload_image_title": "端末から画像をアップロード",
+      "read_error": "画像ファイルを読み込めませんでした。"
     },
     "progression_label_default": "順次順序",
     "order_by": "並べ替え：",
@@ -23532,7 +23557,35 @@
     "take_home_player_word_families_di_rime_cue": "終わりのまとまり -{rime} に注目しましょう — ファミリーの単語は同じ終わりの音を持ちます。",
     "take_home_player_word_families_di_sound_cue": "選ぶ前に、各単語の終わりの音を聞いてください。",
     "take_home_player_word_scramble_slow": "ゆっくり聞く",
-    "take_home_player_word_scramble_di_retry": "緑色の枠は正しい場所にあります。単語をゆっくり言って、残りの文字を並べましょう。"
+    "take_home_player_word_scramble_di_retry": "緑色の枠は正しい場所にあります。単語をゆっくり言って、残りの文字を並べましょう。",
+    "live_pace_region_aria": "ライブセッションの進行ペース",
+    "live_pace_on": "先生ペース：オン",
+    "live_pace_start": "クラスを同時に進める",
+    "live_pace_hint": "接続中の全児童・生徒を「言葉の音」の同じ問題に表示します。",
+    "live_pace_prev_aria": "前の問題へ",
+    "live_pace_select_aria": "クラスを指定の単語問題へ移動",
+    "live_pace_next_aria": "次の問題へ",
+    "live_pace_answered": "回答済み",
+    "live_pace_synced": "クラスと同期中",
+    "live_pace_release": "各自のペースに切り替え",
+    "live_pace_released": "クラスを各自のペースでの練習に切り替えました。",
+    "live_pace_announced": "クラスを問題 {n} / {total} に移動しました",
+    "live_pace_reveal": "一緒に表示",
+    "live_pace_revealed": "クラスに公開済み",
+    "live_pace_revealed_short": "公開済み",
+    "live_pace_revealed_announced": "クラスに答えを公開しました：{word}",
+    "live_pace_hidden_announced": "児童・生徒の画面で答えを非表示にしました。",
+    "present_pace_on": "進行ペース：オン",
+    "present_pace_start": "画面に合わせてクラスを進行",
+    "student_paced_waiting": "よくできました！先生が次の問題を出すまで待ってね…",
+    "student_paced_following": "先生に合わせて進行中 · 問題 {n} / {total}",
+    "student_paced_following_short": "先生に合わせて進行中",
+    "student_paced_moved": "先生が {activity} の問題 {n} / {total} に移動しました",
+    "student_paced_moved_short": "先生が次の問題に移動しました",
+    "student_paced_check_together": "一緒に確認",
+    "student_paced_check_together_aria": "先生と一緒に答えを確認する",
+    "student_paced_revealed_sr": "先生が答えを表示しました：{word}",
+    "student_paced_revealed_sr_short": "一緒に確認するため、先生が答えを表示しました。"
   },
   "games": {
     "syntax": {
@@ -27686,7 +27739,8 @@
     "resource_default": "教材リソース",
     "assign_student_group_aria": "グループを割り当て：",
     "student_offline": "切断：",
-    "student_online": "接続中："
+    "student_online": "接続中：",
+    "group_fallback": "グループ"
   },
   "learner": {
     "total_xp": "総XP",
@@ -27841,7 +27895,8 @@
     "offline_note_placeholder": "主な気づきを書き、[¶1] の具体例を引用しましょう...",
     "source_passage_aria": "授業の原文パッセージ",
     "teachback_panel_aria": "自分の言葉で説明する習熟度チェック",
-    "teachback_placeholder": "自分の言葉で説明すると、これが成り立つ理由は..."
+    "teachback_placeholder": "自分の言葉で説明すると、これが成り立つ理由は...",
+    "teachback_input_label": "主な考えを自分の言葉で説明しましょう"
   },
   "rti": {
     "progress_monitor": "RTI進捗モニター",
@@ -37678,6 +37733,9 @@
       "hint": "聴く: ツール内のテキストをクリックまたはタップすると音声が流れます。Alt+Rで選択範囲またはフォーカスした項目を読み上げます。もう一度Alt+Rを押すかEscキーで停止します。",
       "no_voice": "このデバイスにはこの言語用の音声がありません",
       "sr_note": "スクリーンリーダーをご利用ですか？「聴く」はオフのままにしてください。"
+    },
+    "timeline": {
+      "blurb": "読み物を貼り付けてください。歴史のプリント、伝記、科学的発見の物語など、AI が日付のある出来事を見つけ出し、スクロールして順に追える対話型の年表に並べます。密度の高い文章を、はっきりした流れに変えるのに最適です。"
     }
   },
   "placeholders": {
@@ -45502,7 +45560,7 @@
     "warnings_delivery_and_updates_1tlwvof": "警告、配信、更新",
     "weight_in_final_evaluation_1uba7pk": "最終評価における重み: ",
     "weight_in_final_evaluation_c37rky": "最終評価における重み",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "今年度誇りに思うこと…評定と併せて残したい背景…",
     "what_the_documentation_shows_5puljg": "記録が示していること",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "うまくいった点は何ですか？それを裏付ける根拠は何ですか？また、何を変えたいですか？",
@@ -47003,7 +47061,27 @@
     "clear_student_signal": "{name} からの合図を消去",
     "session_count": "セッション中の生徒数：{count} 人",
     "synced_seconds": "前回の同期：{count} 秒前",
-    "synced_minutes": "前回の同期：{count} 分前"
+    "synced_minutes": "前回の同期：{count} 分前",
+    "code_copied": "セッションコードをコピーしました：",
+    "copy_code_aria": "セッションコードをコピー",
+    "copy_code_title": "ライブダッシュボードを閉じずにセッションコードをコピー",
+    "connection_qr": "接続と QR",
+    "resume_screens_title": "児童・生徒の画面を再開",
+    "eyes_up_title": "「前を見てください」の表示で画面を一時停止",
+    "unlock_room_title": "新しい児童・生徒の参加を許可",
+    "lock_room_title": "新しい参加を防ぐためにルームをロック",
+    "room_locked": "ロック中",
+    "lock_room": "ルームをロック",
+    "hand_chime_on_title": "挙手するとやさしいチャイムが鳴ります",
+    "hand_chime_off_title": "挙手時にやさしいチャイムを鳴らす",
+    "hand_chime": "挙手チャイム",
+    "forget_student_title": "切断された児童・生徒を名簿から削除",
+    "remove_student_title": "このライブセッションから外す",
+    "forget_student": "削除",
+    "remove_student": "外す",
+    "ws_paced_active": "言葉の音：先生ペース",
+    "item_label": "問題",
+    "open_word_sounds": "言葉の音を開く"
   },
   "live_lesson": {
     "activity_pulse": "アクティビティパルス",
@@ -47156,7 +47234,16 @@
       "send_needs_time": "時間が必要な学習者へ送信（{count}）",
       "groups_active_summary": "{count} グループ稼働中",
       "saved_presets_count": "保存済みプリセット {count} 件"
-    }
+    },
+    "debrief_saved_html": "プライバシーに配慮したクラス振り返り HTML を保存しました。",
+    "debrief_save_failed": "クラス振り返り HTML を保存できませんでした。",
+    "debrief_copied": "プライバシーに配慮したクラス振り返りの要約をコピーしました。",
+    "debrief_copy_failed": "クラス振り返りの要約をコピーできませんでした。",
+    "spoken_walkthrough": "音声ガイドのプレビュー（非公開）",
+    "save_debrief_html_aria": "プライバシーに配慮したクラス振り返り HTML を保存",
+    "save_debrief_html": "📄 振り返り HTML を保存",
+    "copy_debrief_aria": "プライバシーに配慮したクラス振り返りの要約をコピー",
+    "copy_debrief": "📋 振り返りをコピー"
   },
   "live_signals": {
     "button": "✋ サイン",
@@ -47299,7 +47386,9 @@
     "results": "結果",
     "run": "プラットフォーム診断を実行",
     "storage_probe": "端末ストレージをテスト",
-    "storage_probe_hint": "端末ストレージのテストでは、このブラウザがデータを保存できるかどうかのみを確認します。保存済みの教材パックを表示・復元・削除するには、上の「ローカルストレージとダウンロード」を使ってください。"
+    "storage_probe_hint": "端末ストレージのテストでは、このブラウザがデータを保存できるかどうかのみを確認します。保存済みの教材パックを表示・復元・削除するには、上の「ローカルストレージとダウンロード」を使ってください。",
+    "copied": "コピーしました",
+    "copy_failed": "コピーに失敗しました"
   },
   "ptour": {
     "altformats_text": "同じアクセシブルな内容を、点字対応テキスト、電子書籍リーダー向け ePub、プレーンテキスト、Markdown でも提供します。\n**重要な理由：** アクセシビリティは1つの形式だけではありません — 弱視の学習者は文字が折り返される ePub を好むかもしれませんし、学区の点訳担当者は出発点として点字対応ファイルを必要とします。ツアーは以上です — どこでも ? ボタンを押せばボタンごとのヘルプを確認できます。",
@@ -48732,7 +48821,11 @@
     "admin_autofill": "管理者トークン（スクリプトをコピーすると自動入力されます。既存のトークンを貼り付けることもできます）",
     "update_setup_notice": "v{version} に更新すると、管理者設定が簡単になり、セキュリティとプライバシーの問題が修正されます。既存のトークン、Drive のファイル、授業データは保持されます。デプロイ URL は変更しないでください。",
     "live_retry": "ライブメールボックスを読み込めませんでした。自動的に再試行しています。",
-    "pack_shared": "先生が {count} 件の教材を共有しました — パックを開いて確認しましょう。"
+    "pack_shared": "先生が {count} 件の教材を共有しました — パックを開いて確認しましょう。",
+    "forget_student_title": "名簿から削除",
+    "remove_student_title": "ライブセッションから削除",
+    "forget_student": "削除",
+    "remove_student": "外す"
   },
   "standards_finder": {
     "ambiguous_framework": "完全一致が複数あります。意図した基準の枠組みを選んでください。",

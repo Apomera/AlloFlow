@@ -14,6 +14,12 @@
   function studioHelpers() {
     return (root && root.AlloPacketStudioHelpers) ? root.AlloPacketStudioHelpers : null;
   }
+  function mathRender(explicit) {
+    if (explicit && typeof explicit.toSpokenMath === 'function') return explicit;
+    return (root && root.AlloPacketMathRender && typeof root.AlloPacketMathRender.toSpokenMath === 'function')
+      ? root.AlloPacketMathRender
+      : null;
+  }
   function parseJsonStrict(raw) {
     var sh = studioHelpers();
     if (sh && typeof sh.safeJsonParse === 'function') return sh.safeJsonParse(raw, { throwOnError: true });
@@ -76,8 +82,9 @@
 
   function cleanPipeText(str, maxLen) {
     return String(str == null ? '' : str)
-      .replace(/\|/g, ' - ')
       .replace(/[\r\n\t]+/g, ' ')
+      .replace(/\s+\|\s+/g, ' - ')
+      .replace(/^\s*\|\s*|\s*\|\s*$/g, function (m) { return /\s/.test(m) ? '' : m; })
       .replace(/\s+/g, ' ')
       .trim()
       .slice(0, maxLen || 300);
@@ -226,14 +233,83 @@
     return { num: m[1].trim(), unit: m[2].toLowerCase() };
   }
 
-  function areMathAnswersEquivalent(studentVal, expectedVal) {
+  function areMathAnswersEquivalent(studentVal, expectedVal, kind) {
+    var mr = mathRender();
+    if (mr && typeof mr.areEquivalent === 'function') {
+      return mr.areEquivalent(studentVal, expectedVal, kind || 'auto');
+    }
     var sTxt = normalizeMathText(studentVal);
     var eTxt = normalizeMathText(expectedVal);
     if (!sTxt || !eTxt) return false;
     if (sTxt === eTxt) return true;
     if (compactMathOps(sTxt) === compactMathOps(eTxt)) return true;
 
-    // Simple assignment tolerance: x = 15 matches 15, while x = 15 does not match y = 15
+    // Fallback scientific notation (3.2 * 10^4 == 3.2e4 == 32000)
+    var parseSciFb = function (raw) {
+      var c = String(raw == null ? '' : raw).replace(/[\u2212\u2013\u2014]/g, '-').replace(/,/g, '').trim();
+      var m = /^([+-]?\d+(?:\.\d+)?)\s*(?:[*x\u00D7\u00B7]\s*10\s*\^\s*(?:\{\s*([+-]?\d+)\s*\}|([+-]?\d+))|[eE]([+-]?\d+))$/.exec(c);
+      if (m) {
+        var mant = Number(m[1]), exp = Number(m[2] != null ? m[2] : (m[3] != null ? m[3] : m[4]));
+        if (!Number.isFinite(mant) || !Number.isFinite(exp) || Math.abs(exp) > 300) return null;
+        return mant * Math.pow(10, exp);
+      }
+      var num = Number(c);
+      return (/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(c) && Number.isFinite(num)) ? num : null;
+    };
+    if (/[eE][+-]?\d+|10\s*\^/.test(sTxt + ' ' + eTxt)) {
+      var sf = parseSciFb(studentVal), ef = parseSciFb(expectedVal);
+      if (sf !== null && ef !== null && Math.abs(sf - ef) <= Math.max(1e-9, Math.abs(ef) * 1e-9)) return true;
+    }
+
+    // Fallback equivalent ratios (3:4 == 6:8 == 3 to 4; 2:3:4 == 4:6:8)
+    var parseRatioFb = function (raw) {
+      var c = String(raw == null ? '' : raw).replace(/\s+to\s+/gi, ':').trim();
+      if (!/^\d+(?:\.\d+)?(?:\s*:\s*\d+(?:\.\d+)?){1,3}$/.test(c)) return null;
+      var nums = c.split(':').map(function (p) { return Number(p.trim()); });
+      return nums.every(function (v) { return Number.isFinite(v) && v > 0; }) ? nums : null;
+    };
+    if ((sTxt.indexOf(':') >= 0 || /\sto\s/.test(sTxt)) && (eTxt.indexOf(':') >= 0 || /\sto\s/.test(eTxt))) {
+      var srA = parseRatioFb(studentVal), erA = parseRatioFb(expectedVal);
+      if (srA && erA && srA.length === erA.length) {
+        var ratioOk = true;
+        for (var ri = 1; ri < srA.length; ri++) {
+          if (Math.abs(srA[0] * erA[ri] - srA[ri] * erA[0]) > 1e-9) { ratioOk = false; break; }
+        }
+        if (ratioOk) return true;
+      }
+    }
+
+    // Fallback compound inequality reversal (-2 < x <= 5 == 5 >= x > -2)
+    var flipOp = function (op) { return op === '<' ? '>' : op === '>' ? '<' : op === '<=' ? '>=' : op === '>=' ? '<=' : op; };
+    var cmpIneqRe = /^(.+?)\s*(<=|>=|<|>)\s*([^<>]+?)\s*(<=|>=|<|>)\s*(.+)$/;
+    var caI = cmpIneqRe.exec(sTxt.replace(/\u2264/g, '<=').replace(/\u2265/g, '>='));
+    var ceI = cmpIneqRe.exec(eTxt.replace(/\u2264/g, '<=').replace(/\u2265/g, '>='));
+    if (caI && ceI) {
+      var sameVar = compactMathOps(caI[3]) === compactMathOps(ceI[3]);
+      if (sameVar) {
+        if (caI[2] === ceI[2] && caI[4] === ceI[4] && areMathAnswersEquivalent(caI[1], ceI[1]) && areMathAnswersEquivalent(caI[5], ceI[5])) return true;
+        if (caI[2] === flipOp(ceI[4]) && caI[4] === flipOp(ceI[2]) && areMathAnswersEquivalent(caI[1], ceI[5]) && areMathAnswersEquivalent(caI[5], ceI[1])) return true;
+      }
+      return false;
+    }
+
+    // Fallback numeric absolute value (|-7| == 7) & |A|=c <-> c=|A|
+    var absM1 = /^\|([^|]+)\|$/.exec(compactMathOps(sTxt));
+    var absM2 = /^\|([^|]+)\|$/.exec(compactMathOps(eTxt));
+    if (absM1 || absM2) {
+      var ar1 = absM1 ? parseMathRational(absM1[1]) : parseMathRational(sTxt);
+      var ar2 = absM2 ? parseMathRational(absM2[1]) : parseMathRational(eTxt);
+      if (ar1 && ar2) return (absM1 ? Math.abs(ar1.n) : ar1.n) * ar2.d === (absM2 ? Math.abs(ar2.n) : ar2.n) * ar1.d;
+    }
+
+    // Simple assignment & two-sided equation swap (y = 2x + 3 == 2x + 3 = y)
+    var sEq = sTxt.split('=');
+    var eEq = eTxt.split('=');
+    if (sEq.length === 2 && eEq.length === 2) {
+      var sl = compactMathOps(sEq[0]), srSide = compactMathOps(sEq[1]);
+      var el = compactMathOps(eEq[0]), erSide = compactMathOps(eEq[1]);
+      if ((sl === el && srSide === erSide) || (sl === erSide && srSide === el)) return true;
+    }
     var sAsgn = /^([a-z])=([^=]+)$/.exec(sTxt);
     var eAsgn = /^([a-z])=([^=]+)$/.exec(eTxt);
     if (!!sAsgn !== !!eAsgn) {
@@ -271,7 +347,133 @@
     return false;
   }
 
-  function spokenMathText(raw) {
+  function detectMathMisconception(promptText, studentVal, expectedVal) {
+    var sRaw = String(studentVal == null ? '' : studentVal).trim();
+    var eRaw = String(expectedVal == null ? '' : expectedVal).trim();
+    if (!sRaw || !eRaw) return '';
+    if (areMathAnswersEquivalent(sRaw, eRaw)) return '';
+
+    var normExpr = function (t) {
+      return String(t == null ? '' : t)
+        .replace(/\\\(([\s\S]*?)\\\)/g, '$1').replace(/\\\[([\s\S]*?)\\\]/g, '$1').replace(/\$/g, '')
+        .replace(/\\(?:d|t)?frac\s*\{\s*([^}]+)\s*\}\s*\{\s*([^}]+)\s*\}/gi, '$1/$2')
+        .replace(/\\times\b|\u00D7|\u00B7/g, '*')
+        .replace(/\\div\b|\u00F7/g, '/')
+        .replace(/[\u2212\u2013\u2014]/g, '-')
+        .replace(/\u2044/g, '/');
+    };
+    var toNum = function (raw) {
+      var c = normExpr(raw).replace(/^[a-z]\s*=\s*/i, '').trim();
+      var r = parseMathRational(stripCurrencyPrefix(c));
+      return r ? (r.n / r.d) : null;
+    };
+    var close = function (a, b) { return a !== null && b !== null && isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-6; };
+
+    var p = normExpr(promptText);
+    var gotN = toNum(sRaw);
+    var expN = toNum(eRaw);
+
+    // 1. Order of operations evaluated left-to-right (e.g., 3 + 4 * 2 -> 14, or 2 * (3 + 4) -> 10)
+    if (gotN !== null) {
+      var oooM = /([+-]?\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*([*/])\s*(\d+(?:\.\d+)?)/.exec(p);
+      if (oooM) {
+        var a1 = Number(oooM[1]), op1 = oooM[2], b1 = Number(oooM[3]), op2 = oooM[4], c1 = Number(oooM[5]);
+        if (op2 !== '/' || c1 !== 0) {
+          var step1 = op1 === '+' ? (a1 + b1) : (a1 - b1);
+          var ltr = op2 === '*' ? (step1 * c1) : (step1 / c1);
+          var trueV = op1 === '+' ? (a1 + (op2 === '*' ? b1 * c1 : b1 / c1)) : (a1 - (op2 === '*' ? b1 * c1 : b1 / c1));
+          if (!close(ltr, trueV) && close(gotN, ltr)) return 'diag_order_ops_ltr';
+        }
+      }
+      var parM = /(\d+(?:\.\d+)?)\s*\*?\s*\(\s*(\d+(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*\)/.exec(p);
+      if (parM) {
+        var pa = Number(parM[1]), pb = Number(parM[2]), pop = parM[3], pc = Number(parM[4]);
+        var noPar = pop === '+' ? (pa * pb + pc) : (pa * pb - pc);
+        var withPar = pa * (pop === '+' ? (pb + pc) : (pb - pc));
+        if (!close(noPar, withPar) && close(gotN, noPar)) return 'diag_order_ops_ltr';
+      }
+    }
+
+    // 2. Added or subtracted fraction denominators directly (a/b + c/d -> (a+c)/(b+d))
+    if (gotN !== null) {
+      var frM = /([+-]?\d+)\s*\/\s*(\d+)\s*([+-])\s*(\d+)\s*\/\s*(\d+)/.exec(p);
+      if (frM) {
+        var fn1 = Number(frM[1]), fd1 = Number(frM[2]), fop = frM[3], fn2 = Number(frM[4]), fd2 = Number(frM[5]);
+        var naiveN = fop === '+' ? (fn1 + fn2) : (fn1 - fn2);
+        var naiveD = fop === '+' ? (fd1 + fd2) : (fd1 - fd2);
+        if (naiveD > 0 && close(gotN, naiveN / naiveD)) return 'diag_frac_add_den';
+      }
+    }
+
+    // 3. Applied same operation instead of inverse in a linear equation (x + 9 = 24 -> 33, 2x + 5 = 17 -> 11, 3n = 27 -> 81/24, x/4 = 5 -> 1.25)
+    if (gotN !== null && p.indexOf('=') >= 0) {
+      var eq2 = /([+-]?\d*(?:\.\d+)?)\s*([a-z])\s*([+-])\s*(\d+(?:\.\d+)?)\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+      if (eq2) {
+        var ea = eq2[1] === '' || eq2[1] === '+' ? 1 : (eq2[1] === '-' ? -1 : Number(eq2[1]));
+        var eop = eq2[3], eb = Number(eq2[4]), ec = Number(eq2[5]);
+        if (ea !== 0) {
+          var wrongRhs = eop === '+' ? (ec + eb) : (ec - eb);
+          var rightRhs = eop === '+' ? (ec - eb) : (ec + eb);
+          if (close(gotN, wrongRhs / ea) || (Math.abs(ea) !== 1 && close(gotN, rightRhs * ea))) return 'diag_eq_inverse';
+        }
+      }
+      var eq1 = /(?:^|[^0-9a-z/])([+-]?\d+(?:\.\d+)?)\s*([a-z])\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+      if (eq1) {
+        var ma = Number(eq1[1]), mc = Number(eq1[3]);
+        if (ma !== 0 && (close(gotN, mc * ma) || close(gotN, mc - ma))) return 'diag_eq_inverse';
+      }
+      var eqD = /([a-z])\s*\/\s*(\d+(?:\.\d+)?)\s*=\s*([+-]?\d+(?:\.\d+)?)/i.exec(p);
+      if (eqD) {
+        var da = Number(eqD[2]), dc = Number(eqD[3]);
+        if (da !== 0 && close(gotN, dc / da)) return 'diag_eq_inverse';
+      }
+    }
+
+    // 4. Decimal place-value shift or right-aligned decimal addition/subtraction
+    if (gotN !== null && expN !== null && (p.indexOf('.') >= 0 || eRaw.indexOf('.') >= 0 || sRaw.indexOf('.') >= 0)) {
+      if (expN !== 0 && gotN * expN > 0) {
+        var ratio = Math.abs(gotN / expN);
+        var pows = [10, 100, 1000, 0.1, 0.01, 0.001];
+        for (var pi = 0; pi < pows.length; pi++) {
+          if (Math.abs(ratio - pows[pi]) <= pows[pi] * 1e-5) return 'diag_decimal_place';
+        }
+      }
+      var decOp = /(\d+\.\d+)\s*([+-])\s*(\d+\.\d+)/.exec(p);
+      if (decOp) {
+        var ds1 = decOp[1], dop = decOp[2], ds2 = decOp[3];
+        var d1 = ds1.split('.')[1].length, d2 = ds2.split('.')[1].length;
+        if (d1 !== d2) {
+          var maxD = Math.max(d1, d2);
+          var i1 = Number(ds1.replace('.', '')), i2 = Number(ds2.replace('.', ''));
+          var mis1 = (dop === '+' ? (i1 + i2) : (i1 - i2)) / Math.pow(10, maxD);
+          var w1 = Number(ds1.split('.')[0]), w2 = Number(ds2.split('.')[0]);
+          var f1 = Number(ds1.split('.')[1]), f2 = Number(ds2.split('.')[1]);
+          var mis2 = (dop === '+' ? (w1 + w2) : (w1 - w2)) + ((dop === '+' ? (f1 + f2) : (f1 - f2)) / Math.pow(10, maxD));
+          if (close(gotN, mis1) || close(gotN, mis2)) return 'diag_decimal_place';
+        }
+      }
+    }
+
+    // 5. Sign error on signed numbers (exact opposite sign or signed direction error)
+    if (gotN !== null && expN !== null && expN !== 0) {
+      if (close(gotN, -expN)) return 'diag_sign_error';
+      var sgnM = /(^|[^0-9a-z)])(-\d+(?:\.\d+)?)\s*([+-])\s*([+-]?\d+(?:\.\d+)?)/.exec(p);
+      if (sgnM) {
+        var sa1 = Number(sgnM[2]), sop = sgnM[3], sb1 = Number(sgnM[4]);
+        var absSum = Math.abs(sa1) + Math.abs(sb1);
+        var absDiff = Math.abs(Math.abs(sa1) - Math.abs(sb1));
+        if (close(gotN, absSum) || close(gotN, -absSum) || close(gotN, absDiff) || close(gotN, -absDiff)) return 'diag_sign_error';
+      }
+    }
+
+    return '';
+  }
+
+  function spokenMathText(raw, langCode, stationBilingual) {
+    var mr = mathRender();
+    if (mr && typeof mr.toSpokenMath === 'function') {
+      return mr.toSpokenMath(raw, langCode, stationBilingual);
+    }
     var s = String(raw == null ? '' : raw);
     if (!s) return '';
     s = s.replace(/\\\(([\s\S]*?)\\\)/g, '$1').replace(/\\\[([\s\S]*?)\\\]/g, '$1');
@@ -424,11 +626,23 @@
     return acc[0] + ' (also accepts: ' + acc.slice(1).join(', ') + ')';
   }
 
+  function splitQuizLine(line) {
+    var s = String(line || '').trim();
+    if (!s) return [];
+    if (/\s\|\s/.test(s)) {
+      return s.split(/\s+\|\s+/).map(function (p) { return p.trim(); }).filter(Boolean);
+    }
+    if (/\|[^\s|](?:[^|\n]{0,46}[^\s|])?\|/.test(s) && s.indexOf('|*') < 0 && s.indexOf('|=') < 0) {
+      return [s];
+    }
+    return s.split('|').map(function (p) { return p.trim(); }).filter(Boolean);
+  }
+
   function parseFormLines(text) {
     var lines = String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
     var items = [];
     for (var i = 0; i < lines.length && items.length < 60; i++) {
-      var parts = lines[i].split('|').map(function (s) { return s.trim(); }).filter(Boolean);
+      var parts = splitQuizLine(lines[i]);
       if (!parts.length) continue;
       var prompt = parts[0].slice(0, 500);
       if (parts.length === 1) {
@@ -794,32 +1008,40 @@
     var displayTitle = isFormB && !/\(form\s*b\)/i.test(safeTitle) ? (safeTitle + ' (Form B)') : safeTitle;
     var slug = safeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 44) || 'packets-quiz';
     var qItems = list.slice(0, 60).map(function (it) {
+      var vis = resolveItemVisual(it);
+      var rowObj;
       if (it.type === 'mc' && Array.isArray(it.options) && it.options.length) {
         var ci = it.correct ? it.options.indexOf(it.correct) : -1;
-        return {
+        rowObj = {
           prompt: it.prompt,
           choices: it.options.slice(),
           answer: ci >= 0 ? ci : (it.correct || '')
         };
-      }
-      if (it.type === 'numeric' && it.correct) {
-        return {
+      } else if (it.type === 'numeric' && it.correct) {
+        rowObj = {
           prompt: it.prompt,
           writeLines: 1,
           answer: formatNumericKeyDisplay(it)
         };
+      } else {
+        rowObj = {
+          prompt: it.prompt,
+          writeLines: 2,
+          answer: 'Teacher review (short answer)'
+        };
       }
-      return {
-        prompt: it.prompt,
-        writeLines: 2,
-        answer: 'Teacher review (short answer)'
-      };
+      if (vis && vis.uri) {
+        rowObj.imageUri = vis.uri;
+        rowObj.imageAlt = vis.alt;
+      }
+      return rowObj;
     });
     return docxLib.buildGeneralHandoutDocx({
       title: displayTitle,
       subtitle: (isFormB ? 'Form B (shuffled choices) · ' : '') + 'Offline Paper Backup · Zero AI · Code Names Only',
       directions: 'Write your code name at the top. Mark the best choice or write your answer on the lines.',
       homeLanguage: o.homeLang || '',
+      mathTypography: true,
       answerKeyOn: true,
       sections: [{
         type: 'questions',
@@ -829,6 +1051,7 @@
     }, {
       filename: slug + (isFormB ? '-form-b' : '') + '-quiz-and-key.docx',
       homeLanguage: o.homeLang || '',
+      mathTypography: true,
       answerKeyOn: true
     });
   }
@@ -850,6 +1073,17 @@
         (banner.badge ? (' <span class="meta">(' + escHtml(banner.badge) + ')</span>') : '') + '</div>\n')
       : '';
 
+    var mr = mathRender(o.mathRender);
+    var usedMathCss = false;
+    function renderQuizPrintText(txt) {
+      var val = String(txt == null ? '' : txt);
+      if (mr && typeof mr.renderMathHtml === 'function' && typeof mr.hasMathNotation === 'function' && mr.hasMathNotation(val)) {
+        usedMathCss = true;
+        return mr.renderMathHtml(val, { lang: o.homeLang, stationBilingual: o.stationBilingual });
+      }
+      return escHtml(val);
+    }
+
     var hasVisual = false;
     var studentRows = list.map(function (it, idx) {
       var vis = resolveItemVisual(it);
@@ -861,14 +1095,14 @@
       if (it.type === 'mc' && Array.isArray(it.options)) {
         var optsHtml = it.options.map(function (opt, oi) {
           var letter = letters.charAt(oi) || String(oi + 1);
-          return '<li class="opt"><span class="chk">&#9744;</span> <strong>' + letter + '.</strong> ' + escHtml(opt) + '</li>';
+          return '<li class="opt"><span class="chk">&#9744;</span> <strong>' + letter + '.</strong> ' + renderQuizPrintText(opt) + '</li>';
         }).join('');
-        return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + escHtml(it.prompt) + '</p>' + visHtml + '<ul class="opts">' + optsHtml + '</ul></li>';
+        return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + renderQuizPrintText(it.prompt) + '</p>' + visHtml + '<ul class="opts">' + optsHtml + '</ul></li>';
       }
       if (it.type === 'numeric') {
-        return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + escHtml(it.prompt) + '</p>' + visHtml + '<div class="num-ans"><strong>Answer:</strong> <span class="num-blank"></span></div></li>';
+        return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + renderQuizPrintText(it.prompt) + '</p>' + visHtml + '<div class="num-ans"><strong>Answer:</strong> <span class="num-blank"></span></div></li>';
       }
-      return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + escHtml(it.prompt) + '</p>' + visHtml + '<div class="line"></div><div class="line"></div></li>';
+      return '<li class="q-item"><p class="q-prompt"><strong>' + (idx + 1) + '.</strong> ' + renderQuizPrintText(it.prompt) + '</p>' + visHtml + '<div class="line"></div><div class="line"></div></li>';
     }).join('\n');
 
     var keyRows = list.map(function (it, idx) {
@@ -884,10 +1118,11 @@
       } else if (it.type === 'numeric' && it.correct) {
         ansText = formatNumericKeyDisplay(it);
       }
-      return '<tr><td class="num">' + (idx + 1) + '</td><td>' + escHtml(it.prompt) + '</td><td><strong>' + escHtml(ansText) + '</strong></td></tr>';
+      return '<tr><td class="num">' + (idx + 1) + '</td><td>' + renderQuizPrintText(it.prompt) + '</td><td><strong>' + renderQuizPrintText(ansText) + '</strong></td></tr>';
     }).join('\n');
 
     var paperImgSrc = hasVisual ? 'data:' : "'none'";
+    var printMathCss = (usedMathCss && mr && typeof mr.MATH_RENDER_CSS === 'string') ? ('\n' + mr.MATH_RENDER_CSS) : '';
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'none\'; style-src \'unsafe-inline\'; img-src ' + paperImgSrc + '; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n' +
       '<meta name="referrer" content="no-referrer">\n' +
@@ -902,7 +1137,7 @@
       '.opt{margin:2px 0}.chk{font-size:1.05em}.line{border-bottom:1.5px solid #555;height:24px;margin:4px 0 4px 18px}' +
       '.key-page{page-break-before:always;margin-top:24px;padding-top:14px;border-top:2px dashed #666}' +
       'table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:6px 8px;text-align:left;vertical-align:top;font-size:.9rem}' +
-      'th{background:#eef3f1}.num{width:2.5rem;text-align:center;font-weight:700}@media print{body{margin:0}.key-page{border-top:none}}</style>\n' +
+      'th{background:#eef3f1}.num{width:2.5rem;text-align:center;font-weight:700}@media print{body{margin:0}.key-page{border-top:none}}' + printMathCss + '</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(safeTitle) + '</h1>\n' +
       '<p class="meta"><strong>Code name:</strong> ________________________ &nbsp;&nbsp; <strong>Date:</strong> ____________ &nbsp;&nbsp; <strong>Items:</strong> ' + list.length + '</p>\n' +
@@ -951,6 +1186,7 @@
     var quizMode = isCheckMode ? 'check' : 'practice';
     var hasVisuals = false;
     var hasNumeric = false;
+    var homeLangCode = cleanPipeText(o.homeLang || '', 16).toLowerCase().split('-')[0] || '';
     var payload = {
       lessonId: packetId,
       revision: '1',
@@ -958,6 +1194,7 @@
       mode: quizMode,
       form: isFormB ? 'offline-quiz-b' : 'offline-quiz',
       defaultLearner: defaultLearner,
+      homeLang: homeLangCode || (banner && banner.code) || '',
       homeBanner: banner,
       blocks: [{
         activity: 'exit_ticket',
@@ -969,6 +1206,9 @@
             type: rowType,
             prompt: cleanPipeText(it.prompt || '', 500)
           };
+          if (it.mathKind && typeof it.mathKind === 'string') {
+            row.mathKind = cleanPipeText(it.mathKind, 32).toLowerCase();
+          }
           if (rowType === 'mc' && Array.isArray(it.options) && it.options.length) {
             row.choices = it.options.slice(0, 12).map(function (opt) { return cleanPipeText(opt, 200); });
           }
@@ -1001,7 +1241,30 @@
       payload.qr = { k: qrSpec.publicKey, fp: qrSpec.fingerprint };
     }
 
-    var mathEquivEmbed = hasNumeric ? [
+    var mr = o.mathRender === false ? null : mathRender(o.mathRender);
+    var hasMathTokens = !!(mr && typeof mr.hasMathNotation === 'function' && payload.blocks[0].items.some(function (row) {
+      if (mr.hasMathNotation(row.prompt)) return true;
+      if (row.answer && mr.hasMathNotation(row.answer)) return true;
+      if (Array.isArray(row.accepted) && row.accepted.some(function (a) { return mr.hasMathNotation(a); })) return true;
+      return Array.isArray(row.choices) && row.choices.some(function (c) { return mr.hasMathNotation(c); });
+    }));
+    var useEmbeddedMr = !!(mr && typeof mr.embedSource === 'function' && (hasNumeric || readAloudOn || hasMathTokens));
+    var mrEmbedCode = '';
+    var mrCss = '';
+    if (useEmbeddedMr) {
+      var sbForOps = o.stationBilingual || (root && root.AlloPacketStationBilingual);
+      var spokenLang = payload.homeLang || (banner && banner.code) || '';
+      var spokenOps = null;
+      if (spokenLang && spokenLang !== 'en' && sbForOps && typeof sbForOps.getMathSpokenOperators === 'function') {
+        try { spokenOps = sbForOps.getMathSpokenOperators(spokenLang); } catch (_) { spokenOps = null; }
+      }
+      mrEmbedCode = mr.embedSource({ varName: 'MR', ops: spokenOps });
+      if (typeof mr.MATH_RENDER_CSS === 'string') mrCss = '\n' + mr.MATH_RENDER_CSS;
+    }
+
+    var mathEquivEmbed = useEmbeddedMr
+      ? (hasNumeric ? 'function matchNumeric(val,it){var acc=(Array.isArray(it.accepted)&&it.accepted.length)?it.accepted:(it.answer?[it.answer]:[]);var mk=it.mathKind||"auto";for(var i=0;i<acc.length;i++){if(MR.areEquivalent(val,acc[i],mk))return true;}return false;}' : 'function matchNumeric(){return false;}')
+      : (hasNumeric ? [
       'function gcdI(a,b){var x=Math.abs(a),y=Math.abs(b);while(y){var t=x%y;x=y;y=t;}return x||1;}',
       'function normR(n,d){if(!isFinite(n)||!isFinite(d)||d===0)return null;if(d<0){n=-n;d=-d;}if(n===0)return{n:0,d:1};var g=gcdI(n,d);return{n:n/g,d:d/g};}',
       'function decR(v){var s=String(v==null?"":v).replace(/\\u2212/g,"-").trim();if(!s||s.length>60)return null;var m=/^([+-]?)\\s*(?:(\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.(\\d*))?|\\.(\\d+))$/.exec(s);if(!m)return null;var ip=(m[2]||"0").replace(/,/g,""),fp=m[3]!==undefined?m[3]:(m[4]||"");if(ip.length+fp.length>12)return null;return normR((m[1]==="-"?-1:1)*Number((ip+fp)||"0"),Math.pow(10,fp.length));}',
@@ -1009,14 +1272,33 @@
       'function normM(v){var sups="\\u2070\\u00B9\\u00B2\\u00B3\\u2074\\u2075\\u2076\\u2077\\u2078\\u2079\\u207A\\u207B\\u207D\\u207E\\u2071\\u207F",subs="\\u2080\\u2081\\u2082\\u2083\\u2084\\u2085\\u2086\\u2087\\u2088\\u2089\\u208A\\u208B\\u208D\\u208E",nm="0123456789+-()in";var s=String(v==null?"":v).replace(/[\\u2070\\u00B9\\u00B2\\u00B3\\u2074\\u2075\\u2076\\u2077\\u2078\\u2079\\u207A\\u207B\\u207D\\u207E\\u2071\\u207F]+/g,function(r){for(var o="",i=0;i<r.length;i++)o+=nm.charAt(sups.indexOf(r.charAt(i)));return "^{"+o+"}";}).replace(/[\\u2080\\u2081\\u2082\\u2083\\u2084\\u2085\\u2086\\u2087\\u2088\\u2089\\u208A\\u208B\\u208D\\u208E]+/g,function(r){for(var o="",i=0;i<r.length;i++)o+=nm.charAt(subs.indexOf(r.charAt(i)));return "_{"+o+"}";});try{s=s.normalize("NFKC");}catch(_){}s=s.replace(/[\\u2212\\u2013\\u2014]/g,"-").replace(/\\u2044/g,"/").replace(/[\\u00D7\\u00B7\\u22C5]/g,"*").replace(/\\u00F7/g,"/").trim().replace(/\\\\\\(([\\s\\S]*?)\\\\\\)/g,"$1").replace(/\\\\\\[([\\s\\S]*?)\\\\\\]/g,"$1").trim();if(s.length>2&&s.charAt(0)==="$"&&s.charAt(s.length-1)==="$"&&s.indexOf("$",1)===s.length-1)s=s.slice(1,-1).trim();s=s.replace(/\\\\%/g,"%").replace(/\\\\(?:d|t)?frac\\s*\\{\\s*([+-]?[0-9.,]+)\\s*\\}\\s*\\{\\s*([+-]?[0-9.,]+)\\s*\\}/gi,"$1/$2");return s.replace(/\\s*=\\s*/g,"=").replace(/\\s+/g," ").toLowerCase();}',
       'function cmpOp(s){return s.replace(/([_^])\\s*\\{\\s*([a-z0-9])\\s*\\}/g,"$1$2").replace(/\\s*([-+*\\/^=<>()[\\],\\u2264\\u2265\\u2260\\u00B1])\\s*/g,"$1");}',
       'function stripCur(s){var m=/^\\$\\s*([+-]?\\s*(?:\\d[\\d,]*(?:\\.\\d*)?|\\.\\d+))$/.exec(s);return m?m[1].trim():s;}',
-      'function mathEquiv(g,w){var s=normM(g),e=normM(w);if(!s||!e)return false;if(s===e||cmpOp(s)===cmpOp(e))return true;var sa=/^([a-z])=([^=]+)$/.exec(s),ea=/^([a-z])=([^=]+)$/.exec(e);if(!!sa!==!!ea){s=sa?sa[2].trim():s;e=ea?ea[2].trim():e;if(s===e||cmpOp(s)===cmpOp(e))return true;}else if(sa&&ea){if(sa[1]!==ea[1])return false;s=sa[2].trim();e=ea[2].trim();if(s===e||cmpOp(s)===cmpOp(e))return true;}var sc=stripCur(s),ec=stripCur(e),sr=ratR(sc),er=ratR(ec);if(sr&&er)return sr.n===er.n&&sr.d===er.d;var um=/^([+-]?\\s*(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d*)?(?:\\s+\\d+\\s*\\/\\s*\\d+|\\s*\\/\\s*[+-]?\\d+(?:\\.\\d*)?)?|[+-]?\\.\\d+)\\s*([a-z]{1,12})$/i;var su=um.exec(sc),eu=um.exec(ec);if(su&&eu&&su[2].toLowerCase()===eu[2].toLowerCase()){var sr2=ratR(su[1]),er2=ratR(eu[1]);if(sr2&&er2)return sr2.n===er2.n&&sr2.d===er2.d;}if(eu&&sr&&!su){var er3=ratR(eu[1]);if(er3)return sr.n===er3.n&&sr.d===er3.d;}return false;}',
+      'function mathEquiv(g,w){var s=normM(g),e=normM(w);if(!s||!e)return false;if(s===e||cmpOp(s)===cmpOp(e))return true;var scP=function(r){var c=String(r||"").replace(/[\\u2212\\u2013\\u2014]/g,"-").replace(/,/g,"").trim(),m=/^([+-]?\\d+(?:\\.\\d+)?)\\s*(?:[*x\\u00D7\\u00B7]\\s*10\\s*\\^\\s*(?:\\{\\s*([+-]?\\d+)\\s*\\}|([+-]?\\d+))|[eE]([+-]?\\d+))$/.exec(c);if(m){var mv=Number(m[1]),ev=Number(m[2]!=null?m[2]:(m[3]!=null?m[3]:m[4]));return(isFinite(mv)&&isFinite(ev)&&Math.abs(ev)<=300)?mv*Math.pow(10,ev):null;}return(/^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)$/.test(c)&&isFinite(Number(c)))?Number(c):null;};if(/[eE][+-]?\\d+|10\\s*\\^/.test(s+" "+e)){var sv=scP(g),ev=scP(w);if(sv!==null&&ev!==null&&Math.abs(sv-ev)<=Math.max(1e-9,Math.abs(ev)*1e-9))return true;}var am1=/^\\|([^|]+)\\|$/.exec(cmpOp(s)),am2=/^\\|([^|]+)\\|$/.exec(cmpOp(e));if(am1||am2){var ar1=am1?ratR(am1[1]):ratR(s),ar2=am2?ratR(am2[1]):ratR(e);if(ar1&&ar2)return(am1?Math.abs(ar1.n):ar1.n)*ar2.d===(am2?Math.abs(ar2.n):ar2.n)*ar1.d;}var sa=/^([a-z])=([^=]+)$/.exec(s),ea=/^([a-z])=([^=]+)$/.exec(e);if(!!sa!==!!ea){s=sa?sa[2].trim():s;e=ea?ea[2].trim():e;if(s===e||cmpOp(s)===cmpOp(e))return true;}else if(sa&&ea){if(sa[1]!==ea[1])return false;s=sa[2].trim();e=ea[2].trim();if(s===e||cmpOp(s)===cmpOp(e))return true;}var sc=stripCur(s),ec=stripCur(e),sr=ratR(sc),er=ratR(ec);if(sr&&er)return sr.n===er.n&&sr.d===er.d;var um=/^([+-]?\\s*(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d*)?(?:\\s+\\d+\\s*\\/\\s*\\d+|\\s*\\/\\s*[+-]?\\d+(?:\\.\\d*)?)?|[+-]?\\.\\d+)\\s*([a-z]{1,12})$/i;var su=um.exec(sc),eu=um.exec(ec);if(su&&eu&&su[2].toLowerCase()===eu[2].toLowerCase()){var sr2=ratR(su[1]),er2=ratR(eu[1]);if(sr2&&er2)return sr2.n===er2.n&&sr2.d===er2.d;}if(eu&&sr&&!su){var er3=ratR(eu[1]);if(er3)return sr.n===er3.n&&sr.d===er3.d;}return false;}',
       'function matchNumeric(val,it){var acc=(Array.isArray(it.accepted)&&it.accepted.length)?it.accepted:(it.answer?[it.answer]:[]);for(var i=0;i<acc.length;i++){if(mathEquiv(val,acc[i]))return true;}return false;}'
-    ].join('\n') : 'function matchNumeric(){return false;}';
+    ].join('\n') : 'function matchNumeric(){return false;}');
 
-    var speakEmbed = readAloudOn ? [
-      'function spokenMath(raw){var s=String(raw||"");s=s.replace(/\\\\\\(([\\s\\S]*?)\\\\\\)/g,"$1").replace(/\\\\\\[([\\s\\S]*?)\\\\\\]/g,"$1").replace(/\\\\(?:d|t)?frac\\s*\\{([^}]+)\\}\\s*\\{([^}]+)\\}/gi,"$1/$2");var fw={"1/2":"one half","1/3":"one third","2/3":"two thirds","1/4":"one fourth","3/4":"three fourths","1/5":"one fifth","1/8":"one eighth","3/8":"three eighths","5/8":"five eighths","7/8":"seven eighths"};s=s.replace(/\\b(\\d+)\\s+(\\d{1,3})\\s*\\/\\s*(\\d{1,3})\\b/g,function(_,w,n,d){return w+" and "+(fw[n+"/"+d]||(n+" over "+d));});s=s.replace(/\\b(\\d{1,3})\\s*\\/\\s*(\\d{1,3})(?![0-9/])/g,function(_,n,d){return fw[n+"/"+d]||(n+" over "+d);});s=s.replace(/\\u00B2|\\^\\s*\\{\\s*2\\s*\\}|\\^2\\b/g," squared").replace(/\\u00B3|\\^\\s*\\{\\s*3\\s*\\}|\\^3\\b/g," cubed").replace(/\\^\\s*\\{([^}]+)\\}/g," to the power of $1").replace(/\\^([+-]?[A-Za-z0-9]+)/g," to the power of $1");s=s.replace(/(^|[(=+:,;\\u00D7\\u00F7\\u2264\\u2265\\u2260]\\s*|\\b(?:is|of|to|or|and|equals)\\s+)[-\\u2212]\\s*(\\d|[A-Za-z])/g,"$1negative $2").replace(/([A-Za-z0-9)\\]])\\s*[-\\u2212]\\s*([A-Za-z0-9(])/g,"$1 minus $2");s=s.replace(/\\u2264/g," is less than or equal to ").replace(/\\u2265/g," is greater than or equal to ").replace(/\\u2260/g," is not equal to ").replace(/\\u00B1/g," plus or minus ").replace(/\\u221A/g," square root of ").replace(/\\u03C0/g," pi ").replace(/\\u00D7/g," times ").replace(/\\u00F7/g," divided by ").replace(/\\+/g," plus ").replace(/=/g," equals ").replace(/\\u2212/g," minus ");return s.replace(/\\s+/g," ").trim();}',
+    var diagEmbed = [
+      'function detectMathDiag(pt,sv,ev){',
+      '  var sR=String(sv==null?"":sv).trim(),eR=String(ev==null?"":ev).trim();if(!sR||!eR)return "";',
+      '  var ne=function(t){return String(t==null?"":t).replace(/\\\\\\(([\\s\\S]*?)\\\\\\)/g,"$1").replace(/\\\\\\[([\\s\\S]*?)\\\\\\]/g,"$1").replace(/\\$/g,"").replace(/\\\\(?:d|t)?frac\\s*\\{\\s*([^}]+)\\s*\\}\\s*\\{\\s*([^}]+)\\s*\\}/gi,"$1/$2").replace(/\\\\times\\b|\\u00D7|\\u00B7/g,"*").replace(/\\\\div\\b|\\u00F7/g,"/").replace(/[\\u2212\\u2013\\u2014]/g,"-").replace(/\\u2044/g,"/");};',
+      '  var toN=function(raw){var c=ne(raw).replace(/^[a-z]\\s*=\\s*/i,"").replace(/^\\$\\s*/,"").replace(/,/g,"").trim();var fm=/^([+-]?\\d+(?:\\.\\d+)?)\\s*\\/\\s*([+-]?\\d+(?:\\.\\d+)?)$/.exec(c);if(fm){var dd=Number(fm[2]);return dd?Number(fm[1])/dd:null;}var mm=/^([+-]?)(\\d+)\\s+(\\d+)\\s*\\/\\s*(\\d+)$/.exec(c);if(mm){var md=Number(mm[4]);return md?(mm[1]==="-"?-1:1)*(Number(mm[2])+Number(mm[3])/md):null;}return(/^[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)$/.test(c)&&isFinite(Number(c)))?Number(c):null;};',
+      '  var cl=function(a,b){return a!==null&&b!==null&&isFinite(a)&&isFinite(b)&&Math.abs(a-b)<=1e-6;};',
+      '  var p=ne(pt),gN=toN(sR),eN=toN(eR);',
+      '  if(gN!==null){var om=/([+-]?\\d+(?:\\.\\d+)?)\\s*([+-])\\s*(\\d+(?:\\.\\d+)?)\\s*([*/])\\s*(\\d+(?:\\.\\d+)?)/.exec(p);if(om){var a1=Number(om[1]),o1=om[2],b1=Number(om[3]),o2=om[4],c1=Number(om[5]);if(o2!=="/"||c1!==0){var s1=o1==="+"?a1+b1:a1-b1,ltr=o2==="*"?s1*c1:s1/c1,tv=o1==="+"?a1+(o2==="*"?b1*c1:b1/c1):a1-(o2==="*"?b1*c1:b1/c1);if(!cl(ltr,tv)&&cl(gN,ltr))return "diag_order_ops_ltr";}}var pm=/(\\d+(?:\\.\\d+)?)\\s*\\*?\\s*\\(\\s*(\\d+(?:\\.\\d+)?)\\s*([+-])\\s*(\\d+(?:\\.\\d+)?)\\s*\\)/.exec(p);if(pm){var pa=Number(pm[1]),pb=Number(pm[2]),po=pm[3],pc=Number(pm[4]),np=po==="+"?pa*pb+pc:pa*pb-pc,wp=pa*(po==="+"?pb+pc:pb-pc);if(!cl(np,wp)&&cl(gN,np))return "diag_order_ops_ltr";}}',
+      '  if(gN!==null){var fm=/([+-]?\\d+)\\s*\\/\\s*(\\d+)\\s*([+-])\\s*(\\d+)\\s*\\/\\s*(\\d+)/.exec(p);if(fm){var nn=fm[3]==="+"?Number(fm[1])+Number(fm[4]):Number(fm[1])-Number(fm[4]),nd=fm[3]==="+"?Number(fm[2])+Number(fm[5]):Number(fm[2])-Number(fm[5]);if(nd>0&&cl(gN,nn/nd))return "diag_frac_add_den";}}',
+      '  if(gN!==null&&p.indexOf("=")>=0){var e2=/([+-]?\\d*(?:\\.\\d+)?)\\s*([a-z])\\s*([+-])\\s*(\\d+(?:\\.\\d+)?)\\s*=\\s*([+-]?\\d+(?:\\.\\d+)?)/i.exec(p);if(e2){var ea=e2[1]===""||e2[1]==="+"?1:(e2[1]==="-"?-1:Number(e2[1])),eo=e2[3],eb=Number(e2[4]),ec=Number(e2[5]);if(ea!==0){var wr=eo==="+"?ec+eb:ec-eb,rr=eo==="+"?ec-eb:ec+eb;if(cl(gN,wr/ea)||(Math.abs(ea)!==1&&cl(gN,rr*ea)))return "diag_eq_inverse";}}var e1=/(?:^|[^0-9a-z\\/])([+-]?\\d+(?:\\.\\d+)?)\\s*([a-z])\\s*=\\s*([+-]?\\d+(?:\\.\\d+)?)/i.exec(p);if(e1){var ma=Number(e1[1]),mc=Number(e1[3]);if(ma!==0&&(cl(gN,mc*ma)||cl(gN,mc-ma)))return "diag_eq_inverse";}var eD=/([a-z])\\s*\\/\\s*(\\d+(?:\\.\\d+)?)\\s*=\\s*([+-]?\\d+(?:\\.\\d+)?)/i.exec(p);if(eD){var da=Number(eD[2]),dc=Number(eD[3]);if(da!==0&&cl(gN,dc/da))return "diag_eq_inverse";}}',
+      '  if(gN!==null&&eN!==null&&(p.indexOf(".")>=0||eR.indexOf(".")>=0||sR.indexOf(".")>=0)){if(eN!==0&&gN*eN>0){var rt=Math.abs(gN/eN),ps=[10,100,1000,0.1,0.01,0.001];for(var pi=0;pi<ps.length;pi++)if(Math.abs(rt-ps[pi])<=ps[pi]*1e-5)return "diag_decimal_place";}var dm=/(\\d+\\.\\d+)\\s*([+-])\\s*(\\d+\\.\\d+)/.exec(p);if(dm){var d1=dm[1].split(".")[1].length,d2=dm[3].split(".")[1].length;if(d1!==d2){var mD=Math.max(d1,d2),i1=Number(dm[1].replace(".","")),i2=Number(dm[3].replace(".","")),m1=(dm[2]==="+"?i1+i2:i1-i2)/Math.pow(10,mD),w1=Number(dm[1].split(".")[0]),w2=Number(dm[3].split(".")[0]),f1=Number(dm[1].split(".")[1]),f2=Number(dm[3].split(".")[1]),m2=(dm[2]==="+"?w1+w2:w1-w2)+((dm[2]==="+"?f1+f2:f1-f2)/Math.pow(10,mD));if(cl(gN,m1)||cl(gN,m2))return "diag_decimal_place";}}}',
+      '  if(gN!==null&&eN!==null&&eN!==0){if(cl(gN,-eN))return "diag_sign_error";var sm=/(^|[^0-9a-z)])(-\\d+(?:\\.\\d+)?)\\s*([+-])\\s*([+-]?\\d+(?:\\.\\d+)?)/.exec(p);if(sm){var sa=Number(sm[2]),sb=Number(sm[4]),as=Math.abs(sa)+Math.abs(sb),ad=Math.abs(Math.abs(sa)-Math.abs(sb));if(cl(gN,as)||cl(gN,-as)||cl(gN,ad)||cl(gN,-ad))return "diag_sign_error";}}',
+      '  return "";',
+      '}'
+    ].join('\n');
+
+    var speakEmbed = readAloudOn ? (useEmbeddedMr ? [
+      'function spokenMath(raw){return MR.toSpokenMath(raw,lesson.homeLang||(lesson.homeBanner&&lesson.homeBanner.code)||"en");}',
       'function speakLocal(txt){if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=="function")return;try{var vs=window.speechSynthesis.getVoices()||[];var loc=vs.filter(function(v){return v&&v.localService===true;});if(vs.length&&!loc.length)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(spokenMath(txt).slice(0,500));if(loc.length){var en=loc.find(function(v){return /^en\\b/i.test(v.lang||"");});u.voice=en||loc[0];}u.rate=0.95;window.speechSynthesis.speak(u);}catch(_){}}'
-    ].join('\n') : '';
+    ].join('\n') : [
+      'function spokenMath(raw){var s=String(raw||"");s=s.replace(/\\\\\\(([\\s\\S]*?)\\\\\\)/g,"$1").replace(/\\\\\\[([\\s\\S]*?)\\\\\\]/g,"$1").replace(/\\\\(?:d|t)?frac\\s*\\{([^}]+)\\}\\s*\\{([^}]+)\\}/gi,"$1/$2");s=s.replace(/\\|([^\\s|](?:[^|\\n]{0,46}[^\\s|])?)\\|/g," the absolute value of $1 ");var fw={"1/2":"one half","1/3":"one third","2/3":"two thirds","1/4":"one fourth","3/4":"three fourths","1/5":"one fifth","1/8":"one eighth","3/8":"three eighths","5/8":"five eighths","7/8":"seven eighths"};s=s.replace(/\\b(\\d+)\\s+(\\d{1,3})\\s*\\/\\s*(\\d{1,3})\\b/g,function(_,w,n,d){return w+" and "+(fw[n+"/"+d]||(n+" over "+d));});s=s.replace(/\\b(\\d{1,3})\\s*\\/\\s*(\\d{1,3})(?![0-9/])/g,function(_,n,d){return fw[n+"/"+d]||(n+" over "+d);});s=s.replace(/\\u00B2|\\^\\s*\\{\\s*2\\s*\\}|\\^2\\b/g," squared").replace(/\\u00B3|\\^\\s*\\{\\s*3\\s*\\}|\\^3\\b/g," cubed").replace(/\\^\\s*\\{([^}]+)\\}/g," to the power of $1").replace(/\\^([+-]?[A-Za-z0-9]+)/g," to the power of $1");s=s.replace(/(^|[(=+:,;\\u00D7\\u00F7\\u2264\\u2265\\u2260]\\s*|\\b(?:is|of|to|or|and|equals)\\s+)[-\\u2212]\\s*(\\d|[A-Za-z])/g,"$1negative $2").replace(/([A-Za-z0-9)\\]])\\s*[-\\u2212]\\s*([A-Za-z0-9(])/g,"$1 minus $2");s=s.replace(/\\u2264/g," is less than or equal to ").replace(/\\u2265/g," is greater than or equal to ").replace(/\\u2260/g," is not equal to ").replace(/\\u00B1/g," plus or minus ").replace(/\\u221A/g," square root of ").replace(/\\u03C0/g," pi ").replace(/\\u00D7/g," times ").replace(/\\u00F7/g," divided by ").replace(/\\+/g," plus ").replace(/=/g," equals ").replace(/\\u2212/g," minus ");return s.replace(/\\s+/g," ").trim();}',
+      'function speakLocal(txt){if(!window.speechSynthesis||typeof SpeechSynthesisUtterance!=="function")return;try{var vs=window.speechSynthesis.getVoices()||[];var loc=vs.filter(function(v){return v&&v.localService===true;});if(vs.length&&!loc.length)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(spokenMath(txt).slice(0,500));if(loc.length){var en=loc.find(function(v){return /^en\\b/i.test(v.lang||"");});u.voice=en||loc[0];}u.rate=0.95;window.speechSynthesis.speak(u);}catch(_){}}'
+    ].join('\n')) : '';
 
     var scriptBody = [
       '(function(){',
@@ -1028,7 +1310,13 @@
       'var startedAt=Date.now();',
       'var tries=0;',
       'var firstCorrect={};',
+      'var itemDiags={};',
+      mrEmbedCode,
+      useEmbeddedMr
+        ? 'function renderQText(parent,txt){var s=String(txt==null?"":txt);if(MR&&MR.hasMathNotation(s)){parent.appendChild(MR.renderMathNodes(document,s,{lang:lesson.homeLang||(lesson.homeBanner&&lesson.homeBanner.code)||"en"}));}else{parent.appendChild(document.createTextNode(s));}}'
+        : 'function renderQText(parent,txt){parent.appendChild(document.createTextNode(String(txt==null?"":txt)));}',
       mathEquivEmbed,
+      diagEmbed,
       'var app=document.getElementById("app");',
       'if(!app)return;',
       'app.replaceChildren();',
@@ -1092,7 +1380,7 @@
       '  var head=document.createElement("div");head.className="q-card-head";',
       '  var p=document.createElement("p");p.className="q-prompt";',
       '  var num=document.createElement("strong");num.textContent=(idx+1)+". ";p.appendChild(num);',
-      '  p.appendChild(document.createTextNode(it.prompt));head.appendChild(p);',
+      '  renderQText(p,it.prompt);head.appendChild(p);',
       readAloudOn ? '  if(window.speechSynthesis&&typeof SpeechSynthesisUtterance==="function"){var spk=document.createElement("button");spk.type="button";spk.className="btn q-speak";spk.textContent="Read aloud";spk.setAttribute("aria-label","Read question "+(idx+1)+" aloud");spk.addEventListener("click",function(){var chText=(it.type==="mc"&&it.choices&&it.choices.length)?(" Choices: "+it.choices.map(function(o,oi){return (letters.charAt(oi)||String(oi+1))+". "+o;}).join(". ")):"";speakLocal("Question "+(idx+1)+". "+it.prompt+chText);});head.appendChild(spk);}' : '',
       '  card.appendChild(head);',
       '  if(it.visualUri&&String(it.visualUri).indexOf("data:image/")===0){var fig=document.createElement("figure");fig.className="q-vis";var im=document.createElement("img");im.src=it.visualUri;im.alt=it.visualAlt||"Math diagram";fig.appendChild(im);card.appendChild(fig);}',
@@ -1105,7 +1393,7 @@
       '      var lbl=document.createElement("label");lbl.className="q-opt";',
       '      var inp=document.createElement("input");inp.type="radio";inp.name=name;inp.value=opt;',
       '      inp.addEventListener("change",function(){updateProgress();persistPlace(false);});',
-      '      var sp=document.createElement("span");sp.textContent=(letters.charAt(oi)||String(oi+1))+". "+opt;',
+      '      var sp=document.createElement("span");sp.appendChild(document.createTextNode((letters.charAt(oi)||String(oi+1))+". "));renderQText(sp,opt);',
       '      lbl.appendChild(inp);lbl.appendChild(sp);grp.appendChild(lbl);',
       '    });',
       '    card.appendChild(grp);',
@@ -1120,7 +1408,7 @@
       '    var padBtns=[];',
       '    if(it.type==="numeric"){',
       '      var pad=document.createElement("div");pad.className="q-math-pad";pad.setAttribute("role","group");pad.setAttribute("aria-label","Math symbols for question "+(idx+1));',
-      '      [["\\u2212","-","Minus or negative"],["/","/","Fraction slash"],[".",".","Decimal point"],["^","^","Exponent"]].forEach(function(sym){',
+      '      [["\\u2212","-","Minus or negative"],["/","/","Fraction slash"],[".",".","Decimal point"],["^","^","Exponent"],["|","|","Absolute value bar"]].forEach(function(sym){',
       '        var sb=document.createElement("button");sb.type="button";sb.className="btn q-pad-btn";sb.textContent=sym[0];sb.setAttribute("aria-label","Insert "+sym[2]);',
       '        sb.addEventListener("click",function(){if(inp.disabled)return;var sPos=typeof inp.selectionStart==="number"?inp.selectionStart:inp.value.length;var ePos=typeof inp.selectionEnd==="number"?inp.selectionEnd:inp.value.length;inp.value=inp.value.slice(0,sPos)+sym[1]+inp.value.slice(ePos);try{inp.focus();inp.setSelectionRange(sPos+sym[1].length,sPos+sym[1].length);}catch(_){}updateProgress();persistPlace(false);});',
       '        padBtns.push(sb);pad.appendChild(sb);',
@@ -1150,6 +1438,7 @@
       '      scored+=1;',
       '      var ok=isItemRight(val,c.item);',
       '      if(ok)right+=1;',
+      '      if(!ok&&val){var dg=detectMathDiag(c.item.prompt,val,c.item.answer||"");if(dg&&!itemDiags[idx])itemDiags[idx]=dg;}',
       '      if(tries===1)firstCorrect[idx]=ok;',
       '      if(firstCorrect[idx])firstRight+=1;',
       '      c.fb.hidden=false;',
@@ -1192,7 +1481,10 @@
       '    var ft=!!firstCorrect[idx];',
       '    if(val)doneN+=1;',
       '    if(ok){if(ft)firstN+=1;else retryN+=1;}else missN+=1;',
-      '    rows.push({itemId:"exit_ticket-"+pad2(idx+1),activity:"exit_ticket",word:c.item.prompt.slice(0,80),target:c.item.answer||"",responses:val?[val]:[],correct:ok,firstTry:ft,tries:Math.max(1,tries),done:!!val,ms:Math.round(durMs/Math.max(1,controls.length)),flag:ok?"":"review"});',
+      '    var diagTag=itemDiags[idx]||((!ok&&val&&isScored)?detectMathDiag(c.item.prompt,val,c.item.answer||""):"");',
+      '    var rItem={itemId:"exit_ticket-"+pad2(idx+1),activity:"exit_ticket",word:c.item.prompt.slice(0,80),target:c.item.answer||"",responses:val?[val]:[],correct:ok,firstTry:ft,tries:Math.max(1,tries),done:!!val,ms:Math.round(durMs/Math.max(1,controls.length)),flag:ok?"":"review"};',
+      '    if(diagTag)rItem.supports=[diagTag];',
+      '    rows.push(rItem);',
       '  });',
       '  return {format:"alloflow-packet-result/1",sessionId:sid,lessonTitle:lesson.title||"Packets Quick Check",learner:code,startedLocal:isoLocal(startedAt),finishedLocal:isoLocal(now),durationMs:durMs,packet:{id:lesson.lessonId||"exit-ticket",version:"1",mode:isCheck?"check":"practice",form:lesson.form||"offline-quiz"},summary:{items:controls.length,done:doneN,firstTry:firstN,afterRetry:retryN,missed:missN,practised:0},activityTitles:{exit_ticket:"Quick Check"},items:rows};',
       '}',
@@ -1207,13 +1499,15 @@
       '    var val=c.getValue();',
       '    var isScored=isItemAutoScored(c.item);',
       '    var ok=isScored?isItemRight(val,c.item):!!val;',
-      '    rows.push(["alloflow-packet-result/1",sid,lesson.lessonId||"exit-ticket","1",lesson.form||"offline-quiz",isCheck?"check":"practice",code,isoLocal(startedAt),isoLocal(now),dur,idx+1,"exit_ticket-"+pad2(idx+1),"exit_ticket","Quick Check",isScored?"1":"0",c.item.prompt.slice(0,80),c.item.answer||"",val,ok?"1":"0",firstCorrect[idx]?"1":"0",String(Math.max(1,tries)),String(Math.round((dur*1000)/Math.max(1,controls.length))),lesson.readAloud?"offline_quiz;read_aloud":"offline_quiz",ok?"":"review"].map(csvCell).join(","));',
+      '    var diagTag=itemDiags[idx]||((!ok&&val&&isScored)?detectMathDiag(c.item.prompt,val,c.item.answer||""):"");',
+      '    var supList=["offline_quiz"];if(lesson.readAloud)supList.push("read_aloud");if(diagTag)supList.push(diagTag);',
+      '    rows.push(["alloflow-packet-result/1",sid,lesson.lessonId||"exit-ticket","1",lesson.form||"offline-quiz",isCheck?"check":"practice",code,isoLocal(startedAt),isoLocal(now),dur,idx+1,"exit_ticket-"+pad2(idx+1),"exit_ticket","Quick Check",isScored?"1":"0",c.item.prompt.slice(0,80),c.item.answer||"",val,ok?"1":"0",firstCorrect[idx]?"1":"0",String(Math.max(1,tries)),String(Math.round((dur*1000)/Math.max(1,controls.length))),supList.join(";"),ok?"":"review"].map(csvCell).join(","));',
       '  });',
       '  return {code:code,csv:"\\ufeff"+rows.join("\\r\\n")+"\\r\\n"};',
       '}',
       'chkBtn.addEventListener("click",evaluate);',
       isCheckMode ? '' : 'resetBtn.addEventListener("click",function(){',
-      isCheckMode ? '' : '  tries=0;firstCorrect={};startedAt=Date.now();',
+      isCheckMode ? '' : '  tries=0;firstCorrect={};itemDiags={};startedAt=Date.now();',
       isCheckMode ? '' : '  controls.forEach(function(c){c.reset();c.fb.hidden=true;c.fb.textContent="";});',
       isCheckMode ? '' : ('  saveBtn.disabled=true;' + (qrSpec ? 'qrBtn.disabled=true;qrBox.hidden=true;qrBox.replaceChildren();' : '') + 'statusEl.textContent="Cleared answers. Ready to start over.";'),
       isCheckMode ? '' : '  updateProgress();',
@@ -1297,7 +1591,7 @@
       'body.q-hc{background:#000;color:#fff}body.q-hc main,body.q-hc .q-card,body.q-hc .q-opt,body.q-hc .q-lang,body.q-hc .field input,body.q-hc .q-text{background:#000;color:#fff;border-color:#fbbf24}' +
       'body.q-hc h1,body.q-hc .q-ok{color:#fde047}body.q-hc .meta,body.q-hc .q-note{color:#fff}body.q-hc .q-miss{color:#fca5a5}' +
       'body.q-hc .btn{background:#000;color:#fff;border-color:#fbbf24}body.q-hc .btn-primary{background:#fbbf24;color:#000;border-color:#fbbf24}' +
-      '@media (forced-colors:active){main,.q-card,.q-opt,.btn,.q-lang{border:2px solid CanvasText}}</style>\n' +
+      '@media (forced-colors:active){main,.q-card,.q-opt,.btn,.q-lang{border:2px solid CanvasText}}' + mrCss + '</style>\n' +
       '</head>\n<body>\n<main id="app"><p>Open this file in a web browser to take this offline quick check.</p></main>\n' +
       '<script type="application/json" id="packet-manifest">' + safeJsonForScriptTag(manifest) + '</script>\n' +
       '<script>' + scriptBody + '</script>\n' +
@@ -2321,6 +2615,7 @@
     DRAFT_KIND: DRAFT_KIND,
     STARTER_TEMPLATES: STARTER_TEMPLATES,
     areMathAnswersEquivalent: areMathAnswersEquivalent,
+    detectMathMisconception: detectMathMisconception,
     spokenMathText: spokenMathText,
     sanitizeStaticSvg: sanitizeStaticSvg,
     parseFormLines: parseFormLines,

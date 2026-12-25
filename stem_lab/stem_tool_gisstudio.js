@@ -4029,7 +4029,526 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
   buildEvidenceReport = localizedGISReportBuilder(buildEvidenceReport);
 
 
+  // ── Wave 8 Pure Map Projection Distortion (Tissot Indicatrix), Haversine/Buffer Error & HiDPI Canvas2D ──
+  function _gisClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  var GIS_ROBINSON_TABLE = {
+    plen: [1.0000, 0.9986, 0.9954, 0.9900, 0.9822, 0.9730, 0.9600, 0.9427, 0.9216, 0.8962, 0.8679, 0.8350, 0.7986, 0.7597, 0.7186, 0.6732, 0.6213, 0.5722, 0.5322],
+    pdfe: [0.0000, 0.0620, 0.1240, 0.1860, 0.2480, 0.3100, 0.3720, 0.4340, 0.4958, 0.5571, 0.6176, 0.6769, 0.7346, 0.7903, 0.8435, 0.8936, 0.9394, 0.9761, 1.0000]
+  };
+
+  function _gisRobinsonInterp(arr, absLatDeg) {
+    var clamped = Math.max(0, Math.min(90, absLatDeg));
+    var idx = clamped / 5;
+    var i0 = Math.min(17, Math.floor(idx));
+    var f = idx - i0;
+    // Catmull-Rom smooth cubic interpolation for continuous derivatives
+    var p0 = arr[Math.max(0, i0 - 1)];
+    var p1 = arr[i0];
+    var p2 = arr[Math.min(18, i0 + 1)];
+    var p3 = arr[Math.min(18, i0 + 2)];
+    var f2 = f * f, f3 = f2 * f;
+    return 0.5 * ((2 * p1) + (-p0 + p2) * f + (2 * p0 - 5 * p1 + 4 * p2 - p3) * f2 + (-p0 + 3 * p1 - 3 * p2 + p3) * f3);
+  }
+
+  function _gisNormProj(raw) {
+    var s = String(raw || 'mercator').toLowerCase().trim().replace(/[_\s]+/g, '-');
+    if (s === 'gall-peters' || s === 'gallpeters' || s === 'peters') return 'gall-peters';
+    if (s === 'equal-area' || s === 'equalarea' || s === 'lambert') return 'equal-area';
+    if (s === 'equirectangular' || s === 'plate-carree' || s === 'platecarree') return 'equirectangular';
+    if (s === 'robinson') return 'robinson';
+    return 'mercator';
+  }
+
+  function _gisProjectPoint(projection, latDeg, lonDeg) {
+    var p = _gisNormProj(projection);
+    var lat = Math.max(-85, Math.min(85, Number.isFinite(Number(latDeg)) ? Number(latDeg) : 0));
+    var lon = Math.max(-180, Math.min(180, Number.isFinite(Number(lonDeg)) ? Number(lonDeg) : 0));
+    var phi = lat * Math.PI / 180;
+    var lam = lon * Math.PI / 180;
+    if (p === 'mercator') {
+      return { x: lam / Math.PI, y: Math.log(Math.tan(Math.PI / 4 + phi / 2)) / Math.PI };
+    }
+    if (p === 'gall-peters') {
+      var c0 = Math.SQRT1_2;
+      return { x: (c0 * lam) / (c0 * Math.PI), y: (Math.sin(phi) / c0) / (1 / c0) * 0.68 };
+    }
+    if (p === 'equal-area') {
+      return { x: lam / Math.PI, y: Math.sin(phi) * 0.55 };
+    }
+    if (p === 'equirectangular') {
+      return { x: lam / Math.PI, y: phi / (Math.PI / 2) * 0.55 };
+    }
+    // Robinson
+    var plen = _gisRobinsonInterp(GIS_ROBINSON_TABLE.plen, Math.abs(lat));
+    var pdfe = _gisRobinsonInterp(GIS_ROBINSON_TABLE.pdfe, Math.abs(lat));
+    var sgn = lat < 0 ? -1 : 1;
+    return { x: (lam / Math.PI) * plen, y: sgn * pdfe * 0.56 };
+  }
+
+  function computeMapProjectionDistortion(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var projection = _gisNormProj(cfg.projection);
+    var latDeg = Number.isFinite(Number(cfg.latDeg)) ? Math.max(-85, Math.min(85, Number(cfg.latDeg))) : 0;
+    var lonDeg = Number.isFinite(Number(cfg.lonDeg)) ? Math.max(-180, Math.min(180, Number(cfg.lonDeg))) : 0;
+    var phi = latDeg * Math.PI / 180;
+    var lam = lonDeg * Math.PI / 180;
+    var cosPhi = Math.max(1e-6, Math.cos(phi));
+    var secPhi = 1 / cosPhi;
+
+    var h, k, a, b, areaScale, omegaRad, isConformal = false, isEqualArea = false, properties;
+    if (projection === 'mercator') {
+      h = secPhi;
+      k = secPhi;
+      a = secPhi;
+      b = secPhi;
+      areaScale = a * b;
+      omegaRad = 0;
+      isConformal = true;
+      properties = 'Conformal cylindrical: preserves local angles (omega = 0 deg) and rhumb lines as straight lines; inflates area by sec^2(lat).';
+    } else if (projection === 'gall-peters') {
+      var cos45 = Math.SQRT1_2;
+      k = cos45 / cosPhi;
+      h = cosPhi / cos45;
+      a = Math.max(h, k);
+      b = Math.min(h, k);
+      areaScale = a * b;
+      omegaRad = 2 * Math.asin(Math.min(1, Math.abs(a - b) / (a + b)));
+      isEqualArea = true;
+      properties = 'Equal-area cylindrical (standard parallels 45 deg): preserves exact area (a*b = 1) while stretching shapes vertically near equator and horizontally near poles.';
+    } else if (projection === 'equal-area') {
+      k = secPhi;
+      h = cosPhi;
+      a = Math.max(h, k);
+      b = Math.min(h, k);
+      areaScale = a * b;
+      omegaRad = 2 * Math.asin(Math.min(1, Math.abs(a - b) / (a + b)));
+      isEqualArea = true;
+      properties = 'Lambert cylindrical equal-area (standard parallel 0 deg): preserves exact area (a*b = 1) everywhere.';
+    } else if (projection === 'equirectangular') {
+      h = 1;
+      k = secPhi;
+      a = Math.max(h, k);
+      b = Math.min(h, k);
+      areaScale = a * b;
+      omegaRad = 2 * Math.asin(Math.min(1, Math.abs(a - b) / (a + b)));
+      properties = 'Plate Carree (equidistant cylindrical): true scale along meridians (h = 1); stretches parallels and area by sec(lat).';
+    } else {
+      // Robinson compromise pseudocylindrical: Snyder (1993) x = 0.8487 * PLEN * lam, y = 1.3523 * PDFE
+      var epsDeg = 0.05;
+      var epsRad = epsDeg * Math.PI / 180;
+      var absLat = Math.abs(latDeg);
+      var latLo = Math.max(0, absLat - epsDeg);
+      var latHi = Math.min(89.9, absLat + epsDeg);
+      var dRad = Math.max(1e-6, (latHi - latLo) * Math.PI / 180);
+      var plen = _gisRobinsonInterp(GIS_ROBINSON_TABLE.plen, absLat);
+      var dPlenDPhi = (_gisRobinsonInterp(GIS_ROBINSON_TABLE.plen, latHi) - _gisRobinsonInterp(GIS_ROBINSON_TABLE.plen, latLo)) / dRad;
+      var dPdfeDPhi = (_gisRobinsonInterp(GIS_ROBINSON_TABLE.pdfe, latHi) - _gisRobinsonInterp(GIS_ROBINSON_TABLE.pdfe, latLo)) / dRad;
+      var dxDPhi = 0.8487 * dPlenDPhi * Math.abs(lam);
+      var dyDPhi = 1.3523 * Math.max(1e-4, dPdfeDPhi);
+      k = (0.8487 * plen) / cosPhi;
+      h = Math.sqrt(dxDPhi * dxDPhi + dyDPhi * dyDPhi);
+      var sinTheta = Math.max(1e-6, Math.min(1, dyDPhi / Math.max(1e-9, h)));
+      var ap = Math.sqrt(Math.max(0, h * h + k * k + 2 * h * k * sinTheta));
+      var bp = Math.sqrt(Math.max(0, h * h + k * k - 2 * h * k * sinTheta));
+      a = 0.5 * (ap + bp);
+      b = Math.max(1e-6, 0.5 * (ap - bp));
+      areaScale = a * b;
+      omegaRad = 2 * Math.asin(Math.min(1, Math.abs(a - b) / Math.max(1e-9, a + b)));
+      properties = 'Robinson compromise pseudocylindrical: balances area and angular distortion across mid-latitudes (neither conformal nor equal-area).';
+    }
+
+    return {
+      projection: projection,
+      latDeg: latDeg,
+      lonDeg: lonDeg,
+      h: h,
+      k: k,
+      a: a,
+      b: b,
+      semiMajorA: a,
+      semiMinorB: b,
+      areaScale: areaScale,
+      maxAngularDistortionRad: omegaRad,
+      maxAngularDistortionDeg: omegaRad * 180 / Math.PI,
+      isConformal: isConformal,
+      isEqualArea: isEqualArea,
+      properties: properties
+    };
+  }
+
+  function computeHaversineAndBuffer(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var lat1 = Number.isFinite(Number(cfg.lat1)) ? Math.max(-90, Math.min(90, Number(cfg.lat1))) : 40.7128;
+    var lon1 = Number.isFinite(Number(cfg.lon1)) ? Math.max(-180, Math.min(180, Number(cfg.lon1))) : -74.006;
+    var lat2 = Number.isFinite(Number(cfg.lat2)) ? Math.max(-90, Math.min(90, Number(cfg.lat2))) : 51.5074;
+    var lon2 = Number.isFinite(Number(cfg.lon2)) ? Math.max(-180, Math.min(180, Number(cfg.lon2))) : -0.1278;
+    var bufferKm = Number.isFinite(Number(cfg.bufferKm)) ? Math.max(0, Math.min(5000, Number(cfg.bufferKm))) : 100;
+
+    var R = EARTH_RADIUS_KM;
+    var toRad = Math.PI / 180, toDeg = 180 / Math.PI;
+    var p1 = lat1 * toRad, p2 = lat2 * toRad;
+    var dPhi = (lat2 - lat1) * toRad;
+    var dLam = (lon2 - lon1) * toRad;
+
+    var hav = Math.sin(dPhi / 2) * Math.sin(dPhi / 2) + Math.cos(p1) * Math.cos(p2) * Math.sin(dLam / 2) * Math.sin(dLam / 2);
+    var centralAngle = 2 * Math.atan2(Math.sqrt(Math.max(0, hav)), Math.sqrt(Math.max(0, 1 - hav)));
+    var distanceKm = R * centralAngle;
+
+    var yB = Math.sin(dLam) * Math.cos(p2);
+    var xB = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dLam);
+    var initialBearingDeg = centralAngle < 1e-12 ? 0 : ((Math.atan2(yB, xB) * toDeg) + 360) % 360;
+
+    // Rhumb-line (loxodrome) distance & bearing on sphere
+    var dLamRhumb = dLam;
+    if (Math.abs(dLamRhumb) > Math.PI) dLamRhumb = dLamRhumb > 0 ? -(2 * Math.PI - dLamRhumb) : (2 * Math.PI + dLamRhumb);
+    var dPsi = Math.log(Math.tan(Math.max(1e-6, Math.min(Math.PI / 2 - 1e-6, Math.PI / 4 + p2 / 2))) / Math.tan(Math.max(1e-6, Math.min(Math.PI / 2 - 1e-6, Math.PI / 4 + p1 / 2))));
+    var qRhumb = Math.abs(dPsi) > 1e-12 ? (dPhi / dPsi) : Math.cos(p1);
+    var rhumbDistanceKm = Math.sqrt(dPhi * dPhi + qRhumb * qRhumb * dLamRhumb * dLamRhumb) * R;
+    if (rhumbDistanceKm < distanceKm) rhumbDistanceKm = distanceKm;
+    var rhumbBearingDeg = centralAngle < 1e-12 ? 0 : ((Math.atan2(dLamRhumb, dPsi) * toDeg) + 360) % 360;
+    var rhumbExcessKm = Math.max(0, rhumbDistanceKm - distanceKm);
+
+    // Geodesic spherical cap buffer vs. naive planar-degree circle at lat1
+    var cosLat1 = Math.max(0.01, Math.cos(Math.min(89, Math.abs(lat1)) * toRad));
+    var rAng = bufferKm / R;
+    var geodesicBufferAreaKm2 = bufferKm > 0 ? (2 * Math.PI * R * R * (1 - Math.cos(rAng))) : 0;
+    var planarEastWestRadiusKm = bufferKm * cosLat1;
+    var planarBufferAreaKm2 = geodesicBufferAreaKm2 * cosLat1;
+    var bufferAreaErrorPct = geodesicBufferAreaKm2 > 0
+      ? ((Math.abs(geodesicBufferAreaKm2 - planarBufferAreaKm2) / geodesicBufferAreaKm2) * 100)
+      : 0;
+    var mercatorRadiusInflation = 1 / cosLat1;
+    var mercatorAreaInflation = mercatorRadiusInflation * mercatorRadiusInflation;
+
+    // Sample Great-Circle (slerp) and Rhumb paths for Canvas2D visualization
+    var steps = 28;
+    var greatCirclePath = [];
+    var rhumbPath = [];
+    var sinD = Math.sin(centralAngle);
+    for (var i = 0; i <= steps; i++) {
+      var f = i / steps;
+      if (sinD < 1e-9) {
+        greatCirclePath.push({ lat: lat1 + f * (lat2 - lat1), lon: lon1 + f * (lon2 - lon1) });
+      } else {
+        var A = Math.sin((1 - f) * centralAngle) / sinD;
+        var B = Math.sin(f * centralAngle) / sinD;
+        var x = A * Math.cos(p1) * Math.cos(lon1 * toRad) + B * Math.cos(p2) * Math.cos(lon2 * toRad);
+        var y = A * Math.cos(p1) * Math.sin(lon1 * toRad) + B * Math.cos(p2) * Math.sin(lon2 * toRad);
+        var z = A * Math.sin(p1) + B * Math.sin(p2);
+        greatCirclePath.push({ lat: Math.atan2(z, Math.sqrt(x * x + y * y)) * toDeg, lon: Math.atan2(y, x) * toDeg });
+      }
+      rhumbPath.push({ lat: lat1 + f * (lat2 - lat1), lon: lon1 + f * (dLamRhumb * toDeg) });
+    }
+
+    return {
+      lat1: lat1, lon1: lon1, lat2: lat2, lon2: lon2, bufferKm: bufferKm,
+      distanceKm: distanceKm,
+      distanceMiles: distanceKm * 0.62137119,
+      initialBearingDeg: initialBearingDeg,
+      rhumbDistanceKm: rhumbDistanceKm,
+      rhumbBearingDeg: rhumbBearingDeg,
+      rhumbExcessKm: rhumbExcessKm,
+      geodesicBufferAreaKm2: geodesicBufferAreaKm2,
+      planarBufferAreaKm2: planarBufferAreaKm2,
+      planarEastWestRadiusKm: planarEastWestRadiusKm,
+      bufferAreaErrorPct: bufferAreaErrorPct,
+      mercatorRadiusInflation: mercatorRadiusInflation,
+      mercatorAreaInflation: mercatorAreaInflation,
+      greatCirclePath: greatCirclePath,
+      rhumbPath: rhumbPath
+    };
+  }
+
+  var GIS_WORLD_CONTINENTS = [
+    // Stylized low-poly continent outlines (lon, lat) so areal distortion (e.g. Greenland vs Africa) is unmistakable
+    [[-168, 66], [-140, 70], [-95, 71], [-65, 60], [-55, 47], [-75, 35], [-82, 25], [-98, 20], [-84, 10], [-105, 20], [-118, 33], [-125, 48], [-150, 60], [-168, 66]],
+    [[-48, 60], [-22, 68], [-18, 81], [-45, 83], [-68, 76], [-52, 66], [-48, 60]],
+    [[-80, 9], [-60, 10], [-35, -6], [-40, -23], [-58, -38], [-68, -54], [-75, -45], [-71, -18], [-81, -4], [-80, 9]],
+    [[-17, 15], [-6, 36], [10, 37], [32, 31], [43, 12], [51, 12], [40, -11], [32, -26], [18, -34], [12, -16], [9, 4], [-8, 5], [-17, 15]],
+    [[-10, 36], [0, 44], [10, 54], [28, 70], [60, 70], [105, 74], [140, 72], [170, 65], [142, 46], [122, 31], [106, 20], [100, 10], [80, 8], [68, 24], [48, 30], [28, 36], [12, 42], [-10, 36]],
+    [[114, -22], [130, -12], [145, -15], [153, -28], [146, -38], [131, -32], [115, -34], [114, -22]]
+  ];
+
+  var GIS_ROUTE_PRESETS = [
+    { id: 'nyc-lon', label: 'New York -> London', lat1: 40.71, lon1: -74.01, lat2: 51.51, lon2: -0.13 },
+    { id: 'tyo-sfo', label: 'Tokyo -> San Francisco', lat1: 35.68, lon1: 139.69, lat2: 37.77, lon2: -122.42 },
+    { id: 'rek-anc', label: 'Reykjavik -> Anchorage', lat1: 64.15, lon1: -21.94, lat2: 61.22, lon2: -149.90 },
+    { id: 'uio-nbo', label: 'Quito -> Nairobi', lat1: -0.18, lon1: -78.47, lat2: -1.29, lon2: 36.82 }
+  ];
+
+  function GisProjectionTissotCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!R) return null;
+    var el = R.createElement;
+    var theme = (props && props.theme) || (props && props.isContrast ? 'contrast' : (props && props.isDark ? 'dark' : 'dark'));
+    var isContrast = theme === 'contrast' || !!(props && props.isContrast);
+    var isLight = !isContrast && theme === 'light';
+
+    var projState = R.useState((props && props.initialProjection) || 'mercator');
+    var projection = projState[0], setProjection = projState[1];
+    var latState = R.useState((props && props.initialLatDeg != null) ? props.initialLatDeg : 60);
+    var probeLat = latState[0], setProbeLat = latState[1];
+    var routeState = R.useState(0);
+    var routeIdx = routeState[0], setRouteIdx = routeState[1];
+
+    var canvasRef = R.useRef(null);
+    var wrapRef = R.useRef(null);
+
+    var route = GIS_ROUTE_PRESETS[routeIdx] || GIS_ROUTE_PRESETS[0];
+    var dist = R.useMemo(function () {
+      return computeMapProjectionDistortion({ projection: projection, latDeg: probeLat, lonDeg: 0 });
+    }, [projection, probeLat]);
+    var geo = R.useMemo(function () {
+      return computeHaversineAndBuffer({ lat1: route.lat1, lon1: route.lon1, lat2: route.lat2, lon2: route.lon2, bufferKm: 250 });
+    }, [route]);
+
+    var headingId = 'gis-tissot-canvas-heading';
+    var summaryId = 'gis-tissot-canvas-summary';
+    var latSliderId = 'gis-tissot-lat-slider';
+
+    R.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+
+      function draw() {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 640);
+        var W = Math.max(300, Math.min(900, Math.round(rectW)));
+        var H = Math.round(Math.max(250, Math.min(370, W * 0.48)));
+        var dpr = _gisClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function') return;
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(theme) : null;
+        var oceanBg = isContrast ? '#000000' : (isLight ? ((ast && ast.canvas) || '#e0f2fe') : ((ast && ast.canvas) || '#071827'));
+        var ink = isContrast ? '#ffffff' : (isLight ? '#0f172a' : '#e2e8f0');
+        var gridCol = isContrast ? 'rgba(255,255,0,0.45)' : (isLight ? 'rgba(15,23,42,0.18)' : 'rgba(94,234,212,0.22)');
+        var landFill = isContrast ? 'rgba(255,255,255,0.16)' : (isLight ? 'rgba(22,163,74,0.22)' : 'rgba(52,211,153,0.22)');
+        var landStroke = isContrast ? '#ffffff' : (isLight ? '#15803d' : '#34d399');
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = oceanBg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var padL = 22, padR = 22, padT = 26, padB = 30;
+        var mapW = W - padL - padR, mapH = H - padT - padB;
+        var cx = padL + mapW / 2, cy = padT + mapH / 2;
+        var toXY = function (lat, lon) {
+          var pr = _gisProjectPoint(projection, lat, lon);
+          return {
+            x: cx + pr.x * (mapW * 0.48),
+            y: cy - pr.y * (mapH * 0.72)
+          };
+        };
+
+        // Graticule
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        [-60, -30, 0, 30, 60].forEach(function (lat) {
+          ctx2.beginPath();
+          for (var lon = -180; lon <= 180; lon += 10) {
+            var p = toXY(lat, lon);
+            if (lon === -180) ctx2.moveTo(p.x, p.y); else ctx2.lineTo(p.x, p.y);
+          }
+          ctx2.stroke();
+        });
+        [-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150].forEach(function (lon) {
+          ctx2.beginPath();
+          for (var lat = -80; lat <= 80; lat += 8) {
+            var p = toXY(lat, lon);
+            if (lat === -80) ctx2.moveTo(p.x, p.y); else ctx2.lineTo(p.x, p.y);
+          }
+          ctx2.stroke();
+        });
+
+        // Continents
+        ctx2.fillStyle = landFill;
+        ctx2.strokeStyle = landStroke;
+        ctx2.lineWidth = 1.1;
+        GIS_WORLD_CONTINENTS.forEach(function (poly) {
+          ctx2.beginPath();
+          poly.forEach(function (pt, idx) {
+            var p = toXY(pt[1], pt[0]);
+            if (idx === 0) ctx2.moveTo(p.x, p.y); else ctx2.lineTo(p.x, p.y);
+          });
+          ctx2.closePath();
+          ctx2.fill();
+          ctx2.stroke();
+        });
+
+        // Tissot Indicatrix Ellipses across latitudes
+        var baseR = Math.max(5.5, Math.min(11, mapW * 0.015));
+        [-60, -30, 0, 30, 60].forEach(function (lat) {
+          [-120, -60, 0, 60, 120].forEach(function (lon) {
+            var d = computeMapProjectionDistortion({ projection: projection, latDeg: lat, lonDeg: lon });
+            var pt = toXY(lat, lon);
+            var rx = Math.min(34, Math.max(2, baseR * d.k));
+            var ry = Math.min(34, Math.max(2, baseR * d.h));
+            var isProbeRow = Math.abs(lat - probeLat) <= 10;
+            ctx2.beginPath();
+            if (typeof ctx2.ellipse === 'function') {
+              ctx2.ellipse(pt.x, pt.y, rx, ry, 0, 0, Math.PI * 2);
+            } else {
+              ctx2.arc(pt.x, pt.y, (rx + ry) / 2, 0, Math.PI * 2);
+            }
+            ctx2.fillStyle = isContrast
+              ? (isProbeRow ? 'rgba(255,255,0,0.3)' : 'rgba(0,255,255,0.18)')
+              : (isProbeRow ? 'rgba(251,191,36,0.34)' : 'rgba(56,189,248,0.22)');
+            ctx2.fill();
+            ctx2.strokeStyle = isContrast
+              ? (isProbeRow ? '#ffff00' : '#00ffff')
+              : (isProbeRow ? '#fbbf24' : '#38bdf8');
+            ctx2.lineWidth = isProbeRow ? 1.8 : 1.1;
+            ctx2.stroke();
+          });
+        });
+
+        // Rhumb Line (dashed amber) vs. Great-Circle Arc (solid bright cyan/emerald)
+        function strokeGeoPath(pathPts, strokeCol, dashed) {
+          ctx2.save();
+          ctx2.strokeStyle = strokeCol;
+          ctx2.lineWidth = dashed ? 2 : 2.6;
+          if (dashed && typeof ctx2.setLineDash === 'function') ctx2.setLineDash([6, 4]);
+          ctx2.beginPath();
+          var prevLon = null;
+          pathPts.forEach(function (pt, idx) {
+            var p = toXY(pt.lat, pt.lon);
+            if (idx === 0 || (prevLon !== null && Math.abs(pt.lon - prevLon) > 170)) ctx2.moveTo(p.x, p.y);
+            else ctx2.lineTo(p.x, p.y);
+            prevLon = pt.lon;
+          });
+          ctx2.stroke();
+          ctx2.restore();
+        }
+        strokeGeoPath(geo.rhumbPath, isContrast ? '#ffff00' : '#f59e0b', true);
+        strokeGeoPath(geo.greatCirclePath, isContrast ? '#00ff66' : '#22d3ee', false);
+
+        // Route endpoints
+        [geo.greatCirclePath[0], geo.greatCirclePath[geo.greatCirclePath.length - 1]].forEach(function (ep) {
+          if (!ep) return;
+          var p = toXY(ep.lat, ep.lon);
+          ctx2.beginPath();
+          ctx2.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+          ctx2.fillStyle = isContrast ? '#ffffff' : '#f43f5e';
+          ctx2.fill();
+        });
+
+        // Header & footer telemetry on canvas
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        ctx2.fillText('Tissot Indicatrix (' + projection.toUpperCase() + ') | Solid: Great Circle (' + Math.round(geo.distanceKm) + ' km) · Dashed: Rhumb (' + Math.round(geo.rhumbDistanceKm) + ' km)', 12, 16);
+        ctx2.font = '600 10px system-ui, sans-serif';
+        ctx2.fillText('At ' + probeLat + ' deg: a=' + dist.a.toFixed(2) + ', b=' + dist.b.toFixed(2) + ', area=' + dist.areaScale.toFixed(2) + 'x, max angular omega=' + dist.maxAngularDistortionDeg.toFixed(1) + ' deg', 12, H - 8);
+      }
+
+      draw();
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(draw);
+        ro.observe(wrap || cv);
+      } else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', draw);
+      }
+      return function () {
+        if (ro) ro.disconnect();
+        else if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+          window.removeEventListener('resize', draw);
+        }
+      };
+    }, [projection, probeLat, routeIdx, dist, geo, theme, isContrast, isLight]);
+
+    var cardBg = isContrast ? '#000000' : (isLight ? '#ffffff' : '#091f2d');
+    var borderCol = isContrast ? '#ffff00' : (isLight ? '#94a3b8' : '#2d5c73');
+    var textCol = isContrast ? '#ffffff' : (isLight ? '#0f172a' : '#f0fdfa');
+    var subCol = isContrast ? '#ffff00' : (isLight ? '#334155' : '#bae6fd');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? '#ffff00' : (active ? '#5eead4' : '#3f6b82')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#0f766e' : (isLight ? '#f1f5f9' : '#102a3c')),
+        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#ffffff' : textCol)
+      };
+    };
+
+    var projButtons = [
+      { id: 'mercator', label: 'Mercator (Conformal)' },
+      { id: 'gall-peters', label: 'Gall-Peters (Equal-Area)' },
+      { id: 'equirectangular', label: 'Equirectangular' },
+      { id: 'robinson', label: 'Robinson (Compromise)' }
+    ];
+
+    return el('section', {
+      'data-gis-projection-tissot-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 14, border: '1px solid ' + borderCol, background: cardBg, color: textCol, padding: 14, marginTop: 14 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h3', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 800, color: textCol } }, 'Interactive Projection & Tissot Indicatrix Map'),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          'a=' + dist.a.toFixed(2) + ' · b=' + dist.b.toFixed(2) + ' · Area ' + dist.areaScale.toFixed(2) + '× · ω=' + dist.maxAngularDistortionDeg.toFixed(1) + '°')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+        projButtons.map(function (pb) {
+          var on = projection === pb.id;
+          return el('button', {
+            key: pb.id, type: 'button', 'aria-pressed': on ? 'true' : 'false',
+            style: btnStyle(on),
+            onClick: function () { setProjection(pb.id); }
+          }, pb.label);
+        })
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        GIS_ROUTE_PRESETS.map(function (rp, idx) {
+          var on = routeIdx === idx;
+          return el('button', {
+            key: rp.id, type: 'button', 'aria-pressed': on ? 'true' : 'false',
+            style: btnStyle(on),
+            onClick: function () { setRouteIdx(idx); }
+          }, rp.label);
+        })
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-gis-projection-tissot-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + borderCol }
+        })
+      ),
+      el('div', { style: { marginTop: 10 } },
+        el('label', { htmlFor: latSliderId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Probe Latitude: ' + probeLat + '°'),
+        el('input', { id: latSliderId, type: 'range', min: -75, max: 75, step: 5, value: probeLat, onChange: function (e) { setProbeLat(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+      ),
+      el('p', { id: summaryId, style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        dist.properties + ' Great-circle (' + route.label + '): ' + Math.round(geo.distanceKm) + ' km (initial bearing ' + Math.round(geo.initialBearingDeg) + '°) vs. rhumb line ' + Math.round(geo.rhumbDistanceKm) + ' km (+' + Math.round(geo.rhumbExcessKm) + ' km). Naive 250 km planar-degree buffer error at origin latitude: ' + geo.bufferAreaErrorPct.toFixed(1) + '%.'
+      )
+    );
+  }
+
+  var __alloGisPure = Object.freeze({
+    computeMapProjectionDistortion: computeMapProjectionDistortion,
+    computeHaversineAndBuffer: computeHaversineAndBuffer,
+    GisProjectionTissotCanvas: GisProjectionTissotCanvas,
+    clampedDpr: _gisClampedDpr
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloGisPure = __alloGisPure;
+  }
+
   window.StemLab.registerTool('gisStudio', {
+    themeMode: 'native',
     icon: '\uD83D\uDDFA\uFE0F',
     label: 'GIS Studio',
     desc: 'Build, plan, compare, compose, sequence, review, and export accessible GIS and remote-sensing investigations.',
@@ -9263,6 +9782,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   projection === 'mercator' ? 'Preserves local angles; enlarges high latitudes.' : projection === 'equirectangular' ? 'Maps coordinates directly; stretches east-west distance.' : 'Preserves relative area; changes shape and angle.')),
               projectionCloseupFigure()),
             projectionWorldFigure(),
+            h(GisProjectionTissotCanvas, {
+              React: React,
+              initialProjection: projection === 'equalarea' ? 'gall-peters' : projection,
+              initialLatDeg: latitude,
+              isContrast: !!(ctx && ctx.isContrast),
+              theme: (ctx && ctx.isContrast) ? 'contrast' : ((ctx && ctx.isDark === false) ? 'light' : 'dark')
+            }),
             h('p', { style: { color: '#b7d2df', fontSize: 12, lineHeight: 1.5 } },
               h('strong', { style: { color: '#86efac' } }, __alloT('stem.gisstudio.ui_choose_intentionally', 'Choose intentionally: ')),
               __alloT('stem.gisstudio.ui_mercator_for_local_direction_equirectangular_f', 'Mercator for local direction, equirectangular for simple coordinate grids, and equal-area for choropleth comparisons.')));
@@ -9276,7 +9802,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var basemapBadge = offlineMap
           ? __alloT('stem.gisstudio.telemetry_basemap_offline', 'Offline Schematic')
           : (basemap === 'satellite' ? __alloT('stem.gisstudio.telemetry_basemap_sat', 'Satellite Imagery') : __alloT('stem.gisstudio.telemetry_basemap_street', 'Street Basemap'));
-        return h('div', { 'data-gis-studio': 'true', lang: localeInfo.lang, dir: localeInfo.dir, style: { minHeight: '100%', background: 'linear-gradient(155deg,#06131f,#0b2531 52%,#102332)', color: '#e2e8f0', padding: 16, boxSizing: 'border-box', fontFamily: 'Inter,system-ui,sans-serif' } },
+        var gisThemeName = (ctx && ctx.isContrast) ? 'contrast' : ((ctx && ctx.isDark) ? 'dark' : 'light');
+        var gisAst = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(gisThemeName) : null;
+        return h('div', { 'data-gis-studio': 'true', 'data-gis-theme': gisThemeName, lang: localeInfo.lang, dir: localeInfo.dir, style: { minHeight: '100%', background: (ctx && ctx.isContrast) ? '#000000' : ((gisAst && gisThemeName === 'dark' && gisAst.canvas) ? 'linear-gradient(155deg,' + gisAst.canvas + ',#0b2531 52%,#102332)' : 'linear-gradient(155deg,#06131f,#0b2531 52%,#102332)'), color: '#e2e8f0', padding: 16, boxSizing: 'border-box', fontFamily: 'Inter,system-ui,sans-serif' } },
           h('header', { className: 'gis-hero-deck' },
             h('div', { className: 'gis-hero-top' },
               h('div', { className: 'gis-hero-identity' },

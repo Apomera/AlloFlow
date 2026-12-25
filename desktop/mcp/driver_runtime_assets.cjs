@@ -27,6 +27,20 @@ const NORMALIZED_VENDOR_TEXT_PATH_SET = new Set(NORMALIZED_VENDOR_TEXT_PATHS);
 const MAX_LOCAL_FONT_BYTES = 16 * 1024 * 1024;
 const REQUIRED_TTF_TABLES = Object.freeze(['head', 'hhea', 'maxp', 'hmtx', 'loca', 'glyf']);
 
+function readRegularFileBoundedNoFollow(filePath, maxBytes, encoding) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile()) throw new Error('symlink or non-regular file');
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) throw new Error('not a regular file');
+    if (maxBytes && st.size > maxBytes) throw new Error('exceeds size limit (' + maxBytes + ' bytes)');
+    return encoding ? fs.readFileSync(fd, encoding) : fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function mathAssetContentType(relPath) {
   const low = String(relPath || '').toLowerCase();
   if (low.endsWith('.js')) return 'text/javascript; charset=utf-8';
@@ -236,10 +250,14 @@ function createDriverRuntimeAssets({ assetsRoot, repoRoot, mcpDir }) {
       }
       const real = fs.realpathSync(absolute);
       const contained = path.relative(realRoot, real);
-      const stat = fs.statSync(real);
-      if (!contained || contained === '..' || contained.startsWith('..' + path.sep) || path.isAbsolute(contained)
-        || !stat.isFile() || stat.size > maximum) throw new Error('Invalid document runtime file: ' + relative);
-      return fs.readFileSync(real);
+      if (!contained || contained === '..' || contained.startsWith('..' + path.sep) || path.isAbsolute(contained)) {
+        throw new Error('Invalid document runtime file: ' + relative);
+      }
+      try {
+        return readRegularFileBoundedNoFollow(real, maximum);
+      } catch (_) {
+        throw new Error('Invalid document runtime file: ' + relative);
+      }
     };
     const sourceFiles = ['document_runtime_integrity.json', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js'];
     const manifest = JSON.parse(read(sourceFiles[0], 2 * 1024 * 1024).toString('utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
@@ -294,9 +312,13 @@ function createDriverRuntimeAssets({ assetsRoot, repoRoot, mcpDir }) {
         }
         const realFile = fs.realpathSync(cur);
         if (!isPathContainedInRoot(realFile, baseReal)) throw new Error('Path escape in math runtime: ' + normRel);
-        const st = fs.statSync(realFile);
-        if (!st.isFile() || st.size < 1 || st.size > 2 * 1024 * 1024) return null;
-        const body = fs.readFileSync(realFile);
+        let body;
+        try {
+          body = readRegularFileBoundedNoFollow(realFile, 2 * 1024 * 1024);
+        } catch (_) {
+          return null;
+        }
+        if (body.length < 1) return null;
         const expectedSri = MATH_SPEECH_PINNED_SRI[normRel];
         if (expectedSri) {
           const actualSri = 'sha384-' + crypto.createHash('sha384').update(body).digest('base64');
@@ -354,7 +376,7 @@ function createDriverRuntimeAssets({ assetsRoot, repoRoot, mcpDir }) {
     vendorPrehashPromise = new Promise((resolve) => {
       let manifest;
       const root = resolveVendorRoot();
-      try { manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return resolve(null); }
+      try { manifest = JSON.parse(readRegularFileBoundedNoFollow(path.join(root, 'manifest.json'), 4 * 1024 * 1024, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (_) { return resolve(null); }
       const assetsBase = path.resolve(ASSETS_ROOT);
       const entries = (manifest && Array.isArray(manifest.files) ? manifest.files : [])
         .filter((e) => e && typeof e.path === 'string' && e.normalization === undefined && !e.path.includes('..'))
@@ -372,12 +394,25 @@ function createDriverRuntimeAssets({ assetsRoot, repoRoot, mcpDir }) {
         (async () => {
           for (const e of workerData.entries) {
             try {
-              const before = fs.statSync(e.absolute);
-              const hash = crypto.createHash('sha256'); let bytes = 0;
-              await new Promise((res, rej) => { const st = fs.createReadStream(e.absolute); st.on('data', (c) => { bytes += c.length; hash.update(c); }); st.on('end', res); st.on('error', rej); });
-              const after = fs.statSync(e.absolute);
+              const before = fs.lstatSync(e.absolute);
+              if (before.isSymbolicLink() || !before.isFile()) continue;
+              const fd = fs.openSync(e.absolute, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+              let bytes = 0; let sha256; let after;
+              try {
+                const fst = fs.fstatSync(fd);
+                if (!fst.isFile()) continue;
+                const hash = crypto.createHash('sha256');
+                const chunk = Buffer.allocUnsafe(256 * 1024);
+                let n = 0;
+                while ((n = fs.readSync(fd, chunk, 0, chunk.length, null)) > 0) {
+                  bytes += n;
+                  hash.update(n === chunk.length ? chunk : chunk.subarray(0, n));
+                }
+                sha256 = hash.digest('hex');
+                after = fs.fstatSync(fd);
+              } finally { fs.closeSync(fd); }
               if (before.size !== after.size || before.mtimeMs !== after.mtimeMs) continue;
-              out[e.path] = { bytes, sha256: hash.digest('hex'), mtimeMs: after.mtimeMs, ctimeMs: after.ctimeMs };
+              out[e.path] = { bytes, sha256, mtimeMs: after.mtimeMs, ctimeMs: after.ctimeMs };
             } catch (_) {}
           }
           parentPort.postMessage(out);
@@ -398,7 +433,7 @@ function createDriverRuntimeAssets({ assetsRoot, repoRoot, mcpDir }) {
     const assetsBase = customRoots && opts.assetsRoot ? path.resolve(opts.assetsRoot) : path.resolve(ASSETS_ROOT);
     const manifestPath = path.join(root, 'manifest.json');
     let manifest;
-    try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (error) {
+    try { manifest = JSON.parse(readRegularFileBoundedNoFollow(manifestPath, 4 * 1024 * 1024, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }); } catch (error) {
       throw new Error('AlloFlow MCP vendor manifest is missing or invalid: ' + manifestPath + ' (' + error.message + ')');
     }
     if (!manifest || manifest.schema !== 1 || !Array.isArray(manifest.files) || !manifest.files.length) {
@@ -441,13 +476,13 @@ function createDriverRuntimeAssets({ assetsRoot, repoRoot, mcpDir }) {
       const browserAsset = !entry.path.startsWith('epubcheck/');
       const pre = !customRoots && !browserAsset && entry.normalization === undefined && vendorPrehash ? vendorPrehash.get(entry.path) : null;
       let preStat = null;
-      if (pre) { try { preStat = fs.statSync(absolute); } catch (_) { preStat = null; } }
-      if (pre && preStat && preStat.size === entry.bytes && pre.bytes === entry.bytes && pre.sha256 === entry.sha256 && preStat.mtimeMs === pre.mtimeMs && preStat.ctimeMs === pre.ctimeMs) {
+      if (pre) { try { preStat = fs.lstatSync(absolute); } catch (_) { preStat = null; } }
+      if (pre && preStat && !preStat.isSymbolicLink() && preStat.isFile() && preStat.size === entry.bytes && pre.bytes === entry.bytes && pre.sha256 === entry.sha256 && preStat.mtimeMs === pre.mtimeMs && preStat.ctimeMs === pre.ctimeMs) {
         files.set(entry.path, { path: absolute, body: null, bytes: entry.bytes, sha256: pre.sha256 });
         continue;
       }
       let bytes;
-      try { bytes = normalizeVendorAssetBytes(entry, fs.readFileSync(absolute)); } catch (error) {
+      try { bytes = normalizeVendorAssetBytes(entry, readRegularFileBoundedNoFollow(absolute, 128 * 1024 * 1024)); } catch (error) {
         throw new Error('AlloFlow MCP vendor asset is missing: ' + entry.path + ' (' + error.message + ')');
       }
       const sha256 = crypto.createHash('sha256').update(bytes).digest('hex');
@@ -525,9 +560,8 @@ function createDriverRuntimeAssets({ assetsRoot, repoRoot, mcpDir }) {
         try {
           realCandidate = fs.realpathSync(candidatePath);
           if (!isPathContainedInRoot(realCandidate, realBoundary, platform)) continue;
-          const st = fs.statSync(realCandidate);
-          if (!st.isFile() || st.size < 12 || st.size > MAX_LOCAL_FONT_BYTES) continue;
-          const bytes = fs.readFileSync(realCandidate);
+          const bytes = readRegularFileBoundedNoFollow(realCandidate, MAX_LOCAL_FONT_BYTES);
+          if (bytes.length < 12) continue;
           if (!validateTrueTypeFontBuffer(bytes)) continue;
           resolved = { bytes, filePath: realCandidate, family, style };
           break;

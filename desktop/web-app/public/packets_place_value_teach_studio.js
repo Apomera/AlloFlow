@@ -1338,7 +1338,12 @@
 
       $('pv-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
       $('pv-tag').textContent = independent && !item.isRecheck && !item.isFirmUp && !item.isTransfer ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isTransfer ? 'Near transfer' : (item.isFirmUp ? '1-min firm-up' : prob.regroupTag));
-      $('pv-expr-text').textContent = prob.expr;
+      var activeLang = langSel ? String(langSel.value || 'en') : 'en';
+      if (CORE && typeof CORE.mountStudioMath === 'function') {
+        CORE.mountStudioMath(doc, $('pv-expr-text'), prob.expr, { lang: activeLang, stationBilingual: win.AlloPacketStationBilingual });
+      } else {
+        $('pv-expr-text').textContent = prob.expr;
+      }
 
       var ansBox = $('pv-ans-box');
       ansBox.textContent = rev ? String(prob.ansDisp || prob.answer) : '?';
@@ -1421,7 +1426,11 @@
         $('pv-step-label').textContent = 'Correction · Fix a regrouping error right away';
         $('pv-prompt').textContent = 'Walk through each place-value column starting with ones.';
         $('pv-fix-trade').textContent = prob.tradeStep;
-        $('pv-fix-equation').textContent = prob.equation;
+        if (CORE && typeof CORE.mountStudioMath === 'function') {
+          CORE.mountStudioMath(doc, $('pv-fix-equation'), prob.equation, { lang: activeLang, stationBilingual: win.AlloPacketStationBilingual });
+        } else {
+          $('pv-fix-equation').textContent = prob.equation;
+        }
         $('pv-next-phase').hidden = true; $('pv-reveal').hidden = true;
         $('pv-got-it').hidden = true; $('pv-not-yet').hidden = true;
         $('pv-save-group-turn').hidden = true;
@@ -1548,6 +1557,53 @@
     if ($('pv-visual-practice')) $('pv-visual-practice').addEventListener('click', function () { downloadVisualPractice(null, $('pv-setup-status')); });
     if ($('pv-done-visual-practice')) $('pv-done-visual-practice').addEventListener('click', function () { downloadVisualPractice(lastSummary && lastSummary.taughtEntries, $('pv-done-status')); });
 
+    function downloadExitCheck(list, statusEl) {
+      var entries = list && list.length ? list : parsePlaceValueLines($('pv-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioQuickCheck !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline Exit Check builder is unavailable on this page.';
+        return;
+      }
+      return CORE.downloadStudioQuickCheck({
+        doc: doc,
+        win: win,
+        prefix: 'pv',
+        studioTitle: 'Place Value & Regrouping',
+        title: activeTitle + ' — Exit Check',
+        learners: parseLearnerCodes($('pv-learner') ? $('pv-learner').value : ''),
+        homeLang: langSel ? String(langSel.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        items: entries.map(function (p, i) {
+          return {
+            id: 'pv-chk-' + String(i + 1).padStart(2, '0'),
+            prompt: p.expr + ' = ?',
+            word: p.expr,
+            target: String(p.ansDisp || p.answer),
+            acceptedAnswers: [String(p.answer), String(p.ansDisp || p.answer)],
+            answerKind: 'number',
+            svgEl: buildPlaceValueChartSvg(doc, p, 'setup', { revealAnswer: false }),
+            tag: p.regroupTag
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('pv-exit-check')) $('pv-exit-check').addEventListener('click', function () { downloadExitCheck(null, $('pv-setup-status')); });
+    if ($('pv-done-exit-check')) $('pv-done-exit-check').addEventListener('click', function () {
+      var ordered = [];
+      var seen = Object.create(null);
+      var addProb = function (p) {
+        if (!p) return;
+        var k = p.id || p.expr;
+        if (seen[k]) return;
+        seen[k] = true;
+        ordered.push(p);
+      };
+      if (lastSummary && Array.isArray(lastSummary.needFirmUp)) lastSummary.needFirmUp.forEach(function (o) { addProb(o && o.entry); });
+      if (lastSummary && Array.isArray(lastSummary.taughtEntries)) lastSummary.taughtEntries.forEach(addProb);
+      downloadExitCheck(ordered.length ? ordered : null, $('pv-done-status'));
+    });
+
     function downloadSheet(list, statusEl) {
       var entries = list && list.length ? list : parsePlaceValueLines($('pv-problems').value);
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
@@ -1558,6 +1614,42 @@
     }
     $('pv-print-sheet').addEventListener('click', function () { downloadSheet(null, $('pv-setup-status')); });
     $('pv-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('pv-done-status')); });
+    function downloadDocx(list, statusEl) {
+      var entries = list && list.length ? list : parsePlaceValueLines($('pv-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      var first = entries[0];
+      CORE.downloadStudioVisualDocx({
+        doc: doc,
+        win: win,
+        studioKey: 'pv',
+        studioLabel: 'Place Value & Regrouping',
+        title: activeTitle + ' — Base-10 Worksheet',
+        learners: parseLearnerCodes($('pv-learner') ? $('pv-learner').value : ''),
+        homeLang: langSel ? String(langSel.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        workspaceType: 'columns',
+        directions: 'Model each problem in place-value columns, mark any 10-for-1 trade, and solve.',
+        strategyCue: first.cue,
+        workedExamples: [{
+          label: 'Worked Place-Value Trade',
+          prompt: first.equation,
+          steps: [first.tradeStep],
+          svgEl: buildPlaceValueChartSvg(doc, first, 'trade', { revealAnswer: true })
+        }],
+        items: entries.map(function (p) {
+          return {
+            prompt: p.expr + ' = ?',
+            expression: p.expr,
+            answer: String(p.ansDisp || p.answer),
+            note: p.tradeStep,
+            svgEl: buildPlaceValueChartSvg(doc, p, 'setup', { revealAnswer: false })
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('pv-docx')) $('pv-docx').addEventListener('click', function () { downloadDocx(null, $('pv-setup-status')); });
+    if ($('pv-done-docx')) $('pv-done-docx').addEventListener('click', function () { downloadDocx(lastSummary && lastSummary.taughtEntries, $('pv-done-status')); });
     if ($('pv-done-family-note')) {
       $('pv-done-family-note').addEventListener('click', function () {
         if (!win.AlloPacketFamilyNote) return;

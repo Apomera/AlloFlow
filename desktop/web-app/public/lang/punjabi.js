@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "ਆਖ਼ਰੀ ਹਿੱਸੇ -{rime} ’ਤੇ ਧਿਆਨ ਦਿਓ — ਇੱਕ ਹੀ ਪਰਿਵਾਰ ਦੇ ਸ਼ਬਦਾਂ ਦੀ ਇਹੀ ਆਖ਼ਰੀ ਧੁਨੀ ਹੁੰਦੀ ਹੈ।",
     "take_home_player_word_families_di_sound_cue": "ਚੁਣਨ ਤੋਂ ਪਹਿਲਾਂ ਹਰ ਸ਼ਬਦ ਦੀ ਆਖ਼ਰੀ ਧੁਨੀ ਸੁਣੋ।",
     "take_home_player_word_scramble_slow": "ਹੌਲੀ ਸੁਣੋ",
-    "take_home_player_word_scramble_di_retry": "ਹਰੇ ਡੱਬੇ ਸਹੀ ਥਾਂ ’ਤੇ ਹਨ। ਬਾਕੀ ਅੱਖਰ ਰੱਖਣ ਲਈ ਸ਼ਬਦ ਹੌਲੀ ਬੋਲੋ।"
+    "take_home_player_word_scramble_di_retry": "ਹਰੇ ਡੱਬੇ ਸਹੀ ਥਾਂ ’ਤੇ ਹਨ। ਬਾਕੀ ਅੱਖਰ ਰੱਖਣ ਲਈ ਸ਼ਬਦ ਹੌਲੀ ਬੋਲੋ।",
+    "live_pace_region_aria": "ਲਾਈਵ ਸੈਸ਼ਨ ਆਈਟਮ ਰਫ਼ਤਾਰ",
+    "live_pace_on": "ਅਧਿਆਪਕ-ਰਫ਼ਤਾਰ: ਚਾਲੂ",
+    "live_pace_start": "ਕਲਾਸ ਨੂੰ ਇਕੱਠੇ ਚਲਾਓ",
+    "live_pace_hint": "ਹਰ ਜੁੜੇ ਹੋਏ ਵਿਦਿਆਰਥੀ ਨੂੰ ਇੱਕੋ ਸ਼ਬਦ ਧੁਨੀ ਆਈਟਮ 'ਤੇ ਰੱਖੋ।",
+    "live_pace_prev_aria": "ਪਿਛਲੀ ਰਫ਼ਤਾਰ ਆਈਟਮ",
+    "live_pace_select_aria": "ਕਲਾਸ ਨੂੰ ਸ਼ਬਦ ਆਈਟਮ 'ਤੇ ਲੈ ਜਾਓ",
+    "live_pace_next_aria": "ਅਗਲੀ ਰਫ਼ਤਾਰ ਆਈਟਮ",
+    "live_pace_answered": "ਜਵਾਬ ਦਿੱਤਾ ਗਿਆ",
+    "live_pace_synced": "ਕਲਾਸ ਨਾਲ ਸਿੰਕ ਹੋਇਆ",
+    "live_pace_release": "ਸਵੈ-ਰਫ਼ਤਾਰ 'ਤੇ ਛੱਡੋ",
+    "live_pace_released": "ਕਲਾਸ ਨੂੰ ਸਵੈ-ਰਫ਼ਤਾਰ ਅਭਿਆਸ ਲਈ ਛੱਡ ਦਿੱਤਾ ਗਿਆ।",
+    "live_pace_announced": "ਕਲਾਸ {total} ਵਿੱਚੋਂ ਆਈਟਮ {n} 'ਤੇ ਪਹੁੰਚੀ",
+    "live_pace_reveal": "ਇਕੱਠੇ ਦਿਖਾਓ",
+    "live_pace_revealed": "ਕਲਾਸ ਨੂੰ ਦਿਖਾਇਆ ਗਿਆ",
+    "live_pace_revealed_short": "ਦਿਖਾਇਆ ਗਿਆ",
+    "live_pace_revealed_announced": "ਕਲਾਸ ਨੂੰ ਜਵਾਬ ਦਿਖਾਇਆ ਗਿਆ: {word}",
+    "live_pace_hidden_announced": "ਵਿਦਿਆਰਥੀਆਂ ਦੀਆਂ ਸਕ੍ਰੀਨਾਂ 'ਤੇ ਜਵਾਬ ਲੁਕਾਇਆ ਗਿਆ।",
+    "present_pace_on": "ਕਲਾਸ ਰਫ਼ਤਾਰ: ਚਾਲੂ",
+    "present_pace_start": "ਬੋਰਡ ਨਾਲ ਕਲਾਸ ਨੂੰ ਚਲਾਓ",
+    "student_paced_waiting": "ਸ਼ਾਬਾਸ਼! ਅਗਲੀ ਆਈਟਮ ਦਿਖਾਉਣ ਲਈ ਆਪਣੇ ਅਧਿਆਪਕ ਦੀ ਉਡੀਕ ਕਰੋ…",
+    "student_paced_following": "ਆਪਣੇ ਅਧਿਆਪਕ ਦਾ ਅਨੁਸਰਣ ਕਰਦੇ ਹੋਏ · {total} ਵਿੱਚੋਂ ਆਈਟਮ {n}",
+    "student_paced_following_short": "ਆਪਣੇ ਅਧਿਆਪਕ ਦਾ ਅਨੁਸਰਣ ਕਰਦੇ ਹੋਏ",
+    "student_paced_moved": "ਅਧਿਆਪਕ {activity} ਵਿੱਚ {total} ਵਿੱਚੋਂ ਆਈਟਮ {n} 'ਤੇ ਚਲੇ ਗਏ",
+    "student_paced_moved_short": "ਅਧਿਆਪਕ ਅਗਲੀ ਆਈਟਮ 'ਤੇ ਚਲੇ ਗਏ",
+    "student_paced_check_together": "ਇਕੱਠੇ ਜਾਂਚੋ",
+    "student_paced_check_together_aria": "ਆਪਣੇ ਅਧਿਆਪਕ ਨਾਲ ਇਕੱਠੇ ਜਵਾਬ ਜਾਂਚੋ",
+    "student_paced_revealed_sr": "ਅਧਿਆਪਕ ਨੇ ਜਵਾਬ ਦਿਖਾਇਆ: {word}",
+    "student_paced_revealed_sr_short": "ਇਕੱਠੇ ਜਾਂਚਣ ਲਈ ਅਧਿਆਪਕ ਨੇ ਜਵਾਬ ਦਿਖਾਇਆ।"
   },
   "common": {
     "audio_device_voice_no_file": "ਡਿਵਾਈਸ ਦੀ ਆਵਾਜ਼ ਉੱਚੀ ਪੜ੍ਹਦੀ ਹੈ, ਪਰ ਇਸਨੂੰ ਫ਼ਾਈਲ ਵਜੋਂ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਦਾ। ਆਡੀਓ ਡਾਊਨਲੋਡ ਕਰਨ ਲਈ ਬਿਆਨਕਾਰ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਕਲਾਊਡ ਆਵਾਜ਼ ਜਾਂ ਸਥਾਨਕ ਆਵਾਜ਼ ਚੁਣੋ।",
@@ -11264,7 +11292,9 @@
     "simplified_reader_load_failed": "ਪੱਧਰੀ-ਪਾਠ ਰੀਡਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
     "video_transcript": "ਵੀਡੀਓ ਲਿਖਤ",
     "home": "ਮੁੱਖ ਪੰਨਾ",
-    "more": "ਹੋਰ"
+    "more": "ਹੋਰ",
+    "focus_mode": "ਫੋਕਸ ਮੋਡ",
+    "focus": "ਫੋਕਸ"
   },
   "meta": {
     "engagement_ideas": "ਸ਼ਮੂਲੀਅਤ Ideas",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "ਹਾਲੀਆ ਨਤੀਜੇ ਸਾਫ਼ ਹੋ ਗਏ ਹਨ। ਆਡਿਟ ਕੈਸ਼, ਬੈਚ ਅਤੇ ਪੰਨੇ ਦੀ ਤਰੱਕੀ, ਅਤੇ ਐਕਸਪੋਰਟ ਕੀਤੀਆਂ ਫਾਈਲਾਂ ਵੱਖਰੀਆਂ ਹਨ।",
     "remediation_recent_clear_failed": "ਕੁਝ ਹਾਲੀਆ ਨਤੀਜੇ ਹਟਾਏ ਨਹੀਂ ਜਾ ਸਕੇ। ਸਟੋਰੇਜ ਪਹੁੰਚ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
     "remediation_recent_deleted": "ਇਹ ਨਤੀਜਾ ਹਾਲੀਆ ਕੰਮ ਵਿੱਚੋਂ ਹਟਾ ਦਿੱਤਾ ਗਿਆ।",
-    "remediation_no_recovery_download": "\"ਸਿਰਫ਼ ਇਹ ਟੈਬ\" ਚਾਲੂ ਹੈ। ਕੋਈ ਰਿਕਵਰੀ ਫਾਈਲ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਟੈਬ ਖੁੱਲ੍ਹਾ ਰੱਖੋ।"
+    "remediation_no_recovery_download": "\"ਸਿਰਫ਼ ਇਹ ਟੈਬ\" ਚਾਲੂ ਹੈ। ਕੋਈ ਰਿਕਵਰੀ ਫਾਈਲ ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਟੈਬ ਖੁੱਲ੍ਹਾ ਰੱਖੋ।",
+    "pop_up_blocked_downloaded": "ਪੌਪ-ਅੱਪ ਬਲੌਕ ਹੋ ਗਿਆ — ਖੋਲ੍ਹ ਕੇ ਪ੍ਰਿੰਟ ਕਰਨ ਲਈ batch-remediation-dashboard.html ਡਾਊਨਲੋਡ ਹੋ ਗਿਆ।"
   },
   "large_file": {
     "modal_title": "ਆਯਾਤ ਕਰੋ Large ਆਡੀਓ ਫਾਈਲ",
@@ -12920,7 +12951,23 @@
     "voice_diagnostics_copy_failed": "ਨਿਦਾਨ ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
     "voice_diagnostics_copy": "ਨਿਦਾਨ ਕਾਪੀ ਕਰੋ",
     "personal_ai_available": "ਨਿੱਜੀ AI ਉਪਲਬਧ ਹੈ",
-    "ai_tools_off": "AI ਟੂਲ ਬੰਦ"
+    "ai_tools_off": "AI ਟੂਲ ਬੰਦ",
+    "quick_jump": "ਤੁਰੰਤ ਛਾਲ ਮਾਰੋ",
+    "audio_cache_cleared": "ਅਸਥਾਈ ਆਡੀਓ ਪਲੇਅਬੈਕ ਕੈਸ਼ ਸਾਫ਼ ਕੀਤਾ ਗਿਆ। ਸੰਭਾਲੇ ਗਏ ਪਾਠ ਕਲਿੱਪ ਅਤੇ ਡਾਊਨਲੋਡ ਕੀਤੀਆਂ ਆਵਾਜ਼ਾਂ ਰੱਖੀਆਂ ਗਈਆਂ।",
+    "audio_cache_already_clear": "ਇਸ ਵੇਲੇ ਕੋਈ ਅਸਥਾਈ ਆਡੀਓ ਪਲੇਅਬੈਕ ਕੈਸ਼ ਸਰਗਰਮ ਨਹੀਂ ਹੈ।",
+    "audio_cache_ready": "ਤਿਆਰ",
+    "audio_cache_saved": "ਡਿਵਾਈਸ 'ਤੇ ਸੰਭਾਲਿਆ ਗਿਆ",
+    "audio_cache_not_downloaded": "ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋਇਆ",
+    "audio_cache_title": "ਔਫਲਾਈਨ ਆਵਾਜ਼ਾਂ ਅਤੇ ਸੰਭਾਲਿਆ ਆਡੀਓ",
+    "audio_cache_lesson_clips": "ਸੰਭਾਲੇ ਗਏ ਪਾਠ ਕਲਿੱਪ",
+    "audio_cache_none": "ਅਜੇ ਕੋਈ ਨਹੀਂ",
+    "audio_cache_fast_voice": "ਤੇਜ਼ ਆਵਾਜ਼",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper ਆਵਾਜ਼ਾਂ",
+    "audio_cache_saved_short": "ਸੰਭਾਲਿਆ",
+    "audio_cache_whisper": "Whisper ਇਨਪੁਟ",
+    "audio_cache_storage": "ਬ੍ਰਾਊਜ਼ਰ ਸਟੋਰੇਜ",
+    "audio_cache_clear_buffer": "ਅਸਥਾਈ ਪਲੇਅਬੈਕ ਕੈਸ਼ ਸਾਫ਼ ਕਰੋ"
   },
   "translate": {
     "target_label": "ਇਸ ਵਿੱਚ ਅਨੁਵਾਦ ਕਰੋ",
@@ -19065,7 +19112,12 @@
     "live_need_two_sections_four_cards": "ਵਿਦਿਆਰਥੀ ਗਤੀਵਿਧੀ ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਘੱਟੋ-ਘੱਟ ਦੋ ਭਾਗਾਂ ਵਿੱਚ ਕੁੱਲ ਚਾਰ ਗਤੀਵਿਧੀ ਕਾਰਡ ਜੋੜੋ।",
     "live_open_and_save": "ਇਸ ਦੀ ਵਿਦਿਆਰਥੀ ਗਤੀਵਿਧੀ ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਦ੍ਰਿਸ਼ ਆਯੋਜਕ ਖੋਲ੍ਹੋ ਅਤੇ ਸੰਭਾਲੋ।",
     "live_open_diagram_reflection": "ਇਸ ਦਾ ਚਿੰਤਨ ਸ਼ੁਰੂ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪੂਰਾ ਚਿੱਤਰ ਖੋਲ੍ਹੋ।",
-    "live_unsupported": "ਅਸਮਰਥਿਤ ਦ੍ਰਿਸ਼-ਆਯੋਜਕ ਗਤੀਵਿਧੀ।"
+    "live_unsupported": "ਅਸਮਰਥਿਤ ਦ੍ਰਿਸ਼-ਆਯੋਜਕ ਗਤੀਵਿਧੀ।",
+    "add_step": "ਕਦਮ ਜੋੜੋ",
+    "flow_empty_hint": "ਪਹਿਲਾ ਕਦਮ ਜੋੜ ਕੇ ਆਪਣਾ ਫਲੋ ਚਾਰਟ ਬਣਾਉਣਾ ਸ਼ੁਰੂ ਕਰੋ।",
+    "remove_step": "ਕਦਮ ਹਟਾਓ",
+    "remove_detail": "ਵੇਰਵਾ ਹਟਾਓ",
+    "add_detail": "ਵੇਰਵਾ ਜੋੜੋ"
   },
   "visuals": {
     "title": "ਦ੍ਰਿਸ਼ਟੀ ਸਹਾਇਤਾ",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "ਇਸ ਚਿੱਤਰ ਤੋਂ ਟੈਕਸਟ/ਲੇਬਲ ਹਟਾਓ",
       "refine_placeholder": "ਜਿਵੇਂ, ਇਸ ਨੂੰ ਹੋਰ ਪਿਆਰਾ ਬਣਾਓ",
       "remove_image_aria": "ਇਸ ਲਈ ਤਸਵੀਰ ਹਟਾਓ",
-      "upload_image_title": "ਡਿਵਾਈਸ ਤੋਂ ਤਸਵੀਰ ਅੱਪਲੋਡ ਕਰੋ"
+      "upload_image_title": "ਡਿਵਾਈਸ ਤੋਂ ਤਸਵੀਰ ਅੱਪਲੋਡ ਕਰੋ",
+      "read_error": "ਚਿੱਤਰ ਫ਼ਾਈਲ ਨਹੀਂ ਪੜ੍ਹੀ ਜਾ ਸਕੀ।"
     },
     "progression_label_default": "ਕ੍ਰਮਵਾਰ ਤਰਤੀਬ",
     "order_by": "ਕ੍ਰਮ:",
@@ -27781,7 +27834,8 @@
     "resource_default": "ਸਰੋਤ",
     "assign_student_group_aria": "ਇਹਨਾਂ ਲਈ ਗਰੁੱਪ ਚੁਣੋ:",
     "student_offline": "ਕੁਨੈਕਸ਼ਨ ਟੁੱਟਿਆ:",
-    "student_online": "ਜੁੜਿਆ ਹੋਇਆ:"
+    "student_online": "ਜੁੜਿਆ ਹੋਇਆ:",
+    "group_fallback": "ਸਮੂਹ"
   },
   "roster": {
     "title": "ਜਮਾਤ Roster ਕੁੰਜੀ",
@@ -31317,7 +31371,8 @@
     "offline_note_placeholder": "ਆਪਣਾ ਮੁੱਖ ਨੁਕਤਾ ਲਿਖੋ ਅਤੇ [¶1] ਵੇਰਵੇ ਦਾ ਹਵਾਲਾ ਦਿਓ...",
     "source_passage_aria": "ਪਾਠ ਦਾ ਮੂਲ ਪੈਰਾ",
     "teachback_panel_aria": "ਵਾਪਸ ਸਮਝਾਉਣ ਦੀ ਮੁਹਾਰਤ ਜਾਂਚ",
-    "teachback_placeholder": "ਮੇਰੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ, ਇਹ ਕੰਮ ਕਰਦਾ ਹੈ ਕਿਉਂਕਿ..."
+    "teachback_placeholder": "ਮੇਰੇ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ, ਇਹ ਕੰਮ ਕਰਦਾ ਹੈ ਕਿਉਂਕਿ...",
+    "teachback_input_label": "ਮੁੱਖ ਵਿਚਾਰ ਨੂੰ ਆਪਣੇ ਸ਼ਬਦਾਂ ਵਿੱਚ ਸਮਝਾਓ"
   },
   "hints": {
     "title": "ਮਦਦ ਸੰਕੇਤ & Ideas",
@@ -32198,7 +32253,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "ਇਸ ਕਾਰਵਾਈ ਦੀ ਵਰਤੋਂ ਕਰਨ ਲਈ ਮੁਹਿੰਮ ਸਾਲ ਸ਼ੁਰੂ ਕਰੋ।",
+      "steward_decision_insufficient": "ਲੋੜੀਂਦੇ ਸੰਭਾਲ ਘੰਟੇ ਬਾਕੀ ਨਹੀਂ ਹਨ।",
+      "steward_decision_choose_component": "ਯੋਗ ਵਾਟਰਸ਼ੈੱਡ ਹਿੱਸਾ ਚੁਣੋ।",
+      "steward_decision_after_actions": "ਤੁਹਾਡੀਆਂ ਕਾਰਵਾਈਆਂ ਤੋਂ ਬਾਅਦ",
+      "steward_decision_routine": "ਆਮ ਸਾਲਾਨਾ ਬਦਲਾਅ",
+      "steward_decision_event": "ਸਾਲਾਨਾ ਘਟਨਾ",
+      "steward_decision_difficulty": "ਮੁਸ਼ਕਲ ਸਮਾਯੋਜਨ",
+      "steward_decision_connected": "ਜੁੜੇ ਵਾਟਰਸ਼ੈੱਡ ਪ੍ਰਭਾਵ"
     },
     "optics": {
       "optics_lab": "ਪ੍ਰਕਾਸ਼ ਵਿਗਿਆਨ ਪ੍ਰਯੋਗਸ਼ਾਲਾ"
@@ -32331,6 +32394,9 @@
       "finish": "ਸਮਝ ਗਿਆ!",
       "replay": "ਸੁਝਾਅ",
       "replay_aria": "ਟਿਊਟੋਰਿਅਲ ਦਿਖਾਓ"
+    },
+    "timeline": {
+      "blurb": "ਕੋਈ ਲਿਖਤ ਚਿਪਕਾਓ — ਇਤਿਹਾਸ ਦਾ ਪਰਚਾ, ਜੀਵਨੀ, ਕਿਸੇ ਵਿਗਿਆਨਕ ਖੋਜ ਦੀ ਕਹਾਣੀ — ਅਤੇ AI ਤਾਰੀਖ ਵਾਲੀਆਂ ਘਟਨਾਵਾਂ ਲੱਭ ਕੇ ਉਹਨਾਂ ਨੂੰ ਇੱਕ ਇੰਟਰਐਕਟਿਵ ਟਾਈਮਲਾਈਨ ਵਜੋਂ ਸਜਾ ਦੇਵੇਗਾ ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਸਕ੍ਰੌਲ ਕਰਕੇ ਕਦਮ-ਦਰ-ਕਦਮ ਵੇਖ ਸਕਦੇ ਹੋ। ਸੰਘਣੀ ਲਿਖਤ ਨੂੰ ਸਪਸ਼ਟ ਤਰਤੀਬ ਵਿੱਚ ਬਦਲਣ ਲਈ ਵਧੀਆ।"
     }
   },
   "glossary_health": {
@@ -47093,7 +47159,27 @@
     "clear_student_signal": "{name} ਦਾ ਸੰਕੇਤ ਹਟਾਓ",
     "session_count": "ਸੈਸ਼ਨ ਵਿੱਚ ਵਿਦਿਆਰਥੀ: {count}",
     "synced_seconds": "ਆਖ਼ਰੀ ਸਿੰਕ {count} ਸਕਿੰਟ ਪਹਿਲਾਂ",
-    "synced_minutes": "ਆਖ਼ਰੀ ਸਿੰਕ {count} ਮਿੰਟ ਪਹਿਲਾਂ"
+    "synced_minutes": "ਆਖ਼ਰੀ ਸਿੰਕ {count} ਮਿੰਟ ਪਹਿਲਾਂ",
+    "code_copied": "ਸੈਸ਼ਨ ਕੋਡ ਕਾਪੀ ਹੋਇਆ:",
+    "copy_code_aria": "ਸੈਸ਼ਨ ਕੋਡ ਕਾਪੀ ਕਰੋ",
+    "copy_code_title": "ਲਾਈਵ ਡੈਸ਼ਬੋਰਡ ਬੰਦ ਕੀਤੇ ਬਿਨਾਂ ਸੈਸ਼ਨ ਕੋਡ ਕਾਪੀ ਕਰੋ",
+    "connection_qr": "ਕਨੈਕਸ਼ਨ ਅਤੇ QR",
+    "resume_screens_title": "ਵਿਦਿਆਰਥੀਆਂ ਦੀਆਂ ਸਕ੍ਰੀਨਾਂ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ",
+    "eyes_up_title": "ਧਿਆਨ ਉੱਪਰ ਨੋਟਿਸ ਨਾਲ ਵਿਦਿਆਰਥੀਆਂ ਦੀਆਂ ਸਕ੍ਰੀਨਾਂ ਰੋਕੋ",
+    "unlock_room_title": "ਨਵੇਂ ਵਿਦਿਆਰਥੀਆਂ ਨੂੰ ਸ਼ਾਮਲ ਹੋਣ ਦਿਓ",
+    "lock_room_title": "ਕਮਰਾ ਲੌਕ ਕਰੋ ਤਾਂ ਜੋ ਕੋਈ ਨਵਾਂ ਵਿਦਿਆਰਥੀ ਸ਼ਾਮਲ ਨਾ ਹੋ ਸਕੇ",
+    "room_locked": "ਲੌਕ ਹੈ",
+    "lock_room": "ਕਮਰਾ ਲੌਕ ਕਰੋ",
+    "hand_chime_on_title": "ਵਿਦਿਆਰਥੀ ਵੱਲੋਂ ਹੱਥ ਖੜ੍ਹਾ ਕਰਨ 'ਤੇ ਹਲਕੀ ਘੰਟੀ ਵੱਜਦੀ ਹੈ",
+    "hand_chime_off_title": "ਹੱਥ ਖੜ੍ਹਾ ਕਰਨ 'ਤੇ ਹਲਕੀ ਘੰਟੀ ਚਾਲੂ ਕਰੋ",
+    "hand_chime": "ਹੱਥ ਘੰਟੀ",
+    "forget_student_title": "ਡਿਸਕਨੈਕਟ ਹੋਏ ਵਿਦਿਆਰਥੀ ਨੂੰ ਰੋਸਟਰ ਤੋਂ ਭੁੱਲ ਜਾਓ",
+    "remove_student_title": "ਵਿਦਿਆਰਥੀ ਨੂੰ ਇਸ ਲਾਈਵ ਸੈਸ਼ਨ ਤੋਂ ਹਟਾਓ",
+    "forget_student": "ਭੁੱਲ ਜਾਓ",
+    "remove_student": "ਹਟਾਓ",
+    "ws_paced_active": "ਸ਼ਬਦ ਧੁਨੀਆਂ ਅਧਿਆਪਕ-ਰਫ਼ਤਾਰ",
+    "item_label": "ਆਈਟਮ",
+    "open_word_sounds": "ਸ਼ਬਦ ਧੁਨੀਆਂ ਖੋਲ੍ਹੋ"
   },
   "live_lesson": {
     "activity_pulse": "ਗਤੀਵਿਧੀ ਦੀ ਨਬਜ਼",
@@ -47246,7 +47332,16 @@
       "send_needs_time": "ਹੋਰ ਸਮਾਂ ਚਾਹੁਣ ਵਾਲੇ ਵਿਦਿਆਰਥੀਆਂ ਨੂੰ ਭੇਜੋ ({count})",
       "groups_active_summary": "{count} ਗਰੁੱਪ ਸਰਗਰਮ",
       "saved_presets_count": "{count} ਸੇਵ ਕੀਤੇ ਪ੍ਰੀਸੈੱਟ"
-    }
+    },
+    "debrief_saved_html": "ਗੋਪਨੀਯਤਾ-ਸੁਰੱਖਿਅਤ ਕਲਾਸ ਸਮੀਖਿਆ HTML ਸੰਭਾਲੀ ਗਈ।",
+    "debrief_save_failed": "ਕਲਾਸ ਸਮੀਖਿਆ HTML ਸੰਭਾਲੀ ਨਹੀਂ ਜਾ ਸਕੀ।",
+    "debrief_copied": "ਗੋਪਨੀਯਤਾ-ਸੁਰੱਖਿਅਤ ਕਲਾਸ ਸਮੀਖਿਆ ਸਾਰ ਕਾਪੀ ਹੋਇਆ।",
+    "debrief_copy_failed": "ਕਲਾਸ ਸਮੀਖਿਆ ਸਾਰ ਕਾਪੀ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
+    "spoken_walkthrough": "ਬੋਲਣ ਵਾਲਾ ਵਾਕਥਰੂ ਪੂਰਵਦਰਸ਼ਨ (ਨਿੱਜੀ)",
+    "save_debrief_html_aria": "ਗੋਪਨੀਯਤਾ-ਸੁਰੱਖਿਅਤ ਕਲਾਸ ਸਮੀਖਿਆ HTML ਸੰਭਾਲੋ",
+    "save_debrief_html": "📄 ਸਮੀਖਿਆ HTML ਸੰਭਾਲੋ",
+    "copy_debrief_aria": "ਗੋਪਨੀਯਤਾ-ਸੁਰੱਖਿਅਤ ਕਲਾਸ ਸਮੀਖਿਆ ਸਾਰ ਕਾਪੀ ਕਰੋ",
+    "copy_debrief": "📋 ਸਮੀਖਿਆ ਕਾਪੀ ਕਰੋ"
   },
   "live_signals": {
     "button": "✋ ਸੰਕੇਤ",
@@ -47389,7 +47484,9 @@
     "results": "ਨਤੀਜੇ",
     "run": "ਪਲੇਟਫ਼ਾਰਮ ਜਾਂਚ ਚਲਾਓ",
     "storage_probe": "ਡਿਵਾਈਸ ਸਟੋਰੇਜ ਜਾਂਚੋ",
-    "storage_probe_hint": "ਡਿਵਾਈਸ ਸਟੋਰੇਜ ਜਾਂਚ ਸਿਰਫ਼ ਇਹ ਜਾਂਚਦੀ ਹੈ ਕਿ ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਡੇਟਾ ਰੱਖ ਸਕਦਾ ਹੈ ਜਾਂ ਨਹੀਂ। ਆਪਣੇ ਸੰਭਾਲੇ ਸਾਧਨ ਪੈਕ ਵੇਖਣ, ਬਹਾਲ ਕਰਨ ਜਾਂ ਮਿਟਾਉਣ ਲਈ ਉੱਪਰ ਸਥਾਨਕ ਸਟੋਰੇਜ ਅਤੇ ਡਾਊਨਲੋਡ ਵਰਤੋ।"
+    "storage_probe_hint": "ਡਿਵਾਈਸ ਸਟੋਰੇਜ ਜਾਂਚ ਸਿਰਫ਼ ਇਹ ਜਾਂਚਦੀ ਹੈ ਕਿ ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਡੇਟਾ ਰੱਖ ਸਕਦਾ ਹੈ ਜਾਂ ਨਹੀਂ। ਆਪਣੇ ਸੰਭਾਲੇ ਸਾਧਨ ਪੈਕ ਵੇਖਣ, ਬਹਾਲ ਕਰਨ ਜਾਂ ਮਿਟਾਉਣ ਲਈ ਉੱਪਰ ਸਥਾਨਕ ਸਟੋਰੇਜ ਅਤੇ ਡਾਊਨਲੋਡ ਵਰਤੋ।",
+    "copied": "ਕਾਪੀ ਹੋ ਗਿਆ",
+    "copy_failed": "ਕਾਪੀ ਅਸਫਲ ਰਹੀ"
   },
   "ptour": {
     "altformats_text": "ਉਹੀ ਪਹੁੰਚਯੋਗ ਸਮੱਗਰੀ ਬ੍ਰੇਲ-ਤਿਆਰ ਲਿਖਤ, ਈ-ਰੀਡਰਾਂ ਲਈ ePub, ਸਾਦੀ ਲਿਖਤ ਅਤੇ Markdown ਵਜੋਂ।\n**ਇਹ ਕਿਉਂ ਮਹੱਤਵਪੂਰਨ ਹੈ:** ਪਹੁੰਚਯੋਗਤਾ ਸਿਰਫ਼ ਇੱਕ ਫ਼ਾਰਮੈਟ ਨਹੀਂ ਹੈ — ਘੱਟ ਨਜ਼ਰ ਵਾਲੇ ਵਿਦਿਆਰਥੀ ਨੂੰ ePub ਦੀ ਅਨੁਕੂਲ ਲਿਖਤ ਚਾਹੀਦੀ ਹੋ ਸਕਦੀ ਹੈ, ਜਦੋਂ ਕਿ ਤੁਹਾਡੇ ਜ਼ਿਲ੍ਹੇ ਦੇ ਬ੍ਰੇਲ ਲਿਪੀਅੰਤਰਕਾਰ ਨੂੰ ਸ਼ੁਰੂਆਤ ਲਈ ਬ੍ਰੇਲ-ਤਿਆਰ ਫ਼ਾਈਲ ਚਾਹੀਦੀ ਹੈ। ਇਹ ਦੌਰਾ ਪੂਰਾ ਹੋਇਆ — ? ਬਟਨ ਕਿਤੇ ਵੀ ਹਰ ਬਟਨ ਲਈ ਮਦਦ ਦਿੰਦਾ ਹੈ।",
@@ -48822,7 +48919,11 @@
     "owner_admin_token_placeholder": "ਐਪਸ ਸਕ੍ਰਿਪਟ ਗੁਣਾਂ ਤੋਂ ਪ੍ਰਸ਼ਾਸਕ ਟੋਕਨ",
     "owner_token_setup": "ਪ੍ਰੋਜੈਕਟ ਸੈਟਿੰਗਾਂ > ਸਕ੍ਰਿਪਟ ਗੁਣਾਂ ਤੋਂ ਪ੍ਰਸ਼ਾਸਕ ਹੇਠਾਂ ਪ੍ਰਸ਼ਾਸਕ ਟੋਕਨ ਖਾਨੇ ਵਿੱਚ ਕਾਪੀ ਕਰੋ। ਇਸ ਨੂੰ ਨਿੱਜੀ ਰੱਖੋ। ਜਨਤਕ ਵੈੱਬ ਬੇਨਤੀਆਂ ਟੋਕਨ ਨਹੀਂ ਬਣਾ ਸਕਦੀਆਂ।",
     "update_v30_fixes": "ਸੁਰੱਖਿਆ ਅਤੇ ਨਿੱਜਤਾ ਸੁਧਾਰਾਂ ਲਈ v33 'ਤੇ ਅੱਪਡੇਟ ਕਰੋ: ਵਧੇਰੇ ਸਖ਼ਤ ਸਾਈਨ-ਇਨ ਜਾਂਚਾਂ, ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਅਤੇ ਉਪਲਬਧਤਾ ਪੋਲ ਉਹਨਾਂ ਦੀ ਮਿਟਾਉਣ ਦੀ ਮਿਤੀ 'ਤੇ ਮਿਟ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਅਜਿਹਾ ਪੰਨਾ ਰੀਡਰ ਜੋ ਨਿੱਜੀ ਨੈੱਟਵਰਕ ਪਤਿਆਂ ਨੂੰ ਨਕਾਰਦਾ ਹੈ। ਮੌਜੂਦਾ ਟੋਕਨ, Drive ਫਾਈਲਾਂ ਅਤੇ ਜਮਾਤ ਡੇਟਾ ਸੁਰੱਖਿਅਤ ਰਹਿੰਦੇ ਹਨ। ਉਹੀ ਡਿਪਲਾਇਮੈਂਟ URL ਰੱਖੋ:",
-    "pack_shared": "ਤੁਹਾਡੇ ਅਧਿਆਪਕ ਨੇ {count} ਸਰੋਤ ਸਾਂਝੇ ਕੀਤੇ ਹਨ — ਆਪਣੇ ਪੈਕੇਟ ਵਿੱਚ ਉਹਨਾਂ ਦੀ ਪੜਚੋਲ ਕਰੋ।"
+    "pack_shared": "ਤੁਹਾਡੇ ਅਧਿਆਪਕ ਨੇ {count} ਸਰੋਤ ਸਾਂਝੇ ਕੀਤੇ ਹਨ — ਆਪਣੇ ਪੈਕੇਟ ਵਿੱਚ ਉਹਨਾਂ ਦੀ ਪੜਚੋਲ ਕਰੋ।",
+    "forget_student_title": "ਰੋਸਟਰ ਵਿੱਚੋਂ ਭੁੱਲ ਜਾਓ",
+    "remove_student_title": "ਲਾਈਵ ਸੈਸ਼ਨ ਵਿੱਚੋਂ ਹਟਾਓ",
+    "forget_student": "ਭੁੱਲ ਜਾਓ",
+    "remove_student": "ਹਟਾਓ"
   },
   "standards_finder": {
     "ambiguous_framework": "ਇੱਕ ਤੋਂ ਵੱਧ ਸਹੀ ਮੇਲ। ਲੋੜੀਂਦਾ ਢਾਂਚਾ ਚੁਣੋ।",

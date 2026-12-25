@@ -1133,14 +1133,16 @@ window.StemLab = window.StemLab || {
   };
   function dataPlotDarkCss() {
     var S = '[data-dp-theme="dark"] ', out = [];
+    out.push('[data-dp-theme="dark"]{--dp-surface:var(--allo-stem-surface,#0f172a);--dp-card:var(--allo-stem-card,#1e293b);--dp-ink:var(--allo-stem-ink,#e2e8f0);--dp-muted:var(--allo-stem-muted,#94a3b8);--dp-border:var(--allo-stem-border,#334155)}');
     Object.keys(DP_DARK_MAP.bg).forEach(function (c) { out.push(S + '.' + c + '{background-color:' + DP_DARK_MAP.bg[c] + '!important}'); });
-    Object.keys(DP_DARK_MAP.color).forEach(function (c) { out.push(S + '.' + c + '{color:' + DP_DARK_MAP.color[c] + '!important}'); });
-    Object.keys(DP_DARK_MAP.border).forEach(function (c) { out.push(S + '.' + c + '{border-color:' + DP_DARK_MAP.border[c] + '!important}'); });
+    out.push(S + '.bg-white{background-color:var(--allo-stem-card,#1e293b)!important}');
+    Object.keys(DP_DARK_MAP.color).forEach(function (c) { out.push(S + '.' + c + '{color:' + (c === 'text-slate-800' ? 'var(--allo-stem-ink,#e2e8f0)' : DP_DARK_MAP.color[c]) + '!important}'); });
+    Object.keys(DP_DARK_MAP.border).forEach(function (c) { out.push(S + '.' + c + '{border-color:' + (c === 'border-slate-300' ? 'var(--allo-stem-border,#475569)' : DP_DARK_MAP.border[c]) + '!important}'); });
     Object.keys(DP_DARK_MAP.hoverBg).forEach(function (c) { out.push(S + '.' + c + ':hover{background-color:' + DP_DARK_MAP.hoverBg[c] + '!important}'); });
     Object.keys(DP_DARK_MAP.hoverColor).forEach(function (c) { out.push(S + '.' + c + ':hover{color:' + DP_DARK_MAP.hoverColor[c] + '!important}'); });
-    out.push(S + 'input:not([type=checkbox]):not([type=radio]):not([type=range]),' + S + 'select,' + S + 'textarea{background-color:#0b1220!important;color:#f1f5f9!important;color-scheme:dark}');
-    out.push(S + 'input::placeholder,' + S + 'textarea::placeholder{color:#94a3b8!important;opacity:1}');
-    out.push(S + 'summary{color:inherit}' + S + 'kbd{background-color:#0b1220!important;color:#f1f5f9}');
+    out.push(S + 'input:not([type=checkbox]):not([type=radio]):not([type=range]),' + S + 'select,' + S + 'textarea{background-color:var(--allo-stem-deeper,#0b1220)!important;color:var(--allo-stem-ink,#f1f5f9)!important;color-scheme:dark}');
+    out.push(S + 'input::placeholder,' + S + 'textarea::placeholder{color:var(--allo-stem-muted,#94a3b8)!important;opacity:1}');
+    out.push(S + 'summary{color:inherit}' + S + 'kbd{background-color:var(--allo-stem-deeper,#0b1220)!important;color:var(--allo-stem-ink,#f1f5f9)}');
     return out.join('');
   }
 
@@ -1477,6 +1479,7 @@ window.StemLab = window.StemLab || {
     icon: '📉', label: 'Data Plotter',
     desc: 'Plot data, calculate regression & R²',
     color: 'slate', category: 'creative',
+    themeMode: 'native',
     questHooks: [
       // Only points the student placed count (ownPts): a loaded preset used to finish both.
       { id: 'plot_5_points', get label() { return __alloT('stem.dataplot.quest_plot5', 'Plot 5+ data points'); }, icon: '📍', check: function(d) { return questOwn(d) >= 5; }, progress: function(d) { return fillT(__alloT('stem.dataplot.quest_own_points_of', '{k}/{n} points you placed'), { k: questOwn(d), n: 5 }); } },
@@ -1522,6 +1525,9 @@ window.StemLab = window.StemLab || {
       var onHostInk = isContrast ? ' text-white' : '';
       // Stage C: the tool paints its own dark surface (as Unit Converter does); contrast mode wins.
       var isDarkUI = !isContrast && ctx.theme !== 'contrast' && (ctx.isDark === true || ctx.theme === 'dark');
+      var stemThemePal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDarkUI ? 'dark' : 'light'))
+        : null;
       var dc = function (hex) { return isDarkUI && DP_DARK_TONE[hex] ? DP_DARK_TONE[hex] : hex; };
       var setStemLabTool = ctx.setStemLabTool;
       var setToolSnapshots = ctx.setToolSnapshots;
@@ -1635,9 +1641,9 @@ window.StemLab = window.StemLab || {
       };
       var pal = palettes.find(function(p) { return p.id === paletteId; }) || palettes[0];
       // Chart ink on the tool's white card: every label 4.5:1 or better, contrast theme black/white/yellow.
-      var INK = isContrast ? { bg: '#000000', text: '#ffffff', muted: '#ffffff', axis: '#ffffff', grid: '#6b7280', accent: '#ffff00', fill: '#ffff00', line: '#00ffff', bad: '#ff8080' }
-        : isDarkUI ? { bg: '#0f172a', text: '#e2e8f0', muted: '#cbd5e1', axis: '#94a3b8', grid: '#334155', accent: '#5eead4', fill: dc(pal.fill), line: dc(pal.line), bad: '#fca5a5' }
-        : { bg: '#ffffff', text: '#1e293b', muted: '#475569', axis: '#334155', grid: '#cbd5e1', accent: '#0f766e', fill: pal.fill, line: pal.line, bad: '#b91c1c' };
+      var INK = isContrast ? { bg: (stemThemePal && stemThemePal.canvas) || '#000000', text: '#ffffff', muted: '#ffffff', axis: '#ffffff', grid: '#6b7280', accent: '#ffff00', fill: '#ffff00', line: '#00ffff', bad: '#ff8080' }
+        : isDarkUI ? { bg: (stemThemePal && stemThemePal.canvas) || '#0f172a', text: (stemThemePal && stemThemePal.ink) || '#e2e8f0', muted: (stemThemePal && stemThemePal.muted) || '#cbd5e1', axis: '#94a3b8', grid: (stemThemePal && stemThemePal.border) || '#334155', accent: '#5eead4', fill: dc(pal.fill), line: dc(pal.line), bad: '#fca5a5' }
+        : { bg: (stemThemePal && stemThemePal.canvas) || '#ffffff', text: (stemThemePal && stemThemePal.ink) || '#1e293b', muted: (stemThemePal && stemThemePal.muted) || '#475569', axis: '#334155', grid: (stemThemePal && stemThemePal.border) || '#cbd5e1', accent: '#0f766e', fill: pal.fill, line: pal.line, bad: '#b91c1c' };
 
       // ══════════════════════════════════════════════════════════════
       // ── Points in view ──
@@ -1975,6 +1981,29 @@ window.StemLab = window.StemLab || {
       // Keyboard add-point cursor: kept in this view only (not saved).
       var curHook = React.useState(null), cursor = curHook[0], setCursor = curHook[1];
       var curOnHook = React.useState(false), cursorOn = curOnHook[0], setCursorOn = curOnHook[1];
+      var stageWState = React.useState(440), dpStageWidth = stageWState[0], setDpStageWidth = stageWState[1];
+      var dpStageRoStopRef = React.useRef(null);
+      var dpStageBindRef = React.useCallback(function (node) {
+        if (dpStageRoStopRef.current) { dpStageRoStopRef.current(); dpStageRoStopRef.current = null; }
+        if (!node) return;
+        if (typeof window !== 'undefined' && typeof window.__alloStemFsBind === 'function') {
+          var fsBtn = node.querySelector('[data-allo-fs-btn]');
+          if (fsBtn) window.__alloStemFsBind(fsBtn, node);
+        }
+        var measure = function () {
+          var cw = node.clientWidth || (node.getBoundingClientRect ? node.getBoundingClientRect().width : 0);
+          if (cw > 0) setDpStageWidth(function (prev) { return Math.abs(prev - cw) >= 2 ? Math.round(cw) : prev; });
+        };
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(measure);
+          ro.observe(node);
+          dpStageRoStopRef.current = function () { try { ro.disconnect(); } catch (_) {} };
+        }
+      }, []);
+      React.useEffect(function () {
+        return function () { if (dpStageRoStopRef.current) { dpStageRoStopRef.current(); dpStageRoStopRef.current = null; } };
+      }, []);
       var W = 440, H = 320, PL = 56, PR = 16, PT = 18, PB = 46;
       var xMin = axX.min, xMax = axX.max, yMin = axY.min, yMax = axY.max;
       var toSX = function(x) { return PL + ((x - xMin) / (xMax - xMin || 1)) * (W - PL - PR); };
@@ -2531,11 +2560,11 @@ window.StemLab = window.StemLab || {
           if (horizontal) {
             var sx = map(v);
             if (showGrid) els.push(h('line', { key: 'gx' + k, x1: sx, y1: PT, x2: sx, y2: H - PB, stroke: isZero && dpRich ? INK.axis : INK.grid, strokeOpacity: isZero && dpRich ? 0.35 : 0.85, strokeWidth: isZero && dpRich ? 1 : 0.65, strokeDasharray: isZero && dpRich ? undefined : '3 3' }));
-            els.push(h('text', { key: 'tx' + k, x: sx, y: H - PB + 15, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '11px' } }, label));
+            els.push(h('text', { key: 'tx' + k, x: sx, y: H - PB + 15, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '0.75rem' } }, label));
           } else {
             var sy = map(v);
             if (showGrid) els.push(h('line', { key: 'gy' + k, x1: PL, y1: sy, x2: W - PR, y2: sy, stroke: isZero && dpRich ? INK.axis : INK.grid, strokeOpacity: isZero && dpRich ? 0.35 : 0.85, strokeWidth: isZero && dpRich ? 1 : 0.65, strokeDasharray: isZero && dpRich ? undefined : '3 3' }));
-            els.push(h('text', { key: 'ty' + k, x: PL - 6, y: sy + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '11px' } }, label));
+            els.push(h('text', { key: 'ty' + k, x: PL - 6, y: sy + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '0.75rem' } }, label));
           }
         });
         return els;
@@ -2717,7 +2746,7 @@ window.StemLab = window.StemLab || {
           dpDefs('xy', h('clipPath', { id: 'dp-plot-clip' }, h('rect', { x: PL, y: PT, width: W - PL - PR, height: H - PT - PB }))),
           dpWell('xy', PL, PT, W - PL - PR, H - PT - PB, 6),
           axisTicks(axY, false, toSY),
-          isBar ? barOrder.map(function (b, k) { return n <= 20 || k % Math.ceil(n / 20) === 0 ? h('text', { key: 'bl' + k, x: barX(k), y: H - PB + 15, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '11px' } }, fmtNum(b.x)) : null; }) : axisTicks(axX, true, toSX),
+          isBar ? barOrder.map(function (b, k) { return n <= 20 || k % Math.ceil(n / 20) === 0 ? h('text', { key: 'bl' + k, x: barX(k), y: H - PB + 15, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtNum(b.x)) : null; }) : axisTicks(axX, true, toSX),
           axisLabels(),
           ciPath(),
           showResiduals && !isBar && regFit.ok && !isK5 && !modelHidden && visiblePoints.map(function(p, i) {
@@ -2744,7 +2773,7 @@ window.StemLab = window.StemLab || {
               onClick: clickMode === 'remove' ? function (e) { e.stopPropagation(); removePoint(points.indexOf(p) >= 0 ? points.indexOf(p) : i, xyChart ? freezePatch() : null); } : undefined },
               h('circle', { cx: cx, cy: cy, r: 11, fill: 'transparent' }),
               h('circle', { className: dpRich && isOutlier ? 'dp-outlier-beacon' : undefined, cx: cx, cy: cy, r: isOutlier ? 7 : 5, fill: dpRich ? (isOutlier ? 'url(#dp-bad-xy)' : 'url(#dp-dot-xy)') : (isOutlier ? INK.bad : INK.fill), stroke: INK.bg, strokeWidth: 1.5, filter: dpRich ? (isOutlier ? 'url(#dp-glow-bad-xy)' : 'url(#dp-sh-xy)') : undefined }),
-              showLabels && h('text', { x: cx, y: cy - 9, textAnchor: 'middle', fill: INK.text, style: { fontSize: '10px', fontWeight: 'bold' } }, '(' + fmtNum(p.x) + ', ' + fmtNum(p.y) + ')'));
+              showLabels && h('text', { x: cx, y: cy - 9, textAnchor: 'middle', fill: INK.text, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, '(' + fmtNum(p.x) + ', ' + fmtNum(p.y) + ')'));
           }),
           explorePt && !isBar && h('circle', { className: dpRich ? 'dp-active-beacon' : undefined, cx: toSX(explorePt.x), cy: toSY(explorePt.y), r: 10, fill: 'none', stroke: isContrast ? '#00ffff' : dc('#1d4ed8'), strokeWidth: 3, filter: dpRich ? 'url(#dp-glow-line-xy)' : undefined, 'data-dataplot-explore': true }),
           explorePt && isBar && (function () { var k = barOrder.map(function (b) { return b.i; }).indexOf(explorePt.i); return k < 0 ? null : h('rect', { className: dpRich ? 'dp-mean-beacon' : undefined, x: barX(k) - bw / 2 - 3, y: PT, width: bw + 6, height: H - PT - PB, fill: 'none', stroke: isContrast ? '#00ffff' : dc('#1d4ed8'), strokeWidth: 2.5, 'data-dataplot-explore': true }); })(),
@@ -2763,7 +2792,7 @@ window.StemLab = window.StemLab || {
             dpRich && h('line', { x1: toSX(curPos.x), y1: PT, x2: toSX(curPos.x), y2: H - PB, stroke: dc('#1d4ed8'), strokeWidth: 4.5, strokeOpacity: isDarkUI ? 0.22 : 0.14 }),
             h('line', { className: dpRich ? 'dp-cross-dash' : undefined, x1: toSX(curPos.x), y1: PT, x2: toSX(curPos.x), y2: H - PB, stroke: isContrast ? '#00ffff' : dc('#1d4ed8'), strokeWidth: 1, strokeDasharray: '4 3' }),
             h('circle', { className: dpRich ? 'dp-active-beacon' : undefined, cx: toSX(curPos.x), cy: toSY(curPos.y), r: 8, fill: 'none', stroke: isContrast ? '#00ffff' : dc('#1d4ed8'), strokeWidth: 2.5 }),
-            h('text', { x: Math.min(W - PR - 4, toSX(curPos.x) + 12), y: Math.max(PT + 12, toSY(curPos.y) - 10), textAnchor: toSX(curPos.x) > W - 120 ? 'end' : 'start', fill: INK.text, style: { fontSize: '11px', fontWeight: 'bold' } }, '(' + fmtNum(curPos.x) + ', ' + fmtNum(curPos.y) + ')'))
+            h('text', { x: Math.min(W - PR - 4, toSX(curPos.x) + 12), y: Math.max(PT + 12, toSY(curPos.y) - 10), textAnchor: toSX(curPos.x) > W - 120 ? 'end' : 'start', fill: INK.text, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, '(' + fmtNum(curPos.x) + ', ' + fmtNum(curPos.y) + ')'))
         );
       };
       // Scatter and line charts in Add mode sit in a focusable box: the keyboard add-point cursor.
@@ -2833,7 +2862,7 @@ window.StemLab = window.StemLab || {
               h('rect', { x: bx + 1, y: top, width: bw - 2, height: bh, fill: dpRich ? 'url(#dp-bar-hist)' : INK.fill, fillOpacity: dpRich ? 1 : 0.85, rx: 3, stroke: dpRich ? INK.bg : undefined, strokeWidth: dpRich ? 0.7 : undefined, filter: dpRich && bh > 0 ? 'url(#dp-sh-hist)' : undefined }),
               dpRich && bh >= 4 && bw >= 8 && h('path', { className: 'dp-bar-glint', 'aria-hidden': 'true', pointerEvents: 'none', d: 'M ' + (bx + 3).toFixed(1) + ' ' + (top + 2).toFixed(1) + ' H ' + (bx + bw - 3).toFixed(1), stroke: '#ffffff', strokeWidth: 1.8, strokeLinecap: 'round', style: { animationDelay: ((i % 6) * 0.25) + 's' } }),
               h('text', { x: bx + bw / 2, y: H - PB + 14, textAnchor: 'middle', fill: INK.muted, style: { fontSize: histBins.length > 8 ? '9px' : '10px' } }, binLabel(bin)),
-              bin.count > 0 && h('text', { x: bx + bw / 2, y: top - 4, textAnchor: 'middle', fill: INK.text, style: { fontSize: '11px', fontWeight: 'bold' } }, bin.count));
+              bin.count > 0 && h('text', { x: bx + bw / 2, y: top - 4, textAnchor: 'middle', fill: INK.text, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, bin.count));
           }),
           showNormalOverlay && stdDev > 0 && (function() {
             var bw = (yRange || 1) / histBins.length, normPts = [];
@@ -2851,10 +2880,10 @@ window.StemLab = window.StemLab || {
           !isK5 && [
             dpRich && h('line', { key: 'mean-glow', className: 'dp-mean-beacon', x1: hx(meanY), y1: PT, x2: hx(meanY), y2: H-PB, stroke: meanCol, strokeWidth: 5, strokeOpacity: 0.16 }),
             h('line', { key: 'mean-line', className: dpRich ? 'dp-resid-dash' : undefined, x1: hx(meanY), y1: PT, x2: hx(meanY), y2: H-PB, stroke: meanCol, strokeWidth: 1.7, strokeDasharray: '5 3' }),
-            h('text', { key: 'mean-lbl', x: hx(meanY), y: PT + 10, textAnchor: 'middle', fill: meanCol, style: { fontSize: '10px', fontWeight: 'bold' } }, fillT(t('stem.dataplot.mean_eq', 'mean {v}'), { v: fmtNum(meanY, 2) })),
+            h('text', { key: 'mean-lbl', x: hx(meanY), y: PT + 10, textAnchor: 'middle', fill: meanCol, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, fillT(t('stem.dataplot.mean_eq', 'mean {v}'), { v: fmtNum(meanY, 2) })),
             dpRich && h('line', { key: 'med-glow', className: 'dp-mean-beacon', x1: hx(yMedian), y1: PT, x2: hx(yMedian), y2: H-PB, stroke: medCol, strokeWidth: 5, strokeOpacity: 0.16 }),
             h('line', { key: 'med-line', className: dpRich ? 'dp-resid-dash' : undefined, x1: hx(yMedian), y1: PT, x2: hx(yMedian), y2: H-PB, stroke: medCol, strokeWidth: 1.7, strokeDasharray: '5 3' }),
-            h('text', { key: 'med-lbl', x: hx(yMedian), y: PT + 22, textAnchor: 'middle', fill: medCol, style: { fontSize: '10px', fontWeight: 'bold' } }, fillT(t('stem.dataplot.median_eq', 'median {v}'), { v: fmtNum(yMedian, 2) }))
+            h('text', { key: 'med-lbl', x: hx(yMedian), y: PT + 22, textAnchor: 'middle', fill: medCol, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, fillT(t('stem.dataplot.median_eq', 'median {v}'), { v: fmtNum(yMedian, 2) }))
           ],
           h('text', { x: (PL + W - PR) / 2, y: H - 6, textAnchor: 'middle', fill: INK.accent, style: { fontSize: '12px', fontWeight: 'bold' } }, fillT(t('stem.dataplot.hist_axis', '{y} (bins)'), { y: yName })),
           h('text', { x: 14, y: (PT + H - PB) / 2, textAnchor: 'middle', fill: INK.accent, style: { fontSize: '12px', fontWeight: 'bold' }, transform: 'rotate(-90,14,' + ((PT + H - PB) / 2) + ')' }, t('stem.dataplot.count_axis', 'Count'))
@@ -2867,9 +2896,9 @@ window.StemLab = window.StemLab || {
         var inner = visiblePoints.filter(function(p) { return outliers.indexOf(p) < 0; }).map(function(p) { return p.y; });
         var wLo = inner.length ? Math.min.apply(null, inner) : yMin_, wHi = inner.length ? Math.max.apply(null, inner) : yMax_;
         var lab = isK5 ? [] : [
-          h('text', { key: 'l-q1', x: bx(q1), y: 46, textAnchor: 'middle', fill: INK.text, style: { fontSize: '11px', fontWeight: 'bold' } }, 'Q1 ' + fmtNum(q1, 2)),
-          h('text', { key: 'l-q3', x: bx(q3), y: 46, textAnchor: 'middle', fill: INK.text, style: { fontSize: '11px', fontWeight: 'bold' } }, 'Q3 ' + fmtNum(q3, 2)),
-          h('text', { key: 'l-med', x: bx(yMedian), y: 124, textAnchor: 'middle', fill: INK.bad, style: { fontSize: '11px', fontWeight: 'bold' } }, fillT(t('stem.dataplot.median_eq', 'median {v}'), { v: fmtNum(yMedian, 2) }))
+          h('text', { key: 'l-q1', x: bx(q1), y: 46, textAnchor: 'middle', fill: INK.text, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, 'Q1 ' + fmtNum(q1, 2)),
+          h('text', { key: 'l-q3', x: bx(q3), y: 46, textAnchor: 'middle', fill: INK.text, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, 'Q3 ' + fmtNum(q3, 2)),
+          h('text', { key: 'l-med', x: bx(yMedian), y: 124, textAnchor: 'middle', fill: INK.bad, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, fillT(t('stem.dataplot.median_eq', 'median {v}'), { v: fmtNum(yMedian, 2) }))
         ];
         return h('svg', { role: 'img', 'aria-label': t('stem.dataplot.boxplot_img_label', 'Box plot of the current data set'), 'aria-describedby': 'dp-chart-desc', viewBox: '0 0 ' + W + ' ' + BH, className: 'w-full rounded-xl border border-teal-200', style: { background: INK.bg }, 'data-dataplot-svg': true },
           dpDefs('box'),
@@ -2884,8 +2913,8 @@ window.StemLab = window.StemLab || {
           h('line', { x1: bx(yMedian), y1: 55, x2: bx(yMedian), y2: 105, stroke: INK.bad, strokeWidth: 3.2, strokeLinecap: 'round' }),
           lab,
           h('line', { x1: PL, y1: 140, x2: W - PR, y2: 140, stroke: INK.axis, strokeWidth: 1.2 }),
-          bAx.ticks.map(function (v, k) { return h('g', { key: 'bt' + k }, h('line', { x1: bx(v), y1: 140, x2: bx(v), y2: 145, stroke: INK.axis }), h('text', { x: bx(v), y: 158, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '11px' } }, fmtFixed(v, bAx.decimals))); }),
-          h('text', { x: W - PR, y: 168, textAnchor: 'end', fill: INK.accent, style: { fontSize: '11px', fontWeight: 'bold' } }, yName)
+          bAx.ticks.map(function (v, k) { return h('g', { key: 'bt' + k }, h('line', { x1: bx(v), y1: 140, x2: bx(v), y2: 145, stroke: INK.axis }), h('text', { x: bx(v), y: 158, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, bAx.decimals))); }),
+          h('text', { x: W - PR, y: 168, textAnchor: 'end', fill: INK.accent, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, yName)
         );
       };
 
@@ -2900,7 +2929,7 @@ window.StemLab = window.StemLab || {
           dpWell('og', PL, PT, W - PL - PR, H - PT - PB, 6),
           [0, 25, 50, 75, 100].map(function(pct) {
             var gy = oToY(n * pct / 100);
-            return h('g', { key: 'og'+pct }, h('line', { x1: PL, y1: gy, x2: W-PR, y2: gy, stroke: INK.grid, strokeWidth: 0.65, strokeDasharray: '3 3' }), h('text', { x: PL-6, y: gy+4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '11px' } }, pct + '%'));
+            return h('g', { key: 'og'+pct }, h('line', { x1: PL, y1: gy, x2: W-PR, y2: gy, stroke: INK.grid, strokeWidth: 0.65, strokeDasharray: '3 3' }), h('text', { x: PL-6, y: gy+4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '0.75rem' } }, pct + '%'));
           }),
           axisTicks(oAx, true, oToX),
           h('line', { x1: PL, y1: H-PB, x2: W-PR, y2: H-PB, stroke: INK.axis, strokeWidth: 1.5 }),
@@ -2935,8 +2964,8 @@ window.StemLab = window.StemLab || {
             return h('circle', { key: 'd' + i, cx: dx(v), cy: base - 8 - (seen[k] - 1) * rStep, r: hl ? rad + 2 : rad, fill: fillVal, stroke: INK.bg, strokeWidth: 1, filter: dpRich && hl ? 'url(#dp-glow-bad-dp)' : undefined });
           }),
           h('line', { x1: L, y1: base, x2: DW - R, y2: base, stroke: INK.axis, strokeWidth: 1.5 }),
-          ax.ticks.map(function (v, k) { return h('g', { key: 't' + k }, h('line', { x1: dx(v), y1: base, x2: dx(v), y2: base + 5, stroke: INK.axis }), h('text', { x: dx(v), y: base + 18, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '11px' } }, fmtFixed(v, ax.decimals))); }),
-          opts.axisLabel ? h('text', { x: DW - R, y: DH - 4, textAnchor: 'end', fill: INK.accent, style: { fontSize: '11px', fontWeight: 'bold' } }, opts.axisLabel) : null
+          ax.ticks.map(function (v, k) { return h('g', { key: 't' + k }, h('line', { x1: dx(v), y1: base, x2: dx(v), y2: base + 5, stroke: INK.axis }), h('text', { x: dx(v), y: base + 18, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, ax.decimals))); }),
+          opts.axisLabel ? h('text', { x: DW - R, y: DH - 4, textAnchor: 'end', fill: INK.accent, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, opts.axisLabel) : null
         );
       };
 
@@ -2953,7 +2982,7 @@ window.StemLab = window.StemLab || {
             if (part) { var px = 130 + Math.min(full, 20) * (symR * 2 + 4); icons.push(h('path', { key: 'half', d: 'M ' + px + ' ' + (y - symR) + ' A ' + symR + ' ' + symR + ' 0 0 0 ' + px + ' ' + (y + symR) + ' Z', fill: dpRich ? 'url(#dp-dot-pic)' : INK.fill })); }
             return h('g', { key: 'row' + k }, h('text', { x: 118, y: y + 4, textAnchor: 'end', fill: INK.text, style: { fontSize: '12px' } }, c.label), icons);
           }),
-          h('text', { x: 12, y: PH - 8, fill: INK.muted, style: { fontSize: '11px' } }, fillT(t('stem.dataplot.picto_key', 'Key: each ● = {u}; half a symbol = {h}'), { u: unit, h: fmtNum(unit / 2, 2) })));
+          h('text', { x: 12, y: PH - 8, fill: INK.muted, style: { fontSize: '0.75rem' } }, fillT(t('stem.dataplot.picto_key', 'Key: each ● = {u}; half a symbol = {h}'), { u: unit, h: fmtNum(unit / 2, 2) })));
       };
       var catBarSvg = function (cats, label, title) {
         var ax = niceAxis(0, Math.max.apply(null, cats.map(function (c) { return c.value; }).concat([1])), true), CH = 240, L = 40, B = 40, T = 26;
@@ -2964,7 +2993,7 @@ window.StemLab = window.StemLab || {
           dpDefs('cbar'),
           dpWell('cbar', L, T, W - L - 16, CH - T - B, 6),
           title ? h('text', { x: L, y: 16, fill: INK.text, style: { fontSize: '13px', fontWeight: 'bold' } }, title) : null,
-          ax.ticks.map(function (v, k) { return h('g', { key: 't' + k }, h('line', { x1: L, y1: cy(v), x2: W - 16, y2: cy(v), stroke: INK.grid, strokeWidth: 0.65, strokeDasharray: '3 3' }), h('text', { x: L - 6, y: cy(v) + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '11px' } }, fmtFixed(v, ax.decimals))); }),
+          ax.ticks.map(function (v, k) { return h('g', { key: 't' + k }, h('line', { x1: L, y1: cy(v), x2: W - 16, y2: cy(v), stroke: INK.grid, strokeWidth: 0.65, strokeDasharray: '3 3' }), h('text', { x: L - 6, y: cy(v) + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, ax.decimals))); }),
           cats.map(function (c, k) { var x = L + slot * k + slot * 0.2; return h('g', { key: 'b' + k }, h('rect', { x: x, y: cy(c.value), width: slot * 0.6, height: Math.max(1, cy(0) - cy(c.value)), fill: dpRich ? 'url(#dp-bar-cbar)' : INK.fill, rx: 3, filter: dpRich ? 'url(#dp-sh-cbar)' : undefined }), h('text', { x: x + slot * 0.3, y: CH - B + 16, textAnchor: 'middle', fill: INK.text, style: { fontSize: '12px' } }, c.label)); }),
           h('line', { x1: L, y1: cy(0), x2: W - 16, y2: cy(0), stroke: INK.axis, strokeWidth: 1.5 }),
           h('line', { x1: L, y1: T, x2: L, y2: cy(0), stroke: INK.axis, strokeWidth: 1.5 }));
@@ -2981,8 +3010,8 @@ window.StemLab = window.StemLab || {
         return h('svg', { role: 'img', 'aria-label': opts.label || t('stem.dataplot.quiz_scatter_label', 'Scatter plot for this question'), viewBox: '0 0 ' + MW + ' ' + MH, className: 'w-full rounded-xl border border-teal-200', style: { background: INK.bg, maxHeight: '320px' }, 'data-dataplot-quiz-chart': true },
           dpDefs('ms'),
           dpWell('ms', L, T, MW - L - R, MH - T - B, 6),
-          ay1.ticks.map(function (v, k) { return h('g', { key: 'y' + k }, h('line', { x1: L, y1: sy(v), x2: MW - R, y2: sy(v), stroke: INK.grid, strokeWidth: 0.65, strokeDasharray: '3 3' }), h('text', { x: L - 6, y: sy(v) + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '11px' } }, fmtFixed(v, ay1.decimals))); }),
-          ax1.ticks.map(function (v, k) { return h('text', { key: 'x' + k, x: sx(v), y: MH - B + 15, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '11px' } }, fmtFixed(v, ax1.decimals)); }),
+          ay1.ticks.map(function (v, k) { return h('g', { key: 'y' + k }, h('line', { x1: L, y1: sy(v), x2: MW - R, y2: sy(v), stroke: INK.grid, strokeWidth: 0.65, strokeDasharray: '3 3' }), h('text', { x: L - 6, y: sy(v) + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, ay1.decimals))); }),
+          ax1.ticks.map(function (v, k) { return h('text', { key: 'x' + k, x: sx(v), y: MH - B + 15, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, ax1.decimals)); }),
           h('line', { x1: L, y1: MH - B, x2: MW - R, y2: MH - B, stroke: INK.axis, strokeWidth: 1.5 }),
           h('line', { x1: L, y1: T, x2: L, y2: MH - B, stroke: INK.axis, strokeWidth: 1.5 }),
           opts.line && dpRich ? h('line', { x1: sx(ax1.min), y1: sy(opts.line.m * ax1.min + opts.line.b), x2: sx(ax1.max), y2: sy(opts.line.m * ax1.max + opts.line.b), stroke: INK.line, strokeWidth: 6.5, strokeOpacity: isDarkUI ? 0.24 : 0.16, strokeLinecap: 'round' }) : null,
@@ -2991,7 +3020,7 @@ window.StemLab = window.StemLab || {
             var hl = opts.highlight === i;
             return h('g', { key: 'p' + i },
               h('circle', { cx: sx(p.x), cy: sy(p.y), r: hl ? 8 : 5, fill: dpRich ? (hl ? 'url(#dp-bad-ms)' : 'url(#dp-dot-ms)') : (hl ? INK.bad : INK.fill), stroke: INK.bg, strokeWidth: 1.5, filter: dpRich ? (hl ? 'url(#dp-glow-bad-ms)' : 'url(#dp-sh-ms)') : undefined }),
-              opts.numbered ? h('text', { x: sx(p.x), y: sy(p.y) - 9, textAnchor: 'middle', fill: INK.text, style: { fontSize: '11px', fontWeight: 'bold' } }, String(i + 1)) : null);
+              opts.numbered ? h('text', { x: sx(p.x), y: sy(p.y) - 9, textAnchor: 'middle', fill: INK.text, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, String(i + 1)) : null);
           }));
       };
 
@@ -3081,14 +3110,44 @@ window.StemLab = window.StemLab || {
               h('button', { type: 'button', 'aria-pressed': clickMode === 'remove', style: chipStyle, onClick: function () { upd('clickMode', 'remove'); }, className: btnCls(clickMode === 'remove') }, t('stem.dataplot.click_remove', 'Removes the point clicked')))),
           h('div', {
             'data-dataplot-stage': chartType,
+            'data-allo-fs-stage': 'true',
+            'data-dataplot-stage-width': dpStageWidth,
+            ref: dpStageBindRef,
             style: {
+              position: 'relative',
               borderRadius: 14,
               padding: 8,
               backgroundColor: INK.bg,
-              border: '1px solid ' + (isContrast ? '#ffff00' : isDarkUI ? '#334155' : '#cbd5e1'),
+              border: '1px solid ' + (isContrast ? '#ffff00' : isDarkUI ? 'var(--allo-stem-border, #334155)' : 'var(--allo-stem-border, #cbd5e1)'),
               boxShadow: isContrast ? 'none' : (isDarkUI ? '0 6px 20px rgba(2,6,23,0.45)' : '0 4px 16px rgba(15,23,42,0.06)')
             }
           },
+            h('div', { style: { display: 'flex', justifyContent: 'flex-end', marginBottom: 6 } },
+              h('button', {
+                type: 'button',
+                'data-allo-fs-btn': 'true',
+                'data-dataplot-fs-btn': 'true',
+                'aria-pressed': 'false',
+                'data-fs-out': 'View chart fullscreen',
+                'data-fs-in': 'Exit fullscreen chart (Escape)',
+                style: {
+                  minHeight: 44,
+                  minWidth: 44,
+                  padding: '6px 12px',
+                  borderRadius: 10,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  backgroundColor: isContrast ? '#000000' : isDarkUI ? 'var(--allo-stem-card, #1e293b)' : 'var(--allo-stem-button-bg, #f1f5f9)',
+                  color: isContrast ? '#ffff00' : isDarkUI ? 'var(--allo-stem-ink, #e2e8f0)' : 'var(--allo-stem-ink, #0f172a)',
+                  border: isContrast ? '2px solid #ffff00' : '1px solid ' + (isDarkUI ? 'var(--allo-stem-border, #475569)' : 'var(--allo-stem-border, #cbd5e1)')
+                }
+              }, h('span', { 'aria-hidden': 'true' }, '⛶'), ' Fullscreen')
+            ),
             n === 0 && chartType !== 'scatter' && chartType !== 'line' && chartType !== 'bar'
               ? h('div', { className: 'py-6 px-4 text-center flex flex-col items-center gap-2' },
                   h('svg', { width: 52, height: 44, viewBox: '0 0 52 44', 'aria-hidden': 'true' },
@@ -3239,7 +3298,7 @@ window.StemLab = window.StemLab || {
               h('svg', { role: 'img', 'aria-label': fillT(t('stem.dataplot.residual_img_label_v2', 'Residual plot: {above} points above the model, {below} below. A random scatter around zero means the model fits; a curve or fan shape means it does not.'), { above: residuals.filter(function (r) { return r.r > 0; }).length, below: residuals.filter(function (r) { return r.r < 0; }).length }), viewBox: '0 0 ' + W + ' ' + rH, className: 'w-full rounded-lg border border-violet-200', style: { maxHeight: '150px', background: INK.bg } },
                 dpDefs('res1'),
                 dpWell('res1', PL, 8, W - PL - PR, rH - 18, 6),
-                rAx.ticks.map(function (v, k) { return h('text', { key: 'rt' + k, x: PL - 6, y: rToSY(v) + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '10px' } }, fmtFixed(v, rAx.decimals)); }),
+                rAx.ticks.map(function (v, k) { return h('text', { key: 'rt' + k, x: PL - 6, y: rToSY(v) + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, rAx.decimals)); }),
                 dpRich && h('line', { className: 'dp-mean-beacon', x1: PL, y1: rToSY(0), x2: W-PR, y2: rToSY(0), stroke: INK.axis, strokeWidth: 5, strokeOpacity: isDarkUI ? 0.2 : 0.14 }),
                 h('line', { className: dpRich ? 'dp-trend-dash' : undefined, x1: PL, y1: rToSY(0), x2: W-PR, y2: rToSY(0), stroke: INK.axis, strokeWidth: 1.4, strokeDasharray: '4 4' }),
                 residuals.map(function(r, i) { return h('circle', { key: 'rp'+i, cx: toSX(r.x), cy: rToSY(r.r), r: 4.2, fill: dpRich ? (r.r > 0 ? 'url(#dp-pos-res1)' : 'url(#dp-bad-res1)') : (r.r > 0 ? (isContrast ? '#80ff80' : dc('#047857')) : INK.bad), stroke: INK.bg, strokeWidth: 1.1, filter: dpRich ? 'url(#dp-sh-res1)' : undefined }); })),
@@ -3512,9 +3571,9 @@ window.StemLab = window.StemLab || {
             children: function (dx, base) {
               return [
                 h('line', { key: 'ml', x1: dx(sMed), y1: 10, x2: dx(sMed), y2: base, stroke: isContrast ? '#00ffff' : dc('#1d4ed8'), strokeWidth: 2.5 }),
-                h('text', { key: 'mt', x: dx(sMed), y: 10, textAnchor: dx(sMed) > W - 80 ? 'end' : 'start', fill: isContrast ? '#00ffff' : dc('#1d4ed8'), style: { fontSize: '11px', fontWeight: 'bold' } }, fillT(t('stem.dataplot.median_eq', 'median {v}'), { v: fmtNum(sMed, 2) })),
+                h('text', { key: 'mt', x: dx(sMed), y: 10, textAnchor: dx(sMed) > W - 80 ? 'end' : 'start', fill: isContrast ? '#00ffff' : dc('#1d4ed8'), style: { fontSize: '0.75rem', fontWeight: 'bold' } }, fillT(t('stem.dataplot.median_eq', 'median {v}'), { v: fmtNum(sMed, 2) })),
                 h('path', { key: 'mean', d: 'M ' + dx(sMean) + ' ' + (base + 3) + ' l -7 12 l 14 0 Z', fill: isContrast ? '#ff8080' : dc('#b91c1c') }),
-                h('text', { key: 'mtx', x: dx(sMean), y: 26, textAnchor: dx(sMean) > W - 80 ? 'end' : 'start', fill: isContrast ? '#ff8080' : dc('#b91c1c'), style: { fontSize: '11px', fontWeight: 'bold' } }, fillT(t('stem.dataplot.mean_eq', 'mean {v}'), { v: fmtNum(sMean, 2) }))
+                h('text', { key: 'mtx', x: dx(sMean), y: 26, textAnchor: dx(sMean) > W - 80 ? 'end' : 'start', fill: isContrast ? '#ff8080' : dc('#b91c1c'), style: { fontSize: '0.75rem', fontWeight: 'bold' } }, fillT(t('stem.dataplot.mean_eq', 'mean {v}'), { v: fmtNum(sMean, 2) }))
               ];
             } }),
           h('label', { className: 'block text-xs font-bold text-slate-800 mt-2' }, t('stem.dataplot.shift_slider', 'Move the red value (dollars)'),
@@ -3760,7 +3819,7 @@ window.StemLab = window.StemLab || {
               dotsRow(groupA, 70, colA, 'dp-cmpa-cmp'), boxRow(sA, 94, colA),
               dotsRow(groupB, 160, colB, 'dp-cmpb-cmp'), boxRow(sB, 184, colB),
               h('line', { x1: L, y1: 214, x2: CW - R, y2: 214, stroke: INK.axis, strokeWidth: 1.5 }),
-              ax.ticks.map(function (v, k) { return h('g', { key: 't' + k }, h('line', { x1: cx(v), y1: 214, x2: cx(v), y2: 219, stroke: INK.axis }), h('text', { x: cx(v), y: 233, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '11px' } }, fmtFixed(v, ax.decimals))); })),
+              ax.ticks.map(function (v, k) { return h('g', { key: 't' + k }, h('line', { x1: cx(v), y1: 214, x2: cx(v), y2: 219, stroke: INK.axis }), h('text', { x: cx(v), y: 233, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, ax.decimals))); })),
             h('section', { className: 'bg-amber-50 rounded-xl p-3 border border-amber-400 text-slate-900', 'data-dataplot-cmp-predict': true },
               h('h4', { className: 'text-sm font-bold text-amber-900 mb-1' }, t('stem.dataplot.cmp_pred_title', 'Predict from the picture')),
               [['predCentre', t('stem.dataplot.cmp_pred_centre', 'Which group has the larger centre (typical value)?')], ['predSpread', t('stem.dataplot.cmp_pred_spread', 'Which group is more spread out (wider middle half)?')]].map(function (q) {
@@ -3881,7 +3940,7 @@ window.StemLab = window.StemLab || {
           h('svg', { role: 'img', 'aria-label': desc, viewBox: '0 0 ' + W + ' ' + BH, className: 'w-full rounded-xl border border-teal-200', style: { background: INK.bg, maxHeight: '190px' }, 'data-dataplot-box-quiz': true },
             dpDefs('bq'),
             dpWell('bq', L, 38, W - L - R, 78, 6),
-            lab.map(function (l, i) { return h('text', { key: l[0], x: bx(l[1]), y: i % 2 ? 34 : 16, textAnchor: i === 0 ? 'start' : i === 4 ? 'end' : 'middle', fill: INK.text, style: { fontSize: '11px', fontWeight: 'bold' } }, fillT(l[2], { v: fmtNum(l[1], 2) })); }),
+            lab.map(function (l, i) { return h('text', { key: l[0], x: bx(l[1]), y: i % 2 ? 34 : 16, textAnchor: i === 0 ? 'start' : i === 4 ? 'end' : 'middle', fill: INK.text, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, fillT(l[2], { v: fmtNum(l[1], 2) })); }),
             h('line', { x1: bx(s.min), y1: 76, x2: bx(s.q1), y2: 76, stroke: INK.axis, strokeWidth: 2, strokeLinecap: 'round' }),
             h('line', { x1: bx(s.q3), y1: 76, x2: bx(s.max), y2: 76, stroke: INK.axis, strokeWidth: 2, strokeLinecap: 'round' }),
             h('line', { x1: bx(s.min), y1: 62, x2: bx(s.min), y2: 90, stroke: INK.axis, strokeWidth: 2, strokeLinecap: 'round' }),
@@ -3890,7 +3949,7 @@ window.StemLab = window.StemLab || {
             dpRich && h('line', { x1: bx(s.med), y1: 52, x2: bx(s.med), y2: 100, stroke: INK.bad, strokeWidth: 7, strokeOpacity: isDarkUI ? 0.25 : 0.18, strokeLinecap: 'round' }),
             h('line', { x1: bx(s.med), y1: 52, x2: bx(s.med), y2: 100, stroke: INK.bad, strokeWidth: 3.2, strokeLinecap: 'round' }),
             h('line', { x1: L, y1: 118, x2: W - R, y2: 118, stroke: INK.axis, strokeWidth: 1.5 }),
-            ax.ticks.map(function (v, k) { return h('g', { key: 't' + k }, h('line', { x1: bx(v), y1: 118, x2: bx(v), y2: 123, stroke: INK.axis }), h('text', { x: bx(v), y: 137, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '11px' } }, fmtFixed(v, ax.decimals))); })));
+            ax.ticks.map(function (v, k) { return h('g', { key: 't' + k }, h('line', { x1: bx(v), y1: 118, x2: bx(v), y2: 123, stroke: INK.axis }), h('text', { x: bx(v), y: 137, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, ax.decimals))); })));
       };
       var renderQuizChart = function (q) {
         var c = q.chart || {};
@@ -4198,8 +4257,8 @@ window.StemLab = window.StemLab || {
             onPointerMove: onMove, onPointerUp: endDrag, onPointerCancel: endDrag, onPointerLeave: endDrag },
             dpDefs('fit', h('clipPath', { id: 'dp-fit-clip' }, h('rect', { x: PL, y: PT, width: W - PL - PR, height: FH - PT - PB }))),
             dpWell('fit', PL, PT, W - PL - PR, FH - PT - PB, 6),
-            fAxY.ticks.map(function (v, k) { return h('g', { key: 'y' + k }, h('line', { x1: PL, y1: fsy(v), x2: W - PR, y2: fsy(v), stroke: INK.grid, strokeWidth: 0.65, strokeDasharray: '3 3' }), h('text', { x: PL - 6, y: fsy(v) + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '11px' } }, fmtFixed(v, fAxY.decimals))); }),
-            fAxX.ticks.map(function (v, k) { return h('text', { key: 'x' + k, x: fsx(v), y: FH - PB + 15, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '11px' } }, fmtFixed(v, fAxX.decimals)); }),
+            fAxY.ticks.map(function (v, k) { return h('g', { key: 'y' + k }, h('line', { x1: PL, y1: fsy(v), x2: W - PR, y2: fsy(v), stroke: INK.grid, strokeWidth: 0.65, strokeDasharray: '3 3' }), h('text', { x: PL - 6, y: fsy(v) + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, fAxY.decimals))); }),
+            fAxX.ticks.map(function (v, k) { return h('text', { key: 'x' + k, x: fsx(v), y: FH - PB + 15, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, fAxX.decimals)); }),
             h('line', { x1: PL, y1: FH - PB, x2: W - PR, y2: FH - PB, stroke: INK.axis, strokeWidth: 1.5 }),
             h('line', { x1: PL, y1: PT, x2: PL, y2: FH - PB, stroke: INK.axis, strokeWidth: 1.5 }),
             h('text', { x: (PL + W - PR) / 2, y: FH - 8, textAnchor: 'middle', fill: INK.accent, style: { fontSize: '12px', fontWeight: 'bold' } }, fitAx[0]),
@@ -4267,12 +4326,12 @@ window.StemLab = window.StemLab || {
         return h('svg', { role: 'img', 'aria-label': label, viewBox: '0 0 ' + W + ' ' + RH, className: 'w-full rounded-xl border border-violet-300', style: { background: INK.bg, maxHeight: '220px' }, 'data-dataplot-resid-svg': true },
           dpDefs('res2'),
           dpWell('res2', PL, 10, W - PL - PR, RH - 40, 6),
-          ar.ticks.map(function (v, k) { return h('text', { key: 'r' + k, x: PL - 6, y: sy(v) + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '10px' } }, fmtFixed(v, ar.decimals)); }),
-          ax1.ticks.map(function (v, k) { return h('text', { key: 'x' + k, x: sx(v), y: RH - 14, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '10px' } }, fmtFixed(v, ax1.decimals)); }),
+          ar.ticks.map(function (v, k) { return h('text', { key: 'r' + k, x: PL - 6, y: sy(v) + 4, textAnchor: 'end', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, ar.decimals)); }),
+          ax1.ticks.map(function (v, k) { return h('text', { key: 'x' + k, x: sx(v), y: RH - 14, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, ax1.decimals)); }),
           dpRich && h('line', { className: 'dp-mean-beacon', x1: PL, y1: sy(0), x2: W - PR, y2: sy(0), stroke: INK.axis, strokeWidth: 5, strokeOpacity: isDarkUI ? 0.2 : 0.14 }),
           h('line', { className: dpRich ? 'dp-trend-dash' : undefined, x1: PL, y1: sy(0), x2: W - PR, y2: sy(0), stroke: INK.axis, strokeWidth: 1.5, strokeDasharray: '5 4' }),
           h('line', { x1: PL, y1: 10, x2: PL, y2: RH - 30, stroke: INK.axis, strokeWidth: 1 }),
-          h('text', { x: 12, y: (RH - 20) / 2, textAnchor: 'middle', fill: INK.accent, style: { fontSize: '11px', fontWeight: 'bold' }, transform: 'rotate(-90,12,' + ((RH - 20) / 2) + ')' }, t('stem.dataplot.residual_word', 'Residual')),
+          h('text', { x: 12, y: (RH - 20) / 2, textAnchor: 'middle', fill: INK.accent, style: { fontSize: '0.75rem', fontWeight: 'bold' }, transform: 'rotate(-90,12,' + ((RH - 20) / 2) + ')' }, t('stem.dataplot.residual_word', 'Residual')),
           res.map(function (r, i) { return h('circle', { key: 'c' + i, cx: sx(r.x), cy: sy(r.r), r: 4.5, fill: dpRich ? (r.r >= 0 ? 'url(#dp-pos-res2)' : 'url(#dp-bad-res2)') : (r.r >= 0 ? (isContrast ? '#80ff80' : dc('#047857')) : INK.bad), stroke: INK.bg, strokeWidth: 1, filter: dpRich ? 'url(#dp-sh-res2)' : undefined }); }));
       };
       var residDescribe = function (pts, line) {
@@ -4589,10 +4648,10 @@ window.StemLab = window.StemLab || {
           dpWell('pop', L, 8, W - L - R, HH - B - 8, 6),
           bins.map(function (c, i) { var bh = c / mx * (HH - B - 14); return h('rect', { key: i, x: L + i * bw + 0.5, y: HH - B - bh, width: Math.max(1, bw - 1), height: bh, fill: dpRich ? 'url(#dp-bar-pop)' : INK.fill, fillOpacity: dpRich ? 1 : 0.85, rx: 1.5 }); }),
           h('line', { x1: L, y1: HH - B, x2: W - R, y2: HH - B, stroke: INK.axis, strokeWidth: 1.5 }),
-          spAx.ticks.map(function (v, k) { return h('text', { key: 't' + k, x: hx(v), y: HH - B + 15, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '11px' } }, fmtFixed(v, spAx.decimals)); }),
+          spAx.ticks.map(function (v, k) { return h('text', { key: 't' + k, x: hx(v), y: HH - B + 15, textAnchor: 'middle', fill: INK.muted, style: { fontSize: '0.75rem' } }, fmtFixed(v, spAx.decimals)); }),
           dpRich && h('line', { x1: hx(spMu), y1: 8, x2: hx(spMu), y2: HH - B, stroke: INK.line, strokeWidth: 6, strokeOpacity: isDarkUI ? 0.24 : 0.16 }),
           h('line', { x1: hx(spMu), y1: 8, x2: hx(spMu), y2: HH - B, stroke: INK.line, strokeWidth: 2, strokeDasharray: '5 3' }),
-          h('text', { x: hx(spMu) + 4, y: 16, fill: INK.text, style: { fontSize: '11px', fontWeight: 'bold' } }, 'μ = ' + fmtNum(spMu, 2)));
+          h('text', { x: hx(spMu) + 4, y: 16, fill: INK.text, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, 'μ = ' + fmtNum(spMu, 2)));
       };
       // Stage C perf: up to 5 x 400 dots. Memoised on the draws, palette, theme and language.
       var spDistKey = [activeTab === 'samples' ? 1 : 0, spPop, spSeed, spDrawSig, spSizes.length, INK.fill, INK.line, INK.bg, onHostInk,
@@ -5275,7 +5334,7 @@ window.StemLab = window.StemLab || {
         : t('stem.dataplot.tip_default', '💡 Try the histogram with the normal curve, or the Statistics tab to predict the shape first.');
 
       return h('div', { className: 'max-w-4xl mx-auto space-y-3', onKeyDown: handleKey, 'data-dataplot-level': level, 'data-dataplot-root': true, 'data-dp-theme': isDarkUI ? 'dark' : undefined,
-          style: isContrast ? { backgroundColor: '#000000', color: '#ffffff', borderRadius: 14, padding: 10 } : isDarkUI ? { background: '#0f172a', color: '#e2e8f0', colorScheme: 'dark', borderRadius: 14, padding: 10 } : undefined },
+          style: isContrast ? { backgroundColor: '#000000', color: '#ffffff', borderRadius: 14, padding: 10 } : isDarkUI ? { background: 'var(--allo-stem-surface, #0f172a)', color: 'var(--allo-stem-ink, #e2e8f0)', colorScheme: 'dark', borderRadius: 14, padding: 10 } : undefined },
         isDarkUI && h('style', null, dataPlotDarkCss()),
         // ── Hero Workbench Header ──
         h('section', {

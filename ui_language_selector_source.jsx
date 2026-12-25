@@ -36,6 +36,12 @@ const _UI_LANGUAGE_SELECTOR_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-ui-language-selector="true"],
+  div.fixed:has(> [data-ui-language-selector="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-ui-language-selector="true"]:is([class*="bg-"]),
   [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-ui-language-selector="true"] :where(div,section,span,p,label)[class*="bg-"]:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]) {

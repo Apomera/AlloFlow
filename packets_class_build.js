@@ -8,6 +8,93 @@
   // Opening a class, reviewing returns and making math or passage lessons need
   // none of the large English dictionaries. Load each once on first use.
   const scripts = new Map();
+  const optionalScripts = new Map();
+  function loadOptionalScript(src, checkFn) {
+    if (typeof checkFn === 'function' && checkFn()) return Promise.resolve(true);
+    if (!w.document) return Promise.resolve(false);
+    if (optionalScripts.has(src)) return optionalScripts.get(src);
+    const p = new Promise(resolve => {
+      try {
+        const tag = w.document.createElement('script');
+        tag.src = src;
+        tag.async = true;
+        const done = () => {
+          const ok = typeof checkFn === 'function' ? !!checkFn() : true;
+          if (!ok) optionalScripts.delete(src);
+          resolve(ok);
+        };
+        tag.onload = done;
+        tag.onerror = () => {
+          optionalScripts.delete(src);
+          tag.remove();
+          resolve(false);
+        };
+        (w.document.head || w.document.documentElement || w.document.body).appendChild(tag);
+      } catch (_) {
+        optionalScripts.delete(src);
+        resolve(false);
+      }
+    });
+    optionalScripts.set(src, p);
+    return p;
+  }
+  async function resolveMathReadAloudClips(isSecondary, input) {
+    const stores = [];
+    let voice = '';
+    const pushStore = st => {
+      if (!st || typeof st !== 'object' || !st.clips || typeof st.clips !== 'object') return;
+      stores.push(st);
+      if (!voice && typeof st.voice === 'string' && st.voice.trim()) voice = st.voice.trim();
+    };
+    if (input && input.readAloudClips) {
+      if (input.readAloudClips.clips) pushStore(input.readAloudClips);
+      else {
+        pushStore(input.readAloudClips[isSecondary ? 'math_secondary' : 'math_routines']);
+        pushStore(input.readAloudClips[isSecondary ? 'math_routines' : 'math_secondary']);
+      }
+    }
+    const primaryKey = isSecondary ? 'math_secondary' : 'math_routines';
+    const altKey = isSecondary ? 'math_routines' : 'math_secondary';
+    const primaryFile = isSecondary ? 'packets_read_aloud_math_secondary.js' : 'packets_read_aloud_math_routines.js';
+    const globalBank = () => w.AlloPacketReadAloudClips || null;
+    if (!stores.length && !(globalBank() && globalBank()[primaryKey]) && w.document) {
+      await loadOptionalScript(primaryFile, () => !!(globalBank() && globalBank()[primaryKey]));
+    }
+    const bank = globalBank();
+    if (bank) {
+      pushStore(bank[primaryKey]);
+      pushStore(bank[altKey]);
+    }
+    return { stores, voice };
+  }
+  function matchMathReadAloudClip(stores, item) {
+    if (!Array.isArray(stores) || !stores.length || !item) return '';
+    const clipKeyFn = loader && typeof loader.readAloudClipKey === 'function'
+      ? loader.readAloudClipKey
+      : s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().replace(/[.:]$/, '').trim();
+    const candidates = [];
+    const addCand = raw => {
+      const k = clipKeyFn(raw);
+      if (k && candidates.indexOf(k) < 0) candidates.push(k);
+      const stripped = k.replace(/\s*=\s*\?\s*$/, '').trim();
+      if (stripped && candidates.indexOf(stripped) < 0) candidates.push(stripped);
+      const unicodeMath = stripped.replace(/\s+-\s+/g, ' \u2212 ').replace(/\s+[xX*]\s+/g, ' \u00d7 ').replace(/\s+\/\s+/g, ' \u00f7 ');
+      if (unicodeMath && candidates.indexOf(unicodeMath) < 0) candidates.push(unicodeMath);
+    };
+    addCand(item.prompt);
+    addCand(item.word);
+    for (const st of stores) {
+      const clips = st && st.clips;
+      if (!clips) continue;
+      for (const c of candidates) {
+        const uri = Object.prototype.hasOwnProperty.call(clips, c) ? clips[c] : '';
+        if (typeof uri === 'string' && /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/]/i.test(uri)) {
+          return uri;
+        }
+      }
+    }
+    return '';
+  }
   function dictionaryFile(src, name) {
     if (w.AlloModules?.[name]) return Promise.resolve();
     if (scripts.has(name)) return scripts.get(name);
@@ -75,8 +162,196 @@
     if (!words.size) throw Error('Add the English words to practice.');
     return [...words];
   }
-  const isMathFocus = id => id === 'math_ccc' || id === 'math_rehearsal' || id === 'math_comp_practice' || id === 'missing_number';
+  const isMathFocus = id => id === 'math_ccc' || id === 'math_rehearsal' || id === 'math_comp_practice' || id === 'missing_number' || id === 'math_visual_routine' || id === 'math_secondary';
   const activityForFocus = id => id === 'math_comp_practice' ? 'math_computation' : id;
+  const matchesFocusActivity = (focus, act) => {
+    if (focus === 'math_comp_practice') return act === 'math_computation';
+    if (focus === 'math_secondary') return act === 'math_secondary' || act === 'math_sec_rational' || act === 'math_sec_algebra' || act === 'math_sec_geometry';
+    return act === focus;
+  };
+  function parseSecondaryOrVisualMathItems(value) {
+    const parts = [...String(value || '').matchAll(/[^;\n]+/g)].filter(m => m[0].trim());
+    if (!parts.length || parts.length > 40) return null;
+    const out = [];
+    for (let i = 0; i < parts.length; i++) {
+      const raw = parts[i][0].trim().replace(/^\d+[.)]\s+/, '');
+      if (!raw) continue;
+      // 1. Explicit "Prompt | ans: X" or "Prompt | =X" or "Prompt | steps: ... | ans: X"
+      if (raw.includes('|')) {
+        const segs = raw.split('|').map(s => s.trim()).filter(Boolean);
+        const prompt = segs[0] || '';
+        let ans = '', steps = '';
+        for (let j = 1; j < segs.length; j++) {
+          const s = segs[j];
+          if (/^ans\s*:/i.test(s)) ans = s.replace(/^ans\s*:/i, '').trim();
+          else if (/^=/.test(s)) ans = s.replace(/^=/, '').trim();
+          else if (/^steps?\s*:/i.test(s)) steps = s.replace(/^steps?\s*:/i, '').trim();
+          else if (!ans) ans = s;
+        }
+        if (!prompt || !ans) return null;
+        const strand = /slope|area|perimeter|volume|angle|median|mean|iqr|pythag|circle|coord|\(\s*-?\d+\s*,/i.test(prompt) ? 'geometry_data'
+          : /[a-z]\s*[=+\-\u2212<>]|solve|ratio|proportion|rate/i.test(prompt) ? 'proportions_algebra' : 'rational_ops';
+        out.push({ prompt, word: prompt, target: ans, hint: steps || '', strand });
+        continue;
+      }
+      // 2. One-step / two-step linear equations: 2x + 3 = 11, 3x - 7 = 14, x + 5 = 12, -2x + 4 = 10
+      const lin = /^(?:solve\s*:?\s*)?([-\u2212]?\d*)\s*([a-z])\s*(?:([+\-\u2212])\s*(\d+))?\s*=\s*([-\u2212]?\d+)$/i.exec(raw);
+      if (lin) {
+        const coefRaw = lin[1].replace(/\u2212/g, '-');
+        const a = coefRaw === '' ? 1 : (coefRaw === '-' ? -1 : Number(coefRaw));
+        const vName = lin[2];
+        const bSign = lin[3] === '-' || lin[3] === '\u2212' ? -1 : 1;
+        const b = lin[4] ? bSign * Number(lin[4]) : 0;
+        const c = Number(lin[5].replace(/\u2212/g, '-'));
+        if (!a || !Number.isFinite(c) || (c - b) % a !== 0) return null;
+        const sol = (c - b) / a;
+        const step1 = b !== 0 ? ((b > 0 ? 'Subtract ' + b : 'Add ' + Math.abs(b)) + ' on both sides -> ' + (a === 1 ? vName : a === -1 ? ('-' + vName) : (a + vName)) + ' = ' + (c - b)) : '';
+        const step2 = a !== 1 ? ('Divide both sides by ' + a + ' -> ' + vName + ' = ' + sol) : '';
+        out.push({
+          prompt: raw,
+          word: raw,
+          target: String(sol),
+          hint: [step1, step2].filter(Boolean).join('; '),
+          strand: 'proportions_algebra'
+        });
+        continue;
+      }
+      // 3. Decimal or fraction binary computation: 0.4 + 0.35, 1/2 + 1/4, -3/4 * 2/3
+      const decM = /^([-\u2212]?\d+(?:\.\d+)?)\s*([+\-\u2212\u00D7xX*\u00F7/])\s*\(?([-\u2212]?\d+(?:\.\d+)?)\)?$/.exec(raw);
+      if (decM) {
+        const a = Number(decM[1].replace(/\u2212/g, '-'));
+        const op = decM[2];
+        const b = Number(decM[3].replace(/\u2212/g, '-'));
+        if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+        if ((op === '/' || op === '\u00F7') && b === 0) return null;
+        const val = op === '+' ? a + b : (op === '-' || op === '\u2212') ? a - b : (op === '\u00D7' || op === 'x' || op === 'X' || op === '*') ? a * b : a / b;
+        if (!Number.isFinite(val)) return null;
+        const cleanVal = String(Math.round(val * 10000) / 10000);
+        out.push({ prompt: raw, word: raw, target: cleanVal, hint: 'Estimate the sign and place value, then compute step by step.', strand: 'rational_ops' });
+        continue;
+      }
+      const fracM = /^([-\u2212]?\d+)\s*\/\s*(\d+)\s*([+\-\u2212\u00D7xX*\u00F7])\s*([-\u2212]?\d+)\s*\/\s*(\d+)$/.exec(raw);
+      if (fracM) {
+        const n1 = Number(fracM[1].replace(/\u2212/g, '-')), d1 = Number(fracM[2]);
+        const op = fracM[3];
+        const n2 = Number(fracM[4].replace(/\u2212/g, '-')), d2 = Number(fracM[5]);
+        if (!d1 || !d2) return null;
+        let rn = 0, rd = 1;
+        if (op === '+') { rn = n1 * d2 + n2 * d1; rd = d1 * d2; }
+        else if (op === '-' || op === '\u2212') { rn = n1 * d2 - n2 * d1; rd = d1 * d2; }
+        else if (op === '\u00D7' || op === 'x' || op === 'X' || op === '*') { rn = n1 * n2; rd = d1 * d2; }
+        else { if (!n2) return null; rn = n1 * d2; rd = d1 * n2; }
+        if (rd < 0) { rn = -rn; rd = -rd; }
+        const gcd = (x, y) => { x = Math.abs(x); y = Math.abs(y); while (y) { const t = y; y = x % y; x = t; } return x || 1; };
+        const g = gcd(rn, rd);
+        const ansStr = (rd / g) === 1 ? String(rn / g) : ((rn / g) + '/' + (rd / g));
+        out.push({ prompt: raw, word: raw, target: ansStr, hint: (op === '+' || op === '-' || op === '\u2212') ? 'Find a common denominator before combining numerators.' : 'Multiply numerators and denominators (invert the second fraction for division).', strand: 'rational_ops' });
+        continue;
+      }
+      return null;
+    }
+    return out.length ? out : null;
+  }
+  function renderClassMathItem(item, ctx) {
+    var el = ctx.el;
+    var expected = String(item.target || '').trim();
+    var locked = false;
+    var hintShown = false;
+    var misses = 0;
+    function normVal(raw) {
+      var s = String(raw == null ? '' : raw).replace(/\u2212/g, '-').replace(/^\s*[a-z]\s*=\s*/i, '').replace(/\s+/g, '').trim();
+      var fm = /^(-?\d+)\/(-?\d+)$/.exec(s);
+      if (fm && Number(fm[2]) !== 0) return Number(fm[1]) / Number(fm[2]);
+      if (/^-?\d+(?:\.\d+)?$/.test(s)) return Number(s);
+      return NaN;
+    }
+    function isEquivalent(actual, target) {
+      var a = String(actual || '').replace(/\u2212/g, '-').trim().toLowerCase();
+      var t = String(target || '').replace(/\u2212/g, '-').trim().toLowerCase();
+      if (!a) return false;
+      if (a === t) return true;
+      var na = normVal(a), nt = normVal(t);
+      return isFinite(na) && isFinite(nt) && Math.abs(na - nt) < 1e-6;
+    }
+    var wrap = el('div', { class: 'cm-math-wrap' });
+    var topRow = el('div', { class: 'cm-math-top' });
+    topRow.appendChild(el('span', { class: 'cm-math-badge', text: item.badge || 'Math Practice' }));
+    if (item.audioKey && typeof ctx.play === 'function') {
+      topRow.appendChild(el('button', { type: 'button', class: 'btn btn-small', text: 'Hear it', on: { click: function () { ctx.play(item.audioKey); } } }));
+    }
+    wrap.appendChild(topRow);
+    wrap.appendChild(el('p', { class: 'cm-math-prompt', text: item.prompt || item.word || '' }));
+    var modelBox = null;
+    if (item.hint || item.workedModel) {
+      modelBox = el('p', { class: 'cm-math-hint', text: (item.workedModel ? ('Worked model: ' + item.workedModel + ' ') : '') + (item.hint ? ('Step cue: ' + item.hint) : '') });
+      modelBox.hidden = !item.showModelFirst;
+      if (item.showModelFirst && typeof ctx.support === 'function') ctx.support('workedexample');
+      var cueBtn = el('button', {
+        type: 'button', class: 'btn btn-small',
+        text: modelBox.hidden ? 'Show step cue' : 'Hide step cue',
+        on: {
+          click: function () {
+            modelBox.hidden = !modelBox.hidden;
+            cueBtn.textContent = modelBox.hidden ? 'Show step cue' : 'Hide step cue';
+            if (!modelBox.hidden && !hintShown) {
+              hintShown = true;
+              if (typeof ctx.support === 'function') ctx.support('math_hint');
+            }
+          }
+        }
+      });
+      wrap.appendChild(cueBtn);
+      wrap.appendChild(modelBox);
+    }
+    var inp = el('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Your answer' });
+    var pad = el('div', { class: 'cm-math-pad', role: 'group', 'aria-label': 'Math symbols' });
+    ['\u2212', '/', '.'].forEach(function (sym) {
+      pad.appendChild(el('button', {
+        type: 'button', class: 'btn btn-small', text: sym,
+        on: { click: function () { if (locked) return; inp.value += sym; inp.focus(); } }
+      }));
+    });
+    var submitBtn = el('button', {
+      type: 'button', class: 'btn primary', text: 'Check answer',
+      on: {
+        click: function () {
+          if (locked || ctx.isDone()) return;
+          var val = String(inp.value || '').trim();
+          if (!val) { inp.focus(); return; }
+          var ok = isEquivalent(val, expected);
+          if (!ok) {
+            misses += 1;
+            if (misses >= 2 && item.enableRescue && typeof ctx.support === 'function') {
+              ctx.support('step_down_rescue');
+              if (modelBox) modelBox.hidden = false;
+            }
+          }
+          var outcome = ctx.answer(val, ok, {
+            correctText: 'Correct. Nice work.',
+            retryText: item.hint ? ('Not quite. Step cue: ' + item.hint) : 'Not quite. Check your steps and try again.',
+            missedText: 'The answer is ' + expected + (item.hint ? (' (' + item.hint + ')') : '.')
+          });
+          if (outcome === 'correct' || outcome === 'recorded') {
+            locked = true;
+            inp.disabled = true;
+            submitBtn.disabled = true;
+          } else {
+            inp.focus();
+            inp.select();
+          }
+        }
+      }
+    });
+    inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); submitBtn.click(); } });
+    wrap.appendChild(inp);
+    wrap.appendChild(pad);
+    wrap.appendChild(submitBtn);
+    ctx.root.appendChild(wrap);
+    return {
+      stop: function (lock) { if (lock !== false) { locked = true; inp.disabled = true; submitBtn.disabled = true; } },
+      reveal: function () { locked = true; inp.disabled = true; submitBtn.disabled = true; inp.value = expected; }
+    };
+  }
   function parseMissingNumberItems(value) {
     const parts = [...String(value || '').matchAll(/[^,;\n]+/g)].filter(m => m[0].trim());
     if (!parts.length || parts.length > 40) throw Error('Enter 1 to 40 equations, for example __ + 8 = 14, 15 - __ = 9.');
@@ -136,7 +411,18 @@
     return out.length ? out : null;
   }
   // Use the same parsers before the teacher waits for audio and during generation.
-  function inspect(kind, value, requireFour = false) {
+  function inspect(kind, value, requireFour = false, manipActivity = '') {
+    if (kind === 'manip') {
+      const m = w.AlloPacketManipulatives;
+      if (!m || typeof m.parseItemsText !== 'function') throw Error('Visual math manipulatives builder is not ready on this page.');
+      const act = manipActivity || 'manip_fraction_bars';
+      const parsed = m.parseItemsText(act, value);
+      const items = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.items) ? parsed.items : []);
+      const errors = parsed && Array.isArray(parsed.errors) ? parsed.errors : [];
+      if (errors.length) throw Error(errors[0]);
+      if (!items.length) throw Error('Enter 1 to 20 visual math problems, or choose a starter set above.');
+      return { count: items.length, items, activity: act };
+    }
     if (kind === 'facts') {
       if (/(?:_{2,}|\?\s*[+\-\u2212\u00D7xX*\u00F7/=])/.test(String(value || ''))) {
         const missingItems = parseMissingNumberItems(value);
@@ -147,6 +433,8 @@
       catch (e) {
         const wide = parseWideComputationItems(value);
         if (wide) return { count: wide.length, facts: wide, wideComputation: true };
+        const sec = parseSecondaryOrVisualMathItems(value);
+        if (sec) return { count: sec.length, facts: sec, secondaryItems: sec };
         const n = /^Fact (\d+):/.exec(e.message);
         const part = n && [...value.matchAll(/[^,;\n]+/g)].filter(m => m[0].trim())[Number(n[1]) - 1];
         if (part) { e.start = part.index; e.end = part.index + part[0].length; }
@@ -273,7 +561,86 @@
         return loader.buildHtml(saved, Object.assign({}, opts, { assignedPractice: true, homeLanguages, stationBilingual: options.stationBilingual }));
       }
     });
-    if (id === 'math_ccc' || id === 'math_rehearsal') {
+    if (kit.isManipFocus && kit.isManipFocus(id)) {
+      const m = w.AlloPacketManipulatives;
+      if (!m || typeof m.buildManipulativePacket !== 'function') throw Error('Visual math manipulatives builder is not ready on this page.');
+      let parsed;
+      try {
+        parsed = inspect('manip', input.manip, false, id);
+      } catch (manipErr) {
+        // In a mixed-manipulative differentiated class, the shared text box may hold items for another manipulative.
+        // If it parses cleanly for a different manip_* activity, fall back to the built-in starter set for this group.
+        const otherManips = ['manip_base_ten', 'manip_fraction_bars', 'manip_number_line', 'manip_balance_scale', 'manip_clock', 'manip_area_model'].filter(x => x !== id);
+        const belongsToOther = typeof m.parseItemsText === 'function' && otherManips.some(otherAct => {
+          try {
+            const pOther = m.parseItemsText(otherAct, input.manip);
+            const arr = Array.isArray(pOther) ? pOther : (pOther && Array.isArray(pOther.items) ? pOther.items : []);
+            return arr.length > 0;
+          } catch (_) { return false; }
+        });
+        const starter = belongsToOther && typeof m.defaultStarterFor === 'function' ? m.defaultStarterFor(id) : null;
+        if (starter && Array.isArray(starter.items) && starter.items.length) {
+          parsed = { count: starter.items.length, items: starter.items, activity: id };
+          notes.push('Used the built-in starter set for ' + (kit.focus[id] || id) + ' because the shared list held items for another visual manipulative.');
+        } else {
+          throw manipErr;
+        }
+      }
+      const overrideLabel = input && ['after', 'always', 'never'].includes(input.manipLabelMode) ? input.manipLabelMode : '';
+      const labelMode = overrideLabel || (level === 'guided' ? 'always' : level === 'all' ? 'never' : 'after');
+      const chosen = parsed.items.slice(0, Math.min(20, p.count));
+      const extraManips = Array.isArray(input.extraActivities)
+        ? [...new Set(input.extraActivities.filter(a => a !== id && kit.isManipFocus && kit.isManipFocus(a)))]
+        : [];
+      const manipTitle = extraManips.length
+        ? [kit.focus[id] || id].concat(extraManips.map(a => kit.focus[a] || a)).join(' + ')
+        : (kit.focus[id] || 'Visual Math Manipulatives');
+      const lesson = m.lessonFromManipulatives({
+        loader,
+        activity: id,
+        mode: 'practice',
+        title: manipTitle,
+        items: chosen,
+        fractionLabelMode: labelMode,
+        manipLabelMode: labelMode,
+        homeLanguages
+      });
+      if (extraManips.length) {
+        const blocks = (Array.isArray(lesson.blocks) ? lesson.blocks : []).slice();
+        const actTitles = Object.assign({}, lesson.activityTitles || {});
+        actTitles[id] = (m.ACTIVITIES && m.ACTIVITIES[id] && m.ACTIVITIES[id].title) || kit.focus[id] || id;
+        extraManips.forEach((extraId, idx) => {
+          const st = typeof m.defaultStarterFor === 'function' ? m.defaultStarterFor(extraId) : null;
+          if (!st || !Array.isArray(st.items) || !st.items.length) return;
+          const extraLesson = m.lessonFromManipulatives({
+            loader,
+            activity: extraId,
+            mode: 'practice',
+            title: kit.focus[extraId] || extraId,
+            items: st.items.slice(0, Math.min(20, p.count)),
+            fractionLabelMode: labelMode,
+            manipLabelMode: labelMode,
+            homeLanguages
+          });
+          if (extraLesson && Array.isArray(extraLesson.blocks) && extraLesson.blocks[0]) {
+            const blk = Object.assign({}, extraLesson.blocks[0], { id: 'b' + (idx + 2) });
+            blocks.push(blk);
+            actTitles[extraId] = (m.ACTIVITIES && m.ACTIVITIES[extraId] && m.ACTIVITIES[extraId].title) || kit.focus[extraId] || extraId;
+          }
+        });
+        lesson.blocks = blocks;
+        lesson.activityTitles = actTitles;
+        lesson.fractionLabelMode = labelMode;
+        lesson.manipLabelMode = labelMode;
+      }
+      sample = chosen.slice(0, 4).map(it => it.prompt || it.equation || it.word || String(it.target || '')).filter(Boolean).join(' · ');
+      packet = m.buildManipulativePacket({
+        ...options,
+        lesson,
+        fractionLabelMode: labelMode,
+        manipLabelMode: labelMode
+      });
+    } else if (id === 'math_ccc' || id === 'math_rehearsal') {
       const math = w.AlloPacketMathPractice;
       const parsed = inspect('facts', input.facts);
       if (parsed.missingItems) throw Error('Switch to "Solve missing-number & algebra equations" for equations with blanks (__), or enter standard math facts like 7 + 5.');
@@ -290,11 +657,18 @@
       const preparedItems = parsed.facts.slice(0, p.count).map((f, idx) => {
         const prep = compAdapter.prepare(f);
         if (!prep || !prep.item) throw Error('Check math item ' + (idx + 1) + ': ' + ((prep && prep.missing && prep.missing.join(', ')) || 'invalid problem'));
-        return Object.assign({ id: 'math_computation-' + idx, target: prep.item.answer }, prep.item);
+        return Object.assign({
+          id: 'math_computation-' + idx,
+          prompt: prep.item.word + ' = ?',
+          target: String(prep.item.answer),
+          hint: 'Line up place values (or check signs first), estimate, and compute step by step.',
+          showModelFirst: level === 'guided',
+          badge: level === 'guided' ? 'Guided Computation' : (level === 'all' ? 'Challenge Computation' : 'Math Computation')
+        }, prep.item);
       });
       const revSeed = loader.sha256('math_comp_practice|' + preparedItems.map(i => i.word).join('|')).hex.slice(0, 10);
       const lesson = {
-        schemaVersion: 'alloflow-take-home-lesson/v2',
+        schema: loader.LESSON_SCHEMA,
         lessonId: packetId || ('math-comp-' + revSeed),
         revision: 'r' + revSeed,
         title: kit.focus[id] || 'Math Computation Practice',
@@ -304,7 +678,7 @@
         audio: {}
       };
       sample = preparedItems.map(i => i.word).join(', ');
-      packet = { html: options.loader.buildHtml(lesson, { assignedPractice: true, homeLanguages, stationBilingual: options.stationBilingual }) };
+      packet = { html: options.loader.buildHtml(lesson, { assignedPractice: true, homeLanguages, stationBilingual: options.stationBilingual, extraAdapters: { math_computation: { title: 'Math Computation', render: renderClassMathItem } } }) };
     } else if (id === 'missing_number') {
       const parsed = inspect('facts', input.facts);
       const mnAdapter = loader.CHECK_ADAPTERS && loader.CHECK_ADAPTERS.missing_number;
@@ -322,11 +696,18 @@
       const preparedItems = rawPairs.map((item, idx) => {
         const prep = mnAdapter.prepare(item);
         if (!prep || !prep.item) throw Error('Check equation ' + (idx + 1) + ': ' + ((prep && prep.missing && prep.missing.join(', ')) || 'invalid equation'));
-        return Object.assign({ id: 'missing_number-' + idx, target: prep.item.answer }, prep.item);
+        return Object.assign({
+          id: 'missing_number-' + idx,
+          prompt: prep.item.word,
+          target: String(prep.item.answer),
+          hint: 'Keep both sides equal: use the inverse operation and plug your answer back in to check.',
+          showModelFirst: level === 'guided',
+          badge: level === 'guided' ? 'Guided Equations' : (level === 'all' ? 'Mixed Equations' : 'Missing Number')
+        }, prep.item);
       });
       const revSeed = loader.sha256('missing_number|' + preparedItems.map(i => i.word).join('|')).hex.slice(0, 10);
       const lesson = {
-        schemaVersion: 'alloflow-take-home-lesson/v2',
+        schema: loader.LESSON_SCHEMA,
         lessonId: packetId || ('math-missing-' + revSeed),
         revision: 'r' + revSeed,
         title: kit.focus[id] || 'Missing-Number Practice',
@@ -336,7 +717,83 @@
         audio: {}
       };
       sample = preparedItems.map(i => i.word).join(', ');
-      packet = { html: options.loader.buildHtml(lesson, { assignedPractice: true, homeLanguages, stationBilingual: options.stationBilingual }) };
+      packet = { html: options.loader.buildHtml(lesson, { assignedPractice: true, homeLanguages, stationBilingual: options.stationBilingual, extraAdapters: { missing_number: { title: 'Missing Number', render: renderClassMathItem } } }) };
+    } else if (id === 'math_visual_routine' || id === 'math_secondary') {
+      const parsed = inspect('facts', input.facts);
+      const rawItems = parsed.secondaryItems
+        ? parsed.secondaryItems.slice(0, p.count)
+        : parsed.missingItems
+          ? parsed.missingItems.slice(0, p.count).map(it => ({
+              prompt: it.display, word: it.display, target: String(it.answer),
+              hint: 'Use the inverse operation to keep both sides balanced.',
+              strand: 'proportions_algebra'
+            }))
+          : parsed.facts.slice(0, p.count).map(f => {
+              const sym = f.op === 'add' ? '+' : f.op === 'sub' ? '\u2212' : f.op === 'mul' ? '\u00d7' : '\u00f7';
+              const ans = f.op === 'add' ? (f.a + f.b) : f.op === 'sub' ? (f.a - f.b) : f.op === 'mul' ? (f.a * f.b) : (f.a / f.b);
+              const expr = f.a + ' ' + sym + ' ' + f.b;
+              return {
+                prompt: expr + ' = ?', word: expr, target: String(ans),
+                hint: 'Break numbers into friendly parts or model on a visual chart, then check your answer.',
+                strand: 'rational_ops'
+              };
+            });
+      const isSecondary = id === 'math_secondary';
+      const primaryStrand = rawItems.some(it => it.strand === 'proportions_algebra') ? 'proportions_algebra'
+        : (rawItems.some(it => it.strand === 'geometry_data') ? 'geometry_data' : 'rational_ops');
+      const secActId = isSecondary
+        ? (primaryStrand === 'proportions_algebra' ? 'math_sec_algebra' : (primaryStrand === 'geometry_data' ? 'math_sec_geometry' : 'math_sec_rational'))
+        : 'math_visual_routine';
+      const trackLabel = isSecondary
+        ? (level === 'guided' ? 'Foundational Bridge' : (level === 'all' ? 'Stretch & Mastery' : 'Core Builder'))
+        : (level === 'guided' ? 'Guided Visual Model' : (level === 'all' ? 'Retrieval First' : 'Visual Practice'));
+      const preparedItems = rawItems.map((it, idx) => ({
+        id: secActId + '-' + (idx + 1),
+        word: it.word,
+        prompt: it.prompt,
+        target: it.target,
+        hint: it.hint || '',
+        workedModel: level === 'guided' ? (isSecondary ? 'Work step by step and check each line.' : 'Build or sketch the visual model first, then write the equation.') : '',
+        showModelFirst: level === 'guided',
+        enableRescue: isSecondary,
+        badge: trackLabel
+      }));
+      const clipBundle = await resolveMathReadAloudClips(isSecondary, input);
+      const lessonAudio = {};
+      let matchedClips = 0;
+      if (clipBundle && clipBundle.stores && clipBundle.stores.length) {
+        preparedItems.forEach((item, idx) => {
+          const uri = matchMathReadAloudClip(clipBundle.stores, item);
+          if (uri) {
+            const key = 'ra-' + (idx + 1);
+            item.audioKey = key;
+            lessonAudio[key] = uri;
+            matchedClips += 1;
+          }
+        });
+      }
+      const revSeed = loader.sha256(id + '|' + level + '|' + preparedItems.map(i => i.word).join('|')).hex.slice(0, 10);
+      const actTitle = isSecondary ? 'Grades 6\u201312 Interactive Math' : 'Visual Math Lesson';
+      const extraAdapters = {};
+      extraAdapters[secActId] = { title: actTitle, render: renderClassMathItem };
+      const lesson = {
+        schema: loader.LESSON_SCHEMA,
+        lessonId: packetId || ((isSecondary ? 'math-sec-' : 'math-vis-') + revSeed),
+        revision: 'r' + revSeed,
+        title: kit.focus[id] || actTitle,
+        mode: 'practice',
+        activityTitles: { [secActId]: actTitle },
+        blocks: [{ id: 'b1', activity: secActId, title: actTitle, items: preparedItems }],
+        audio: lessonAudio
+      };
+      const buildExtraOpts = { assignedPractice: true, homeLanguages, stationBilingual: options.stationBilingual, extraAdapters };
+      if (matchedClips > 0) {
+        buildExtraOpts.attributions = [
+          'Recordings of the Read aloud text: made ahead of time with ' + (clipBundle.voice || 'Vertex AI Kore, a machine voice') + '. No person has listened to each one.'
+        ];
+      }
+      sample = preparedItems.map(i => i.word).join(', ');
+      packet = { html: options.loader.buildHtml(lesson, buildExtraOpts) };
     } else if (id === 'read_along') {
       inspect('passage', input.passage);
       const read = w.AlloPacketReadAlong;
@@ -444,8 +901,7 @@
     }
     const expectedBlocks = (Array.isArray(input.extraActivities) && input.extraActivities.length && id !== 'vocab_meaning' && id !== 'read_along' && !isMathFocus(id))
       ? 1 + [...new Set(input.extraActivities.filter(a => a !== id))].length : 1;
-    const expectedAct = activityForFocus(id);
-    if (!packet.html || !saved || saved.blocks.length < 1 || saved.blocks.length > expectedBlocks || saved.blocks[0].activity !== expectedAct || !saved.blocks.every(b => b.items && b.items.length))
+    if (!packet.html || !saved || saved.blocks.length < 1 || saved.blocks.length > expectedBlocks || !matchesFocusActivity(id, saved.blocks[0].activity) || !saved.blocks.every(b => b.items && b.items.length))
       throw Error('These words could not make this activity. Change the words or choose another skill.');
     const items = saved.blocks.length === 1 ? saved.blocks[0].items : saved.blocks.flatMap(b => b.items);
     if (asked) {
@@ -496,6 +952,103 @@
     }
     return {bytes, rows, parts};
   }
+  async function classMathCompanionDocxAsync(variants, opts) {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const list = (Array.isArray(variants) ? variants : []).filter(v => {
+      const f = v && ((v.profile && v.profile.focus) || v.focus);
+      return f === 'math_visual_routine' || f === 'math_secondary';
+    });
+    if (!list.length) return [];
+    let docxMod = o.docx || w.AlloPacketDocx || null;
+    if (!docxMod && w.document) {
+      await loadOptionalScript('packets_docx.js', () => !!(w.AlloPacketDocx && (typeof w.AlloPacketDocx.buildVisualMathDocxAsync === 'function' || typeof w.AlloPacketDocx.buildVisualMathDocx === 'function')));
+      docxMod = w.AlloPacketDocx || null;
+    }
+    const zipLib = o.zip || w.AlloPacketZip || null;
+    if (!docxMod || !zipLib) return [];
+    const buildFn = typeof docxMod.buildVisualMathDocxAsync === 'function'
+      ? (model, bOpts) => docxMod.buildVisualMathDocxAsync(model, bOpts)
+      : typeof docxMod.buildVisualMathDocx === 'function'
+        ? (model, bOpts) => Promise.resolve(docxMod.buildVisualMathDocx(model, bOpts))
+        : null;
+    if (!buildFn) return [];
+    const out = [];
+    const usedNames = new Set();
+    for (let idx = 0; idx < list.length; idx++) {
+      const v = list[idx];
+      const p = (v && v.profile) || { focus: v.focus, difficulty: 'medium', language: 'en' };
+      const focus = p.focus || v.focus;
+      const isSecondary = focus === 'math_secondary';
+      const eff = levels && typeof levels.effective === 'function' ? levels.effective(focus, p.difficulty) : (p.difficulty || 'medium');
+      const focusName = (kit && kit.focus && kit.focus[focus]) || (isSecondary ? 'Grades 6\u201312 Interactive Math' : 'Visual Math Lesson');
+      const diffName = (kit && kit.difficulty && kit.difficulty[eff]) || '';
+      const block = v && v.ready && v.ready.lesson && Array.isArray(v.ready.lesson.blocks) ? v.ready.lesson.blocks[0] : null;
+      const rawItems = (block && Array.isArray(block.items) && block.items.length)
+        ? block.items
+        : (Array.isArray(v && v.items) ? v.items.map(s => (typeof s === 'string' ? { prompt: s, word: s, target: '' } : s)) : []);
+      if (!rawItems.length) continue;
+      const blockAct = block && block.activity ? String(block.activity) : '';
+      const defaultWs = blockAct === 'math_sec_algebra' ? 'equation_steps'
+        : blockAct === 'math_sec_geometry' ? 'coordinate_grid'
+          : blockAct === 'math_sec_rational' ? 'number_line'
+            : (isSecondary ? 'equation_steps' : 'box');
+      const docxItems = rawItems.map(it => {
+        const prompt = String(it.prompt || it.word || '').trim();
+        const itemWs = /slope|coord|area|perimeter|volume|angle|\(\s*-?\d+\s*,/i.test(prompt) ? 'coordinate_grid'
+          : /[a-z]\s*[=+\-\u2212<>]|solve|=/i.test(prompt) && !/=\s*\?$/.test(prompt) ? 'equation_steps'
+            : /-\d|\u2212\d|\d+\/\d+/.test(prompt) ? 'number_line'
+              : defaultWs;
+        return {
+          prompt,
+          answer: it.target != null ? String(it.target) : '',
+          hint: eff === 'guided' ? String(it.hint || '') : '',
+          workspaceType: itemWs
+        };
+      });
+      const workedExamples = eff === 'guided' && rawItems[0] && (rawItems[0].hint || rawItems[0].workedModel)
+        ? [{
+            label: 'Worked Model & Strategy Cue',
+            prompt: String(rawItems[0].prompt || rawItems[0].word || ''),
+            steps: [String(rawItems[0].workedModel || ''), String(rawItems[0].hint || '')].filter(Boolean),
+            answer: rawItems[0].target != null ? String(rawItems[0].target) : ''
+          }]
+        : [];
+      const slugBase = (isSecondary ? 'secondary-math' : 'visual-math') + (diffName ? ('-' + diffName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')) : '');
+      let fname = '00-' + slugBase + '-handout.docx';
+      if (usedNames.has(fname)) fname = '00-' + slugBase + '-' + (idx + 1) + '-handout.docx';
+      usedNames.add(fname);
+      const model = {
+        title: focusName + (diffName ? (' \u2014 ' + diffName) : ''),
+        subtitle: 'Companion Editable Worksheet (.docx) \u00b7 Offline \u00b7 Code names: ' + (Array.isArray(v.codes) && v.codes.length ? v.codes.join(', ') : 'Class group'),
+        directions: isSecondary
+          ? 'Show every step cleanly in the workspace and verify your final answer.'
+          : 'Build or sketch the visual model in the workspace, then write your final answer.',
+        workspaceType: defaultWs,
+        workedExamples,
+        items: docxItems,
+        bilingualLang: (p.language && p.language !== 'en') ? p.language : '',
+        answerKeyOn: true
+      };
+      const built = await buildFn(model, {
+        zip: zipLib,
+        filename: fname,
+        answerKeyOn: true,
+        mathTypography: true,
+        bilingualLang: (p.language && p.language !== 'en') ? p.language : ''
+      });
+      if (built && built.bytes) {
+        out.push({
+          name: fname,
+          filename: built.filename || fname,
+          bytes: built.bytes,
+          parts: built.parts || [built.bytes],
+          focus,
+          codes: Array.isArray(v.codes) ? v.codes.slice() : []
+        });
+      }
+    }
+    return out;
+  }
   async function archive(rows, progress, qrOpts, extraFiles) {
     const zip = w.AlloPacketZip.create();
     let pending = 0;
@@ -504,6 +1057,32 @@
         if (extra && extra.name && extra.data !== undefined && extra.data !== null) {
           zip.add(extra.name, extra.data);
         }
+      }
+    }
+    const wantMathDocx = (qrOpts && typeof qrOpts.includeMathDocx === 'boolean')
+      ? qrOpts.includeMathDocx
+      : !!(w.document && w.document.getElementById('math-docx-handout') && w.document.getElementById('math-docx-handout').checked);
+    if (wantMathDocx) {
+      const seenVariants = new Set();
+      const mathVariants = [];
+      for (const row of (Array.isArray(rows) ? rows : [])) {
+        const v = row && row.variant;
+        const f = v && v.profile && v.profile.focus;
+        if ((f === 'math_visual_routine' || f === 'math_secondary' || (kit && typeof kit.isManipFocus === 'function' && kit.isManipFocus(f))) && !seenVariants.has(v)) {
+          seenVariants.add(v);
+          mathVariants.push(v);
+        }
+      }
+      if (mathVariants.length) {
+        try {
+          const companionDocs = await classMathCompanionDocxAsync(mathVariants, {
+            zip: w.AlloPacketZip,
+            docx: qrOpts && qrOpts.docx
+          });
+          for (const doc of companionDocs) {
+            if (doc && doc.name && doc.bytes) zip.add(doc.name, doc.bytes);
+          }
+        } catch (_) {}
       }
     }
     for (const [i,row] of rows.entries()) {
@@ -603,6 +1182,54 @@
       lead: w0 => 'Together. Name what both sides must equal in "' + w0 + '" and check the missing number by substituting it back.',
       test: 'Your turn. Find each missing number and plug it back in to make sure both sides match.',
       fix: 'Watch for combining the two visible numbers instead of balancing both sides (relational "="). Model one parallel item on the Balance Scale.'
+    },
+    math_visual_routine: {
+      model: w0 => 'My turn. Build the visual model for "' + w0 + '" first, name what each part represents, and connect the model to the equation.',
+      lead: w0 => 'Together. Walk through each step of "' + w0 + '" using the visual model before covering the cue.',
+      test: 'Your turn. Solve each problem using the visual strategy, then check whether the answer makes sense.',
+      fix: 'Watch for jumping straight to a rule without checking the visual model. Re-open the step cue, model one parallel problem, and return after another item.'
+    },
+    math_secondary: {
+      model: w0 => 'My turn. Read "' + w0 + '", identify the structure (signed operation, inverse step, or formula), and show every intermediate line cleanly.',
+      lead: w0 => 'Together. Name the first step for "' + w0 + '" and check each line together before writing the final value.',
+      test: 'Your turn. Solve each Grades 6\u201312 math problem step by step and verify your final answer.',
+      fix: 'Watch for left-to-right order of operations, changing only one side of an equation, or forgetting to flip an inequality sign on negatives. Model one parallel step-down problem and check transfer.'
+    },
+    manip_base_ten: {
+      model: w0 => 'My turn. Look at "' + w0 + '". I build the hundreds flats, tens rods, and ones cubes, counting each place value cleanly from left to right.',
+      lead: w0 => 'Together. Build "' + w0 + '" with flats, rods, and cubes — trade 10 ones for 1 ten or 10 tens for 1 hundred whenever needed.',
+      test: 'Your turn. Build each target number with base-ten blocks and verify the total value before checking.',
+      fix: 'Watch for confusing tens rods with ones cubes or leaving 10+ blocks in one column when exact regrouping is requested. Model one trade (10 ones = 1 ten) slowly and count the regrouped total aloud.'
+    },
+    manip_fraction_bars: {
+      model: w0 => 'My turn. Look at "' + w0 + '". Both bars share the same whole length — I check how many equal pieces split the bar and compare the shaded lengths.',
+      lead: w0 => 'Together. Partition and shade "' + w0 + '" on the bar, naming each unit fraction piece aloud.',
+      test: 'Your turn. Build or compare each fraction visually on the bars before choosing your answer.',
+      fix: 'Watch for whole-number bias (thinking 1/6 > 1/3 because 6 > 3) or additive equivalence (adding 1 to top and bottom). Line up the two equal-length bars vertically so the shaded length difference is unmistakable.'
+    },
+    manip_number_line: {
+      model: w0 => 'My turn. Start at the anchor point for "' + w0 + '", plan friendly jumps (10s, 5s, 1s, or unit fractions), and count each interval hop rather than the tick marks.',
+      lead: w0 => 'Together. Make the first friendly jump on "' + w0 + '" and check where the marker lands.',
+      test: 'Your turn. Move the marker to each target on the number line using clear jumps, then verify.',
+      fix: 'Watch for counting the starting tick mark as "1" or hopping the wrong direction across 0 with negative numbers. Trace one jump arc aloud from start to landing point and verify sign/direction.'
+    },
+    manip_balance_scale: {
+      model: w0 => 'My turn. Read "' + w0 + '" as a level balance scale: whatever I add, remove, or divide on the left pan, I must do identically on the right pan to keep it balanced.',
+      lead: w0 => 'Together. Undo the constant term on both pans for "' + w0 + '" so only x-boxes remain on one side.',
+      test: 'Your turn. Keep the balance beam level on every move until one x-box is isolated, then plug your value back in to check.',
+      fix: 'Watch for changing only one pan or dividing before removing constant weights. Point to the tilted beam after an unbalanced step and narrate the matching inverse action on both pans.'
+    },
+    manip_clock: {
+      model: w0 => 'My turn. On "' + w0 + '", I check the shorter hour hand first (which hour it just passed) and then count by 5s and 1s around the dial for the longer minute hand.',
+      lead: w0 => 'Together. Set or read "' + w0 + '" by hopping to the friendly benchmark (:00, :15, :30, :45) first, then fine-tuning minutes.',
+      test: 'Your turn. Read or set each analog clock and verify both hands before submitting.',
+      fix: 'Watch for swapping the hour and minute hands or reading the next hour when the minute hand is past :45 (e.g., 2:55 read as 3:55). Trace the hour hand between the two numbers and check which hour it has already passed.'
+    },
+    manip_area_model: {
+      model: w0 => 'My turn. For "' + w0 + '", I split multi-digit factors into friendly tens and ones, find the area of each rectangle box, and add every partial product.',
+      lead: w0 => 'Together. Label the rows and columns for "' + w0 + '", fill each area box, and sum the parts.',
+      test: 'Your turn. Build each array or partial-product area box and double-check that every box is included in the final sum.',
+      fix: 'Watch for forgetting place-value zeros (e.g., 20 × 30 = 60 instead of 600) or omitting one of the four boxes in a 2×2 split. Touch each box left-to-right, top-to-bottom while writing the addition sentence.'
     }
   };
   const escHtml = v => String(v == null ? '' : v)
@@ -614,45 +1241,66 @@
   function classTeacherScriptData(variants, data) {
     const readyList = (Array.isArray(variants) ? variants : []).filter(v => v && v.ready && v.profile && Object.prototype.hasOwnProperty.call(LITERACY_FOCUS_SCRIPT, v.profile.focus));
     if (!readyList.length) return null;
-    const groups = readyList.map((v, idx) => {
+    const groups = [];
+    readyList.forEach((v) => {
       const p = v.profile;
       const r = v.ready;
       const eff = levels && typeof levels.effective === 'function' ? levels.effective(p.focus, p.difficulty) : p.difficulty;
-      const focusName = (kit && kit.focus && kit.focus[p.focus]) || p.focus;
       const diffName = (kit && kit.difficulty && kit.difficulty[eff]) || eff || '';
       const desc = levels && typeof levels.describe === 'function' ? levels.describe(p.focus, p.difficulty) : '';
-      const script = LITERACY_FOCUS_SCRIPT[p.focus];
-      const countTxt = p.focus === 'read_along' ? 'Full passage'
-        : isMathFocus(p.focus) ? (r.total + (r.total === 1 ? ' fact' : ' facts'))
-          : (r.total + (r.total === 1 ? ' word' : ' words'));
-      const rawItems = (r.lesson && r.lesson.blocks && r.lesson.blocks[0] && Array.isArray(r.lesson.blocks[0].items)) ? r.lesson.blocks[0].items : [];
-      const firstWord = (r.choices && r.choices[0] && r.choices[0].word) || (rawItems[0] && (rawItems[0].word || rawItems[0].display)) || (isMathFocus(p.focus) ? 'the first fact' : 'the first word');
-      let items = [];
-      let passage = '';
-      if (p.focus === 'read_along') {
-        passage = String((data && data.passage) || '').trim();
-      } else if (p.focus === 'vocab_meaning' && Array.isArray(r.choices) && r.choices.length) {
-        items = r.choices.map(c => ({ primary: String(c.word || '').trim(), secondary: String(c.answer || '').trim() })).filter(x => x.primary);
-      } else if (isMathFocus(p.focus)) {
-        items = rawItems.map(it => ({ primary: String((it && (it.word || it.display)) || '').trim(), secondary: it && it.target != null ? '= ' + String(it.target) : '' })).filter(x => x.primary);
-      } else {
-        items = rawItems.map(it => ({ primary: String(it && it.word || '').trim(), secondary: '' })).filter(x => x.primary);
-      }
-      return {
-        index: idx + 1,
-        focus: p.focus,
-        focusName,
-        diffName,
-        desc,
-        codes: Array.isArray(v.codes) ? v.codes.slice() : [],
-        countTxt,
-        model: script.model(firstWord),
-        lead: script.lead(firstWord),
-        test: script.test,
-        fix: script.fix || '',
-        items,
-        passage
+      const lessonBlocks = (r.lesson && Array.isArray(r.lesson.blocks) && r.lesson.blocks.length) ? r.lesson.blocks : [null];
+      const mapActivityToFocus = (act, fallbackFocus) => {
+        if (!act) return fallbackFocus;
+        if (Object.prototype.hasOwnProperty.call(LITERACY_FOCUS_SCRIPT, act)) return act;
+        return fallbackFocus;
       };
+      lessonBlocks.forEach((blk, bIdx) => {
+        const blkFocus = bIdx === 0 ? p.focus : mapActivityToFocus(blk && blk.activity, p.focus);
+        const script = LITERACY_FOCUS_SCRIPT[blkFocus] || LITERACY_FOCUS_SCRIPT[p.focus];
+        if (!script) return;
+        const focusName = (kit && kit.focus && kit.focus[blkFocus]) || blkFocus;
+        const isManip = !!(kit && typeof kit.isManipFocus === 'function' && kit.isManipFocus(blkFocus));
+        const rawItems = (blk && Array.isArray(blk.items)) ? blk.items : [];
+        const blkTotal = bIdx === 0 && lessonBlocks.length === 1 ? r.total : (rawItems.length || r.total);
+        const countTxt = blkFocus === 'read_along' ? 'Full passage'
+          : isManip ? (blkTotal + (blkTotal === 1 ? ' visual problem' : ' visual problems'))
+            : isMathFocus(blkFocus) ? (blkTotal + (blkTotal === 1 ? ' fact' : ' facts'))
+              : (blkTotal + (blkTotal === 1 ? ' word' : ' words'));
+        const firstWord = (bIdx === 0 && r.choices && r.choices[0] && r.choices[0].word)
+          || (rawItems[0] && (rawItems[0].word || rawItems[0].prompt || rawItems[0].display))
+          || (isManip ? 'the first visual model' : (isMathFocus(blkFocus) ? 'the first fact' : 'the first word'));
+        let items = [];
+        let passage = '';
+        if (blkFocus === 'read_along') {
+          passage = String((data && data.passage) || '').trim();
+        } else if (blkFocus === 'vocab_meaning' && Array.isArray(r.choices) && r.choices.length) {
+          items = r.choices.map(c => ({ primary: String(c.word || '').trim(), secondary: String(c.answer || '').trim() })).filter(x => x.primary);
+        } else if (isManip) {
+          items = rawItems.map(it => ({
+            primary: String((it && (it.prompt || it.word)) || '').trim(),
+            secondary: it && it.target != null ? ('Target: ' + String(it.target)) : ''
+          })).filter(x => x.primary);
+        } else if (isMathFocus(blkFocus)) {
+          items = rawItems.map(it => ({ primary: String((it && (it.word || it.display)) || '').trim(), secondary: it && it.target != null ? '= ' + String(it.target) : '' })).filter(x => x.primary);
+        } else {
+          items = rawItems.map(it => ({ primary: String(it && it.word || '').trim(), secondary: '' })).filter(x => x.primary);
+        }
+        groups.push({
+          index: groups.length + 1,
+          focus: blkFocus,
+          focusName: lessonBlocks.length > 1 ? (focusName + ' (Part ' + (bIdx + 1) + ' of ' + lessonBlocks.length + ')') : focusName,
+          diffName,
+          desc,
+          codes: Array.isArray(v.codes) ? v.codes.slice() : [],
+          countTxt,
+          model: script.model(firstWord),
+          lead: script.lead(firstWord),
+          test: script.test,
+          fix: script.fix || '',
+          items,
+          passage
+        });
+      });
     });
     return { groups };
   }
@@ -1024,5 +1672,5 @@
     const picked = packetMod.pickWords({ stage: stageId, count: want }, { wordlist: wl, core, dictionary: dict, seed: seed || Date.now() });
     return Array.isArray(picked && picked.words) ? picked.words : [];
   }
-  w.AlloPacketClassBuild = { make, downloads, archive, individual, list, inspect, pickStageWords, hasLiteracyScript, classTeacherScriptData, classTeacherScriptText, classTeacherScriptHtml, studentQuickStartCardsHtml, classroomStationPosterHtml };
+  w.AlloPacketClassBuild = { make, downloads, archive, individual, list, inspect, pickStageWords, hasLiteracyScript, classTeacherScriptData, classTeacherScriptText, classTeacherScriptHtml, studentQuickStartCardsHtml, classroomStationPosterHtml, classMathCompanionDocxAsync, resolveMathReadAloudClips };
 })(window);

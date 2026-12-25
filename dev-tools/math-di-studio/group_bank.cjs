@@ -24,6 +24,7 @@ const sets={
  factor:['÷','12:3 18:3 10:5 15:3 12:4 14:2','[b] equal rows hold [a] shells. Find the missing number in [b] × □ = [a].','How can multiplication check the length of a row?']
 };
 module.exports=lessons=>Object.fromEntries(lessons.map(l=>{
+ if(!sets[l.id])return [l.id,require('./skill_adapter.cjs').adaptedGroupCards(l)];
  const [op,pairs,template,hint]=sets[l.id];
  const cards=pairs.split(' ').map(pair=>{
   const [a,b]=pair.split(':').map(Number);

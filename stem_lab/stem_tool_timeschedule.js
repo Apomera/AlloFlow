@@ -535,7 +535,509 @@
     }
   };
 
+  // ── Wave 8 Pure Mountain/Hill/Rock Elapsed-Time & Schedule Conflict Engine ──
+  function computeElapsedTimeJumps(startMin, endMin) {
+    var rawS = Number(startMin);
+    var rawE = Number(endMin);
+    var sNorm = norm(isFinite(rawS) ? rawS : 0);
+    var eNorm = norm(isFinite(rawE) ? rawE : sNorm);
+    var totalMinutes;
+    var crossesMidnight;
+    if (isFinite(rawS) && isFinite(rawE) && rawE > rawS && (rawE - rawS) < DAY) {
+      totalMinutes = Math.round(rawE - rawS);
+      crossesMidnight = (sNorm + totalMinutes) >= DAY;
+    } else {
+      totalMinutes = (eNorm - sNorm + DAY) % DAY;
+      crossesMidnight = totalMinutes > 0 && eNorm < sNorm;
+    }
+    var remaining = totalMinutes;
+    var cur = sNorm;
+    var jumps = [];
+    var counts = { mountains: 0, toHour: 0, hills: 0, rocks: 0 };
+    // 1. Whole hours (Mountain = 60 min)
+    while (remaining >= 60) {
+      var nextH = norm(cur + 60);
+      jumps.push({
+        kind: 'mountain',
+        shape: 'mountain',
+        label: '+1 hr',
+        from: cur,
+        to: nextH,
+        minutes: 60,
+        crossesMidnight: (cur + 60) >= DAY
+      });
+      cur = nextH;
+      remaining -= 60;
+      counts.mountains += 1;
+    }
+    // 2. Bridge to-the-hour (Hill)
+    if (remaining > 0 && (cur % 60) !== 0) {
+      var toHour = 60 - (cur % 60);
+      if (toHour <= remaining) {
+        var nextToH = norm(cur + toHour);
+        jumps.push({
+          kind: 'to-hour',
+          shape: 'hill',
+          label: '+' + toHour + ' min',
+          from: cur,
+          to: nextToH,
+          minutes: toHour,
+          crossesMidnight: (cur + toHour) >= DAY
+        });
+        cur = nextToH;
+        remaining -= toHour;
+        counts.toHour += 1;
+      }
+    }
+    // 3. 10-min hills
+    while (remaining >= 10) {
+      var next10 = norm(cur + 10);
+      jumps.push({
+        kind: 'hill',
+        shape: 'hill',
+        label: '+10 min',
+        from: cur,
+        to: next10,
+        minutes: 10,
+        crossesMidnight: (cur + 10) >= DAY
+      });
+      cur = next10;
+      remaining -= 10;
+      counts.hills += 1;
+    }
+    // 4. 1-min rocks
+    while (remaining >= 1) {
+      var next1 = norm(cur + 1);
+      jumps.push({
+        kind: 'rock',
+        shape: 'rock',
+        label: '+1 min',
+        from: cur,
+        to: next1,
+        minutes: 1,
+        crossesMidnight: (cur + 1) >= DAY
+      });
+      cur = next1;
+      remaining -= 1;
+      counts.rocks += 1;
+    }
+    return {
+      startMin: sNorm,
+      endMin: eNorm,
+      totalMinutes: totalMinutes,
+      hours: Math.floor(totalMinutes / 60),
+      minutes: totalMinutes % 60,
+      crossesMidnight: crossesMidnight,
+      startLabel: time12(sNorm),
+      endLabel: time12(eNorm) + (crossesMidnight ? ' next day' : ''),
+      jumps: jumps,
+      counts: counts
+    };
+  }
+  function analyzeScheduleBlocks(blocks) {
+    var list = Array.isArray(blocks) ? blocks : [];
+    var parsed = [];
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i];
+      if (!b) continue;
+      var name, sRaw, eRaw;
+      if (Array.isArray(b)) {
+        name = String(b[0] || ('Block ' + (i + 1)));
+        sRaw = Number(b[1]);
+        eRaw = Number(b[2]);
+      } else if (typeof b === 'object') {
+        name = String(b.name || b.label || ('Block ' + (i + 1)));
+        sRaw = Number(b.start != null ? b.start : b.startMin);
+        eRaw = Number(b.end != null ? b.end : b.endMin);
+      } else {
+        continue;
+      }
+      if (!isFinite(sRaw) || !isFinite(eRaw)) continue;
+      var startMin = Math.round(sRaw);
+      var endMin = Math.round(eRaw);
+      if (endMin < startMin) endMin += DAY;
+      if (endMin === startMin) continue;
+      parsed.push({ name: name, startMin: startMin, endMin: endMin, duration: endMin - startMin });
+    }
+    parsed.sort(function(a, b) { return a.startMin - b.startMin || a.endMin - b.endMin; });
+    if (!parsed.length) {
+      return {
+        blocks: [],
+        conflicts: [],
+        freeGaps: [],
+        mergedBusy: [],
+        hasConflicts: false,
+        conflictMinutes: 0,
+        scheduledMinutes: 0,
+        rawBlockMinutes: 0,
+        freeMinutes: 0,
+        freeMinutesInDay: DAY,
+        spanStart: 0,
+        spanEnd: 0,
+        totalSpanMinutes: 0
+      };
+    }
+    var conflicts = [];
+    for (var a = 0; a < parsed.length; a++) {
+      for (var c = a + 1; c < parsed.length; c++) {
+        if (parsed[c].startMin >= parsed[a].endMin) break;
+        var ovStart = Math.max(parsed[a].startMin, parsed[c].startMin);
+        var ovEnd = Math.min(parsed[a].endMin, parsed[c].endMin);
+        if (ovEnd > ovStart) {
+          conflicts.push({
+            first: parsed[a].name,
+            second: parsed[c].name,
+            startMin: ovStart,
+            endMin: ovEnd,
+            minutes: ovEnd - ovStart
+          });
+        }
+      }
+    }
+    var mergedBusy = [];
+    for (var m = 0; m < parsed.length; m++) {
+      var curB = parsed[m];
+      if (!mergedBusy.length || curB.startMin > mergedBusy[mergedBusy.length - 1].endMin) {
+        mergedBusy.push({ startMin: curB.startMin, endMin: curB.endMin });
+      } else if (curB.endMin > mergedBusy[mergedBusy.length - 1].endMin) {
+        mergedBusy[mergedBusy.length - 1].endMin = curB.endMin;
+      }
+    }
+    var freeGaps = [];
+    for (var g = 1; g < mergedBusy.length; g++) {
+      var gapLen = mergedBusy[g].startMin - mergedBusy[g - 1].endMin;
+      if (gapLen > 0) {
+        freeGaps.push({
+          startMin: mergedBusy[g - 1].endMin,
+          endMin: mergedBusy[g].startMin,
+          minutes: gapLen
+        });
+      }
+    }
+    var rawBlockMinutes = parsed.reduce(function(sum, x) { return sum + x.duration; }, 0);
+    var scheduledMinutes = mergedBusy.reduce(function(sum, x) { return sum + (x.endMin - x.startMin); }, 0);
+    var freeMinutes = freeGaps.reduce(function(sum, x) { return sum + x.minutes; }, 0);
+    var conflictMinutes = conflicts.reduce(function(sum, x) { return sum + x.minutes; }, 0);
+    var spanStart = mergedBusy[0].startMin;
+    var spanEnd = mergedBusy[mergedBusy.length - 1].endMin;
+    return {
+      blocks: parsed,
+      conflicts: conflicts,
+      freeGaps: freeGaps,
+      mergedBusy: mergedBusy,
+      hasConflicts: conflicts.length > 0,
+      conflictMinutes: conflictMinutes,
+      scheduledMinutes: scheduledMinutes,
+      rawBlockMinutes: rawBlockMinutes,
+      freeMinutes: freeMinutes,
+      freeMinutesInDay: Math.max(0, DAY - Math.min(DAY, scheduledMinutes)),
+      spanStart: spanStart,
+      spanEnd: spanEnd,
+      totalSpanMinutes: spanEnd - spanStart
+    };
+  }
+  window.__alloTimeSchedulePure = Object.freeze({
+    computeElapsedTimeJumps: computeElapsedTimeJumps,
+    analyzeScheduleBlocks: analyzeScheduleBlocks
+  });
+
+  // ── Wave 8 HiDPI Canvas2D: Synchronized Analog-Clock Sector + Elapsed-Time Jump Line ──
+  var _tsCanvasCache = { react: null, comp: null };
+  function getTimeElapsedVisualCanvas(React) {
+    if (_tsCanvasCache.react === React && _tsCanvasCache.comp) return _tsCanvasCache.comp;
+    function TimeElapsedVisualCanvas(props) {
+      var h = React.createElement;
+      var isDark = !!props.isDark;
+      var isContrast = !!props.isContrast;
+      var use24 = !!props.use24;
+      var presetState = React.useState({ startMin: 585, endMin: 678, label: '9:45 AM → 11:18 AM' });
+      var spanCfg = presetState[0], setSpanCfg = presetState[1];
+      var stepState = React.useState(-1); // -1 = show all jumps
+      var visibleSteps = stepState[0], setVisibleSteps = stepState[1];
+      var conflictTestState = React.useState(false);
+      var showConflictSample = conflictTestState[0], setShowConflictSample = conflictTestState[1];
+      var sizeState = React.useState({ w: 680, h: 256 });
+      var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+      var wrapRef = React.useRef(null);
+      var canvasRef = React.useRef(null);
+
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      var jumpModel = React.useMemo(function() {
+        return computeElapsedTimeJumps(spanCfg.startMin, spanCfg.endMin);
+      }, [spanCfg.startMin, spanCfg.endMin]);
+      var shownCount = visibleSteps < 0 ? jumpModel.jumps.length : Math.min(visibleSteps, jumpModel.jumps.length);
+      var shownJumps = jumpModel.jumps.slice(0, shownCount);
+      var elapsedSoFar = shownJumps.reduce(function(acc, j) { return acc + j.minutes; }, 0);
+      var currentMin = norm(jumpModel.startMin + elapsedSoFar);
+
+      var auditBlocks = React.useMemo(function() {
+        if (showConflictSample) {
+          return [
+            { name: 'Math lab', start: 540, end: 615 },
+            { name: 'Choir rehearsal', start: 600, end: 645 },
+            { name: 'Lunch', start: 690, end: 730 }
+          ];
+        }
+        return Array.isArray(props.scheduleEvents) ? props.scheduleEvents : SCHEDULES.school.events;
+      }, [showConflictSample, props.scheduleEvents]);
+      var scheduleAudit = React.useMemo(function() {
+        return analyzeScheduleBlocks(auditBlocks);
+      }, [auditBlocks]);
+
+      React.useEffect(function() {
+        var el = wrapRef.current;
+        if (!el) return;
+        function measure() {
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          var w = rect && rect.width > 120 ? Math.round(rect.width) : 680;
+          var hPx = w < 480 ? 286 : 256;
+          setCanvasSize(function(prev) { return (prev.w === w && prev.h === hPx) ? prev : { w: w, h: hPx }; });
+        }
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(measure);
+          ro.observe(el);
+          return function() { ro.disconnect(); };
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          window.addEventListener('resize', measure);
+          return function() { window.removeEventListener('resize', measure); };
+        }
+      }, []);
+
+      React.useEffect(function() {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        var ctx2d = canvas.getContext('2d');
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function') return;
+        var W = canvasSize.w, H = canvasSize.h;
+        var curDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(W * curDpr);
+        canvas.height = Math.round(H * curDpr);
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (ast ? ast.canvas : (isDark ? '#0f172a' : '#ffffff'));
+        var ink = isContrast ? '#ffffff' : (ast ? ast.ink : (isDark ? '#f8fafc' : '#0f172a'));
+        var mutedInk = isContrast ? '#ffff00' : (ast ? ast.muted : (isDark ? '#94a3b8' : '#475569'));
+        var gridCol = isContrast ? '#444444' : (isDark ? '#334155' : '#cbd5e1');
+        var mtnCol = isContrast ? '#00ff00' : (isDark ? '#38bdf8' : '#0284c7');
+        var hillCol = isContrast ? '#ffff00' : (isDark ? '#a78bfa' : '#7c3aed');
+        var rockCol = isContrast ? '#00ffff' : (isDark ? '#fbbf24' : '#d97706');
+        var midCol = isContrast ? '#ff6b6b' : '#ef4444';
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.34);
+        ctx2d.strokeStyle = gridCol; ctx2d.lineWidth = 1;
+        ctx2d.beginPath(); ctx2d.moveTo(splitX, 10); ctx2d.lineTo(splitX, H - 10); ctx2d.stroke();
+
+        // 1. Left: Analog Clock Sector
+        var cx = Math.round(splitX / 2), cy = Math.round(H * 0.54);
+        var R = Math.max(44, Math.min(splitX * 0.38, H * 0.36));
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText('ANALOG SECTOR · ' + elapsedSoFar + ' MIN', cx, 20);
+
+        ctx2d.strokeStyle = ink; ctx2d.lineWidth = 2.4;
+        ctx2d.beginPath(); ctx2d.arc(cx, cy, R, 0, Math.PI * 2); ctx2d.stroke();
+
+        // Swept minute sector wedge + outer hour ring when >= 60 min
+        var startMinAng = ((jumpModel.startMin % 60) / 60) * Math.PI * 2 - Math.PI / 2;
+        var sweepFrac = Math.min(elapsedSoFar, 60) / 60;
+        if (elapsedSoFar > 0) {
+          ctx2d.beginPath();
+          ctx2d.moveTo(cx, cy);
+          ctx2d.arc(cx, cy, R - 6, startMinAng, startMinAng + sweepFrac * Math.PI * 2, false);
+          ctx2d.closePath();
+          ctx2d.fillStyle = isContrast ? 'rgba(255,255,0,0.28)' : (isDark ? 'rgba(56,189,248,0.32)' : 'rgba(2,132,199,0.20)');
+          ctx2d.fill();
+          if (elapsedSoFar >= 60) {
+            ctx2d.strokeStyle = mtnCol; ctx2d.lineWidth = 4;
+            ctx2d.beginPath();
+            ctx2d.arc(cx, cy, R + 6, startMinAng, startMinAng + Math.min(1, elapsedSoFar / 720) * Math.PI * 2, false);
+            ctx2d.stroke();
+          }
+        }
+        // Clock ticks + 12/3/6/9 numerals
+        for (var tk = 0; tk < 12; tk++) {
+          var ta = (tk / 12) * Math.PI * 2 - Math.PI / 2;
+          ctx2d.strokeStyle = mutedInk; ctx2d.lineWidth = tk % 3 === 0 ? 2 : 1;
+          ctx2d.beginPath();
+          ctx2d.moveTo(cx + Math.cos(ta) * (R - 9), cy + Math.sin(ta) * (R - 9));
+          ctx2d.lineTo(cx + Math.cos(ta) * (R - 2), cy + Math.sin(ta) * (R - 2));
+          ctx2d.stroke();
+        }
+        ctx2d.fillStyle = ink; ctx2d.font = '800 10px ui-monospace, monospace';
+        ctx2d.fillText('12', cx, cy - R + 19);
+        ctx2d.fillText('3', cx + R - 14, cy + 4);
+        ctx2d.fillText('6', cx, cy + R - 11);
+        ctx2d.fillText('9', cx - R + 14, cy + 4);
+
+        // Start ghost minute hand
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([3, 3]);
+        ctx2d.strokeStyle = mutedInk; ctx2d.lineWidth = 1.6;
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx, cy);
+        ctx2d.lineTo(cx + Math.cos(startMinAng) * (R * 0.72), cy + Math.sin(startMinAng) * (R * 0.72));
+        ctx2d.stroke();
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+
+        // Live current hour & minute hands
+        var curHrAng = (((Math.floor(currentMin / 60) % 12) + (currentMin % 60) / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+        var curMinAng = ((currentMin % 60) / 60) * Math.PI * 2 - Math.PI / 2;
+        ctx2d.strokeStyle = ink; ctx2d.lineWidth = 3.2;
+        ctx2d.beginPath(); ctx2d.moveTo(cx, cy); ctx2d.lineTo(cx + Math.cos(curHrAng) * (R * 0.5), cy + Math.sin(curHrAng) * (R * 0.5)); ctx2d.stroke();
+        ctx2d.strokeStyle = mtnCol; ctx2d.lineWidth = 2.2;
+        ctx2d.beginPath(); ctx2d.moveTo(cx, cy); ctx2d.lineTo(cx + Math.cos(curMinAng) * (R * 0.76), cy + Math.sin(curMinAng) * (R * 0.76)); ctx2d.stroke();
+        ctx2d.fillStyle = rockCol;
+        ctx2d.beginPath(); ctx2d.arc(cx, cy, 4, 0, Math.PI * 2); ctx2d.fill();
+
+        ctx2d.fillStyle = mutedInk; ctx2d.font = '700 10px ui-monospace, monospace';
+        ctx2d.fillText(showTime(currentMin, use24), cx, H - 10);
+
+        // 2. Right: Mountain / Hill / Rock Jump Number Line
+        var rx0 = splitX + 26, rx1 = W - 22, railY = Math.round(H * 0.68);
+        var rSpan = Math.max(80, rx1 - rx0);
+        ctx2d.textAlign = 'left';
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.fillText('MOUNTAIN (1h) · HILL (to-hr / 10m) · ROCK (1m)' + (jumpModel.crossesMidnight ? ' · CROSSES MIDNIGHT' : ''), splitX + 14, 20);
+
+        // Rail
+        ctx2d.strokeStyle = ink; ctx2d.lineWidth = 2.4;
+        ctx2d.beginPath(); ctx2d.moveTo(rx0, railY); ctx2d.lineTo(rx1, railY); ctx2d.stroke();
+
+        var totalM = Math.max(1, jumpModel.totalMinutes);
+        var accM = 0;
+        // Midnight crossing vertical marker if applicable
+        if (jumpModel.crossesMidnight) {
+          var toMid = (DAY - jumpModel.startMin) % DAY;
+          if (toMid > 0 && toMid < totalM) {
+            var midX = rx0 + (toMid / totalM) * rSpan;
+            if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([4, 3]);
+            ctx2d.strokeStyle = midCol; ctx2d.lineWidth = 2;
+            ctx2d.beginPath(); ctx2d.moveTo(midX, 34); ctx2d.lineTo(midX, railY + 18); ctx2d.stroke();
+            if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+            ctx2d.fillStyle = midCol; ctx2d.font = '800 9px ui-monospace, monospace'; ctx2d.textAlign = 'center';
+            ctx2d.fillText('00:00 MIDNIGHT', midX, 44);
+          }
+        }
+
+        jumpModel.jumps.forEach(function(jp, idx) {
+          var xStart = rx0 + (accM / totalM) * rSpan;
+          accM += jp.minutes;
+          var xEnd = rx0 + (accM / totalM) * rSpan;
+          var xMid = (xStart + xEnd) / 2;
+          var active = idx < shownCount;
+          ctx2d.globalAlpha = active ? 1 : 0.25;
+          if (jp.kind === 'mountain') {
+            // Sharp mountain peak (+1 hr)
+            ctx2d.strokeStyle = mtnCol; ctx2d.lineWidth = 2.6;
+            ctx2d.beginPath();
+            ctx2d.moveTo(xStart, railY); ctx2d.lineTo(xMid, railY - 76); ctx2d.lineTo(xEnd, railY);
+            ctx2d.stroke();
+            ctx2d.fillStyle = mtnCol; ctx2d.font = '800 10px ui-monospace, monospace'; ctx2d.textAlign = 'center';
+            ctx2d.fillText('+1h', xMid, railY - 82);
+          } else if (jp.kind === 'to-hour' || jp.kind === 'hill') {
+            // Smooth hill arch
+            var peakH = jp.kind === 'to-hour' ? 56 : 42;
+            ctx2d.strokeStyle = hillCol; ctx2d.lineWidth = 2.4;
+            ctx2d.beginPath();
+            ctx2d.moveTo(xStart, railY);
+            ctx2d.quadraticCurveTo(xMid, railY - peakH * 1.45, xEnd, railY);
+            ctx2d.stroke();
+            ctx2d.fillStyle = hillCol; ctx2d.font = '700 9.5px ui-monospace, monospace'; ctx2d.textAlign = 'center';
+            ctx2d.fillText('+' + jp.minutes + 'm', xMid, railY - peakH + 4);
+          } else {
+            // 1-min rock hop
+            ctx2d.strokeStyle = rockCol; ctx2d.lineWidth = 2;
+            ctx2d.beginPath();
+            ctx2d.moveTo(xStart, railY);
+            ctx2d.quadraticCurveTo(xMid, railY - 22, xEnd, railY);
+            ctx2d.stroke();
+          }
+          ctx2d.globalAlpha = 1;
+          // Waypoint dot
+          ctx2d.fillStyle = active ? (jp.kind === 'mountain' ? mtnCol : jp.kind === 'rock' ? rockCol : hillCol) : gridCol;
+          ctx2d.beginPath(); ctx2d.arc(xEnd, railY, jp.kind === 'rock' ? 2.5 : 4.5, 0, Math.PI * 2); ctx2d.fill();
+        });
+        // Start & End labels
+        ctx2d.fillStyle = ink; ctx2d.font = '800 10.5px ui-monospace, monospace';
+        ctx2d.textAlign = 'left'; ctx2d.fillText(showTime(jumpModel.startMin, use24), rx0, railY + 26);
+        ctx2d.textAlign = 'right'; ctx2d.fillText(showTime(jumpModel.endMin, use24) + (jumpModel.crossesMidnight ? ' (+1d)' : ''), rx1, railY + 26);
+        ctx2d.textAlign = 'center'; ctx2d.fillStyle = mutedInk;
+        ctx2d.fillText('Total = ' + jumpModel.hours + 'h ' + jumpModel.minutes + 'm (' + jumpModel.totalMinutes + ' min)', rx0 + rSpan / 2, H - 10);
+      }, [jumpModel, shownCount, elapsedSoFar, currentMin, use24, canvasSize, isDark, isContrast]);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var cardBg = isContrast ? '#000000' : (astPal ? astPal.panel : (isDark ? '#0f172a' : '#ffffff'));
+      var cardInk = isContrast ? '#ffffff' : (astPal ? astPal.ink : (isDark ? '#f8fafc' : '#0f172a'));
+      var cardBorder = isContrast ? '#ffff00' : (astPal ? astPal.border : (isDark ? '#334155' : '#cbd5e1'));
+      var btnStyle = {
+        minHeight: 44, padding: '8px 11px', borderRadius: 10, cursor: 'pointer',
+        background: isContrast ? '#000000' : (astPal ? astPal.buttonBg : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? '#ffff00' : (astPal ? astPal.buttonText : cardInk),
+        border: '1px solid ' + cardBorder,
+        fontSize: 12, fontWeight: 700
+      };
+
+      return h('section', {
+        'data-ts-visual-lab': 'true',
+        'aria-labelledby': 'ts-visual-lab-heading',
+        className: 'rounded-2xl p-4 space-y-3',
+        style: { background: cardBg, color: cardInk, border: '1px solid ' + cardBorder }
+      },
+        h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+          h('div', null,
+            h('h3', { id: 'ts-visual-lab-heading', className: 'text-sm font-black' }, 'Analog-Clock Sector & Mountain-Hill-Rock Jump Canvas'),
+            h('p', { id: 'ts-visual-lab-caption', className: 'text-xs', style: { color: isContrast ? '#ffff00' : (astPal ? astPal.muted : '#475569') } },
+              spanCfg.label + ' = ' + jumpModel.hours + ' hr ' + jumpModel.minutes + ' min (' +
+              jumpModel.counts.mountains + ' mountain, ' + (jumpModel.counts.toHour + jumpModel.counts.hills) + ' hill, ' + jumpModel.counts.rocks + ' rock jumps)' +
+              (jumpModel.crossesMidnight ? ' · Crosses midnight' : '') +
+              ' · Schedule audit: ' + (scheduleAudit.hasConflicts ? (scheduleAudit.conflicts.length + ' overlap conflict (' + scheduleAudit.conflictMinutes + ' min)') : ('0 conflicts, ' + scheduleAudit.freeMinutes + ' min free gaps')))
+          ),
+          h('div', { className: 'flex flex-wrap gap-1.5' },
+            [
+              { label: '9:45 → 11:18 AM', startMin: 585, endMin: 678 },
+              { label: '11:35 PM → 12:25 AM', startMin: 1415, endMin: 25 },
+              { label: '23:20 → 01:07 (+1d)', startMin: 1400, endMin: 67 }
+            ].map(function(pre) {
+              return h('button', {
+                key: pre.label, type: 'button',
+                'aria-pressed': (spanCfg.startMin === pre.startMin && spanCfg.endMin === pre.endMin) ? 'true' : 'false',
+                onClick: function() { setSpanCfg(pre); setVisibleSteps(-1); },
+                style: btnStyle
+              }, pre.label);
+            }),
+            h('button', { type: 'button', 'data-ts-jump-prev': 'true', onClick: function() { setVisibleSteps(Math.max(0, shownCount - 1)); }, style: btnStyle }, 'Prev jump'),
+            h('button', { type: 'button', 'data-ts-jump-next': 'true', onClick: function() { setVisibleSteps(Math.min(jumpModel.jumps.length, shownCount + 1)); }, style: btnStyle }, 'Next jump'),
+            h('button', { type: 'button', 'data-ts-jump-all': 'true', onClick: function() { setVisibleSteps(-1); }, style: btnStyle }, 'All jumps'),
+            h('button', { type: 'button', 'data-ts-conflict-toggle': 'true', 'aria-pressed': showConflictSample ? 'true' : 'false', onClick: function() { setShowConflictSample(!showConflictSample); }, style: btnStyle }, showConflictSample ? 'Active schedule audit' : 'Test overlap conflict')
+          )
+        ),
+        h('div', { ref: wrapRef, style: { width: '100%', minWidth: 0 } },
+          h('canvas', {
+            ref: canvasRef,
+            role: 'img',
+            'aria-labelledby': 'ts-visual-lab-heading ts-visual-lab-caption',
+            'data-ts-elapsed-canvas': 'true',
+            'data-ts-dpr': String(dpr),
+            style: { width: '100%', height: canvasSize.h + 'px', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+          })
+        )
+      );
+    }
+    _tsCanvasCache = { react: React, comp: TimeElapsedVisualCanvas };
+    return TimeElapsedVisualCanvas;
+  }
+
   window.StemLab.registerTool('timeSchedule', {
+    themeMode: 'native',
     icon: '\u23F0',
     label: 'Time & Schedule Lab',
     desc: 'Link analog and digital clocks, model elapsed time, reason about schedules, and convert 12/24-hour time.',
@@ -568,13 +1070,15 @@
       var isDark = !isContrast && !!ctx.isDark;
       var reduceMotion = !!ctx.reduceMotion;
       var themeClass = (isContrast ? ' time-schedule-lab--contrast' : (isDark ? ' time-schedule-lab--dark' : '')) + (reduceMotion ? ' time-schedule-lab--rm' : '');
-      var svgFace0 = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
-      var svgFace1 = isContrast ? '#000000' : (isDark ? '#0f172a' : '#e0f2fe');
-      var svgInk = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
-      var svgSub = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#64748b');
+      var _tsAst = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var svgFace0 = isContrast ? '#000000' : (_tsAst ? _tsAst.card : (isDark ? '#1e293b' : '#ffffff'));
+      var svgFace1 = isContrast ? '#000000' : (_tsAst ? _tsAst.canvas : (isDark ? '#0f172a' : '#e0f2fe'));
+      var svgInk = isContrast ? '#ffffff' : (_tsAst ? _tsAst.ink : (isDark ? '#f8fafc' : '#0f172a'));
+      var svgSub = isContrast ? '#ffff00' : (_tsAst ? _tsAst.muted : (isDark ? '#94a3b8' : '#64748b'));
       var svgAccent = isContrast ? '#00ff00' : (isDark ? '#38bdf8' : '#0284c7');
       var svgRing = isContrast ? '#ffff00' : (isDark ? '#38bdf8' : '#0369a1');
-      var svgCardBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+      var svgCardBg = isContrast ? '#000000' : (_tsAst ? _tsAst.surface : (isDark ? '#0f172a' : '#ffffff'));
       var themeCss = [
         '.time-schedule-lab button,.time-schedule-lab select,.time-schedule-lab input{transition:transform 120ms ease,background-color 140ms ease,border-color 140ms ease,box-shadow 140ms ease}',
         '.time-schedule-lab button:not([disabled]):hover{transform:translateY(-1px)}',
@@ -1951,6 +2455,12 @@
         h('div', { id: 'ts-tab-panel', role: 'tabpanel', 'aria-labelledby': 'ts-tab-' + tab,
           className: 'rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-5 shadow-sm' },
           view),
+        tab !== 'challenge' && h(getTimeElapsedVisualCanvas(React), {
+          isDark: isDark,
+          isContrast: isContrast,
+          use24: use24,
+          scheduleEvents: d.scheduleMode === 'custom' ? sanitizeCustomEvents(d.customScheduleEvents) : schedule.events
+        }),
         h('footer', { className: 'rounded-xl border border-sky-100 bg-sky-50 px-4 py-3 text-xs text-sky-900 flex flex-col gap-3' },
           h('div', { className: 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2' },
             h('span', null, h('strong', null, t('stem.timeschedule.time_tip', "Time tip: ")),

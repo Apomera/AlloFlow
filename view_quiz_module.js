@@ -16348,11 +16348,17 @@ function QuizViewContent(props) {
     });
   }
   function togglePresentationAnswer(index) {
-    updatePresentationItem(index, previous => ({
-      ...previous,
-      showAnswer: !previous.showAnswer,
-      showExplanation: false
-    }));
+    updatePresentationItem(index, previous => {
+      var nextShow = !previous.showAnswer;
+      try {
+        window.alloAnnounce?.(nextShow ? _quizGradedCopy("quiz.ui.answer_revealed_sr", "Answer revealed") : _quizGradedCopy("quiz.ui.answer_hidden_sr", "Answer hidden"));
+      } catch (_) {}
+      return {
+        ...previous,
+        showAnswer: nextShow,
+        showExplanation: false
+      };
+    });
   }
   function togglePresentationExplanation(index) {
     updatePresentationItem(index, previous => ({
@@ -16372,6 +16378,11 @@ function QuizViewContent(props) {
   }
   React.useEffect(function () {
     if (!isPresentationMode) return undefined;
+    function announceSlide(nextPos) {
+      try {
+        window.alloAnnounce?.(_quizGradedCopy("quiz.ui.question", "Question") + " " + (nextPos + 1) + " of " + presentationSlides.length);
+      } catch (_) {}
+    }
     function onPresentationKeyDown(event) {
       if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
       var target = event.target;
@@ -16380,12 +16391,26 @@ function QuizViewContent(props) {
       if (target && typeof target.closest === 'function' && target.closest("[role='dialog'], [role='alertdialog']")) return;
       if (typeof document !== 'undefined' && document.querySelector && document.querySelector("[role='dialog'][aria-modal='true'], [role='alertdialog'][aria-modal='true']")) return;
       var activeIdx = presentationSlides[presentationCurrent];
-      if (!presentationAllQuestions && event.key === 'ArrowRight' && presentationCurrent < presentationSlides.length - 1) {
+      var isInteractiveControl = tag === 'BUTTON' || tag === 'A' || target && typeof target.closest === 'function' && target.closest('button, a[href], [role="button"], [role="switch"]');
+      if (event.key === 'Escape' && typeof handleToggleIsPresentationMode === 'function') {
+        event.preventDefault();
+        handleToggleIsPresentationMode();
+      } else if (!presentationAllQuestions && (event.key === 'ArrowRight' || event.key === 'PageDown' || event.key === ' ' && !isInteractiveControl) && presentationCurrent < presentationSlides.length - 1) {
         event.preventDefault();
         setPresentationQuestionIndex(presentationCurrent + 1);
-      } else if (!presentationAllQuestions && event.key === 'ArrowLeft' && presentationCurrent > 0) {
+        announceSlide(presentationCurrent + 1);
+      } else if (!presentationAllQuestions && (event.key === 'ArrowLeft' || event.key === 'PageUp') && presentationCurrent > 0) {
         event.preventDefault();
         setPresentationQuestionIndex(presentationCurrent - 1);
+        announceSlide(presentationCurrent - 1);
+      } else if (!presentationAllQuestions && event.key === 'Home' && presentationCurrent > 0 && presentationSlides.length > 0) {
+        event.preventDefault();
+        setPresentationQuestionIndex(0);
+        announceSlide(0);
+      } else if (!presentationAllQuestions && event.key === 'End' && presentationCurrent < presentationSlides.length - 1 && presentationSlides.length > 0) {
+        event.preventDefault();
+        setPresentationQuestionIndex(presentationSlides.length - 1);
+        announceSlide(presentationSlides.length - 1);
       } else if ((event.key === 'r' || event.key === 'R') && !presentationAllQuestions && typeof activeIdx === 'number') {
         event.preventDefault();
         togglePresentationAnswer(activeIdx);
@@ -16395,13 +16420,22 @@ function QuizViewContent(props) {
           event.preventDefault();
           togglePresentationExplanation(activeIdx);
         }
+      } else if ((event.key === 't' || event.key === 'T') && !presentationAllQuestions) {
+        event.preventDefault();
+        if (presentationThinkSeconds > 0) {
+          setPresentationResetNonce(function (n) {
+            return n + 1;
+          });
+        } else {
+          setPresentationThinkSeconds(15);
+        }
       }
     }
     document.addEventListener('keydown', onPresentationKeyDown);
     return function () {
       document.removeEventListener('keydown', onPresentationKeyDown);
     };
-  }, [isPresentationMode, presentationAllQuestions, presentationCurrent, presentationSlides.length, presentationScope]);
+  }, [isPresentationMode, presentationAllQuestions, presentationCurrent, presentationSlides.length, presentationScope, presentationThinkSeconds, handleToggleIsPresentationMode]);
   function hidePresentationGuides() {
     setLocalPresentation(function (previous) {
       if (previous.scope !== presentationScope) return {
@@ -16867,6 +16901,41 @@ function QuizViewContent(props) {
     } catch (_) {}
   };
   var canPreviewAsStudent = typeof props._onPreviewAsStudent === 'function';
+  var handleOpenOfflineQuizPacket = function () {
+    var qs = Array.isArray(assessmentData.questions) ? assessmentData.questions : [];
+    if (!qs.length) return;
+    var cleanPipe = function (s) {
+      return String(s == null ? '' : s).replace(/[|\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    };
+    var lines = [];
+    qs.slice(0, 60).forEach(function (q) {
+      if (!q || typeof q !== 'object') return;
+      var stem = cleanPipe(q.question || q.prompt || q.text || '');
+      if (!stem) return;
+      var opts = Array.isArray(q.options) ? q.options.map(function (o) {
+        return cleanPipe(typeof o === 'object' && o ? o.text || o.label || '' : o);
+      }).filter(Boolean) : [];
+      if (opts.length >= 2) {
+        var tagged = opts.map(function (opt, oi) {
+          var isRight = _quizAnswerMatches(opt, q.correctAnswer) || typeof q.correctIndex === 'number' && q.correctIndex === oi;
+          return (isRight ? '*' : '') + opt;
+        });
+        lines.push([stem].concat(tagged).join(' | '));
+      } else if (String(q.type || '').toLowerCase() === 'true-false' || String(q.type || '').toLowerCase() === 'true_false') {
+        var isTrue = String(q.correctAnswer || '').trim().toLowerCase() === 'true';
+        lines.push(stem + ' | ' + (isTrue ? '*True | False' : 'True | *False'));
+      } else if (q.correctAnswer != null && /^-?\d+(?:[./]\d+)?$/.test(String(q.correctAnswer).trim())) {
+        lines.push(stem + ' | =' + String(q.correctAnswer).trim());
+      } else {
+        lines.push(stem);
+      }
+    });
+    if (!lines.length) return;
+    var qTitle = cleanPipe(generatedContent?.title || assessmentData.title || 'Offline Exit Ticket').slice(0, 100);
+    var base = typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || '') ? './packets-quiz-export.html' : 'https://alloflow-cdn.pages.dev/packets-quiz-export.html';
+    var url = base + '#form-title=' + encodeURIComponent(qTitle) + '&form-lines=' + encodeURIComponent(lines.join('\n').slice(0, 4500));
+    if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+  };
   var drawerTools = canExportQti || canPreviewAsStudent || canDownloadQuizPortfolio && isTeacherMode ? /*#__PURE__*/React.createElement("div", {
     "data-assessment-drawer-tools": true,
     className: "flex flex-wrap gap-2"
@@ -16885,6 +16954,12 @@ function QuizViewContent(props) {
     size: 14,
     "aria-hidden": "true"
   }), " ", t('quiz.export_qti_btn')), canDownloadQuizPortfolio && isTeacherMode && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-quiz-open-offline-export": "true",
+    onClick: handleOpenOfflineQuizPacket,
+    className: "flex items-center gap-2 min-h-11 px-3 py-2 rounded-lg text-sm font-bold bg-white text-emerald-800 border border-emerald-300 hover:bg-emerald-50 transition-colors motion-reduce:transition-none",
+    title: "Open in AlloFlow Packets to build an air-gapped offline self-grading quiz (.html) or 22-language printable paper exit ticket"
+  }, "Offline Quiz Packet →"), canDownloadQuizPortfolio && isTeacherMode && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-quiz-download-portfolio": "true",
     onClick: function () {
@@ -19094,7 +19169,7 @@ function QuizViewContent(props) {
     }, "+")), gameTeams.length > 1 && /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => handleRemoveTeam(team.id),
-      className: "absolute -top-2 -right-2 min-w-6 min-h-6 inline-flex items-center justify-center bg-slate-800 text-red-400 rounded-full p-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover:bg-slate-700 transition-all motion-reduce:transition-none shadow-sm",
+      className: "absolute -top-2 -end-2 min-w-6 min-h-6 inline-flex items-center justify-center bg-slate-800 text-red-400 rounded-full p-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 hover:bg-slate-700 transition-all motion-reduce:transition-none shadow-sm",
       "aria-label": `${t('common.remove') || 'Remove'} ${team.name}`
     }, /*#__PURE__*/React.createElement(X, {
       size: 10,
@@ -19491,7 +19566,7 @@ function QuizViewContent(props) {
   }, /*#__PURE__*/React.createElement("div", {
     className: "bg-slate-900 text-white p-4 rounded-2xl shadow-lg space-y-3"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap items-center justify-between gap-3"
+    className: "no-print print:hidden flex flex-wrap items-center justify-between gap-3"
   }, /*#__PURE__*/React.createElement("h2", {
     className: "font-bold text-xl flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(MonitorPlay, {
@@ -19516,9 +19591,9 @@ function QuizViewContent(props) {
       onClick: function () {
         setPresentationThinkSeconds(entry[0]);
       },
-      className: 'min-h-11 rounded px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none ' + (active ? 'bg-teal-400 text-slate-950' : 'text-slate-200 hover:bg-slate-700')
+      className: 'min-h-11 rounded px-2 py-0.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ' + (active ? 'bg-teal-400 text-slate-950' : 'text-slate-200 hover:bg-slate-700')
     }, entry[1]);
-  })), translationToggle('min-h-11 flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-100 hover:bg-slate-700 transition-colors motion-reduce:transition-none'), /*#__PURE__*/React.createElement("button", {
+  })), translationToggle('min-h-11 flex items-center gap-2 rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-100 hover:bg-slate-700 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300'), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-presentation-clean-toggle": true,
     "aria-pressed": presentationCleanView,
@@ -19527,18 +19602,18 @@ function QuizViewContent(props) {
         return !v;
       });
     },
-    className: 'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none ' + (presentationCleanView ? 'border-teal-300 bg-teal-400 text-slate-950' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
+    className: 'min-h-11 rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ' + (presentationCleanView ? 'border-teal-300 bg-teal-400 text-slate-950' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700')
   }, presentationCleanView ? _quizGradedCopy("quiz.ui.exit_clean_view", "Exit clean view") : _quizGradedCopy("quiz.ui.projector_clean_view", "Projector clean view")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => {
       resetPresentation();
       setPresentationQuestionIndex(0);
     },
-    className: "flex items-center gap-2 px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none"
+    className: "min-h-11 flex items-center gap-2 px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
   }, /*#__PURE__*/React.createElement(RefreshCw, {
     size: 14
   }), " ", t('quiz.reset_board')))), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap items-center justify-between gap-3 border-t border-slate-700/80 pt-3"
+    className: "no-print print:hidden flex flex-wrap items-center justify-between gap-3 border-t border-slate-700/80 pt-3"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("p", {
@@ -19551,7 +19626,7 @@ function QuizViewContent(props) {
     "data-presentation-hide-guides": true,
     disabled: !visiblePresentationGuides,
     onClick: hidePresentationGuides,
-    className: "min-h-11 rounded-lg border border-slate-500 bg-slate-800 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-700 disabled:opacity-40"
+    className: "min-h-11 rounded-lg border border-slate-500 bg-slate-800 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-700 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
   }, quizCopy('quiz.presentation_hide_guides', 'Hide all answers and explanations'))), /*#__PURE__*/React.createElement("nav", {
     "aria-label": _quizGradedCopy("quiz.ui.presentation_questions", "Presentation questions"),
     className: "flex flex-wrap items-center gap-2 text-xs"
@@ -19559,7 +19634,7 @@ function QuizViewContent(props) {
     type: "button",
     onClick: () => setPresentationAllQuestions(all => !all),
     "aria-pressed": presentationAllQuestions,
-    className: 'min-h-11 rounded-lg border px-2.5 py-1 font-bold transition-colors motion-reduce:transition-none ' + (presentationAllQuestions ? 'border-teal-300 bg-teal-400 text-slate-950 hover:bg-teal-300' : 'border-indigo-400 bg-indigo-950/60 text-indigo-100 hover:bg-indigo-900')
+    className: 'min-h-11 rounded-lg border px-2.5 py-1 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 ' + (presentationAllQuestions ? 'border-teal-300 bg-teal-400 text-slate-950 hover:bg-teal-300' : 'border-indigo-400 bg-indigo-950/60 text-indigo-100 hover:bg-indigo-900')
   }, presentationAllQuestions ? _quizGradedCopy("quiz.ui.show_one_question", "Show one question") : _quizGradedCopy("quiz.ui.show_all_questions", "Show all questions")), /*#__PURE__*/React.createElement("span", {
     role: "status",
     "aria-live": "polite",
@@ -19568,14 +19643,14 @@ function QuizViewContent(props) {
     type: "button",
     disabled: presentationCurrent === 0,
     onClick: () => setPresentationQuestionIndex(presentationCurrent - 1),
-    className: "min-h-11 rounded-lg border border-slate-500 bg-slate-800 px-2.5 py-1 font-bold text-white hover:bg-slate-700 disabled:opacity-40"
+    className: "min-h-11 rounded-lg border border-slate-500 bg-slate-800 px-2.5 py-1 font-bold text-white hover:bg-slate-700 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
   }, _quizGradedCopy("quiz.ui.previous_question", "Previous question")), /*#__PURE__*/React.createElement("label", {
     className: "flex items-center gap-1.5 font-semibold text-slate-200"
   }, _quizGradedCopy("quiz.ui.go_to_question", "Go to question"), /*#__PURE__*/React.createElement("select", {
     "aria-label": _quizGradedCopy("quiz.ui.go_to_presentation_question", "Go to presentation question"),
     value: presentationCurrent,
     onChange: event => setPresentationQuestionIndex(Number(event.target.value)),
-    className: "min-h-11 rounded-lg border border-slate-500 bg-slate-800 px-2 text-white"
+    className: "min-h-11 rounded-lg border border-slate-500 bg-slate-800 px-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
   }, presentationSlides.map((index, position) => /*#__PURE__*/React.createElement("option", {
     key: index,
     value: position
@@ -19583,9 +19658,9 @@ function QuizViewContent(props) {
     type: "button",
     disabled: presentationCurrent >= presentationSlides.length - 1,
     onClick: () => setPresentationQuestionIndex(presentationCurrent + 1),
-    className: "min-h-11 rounded-lg border border-slate-500 bg-slate-800 px-2.5 py-1 font-bold text-white hover:bg-slate-700 disabled:opacity-40"
+    className: "min-h-11 rounded-lg border border-slate-500 bg-slate-800 px-2.5 py-1 font-bold text-white hover:bg-slate-700 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
   }, _quizGradedCopy("quiz.ui.next_question", "Next question"))))), !presentationAllQuestions && presentationSlides.length > 1 && presentationSlides.length <= 20 && /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2"
+    className: "no-print print:hidden flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1",
     role: "group",
@@ -19607,12 +19682,12 @@ function QuizViewContent(props) {
   })), !presentationCleanView && /*#__PURE__*/React.createElement("span", {
     "data-presentation-shortcuts": true,
     className: "text-xs text-slate-300"
-  }, _quizGradedCopy("quiz.ui.shortcuts_slides_r_reveal_e_explain", "Shortcuts: ←/→ slides · R reveal · E explain")))), !presentationCleanView && /*#__PURE__*/React.createElement("p", {
-    className: "rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs text-indigo-950"
+  }, _quizGradedCopy("quiz.ui.shortcuts_slides_r_reveal_e_explain_full", "Shortcuts: ←/→/PgUp/PgDn slides · Home/End · R reveal · E explain · T timer · Esc exit")))), !presentationCleanView && /*#__PURE__*/React.createElement("p", {
+    className: "no-print print:hidden rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs text-indigo-950"
   }, quizCopy('quiz.presentation_visibility_help', 'This is a discussion screen. Selecting an option only marks it for discussion. Reveal an answer or explanation when everyone is ready; anything revealed is visible to people viewing this screen. This does not submit student responses or control their screens.')), presentationThinkRemaining > 0 && !presentationAllQuestions && /*#__PURE__*/React.createElement("div", {
     "data-presentation-think-bar": true,
     role: "status",
-    className: "rounded-xl border border-teal-300 bg-teal-50 p-3 text-teal-950"
+    className: "no-print print:hidden rounded-xl border border-teal-300 bg-teal-50 p-3 text-teal-950"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between gap-2 mb-1.5"
   }, /*#__PURE__*/React.createElement("span", {
@@ -19623,7 +19698,7 @@ function QuizViewContent(props) {
     onClick: function () {
       setPresentationThinkRemaining(0);
     },
-    className: "min-h-11 rounded-lg border border-teal-400 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100"
+    className: "min-h-11 rounded-lg border border-teal-400 bg-white px-2.5 py-1 text-xs font-bold text-teal-900 hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700"
   }, _quizGradedCopy("quiz.ui.ready_now", "Ready now"))), /*#__PURE__*/React.createElement("div", {
     className: "h-2 w-full rounded-full bg-teal-200 overflow-hidden"
   }, /*#__PURE__*/React.createElement("div", {
@@ -20230,7 +20305,7 @@ function QuizViewContent(props) {
       "aria-label": isFactChecking[i] ? t('quiz.verifying') : q.factCheck ? t('quiz.reverify') : t('quiz.fact_check'),
       onClick: () => handleFactCheck(i),
       disabled: isFactChecking[i] || !!_quizAiDoor(t)?.disabled,
-      className: "absolute bottom-2 end-2 min-h-11 min-w-11 inline-flex items-center justify-center p-2 text-yellow-800 hover:text-yellow-800 hover:bg-yellow-100 rounded-full transition-colors motion-reduce:transition-none",
+      className: "absolute bottom-2 end-2 min-h-11 min-w-11 inline-flex items-center justify-center p-2 text-yellow-800 hover:text-yellow-950 hover:bg-yellow-100 rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-700",
       title: t('quiz.regenerate_check')
     }, /*#__PURE__*/React.createElement(RefreshCw, {
       size: 14,

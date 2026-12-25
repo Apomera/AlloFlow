@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<!-- The product name is written once on this page, in #product-name. packets-page.js puts it in front of this title. -->
+<title>Secondary Math Practice Maker (Grades 6–12)</title>
+<meta name="description" content="Build offline Grades 6-12 interactive math practice packets, checks, worked-step Word handouts, and 3-strand Tier 1 bundles across Rational Numbers, Proportions and Algebra, and Linear Geometry and Data. Zero AI, zero accounts.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-make.css">
+<link rel="stylesheet" href="packets-math-secondary.css">
+<script src="packets-page.js" defer></script>
+<script src="packets_studio_helpers.js" defer></script>
+<script src="word_sounds_take_home_loader.js" defer></script>
+<script src="packets_math_render.js" defer></script>
+<script src="packets_read_aloud_math_secondary.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_qr_crypto.js" defer></script>
+<script src="packets_verify_core.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_docx.js" defer></script>
+<script src="packets_handoff.js" defer></script>
+<script src="packet_math_secondary_builder.js" defer></script>
+<script src="packets-math-secondary.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <a class="top-link" href="packets-math-placement.html">3-Strand Check</a>
+    <a class="top-link" href="packets-packs.html#path=path_68_math">Math Pathways</a>
+    <a class="top-link" href="packets-my-progress.html">My Progress</a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Nothing you choose or paste leaves your device.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>This page runs completely in this browser tab with fixed rules and no network requests.</li>
+      <li>Nothing is sent anywhere. The Content-Security-Policy rule below tells your browser to refuse every connection, and the browser enforces it.</li>
+      <li>There are no cookies, no trackers, and nothing to sign in to.</li>
+      <li>This page loads <span id="file-count">eighteen</span> files, all from this site: the page itself, three stylesheets (<code>packets.css</code>, <code>packets-make.css</code>, <code>packets-math-secondary.css</code>), thirteen scripts, and the icon in the browser tab. It loads no fonts, no trackers, and nothing from another site.</li>
+      <li>Offline student files built here carry strict SHA-256 Content-Security-Policy rules with <code>connect-src 'none'</code>, never include grade labels on student screens, and save standard 24-column results files (CSV) for <strong>My Progress</strong> and <strong>Add up results</strong>.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
+</header>
+
+<main id="main" tabindex="-1" class="maker">
+  <div class="wrap wrap-narrow">
+    <p class="kicker">Grades 6–12 · 3 Strands · 24 Developmental Units · Offline Tier 1 Practice &amp; Checks</p>
+    <h1>Secondary Math Practice Maker</h1>
+    <noscript><p class="note note-problem">This page needs JavaScript to assemble offline student packets, Word handouts, and class bundles. Nothing is sent anywhere.</p></noscript>
+    <p class="lead">Build single-file offline math practice packets with interactive order-of-operations evaluators, line-by-line equation solvers, distributive area-model boxes, open/closed inequality ray plotters, slope triangles, and 3-stage adaptive step-down rescue.</p>
+    <p class="scope">Informal practice and skill checks only — not a standardized test or school grade. Student screens stay calm and free of grade labels.</p>
+
+    <p id="ms-live" class="sr-only" role="status" aria-live="polite"></p>
+    <div id="from-results-banner" class="ms-from-banner" hidden></div>
+
+    <section id="ms-board-panel" class="ms-board-panel ms-board-size-1" aria-labelledby="ms-board-title" hidden>
+      <div class="ms-board-top">
+        <div class="ms-board-heading">
+          <span id="ms-board-form-badge" class="ms-board-badge">Form A</span>
+          <span id="ms-board-counter" class="ms-board-counter">1 of 3</span>
+          <h2 id="ms-board-title" tabindex="-1">Classroom Board</h2>
+        </div>
+        <div class="ms-board-top-actions" role="group" aria-label="Classroom board display controls">
+          <button type="button" class="btn btn-small" id="ms-board-zoom-out" aria-label="Decrease board text size">A&minus;</button>
+          <button type="button" class="btn btn-small" id="ms-board-zoom-in" aria-label="Increase board text size">A+</button>
+          <button type="button" class="btn btn-small" id="ms-board-speak">Read aloud</button>
+          <button type="button" class="btn btn-small" id="ms-board-exit">Exit board</button>
+        </div>
+      </div>
+
+      <div id="ms-board-prompt" class="ms-board-prompt"></div>
+      <div id="ms-board-visual" class="ms-board-visual" hidden></div>
+
+      <div id="ms-board-steps-wrap" class="ms-board-steps-wrap" hidden>
+        <h3 class="ms-board-sub">Worked steps</h3>
+        <ol id="ms-board-steps" class="ms-board-steps"></ol>
+      </div>
+
+      <div id="ms-board-answer" class="ms-board-answer" hidden></div>
+
+      <div class="ms-board-controls" role="group" aria-label="Classroom board pacing controls">
+        <button type="button" class="btn" id="ms-board-prev">Prev</button>
+        <button type="button" class="btn" id="ms-board-next">Next</button>
+        <button type="button" class="btn btn-primary" id="ms-board-step">Show worked step</button>
+        <button type="button" class="btn" id="ms-board-answer-toggle" aria-pressed="false">Show answer</button>
+      </div>
+      <p class="hint ms-board-keys">Keyboard: Space next step &middot; R show or hide answer &middot; Left/Right switch item &middot; Esc exit board</p>
+      <p id="ms-board-status" class="hint" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="sheet" aria-labelledby="ms-unit-heading">
+      <h2 id="ms-unit-heading" tabindex="-1">1. Choose a strand and developmental unit</h2>
+
+      <div class="ms-tabs" role="tablist" aria-label="Secondary math strands">
+        <button type="button" class="ms-tab" role="tab" id="ms-tab-rational" data-strand="rational" aria-selected="true" aria-controls="ms-unit-panel">Rational &amp; Integers (8)</button>
+        <button type="button" class="ms-tab" role="tab" id="ms-tab-algebra" data-strand="algebra" aria-selected="false" aria-controls="ms-unit-panel" tabindex="-1">Proportions &amp; Algebra (8)</button>
+        <button type="button" class="ms-tab" role="tab" id="ms-tab-geometry" data-strand="geometry" aria-selected="false" aria-controls="ms-unit-panel" tabindex="-1">Linear, Geometry &amp; Data (8)</button>
+      </div>
+
+      <div class="ms-zones" role="group" aria-label="Filter by developmental zone">
+        <button type="button" class="ms-zone-btn" data-zone="all" aria-pressed="true">All zones</button>
+        <button type="button" class="ms-zone-btn" data-zone="bridge" aria-pressed="false">Zone 1 · Bridge</button>
+        <button type="button" class="ms-zone-btn" data-zone="builder" aria-pressed="false">Zone 2 · Builder</button>
+        <button type="button" class="ms-zone-btn" data-zone="stretch" aria-pressed="false">Zone 3 · Stretch</button>
+      </div>
+
+      <div id="ms-unit-panel" role="tabpanel" aria-labelledby="ms-tab-rational">
+        <div id="ms-unit-grid" class="ms-unit-grid" role="group" aria-label="Units in selected strand"></div>
+      </div>
+
+      <div id="ms-unit-preview" class="ms-preview-box" aria-live="polite"></div>
+
+      <div class="group-fields">
+        <div class="field">
+          <label for="ms-mode">Packet mode</label>
+          <select id="ms-mode">
+            <option value="practice">Practice (interactive steps, hints, 3-stage step-down rescue &amp; fresh transfer)</option>
+            <option value="probe">Check (single-try, neutral, sealed answer key, no hints)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ms-form">Parallel form</label>
+          <select id="ms-form">
+            <option value="A">Form A (Primary — with recorded audio)</option>
+            <option value="B">Form B (Parallel — disjoint numbers for retake or progress)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ms-learner">Student code name (optional)</label>
+          <span class="hint" id="ms-learner-hint">Use a code name or first name only, never a full name.</span>
+          <input type="text" id="ms-learner" maxlength="40" autocomplete="off" placeholder="e.g. SilverFox4" aria-describedby="ms-learner-hint">
+        </div>
+      </div>
+
+      <details class="more" id="ms-bilingual-fold">
+        <summary>Home-language directions, math glossary &amp; shared devices</summary>
+        <div class="more-body">
+          <div class="field">
+            <span class="hint">Choose up to 4 home languages for the student directions banner and secondary math word wall (glossary is automatically omitted in Check mode).</span>
+            <div id="ms-lang-grid" class="ms-lang-grid" role="group" aria-label="Home languages"></div>
+          </div>
+          <div id="ms-glossary-preview" class="note" hidden></div>
+          <div class="field">
+            <label class="radio" for="ms-station-mode">
+              <input type="checkbox" id="ms-station-mode">
+              <span>Enable Station Mode (shared-device reset between students)</span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="ms-qr-key">Optional Sealed QR public key (<code>AFPK1...</code> or <code>AFPK2...</code>)</label>
+            <span class="hint" id="ms-qr-hint">Paste your public key from <a href="packets-qr.html">Collect results by QR code</a> to seal student summaries for desk scanning.</span>
+            <input type="text" id="ms-qr-key" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="ms-qr-hint">
+          </div>
+          <div class="field">
+            <label for="ms-batch-names">Class batch code names (one per line, 2 to 40 students)</label>
+            <span class="hint" id="ms-batch-hint">Builds one pre-named offline .html file per student inside a single .zip archive.</span>
+            <textarea id="ms-batch-names" rows="4" maxlength="2400" spellcheck="false" autocomplete="off" placeholder="AmberFox&#10;CobaltOtter&#10;DawnHeron" aria-describedby="ms-batch-hint"></textarea>
+          </div>
+          <p class="row">
+            <button type="button" class="btn btn-small" id="ms-batch-zip">Download class batch (.zip)</button>
+            <span id="ms-batch-status" class="hint" role="status"></span>
+          </p>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ms-download-unit">Download offline student packet (.html)</button>
+        <button type="button" class="btn" id="ms-present-board">Present on classroom board</button>
+        <button type="button" class="btn" id="ms-try-unit">Try in preview</button>
+        <button type="button" class="btn" id="ms-download-unit-docx">Editable Word handout (.docx)</button>
+        <button type="button" class="btn" id="ms-download-unit-key">Teacher answer key (.html)</button>
+      </div>
+      <p id="ms-unit-status" class="hint" role="status"></p>
+    </section>
+
+    <section class="sheet" aria-labelledby="ms-custom-heading">
+      <h2 id="ms-custom-heading" tabindex="-1">2. Custom Tier 1 Problem-Set Paste-In (Offline Auto-Solver)</h2>
+      <p class="hint">Paste up to 24 problems from today's lesson (one per line). Standard linear equations, variables on both sides, inequalities, proportions, 2&times;2 systems, square roots, percent-of, absolute value, and arithmetic expressions auto-solve offline with worked steps, or add <code>| ans: 12 | steps: Step 1; Step 2</code> for any custom word problem.</p>
+
+      <div class="ms-sample-row" role="group" aria-label="Load sample Tier 1 problem sets">
+        <button type="button" class="ms-sample-btn" data-sample="equations">Load 2-step &amp; both-sides equations</button>
+        <button type="button" class="ms-sample-btn" data-sample="inequalities">Load negative inequalities</button>
+        <button type="button" class="ms-sample-btn" data-sample="rational">Load order of operations &amp; integers</button>
+        <button type="button" class="ms-sample-btn" data-sample="hs_algebra">Load proportions, systems, roots &amp; absolute value</button>
+        <button type="button" class="ms-sample-btn" data-sample="clear">Clear</button>
+      </div>
+
+      <div class="group-fields">
+        <div class="field">
+          <label for="ms-custom-title">Custom packet title</label>
+          <input type="text" id="ms-custom-title" maxlength="70" autocomplete="off" value="Tier 1 Daily Math Practice">
+        </div>
+        <div class="field">
+          <label for="ms-custom-strand">Strand for results reporting</label>
+          <select id="ms-custom-strand">
+            <option value="algebra">Proportions &amp; Algebra</option>
+            <option value="rational">Rational &amp; Integers</option>
+            <option value="geometry">Linear, Geometry &amp; Data</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="ms-custom-text">Paste problems (one per line)</label>
+        <textarea id="ms-custom-text" rows="5" maxlength="4000" spellcheck="false" autocomplete="off" placeholder="Solve 3x - 7 = 14&#10;Solve 5x - 3 = 2x + 12&#10;Solve -2x <= 10&#10;Evaluate 24 - 6 * 3"></textarea>
+      </div>
+
+      <div id="ms-custom-preview" class="ms-custom-preview" aria-live="polite"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ms-download-custom">Download custom offline packet (.html)</button>
+        <button type="button" class="btn" id="ms-try-custom">Try custom packet in preview</button>
+        <button type="button" class="btn" id="ms-download-custom-docx">Custom Word handout (.docx)</button>
+        <button type="button" class="btn" id="ms-download-custom-key">Custom teacher key (.html)</button>
+      </div>
+      <p id="ms-custom-status" class="hint" role="status"></p>
+    </section>
+
+    <section class="ms-bundle-bar" aria-labelledby="ms-bundle-heading">
+      <h2 id="ms-bundle-heading" tabindex="-1">3. One-Click 3-Strand Tier 1 Math Bundle (.zip)</h2>
+      <p class="hint">Packages one offline student file from each of the 3 strands (plus your pasted custom set if filled in), an editable Word worked-steps handout (<code>.docx</code>), a detached Teacher Answer Key (<code>.html</code>), and a plain-text <code>00-README.txt</code>.</p>
+      <div class="ms-bundle-selects">
+        <div class="field">
+          <label for="ms-bundle-rat">Strand 1 · Rational &amp; Integers</label>
+          <select id="ms-bundle-rat"></select>
+        </div>
+        <div class="field">
+          <label for="ms-bundle-alg">Strand 2 · Proportions &amp; Algebra</label>
+          <select id="ms-bundle-alg"></select>
+        </div>
+        <div class="field">
+          <label for="ms-bundle-geo">Strand 3 · Linear, Geometry &amp; Data</label>
+          <select id="ms-bundle-geo"></select>
+        </div>
+        <div class="field">
+          <label for="ms-bundle-form">Parallel forms</label>
+          <select id="ms-bundle-form">
+            <option value="A">Form A (Primary)</option>
+            <option value="B">Form B (Parallel)</option>
+            <option value="AB">Both Form A &amp; Form B (Pre/Post pair)</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ms-download-bundle">Download 3-Strand Tier 1 Math Bundle (.zip)</button>
+      </div>
+      <p id="ms-bundle-status" class="hint" role="status"></p>
+    </section>
+
+    <section class="sheet ms-study-bar" aria-labelledby="ms-study-heading">
+      <h2 id="ms-study-heading" tabindex="-1">4. Calm Student Study Guide &amp; Formula Reference</h2>
+      <p class="hint">Download a printable, grade-free student study sheet covering all three math strands' core formulas, step-by-step worked models, and the selected home-language math glossary (offline HTML or editable Word document).</p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="ms-download-study-guide-html">Student study guide &amp; formulas (.html)</button>
+        <button type="button" class="btn" id="ms-download-study-guide-docx">Editable study guide (.docx)</button>
+      </div>
+      <p id="ms-study-status" class="hint" role="status"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap wrap-narrow foot-row">
+    <p>Free to use. Open source, license AGPL-3.0.</p>
+    <p><a href="packets-verify.html">Look inside a file</a> <a href="packets-feedback.html#from-packets-math-secondary">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+  </div>
+</footer>
+</body>
+</html>

@@ -2309,6 +2309,550 @@
     };
   }
 
+  // ═══════════════════════════════════════════════════════════════════════
+  // Wave 7 Deep Physics: Biot-Savart Loop/Solenoid Axis Law &
+  // Lenz's Law Cylindrical Eddy-Current Magnetic Braking ODE
+  // ═══════════════════════════════════════════════════════════════════════
+  var EDDY_TUBE_CONDUCTIVITIES = Object.freeze({
+    copper: 5.96e7,
+    aluminum: 3.50e7,
+    brass: 1.50e7,
+    pvc: 0
+  });
+
+  function _magClampNum(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) return fb;
+    return n < lo ? lo : (n > hi ? hi : n);
+  }
+
+  function _magClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  // Exact analytical Biot-Savart on-axis field of N circular current loops of radius R
+  // carrying current I at axial position z (SI units: m, m, A, turns):
+  //   B_z(z) = (mu_0 * N * I * R^2) / (2 * (R^2 + z^2)^(3/2))
+  // Optional lengthM > 0 evaluates the exact finite-solenoid axial integral:
+  //   B_sol(z) = (mu_0 * N * I) / (2 * L) * ((z + L/2)/sqrt(R^2 + (z + L/2)^2) - (z - L/2)/sqrt(R^2 + (z - L/2)^2))
+  function computeBiotSavartLoopAxis(z, R, I, turns, lengthM) {
+    var cfg = (z && typeof z === 'object') ? z : { z: z, R: R, I: I, turns: turns, lengthM: lengthM };
+    var zv = _magClampNum(cfg.z, -10, 10, 0);
+    var Rv = _magClampNum(cfg.R, 1e-4, 5, 0.05);
+    var Iv = _magClampNum(cfg.I, -1e4, 1e4, 1);
+    var Nv = _magClampNum(cfg.turns != null ? cfg.turns : 1, 0, 1e6, 1);
+    var Lv = _magClampNum(cfg.lengthM != null ? cfg.lengthM : 0, 0, 10, 0);
+
+    var bT, centerBT;
+    if (Lv > 1e-6) {
+      var zp = zv + Lv * 0.5;
+      var zm = zv - Lv * 0.5;
+      bT = (MU0 * Nv * Iv / (2 * Lv)) * (zp / Math.sqrt(Rv * Rv + zp * zp) - zm / Math.sqrt(Rv * Rv + zm * zm));
+      centerBT = (MU0 * Nv * Iv) / (2 * Math.sqrt(Rv * Rv + 0.25 * Lv * Lv));
+    } else {
+      bT = (MU0 * Nv * Iv * Rv * Rv) / (2 * Math.pow(Rv * Rv + zv * zv, 1.5));
+      centerBT = (MU0 * Nv * Iv) / (2 * Rv);
+    }
+
+    var ratio = Math.abs(centerBT) > 1e-18 ? (bT / centerBT) : 0;
+    return {
+      B_T: bT,
+      B_mT: bT * 1e3,
+      B_uT: bT * 1e6,
+      centerB_T: centerBT,
+      centerRatio: Math.round(ratio * 100000) / 100000,
+      z: zv,
+      R: Rv,
+      I: Iv,
+      turns: Nv,
+      lengthM: Lv
+    };
+  }
+
+  // Exact Lenz's Law magnetic braking ODE for a magnetic dipole falling through a
+  // vertical conducting tube (MacLatchy, Backman & Bogan, Am. J. Phys. 61, 1096, 1993):
+  //   m * z'' = -m * g + F_eddy(sigma, v),   F_eddy = k_eddy * v
+  //   k_eddy = (45 * pi / 1024) * (mu_0^2 * mu^2 * sigma * wallThickness) / a^4
+  function simulateEddyBraking(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var sigma = _magClampNum(cfg.conductivityS != null ? cfg.conductivityS : EDDY_TUBE_CONDUCTIVITIES.copper, 0, 1e9, EDDY_TUBE_CONDUCTIVITIES.copper);
+    var moment = _magClampNum(cfg.magnetMoment != null ? cfg.magnetMoment : 0.8, 0.05, 20, 0.8);
+    var radius = _magClampNum(cfg.tubeRadius != null ? cfg.tubeRadius : 0.012, 0.004, 0.1, 0.012);
+    var height = _magClampNum(cfg.dropHeightM != null ? cfg.dropHeightM : 1.0, 0.1, 5.0, 1.0);
+    var wall = _magClampNum(cfg.wallThicknessM != null ? cfg.wallThicknessM : 0.002, 0.0002, 0.02, 0.002);
+    var mass = _magClampNum(cfg.magnetMassKg != null ? cfg.magnetMassKg : 0.020, 0.002, 1.0, 0.020);
+    var g = 9.81;
+
+    var kEddy = (45 * Math.PI / 1024) * (MU0 * MU0 * moment * moment * sigma * wall) / Math.pow(radius, 4);
+    var weight = mass * g;
+    var terminalSpeedMs = kEddy > 1e-12 ? (weight / kEddy) : Infinity;
+
+    // RK4 integration of downward speed v = -dz/dt and height z(t) from z = height down to 0
+    var z = height;
+    var v = 0;
+    var t = 0;
+    var dt = 0.005;
+    var maxTime = 60;
+    var maxEddyF = 0;
+    var series = [{ t: 0, z: height, v: 0, eddyForceN: 0 }];
+    var recordEvery = kEddy > 0.2 ? 6 : 2;
+    var stepCount = 0;
+
+    function accel(vVal) {
+      return g - (kEddy / mass) * vVal;
+    }
+
+    while (z > 0 && t < maxTime) {
+      var prevZ = z, prevV = v, prevT = t;
+      var k1v = accel(v);
+      var k1z = -v;
+      var k2v = accel(v + 0.5 * dt * k1v);
+      var k2z = -(v + 0.5 * dt * k1v);
+      var k3v = accel(v + 0.5 * dt * k2v);
+      var k3z = -(v + 0.5 * dt * k2v);
+      var k4v = accel(v + dt * k3v);
+      var k4z = -(v + dt * k3v);
+
+      v = Math.max(0, v + (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v));
+      z = z + (dt / 6) * (k1z + 2 * k2z + 2 * k3z + k4z);
+      t += dt;
+      stepCount++;
+
+      var fEddy = kEddy * v;
+      if (fEddy > maxEddyF) maxEddyF = fEddy;
+
+      if (z <= 0) {
+        var frac = prevZ / Math.max(1e-12, prevZ - z);
+        t = prevT + frac * dt;
+        v = prevV + frac * (v - prevV);
+        z = 0;
+        fEddy = kEddy * v;
+        if (fEddy > maxEddyF) maxEddyF = fEddy;
+        series.push({
+          t: Math.round(t * 10000) / 10000,
+          z: 0,
+          v: Math.round(v * 10000) / 10000,
+          eddyForceN: Math.round(fEddy * 100000) / 100000
+        });
+        break;
+      }
+
+      if (stepCount % recordEvery === 0) {
+        series.push({
+          t: Math.round(t * 10000) / 10000,
+          z: Math.round(z * 10000) / 10000,
+          v: Math.round(v * 10000) / 10000,
+          eddyForceN: Math.round(fEddy * 100000) / 100000
+        });
+      }
+    }
+
+    var reachedTerminal = Number.isFinite(terminalSpeedMs) && v >= 0.92 * terminalSpeedMs;
+    return {
+      dropTimeSec: Math.round(t * 10000) / 10000,
+      terminalSpeedMs: Number.isFinite(terminalSpeedMs) ? (Math.round(terminalSpeedMs * 10000) / 10000) : null,
+      impactSpeedMs: Math.round(v * 10000) / 10000,
+      dampingCoeff: Math.round(kEddy * 100000) / 100000,
+      maxEddyForceN: Math.round(maxEddyF * 100000) / 100000,
+      reachedTerminal: reachedTerminal,
+      conductivityS: sigma,
+      magnetMoment: moment,
+      tubeRadius: radius,
+      dropHeightM: height,
+      wallThicknessM: wall,
+      magnetMassKg: mass,
+      series: series
+    };
+  }
+
+  // HiDPI Canvas2D + ResizeObserver Animated Lenz Eddy-Current Drop & v(t) Curve
+  function MagnetismEddyDropCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isDark = props && props.isDark !== false;
+    var isContrast = !!(props && props.isContrast);
+
+    var momentState = React.useState((props && props.initialMoment != null) ? props.initialMoment : 0.8);
+    var magnetMoment = momentState[0], setMagnetMoment = momentState[1];
+    var radState = React.useState((props && props.initialTubeRadiusMm != null) ? props.initialTubeRadiusMm : 12);
+    var tubeRadiusMm = radState[0], setTubeRadiusMm = radState[1];
+    var heightState = React.useState((props && props.initialDropHeightM != null) ? props.initialDropHeightM : 1.0);
+    var dropHeightM = heightState[0], setDropHeightM = heightState[1];
+    var zAxisState = React.useState(0);
+    var loopZCm = zAxisState[0], setLoopZCm = zAxisState[1];
+    var playState = React.useState(false);
+    var playing = playState[0], setPlaying = playState[1];
+    var replayState = React.useState(0);
+    var replaySeq = replayState[0], setReplaySeq = replayState[1];
+
+    var canvasRef = React.useRef(null);
+    var wrapRef = React.useRef(null);
+    var headingId = 'mag-eddy-drop-canvas-heading';
+
+    var tubeRadiusM = tubeRadiusMm / 1000;
+    var cuSim = React.useMemo(function () {
+      return simulateEddyBraking({ conductivityS: EDDY_TUBE_CONDUCTIVITIES.copper, magnetMoment: magnetMoment, tubeRadius: tubeRadiusM, dropHeightM: dropHeightM });
+    }, [magnetMoment, tubeRadiusM, dropHeightM]);
+    var alSim = React.useMemo(function () {
+      return simulateEddyBraking({ conductivityS: EDDY_TUBE_CONDUCTIVITIES.aluminum, magnetMoment: magnetMoment, tubeRadius: tubeRadiusM, dropHeightM: dropHeightM });
+    }, [magnetMoment, tubeRadiusM, dropHeightM]);
+    var pvcSim = React.useMemo(function () {
+      return simulateEddyBraking({ conductivityS: EDDY_TUBE_CONDUCTIVITIES.pvc, magnetMoment: magnetMoment, tubeRadius: tubeRadiusM, dropHeightM: dropHeightM });
+    }, [magnetMoment, tubeRadiusM, dropHeightM]);
+    var biotRead = React.useMemo(function () {
+      return computeBiotSavartLoopAxis(loopZCm / 100, tubeRadiusM, 5.0, 40);
+    }, [loopZCm, tubeRadiusM]);
+
+    React.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return;
+      var rafId = null;
+      var disposed = false;
+      var simClock = 0;
+      var lastTs = null;
+      var reducedMotion = (props && typeof props.reducedMotion === 'boolean') ? props.reducedMotion : false;
+      if (props == null || typeof props.reducedMotion !== 'boolean') {
+        try {
+          reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (_) {}
+      }
+
+      var maxT = Math.max(1.2, cuSim.dropTimeSec, alSim.dropTimeSec, pvcSim.dropTimeSec);
+
+      function sampleAt(simObj, tSec) {
+        var arr = simObj.series || [];
+        if (!arr.length) return { z: dropHeightM, v: 0, eddyForceN: 0, done: false };
+        if (tSec >= simObj.dropTimeSec) {
+          var last = arr[arr.length - 1];
+          return { z: 0, v: last.v, eddyForceN: last.eddyForceN, done: true };
+        }
+        for (var i = 1; i < arr.length; i++) {
+          if (arr[i].t >= tSec) {
+            var a = arr[i - 1], b = arr[i];
+            var f = (tSec - a.t) / Math.max(1e-6, b.t - a.t);
+            return {
+              z: a.z + (b.z - a.z) * f,
+              v: a.v + (b.v - a.v) * f,
+              eddyForceN: a.eddyForceN + (b.eddyForceN - a.eddyForceN) * f,
+              done: false
+            };
+          }
+        }
+        var endPt = arr[arr.length - 1];
+        return { z: endPt.z, v: endPt.v, eddyForceN: endPt.eddyForceN, done: true };
+      }
+
+      function drawScene(tSec) {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 580);
+        var W = Math.max(300, Math.min(840, Math.round(rectW)));
+        var H = Math.round(Math.max(240, Math.min(310, W * 0.46)));
+        var dpr = _magClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var bg = isContrast ? '#000000' : (isDark ? '#07111f' : '#f8fafc');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
+        var gridCol = isContrast ? 'rgba(255,255,0,0.28)' : (isDark ? 'rgba(148,163,184,0.2)' : 'rgba(100,116,139,0.22)');
+        var cuCol = isContrast ? '#ffff00' : '#f97316';
+        var alCol = isContrast ? '#00ffff' : '#38bdf8';
+        var pvcCol = isContrast ? '#00ff66' : '#94a3b8';
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        // Left pane: 3 animated tubes (Copper, Aluminum, PVC)
+        var splitX = Math.round(W * 0.44);
+        var tubeTop = 32, tubeBot = H - 36;
+        var tubeH = Math.max(80, tubeBot - tubeTop);
+        var tubes = [
+          { name: 'Copper', sim: cuSim, col: cuCol, cx: splitX * 0.2 },
+          { name: 'Aluminum', sim: alSim, col: alCol, cx: splitX * 0.5 },
+          { name: 'PVC', sim: pvcSim, col: pvcCol, cx: splitX * 0.8 }
+        ];
+
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillStyle = ink;
+        ctx2.fillText('Lenz Tube Drop (t = ' + tSec.toFixed(2) + ' s)', 10, 18);
+
+        tubes.forEach(function (tb) {
+          var st = sampleAt(tb.sim, tSec);
+          var fracFall = 1 - Math.max(0, Math.min(1, st.z / Math.max(0.05, dropHeightM)));
+          var magY = tubeTop + 10 + fracFall * (tubeH - 20);
+
+          // Tube walls
+          ctx2.fillStyle = isContrast ? 'rgba(255,255,255,0.06)' : (isDark ? 'rgba(30,41,59,0.55)' : 'rgba(226,232,240,0.7)');
+          ctx2.fillRect(tb.cx - 14, tubeTop, 28, tubeH);
+          ctx2.strokeStyle = tb.col;
+          ctx2.lineWidth = 2.6;
+          ctx2.strokeRect(tb.cx - 14, tubeTop, 28, tubeH);
+
+          // Induced Lenz eddy-current rings (proportional to eddyForceN)
+          if (!st.done && st.eddyForceN > 0.005) {
+            var glowAlpha = Math.min(0.95, 0.25 + (st.eddyForceN / Math.max(0.05, tb.sim.magnetMassKg * 9.81)) * 0.7);
+            ctx2.strokeStyle = isContrast ? '#00ffff' : ('rgba(56,189,248,' + glowAlpha.toFixed(2) + ')');
+            ctx2.lineWidth = 2;
+            ctx2.beginPath();
+            ctx2.ellipse(tb.cx, magY - 11, 20, 5.5, 0, 0, Math.PI * 2);
+            ctx2.stroke();
+            ctx2.beginPath();
+            ctx2.ellipse(tb.cx, magY + 11, 20, 5.5, 0, 0, Math.PI * 2);
+            ctx2.stroke();
+          }
+
+          // Falling neodymium bar magnet (N red / S blue)
+          ctx2.fillStyle = '#ef4444';
+          ctx2.fillRect(tb.cx - 8, magY - 8, 16, 8);
+          ctx2.fillStyle = '#2563eb';
+          ctx2.fillRect(tb.cx - 8, magY, 16, 8);
+
+          // Label & drop time under tube
+          ctx2.fillStyle = tb.col;
+          ctx2.font = 'bold 10.5px system-ui, sans-serif';
+          ctx2.textAlign = 'center';
+          ctx2.fillText(tb.name, tb.cx, H - 20);
+          ctx2.fillStyle = ink;
+          ctx2.fillText(tb.sim.dropTimeSec.toFixed(2) + 's', tb.cx, H - 7);
+        });
+        ctx2.textAlign = 'left';
+
+        // Vertical divider
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        ctx2.beginPath();
+        ctx2.moveTo(splitX + 4, 14);
+        ctx2.lineTo(splitX + 4, H - 14);
+        ctx2.stroke();
+
+        // Right pane: v(t) velocity-vs-time curve comparing Copper, Aluminum & PVC
+        var pL = splitX + 46, pR = W - 16, pT = 28, pB = H - 30;
+        var pW = Math.max(80, pR - pL), pH = Math.max(80, pB - pT);
+        var maxV = Math.max(1.5, pvcSim.impactSpeedMs * 1.12);
+        var xOf = function (ts) { return pL + (Math.min(maxT, ts) / maxT) * pW; };
+        var yOf = function (vv) { return pT + (1 - Math.min(maxV, Math.max(0, vv)) / maxV) * pH; };
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Fall Speed v(t) [m/s] — Terminal Velocity vs Free Fall', pL, 18);
+
+        ctx2.strokeStyle = gridCol;
+        ctx2.font = '10px system-ui, sans-serif';
+        for (var gi = 0; gi <= 4; gi++) {
+          var vTick = (maxV * gi) / 4;
+          var gy = yOf(vTick);
+          ctx2.beginPath(); ctx2.moveTo(pL, gy); ctx2.lineTo(pR, gy); ctx2.stroke();
+          ctx2.fillStyle = ink;
+          ctx2.fillText(vTick.toFixed(1), pL - 30, gy + 3);
+        }
+        for (var ti = 0; ti <= 4; ti++) {
+          var tTick = (maxT * ti) / 4;
+          var gx = xOf(tTick);
+          ctx2.beginPath(); ctx2.moveTo(gx, pT); ctx2.lineTo(gx, pB); ctx2.stroke();
+          ctx2.fillStyle = ink;
+          ctx2.fillText(tTick.toFixed(1) + 's', gx - 10, H - 12);
+        }
+
+        function drawCurve(simObj, col, dashed) {
+          var arr = simObj.series || [];
+          if (arr.length < 2) return;
+          ctx2.save();
+          ctx2.strokeStyle = col;
+          ctx2.lineWidth = 2.5;
+          if (dashed) ctx2.setLineDash([5, 4]);
+          ctx2.beginPath();
+          for (var i = 0; i < arr.length; i++) {
+            var cx = xOf(arr[i].t), cy = yOf(arr[i].v);
+            if (i === 0) ctx2.moveTo(cx, cy); else ctx2.lineTo(cx, cy);
+          }
+          ctx2.stroke();
+          ctx2.restore();
+
+          // Live playhead dot
+          var cur = sampleAt(simObj, tSec);
+          var dotT = Math.min(tSec, simObj.dropTimeSec);
+          ctx2.beginPath();
+          ctx2.arc(xOf(dotT), yOf(cur.v), 4.2, 0, Math.PI * 2);
+          ctx2.fillStyle = col;
+          ctx2.fill();
+        }
+
+        drawCurve(pvcSim, pvcCol, true);
+        drawCurve(alSim, alCol, false);
+        drawCurve(cuSim, cuCol, false);
+
+        // Compact legend inside graph
+        ctx2.font = 'bold 10px system-ui, sans-serif';
+        ctx2.fillStyle = cuCol; ctx2.fillText('Cu v_t=' + (cuSim.terminalSpeedMs != null ? cuSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s', pL + 6, pT + 14);
+        ctx2.fillStyle = alCol; ctx2.fillText('Al v_t=' + (alSim.terminalSpeedMs != null ? alSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s', pL + 6, pT + 27);
+        ctx2.fillStyle = pvcCol; ctx2.fillText('PVC free fall', pL + 6, pT + 40);
+      }
+
+      drawScene(playing && !reducedMotion ? 0 : maxT);
+
+      function tick(ts) {
+        if (disposed || !cv.isConnected || !playing || reducedMotion) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = null;
+          rafId = window.requestAnimationFrame(tick);
+          return;
+        }
+        if (lastTs == null) lastTs = ts;
+        var dtSec = Math.min(0.08, Math.max(0, (ts - lastTs) / 1000));
+        lastTs = ts;
+        simClock += dtSec;
+        if (simClock > maxT + 1.0) simClock = 0;
+        drawScene(Math.min(maxT, simClock));
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      if (playing && !reducedMotion && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && (wrap || cv)) {
+        ro = new ResizeObserver(function () { drawScene(reducedMotion ? maxT : Math.min(maxT, simClock)); });
+        ro.observe(wrap || cv);
+      }
+      function onVis() {
+        if (typeof document !== 'undefined' && !document.hidden) lastTs = null;
+      }
+      if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('visibilitychange', onVis);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+        if (ro) { try { ro.disconnect(); } catch (_) {} }
+        if (typeof document !== 'undefined' && document.removeEventListener) {
+          document.removeEventListener('visibilitychange', onVis);
+        }
+      };
+    }, [cuSim, alSim, pvcSim, dropHeightM, playing, replaySeq, isDark, isContrast]);
+
+    var panelBg = isContrast ? '#000000' : (isDark ? 'rgba(15,23,42,0.85)' : '#fff7ed');
+    var borderCol = isContrast ? '#fbbf24' : 'rgba(249,115,22,0.45)';
+    var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var actBtn = function (active) {
+      return {
+        minHeight: 44, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', fontSize: 12.5, fontWeight: 700,
+        border: active ? ('2px solid ' + (isContrast ? '#ffff00' : '#f97316')) : ('1px solid ' + borderCol),
+        background: active ? (isContrast ? '#000000' : (isDark ? 'rgba(249,115,22,0.22)' : '#ffedd5')) : (isContrast ? '#000000' : (isDark ? 'rgba(30,41,59,0.86)' : '#ffffff')),
+        color: active ? (isContrast ? '#ffff00' : ink) : ink
+      };
+    };
+
+    return h('section', {
+      'data-mag-eddy-drop-widget': 'true',
+      'aria-labelledby': headingId,
+      style: {
+        marginTop: 14, padding: 12, borderRadius: 12, background: panelBg,
+        border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: ink
+      }
+    },
+      h('h4', { id: headingId, style: { margin: '0 0 4px', fontSize: 14, fontWeight: 800, color: isContrast ? '#ffff00' : (isDark ? '#fdba74' : '#c2410c') } },
+        'Lenz Eddy-Current Magnetic Braking ODE & Biot–Savart Loop Probe'),
+      h('p', { style: { margin: '0 0 10px', fontSize: 12, color: muted, lineHeight: 1.5 } },
+        'Integrating m·z̈ = −mg + k_eddy(σ)·v compares Copper (5.96×10⁷ S/m), Aluminum (3.50×10⁷ S/m), and insulating PVC tubes in real time.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        h('button', {
+          type: 'button',
+          onClick: function () { setPlaying(true); setReplaySeq(function (n) { return n + 1; }); },
+          style: actBtn(true)
+        }, 'Drop / Replay Race'),
+        h('button', {
+          type: 'button', 'aria-pressed': playing ? 'true' : 'false',
+          onClick: function () { setPlaying(function (p) { return !p; }); },
+          style: actBtn(false)
+        }, playing ? 'Pause drop' : 'Resume drop')
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginBottom: 10 } },
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+          h('label', { htmlFor: 'mag-eddy-ode-moment', style: { fontSize: 12, fontWeight: 700, color: ink } },
+            'Magnet dipole moment: ' + magnetMoment.toFixed(2) + ' A·m²'),
+          h('input', {
+            id: 'mag-eddy-ode-moment', type: 'range', min: 0.3, max: 1.6, step: 0.05, value: magnetMoment,
+            'aria-valuetext': magnetMoment.toFixed(2) + ' A·m²',
+            onChange: function (e) { setMagnetMoment(Number(e.target.value)); },
+            style: { width: '100%' }
+          })
+        ),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+          h('label', { htmlFor: 'mag-eddy-ode-radius', style: { fontSize: 12, fontWeight: 700, color: ink } },
+            'Tube inner radius: ' + tubeRadiusMm + ' mm'),
+          h('input', {
+            id: 'mag-eddy-ode-radius', type: 'range', min: 9, max: 20, step: 1, value: tubeRadiusMm,
+            'aria-valuetext': (tubeRadiusMm / 1000).toFixed(3) + ' m',
+            onChange: function (e) { setTubeRadiusMm(Number(e.target.value)); },
+            style: { width: '100%' }
+          })
+        ),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+          h('label', { htmlFor: 'mag-eddy-ode-height', style: { fontSize: 12, fontWeight: 700, color: ink } },
+            'Drop height: ' + dropHeightM.toFixed(1) + ' m'),
+          h('input', {
+            id: 'mag-eddy-ode-height', type: 'range', min: 0.5, max: 2.0, step: 0.1, value: dropHeightM,
+            'aria-valuetext': dropHeightM.toFixed(1) + ' m',
+            onChange: function (e) { setDropHeightM(Number(e.target.value)); },
+            style: { width: '100%' }
+          })
+        ),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+          h('label', { htmlFor: 'mag-eddy-ode-z', style: { fontSize: 12, fontWeight: 700, color: ink } },
+            'Biot–Savart loop offset z: ' + loopZCm + ' cm'),
+          h('input', {
+            id: 'mag-eddy-ode-z', type: 'range', min: -5, max: 5, step: 0.5, value: loopZCm,
+            'aria-valuetext': (loopZCm / 100).toFixed(3) + ' m',
+            onChange: function (e) { setLoopZCm(Number(e.target.value)); },
+            style: { width: '100%' }
+          })
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', borderRadius: 10, overflow: 'hidden', border: '1px solid ' + borderCol } },
+        h('canvas', {
+          ref: canvasRef, role: 'img', 'aria-labelledby': headingId,
+          'data-mag-eddy-drop-canvas': 'true',
+          style: { width: '100%', display: 'block' }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: 8, marginTop: 8, fontSize: 12 } },
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Copper drop: '), cuSim.dropTimeSec.toFixed(2) + ' s (v_t ' + (cuSim.terminalSpeedMs != null ? cuSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s)'
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Aluminum drop: '), alSim.dropTimeSec.toFixed(2) + ' s (v_t ' + (alSim.terminalSpeedMs != null ? alSim.terminalSpeedMs.toFixed(2) : '—') + ' m/s)'
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'PVC free fall: '), pvcSim.dropTimeSec.toFixed(2) + ' s (impact ' + pvcSim.impactSpeedMs.toFixed(2) + ' m/s)'
+        ),
+        h('div', { style: { padding: 7, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Biot–Savart B_z(z): '), biotRead.B_mT.toFixed(3) + ' mT (' + Math.round(biotRead.centerRatio * 100) + '% of peak)'
+        )
+      )
+    );
+  }
+
+  var __alloMagnetismPure = Object.freeze({
+    computeBiotSavartLoopAxis: computeBiotSavartLoopAxis,
+    simulateEddyBraking: simulateEddyBraking,
+    EDDY_TUBE_CONDUCTIVITIES: EDDY_TUBE_CONDUCTIVITIES,
+    MagnetismEddyDropCanvas: MagnetismEddyDropCanvas
+  });
+  try {
+    if (typeof window !== 'undefined') window.__alloMagnetismPure = __alloMagnetismPure;
+  } catch (e) {}
+
   // Junkyard-crane item lineup (fixed order → deterministic tests; magnetic
   // and non-magnetic interleaved so every pass is a decision).
   var CRANE_ORDER = ['nail', 'foil', 'clip', 'penny', 'nickel', 'ruler', 'cobalt', 'pencil'];
@@ -4074,7 +4618,13 @@
       function magMakeArrow(THREE, dir, origin, length, color, headLength, headWidth, opacity, thickness) {
         var geos = magArrowGeos(THREE);
         var group = new THREE.Group();
-        var material = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: opacity == null ? 1 : opacity });
+        var op = opacity == null ? 1 : opacity;
+        var material = (typeof THREE.MeshStandardMaterial === 'function')
+          ? new THREE.MeshStandardMaterial({
+              color: color, emissive: color, emissiveIntensity: 0.42,
+              roughness: 0.34, metalness: 0.24, transparent: op < 1, opacity: op
+            })
+          : new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: op });
         var shaft = new THREE.Mesh(geos.shaft, material);
         var head = new THREE.Mesh(geos.head, material);
         group.add(shaft); group.add(head);
@@ -5238,7 +5788,7 @@
             scene.background = backgroundColor;
             magApplyEnvironment(THREE, renderer, scene);
             scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.035);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+            renderer.setPixelRatio(_magClampedDpr());
             if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(46, 1, 0.1, 80);
             camera.position.set(7.5, 5.8, 8.2);
@@ -5425,7 +5975,9 @@
                 // One bright stripe marks physical north; two mark physical south.
                 // The larger cross-section keeps the markers visible from oblique views.
                 var northSide = mag.polarity < 0 ? -1 : 1;
-                var stripeMaterial = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 });
+                var stripeMaterial = (typeof THREE.MeshStandardMaterial === 'function')
+                  ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.32, roughness: 0.25, metalness: 0.15, transparent: true, opacity: 0.94 })
+                  : new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 });
                 [northSide * 0.82, -northSide * 0.72, -northSide * 0.90].forEach(function (x, stripeIndex) {
                   var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.73, 0.73), stripeMaterial);
                   stripe.position.x = x;
@@ -7059,7 +7611,7 @@
             try { var themeBackground = window.getComputedStyle(cv).getPropertyValue('--allo-stem-instrument').trim(); if (themeBackground) backgroundColor.setStyle(themeBackground); } catch (themeError) {}
             scene.background = backgroundColor; scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.032);
             magApplyEnvironment(THREE, renderer, scene);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.setPixelRatio(_magClampedDpr()); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 70); camera.position.set(7.5, 4.8, 7.2);
             var controls = new THREE.OrbitControls(camera, cv); controls.enableDamping = false; controls.minDistance = 5; controls.maxDistance = 20; controls.target.set(0, 0, 0);
             scene.add(new THREE.HemisphereLight(0xdbeafe, 0x172554, 1.2));
@@ -7171,11 +7723,18 @@
                 var direction = state.currentDir * state.windingDir > 0 ? 1 : -1;
                 [-1, 1].forEach(function (side) {
                   var isNorth = side === direction;
-                  var pole = new THREE.Mesh(new THREE.CylinderGeometry(state.radius * 0.46, state.radius * 0.46, 0.055, 28), new THREE.MeshBasicMaterial({ color: isNorth ? 0xef4444 : 0x3b82f6, transparent: true, opacity: 0.72 }));
+                  var poleColor = isNorth ? 0xef4444 : 0x3b82f6;
+                  var poleMat = (typeof THREE.MeshStandardMaterial === 'function')
+                    ? new THREE.MeshStandardMaterial({ color: poleColor, emissive: poleColor, emissiveIntensity: 0.35, roughness: 0.32, metalness: 0.3, transparent: true, opacity: 0.82 })
+                    : new THREE.MeshBasicMaterial({ color: poleColor, transparent: true, opacity: 0.72 });
+                  var pole = new THREE.Mesh(new THREE.CylinderGeometry(state.radius * 0.46, state.radius * 0.46, 0.055, 28), poleMat);
                   pole.rotation.z = Math.PI / 2; pole.position.x = side * state.length * 0.57; dynamicGroup.add(pole);
                   var ringRadii = isNorth ? [0.34] : [0.25, 0.42];
                   ringRadii.forEach(function (radiusScale) {
-                    var ring = new THREE.Mesh(new THREE.TorusGeometry(state.radius * radiusScale, Math.max(0.018, state.radius * 0.025), 7, 30), new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 }));
+                    var ringMat = (typeof THREE.MeshStandardMaterial === 'function')
+                      ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.2, transparent: true, opacity: 0.94 })
+                      : new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 });
+                    var ring = new THREE.Mesh(new THREE.TorusGeometry(state.radius * radiusScale, Math.max(0.018, state.radius * 0.025), 7, 30), ringMat);
                     ring.rotation.y = Math.PI / 2;
                     ring.position.x = side * state.length * 0.585;
                     dynamicGroup.add(ring);
@@ -7289,7 +7848,10 @@
             }
             function buildProbe(state) {
               var origin = new THREE.Vector3(state.probe.x, state.probe.y, state.probe.z);
-              var sphere = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 12), new THREE.MeshBasicMaterial({ color: 0xfbbf24 })); sphere.position.copy(origin); dynamicGroup.add(sphere);
+              var probeMat = (typeof THREE.MeshStandardMaterial === 'function')
+                ? new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.52, roughness: 0.26, metalness: 0.35 })
+                : new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+              var sphere = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 12), probeMat); sphere.position.copy(origin); dynamicGroup.add(sphere);
               var field = solenoidFieldAt3D(origin.x, origin.y, origin.z, state); addArrow(origin, field, 0xfbbf24, Math.min(1.7, 0.55 + Math.log10(1 + Math.hypot(field.x, field.y, field.z)) * 0.5), 1);
             }
             var electroShaderMats = [], electroFlowRaf = null, electroFlowTime = 0, electroFlowLast = null;
@@ -8436,7 +8998,7 @@
             try { var themeBackground = window.getComputedStyle(cv).getPropertyValue('--allo-stem-instrument').trim(); if (themeBackground) backgroundColor.setStyle(themeBackground); } catch (themeError) {}
             scene.background = backgroundColor; scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.028);
             magApplyEnvironment(THREE, renderer, scene);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.setPixelRatio(_magClampedDpr()); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(44, 1, 0.1, 70); camera.position.set(7.8, 5.8, 8.5);
             var controls = new THREE.OrbitControls(camera, cv); controls.enableDamping = false; controls.minDistance = 5; controls.maxDistance = 20; controls.target.set(0, 0, 0);
             scene.add(new THREE.HemisphereLight(0xdbeafe, 0x172554, 1.25));
@@ -8625,7 +9187,10 @@
               particleGroup.add(particleGlow);
               var ringCount = state.chargeSign > 0 ? 1 : 2;
               for (var ringIndex = 0; ringIndex < ringCount; ringIndex++) {
-                var ring = new THREE.Mesh(new THREE.TorusGeometry(0.25 + ringIndex * 0.08, 0.025, 7, 24), new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.92 })); ring.rotation.x = Math.PI / 2; particleGroup.add(ring);
+                var pRingMat = (typeof THREE.MeshStandardMaterial === 'function')
+                  ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.2, transparent: true, opacity: 0.92 })
+                  : new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.92 });
+                var ring = new THREE.Mesh(new THREE.TorusGeometry(0.25 + ringIndex * 0.08, 0.025, 7, 24), pRingMat); ring.rotation.x = Math.PI / 2; particleGroup.add(ring);
               }
               velocityArrow = addArrow(dynamicGroup, new THREE.Vector3(), new THREE.Vector3(1, 0, 0), 0xfbbf24, 0.9, 1);
               forceArrow = addArrow(dynamicGroup, new THREE.Vector3(), new THREE.Vector3(0, 0, 1), 0x34d399, 0.75, 1);
@@ -9238,7 +9803,7 @@
             try { var themeBackground = window.getComputedStyle(cv).getPropertyValue('--allo-stem-instrument').trim(); if (themeBackground) backgroundColor.setStyle(themeBackground); } catch (themeError) {}
             scene.background = backgroundColor; scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.026);
             magApplyEnvironment(THREE, renderer, scene);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.setPixelRatio(_magClampedDpr()); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(44, 1, 0.1, 70); camera.position.set(8.2, 5.4, 8.6);
             var controls = new THREE.OrbitControls(camera, cv); controls.enableDamping = false; controls.minDistance = 5.5; controls.maxDistance = 20; controls.target.set(0, 0, 0);
             scene.add(new THREE.HemisphereLight(0xdbeafe, 0x172554, 1.2));
@@ -9290,7 +9855,10 @@
             function addPoleMark(x, isNorth) {
               var radii = isNorth ? [0.42] : [0.28, 0.55];
               radii.forEach(function (radius) {
-                var ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.045, 8, 32), new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.95 }));
+                var mRingMat = (typeof THREE.MeshStandardMaterial === 'function')
+                  ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.32, roughness: 0.26, metalness: 0.22, transparent: true, opacity: 0.95 })
+                  : new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.95 });
+                var ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.045, 8, 32), mRingMat);
                 ring.rotation.y = Math.PI / 2; ring.position.set(x, 0, 0); dynamicGroup.add(ring);
               });
             }
@@ -9823,7 +10391,7 @@
             scene.background = backgroundColor;
             magApplyEnvironment(THREE, renderer, scene);
             scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.032);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+            renderer.setPixelRatio(_magClampedDpr());
             if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 70);
             camera.position.set(7.5, 4.8, 7.2);
@@ -9922,7 +10490,9 @@
               north.castShadow = true; south.castShadow = true;
               magnetGroup.add(north); magnetGroup.add(south);
               var northSide = magnet.polarity < 0 ? -1 : 1;
-              var stripeMaterial = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 });
+              var stripeMaterial = (typeof THREE.MeshStandardMaterial === 'function')
+                ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.32, roughness: 0.25, metalness: 0.15, transparent: true, opacity: 0.94 })
+                : new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.94 });
               [northSide * 0.82, -northSide * 0.72, -northSide * 0.90].forEach(function (x, stripeIndex) {
                 var stripe = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.69, 0.69), stripeMaterial);
                 stripe.position.x = x;
@@ -10772,6 +11342,7 @@
               h('span', null, h('b', null, d.eddySlit ? 'Broken loop: ' : 'Closed loop: '),
                 d.eddySlit ? 'the longitudinal slit prevents a strong circulating current, so most magnetic braking disappears even though the material still conducts.' : 'the moving field drives eddy currents around the wall. Their field opposes the change, and thicker, better-conducting walls strengthen the braking.')),
             d.tubeDone ? h('p', { style: { color: SOFT, fontSize: 12.5, margin: 0, lineHeight: 1.5 } }, h('b', { style: { color: TEXT } }, 'Engineering connection: '), 'contact-free brakes in trains, rides, and exercise machines tune conductivity, geometry, speed, and field strength to control the opposing force.') : null),
+          h(MagnetismEddyDropCanvas, { React: React, isDark: !!(ctx && ctx.isDark), isContrast: !!(ctx && ctx.isContrast), reducedMotion: !!(_motionPreference.current && _motionPreference.current.reduced) }),
           disclosure('The plate bench is a low-speed relative model: induced current scales with vB and magnetic drag with vB². Its stopping-distance and heat-share values support controlled comparisons, not equipment design. Tube timings are schematic; real behavior also depends on magnet size, gap, temperature, geometry, and material frequency response.')
         ), '#f97316');
       }
@@ -11802,7 +12373,7 @@
             try { var themeBackground = window.getComputedStyle(cv).getPropertyValue('--allo-stem-instrument').trim(); if (themeBackground) backgroundColor.setStyle(themeBackground); } catch (themeError) {}
             scene.background = backgroundColor; scene.fog = new THREE.FogExp2(backgroundColor.getHex(), 0.018);
             magApplyEnvironment(THREE, renderer, scene);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6)); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.setPixelRatio(_magClampedDpr()); if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
             var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80); camera.position.set(9.5, 6.5, 10.5);
             var controls = new THREE.OrbitControls(camera, cv); controls.enableDamping = false; controls.minDistance = 5; controls.maxDistance = 24; controls.target.set(0, 0, 0);
             scene.add(new THREE.HemisphereLight(0xdbeafe, 0x020617, 1.2));
@@ -11865,7 +12436,10 @@
             }
             function buildScene(state) {
               clearDynamic();
-              var sun = new THREE.Mesh(new THREE.SphereGeometry(0.58, 24, 16), new THREE.MeshBasicMaterial({ color: 0xfbbf24 })); sun.position.set(-8.4, 4.1, -2.8); dynamicGroup.add(sun);
+              var sunMat = (typeof THREE.MeshStandardMaterial === 'function')
+                ? new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 1.15, roughness: 0.35, metalness: 0.05 })
+                : new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+              var sun = new THREE.Mesh(new THREE.SphereGeometry(0.58, 24, 16), sunMat); sun.position.set(-8.4, 4.1, -2.8); dynamicGroup.add(sun);
               var sunHalo = new THREE.Mesh(new THREE.SphereGeometry(0.82, 20, 14), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.16 })); sunHalo.position.copy(sun.position); dynamicGroup.add(sunHalo);
               // Two more additive corona shells. Under bloom the sun stops
               // being a flat yellow disc and reads as the scene's light source,
@@ -11889,8 +12463,11 @@
               addLine(dynamicGroup, [new THREE.Vector3(0, -1.55, 0), new THREE.Vector3(0, 1.55, 0)], 0x94a3b8, 0.7, true);
               var dipoleGroup = new THREE.Group(); dipoleGroup.rotation.z = state.dipoleTilt * Math.PI / 180; dynamicGroup.add(dipoleGroup);
               addLine(dipoleGroup, [new THREE.Vector3(0, -1.65, 0), new THREE.Vector3(0, 1.65, 0)], 0xfb7185, 0.95, false);
-              [1.14].forEach(function (yy) { var northRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 7, 24), new THREE.MeshBasicMaterial({ color: 0xf8fafc })); northRing.rotation.x = Math.PI / 2; northRing.position.y = yy; dipoleGroup.add(northRing); });
-              [-1.10, -1.22].forEach(function (yy) { var southRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 7, 24), new THREE.MeshBasicMaterial({ color: 0xf8fafc })); southRing.rotation.x = Math.PI / 2; southRing.position.y = yy; dipoleGroup.add(southRing); });
+              var dipoleRingMat = (typeof THREE.MeshStandardMaterial === 'function')
+                ? new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0xe2e8f0, emissiveIntensity: 0.42, roughness: 0.25, metalness: 0.2 })
+                : new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+              [1.14].forEach(function (yy) { var northRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 7, 24), dipoleRingMat); northRing.rotation.x = Math.PI / 2; northRing.position.y = yy; dipoleGroup.add(northRing); });
+              [-1.10, -1.22].forEach(function (yy) { var southRing = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 7, 24), dipoleRingMat); southRing.rotation.x = Math.PI / 2; southRing.position.y = yy; dipoleGroup.add(southRing); });
               if (state.fieldLines) {
                 [1.45, 1.9, 2.5, 3.2, 4.0].forEach(function (shell) {
                   [0, Math.PI / 2].forEach(function (phi) {
@@ -11912,7 +12489,11 @@
                 for (var p = 0; p < 16; p++) {
                   var angle = p / 16 * Math.PI * 2;
                   var orbitRadius = p % 2 ? 2.3 : 1.65;
-                  var particle = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: p % 2 ? 0xf472b6 : 0xa78bfa })); particle.position.set(orbitRadius * Math.cos(angle), 0, orbitRadius * Math.sin(angle)); dipoleGroup.add(particle);
+                  var pCol = p % 2 ? 0xf472b6 : 0xa78bfa;
+                  var pMat = (typeof THREE.MeshStandardMaterial === 'function')
+                    ? new THREE.MeshStandardMaterial({ color: pCol, emissive: pCol, emissiveIntensity: 0.72, roughness: 0.28, metalness: 0.15 })
+                    : new THREE.MeshBasicMaterial({ color: pCol });
+                  var particle = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), pMat); particle.position.set(orbitRadius * Math.cos(angle), 0, orbitRadius * Math.sin(angle)); dipoleGroup.add(particle);
                   animatedParticles.push({ mesh: particle, radius: orbitRadius, baseAngle: angle, speed: p % 2 ? 0.28 : 0.43 });
                 }
                 // ── Auroral ovals ────────────────────────────────────────
@@ -13864,5 +14445,8 @@
     module.exports.forceBenchEvidenceState = forceBenchEvidenceState;
     module.exports.EARTH_SHIELD_PREDICTIONS = EARTH_SHIELD_PREDICTIONS;
     module.exports.earthShieldEvidenceState = earthShieldEvidenceState;
+    module.exports.computeBiotSavartLoopAxis = computeBiotSavartLoopAxis;
+    module.exports.simulateEddyBraking = simulateEddyBraking;
+    module.exports.EDDY_TUBE_CONDUCTIVITIES = EDDY_TUBE_CONDUCTIVITIES;
   }
 })();

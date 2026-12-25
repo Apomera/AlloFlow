@@ -10477,7 +10477,35 @@
     "take_home_player_word_families_di_rime_cue": "शेवटच्या भागावर -{rime} लक्ष द्या — एकाच कुटुंबातील शब्दांचा तोच शेवटचा ध्वनी असतो.",
     "take_home_player_word_families_di_sound_cue": "निवडण्यापूर्वी प्रत्येक शब्दाचा शेवटचा ध्वनी ऐका.",
     "take_home_player_word_scramble_slow": "हळू ऐका",
-    "take_home_player_word_scramble_di_retry": "हिरवे बॉक्स योग्य जागी आहेत. उरलेली अक्षरे ठेवण्यासाठी शब्द हळू म्हणा."
+    "take_home_player_word_scramble_di_retry": "हिरवे बॉक्स योग्य जागी आहेत. उरलेली अक्षरे ठेवण्यासाठी शब्द हळू म्हणा.",
+    "live_pace_region_aria": "थेट सत्रातील प्रश्नांची गती नियंत्रण",
+    "live_pace_on": "शिक्षक-नियंत्रित गती: सुरू",
+    "live_pace_start": "संपूर्ण वर्गाला सोबत न्या",
+    "live_pace_hint": "जोडलेल्या प्रत्येक विद्यार्थ्याला शब्द-ध्वनीतील एकाच प्रश्नावर ठेवा.",
+    "live_pace_prev_aria": "मागील प्रश्न",
+    "live_pace_select_aria": "वर्गाला या शब्दावर न्या",
+    "live_pace_next_aria": "पुढील प्रश्न",
+    "live_pace_answered": "उत्तर दिले",
+    "live_pace_synced": "वर्गासोबत समक्रमित",
+    "live_pace_release": "स्वतःच्या गतीने सरावासाठी सोडा",
+    "live_pace_released": "वर्गाला स्वतःच्या गतीने सरावासाठी सोडले.",
+    "live_pace_announced": "वर्ग {total} पैकी प्रश्न {n} वर नेला",
+    "live_pace_reveal": "एकत्र उघड करा",
+    "live_pace_revealed": "वर्गासमोर उघड केले",
+    "live_pace_revealed_short": "उघड केले",
+    "live_pace_revealed_announced": "वर्गासमोर उत्तर उघड केले: {word}",
+    "live_pace_hidden_announced": "विद्यार्थ्यांच्या स्क्रीनवर उत्तर लपवले.",
+    "present_pace_on": "वर्गाची गती नियंत्रण: सुरू",
+    "present_pace_start": "बोर्डासोबत वर्गाला न्या",
+    "student_paced_waiting": "छान! तुमचे शिक्षक पुढील प्रश्न दाखवेपर्यंत वाट पहा…",
+    "student_paced_following": "शिक्षकांसोबत · {total} पैकी प्रश्न {n}",
+    "student_paced_following_short": "शिक्षकांसोबत",
+    "student_paced_moved": "शिक्षक {activity} मध्ये {total} पैकी प्रश्न {n} वर गेले",
+    "student_paced_moved_short": "शिक्षक पुढील प्रश्नावर गेले",
+    "student_paced_check_together": "एकत्र तपासा",
+    "student_paced_check_together_aria": "तुमच्या शिक्षकांसोबत उत्तर एकत्र तपासा",
+    "student_paced_revealed_sr": "शिक्षकांनी उत्तर उघड केले: {word}",
+    "student_paced_revealed_sr_short": "एकत्र तपासण्यासाठी शिक्षकांनी उत्तर उघड केले."
   },
   "common": {
     "audio_device_voice_no_file": "डिव्हाइसचा आवाज मोठ्याने वाचतो, पण तो फाइल म्हणून जतन करता येत नाही. ऑडिओ डाउनलोड करण्यासाठी निवेदकाच्या सेटिंग्जमध्ये क्लाउड आवाज किंवा स्थानिक आवाज निवडा.",
@@ -11263,7 +11291,9 @@
     "simplified_reader_load_failed": "स्तरीय-मजकूर वाचक लोड होऊ शकला नाही.",
     "video_transcript": "व्हिडिओ उतारा",
     "home": "मुख्यपृष्ठ",
-    "more": "अधिक"
+    "more": "अधिक",
+    "focus_mode": "फोकस मोड",
+    "focus": "फोकस"
   },
   "meta": {
     "engagement_ideas": "सहभाग कल्पना",
@@ -12575,7 +12605,8 @@
     "remediation_recent_cleared": "अलीकडील निकाल साफ केले गेले. ऑडिट कॅशे, बॅच व पृष्ठ प्रगती आणि निर्यात केलेल्या फाइल्स वेगळ्या आहेत.",
     "remediation_recent_clear_failed": "काही अलीकडील निकाल काढता आले नाहीत. स्टोरेज प्रवेश तपासा आणि पुन्हा प्रयत्न करा.",
     "remediation_recent_deleted": "हा निकाल अलीकडील कामांमधून काढला गेला.",
-    "remediation_no_recovery_download": "\"फक्त हा टॅब\" मोड सुरू आहे. कोणतीही पुनर्प्राप्ती फाइल डाउनलोड केली गेली नाही. पुन्हा प्रयत्न करण्यासाठी टॅब उघडा ठेवा."
+    "remediation_no_recovery_download": "\"फक्त हा टॅब\" मोड सुरू आहे. कोणतीही पुनर्प्राप्ती फाइल डाउनलोड केली गेली नाही. पुन्हा प्रयत्न करण्यासाठी टॅब उघडा ठेवा.",
+    "pop_up_blocked_downloaded": "पॉप-अप अवरोधित झाले — उघडून प्रिंट करण्यासाठी batch-remediation-dashboard.html डाउनलोड झाले."
   },
   "large_file": {
     "modal_title": "मोठी ऑडिओ फाइल आयात करा",
@@ -12945,7 +12976,23 @@
     "voice_diagnostics_copy_failed": "निदान कॉपी करता आले नाही.",
     "voice_diagnostics_copy": "निदान कॉपी करा",
     "personal_ai_available": "वैयक्तिक AI उपलब्ध",
-    "ai_tools_off": "AI साधने बंद"
+    "ai_tools_off": "AI साधने बंद",
+    "quick_jump": "त्वरित जा",
+    "audio_cache_cleared": "तात्पुरती ऑडिओ कॅश साफ केली. जतन केलेल्या पाठांच्या क्लिप्स आणि डाउनलोड केलेले आवाज सुरक्षित ठेवले आहेत.",
+    "audio_cache_already_clear": "सध्या कोणतीही तात्पुरती ऑडिओ कॅश सक्रिय नाही.",
+    "audio_cache_ready": "तयार",
+    "audio_cache_saved": "डिव्हाइसवर जतन केले",
+    "audio_cache_not_downloaded": "डाउनलोड केलेले नाही",
+    "audio_cache_title": "ऑफलाइन आवाज आणि जतन केलेला ऑडिओ",
+    "audio_cache_lesson_clips": "जतन केलेल्या पाठांच्या क्लिप्स",
+    "audio_cache_none": "अजून काही नाही",
+    "audio_cache_fast_voice": "जलद आवाज",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper आवाज",
+    "audio_cache_saved_short": "जतन केले",
+    "audio_cache_whisper": "Whisper इनपुट",
+    "audio_cache_storage": "ब्राउझर संचयन",
+    "audio_cache_clear_buffer": "तात्पुरती प्लेबॅक कॅश साफ करा"
   },
   "translate": {
     "target_label": "यामध्ये भाषांतर करा",
@@ -19254,7 +19301,12 @@
     "live_need_two_sections_four_cards": "विद्यार्थी उपक्रम सुरू करण्यापूर्वी किमान दोन विभागांमध्ये एकूण चार उपक्रम कार्ड्स जोडा.",
     "live_open_and_save": "त्याचा विद्यार्थी उपक्रम सुरू करण्यापूर्वी दृश्य संयोजक उघडा आणि जतन करा.",
     "live_open_diagram_reflection": "त्याचे चिंतन सुरू करण्यापूर्वी पूर्ण आकृती उघडा.",
-    "live_unsupported": "असमर्थित दृश्य-संयोजक उपक्रम."
+    "live_unsupported": "असमर्थित दृश्य-संयोजक उपक्रम.",
+    "add_step": "टप्पा जोडा",
+    "flow_empty_hint": "पहिला टप्पा जोडून तुमचा प्रवाह तक्ता बनवायला सुरुवात करा.",
+    "remove_step": "टप्पा काढा",
+    "remove_detail": "तपशील काढा",
+    "add_detail": "तपशील जोडा"
   },
   "visuals": {
     "title": "दृश्य आधार",
@@ -20307,7 +20359,8 @@
       "remove_text_tooltip": "या प्रतिमेतून मजकूर/लेबल काढा",
       "refine_placeholder": "उदा., ती अधिक सुंदर करा",
       "remove_image_aria": "यासाठी प्रतिमा काढा",
-      "upload_image_title": "डिव्हाइसवरून प्रतिमा अपलोड करा"
+      "upload_image_title": "डिव्हाइसवरून प्रतिमा अपलोड करा",
+      "read_error": "प्रतिमा फाइल वाचता आली नाही."
     },
     "progression_label_default": "क्रमवार क्रम",
     "order_by": "यानुसार क्रम लावा:",
@@ -29475,7 +29528,8 @@
     "resource_default": "साधन",
     "assign_student_group_aria": "यांना गट द्या:",
     "student_offline": "जोडणी तुटलेली:",
-    "student_online": "जोडलेले:"
+    "student_online": "जोडलेले:",
+    "group_fallback": "गट"
   },
   "roster": {
     "title": "वर्ग यादी की",
@@ -33011,7 +33065,8 @@
     "offline_note_placeholder": "तुमचा मुख्य मुद्दा लिहा आणि [¶1] तपशीलाचा संदर्भ द्या...",
     "source_passage_aria": "पाठाचा मूळ उतारा",
     "teachback_panel_aria": "परत समजावून सांगण्याची प्रभुत्व तपासणी",
-    "teachback_placeholder": "माझ्या स्वतःच्या शब्दांत, हे कार्य करते कारण..."
+    "teachback_placeholder": "माझ्या स्वतःच्या शब्दांत, हे कार्य करते कारण...",
+    "teachback_input_label": "मुख्य कल्पना तुमच्या स्वतःच्या शब्दांत स्पष्ट करा"
   },
   "hints": {
     "title": "उपयुक्त संकेत आणि कल्पना",
@@ -33892,7 +33947,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "ही कृती वापरण्यासाठी मोहीम वर्ष सुरू करा.",
+      "steward_decision_insufficient": "पुरेसे देखभाल तास शिल्लक नाहीत.",
+      "steward_decision_choose_component": "पात्र पाणलोट घटक निवडा.",
+      "steward_decision_after_actions": "तुमच्या कृतींनंतर",
+      "steward_decision_routine": "नेहमीचा वार्षिक बदल",
+      "steward_decision_event": "वार्षिक घटना",
+      "steward_decision_difficulty": "काठिण्य समायोजन",
+      "steward_decision_connected": "जोडलेले पाणलोट परिणाम"
     },
     "optics": {
       "optics_lab": "प्रकाशशास्त्र प्रयोगशाळा"
@@ -34025,6 +34088,9 @@
       "finish": "समजले!",
       "replay": "टिपा",
       "replay_aria": "ट्यूटोरियल दाखवा"
+    },
+    "timeline": {
+      "blurb": "एखादे वाचन चिकटवा — इतिहासाची टाचणे, चरित्र, एखाद्या वैज्ञानिक शोधाची कथा — आणि AI तारखांच्या घटना शोधून त्यांना परस्परसंवादी टाइमलाइनमध्ये मांडेल, जी तुम्ही स्क्रोल करून टप्प्याटप्प्याने पाहू शकता. दाट मजकुराचे स्पष्ट क्रमात रूपांतर करण्यासाठी उत्तम."
     }
   },
   "glossary_health": {
@@ -46892,7 +46958,27 @@
     "clear_student_signal": "{name} कडून आलेला संकेत पुसा",
     "session_count": "सत्रातील विद्यार्थी: {count}",
     "synced_seconds": "शेवटचे सिंक {count} सेकंदांपूर्वी",
-    "synced_minutes": "शेवटचे सिंक {count} मिनिटांपूर्वी"
+    "synced_minutes": "शेवटचे सिंक {count} मिनिटांपूर्वी",
+    "code_copied": "सत्र कोड कॉपी केला:",
+    "copy_code_aria": "सत्र कोड कॉपी करा",
+    "copy_code_title": "थेट डॅशबोर्ड बंद न करता सत्र कोड कॉपी करा",
+    "connection_qr": "जोडणी आणि QR",
+    "resume_screens_title": "विद्यार्थ्यांच्या स्क्रीन पुन्हा सुरू करा",
+    "eyes_up_title": "डोळे वर सूचनेसह विद्यार्थ्यांच्या स्क्रीन थांबवा",
+    "unlock_room_title": "नवीन विद्यार्थ्यांना सामील होण्याची परवानगी द्या",
+    "lock_room_title": "खोली लॉक करा जेणेकरून नवीन विद्यार्थी सामील होऊ शकणार नाहीत",
+    "room_locked": "लॉक केलेले",
+    "lock_room": "खोली लॉक करा",
+    "hand_chime_on_title": "विद्यार्थ्याने हात वर केल्यावर हलका नाद वाजतो",
+    "hand_chime_off_title": "विद्यार्थ्याने हात वर केल्यावर हलका नाद सुरू करा",
+    "hand_chime": "हात नाद",
+    "forget_student_title": "डिस्कनेक्ट झालेल्या विद्यार्थ्याला यादीतून विसरा",
+    "remove_student_title": "या थेट सत्रातून विद्यार्थ्याला काढा",
+    "forget_student": "विसरा",
+    "remove_student": "काढा",
+    "ws_paced_active": "शब्द-ध्वनी शिक्षक-नियंत्रित गती",
+    "item_label": "प्रश्न",
+    "open_word_sounds": "शब्द-ध्वनी उघडा"
   },
   "live_lesson": {
     "activity_pulse": "उपक्रम पल्स",
@@ -47045,7 +47131,16 @@
       "send_needs_time": "अधिक वेळ आवश्यक असलेल्या विद्यार्थ्यांना पाठवा ({count})",
       "groups_active_summary": "{count} गट सक्रिय",
       "saved_presets_count": "{count} जतन केलेले प्रीसेट"
-    }
+    },
+    "debrief_saved_html": "गोपनीयता-सुरक्षित वर्ग आढावा HTML जतन केले.",
+    "debrief_save_failed": "वर्ग आढावा HTML जतन करता आले नाही.",
+    "debrief_copied": "गोपनीयता-सुरक्षित वर्ग आढावा सारांश कॉपी केला.",
+    "debrief_copy_failed": "वर्ग आढावा सारांश कॉपी करता आला नाही.",
+    "spoken_walkthrough": "तोंडी आढावा पूर्वावलोकन (खाजगी)",
+    "save_debrief_html_aria": "गोपनीयता-सुरक्षित वर्ग आढावा HTML जतन करा",
+    "save_debrief_html": "📄 आढावा HTML जतन करा",
+    "copy_debrief_aria": "गोपनीयता-सुरक्षित वर्ग आढावा सारांश कॉपी करा",
+    "copy_debrief": "📋 आढावा कॉपी करा"
   },
   "live_signals": {
     "button": "✋ संकेत",
@@ -47188,7 +47283,9 @@
     "results": "निकाल",
     "run": "प्लॅटफॉर्म तपासणी चालवा",
     "storage_probe": "उपकरण साठवण तपासा",
-    "storage_probe_hint": "उपकरण साठवण चाचणी केवळ हा ब्राउझर डेटा ठेवू शकतो का हे तपासते. तुमचे जतन केलेले संसाधन पॅक्स पाहण्यासाठी, पुनर्संचयित करण्यासाठी किंवा पुसण्यासाठी वरील स्थानिक साठवण आणि डाउनलोड वापरा."
+    "storage_probe_hint": "उपकरण साठवण चाचणी केवळ हा ब्राउझर डेटा ठेवू शकतो का हे तपासते. तुमचे जतन केलेले संसाधन पॅक्स पाहण्यासाठी, पुनर्संचयित करण्यासाठी किंवा पुसण्यासाठी वरील स्थानिक साठवण आणि डाउनलोड वापरा.",
+    "copied": "कॉपी झाले",
+    "copy_failed": "कॉपी अयशस्वी"
   },
   "ptour": {
     "altformats_text": "तोच सुलभ मजकूर ब्रेल-तयार मजकूर, ई-रीडर्ससाठी ePub, साधा मजकूर आणि Markdown म्हणून.\n**हे का महत्त्वाचे आहे:** सुलभता केवळ एका स्वरूपापुरती नाही — कमी दृष्टी असलेल्या विद्यार्थ्याला ePub चा जुळवून घेणारा मजकूर हवा असू शकतो, तर तुमच्या जिल्ह्याच्या ब्रेल लिप्यंतरकाराला सुरुवातीसाठी ब्रेल-तयार फाइल हवी असते. ही सहल पूर्ण झाली — ? बटण कुठेही प्रत्येक बटणासाठी मदत देते.",
@@ -48621,7 +48718,11 @@
     "owner_admin_token_placeholder": "ॲप्स स्क्रिप्ट गुणधर्मांमधून प्रशासक टोकन",
     "owner_token_setup": "प्रकल्प सेटिंग्ज > स्क्रिप्ट गुणधर्मांमधून प्रशासक खालील प्रशासक टोकन रकान्यात कॉपी करा. ते खाजगी ठेवा. सार्वजनिक वेब विनंत्या टोकन तयार करू शकत नाहीत.",
     "update_v30_fixes": "सुरक्षा आणि गोपनीयता सुधारणांसाठी v33 वर अद्यतनित करा: अधिक कडक साइन-इन तपासण्या, नोंदणी आणि उपलब्धता मतदाने त्यांच्या हटवण्याच्या तारखेला पुसली जातात, आणि खाजगी नेटवर्क पत्ते नाकारणारे पृष्ठ वाचक. सध्याचे टोकन, Drive फाइल्स आणि वर्गखोली डेटा जतन राहतो. तीच डिप्लॉयमेंट URL ठेवा:",
-    "pack_shared": "तुमच्या शिक्षकांनी {count} संसाधने शेअर केली आहेत — तुमच्या संचामध्ये त्यांचा शोध घ्या."
+    "pack_shared": "तुमच्या शिक्षकांनी {count} संसाधने शेअर केली आहेत — तुमच्या संचामध्ये त्यांचा शोध घ्या.",
+    "forget_student_title": "यादीतून विसरा",
+    "remove_student_title": "थेट सत्रातून काढा",
+    "forget_student": "विसरा",
+    "remove_student": "काढा"
   },
   "standards_finder": {
     "ambiguous_framework": "एकापेक्षा जास्त अचूक जुळण्या. इच्छित चौकट निवडा.",

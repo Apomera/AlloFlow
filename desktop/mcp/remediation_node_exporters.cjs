@@ -70,6 +70,25 @@ function resetNodeExporterCache() {
   _cachedRuntime = null;
 }
 
+const MAX_EXPORT_ASSET_BYTES = 16 * 1024 * 1024;
+
+function readAssetTextBoundedNoFollow(filePath, maxBytes = MAX_EXPORT_ASSET_BYTES) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error('Export runtime asset rejected (symlink, non-file, or exceeds limit): ' + path.basename(filePath));
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error('Export runtime asset rejected after open: ' + path.basename(filePath));
+    }
+    return { text: fs.readFileSync(fd, 'utf8'), size: st.size, mtimeMs: st.mtimeMs };
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function loadExportRuntime(opts) {
   const o = opts || {};
   if (o.disableNodeFastPath === true || process.env.ALLOFLOW_MCP_DISABLE_NODE_EXPORTERS === '1') {
@@ -86,7 +105,12 @@ function loadExportRuntime(opts) {
     return { supported: false, reason: 'export-module-missing', modulePath };
   }
   let stat;
-  try { stat = fs.statSync(modulePath); } catch (_) {
+  try {
+    stat = fs.lstatSync(modulePath);
+    if (stat.isSymbolicLink() || !stat.isFile() || stat.size > MAX_EXPORT_ASSET_BYTES) {
+      return { supported: false, reason: 'export-module-unreadable', modulePath };
+    }
+  } catch (_) {
     return { supported: false, reason: 'export-module-unreadable', modulePath };
   }
   const cacheKey = modulePath + ':' + stat.size + ':' + Math.trunc(stat.mtimeMs);
@@ -185,7 +209,7 @@ function loadExportRuntime(opts) {
     }
     vm.runInContext(OFFLINE_JSZIP_SHIM, ctx, { filename: 'alloflow-offline-jszip-shim.js' });
     vm.runInContext(OFFLINE_DOCX_SHIM, ctx, { filename: 'alloflow-offline-docx-shim.js' });
-    const moduleSource = fs.readFileSync(modulePath, 'utf8');
+    const moduleSource = readAssetTextBoundedNoFollow(modulePath, MAX_EXPORT_ASSET_BYTES).text;
     vm.runInContext(moduleSource, ctx, { filename: resolved.fileName });
   } catch (err) {
     try { win.close(); } catch (_) {}
@@ -283,39 +307,78 @@ function getControlLabelText(doc, el, labelByFor) {
   return name || 'field';
 }
 
+const ALT_EXPORT_CHROME_SELECTOR = [
+  '[data-allo-udl-bar="1"]',
+  '[data-allo-udl-mask="1"]',
+  '[data-allo-low-vision-bar="1"]',
+  '#allo-lv-bar',
+  '.allo-lv-bar',
+  '#allo-udl-mask',
+  '[data-allo-karaoke="1"]',
+  '[data-allo-nocost-qa="1"]',
+  '[data-allo-advisory-banner="1"]',
+  '[data-allo-review-chrome]',
+  '[data-allo-review-banner="1"]',
+  '[data-allo-framing-banner="1"]',
+  '[data-allo-hotspot-overlay]',
+  '.allo-hotspot-overlay',
+  '.allo-translation-draft-banner',
+  '.allo-advisory-banner',
+  '.allo-qa-banner',
+  '.allo-review-banner',
+  '.allo-draft-banner',
+  'nav.skip-nav',
+  'a.skip-link',
+  '.allo-skip-link',
+].join(',');
+
 function normalizeHtmlForAltFormatExport(html, opts) {
   const src = String(html == null ? '' : html);
   const o = opts || {};
-  const stats = { imagesReplaced: 0, controlsReplaced: 0, typographyCharsNormalized: 0 };
+  const stats = { imagesReplaced: 0, controlsReplaced: 0, typographyCharsNormalized: 0, chromeBlocksRemoved: 0 };
   if (!src || o.normalizeRichContent === false) return { html: src, stats };
 
   const format = String(o.format || '').toLowerCase();
-  const wantTypography = o.normalizeTypography === true || format === 'brf';
-  const maybeRelativeImg = /<img\b/i.test(src);
-  const maybeFormControl = /<(?:input|select|textarea)\b/i.test(src);
-  const maybeScript = /<script\b/i.test(src);
+  const stripChromeOnly = o.stripChromeOnly === true;
+  const wantTypography = !stripChromeOnly && (o.normalizeTypography === true || format === 'brf');
+  const maybeRelativeImg = !stripChromeOnly && /<img\b/i.test(src);
+  const maybeFormControl = !stripChromeOnly && /<(?:input|select|textarea)\b/i.test(src);
+  const maybeScriptOrTemplate = /<(?:script|template)\b/i.test(src);
+  const maybeAlloChrome = /data-allo-(?:udl-bar|udl-mask|low-vision-bar|karaoke|nocost-qa|advisory-banner|review-chrome|review-banner|framing-banner|hotspot-overlay)|allo-(?:lv-bar|udl-mask|hotspot-overlay|translation-draft-banner|advisory-banner|qa-banner|review-banner|draft-banner|skip-link)|\bskip-(?:nav|link)\b/i.test(src);
   const maybeBrfChars = wantTypography && /[\u00A0\u00A8\u00AD\u00B4\u00B8\u00D8\u00DF\u00F8\u0131\u02DA\u2002\u2003\u2007\u2009\u200B-\u200D\u2020\u2021\u2023\u202F\u2044\u2191\u2193\u2217\u25A1\u25A2\u25AA\u25AB\u25B6\u25B8\u25BA\u25CB\u25CF\u25E6\u25FB\u2610-\u2612\u2705\u2713\u2714\u2717\u2718\uFEFF]/.test(src);
 
-  if (!maybeRelativeImg && !maybeFormControl && !maybeScript && !maybeBrfChars) {
+  if (!maybeRelativeImg && !maybeFormControl && !maybeScriptOrTemplate && !maybeAlloChrome && !maybeBrfChars) {
     return { html: src, stats };
   }
 
   let win = o._window || null;
+  let ownedWin = null;
   if (!win) {
     const jsdomMod = typeof o._loadJsdom === 'function' ? o._loadJsdom() : defaultLoadJsdom();
     if (!jsdomMod || typeof jsdomMod.JSDOM !== 'function') return { html: src, stats };
-    win = new jsdomMod.JSDOM('<!doctype html><html><head></head><body></body></html>').window;
+    ownedWin = new jsdomMod.JSDOM('<!doctype html><html><head></head><body></body></html>').window;
+    win = ownedWin;
   }
-  const doc = new win.DOMParser().parseFromString(src, 'text/html');
-  if (!doc || !doc.body) return { html: src, stats };
+  try {
+    const doc = new win.DOMParser().parseFromString(src, 'text/html');
+    if (!doc || !doc.body) return { html: src, stats };
 
-  let changed = false;
-  if (maybeScript) {
-    doc.querySelectorAll('script').forEach((el) => {
-      el.remove();
-      changed = true;
-    });
-  }
+    let changed = false;
+    if (maybeScriptOrTemplate) {
+      doc.querySelectorAll('script,template').forEach((el) => {
+        el.remove();
+        changed = true;
+      });
+    }
+    if (maybeAlloChrome) {
+      doc.body.querySelectorAll(ALT_EXPORT_CHROME_SELECTOR).forEach((el) => {
+        if (el.parentNode) {
+          el.remove();
+          stats.chromeBlocksRemoved += 1;
+          changed = true;
+        }
+      });
+    }
 
   const resolvedSet = new Set(Array.isArray(o.resolvedImageSrcs) ? o.resolvedImageSrcs.map((s) => String(s || '').trim()) : []);
   if (maybeRelativeImg) {
@@ -441,6 +504,11 @@ function normalizeHtmlForAltFormatExport(html, opts) {
     html: (hasDocType ? '<!DOCTYPE html>\n' : '') + doc.documentElement.outerHTML,
     stats,
   };
+  } finally {
+    if (ownedWin && typeof ownedWin.close === 'function') {
+      try { ownedWin.close(); } catch (_) {}
+    }
+  }
 }
 
 async function exportAltFormatNode(opts) {
@@ -566,8 +634,15 @@ async function exportAccessibleOfficeNode(opts) {
     return { supported: false, reason: 'accessible-office-export-unavailable' };
   }
 
+  const cleaned = normalizeHtmlForAltFormatExport(o.html, {
+    format,
+    stripChromeOnly: true,
+    normalizeRichContent: o.normalizeRichContent,
+    _window: loaded.runtime.dom && loaded.runtime.dom.window,
+  });
+
   const res = await Office.build({
-    html: o.html,
+    html: cleaned.html,
     title: o.title || 'AlloFlow Document',
     format,
   });
@@ -608,11 +683,11 @@ function ensureSanitizerLoaded(runtime) {
   ];
   for (const dpPath of domPurifyCandidates) {
     if (!win.DOMPurify && fs.existsSync(dpPath)) {
-      try { vm.runInContext(fs.readFileSync(dpPath, 'utf8'), runtime.ctx, { filename: 'purify.min.js' }); } catch (_) {}
+      try { vm.runInContext(readAssetTextBoundedNoFollow(dpPath, 4 * 1024 * 1024).text, runtime.ctx, { filename: 'purify.min.js' }); } catch (_) {}
       break;
     }
   }
-  vm.runInContext(fs.readFileSync(pipePath, 'utf8'), runtime.ctx, { filename: 'doc_pipeline_module.js' });
+  vm.runInContext(readAssetTextBoundedNoFollow(pipePath, MAX_EXPORT_ASSET_BYTES).text, runtime.ctx, { filename: 'doc_pipeline_module.js' });
   const loadedFactory = win && win.AlloModules && win.AlloModules.createDocPipeline;
   return !!(loadedFactory && typeof loadedFactory.sanitizeRemediationHtml === 'function');
 }

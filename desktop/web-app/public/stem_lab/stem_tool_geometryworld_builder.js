@@ -3226,8 +3226,580 @@
     activityJournalExport:activityJournalExport,activityPortfolioHtml:activityPortfolioHtml,
     conceptLessonModel:conceptLessonModel,lessonConceptSnapshots:lessonConceptSnapshots,updateConceptSnapshots:updateConceptSnapshots,captureConceptSnapshot:captureConceptSnapshot,conceptSnapshotsHtml:conceptSnapshotsHtml,
     captureProject:captureProject, restoreProject:restoreProject, selectionMeasurement:selectionMeasurement, polledSelectionMeasurement:polledSelectionMeasurement,
-    openSelectedBuildInPrintLab:openSelectedBuildInPrintLab, worldToStl:worldToStl, printUnit:printUnit
+    openSelectedBuildInPrintLab:openSelectedBuildInPrintLab, worldToStl:worldToStl, printUnit:printUnit,
+    analyzePolyhedronTopology: analyzePolyhedronTopology,
+    POLYHEDRON_CATALOG: POLYHEDRON_CATALOG,
+    GeomWorldEulerCanvas: GeomWorldEulerCanvas
   };
+  }
+
+  function _gweClampedDpr() {
+    var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio))
+      ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _gweIsReducedMotion(propRM) {
+    if (propRM === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+        if (typeof document.querySelector === 'function' && document.querySelector('.reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq && mq.matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _gweSyncRendererPbr(engine) {
+    if (!engine || !engine.renderer || engine._showcaseExporting) return;
+    var r = engine.renderer;
+    try {
+      if (typeof r.setPixelRatio === 'function') {
+        r.setPixelRatio(_gweClampedDpr());
+      }
+      var T = typeof window !== 'undefined' ? window.THREE : null;
+      if (T && T.ACESFilmicToneMapping != null && 'toneMapping' in r && r.toneMapping !== T.ACESFilmicToneMapping) {
+        r.toneMapping = T.ACESFilmicToneMapping;
+      }
+    } catch (_) {}
+  }
+
+  function _gweStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000',
+        canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff',
+        muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00',
+        buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#00ff00',
+        primalEdge: '#00ffff',
+        primalNode: '#ffffff',
+        dualEdge: '#ffff00',
+        dualNode: '#00ff00',
+        activeBg: '#002b00'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#0f172a',
+        canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc',
+        muted: (p && p.muted) || '#94a3b8',
+        border: (p && p.border) || '#334155',
+        buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        primalEdge: '#38bdf8',
+        primalNode: '#e0f2fe',
+        dualEdge: '#f59e0b',
+        dualNode: '#fde68a',
+        activeBg: '#1e3a5f'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#f8fafc',
+      canvas: (p && p.canvas) || '#ffffff',
+      ink: (p && p.ink) || '#0f172a',
+      muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1',
+      buttonBg: (p && p.buttonBg) || '#f1f5f9',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      primalEdge: '#0369a1',
+      primalNode: '#0c4a6e',
+      dualEdge: '#b45309',
+      dualNode: '#d97706',
+      activeBg: '#e0f2fe'
+    };
+  }
+
+  function _gweRingPts(n, r, phaseDeg) {
+    var pts = [];
+    var phase = (phaseDeg || 0) * Math.PI / 180;
+    for (var i = 0; i < n; i++) {
+      var a = phase + (i * 2 * Math.PI) / n;
+      pts.push({ x: r * Math.cos(a), y: r * Math.sin(a) });
+    }
+    return pts;
+  }
+
+  function _gweBuildSchlegel(solidId) {
+    var vertices = [], edges = [], dualVertices = [], dualEdges = [];
+    if (solidId === 'tetrahedron') {
+      vertices = _gweRingPts(3, 0.86, -90).concat([{ x: 0, y: 0 }]);
+      edges = [[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]];
+      dualVertices = _gweRingPts(3, 0.34, 30).concat([{ x: 0, y: -0.92 }]);
+      dualEdges = [[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]];
+    } else if (solidId === 'cube') {
+      vertices = _gweRingPts(4, 0.85, -45).concat(_gweRingPts(4, 0.40, -45));
+      edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      dualVertices = [{ x: 0, y: 0 }].concat(_gweRingPts(4, 0.56, 0)).concat([{ x: 0, y: -0.94 }]);
+      dualEdges = [[0,1],[0,2],[0,3],[0,4],[1,2],[2,3],[3,4],[4,1],[1,5],[2,5],[3,5],[4,5]];
+    } else if (solidId === 'octahedron') {
+      vertices = _gweRingPts(3, 0.88, -90).concat(_gweRingPts(3, 0.36, 90));
+      edges = [[0,1],[1,2],[2,0],[3,4],[4,5],[5,3],[0,4],[0,5],[1,5],[1,3],[2,3],[2,4]];
+      dualVertices = [{ x: 0, y: 0 }].concat(_gweRingPts(6, 0.54, -90)).concat([{ x: 0, y: -0.94 }]);
+      dualEdges = [[0,1],[0,3],[0,5],[1,2],[2,3],[3,4],[4,5],[5,6],[6,1],[2,7],[4,7],[6,7]];
+    } else if (solidId === 'dodecahedron') {
+      var r0 = _gweRingPts(5, 0.90, -90);
+      var r1 = _gweRingPts(5, 0.64, -90);
+      var r2 = _gweRingPts(5, 0.46, -54);
+      var r3 = _gweRingPts(5, 0.24, -54);
+      vertices = r0.concat(r1, r2, r3);
+      for (var di = 0; di < 5; di++) {
+        var dn = (di + 1) % 5;
+        edges.push([di, dn], [di, 5 + di], [5 + di, 10 + di], [5 + dn, 10 + di], [10 + di, 15 + di], [15 + di, 15 + dn]);
+      }
+      dualVertices = [{ x: 0, y: 0 }].concat(_gweRingPts(5, 0.36, -90), _gweRingPts(5, 0.72, -54), [{ x: 0, y: -0.95 }]);
+      for (var dj = 0; dj < 5; dj++) {
+        var djn = (dj + 1) % 5;
+        dualEdges.push([0, 1 + dj], [1 + dj, 1 + djn], [1 + dj, 6 + dj], [1 + djn, 6 + dj], [6 + dj, 6 + djn], [6 + dj, 11]);
+      }
+    } else if (solidId === 'icosahedron') {
+      var out3 = _gweRingPts(3, 0.90, -90);
+      var mid6 = _gweRingPts(6, 0.54, -90);
+      var in3 = _gweRingPts(3, 0.24, 90);
+      vertices = out3.concat(mid6, in3);
+      edges = [
+        [0,1],[1,2],[2,0],
+        [3,4],[4,5],[5,6],[6,7],[7,8],[8,3],
+        [9,10],[10,11],[11,9],
+        [0,3],[0,4],[0,8],[1,4],[1,5],[1,6],[2,6],[2,7],[2,8],
+        [9,5],[9,6],[9,7],[10,7],[10,8],[10,3],[11,3],[11,4],[11,5]
+      ];
+      dualVertices = [{ x: 0, y: 0 }].concat(_gweRingPts(6, 0.36, -60), _gweRingPts(6, 0.68, -90), _gweRingPts(6, 0.80, -60), [{ x: 0, y: -0.95 }]);
+      for (var ij = 0; ij < 6; ij++) {
+        var ijn = (ij + 1) % 6;
+        dualEdges.push([0, 1 + ij], [1 + ij, 7 + ij], [7 + ij, 13 + ij], [13 + ij, 13 + ijn]);
+      }
+    } else if (solidId === 'triangular_prism' || solidId === 'pentagonal_prism' || solidId === 'hexagonal_prism') {
+      var pn = solidId === 'triangular_prism' ? 3 : (solidId === 'pentagonal_prism' ? 5 : 6);
+      vertices = _gweRingPts(pn, 0.86, -90).concat(_gweRingPts(pn, 0.42, -90));
+      for (var pi = 0; pi < pn; pi++) {
+        var pnext = (pi + 1) % pn;
+        edges.push([pi, pnext], [pn + pi, pn + pnext], [pi, pn + pi]);
+      }
+      dualVertices = [{ x: 0, y: 0 }].concat(_gweRingPts(pn, 0.62, -90 + 180 / pn), [{ x: 0, y: -0.94 }]);
+      for (var pj = 0; pj < pn; pj++) {
+        var pjn = (pj + 1) % pn;
+        dualEdges.push([0, 1 + pj], [1 + pj, 1 + pjn], [1 + pj, pn + 1]);
+      }
+    } else {
+      var yn = solidId === 'pentagonal_pyramid' ? 5 : 4;
+      vertices = _gweRingPts(yn, 0.85, -90).concat([{ x: 0, y: 0 }]);
+      for (var yi = 0; yi < yn; yi++) {
+        edges.push([yi, (yi + 1) % yn], [yi, yn]);
+      }
+      dualVertices = _gweRingPts(yn, 0.44, -90 + 180 / yn).concat([{ x: 0, y: -0.94 }]);
+      for (var yj = 0; yj < yn; yj++) {
+        dualEdges.push([yj, (yj + 1) % yn], [yj, yn]);
+      }
+    }
+    return { vertices: vertices, edges: edges, dualVertices: dualVertices, dualEdges: dualEdges };
+  }
+
+  var POLYHEDRON_CATALOG = Object.freeze({
+    tetrahedron: {
+      id: 'tetrahedron', name: 'Regular Tetrahedron', family: 'platonic', schlafli: '{3, 3}',
+      V: 4, E: 6, F: 4, faceSides: 3, vertexDegree: 3,
+      dualId: 'tetrahedron', dualName: 'Regular Tetrahedron (self-dual)',
+      dihedralRad: Math.acos(1 / 3),
+      perVertexDefectDeg: 180,
+      areaCoeff: Math.sqrt(3),
+      volCoeff: Math.sqrt(2) / 12
+    },
+    cube: {
+      id: 'cube', name: 'Cube (Hexahedron)', family: 'platonic', schlafli: '{4, 3}',
+      V: 8, E: 12, F: 6, faceSides: 4, vertexDegree: 3,
+      dualId: 'octahedron', dualName: 'Regular Octahedron',
+      dihedralRad: Math.PI / 2,
+      perVertexDefectDeg: 90,
+      areaCoeff: 6,
+      volCoeff: 1
+    },
+    octahedron: {
+      id: 'octahedron', name: 'Regular Octahedron', family: 'platonic', schlafli: '{3, 4}',
+      V: 6, E: 12, F: 8, faceSides: 3, vertexDegree: 4,
+      dualId: 'cube', dualName: 'Cube (Hexahedron)',
+      dihedralRad: Math.acos(-1 / 3),
+      perVertexDefectDeg: 120,
+      areaCoeff: 2 * Math.sqrt(3),
+      volCoeff: Math.sqrt(2) / 3
+    },
+    dodecahedron: {
+      id: 'dodecahedron', name: 'Regular Dodecahedron', family: 'platonic', schlafli: '{5, 3}',
+      V: 20, E: 30, F: 12, faceSides: 5, vertexDegree: 3,
+      dualId: 'icosahedron', dualName: 'Regular Icosahedron',
+      dihedralRad: Math.acos(-1 / Math.sqrt(5)),
+      perVertexDefectDeg: 36,
+      areaCoeff: 3 * Math.sqrt(25 + 10 * Math.sqrt(5)),
+      volCoeff: (15 + 7 * Math.sqrt(5)) / 4
+    },
+    icosahedron: {
+      id: 'icosahedron', name: 'Regular Icosahedron', family: 'platonic', schlafli: '{3, 5}',
+      V: 12, E: 30, F: 20, faceSides: 3, vertexDegree: 5,
+      dualId: 'dodecahedron', dualName: 'Regular Dodecahedron',
+      dihedralRad: Math.acos(-Math.sqrt(5) / 3),
+      perVertexDefectDeg: 60,
+      areaCoeff: 5 * Math.sqrt(3),
+      volCoeff: (5 * (3 + Math.sqrt(5))) / 12
+    },
+    triangular_prism: {
+      id: 'triangular_prism', name: 'Triangular Prism', family: 'prism', schlafli: '3-prism',
+      V: 6, E: 9, F: 5, faceSides: 3, vertexDegree: 3,
+      dualId: 'triangular_bipyramid', dualName: 'Triangular Bipyramid',
+      dihedralRad: Math.PI / 2, sideDihedralDeg: 60,
+      perVertexDefectDeg: 120,
+      areaCoeff: Math.sqrt(3) / 2 + 3,
+      volCoeff: Math.sqrt(3) / 4
+    },
+    pentagonal_prism: {
+      id: 'pentagonal_prism', name: 'Pentagonal Prism', family: 'prism', schlafli: '5-prism',
+      V: 10, E: 15, F: 7, faceSides: 5, vertexDegree: 3,
+      dualId: 'pentagonal_bipyramid', dualName: 'Pentagonal Bipyramid',
+      dihedralRad: Math.PI / 2, sideDihedralDeg: 108,
+      perVertexDefectDeg: 72,
+      areaCoeff: (5 / (2 * Math.tan(Math.PI / 5))) + 5,
+      volCoeff: 5 / (4 * Math.tan(Math.PI / 5))
+    },
+    hexagonal_prism: {
+      id: 'hexagonal_prism', name: 'Hexagonal Prism', family: 'prism', schlafli: '6-prism',
+      V: 12, E: 18, F: 8, faceSides: 6, vertexDegree: 3,
+      dualId: 'hexagonal_bipyramid', dualName: 'Hexagonal Bipyramid',
+      dihedralRad: Math.PI / 2, sideDihedralDeg: 120,
+      perVertexDefectDeg: 60,
+      areaCoeff: 3 * Math.sqrt(3) + 6,
+      volCoeff: (3 * Math.sqrt(3)) / 2
+    },
+    square_pyramid: {
+      id: 'square_pyramid', name: 'Square Pyramid (J\u2081)', family: 'pyramid', schlafli: '4-pyramid',
+      V: 5, E: 8, F: 5, faceSides: 4, vertexDegree: 3.2,
+      dualId: 'square_pyramid', dualName: 'Square Pyramid (self-dual)',
+      dihedralRad: Math.acos(1 / Math.sqrt(3)), sideDihedralDeg: Math.acos(-1 / 3) * 180 / Math.PI,
+      perVertexDefectDeg: 144,
+      vertexDefectsDeg: [150, 150, 150, 150, 120],
+      areaCoeff: 1 + Math.sqrt(3),
+      volCoeff: Math.sqrt(2) / 6
+    },
+    pentagonal_pyramid: {
+      id: 'pentagonal_pyramid', name: 'Pentagonal Pyramid (J\u2082)', family: 'pyramid', schlafli: '5-pyramid',
+      V: 6, E: 10, F: 6, faceSides: 5, vertexDegree: 10 / 3,
+      dualId: 'pentagonal_pyramid', dualName: 'Pentagonal Pyramid (self-dual)',
+      dihedralRad: Math.acos(Math.sqrt((5 - 2 * Math.sqrt(5)) / 15)),
+      perVertexDefectDeg: 120,
+      vertexDefectsDeg: [132, 132, 132, 132, 132, 60],
+      areaCoeff: (5 / (4 * Math.tan(Math.PI / 5))) + (5 * Math.sqrt(3)) / 4,
+      volCoeff: (5 / (12 * Math.tan(Math.PI / 5))) * Math.sqrt((5 - Math.sqrt(5)) / 10)
+    }
+  });
+
+  function analyzePolyhedronTopology(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var rawEdge = Number(cfg.edgeLen);
+    var edgeLen = (typeof rawEdge === 'number' && isFinite(rawEdge) && rawEdge > 0) ? rawEdge : 1;
+
+    var hasCustom = cfg.solidId === 'custom' ||
+      (cfg.customV != null && cfg.customE != null && cfg.customF != null && !cfg.solidId);
+
+    if (hasCustom) {
+      var V = Math.max(0, Math.round(Number(cfg.customV) || 0));
+      var E = Math.max(0, Math.round(Number(cfg.customE) || 0));
+      var F = Math.max(0, Math.round(Number(cfg.customF) || 0));
+      var chi = V - E + F;
+      var totalDefectRad = 2 * Math.PI * chi;
+      var totalDefectDeg = 360 * chi;
+      var genus = (2 - chi) / 2;
+      var isConvexEulerValid = chi === 2 && V >= 4 && E >= 6 && F >= 4 && 2 * E >= 3 * V && 2 * E >= 3 * F;
+      return {
+        solidId: 'custom',
+        name: 'Custom Polyhedron',
+        family: 'custom',
+        schlafli: 'V=' + V + ', E=' + E + ', F=' + F,
+        edgeLen: edgeLen,
+        V: V, E: E, F: F,
+        eulerCharacteristic: chi,
+        satisfiesEulerConvex: chi === 2,
+        isConvexPolyhedronValid: isConvexEulerValid,
+        genus: genus,
+        descartesTotalDefectRad: totalDefectRad,
+        descartesTotalDefectDeg: totalDefectDeg,
+        meanVertexDefectDeg: V > 0 ? totalDefectDeg / V : 0,
+        dihedralRad: null,
+        dihedralDeg: null,
+        surfaceArea: null,
+        volume: null,
+        dualSolidId: 'custom-dual',
+        dualSolidName: 'Dual (V*=' + F + ', E*=' + E + ', F*=' + V + ')',
+        dualV: F,
+        dualE: E,
+        dualF: V,
+        dualEulerCharacteristic: F - E + V,
+        isSelfDual: V === F,
+        schlegel: _gweBuildSchlegel('cube')
+      };
+    }
+
+    var key = typeof cfg.solidId === 'string' && Object.prototype.hasOwnProperty.call(POLYHEDRON_CATALOG, cfg.solidId)
+      ? cfg.solidId : 'cube';
+    var spec = POLYHEDRON_CATALOG[key];
+    var chiVal = spec.V - spec.E + spec.F;
+    var vertexDefectsDeg = Array.isArray(spec.vertexDefectsDeg)
+      ? spec.vertexDefectsDeg.slice()
+      : Array.from({ length: spec.V }, function() { return spec.perVertexDefectDeg; });
+    var totalDeg = vertexDefectsDeg.reduce(function(acc, val) { return acc + val; }, 0);
+    var totalRad = totalDeg * Math.PI / 180;
+    var dihedralDeg = spec.dihedralRad * 180 / Math.PI;
+    var surfaceArea = spec.areaCoeff * edgeLen * edgeLen;
+    var volume = spec.volCoeff * edgeLen * edgeLen * edgeLen;
+    var dualSpec = Object.prototype.hasOwnProperty.call(POLYHEDRON_CATALOG, spec.dualId) ? POLYHEDRON_CATALOG[spec.dualId] : null;
+
+    return {
+      solidId: spec.id,
+      name: spec.name,
+      family: spec.family,
+      schlafli: spec.schlafli,
+      edgeLen: edgeLen,
+      V: spec.V,
+      E: spec.E,
+      F: spec.F,
+      eulerCharacteristic: chiVal,
+      satisfiesEulerConvex: chiVal === 2,
+      isConvexPolyhedronValid: chiVal === 2,
+      genus: (2 - chiVal) / 2,
+      perVertexDefectDeg: spec.perVertexDefectDeg,
+      vertexDefectsDeg: vertexDefectsDeg,
+      descartesTotalDefectDeg: totalDeg,
+      descartesTotalDefectRad: totalRad,
+      dihedralRad: spec.dihedralRad,
+      dihedralDeg: dihedralDeg,
+      sideDihedralDeg: spec.sideDihedralDeg != null ? spec.sideDihedralDeg : dihedralDeg,
+      surfaceArea: surfaceArea,
+      volume: volume,
+      dualSolidId: spec.dualId,
+      dualSolidName: spec.dualName,
+      dualV: dualSpec ? dualSpec.V : spec.F,
+      dualE: dualSpec ? dualSpec.E : spec.E,
+      dualF: dualSpec ? dualSpec.F : spec.V,
+      dualEulerCharacteristic: spec.F - spec.E + spec.V,
+      isSelfDual: spec.dualId === spec.id,
+      schlegel: _gweBuildSchlegel(spec.id)
+    };
+  }
+
+  function GeomWorldEulerCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var pal = _gweStemPalette(isDark, isContrast);
+
+    var stSolid = React.useState('cube'), solidId = stSolid[0], setSolidId = stSolid[1];
+    var stDual = React.useState(true), showDual = stDual[0], setShowDual = stDual[1];
+    var stEdge = React.useState(2), edgeLen = stEdge[0], setEdgeLen = stEdge[1];
+    var stWidth = React.useState(320), boxW = stWidth[0], setBoxW = stWidth[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var topo = analyzePolyhedronTopology({ solidId: solidId, edgeLen: edgeLen });
+
+    React.useEffect(function() {
+      var el = wrapRef.current;
+      if (!el) return;
+      var measure = function() {
+        var w = el.clientWidth || 320;
+        setBoxW(Math.max(220, Math.min(640, Math.round(w))));
+      };
+      measure();
+      var ro = (typeof ResizeObserver === 'function')
+        ? new ResizeObserver(measure)
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? new window.ResizeObserver(measure) : null);
+      if (ro) {
+        ro.observe(el);
+        return function() { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function() { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(220, boxW);
+      var cssH = 220;
+      var dpr = _gweClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      canvas.setAttribute('data-gwe-euler-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var cx = cssW * 0.5;
+      var cy = cssH * 0.52;
+      var rad = Math.min(cssW, cssH) * 0.42;
+      var sx = function(v) { return cx + v.x * rad; };
+      var sy = function(v) { return cy + v.y * rad; };
+
+      var sch = topo.schlegel;
+      // Dual edges (dashed overlay)
+      if (showDual && sch.dualVertices && sch.dualEdges) {
+        if (typeof ctx2.save === 'function') ctx2.save();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 4]);
+        ctx2.strokeStyle = pal.dualEdge;
+        ctx2.lineWidth = 1.6;
+        sch.dualEdges.forEach(function(e) {
+          var a = sch.dualVertices[e[0]], b = sch.dualVertices[e[1]];
+          if (!a || !b) return;
+          ctx2.beginPath(); ctx2.moveTo(sx(a), sy(a)); ctx2.lineTo(sx(b), sy(b)); ctx2.stroke();
+        });
+        if (typeof ctx2.restore === 'function') ctx2.restore();
+        else if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+        ctx2.fillStyle = pal.dualNode;
+        sch.dualVertices.forEach(function(pt) {
+          ctx2.beginPath(); ctx2.arc(sx(pt), sy(pt), 3.5, 0, Math.PI * 2); ctx2.fill();
+        });
+      }
+
+      // Primal Schlegel edges
+      ctx2.strokeStyle = pal.primalEdge;
+      ctx2.lineWidth = 2.2;
+      sch.edges.forEach(function(e) {
+        var a = sch.vertices[e[0]], b = sch.vertices[e[1]];
+        if (!a || !b) return;
+        ctx2.beginPath(); ctx2.moveTo(sx(a), sy(a)); ctx2.lineTo(sx(b), sy(b)); ctx2.stroke();
+      });
+
+      // Primal vertices
+      ctx2.fillStyle = pal.primalNode;
+      ctx2.strokeStyle = pal.primalEdge;
+      ctx2.lineWidth = 1.5;
+      sch.vertices.forEach(function(pt) {
+        ctx2.beginPath(); ctx2.arc(sx(pt), sy(pt), 4.5, 0, Math.PI * 2); ctx2.fill(); ctx2.stroke();
+      });
+    }, [boxW, solidId, showDual, edgeLen, isDark, isContrast]);
+
+    var btnStyle = function(active) {
+      return {
+        minHeight: 44,
+        padding: '6px 10px',
+        borderRadius: 8,
+        border: '1px solid ' + (active ? pal.primalEdge : pal.border),
+        background: active ? pal.activeBg : pal.buttonBg,
+        color: pal.buttonText,
+        fontWeight: 700,
+        fontSize: 11,
+        cursor: 'pointer'
+      };
+    };
+
+    var solids = [
+      ['tetrahedron', 'Tetrahedron'],
+      ['cube', 'Cube'],
+      ['octahedron', 'Octahedron'],
+      ['dodecahedron', 'Dodecahedron'],
+      ['icosahedron', 'Icosahedron'],
+      ['triangular_prism', 'Tri Prism'],
+      ['square_pyramid', 'Sq Pyramid']
+    ];
+
+    return h('section', {
+      'data-gwe-euler-lab': 'true',
+      'aria-labelledby': 'gwe-euler-heading',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 12,
+        padding: 12,
+        marginTop: 8
+      }
+    },
+      h('h4', { id: 'gwe-euler-heading', style: { margin: '0 0 4px', fontSize: 13, fontWeight: 800, color: pal.ink } },
+        'Euler V \u2212 E + F = 2 & Dual Schlegel Diagram'),
+      h('p', { id: 'gwe-euler-caption', style: { margin: '0 0 8px', fontSize: 11, color: pal.muted } },
+        topo.name + ' (' + topo.schlafli + ') \u2192 V=' + topo.V + ', E=' + topo.E + ', F=' + topo.F + ', \u03C7=' + topo.eulerCharacteristic + ' \u00B7 \u03A3\u03B4 = ' + topo.descartesTotalDefectDeg.toFixed(0) + '\u00B0 (4\u03C0)'),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': 'gwe-euler-heading',
+          'aria-describedby': 'gwe-euler-caption',
+          'data-gwe-euler-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 220 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 5, marginTop: 8 } },
+        solids.map(function(item) {
+          return h('button', {
+            key: item[0],
+            type: 'button',
+            'data-gwe-euler-solid': item[0],
+            'aria-pressed': solidId === item[0] ? 'true' : 'false',
+            style: btnStyle(solidId === item[0]),
+            onClick: function() { setSolidId(item[0]); }
+          }, item[1]);
+        }),
+        h('button', {
+          type: 'button',
+          'data-gwe-euler-dual-toggle': 'true',
+          'aria-pressed': showDual ? 'true' : 'false',
+          style: btnStyle(showDual),
+          onClick: function() { setShowDual(!showDual); }
+        }, showDual ? 'Dual Overlay: ON' : 'Dual Overlay: OFF')
+      ),
+      h('div', { style: { marginTop: 8 } },
+        h('label', { htmlFor: 'gwe-euler-edge-len', style: { display: 'block', fontSize: 11, fontWeight: 700, color: pal.ink, marginBottom: 3 } },
+          'Edge length a = ' + edgeLen.toFixed(1) + ' units'),
+        h('input', {
+          id: 'gwe-euler-edge-len',
+          type: 'range',
+          min: 0.5,
+          max: 5,
+          step: 0.5,
+          value: edgeLen,
+          style: { width: '100%' },
+          onChange: function(e) { setEdgeLen(Number(e.target.value)); }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 6, marginTop: 8, fontSize: 11 } },
+        h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + pal.border } },
+          h('strong', null, 'Dihedral: ' + topo.dihedralDeg.toFixed(2) + '\u00B0'),
+          h('div', { style: { color: pal.muted } }, 'Dual \u2192 ' + topo.dualSolidName)
+        ),
+        h('div', { style: { padding: 6, borderRadius: 8, border: '1px solid ' + pal.border } },
+          h('strong', null, 'SA ' + topo.surfaceArea.toFixed(2) + ' \u00B7 Vol ' + topo.volume.toFixed(2)),
+          h('div', { style: { color: pal.muted } }, 'Dual V*=' + topo.dualV + ', E*=' + topo.dualE + ', F*=' + topo.dualF)
+        )
+      )
+    );
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloGeomWorldBuilderPure = Object.freeze({
+      analyzePolyhedronTopology: analyzePolyhedronTopology,
+      POLYHEDRON_CATALOG: POLYHEDRON_CATALOG,
+      GeomWorldEulerCanvas: GeomWorldEulerCanvas
+    });
   }
 
   var GEOMETRY_ACTIVITY_GUIDE_CSS = `
@@ -4013,6 +4585,7 @@
     if (!tool || typeof tool.render !== 'function') return false;
     if (tool.__alloflowBuilderEnhanced) return true;
     tool.__alloflowBuilderEnhanced = true;
+    if (!tool.themeMode) tool.themeMode = 'native';
     tool.desc = 'Explore guided geometry lessons or open a free-build sandbox, measure connected creations, and continue selected builds in Print Lab.';
     tool.aliases = (tool.aliases || []).concat(['free build', 'geometry sandbox', '3D print blocks', 'block builder']);
     var originalRender = tool.render;
@@ -4038,6 +4611,9 @@
       var editableOwnerRef = React.useRef(null), editableSurfaceRef = React.useRef(''), editableReturnFocusRef = React.useRef(null), editableConfirmFocusRef = React.useRef(null);
       var showcaseFilesRef = React.useRef(null), showcaseFilesTriggerRef = React.useRef(null), showcaseFilesWasOpen = React.useRef(false);
       var editableRecoveryRef = React.useRef(null), editableOpenRef = React.useRef(null), showcaseFileChooseRef = React.useRef(null);
+      var gwIsContrast = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+      var gwIsDark = !gwIsContrast && !!(ctx && (ctx.isDark || ctx.theme === 'dark'));
+      React.useEffect(function () { _gweSyncRendererPbr(window[ENGINE_KEY]); }, [data.worldActive, data.showcaseActive]);
       var _showcaseFilesOpen = React.useState(false), showcaseFilesOpen = _showcaseFilesOpen[0], setShowcaseFilesOpen = _showcaseFilesOpen[1];
       var _showcaseFileNotice = React.useState(''), showcaseFileNotice = _showcaseFileNotice[0], setShowcaseFileNotice = _showcaseFileNotice[1];
       var showcaseFileErrorState = React.useState(false), showcaseFileError = showcaseFileErrorState[0], setShowcaseFileError = showcaseFileErrorState[1];
@@ -6219,6 +6795,7 @@
               h('button', { ref:editableOpenRef, type:'button','aria-disabled':editableBusy?'true':undefined,'aria-busy':editableBusy?'true':undefined,onClick:chooseShowcaseFile }, editableBusy ? 'Checking file…' : 'Open JSON or print package')
             )
           ),
+          h(GeomWorldEulerCanvas, { React: React, isDark: gwIsDark, isContrast: gwIsContrast }),
           h('details', {className:'gwe-details gwe-workspace-options'},
             h('summary', null, 'World & scenery'),
             h('div',{ role: 'group',className:'gwe-builder-actions','aria-label':__alloT('stem.geometryworld_builder.free_build_environment','Free Build environment')},

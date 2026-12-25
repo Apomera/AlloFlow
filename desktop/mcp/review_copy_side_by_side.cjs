@@ -56,10 +56,10 @@ const REVIEW_CSP_CONTENT = "default-src 'none'; style-src 'unsafe-inline'; img-s
 function normalizeReviewCopyCsp(html) {
   const metaTag = `<meta http-equiv="Content-Security-Policy" content="${REVIEW_CSP_CONTENT}">`;
   if (/<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>/i.test(html)) {
-    return html.replace(/<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>/i, metaTag);
+    return html.replace(/<meta\b[^>]*http-equiv=["']Content-Security-Policy["'][^>]*>/i, () => metaTag);
   }
   if (/<head\b[^>]*>/i.test(html)) {
-    return html.replace(/(<head\b[^>]*>)/i, `$1\n${metaTag}`);
+    return html.replace(/(<head\b[^>]*>)/i, (_m, g1) => g1 + '\n' + metaTag);
   }
   return `${metaTag}\n${html}`;
 }
@@ -115,7 +115,7 @@ body.allo-sbs-active #allo-sbs-workspace{order:2}
 .allo-sd-insp-pane{overflow-y:auto;padding:10px 14px;background:#f8fafc}
 .allo-sd-tree-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-weight:700;color:#0f2942;font-size:12px}
 .allo-sd-tree{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
-.allo-sd-tree-btn{width:100%;text-align:left;display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:6px;border:1px solid transparent;background:transparent;color:#0f172a;font:12px/1.3 system-ui,sans-serif;cursor:pointer}
+.allo-sd-tree-btn{width:100%;text-align:start;display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:6px;border:1px solid transparent;background:transparent;color:#0f172a;font:12px/1.3 system-ui,sans-serif;cursor:pointer}
 .allo-sd-tree-btn:hover{background:#eff6ff;border-color:#bfdbfe}
 .allo-sd-tree-btn.active{background:#dbeafe;border-color:#2563eb;font-weight:700}
 .allo-sd-tag{display:inline-block;min-width:44px;text-align:center;padding:1px 5px;border-radius:4px;font:700 11px/1.3 ui-monospace,Consolas,monospace;background:#e0f2fe;color:#0c4a6e;border:1px solid #7dd3fc;flex:0 0 auto}
@@ -370,7 +370,7 @@ function captureSnapshot(){
     cl.classList.remove('allo-st-selected','allo-xray-host');
     cl.removeAttribute('data-allo-st-hover');cl.removeAttribute('data-allo-xray-node');cl.removeAttribute('data-allo-xray-warn');
     cl.removeAttribute('contenteditable');
-    nodes.push(cl.outerHTML);
+    nodes.push(cl);
   });
   var cleanTitle=String(d.title||'').replace(/^\\[REVIEW (?:COPY|WORKBENCH)[^\\]]*\\]\\s*/i,'').trim();
   return {nodes:nodes,lang:d.documentElement.getAttribute('lang')||'en',title:cleanTitle};
@@ -385,13 +385,11 @@ function restoreSnapshot(snap){
   [].slice.call(cont.children).forEach(function(ch){
     if(!insertBeforeEl&&ch.tagName==='SCRIPT')insertBeforeEl=ch;
   });
-  var tmp=d.createElement('div');
-  snap.nodes.forEach(function(html){
-    tmp.innerHTML=html;
-    while(tmp.firstChild){
-      if(insertBeforeEl)cont.insertBefore(tmp.firstChild,insertBeforeEl);
-      else cont.appendChild(tmp.firstChild);
-    }
+  snap.nodes.forEach(function(savedNode){
+    if(!savedNode||typeof savedNode.cloneNode!=='function')return;
+    var restored=savedNode.cloneNode(true);
+    if(insertBeforeEl)cont.insertBefore(restored,insertBeforeEl);
+    else cont.appendChild(restored);
   });
   if(snap.lang)d.documentElement.setAttribute('lang',snap.lang);
   if(snap.title)d.title='[REVIEW WORKBENCH] '+snap.title;
@@ -1304,7 +1302,7 @@ function collectLocalTtsFlags(){
       var k=localStorage.key(i);
       if(!k||(k.indexOf('allo_tts_flags::')!==0&&k.indexOf('allo_tts_flags_v1:')!==0))continue;
       if(docKey&&k.toLowerCase().indexOf(docKey)<0&&k.indexOf(window.location.pathname)<0)continue;
-      var raw=JSON.parse(localStorage.getItem(k)||'{}');
+      var raw=JSON.parse(localStorage.getItem(k)||'{}',function(k,v){return k==='__proto__'||k==='constructor'||k==='prototype'?undefined:v;});
       Object.keys(raw||{}).forEach(function(idx){
         var it=raw[idx];
         if(!it||!it.reason)return;
@@ -1721,14 +1719,14 @@ function upgradeUnsignedReviewCopyHtml(html, opts = {}) {
   // 2. Ensure [REVIEW WORKBENCH] prefix in <title>
   if (titleM) {
     const cleanT = titleM[1].replace(/^\[REVIEW (?:COPY|WORKBENCH)[^\]]*\]\s*/i, '').trim();
-    out = out.replace(/<title>([^<]+)<\/title>/i, `<title>[REVIEW WORKBENCH] ${cleanT}</title>`);
+    out = out.replace(/<title>([^<]+)<\/title>/i, () => `<title>[REVIEW WORKBENCH] ${cleanT}</title>`);
   }
 
   // 3. Inject/update unified review + split-view + tag-tree stylesheet cleanly
   if (out.includes('id="allo-sbs-review-style"')) {
-    out = out.replace(/<style\b[^>]*id="allo-sbs-review-style"[^>]*>[\s\S]*?<\/style>/i, FULL_REVIEW_AND_SBS_CSS);
+    out = out.replace(/<style\b[^>]*id="allo-sbs-review-style"[^>]*>[\s\S]*?<\/style>/i, () => FULL_REVIEW_AND_SBS_CSS);
   } else if (/<\/head>/i.test(out)) {
-    out = out.replace(/<\/head>/i, `${FULL_REVIEW_AND_SBS_CSS}\n</head>`);
+    out = out.replace(/<\/head>/i, () => `${FULL_REVIEW_AND_SBS_CSS}\n</head>`);
   } else {
     out = `${FULL_REVIEW_AND_SBS_CSS}\n${out}`;
   }
@@ -1750,7 +1748,7 @@ function upgradeUnsignedReviewCopyHtml(html, opts = {}) {
       const openLink = `<a class="allo-rv-link" href="${escAttr(safePdf)}" target="_blank" rel="noopener">Open Original PDF</a>`;
       out = out.replace(
         /(<div\b[^>]*class=["'][^"']*allo-rv-controls[^"']*["'][^>]*>)/i,
-        `$1${sbsBtn}${openLink}`,
+        (_m, g1) => `${g1}${sbsBtn}${openLink}`,
       );
     }
     if (!/id=["']allo-rv-xray-btn["']/i.test(out)) {
@@ -1774,11 +1772,11 @@ function upgradeUnsignedReviewCopyHtml(html, opts = {}) {
   } else {
     const barHtml = buildReviewBarHtml(safePdf);
     if (/<nav\b[^>]*class=["'][^"']*skip-nav[^"']*["'][^>]*>[\s\S]*?<\/nav>/i.test(out)) {
-      out = out.replace(/(<nav\b[^>]*class=["'][^"']*skip-nav[^"']*["'][^>]*>[\s\S]*?<\/nav>)/i, `$1\n${barHtml}`);
+      out = out.replace(/(<nav\b[^>]*class=["'][^"']*skip-nav[^"']*["'][^>]*>[\s\S]*?<\/nav>)/i, (_m, g1) => g1 + '\n' + barHtml);
     } else if (/<a\b[^>]*class=["'][^"']*skip-link[^"']*["'][^>]*>[\s\S]*?<\/a>/i.test(out)) {
-      out = out.replace(/(<a\b[^>]*class=["'][^"']*skip-link[^"']*["'][^>]*>[\s\S]*?<\/a>)/i, `$1\n${barHtml}`);
+      out = out.replace(/(<a\b[^>]*class=["'][^"']*skip-link[^"']*["'][^>]*>[\s\S]*?<\/a>)/i, (_m, g1) => g1 + '\n' + barHtml);
     } else if (/<body\b[^>]*>/i.test(out)) {
-      out = out.replace(/(<body\b[^>]*>)/i, `$1\n${barHtml}`);
+      out = out.replace(/(<body\b[^>]*>)/i, (_m, g1) => g1 + '\n' + barHtml);
     } else {
       out = `${barHtml}\n${out}`;
     }
@@ -1787,9 +1785,9 @@ function upgradeUnsignedReviewCopyHtml(html, opts = {}) {
   // 6. Inject/replace the universal Side-by-Side + Edit & Sign + Acrobat-Grade Structure controller script
   const scriptHtml = buildUniversalReviewScript({ originalPdfHref: safePdf, baseName, origTitle });
   if (out.includes('data-allo-sbs-script="1"')) {
-    out = out.replace(/<script\b[^>]*data-allo-sbs-script="1"[^>]*>[\s\S]*?<\/script>/i, scriptHtml);
+    out = out.replace(/<script\b[^>]*data-allo-sbs-script="1"[^>]*>[\s\S]*?<\/script>/i, () => scriptHtml);
   } else if (/<\/body>/i.test(out)) {
-    out = out.replace(/<\/body>/i, `${scriptHtml}\n</body>`);
+    out = out.replace(/<\/body>/i, () => `${scriptHtml}\n</body>`);
   } else {
     out = `${out}\n${scriptHtml}`;
   }

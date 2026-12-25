@@ -584,6 +584,40 @@ for (const file of files) {
       expect(src).toContain('opts.emissive = new T.Color(0x0d2842)');
       expect(src).toContain('padding:7px 52px 7px 7px;');
       expect(src).toContain('arch-panel-in-centered{from{opacity:0;transform:translateX(-50%)');
+      expect(src).toContain('function applyBuildPreview(bp)');
+      expect(src).toContain('buildPreviewVisible: !!(buildPreviewMesh && buildPreviewMesh.visible)');
+      expect(src).toContain('function applyFilterGhost(payload)');
+      expect(src).toContain('filterGhostVisible: !!(filterGhostMesh && filterGhostMesh.visible)');
+      expect(src).toContain('function applyCogMarker(cog)');
+      expect(src).toContain('cogMarkerVisible: !!(cogMarkerGroup && cogMarkerGroup.visible)');
+      expect(src).toContain('function applyFloatingAlerts(cells)');
+      expect(src).toContain('floatingAlertVisible: !!(floatingAlertGroup && floatingAlertGroup.visible)');
+      expect(src).toContain('function applyBlueprintDimensions(b)');
+      expect(src).toContain('dimensionGuidesVisible: !!(dimensionGuidesMesh && dimensionGuidesMesh.visible)');
+      expect(src).toContain('function applyContactShadows(bs, isBlueprint)');
+      expect(src).toContain('contactShadowsVisible: !!(contactShadowMesh && contactShadowMesh.visible)');
+      expect(src).toContain('var baseRingGeo = new T.RingGeometry(0.58, 0.72, 28)');
+      expect(src).toContain('function triggerCollapseEcho(cells)');
+      expect(src).toContain('collapseEchoVisible: !!(collapseEcho && collapseEcho.visible)');
+      expect(src).toContain("'data-arch-challenge-pill': 'claim'");
+      expect(src).toContain("'data-arch-quake-restore': 'true'");
+      expect(src).toContain('var isDirectionalShape = mode === \'place\'');
+      expect(src).toContain('pushGridSeg(xEnd - tick, -tick * 0.6, xEnd, 0, 0.98, 0.50, 0.50)');
+      expect(src).toContain('customEdgesVisible: !!(customEdgeMesh && customEdgeMesh.visible)');
+      expect(src).toContain("var ghostScale = (mode !== 'place' && hoverMeta) ? 1.045 : 1;");
+      expect(src).toContain("'data-arch-grid-rot': String(normalizeArchRotation(b.rotation))");
+      expect(src).toContain("tone: 'section'");
+      expect(src).toContain("'data-arch-drawing-tab': kind");
+      expect(src).toContain('else if (mainUse3d) ArchGL.focusOn({ x: selectedBlock.x');
+      expect(src).toContain('if (d.showProject === true && d.projectImport)');
+      expect(src).toContain('function addSpanFrame(');
+      expect(src).toContain("tone: 'floor'");
+      expect(src).toContain(" + ' (span ' + (Math.abs(cell.x) * 2 + 1) + ')'");
+      expect(src).toContain("'  \\u00B7 Aligned ' + alignInfo.axis");
+      expect(src).toContain("if (d.showDesign && d.designTab === 'region')");
+      expect(src).toContain('new T.CircleGeometry(0.47, 32).rotateX(Math.PI / 2)');
+      expect(src).toContain('#arch-studio-region:has(.arch-studio-inquiry) .arch-studio-main');
+      expect(src).toContain("'data-arch-replay': showReplay ? 'true' : undefined");
 
       // Empty build + Heatmap shows helpful empty hint instead of silent nothing
       const emptyHeat = await mountArchStudio(file, { blocks: [], editorView: '3d', showHeatmap: true });
@@ -624,6 +658,511 @@ for (const file of files) {
         expect(mounted.latest().showInquiryLab).toBe(false);
       } finally {
         await mounted.cleanup();
+      }
+    });
+
+    it('supports 3D/2D Replay diff highlights, clickable profile/timeline bars, 2D symmetry twin preview, and synced quake shake', async () => {
+      const src = fs.readFileSync(file, 'utf8');
+      expect(src).toContain('function applyReplayDiff(diff)');
+      expect(src).toContain('replayDiffVisible: !!(replayDiffGroup && replayDiffGroup.visible)');
+      expect(src).toContain('var baseCx = latestPlateBounds ? (latestPlateBounds.xStart + latestPlateBounds.xEnd) / 2 : 0;');
+      expect(src).toContain('if (customEdgeMesh) customEdgeMesh.position.set(dx, 0, dz);');
+      expect(src).toContain('if (contactShadowMesh) contactShadowMesh.position.set(dx, 0, dz);');
+      expect(src).not.toContain('latestPlateBounds.cx');
+
+      // Clickable Cross-Section Explorer depth profile bars select Z depth directly
+      const secMount = await mountArchStudio(file, {
+        blocks: [
+          { x: 0, y: 0, z: -2, shape: 'block', material: 'stone', color: '#94a3b8', rotation: 0 },
+          { x: 0, y: 0, z: 1, shape: 'arch', material: 'marble', color: '#f1f5f9', rotation: 0 },
+        ],
+        editorView: 'grid',
+        showSlice: true,
+      });
+      try {
+        const barZ1 = secMount.host.querySelector('[data-arch-section-bar="1"]');
+        expect(barZ1).not.toBeNull();
+        await React.act(async () => { barZ1.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+        expect(secMount.latest().sliceZ).toBe(1);
+        expect(secMount.latest().sliceZSelected).toBe(true);
+      } finally {
+        await secMount.cleanup();
+      }
+
+      // Clickable Replay timeline bars + 2D Grid Replay diff rings (added / changed / removed)
+      const step0 = [
+        { x: 0, y: 0, z: 0, shape: 'block', material: 'stone', color: '#94a3b8', rotation: 0 },
+        { x: -1, y: 0, z: 0, shape: 'block', material: 'brick', color: '#b45309', rotation: 0 },
+      ];
+      const step1 = [
+        { x: 0, y: 0, z: 0, shape: 'block', material: 'marble', color: '#f1f5f9', rotation: 0 },
+        { x: 1, y: 0, z: 0, shape: 'column', material: 'stone', color: '#94a3b8', rotation: 0 },
+      ];
+      const repMount = await mountArchStudio(file, {
+        blocks: step1,
+        undoStack: [step0],
+        showReplay: true,
+        replayStep: 0,
+        editorView: 'grid',
+      });
+      try {
+        const barStep1 = repMount.host.querySelector('[data-arch-replay-bar="1"]');
+        expect(barStep1).not.toBeNull();
+        await React.act(async () => { barStep1.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+        expect(repMount.latest().replayStep).toBe(1);
+        expect(repMount.host.querySelector('[data-arch-cell="1,0,0"][data-arch-grid-replay-diff="added"]')).not.toBeNull();
+        expect(repMount.host.querySelector('[data-arch-cell="0,0,0"][data-arch-grid-replay-diff="changed"]')).not.toBeNull();
+        expect(repMount.host.querySelector('[data-arch-cell="-1,0,0"][data-arch-grid-replay-diff="removed"]')).not.toBeNull();
+      } finally {
+        await repMount.cleanup();
+      }
+
+      // 2D Floor Grid Symmetry Twin Cursor preview at (-cursorX, cursorZ)
+      const symMount = await mountArchStudio(file, {
+        blocks: [{ x: 0, y: 0, z: 0, shape: 'block', material: 'stone', color: '#94a3b8', rotation: 0 }],
+        editorView: 'grid',
+        symmetryMode: true,
+        gridCursorX: 2,
+        gridCursorZ: 0,
+      });
+      try {
+        expect(symMount.host.querySelector('[data-arch-cell="-2,0,0"][data-arch-grid-sym-mirror="true"]')).not.toBeNull();
+        expect(symMount.host.querySelector('[data-arch-cell="2,0,0"][data-arch-grid-sym-mirror="true"]')).toBeNull();
+      } finally {
+        await symMount.cleanup();
+      }
+    });
+
+    it('renders CAD shape symbols, Drawing hover pill, 1-click floor chips, floating hover foresight, and Revision Compare 3D/2D diff', async () => {
+      const src = fs.readFileSync(file, 'utf8');
+      expect(src).toContain("'  \\u00B7 \\u26A0 Floating'");
+      expect(src).toContain('var willFloat = false;');
+      expect(src).toContain("'data-arch-drawing-hover': 'true'");
+      expect(src).toContain('data-drawing-symbol="');
+
+      // CAD shape symbols in both Plan and Front elevation SVG (all valid XML)
+      const cadBlocks = [
+        { x: 0, y: 0, z: 0, shape: 'door', material: 'wood', color: '#92400e', rotation: 0 },
+        { x: 1, y: 0, z: 0, shape: 'column', material: 'marble', color: '#f1f5f9', rotation: 0 },
+        { x: 2, y: 0, z: 0, shape: 'ramp', material: 'stone', color: '#94a3b8', rotation: 90 },
+        { x: 3, y: 0, z: 0, shape: 'slab', material: 'stone', color: '#94a3b8', rotation: 0 },
+        { x: 1, y: 1, z: 0, shape: 'dome', material: 'glass', color: '#38bdf8', rotation: 0 },
+        { x: 2, y: 1, z: 0, shape: 'roof', material: 'brick', color: '#b45309', rotation: 0 },
+        { x: 3, y: 1, z: 0, shape: 'pyramid', material: 'stone', color: '#94a3b8', rotation: 0 },
+      ];
+      const planSvg = window.__alloArchDrawing.svg(window.__alloArchDrawing.project(cadBlocks, { view: 'plan', floor: 0 }));
+      const frontSvg = window.__alloArchDrawing.svg(window.__alloArchDrawing.project(cadBlocks, { view: 'front' }));
+      for (const sym of ['door', 'column', 'ramp']) expect(planSvg).toContain(`data-drawing-symbol="${sym}"`);
+      for (const sym of ['door', 'column', 'ramp', 'slab', 'dome', 'roof', 'pyramid']) expect(frontSvg).toContain(`data-drawing-symbol="${sym}"`);
+      expect(new DOMParser().parseFromString(planSvg, 'image/svg+xml').querySelector('parsererror')).toBeNull();
+      expect(new DOMParser().parseFromString(frontSvg, 'image/svg+xml').querySelector('parsererror')).toBeNull();
+
+      // 1-click occupied floor quick-chips in Floor Layer Filter
+      const floorMount = await mountArchStudio(file, { blocks: cadBlocks, editorView: '3d', viewLayer: -1 });
+      try {
+        const chipY1 = floorMount.host.querySelector('[data-arch-floor-chip="1"]');
+        expect(chipY1).not.toBeNull();
+        await React.act(async () => { chipY1.click(); });
+        expect(floorMount.latest().viewLayer).toBe(1);
+        const chipAll = floorMount.host.querySelector('[data-arch-floor-chip="all"]');
+        await React.act(async () => { chipAll.click(); });
+        expect(floorMount.latest().viewLayer).toBe(-1);
+      } finally {
+        await floorMount.cleanup();
+      }
+
+      // Revision Compare highlights added / changed / removed cells in 2D Floor Grid (and submits 3D diff)
+      const savedSnap = [{
+        id: 'snap_p22',
+        name: 'Baseline V1',
+        notes: '',
+        blocks: [
+          { x: 0, y: 0, z: 0, shape: 'block', material: 'stone', color: '#94a3b8', rotation: 0 },
+          { x: -1, y: 0, z: 0, shape: 'block', material: 'brick', color: '#b45309', rotation: 0 },
+        ],
+        blockCount: 2,
+        dims: '2×1×1',
+        stability: 100,
+        timestamp: Date.now()
+      }];
+      localStorage.setItem('alloflow_archstudio_builds', JSON.stringify(savedSnap));
+      const revMount = await mountArchStudio(file, {
+        blocks: [
+          { x: 0, y: 0, z: 0, shape: 'column', material: 'marble', color: '#f1f5f9', rotation: 0 },
+          { x: 1, y: 0, z: 0, shape: 'arch', material: 'marble', color: '#f1f5f9', rotation: 0 },
+        ],
+        editorView: 'grid',
+        showProject: true,
+        projectCompareId: 'snap_p22',
+      });
+      try {
+        expect(revMount.host.querySelector('[data-arch-cell="1,0,0"][data-arch-grid-replay-diff="added"]')).not.toBeNull();
+        expect(revMount.host.querySelector('[data-arch-cell="0,0,0"][data-arch-grid-replay-diff="changed"]')).not.toBeNull();
+        expect(revMount.host.querySelector('[data-arch-cell="-1,0,0"][data-arch-grid-replay-diff="removed"]')).not.toBeNull();
+      } finally {
+        localStorage.removeItem('alloflow_archstudio_builds');
+        await revMount.cleanup();
+      }
+
+      // Drawing Desk mounts the zero-rerender hover inspection pill
+      const drawMount = await mountArchStudio(file, { blocks: cadBlocks, showDrawings: true, drawingView: 'front' });
+      try {
+        expect(drawMount.host.querySelector('[data-arch-drawing-hover="true"]')).not.toBeNull();
+      } finally {
+        await drawMount.cleanup();
+      }
+    });
+
+    it('supports Blueprint cube edge glow, interactive bottom stats, Drawing click-to-select -> 3D focus, and Coach action shortcuts', async () => {
+      const src = fs.readFileSync(file, 'utf8');
+      expect(src).toContain('if (batch && batch.edges && batch.edges.material)');
+      expect(src).toContain('if (batch && batch.edges) batch.edges.position.set(dx, 0, dz);');
+      expect(src).toContain('data-drawing-selected="true"');
+
+      // Interactive Bottom Stats Bar tiles open their exact panels in 1 click
+      const sampleBlocks = [
+        { x: 0, y: 0, z: 0, shape: 'block', material: 'stone', color: '#94a3b8', rotation: 0 },
+        { x: 1, y: 0, z: 0, shape: 'block', material: 'brick', color: '#b45309', rotation: 0 },
+        { x: 0, y: 2, z: 0, shape: 'arch', material: 'marble', color: '#f1f5f9', rotation: 0 }, // floating!
+      ];
+      const statsMount = await mountArchStudio(file, { blocks: sampleBlocks, editorView: '3d', budgetEnabled: true });
+      try {
+        // Coach action button surfaces Gravity when floating blocks exist
+        const coachGrav = statsMount.host.querySelector('[data-arch-coach-action="gravity"]');
+        expect(coachGrav).not.toBeNull();
+
+        await React.act(async () => { statsMount.host.querySelector('[data-arch-stat-action="analysis"]').click(); });
+        expect(statsMount.latest().showAnalysis).toBe(true);
+
+        await React.act(async () => { statsMount.host.querySelector('[data-arch-stat-action="stats"]').click(); });
+        expect(statsMount.latest().showStats).toBe(true);
+
+        await React.act(async () => { statsMount.host.querySelector('[data-arch-stat-action="schedule"]').click(); });
+        expect(statsMount.latest().showBOM).toBe(true);
+
+        await React.act(async () => { statsMount.host.querySelector('[data-arch-stat-action="challenges"]').click(); });
+        expect(statsMount.latest().showChallenges).toBe(true);
+      } finally {
+        await statsMount.cleanup();
+      }
+
+      // Drawing Desk click-to-select highlights cell in SVG and exposes 1-click jump back to 3D
+      const drawSel = await mountArchStudio(file, { blocks: sampleBlocks, showDrawings: true, drawingView: 'front' });
+      try {
+        const cellRect = drawSel.host.querySelector('[data-block="0,2,0"]');
+        expect(cellRect).not.toBeNull();
+        await React.act(async () => { cellRect.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+        expect(drawSel.latest().selectedBlockKey).toBe('0,2,0');
+        expect(drawSel.host.querySelector('[data-drawing-selected="true"]')).not.toBeNull();
+
+        const jump3d = drawSel.host.querySelector('[data-arch-drawing-focus-3d="true"]');
+        expect(jump3d).not.toBeNull();
+        await React.act(async () => { jump3d.click(); });
+        expect(drawSel.latest().showDrawings).toBe(false);
+        expect(drawSel.latest().editorView).toBe('3d');
+      } finally {
+        await drawSel.cleanup();
+      }
+    });
+
+    it('supports 3D selected-block elevation plumb line, 2D Floor Grid X/Z coordinate rulers & cursor ring, 1-click stage lighting cycler, and B/M keyboard shortcuts', async () => {
+      const src = fs.readFileSync(file, 'utf8');
+      expect(src).toContain('selectionPlumbVisible: !!(selectionPlumb && selectionPlumb.visible)');
+      expect(src).toContain('selectionMesh.userData.basePos');
+      expect(src).toContain('if (selectionPlumb) selectionPlumb.position.set(dx, 0, dz);');
+
+      // 1-click Stage Lighting Mood Cycler (studio -> daylight -> golden -> studio) and B / M keyboard shortcuts
+      const stageMount = await mountArchStudio(file, {
+        blocks: [{ x: 0, y: 0, z: 0, shape: 'block', material: 'stone', color: '#94a3b8', rotation: 0 }],
+        editorView: '3d',
+        sceneLighting: 'studio',
+        blueprintView: false,
+        symmetryMode: false
+      });
+      try {
+        const cycleBtn = () => stageMount.host.querySelector('[data-arch-lighting-cycle]');
+        expect(cycleBtn()?.getAttribute('data-arch-lighting-cycle')).toBe('studio');
+        await React.act(async () => { cycleBtn().click(); });
+        expect(stageMount.latest().sceneLighting).toBe('daylight');
+        expect(cycleBtn()?.getAttribute('data-arch-lighting-cycle')).toBe('daylight');
+        await React.act(async () => { cycleBtn().click(); });
+        expect(stageMount.latest().sceneLighting).toBe('golden');
+        expect(cycleBtn()?.getAttribute('data-arch-lighting-cycle')).toBe('golden');
+        await React.act(async () => { cycleBtn().click(); });
+        expect(stageMount.latest().sceneLighting).toBe('studio');
+
+        // B toggles Blueprint View (and hides the lighting cycler); M toggles Symmetry Mode
+        const region = stageMount.host.querySelector('#arch-studio-region');
+        expect(region).not.toBeNull();
+        await React.act(async () => {
+          region.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true, cancelable: true }));
+        });
+        expect(stageMount.latest().blueprintView).toBe(true);
+        expect(cycleBtn()).toBeNull();
+
+        await React.act(async () => {
+          region.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true, cancelable: true }));
+        });
+        expect(stageMount.latest().symmetryMode).toBe(true);
+
+        // Guard: B/M inside an input element must NOT toggle Blueprint/Symmetry
+        const dummyInput = document.createElement('input');
+        region.appendChild(dummyInput);
+        await React.act(async () => {
+          dummyInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true, cancelable: true }));
+          dummyInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true, cancelable: true }));
+        });
+        expect(stageMount.latest().blueprintView).toBe(true);
+        expect(stageMount.latest().symmetryMode).toBe(true);
+        region.removeChild(dummyInput);
+      } finally {
+        await stageMount.cleanup();
+      }
+
+      // 2D Floor Grid X/Z coordinate rulers, active cursor ring, origin cell, and strict ARIA grid roles
+      const gridMount = await mountArchStudio(file, {
+        blocks: [{ x: 1, y: 0, z: -1, shape: 'block', material: 'brick', color: '#b45309', rotation: 0 }],
+        editorView: 'grid',
+        gridCursorX: 2,
+        gridCursorZ: 1,
+        symmetryMode: true
+      });
+      try {
+        const xRuler = gridMount.host.querySelector('[data-arch-grid-x-ruler="true"]');
+        const zRuler = gridMount.host.querySelector('[data-arch-grid-z-ruler="true"]');
+        expect(xRuler).not.toBeNull();
+        expect(zRuler).not.toBeNull();
+        expect(xRuler.getAttribute('aria-hidden')).toBe('true');
+        expect(zRuler.getAttribute('aria-hidden')).toBe('true');
+        expect(xRuler.querySelector('.arch-ruler-active')?.textContent).toBe('2');
+        expect(zRuler.querySelector('.arch-ruler-active')?.textContent).toBe('1');
+        expect(xRuler.querySelector('.arch-ruler-origin-x')?.textContent).toBe('0');
+        expect(zRuler.querySelector('.arch-ruler-origin-z')?.textContent).toBe('0');
+
+        const activeCell = gridMount.host.querySelector('[data-arch-grid-active-cursor="true"]');
+        expect(activeCell?.getAttribute('data-arch-cell')).toBe('2,0,1');
+        const originCell = gridMount.host.querySelector('[data-arch-grid-origin="true"]');
+        expect(originCell?.getAttribute('data-arch-cell')).toBe('0,0,0');
+
+        // WCAG ARIA grid integrity: every direct child of role="grid" is role="row"
+        const gridEl = gridMount.host.querySelector('[role="grid"]');
+        expect(gridEl).not.toBeNull();
+        for (const child of Array.from(gridEl.children)) {
+          expect(child.getAttribute('role')).toBe('row');
+        }
+      } finally {
+        await gridMount.cleanup();
+      }
+    });
+
+    it('supports lighting-harmonized grid tinting, 2D Floor Grid floating badges, 1-click Style brushes, interactive Schedule filtering, and H/X shortcuts', async () => {
+      const src = fs.readFileSync(file, 'utf8');
+      expect(src).toContain('gridTint: 0xffe4bd');
+      expect(src).toContain('groundGrid.material.color.setHex(mood.gridTint');
+      expect(src).toContain('groundGrid.userData.baseOpacity = baseGridOpacity');
+
+      // 2D Floor Grid floating-block badges on elevated unsupported blocks (Y > 0)
+      const floatBlocks = [
+        { x: 0, y: 0, z: 0, shape: 'block', material: 'stone', color: '#94a3b8', rotation: 0 },
+        { x: 0, y: 1, z: 0, shape: 'block', material: 'stone', color: '#94a3b8', rotation: 0 }, // supported
+        { x: 2, y: 1, z: 0, shape: 'arch', material: 'marble', color: '#f1f5f9', rotation: 0 }, // floating!
+      ];
+      const gridFloat = await mountArchStudio(file, { blocks: floatBlocks, editorView: 'grid', editLayer: 1 });
+      try {
+        expect(gridFloat.host.querySelector('[data-arch-cell="0,1,0"][data-arch-grid-floating="true"]')).toBeNull();
+        const flCell = gridFloat.host.querySelector('[data-arch-cell="2,1,0"][data-arch-grid-floating="true"]');
+        expect(flCell).not.toBeNull();
+        expect(flCell.querySelector('.arch-grid-float-badge')?.getAttribute('aria-hidden')).toBe('true');
+      } finally {
+        await gridFloat.cleanup();
+      }
+
+      // Architecture Styles 1-click brush preset application
+      const styleMount = await mountArchStudio(file, { blocks: floatBlocks, editorView: '3d', showStyleGuide: true, mode: 'erase', activeMaterial: 'stone', activeShape: 'block', symmetryMode: false });
+      try {
+        const classicalBtn = styleMount.host.querySelector('[data-arch-style-apply="classical"]');
+        expect(classicalBtn).not.toBeNull();
+        await React.act(async () => { classicalBtn.click(); });
+        expect(styleMount.latest().mode).toBe('place');
+        expect(styleMount.latest().activeMaterial).toBe('marble');
+        expect(styleMount.latest().activeShape).toBe('column');
+        expect(styleMount.latest().symmetryMode).toBe(true);
+        expect(styleMount.host.querySelector('[data-arch-style-apply="classical"]')?.getAttribute('aria-pressed')).toBe('true');
+      } finally {
+        await styleMount.cleanup();
+      }
+
+      // Materials Schedule interactive click-to-filter row toggles filterMaterial on/off
+      const schedMount = await mountArchStudio(file, { blocks: floatBlocks, editorView: '3d', showBOM: true, filterMaterial: '' });
+      try {
+        const marbleBtn = () => schedMount.host.querySelector('[data-arch-schedule-filter="marble"]');
+        expect(marbleBtn()).not.toBeNull();
+        expect(marbleBtn().getAttribute('aria-pressed')).toBe('false');
+        await React.act(async () => { marbleBtn().click(); });
+        expect(schedMount.latest().filterMaterial).toBe('marble');
+        expect(marbleBtn().getAttribute('aria-pressed')).toBe('true');
+        await React.act(async () => { marbleBtn().click(); });
+        expect(schedMount.latest().filterMaterial).toBe('');
+      } finally {
+        await schedMount.cleanup();
+      }
+
+      // Scoped H (Load Heatmap), X (Cross-Section), & L (Lighting cycle) authoring shortcuts (guarded against inputs)
+      const keyMount = await mountArchStudio(file, { blocks: floatBlocks, editorView: '3d', showHeatmap: false, showSlice: false, sceneLighting: 'studio', blueprintView: false });
+      try {
+        const region = keyMount.host.querySelector('#arch-studio-region');
+        await React.act(async () => {
+          region.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
+          region.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true, cancelable: true }));
+          region.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', bubbles: true, cancelable: true }));
+        });
+        expect(keyMount.latest().showHeatmap).toBe(true);
+        expect(keyMount.latest().showSlice).toBe(true);
+        expect(keyMount.latest().sceneLighting).toBe('daylight');
+        const inp = document.createElement('input');
+        region.appendChild(inp);
+        await React.act(async () => {
+          inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
+          inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', bubbles: true, cancelable: true }));
+          inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', bubbles: true, cancelable: true }));
+        });
+        expect(keyMount.latest().showHeatmap).toBe(true);
+        expect(keyMount.latest().showSlice).toBe(true);
+        expect(keyMount.latest().sceneLighting).toBe('daylight');
+        region.removeChild(inp);
+      } finally {
+        await keyMount.cleanup();
+      }
+    });
+
+    it('supports 3D holographic voxel previews, 2D Floor Grid quick-chips & underlay icons, interactive Budget filters, and Gallery persistent save + 1-click diff compare', async () => {
+      const src = fs.readFileSync(file, 'utf8');
+      expect(src).toContain('buildPreviewCells: buildPreviewCellCount');
+      expect(src).toContain('var holo = new T.InstancedMesh(voxelGeo, voxelMat, hCells.length);');
+      expect(src).toContain('minX: tSel.bounds.minX + tOff.dx');
+
+      const sample = [
+        { x: 0, y: 0, z: 0, shape: 'column', material: 'marble', color: '#f1f5f9', rotation: 0 },
+        { x: 1, y: 0, z: 0, shape: 'block', material: 'brick', color: '#b45309', rotation: 0 },
+        { x: 1, y: 1, z: 0, shape: 'arch', material: 'stone', color: '#94a3b8', rotation: 0 },
+      ];
+
+      // 2D Floor Grid 1-click occupied-floor quick-chips + ghosted below-floor shape icon inside underlay
+      const gridMount = await mountArchStudio(file, { blocks: sample, editorView: 'grid', editLayer: 1, gridShowBelow: true });
+      try {
+        const chips = gridMount.host.querySelector('[data-arch-grid-floor-chips="true"]');
+        expect(chips).not.toBeNull();
+        expect(gridMount.host.querySelector('[data-arch-grid-floor-chip="0"]')).not.toBeNull();
+        expect(gridMount.host.querySelector('[data-arch-grid-floor-chip="1"]')?.getAttribute('aria-pressed')).toBe('true');
+        expect(gridMount.host.querySelector('[data-arch-grid-floor-chip="2"]')).not.toBeNull();
+        const underlay = gridMount.host.querySelector('[data-arch-cell="0,1,0"] [data-arch-underlay="true"]');
+        expect(underlay).not.toBeNull();
+        expect(underlay.querySelector('.arch-grid-underlay-icon')?.textContent?.length).toBeGreaterThan(0);
+        await React.act(async () => { gridMount.host.querySelector('[data-arch-grid-floor-chip="0"]').click(); });
+        expect(gridMount.latest().editLayer).toBe(0);
+      } finally {
+        await gridMount.cleanup();
+      }
+
+      // Interactive Budget Cost-by-Material 3D filter chips
+      const budgetMount = await mountArchStudio(file, { blocks: sample, editorView: '3d', budgetEnabled: true, filterMaterial: '' });
+      try {
+        const marbleChip = () => budgetMount.host.querySelector('[data-arch-budget-filter="marble"]');
+        expect(marbleChip()).not.toBeNull();
+        expect(marbleChip().getAttribute('aria-pressed')).toBe('false');
+        await React.act(async () => { marbleChip().click(); });
+        expect(budgetMount.latest().filterMaterial).toBe('marble');
+        expect(marbleChip().getAttribute('aria-pressed')).toBe('true');
+        await React.act(async () => { marbleChip().click(); });
+        expect(budgetMount.latest().filterMaterial).toBe('');
+      } finally {
+        await budgetMount.cleanup();
+      }
+
+      // Gallery persistent Save Current Build + 1-click 3D/2D Diff Compare toggle
+      const snap = [{
+        id: 'gal_p26',
+        name: 'Saved Villa',
+        blocks: [
+          { x: 0, y: 0, z: 0, shape: 'block', material: 'stone', color: '#94a3b8', rotation: 0 },
+          { x: -1, y: 0, z: 0, shape: 'block', material: 'wood', color: '#92400e', rotation: 0 },
+        ],
+        blockCount: 2,
+        dims: '2×1×1',
+        stability: 100,
+        timestamp: Date.now()
+      }];
+      localStorage.setItem('alloflow_archstudio_builds', JSON.stringify(snap));
+      const galMount = await mountArchStudio(file, { blocks: sample, editorView: 'grid', editLayer: 0, showGallery: true });
+      try {
+        expect(galMount.host.querySelector('[data-arch-gallery-save="true"]')).not.toBeNull();
+        const cmpBtn = () => galMount.host.querySelector('[data-arch-gallery-compare="gal_p26"]');
+        expect(cmpBtn()).not.toBeNull();
+        expect(cmpBtn().getAttribute('aria-pressed')).toBe('false');
+        await React.act(async () => { cmpBtn().click(); });
+        expect(galMount.latest().galleryCompareId).toBe('gal_p26');
+        expect(cmpBtn().getAttribute('aria-pressed')).toBe('true');
+        expect(galMount.host.querySelector('[data-arch-gallery-diff-summary="true"]')?.textContent).toContain('+2 added');
+        expect(galMount.host.querySelector('[data-arch-cell="0,0,0"][data-arch-grid-replay-diff="changed"]')).not.toBeNull();
+        expect(galMount.host.querySelector('[data-arch-cell="1,0,0"][data-arch-grid-replay-diff="added"]')).not.toBeNull();
+        expect(galMount.host.querySelector('[data-arch-cell="-1,0,0"][data-arch-grid-replay-diff="removed"]')).not.toBeNull();
+      } finally {
+        localStorage.removeItem('alloflow_archstudio_builds');
+        await galMount.cleanup();
+      }
+    });
+
+    it('supports 3D hologram conflict X-ray cages, Frame 3D preview buttons, compact Floor Grid spacing, Drawing 2x PNG export, and live Share Code validation', async () => {
+      const src = fs.readFileSync(file, 'utf8');
+      expect(src).toContain('buildPreviewConflicts: buildPreviewConflictCount');
+      expect(src).toContain('focusBounds: function (bp)');
+      expect(src).toContain('badScl = new T.Vector3(1.14, 1.14, 1.14)');
+
+      const sample = [
+        { x: 0, y: 0, z: 0, shape: 'block', material: 'stone', color: '#94a3b8', rotation: 0 },
+        { x: 1, y: 0, z: 0, shape: 'column', material: 'marble', color: '#f1f5f9', rotation: 0 },
+      ];
+
+      // Template Library & Design Workbench expose Frame 3D preview button
+      const tmplMount = await mountArchStudio(file, { blocks: sample, editorView: '3d', showTemplates: true });
+      try {
+        expect(tmplMount.host.querySelector('[data-arch-preview-frame="true"]')).not.toBeNull();
+      } finally {
+        await tmplMount.cleanup();
+      }
+      const desMount = await mountArchStudio(file, { blocks: sample, editorView: '3d', showDesign: true, designTab: 'build' });
+      try {
+        expect(desMount.host.querySelector('[data-arch-preview-frame="true"]')).not.toBeNull();
+      } finally {
+        await desMount.cleanup();
+      }
+
+      // Drawing Desk mounts 2x HiDPI PNG export button
+      const drawMount = await mountArchStudio(file, { blocks: sample, showDrawings: true, drawingView: 'front' });
+      try {
+        const pngBtn = drawMount.host.querySelector('[data-arch-drawing-png="true"]');
+        expect(pngBtn).not.toBeNull();
+        expect(pngBtn.disabled).toBe(false);
+      } finally {
+        await drawMount.cleanup();
+      }
+
+      // Share Build live share-code pre-validation (valid vs invalid) + quick Screenshot PNG button
+      const validCode = btoa(JSON.stringify({ v: 1, b: [[0, 0, 0, 'block', 'stone', '#94a3b8', 0], [1, 0, 0, 'arch', 'marble', '#f1f5f9', 0]] }));
+      const shareValid = await mountArchStudio(file, { blocks: sample, editorView: '3d', showShare: true, importCode: validCode });
+      try {
+        expect(shareValid.host.querySelector('[data-arch-share-screenshot="true"]')).not.toBeNull();
+        expect(shareValid.host.querySelector('[data-arch-share-preview="valid"]')?.textContent).toContain('2 blocks ready');
+        expect(shareValid.host.querySelector('[data-arch-share-import="true"]')?.disabled).toBe(false);
+      } finally {
+        await shareValid.cleanup();
+      }
+      const shareBad = await mountArchStudio(file, { blocks: sample, editorView: '3d', showShare: true, importCode: 'not-valid-base64!!!' });
+      try {
+        expect(shareBad.host.querySelector('[data-arch-share-preview="invalid"]')).not.toBeNull();
+        expect(shareBad.host.querySelector('[data-arch-share-import="true"]')?.disabled).toBe(true);
+      } finally {
+        await shareBad.cleanup();
       }
     });
   });

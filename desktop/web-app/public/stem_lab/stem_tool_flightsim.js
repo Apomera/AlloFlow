@@ -437,30 +437,30 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   var AIRCRAFT = [
     { id: 'cessna172', name: 'Cessna 172 Skyhawk', shortName: 'Cessna 172', icon: '🛩️', desc: 'The most popular training aircraft in the world. Forgiving, stable, perfect for learning.', category: 'Trainer',
       engine: 'piston', accent: '#7dd3fc',
-      wingArea: 174, weight: 2550, maxThrust: 600, cl0: 0.3, clPerAoa: 0.1, cd0: 0.030, cdK: 0.056,
+      wingArea: 174, wingspan: 36, weight: 2550, maxThrust: 600, cl0: 0.3, clPerAoa: 0.1, cd0: 0.030, cdK: 0.056,
       powerHp: 180, propEfficiency: 0.85, windmillDrag: 0.022, vneKias: 163, /* calibrated to the 172S POH: 730 fpm, 14,000 ft, 126 KTAS, 9:1 glide */
       maxSpeed: 163, ceiling: 14000, fuelBurn: 8, range: 640, vfe: 85, flapDetents: [0, 10, 20, 30], /* kts (Vne). Data was a mixed-unit mess: 302 here was km/h, fighters were mph, while physics read it as kts */
       lesson: 'The Cessna is SkySchool’s default trainer. Use small pitch and bank inputs, then watch how airspeed and vertical speed respond.' },
     { id: 'boeing737', name: 'Boeing 737-800', shortName: '737-800', icon: '✈️', desc: 'The workhorse of commercial aviation. Fast but needs longer runways and careful speed management.', category: 'Airliner',
       engine: 'turbofan', accent: '#a5b4fc',
-      wingArea: 1341, weight: 144500, maxThrust: 54000, cl0: 0.25, clPerAoa: 0.085, cd0: 0.024, cdK: 0.042,
+      wingArea: 1341, wingspan: 117.5, weight: 144500, maxThrust: 54000, cl0: 0.25, clPerAoa: 0.085, cd0: 0.024, cdK: 0.042,
       thrustLapse: 1, ramLinear: -0.4, ramSquare: 0.1, idleFraction: 0.03, mcrit: 0.74, waveDrag: 0.18, vneKias: 340, mmo: 0.82, /* ceiling 41,000 ft, glide about 18:1 */
       maxSpeed: 460, ceiling: 41000, fuelBurn: 850, range: 3115, vfe: 200, flapDetents: [0, 10, 20, 30], /* kts TAS */
       lesson: 'The 737 uses swept wings (25° sweep angle) to reduce drag at high speeds. Swept wings delay the formation of shock waves near Mach 1 — this is called the critical Mach number.' },
     { id: 'glider', name: 'ASK 21 Glider', shortName: 'ASK 21', icon: '🪂', desc: 'No engine! Pure energy management — trade altitude for speed. The ultimate physics lesson.', category: 'Glider',
       engine: 'none', accent: '#86efac',
-      wingArea: 193, weight: 1200, maxThrust: 0, cl0: 0.45, clPerAoa: 0.07, cd0: 0.0095, cdK: 0.022, vneKias: 151, /* glide 34:1, min sink about 140 fpm */
+      wingArea: 193, wingspan: 55.8, weight: 1200, maxThrust: 0, cl0: 0.45, clPerAoa: 0.07, cd0: 0.0095, cdK: 0.022, vneKias: 151, /* glide 34:1, min sink about 140 fpm */
       maxSpeed: 151, ceiling: 25000, fuelBurn: 0, range: 0,
       lesson: 'Gliders have a glide ratio of ~34:1, meaning for every foot of altitude lost, they travel 34 feet forward. Finding thermals (rising warm air) is how glider pilots gain altitude without an engine.' },
     { id: 'f16', name: 'F-16 Fighting Falcon', shortName: 'F-16', icon: '🔥', desc: 'Supersonic fighter jet. Incredible thrust-to-weight ratio enables vertical climbs and tight turns.', category: 'Fighter',
       engine: 'turbofan', accent: '#fca5a5',
-      wingArea: 300, weight: 26500, maxThrust: 28600, cl0: 0.05, clPerAoa: 0.07, cd0: 0.0175, cdK: 0.117,
+      wingArea: 300, wingspan: 32.8, weight: 26500, maxThrust: 28600, cl0: 0.05, clPerAoa: 0.07, cd0: 0.0175, cdK: 0.117,
       thrustLapse: 1, ramSquare: 0.3, militaryFraction: 0.6, idleFraction: 0.025, mcrit: 0.88, waveDrag: 0.035, waveDecay: 0.35, vneKias: 800, mmo: 2.05, /* Mach 2.05 with afterburner, about Mach 1.05 without */
       maxSpeed: 800, ceiling: 58000, fuelBurn: 250, range: 2280, /* kts — arcade cap; keeps Mach 1 (661 kts) reachable */
       lesson: 'The F-16 has a thrust-to-weight ratio greater than 1, meaning it can accelerate straight up. Its fly-by-wire system means a computer translates pilot inputs into control surface movements 40 times per second.' },
     { id: 'sr71', name: 'SR-71 Blackbird', shortName: 'SR-71', icon: '🦅', desc: 'The fastest air-breathing aircraft ever built. Mach 3.3 at 85,000 ft — the edge of space.', category: 'Recon',
       engine: 'turbojet', accent: '#c4b5fd',
-      wingArea: 1800, weight: 140000, maxThrust: 65000, cl0: 0.04, clPerAoa: 0.048, cd0: 0.011, cdK: 0.2,
+      wingArea: 1800, wingspan: 55.6, weight: 140000, maxThrust: 65000, cl0: 0.04, clPerAoa: 0.048, cd0: 0.011, cdK: 0.2,
       thrustLapse: 0.7, ramSquare: 0.27, militaryFraction: 0.75, idleFraction: 0.03, mcrit: 0.9, waveDrag: 0.022, waveDecay: 0.3, vneKias: 450, mmo: 3.3, /* ram air lets it cruise at Mach 3.2 above 80,000 ft */
       maxSpeed: 1900, ceiling: 85000, fuelBurn: 8000, range: 3200, /* kts ≈ Mach 3.3 at altitude */
       lesson: 'The SR-71 flies so fast that its titanium skin heats to over 600°F from air friction. The fuel tanks are designed to leak on the ground — they only seal properly when the metal expands at operating temperature!' },
@@ -1688,6 +1688,7 @@ function getFlightLightningPulse(time) {
     G: 32.174,         // ft/s²
     RHO_SL: 0.002377,  // slug/ft³ (sea level air density)
     WING_AREA: 174,     // ft² (Cessna 172)
+    WINGSPAN: 36,       // ft (Cessna 172 wingspan for Wieselsberger ground effect)
     WEIGHT: 2550,       // lbs
     MAX_THRUST: 400,    // lbs
     CL_PER_AOA: 0.1,   // lift coefficient per degree AoA
@@ -1718,26 +1719,65 @@ function getFlightLightningPulse(time) {
       // Lift does not vanish at stall. Separated flow progressively reduces
       // its coefficient, while pressure drag increases beyond the peak.
       var cl = attachedCl * (0.2 + 0.8 * Math.exp(-excess / 7));
-      var cd = this.CD0 + this.CD_INDUCED_K * attachedCl * attachedCl
+      var cdInduced = this.CD_INDUCED_K * attachedCl * attachedCl;
+      var cd = this.CD0 + cdInduced
         + Math.min(1.5, excess * 0.045);
       return {
         state: magnitude >= critical ? 'stall' : (magnitude >= critical - 3 ? 'boundary' : 'normal'),
-        cl: cl, cd: cd, criticalAoa: critical
+        cl: cl, cd: cd, cdInduced: cdInduced, criticalAoa: critical
       };
     },
 
-    sampleAerodynamics: function(speed, alt, aoa, flaps) {
+    // Wieselsberger runway ground-effect induced-drag reduction factor:
+    //   phi(h/b) = (16 * h/b)^2 / (1 + (16 * h/b)^2)
+    // Smoothly lowers induced drag below 1 wingspan AGL during flare & takeoff.
+    groundEffectFactor: function(aglFt, wingspanFt) {
+      var b = Number.isFinite(wingspanFt) && wingspanFt > 0 ? wingspanFt : (this.WINGSPAN || 36);
+      if (aglFt == null || !Number.isFinite(aglFt)) return 1;
+      var ratio = Math.max(0, aglFt) / b;
+      if (ratio >= 1) return 1;
+      var eff = Math.max(0.03, ratio);
+      var t = 16 * eff;
+      return (t * t) / (1 + t * t);
+    },
+
+    // Rudder / adverse-yaw sideslip angle (deg) and turn-coordinator slip ball (-1..+1).
+    computeSideslip: function(state, dt, controls) {
+      if (this.IS_HELICOPTER || this.IS_DRONE || (state && state.onGround)) {
+        return { sideslipDeg: 0, slipBall: 0 };
+      }
+      var bank = Number(controls && controls.bank) || 0;
+      var prevBank = (state && Number.isFinite(state.lastBank)) ? state.lastBank : bank;
+      var bankRate = dt > 0 ? (bank - prevBank) / dt : 0;
+      var rudder = Math.max(-1, Math.min(1, Number(controls && controls.rudder) || 0));
+      // Down-going aileron adds induced drag, yawing the nose opposite the roll (adverse yaw);
+      // coordinating rudder cancels sideslip and centers the slip ball.
+      var adverseTarget = -bankRate * 0.18 - Math.sin(bank * Math.PI / 180) * 3.2;
+      var rudderTarget = rudder * 12.0;
+      var targetBeta = Math.max(-18, Math.min(18, adverseTarget + rudderTarget));
+      var prevBeta = (state && Number.isFinite(state.sideslipDeg)) ? state.sideslipDeg : 0;
+      var blend = dt > 0 ? Math.min(1, dt / 0.35) : 1;
+      var beta = prevBeta + (targetBeta - prevBeta) * blend;
+      if (Math.abs(beta) < 0.01) beta = 0;
+      var slipBall = Math.max(-1, Math.min(1, -beta / 10));
+      return { sideslipDeg: beta, slipBall: slipBall };
+    },
+
+    sampleAerodynamics: function(speed, alt, aoa, flaps, aglFt) {
       var aero = this.aerodynamicState(aoa);
       var flap = getFlapAerodynamics(flaps);
       var dynamicPressure = 0.5 * this.airDensity(alt) * speed * speed;
       var lift = dynamicPressure * this.WING_AREA * aero.cl * flap.liftMultiplier;
+      var groundEffectPhi = aglFt != null ? this.groundEffectFactor(aglFt, this.WINGSPAN) : 1;
+      var effectiveCd = aero.cd - (1 - groundEffectPhi) * (aero.cdInduced || 0);
       // Supersonic flow also makes each pound of lift cost more drag.
       var machNumber = this.mach(speed, alt);
       var wave = this.waveDragCoefficient(machNumber)
         + (this.WAVE_DRAG > 0 && machNumber > 1 ? 0.6 * Math.min(1, machNumber - 1) * this.CD_INDUCED_K * aero.cl * aero.cl : 0);
       return {
-        state: aero.state, cl: aero.cl, cd: aero.cd, criticalAoa: aero.criticalAoa, waveCd: wave,
-        lift: lift, drag: dynamicPressure * this.WING_AREA * (aero.cd * flap.dragMultiplier + wave),
+        state: aero.state, cl: aero.cl, cd: effectiveCd, criticalAoa: aero.criticalAoa, waveCd: wave,
+        groundEffectPhi: groundEffectPhi,
+        lift: lift, drag: dynamicPressure * this.WING_AREA * (effectiveCd * flap.dragMultiplier + wave),
         weight: this.WEIGHT, ratio: lift / this.WEIGHT
       };
     },
@@ -1761,7 +1801,7 @@ function getFlightLightningPulse(time) {
     configureAircraft: function(ac) {
       ac = ac || {};
       var num = function(value, fallback) { return Number.isFinite(value) ? value : fallback; };
-      this.WING_AREA = ac.wingArea; this.WEIGHT = ac.weight; this.MAX_THRUST = ac.maxThrust;
+      this.WING_AREA = ac.wingArea; this.WINGSPAN = num(ac.wingspan, Math.sqrt(Math.max(1, (ac.wingArea || 174) * 7.4))); this.WEIGHT = ac.weight; this.MAX_THRUST = ac.maxThrust;
       this.CL0 = ac.cl0; this.CL_PER_AOA = ac.clPerAoa; this.CD0 = ac.cd0; this.CD_INDUCED_K = ac.cdK;
       this.IS_HELICOPTER = !!ac.isHelicopter; this.IS_DRONE = !!ac.isDrone;
       this.MAX_SPEED_KTS = ac.maxSpeed; this.AGL_CEILING = ac.isDrone ? 400 : null;
@@ -2033,9 +2073,11 @@ function getFlightLightningPulse(time) {
       var flightPathRad = state.onGround ? 0 : Math.asin(Math.max(-1, Math.min(1, vsi / Math.max(speed, 1))));
       var aoa = pitch - flightPathRad * 180 / Math.PI;
       var thrust = this.thrustAvailable(speed, alt, throttle);
-      var aero = this.sampleAerodynamics(speed, alt, aoa, controls.flaps);
+      var aglFixed = Math.max(0, alt - (state.fieldElev || 0));
+      var aero = this.sampleAerodynamics(speed, alt, aoa, controls.flaps, aglFixed);
+      var slipInfo = this.computeSideslip(state, dt, controls);
       var lift = aero.lift;
-      var drag = aero.drag;
+      var drag = aero.drag * (1 + 0.004 * slipInfo.sideslipDeg * slipInfo.sideslipDeg);
       var flapAero = getFlapAerodynamics(controls.flaps);
 
       // Suppress airborne warnings on the runway. Keep the 1g low-speed
@@ -2136,6 +2178,10 @@ function getFlightLightningPulse(time) {
         stalling: stalling,
         lowAirspeed: lowAirspeed,
         aerodynamicState: aero.state,
+        groundEffectPhi: aero.groundEffectPhi,
+        sideslipDeg: slipInfo.sideslipDeg,
+        slipBall: slipInfo.slipBall,
+        lastBank: bank,
         // Contact uses the same floor threshold as the integrator.
         onGround: alt <= (state.fieldElev || 0) + 1e-6,
         groundContact: groundContact,
@@ -4391,7 +4437,7 @@ function getFlightLightningPulse(time) {
 function attachFlightCityFacade(material, THREE) {
   // Geometry and scene coordinates are feet. No textures, extra draw calls,
   // shader-time animation, or per-frame allocations are needed for windows.
-  if (!material || material.isMeshLambertMaterial !== true || !THREE) return material;
+  if (!material || (material.isMeshLambertMaterial !== true && material.isMeshStandardMaterial !== true) || !THREE) return material;
   if (!material.userData || typeof material.userData !== 'object') material.userData = {};
   if (material._flightCityFacadeHook && material.onBeforeCompile === material._flightCityFacadeHook) return material;
   var diagnostic = { version: 3, attached: true, patched: false, reason: 'pending' };
@@ -5910,7 +5956,7 @@ function getFlightCityStart(target, aircraft, groundElevationCallback, thrustMod
 // Opaque arrival reveal for mapped city geometry. A fixed 4 × 4 coverage
 // pattern avoids transparency sorting between merged walls, roofs, and roads.
 function attachFlightCityReveal(material, three, sharedUniform) {
-  if (!material || material.isMeshLambertMaterial !== true || !three) return material;
+  if (!material || (material.isMeshLambertMaterial !== true && material.isMeshStandardMaterial !== true) || !three) return material;
   if (!material.userData || typeof material.userData !== 'object') material.userData = {};
   if (material._flightCityRevealHook && material.onBeforeCompile === material._flightCityRevealHook) return material;
   var uniform = sharedUniform && typeof sharedUniform === 'object' ? sharedUniform : { value: 1 };
@@ -6332,10 +6378,10 @@ function getFlightCityLayout(city) {
     group.position.set(location.x, 0, location.z);
     group.userData = { flightCityDistrict: pack.id, pack: pack, projectionLat: projectionLat,
       surfaceVersion: null, stats: {}, mats: [] };
-    var walls = attachFlightCityFacade(new three.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), three);
+    var walls = attachFlightCityFacade(new three.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.78, metalness: 0.14 }), three);
     walls.defines = Object.assign({}, walls.defines, { FLIGHT_FACADE_BOUNDS: 1 });
-    var roofs = new three.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
-    var roads = new three.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, polygonOffset: true,
+    var roofs = new three.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.86, metalness: 0.06 });
+    var roads = new three.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.92, metalness: 0.03, polygonOffset: true,
       polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
     group.userData.mats = [walls, roofs, roads];
     group.userData.cityReveal = createFlightCityReveal(three, group.userData.mats);
@@ -17446,13 +17492,47 @@ function getFlightCityLayout(city) {
           // THREE canvas dimensions are backing pixels; retain CSS dimensions
           // separately so HiDPI frames do not resize every render target again.
           renderer._alloViewport = { width: W, height: H, pixelRatio: rendererDpr };
-          renderer.shadowMap.enabled = false;
+          renderer.shadowMap.enabled = true;
+          if (THREE.PCFSoftShadowMap != null) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          if (THREE.ACESFilmicToneMapping != null) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.0;
+          if (THREE.sRGBEncoding != null) renderer.outputEncoding = THREE.sRGBEncoding;
 
           var scene = new THREE.Scene();
           threeSceneRef.current = scene;
 
           var camera = new THREE.PerspectiveCamera(60, W / H, 10, 1200000);
           threeCameraRef.current = camera;
+
+          // ResizeObserver keeps the WebGL backing store and camera aspect synced on
+          // split-screen or container resizes without waiting for window resize events.
+          var _fsViewportTarget = canvas.parentElement || canvas;
+          if (typeof ResizeObserver === 'function' && _fsViewportTarget) {
+            try {
+              var _fsRO = new ResizeObserver(function() {
+                if (threeRendererRef.current !== renderer || threeFailedRef.current) return;
+                var rw = Math.max(1, Math.round(canvas.clientWidth || _fsViewportTarget.clientWidth || W));
+                var rh = Math.max(1, Math.round(canvas.clientHeight || _fsViewportTarget.clientHeight || H));
+                var rdpr = Math.min(2, Math.max(1, Number(window.devicePixelRatio) || 1));
+                var rv = renderer._alloViewport || {};
+                if (rv.width !== rw || rv.height !== rh || rv.pixelRatio !== rdpr) {
+                  renderer.setPixelRatio(rdpr);
+                  renderer.setSize(rw, rh, false);
+                  camera.aspect = rw / rh;
+                  camera.updateProjectionMatrix();
+                  renderer._alloViewport = { width: rw, height: rh, pixelRatio: rdpr };
+                  try {
+                    if (renderer._alloComposer) {
+                      if (renderer._alloComposer.setPixelRatio) renderer._alloComposer.setPixelRatio(rdpr);
+                      if (renderer._alloComposer.setSize) renderer._alloComposer.setSize(rw, rh);
+                    }
+                  } catch (_) {}
+                }
+              });
+              _fsRO.observe(_fsViewportTarget);
+              renderer._fsResizeObserver = _fsRO;
+            } catch (_) {}
+          }
 
           // ── Bloom post-processing (guarded, auto-fallback) — AlloFlow FX rollout ──
           // Bright daytime flight scene: high threshold + gentle strength so only PAPI /
@@ -17488,6 +17568,19 @@ function getFlightCityLayout(city) {
 
           var dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
           dirLight.position.set(20000, 40000, 10000);
+          dirLight.castShadow = true;
+          if (dirLight.shadow && dirLight.shadow.mapSize) {
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            if (dirLight.shadow.camera) {
+              dirLight.shadow.camera.near = 500;
+              dirLight.shadow.camera.far = 120000;
+              dirLight.shadow.camera.left = -2400;
+              dirLight.shadow.camera.right = 2400;
+              dirLight.shadow.camera.top = 2400;
+              dirLight.shadow.camera.bottom = -2400;
+            }
+          }
           scene.add(dirLight); scene.add(dirLight.target);
 
           var skyGeo = new THREE.SphereGeometry(1000000, 16, 16);
@@ -17509,10 +17602,11 @@ function getFlightCityLayout(city) {
           // scene bleeding through) and simply ends 20 nm out; this backstop
           // makes both read as more ground instead of holes.
           var underGeo = new THREE.PlaneGeometry(700000, 700000);
-          var underMat = new THREE.MeshLambertMaterial({ color: 0x35543c });
+          var underMat = new THREE.MeshStandardMaterial({ color: 0x35543c, roughness: 0.96, metalness: 0.02 });
           var underMesh = new THREE.Mesh(underGeo, underMat);
           underMesh.rotation.x = -Math.PI / 2;
           underMesh.position.y = -40000;
+          underMesh.receiveShadow = true;
           scene.add(underMesh);
 
           // ── 3D sky population ── the WebGL sky was an EMPTY gradient dome:
@@ -17617,23 +17711,112 @@ function getFlightCityLayout(city) {
           var moonSprite = makeCelestialSprite('flight-moon-disc', 'moon');
           var moonHalo = makeCelestialSprite('flight-moon-halo', 'halo');
 
-          // ── Sky life ── ambient airliners with contrails, hot-air
-          // balloons, bird flocks. Nearby life has seeded world anchors and
-          // periodic tiling; fictional airliners follow independent world routes.
+          // ── Sky life ── multi-part swept-wing PBR ambient airliners with soft
+          // tapered translucent contrail ribbons, hot-air balloons, and bird flocks.
+          var contrailCanvas = document.createElement('canvas'); if (contrailCanvas.setAttribute) contrailCanvas.setAttribute('aria-hidden', 'true');
+          contrailCanvas.width = 128; contrailCanvas.height = 64;
+          var ctg = contrailCanvas.getContext('2d');
+          if (ctg) {
+            // Soft feathered contrail ribbon: crisp dense core near engines (x=1),
+            // dispersing & fading gently downwind (x=0) and across edges (y=0,1).
+            var lenGrad = ctg.createLinearGradient(0, 0, 128, 0);
+            lenGrad.addColorStop(0.0, 'rgba(255,255,255,0.0)');
+            lenGrad.addColorStop(0.28, 'rgba(248,250,255,0.34)');
+            lenGrad.addColorStop(0.76, 'rgba(255,255,255,0.78)');
+            lenGrad.addColorStop(0.95, 'rgba(255,255,255,0.92)');
+            lenGrad.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+            ctg.fillStyle = lenGrad;
+            ctg.fillRect(0, 0, 128, 64);
+            ctg.globalCompositeOperation = 'destination-in';
+            var widGrad = ctg.createLinearGradient(0, 0, 0, 64);
+            widGrad.addColorStop(0.0, 'rgba(255,255,255,0.0)');
+            widGrad.addColorStop(0.28, 'rgba(255,255,255,0.75)');
+            widGrad.addColorStop(0.5, 'rgba(255,255,255,1.0)');
+            widGrad.addColorStop(0.72, 'rgba(255,255,255,0.75)');
+            widGrad.addColorStop(1.0, 'rgba(255,255,255,0.0)');
+            ctg.fillStyle = widGrad;
+            ctg.fillRect(0, 0, 128, 64);
+          }
+          var contrailTex = new THREE.CanvasTexture(contrailCanvas);
+          var buildTaperedContrailGeo = function(lengthFt, nearHalfW, farHalfW) {
+            var halfL = lengthFt * 0.5;
+            // Twin crossed tapered ribbons (horizontal + vertical) so contrail stays soft from any look angle.
+            var pos = new Float32Array([
+              // Horizontal ribbon (Y = 0), near end at +halfL (behind jet), far end at -halfL
+              -farHalfW, 0, -halfL,   farHalfW, 0, -halfL,   nearHalfW, 0, halfL,
+              -farHalfW, 0, -halfL,   nearHalfW, 0, halfL,  -nearHalfW, 0, halfL,
+              // Vertical ribbon (X = 0)
+              0, -farHalfW, -halfL,   0, farHalfW, -halfL,   0, nearHalfW, halfL,
+              0, -farHalfW, -halfL,   0, nearHalfW, halfL,   0, -nearHalfW, halfL
+            ]);
+            var uvs = new Float32Array([
+              0, 0,  0, 1,  1, 1,
+              0, 0,  1, 1,  1, 0,
+              0, 0,  0, 1,  1, 1,
+              0, 0,  1, 1,  1, 0
+            ]);
+            var g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+            g.computeVertexNormals();
+            return g;
+          };
+          var ambientAirlinerFuseGeo = new THREE.CylinderGeometry(46, 56, 1180, 10);
+          ambientAirlinerFuseGeo.rotateX(Math.PI / 2);
+          var ambientAirlinerNoseGeo = new THREE.ConeGeometry(46, 220, 10);
+          ambientAirlinerNoseGeo.rotateX(Math.PI / 2);
+          var ambientAirlinerTailConeGeo = new THREE.ConeGeometry(56, 260, 10);
+          ambientAirlinerTailConeGeo.rotateX(-Math.PI / 2);
+          var ambientAirlinerWingGeo = new THREE.BoxGeometry(620, 24, 190);
+          var ambientAirlinerStabGeo = new THREE.BoxGeometry(360, 18, 105);
+          var ambientAirlinerFinGeo = new THREE.BoxGeometry(22, 230, 175);
+          var ambientAirlinerPodGeo = new THREE.CylinderGeometry(28, 24, 175, 8);
+          ambientAirlinerPodGeo.rotateX(Math.PI / 2);
+          var ambientContrailGeo = buildTaperedContrailGeo(16000, 85, 360);
+
           var ambientJets = [];
           for (var aj = 0; aj < 3; aj++) {
             var jetGroup = new THREE.Group();
-            var jetDotMat = new THREE.MeshBasicMaterial({ color: 0xe5e9f0, transparent: true, opacity: 1, depthWrite: false });
+            jetGroup.name = 'flight-ambient-airliner-' + aj;
+            var jetDotMat = new THREE.MeshStandardMaterial({ color: 0xe5e9f0, roughness: 0.34, metalness: 0.45, transparent: true, opacity: 1, depthWrite: false });
             jetDotMat.fog = true;
-            var jetDot = new THREE.Mesh(new THREE.BoxGeometry(1300, 160, 160), jetDotMat);
-            jetDot.rotation.y = Math.PI / 2; // long axis along the group's +Z travel axis
-            jetGroup.add(jetDot);
-            var trailMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false });
+            // Fuselage anchored at (0,0,0) with +Z travel axis
+            var jetFuse = new THREE.Mesh(ambientAirlinerFuseGeo, jetDotMat);
+            jetFuse.name = 'airliner-fuselage';
+            jetGroup.add(jetFuse);
+            var jetNose = new THREE.Mesh(ambientAirlinerNoseGeo, jetDotMat);
+            jetNose.position.set(0, -4, 700);
+            jetGroup.add(jetNose);
+            var jetTailCone = new THREE.Mesh(ambientAirlinerTailConeGeo, jetDotMat);
+            jetTailCone.position.set(0, 10, -720);
+            jetGroup.add(jetTailCone);
+            // Swept-back main wings & twin underwing turbofan pods
+            [-1, 1].forEach(function(side) {
+              var wingPanel = new THREE.Mesh(ambientAirlinerWingGeo, jetDotMat);
+              wingPanel.position.set(side * 310, -14, -70);
+              wingPanel.rotation.y = side * 0.48;
+              wingPanel.rotation.z = side * 0.06;
+              jetGroup.add(wingPanel);
+              var enginePod = new THREE.Mesh(ambientAirlinerPodGeo, jetDotMat);
+              enginePod.position.set(side * 225, -48, 35);
+              jetGroup.add(enginePod);
+            });
+            // Swept horizontal tailplane & vertical fin
+            var tailStab = new THREE.Mesh(ambientAirlinerStabGeo, jetDotMat);
+            tailStab.position.set(0, 14, -560);
+            jetGroup.add(tailStab);
+            var tailFin = new THREE.Mesh(ambientAirlinerFinGeo, jetDotMat);
+            tailFin.position.set(0, 132, -555);
+            tailFin.rotation.x = -0.35;
+            jetGroup.add(tailFin);
+
+            var trailMat = new THREE.MeshBasicMaterial({ map: contrailTex, color: 0xffffff, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide });
             trailMat.fog = true;
-            var trail = new THREE.Mesh(new THREE.BoxGeometry(110, 110, 16000), trailMat);
-            trail.position.set(0, 0, -8600); // streams behind the jet
+            var trail = new THREE.Mesh(ambientContrailGeo, trailMat);
+            trail.name = 'airliner-contrail-ribbon';
+            trail.position.set(0, 0, -8600); // streams cleanly behind the jet along -Z
             jetGroup.add(trail);
-            jetGroup.userData = { dotMat: jetDotMat, trailMat: trailMat, pose: {} };
+            jetGroup.userData = { dotMat: jetDotMat, trailMat: trailMat, pose: {}, sweptWingAirliner: true };
             scene.add(jetGroup);
             ambientJets.push(jetGroup);
           }
@@ -18091,6 +18274,7 @@ function getFlightCityLayout(city) {
         try {
           if (threeRendererRef.current) {
             var renderer = threeRendererRef.current;
+            try { if (renderer._fsResizeObserver) { renderer._fsResizeObserver.disconnect(); renderer._fsResizeObserver = null; } } catch (_) {}
             try { if (typeof renderer._fsCleanupContextLost === 'function') renderer._fsCleanupContextLost(); } catch (_) {}
             try{ if(renderer._alloComposer){ (renderer._alloComposer.passes||[]).forEach(function(p){if(p&&p.dispose)p.dispose();}); renderer._alloComposer=null; } }catch(e){}
             renderer.dispose(); if (window.StemLab && window.StemLab.releaseGl) window.StemLab.releaseGl(renderer);
@@ -18357,8 +18541,10 @@ function getFlightCityLayout(city) {
         var paint = function(color) { return new THREE.MeshLambertMaterial({ color: color }); };
         // Lambert glass darkens with the scene; Basic glass glowed cyan at night.
         var cabinGlass = new THREE.MeshLambertMaterial({ color: 0x1e3a5f, transparent: true, opacity: 0.88 });
-        var tyreMat = paint(0x111827);
-        var strutMat = paint(0x334155);
+        // Batched PBR metallic hardware & matte rubber tyres for realistic fuselage sheen
+        var tyreMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.88, metalness: 0.06 });
+        var strutMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.34, metalness: 0.72 });
+        var brushedMetalMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.28, metalness: 0.76 });
         // Retractable gear is listed so the frame loop can stow it once airborne.
         group.userData.gear = [];
         var addGear = function(mesh, retracts) { group.add(mesh); if (retracts) group.userData.gear.push(mesh); return mesh; };
@@ -18384,7 +18570,7 @@ function getFlightCityLayout(city) {
           // High wing on the cabin roof, with a little dihedral and sunlit leading-edge sheen.
           var cWing = new THREE.Mesh(kit.surface(22, 3.1, 2.1, 0.34, 0.22, 0.25, 0.025, 14), whiteMat);
           cWing.position.set(0, 1.62, 1.0); group.add(cWing);
-          var cLeadingGlint = new THREE.Mesh(new THREE.BoxGeometry(20.6, 0.07, 0.24), paint(0xf8fafc));
+          var cLeadingGlint = new THREE.Mesh(new THREE.BoxGeometry(20.6, 0.07, 0.24), brushedMetalMat);
           cLeadingGlint.position.set(0, 1.80, 2.48); group.add(cLeadingGlint);
           group.add(new THREE.Mesh(kit.fin([[-6.5, 0.35], [-6.0, 2.9], [-4.9, 2.9], [-3.4, 0.9], [-2.2, 0.75], [-2.2, 0.55]], 0.16), whiteMat));
           var cFinStripe = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.32, 1.0), cTrim);
@@ -18400,7 +18586,7 @@ function getFlightCityLayout(city) {
           });
           addGear(kit.rod([0, -0.8, 4.6], [0, -1.85, 4.9], 0.08, strutMat), false);
           var noseWheel = kit.wheel(0.36, 0.22, tyreMat); noseWheel.position.set(0, -2.1, 4.95); addGear(noseWheel, false);
-          var cSpinner = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.0, 16), paint(0xe2e8f0));
+          var cSpinner = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.0, 16), brushedMetalMat);
           cSpinner.rotation.x = Math.PI / 2; cSpinner.position.set(0, 0, 6.95); group.add(cSpinner);
           var propGroup = new THREE.Group();
           propGroup.position.set(0, 0, 7.15);
@@ -18427,7 +18613,7 @@ function getFlightCityLayout(city) {
           var bCrownGlint = new THREE.Mesh(kit.band(bStations, 1.35, 1.88, 1.008, 2, -11.5, 13.5), paint(0xf8fafc));
           group.add(bCrownGlint);
           [-1, 1].forEach(function(side) {
-            var bEdgeGlint = kit.rod([side * 1.9, -0.78, 4.15], [side * 16.5, 0.65, -2.55], 0.11, paint(0xf8fafc));
+            var bEdgeGlint = kit.rod([side * 1.9, -0.78, 4.15], [side * 16.5, 0.65, -2.55], 0.11, brushedMetalMat);
             group.add(bEdgeGlint);
             var winglet = new THREE.Mesh(kit.fin([[-6.8, 0], [-6.2, 2.4], [-5.4, 2.4], [-5.2, 0]], 0.12), bAccent);
             winglet.position.set(side * 17, 0.55, 0); winglet.rotation.z = -side * 0.15; group.add(winglet);
@@ -18665,6 +18851,7 @@ function getFlightCityLayout(city) {
         // Cache unique base colors once, including cloned propeller materials.
         var paintMaterials = [];
         group.traverse(function(node) {
+          if (node.isMesh) { node.castShadow = true; node.receiveShadow = true; }
           var candidates = Array.isArray(node.material) ? node.material : [node.material];
           candidates.forEach(function(material) {
             if (material && material.isMeshLambertMaterial && !paintMaterials.some(function(entry) { return entry.material === material; })) {
@@ -18697,12 +18884,12 @@ function getFlightCityLayout(city) {
             lm.type === 'volcano_active' || lm.type === 'peak_snow') return group;
         var h = lm.height || 200;
 
-        var grayMat = new THREE.MeshLambertMaterial({ color: 0xa8a8b0 });
-        var sandMat = new THREE.MeshLambertMaterial({ color: 0xdfd3b2 });
-        var greenMat = new THREE.MeshLambertMaterial({ color: 0x2d3a1a });
-        var whiteMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-        var brownMat = new THREE.MeshLambertMaterial({ color: 0x5c4033 });
-        var redMat = new THREE.MeshLambertMaterial({ color: 0xba3c2a });
+        var grayMat = new THREE.MeshStandardMaterial({ color: 0xa8a8b0, roughness: 0.72, metalness: 0.25 });
+        var sandMat = new THREE.MeshStandardMaterial({ color: 0xdfd3b2, roughness: 0.88, metalness: 0.04 });
+        var greenMat = new THREE.MeshStandardMaterial({ color: 0x2d3a1a, roughness: 0.90, metalness: 0.02 });
+        var whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.74, metalness: 0.08 });
+        var brownMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.88, metalness: 0.04 });
+        var redMat = new THREE.MeshStandardMaterial({ color: 0xba3c2a, roughness: 0.68, metalness: 0.22 });
 
         var groundElev = groundBelowAircraft(lm.lat, lm.lon);
 
@@ -18811,7 +18998,7 @@ function getFlightCityLayout(city) {
           ringGeo.setIndex(index);
           ringGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
           ringGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-          var ringMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+          var ringMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0.02, side: THREE.DoubleSide });
           var cutCenter = { value: new THREE.Vector2() }, cutHalf = { value: 0 };
           ringMat.onBeforeCompile = function(shader) {
             shader.uniforms.flightNearCenter = cutCenter;
@@ -18944,6 +19131,7 @@ function getFlightCityLayout(city) {
           attachFlightTerrainTextureMask(material, THREE, true);
           var mesh = new THREE.Mesh(geometry, material);
           mesh.rotation.x = -Math.PI / 2;
+          mesh.receiveShadow = true;
           scene.add(mesh);
 
           // ── Close-in ground detail ──────────────────────────────────────────
@@ -19835,9 +20023,9 @@ function getFlightCityLayout(city) {
           bGeo.translate(0, 0.5, 0); // buildings grow up from the ground when y-scaled
           cityGroup.userData.geo = bGeo;
           var bMats = [
-            attachFlightCityFacade(new THREE.MeshLambertMaterial({ color: 0x8a919d }), THREE),
-            attachFlightCityFacade(new THREE.MeshLambertMaterial({ color: 0x6b7280 }), THREE),
-            attachFlightCityFacade(new THREE.MeshLambertMaterial({ color: 0x9aa3b2 }), THREE)
+            attachFlightCityFacade(new THREE.MeshStandardMaterial({ color: 0x8a919d, roughness: 0.74, metalness: 0.16 }), THREE),
+            attachFlightCityFacade(new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.76, metalness: 0.18 }), THREE),
+            attachFlightCityFacade(new THREE.MeshStandardMaterial({ color: 0x9aa3b2, roughness: 0.70, metalness: 0.14 }), THREE)
           ];
           cityGroup.userData.mats = bMats;
           // Keep the existing terrain under cities: a flat disc would cover
@@ -20059,17 +20247,20 @@ function getFlightCityLayout(city) {
           var rwGroup = new THREE.Group();
           rwGroup.userData.runwayLights = [];
           rwGroup.userData.runwayModel = runway;
-          // Pavement paint reflects the scene lighting and haze; lamps below
+          // Batched PBR matte asphalt + painted tarmac markings; lamps below
           // retain their unlit materials so they remain visible at night.
-          var asphalt = new THREE.Mesh(new THREE.BoxGeometry(runway.widthFt, 2, runway.lengthFt), new THREE.MeshLambertMaterial({ color: 0x30343b }));
+          var asphaltMat = new THREE.MeshStandardMaterial({ color: 0x30343b, roughness: 0.92, metalness: 0.04 });
+          var paintMarkMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0.03 });
+          var asphalt = new THREE.Mesh(new THREE.BoxGeometry(runway.widthFt, 2, runway.lengthFt), asphaltMat);
+          asphalt.receiveShadow = true;
           rwGroup.add(asphalt);
           for (var m = 0; m < 20; m++) {
-            var mark = new THREE.Mesh(new THREE.BoxGeometry(4, 0.2, 200), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-            mark.position.set(0, 1.2, 3800 - m * 400); rwGroup.add(mark);
+            var mark = new THREE.Mesh(new THREE.BoxGeometry(4, 0.2, 200), paintMarkMat);
+            mark.position.set(0, 1.2, 3800 - m * 400); mark.receiveShadow = true; rwGroup.add(mark);
           }
           [-1, 1].forEach(function(side) {
-            var edge = new THREE.Mesh(new THREE.BoxGeometry(2, 0.2, 7800), new THREE.MeshLambertMaterial({ color: 0xffffff }));
-            edge.position.set(side * 73, 1.2, 0); rwGroup.add(edge);
+            var edge = new THREE.Mesh(new THREE.BoxGeometry(2, 0.2, 7800), paintMarkMat);
+            edge.position.set(side * 73, 1.2, 0); edge.receiveShadow = true; rwGroup.add(edge);
           });
           var addRunwayLight = function(x, z, color, phase, kind, endSign, radius) {
             var material = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.12, depthWrite: false, fog: false });
@@ -20089,11 +20280,11 @@ function getFlightCityLayout(city) {
           runway.ends.forEach(function(end) {
             var localThresholdZ = -end.thresholdAlongFt;
             for (var t = 0; t < 4; t++) {
-              var threshold = new THREE.Mesh(new THREE.BoxGeometry(15, 0.2, 50), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+              var threshold = new THREE.Mesh(new THREE.BoxGeometry(15, 0.2, 50), paintMarkMat);
               threshold.position.set(-60 + t * 40, 1.2, localThresholdZ - end.sign * 50); rwGroup.add(threshold);
             }
             [-1, 1].forEach(function(side) {
-              var aim = new THREE.Mesh(new THREE.BoxGeometry(20, 0.2, 150), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+              var aim = new THREE.Mesh(new THREE.BoxGeometry(20, 0.2, 150), paintMarkMat);
               aim.position.set(side * 32, 1.2, localThresholdZ - end.sign * 1025); rwGroup.add(aim);
             });
             var numberCanvas = document.createElement('canvas'); if (numberCanvas.setAttribute) numberCanvas.setAttribute('aria-hidden', 'true'); numberCanvas.width = 128; numberCanvas.height = 256;
@@ -20102,7 +20293,7 @@ function getFlightCityLayout(city) {
               numberGfx.clearRect(0, 0, 128, 256); numberGfx.fillStyle = '#ffffff'; numberGfx.font = 'bold 96px monospace';
               numberGfx.textAlign = 'center'; numberGfx.textBaseline = 'middle'; numberGfx.fillText(end.designator, 64, 128);
               var numberTexture = new THREE.CanvasTexture(numberCanvas);
-              var numberMesh = new THREE.Mesh(new THREE.PlaneGeometry(70, 130), new THREE.MeshLambertMaterial({ map: numberTexture, transparent: true, depthWrite: false }));
+              var numberMesh = new THREE.Mesh(new THREE.PlaneGeometry(70, 130), new THREE.MeshStandardMaterial({ map: numberTexture, roughness: 0.74, metalness: 0.02, transparent: true, depthWrite: false }));
               numberMesh.position.set(0, 1.25, localThresholdZ - end.sign * 350);
               numberMesh.rotation.set(-Math.PI / 2, 0, end.sign === 1 ? 0 : Math.PI); rwGroup.add(numberMesh);
             }
@@ -20295,24 +20486,24 @@ function getFlightCityLayout(city) {
             var rescueGroup = new THREE.Group();
             
             var raftGeo = new THREE.CylinderGeometry(15, 15, 4, 8, 1, true);
-            var raftMat = new THREE.MeshLambertMaterial({ color: 0xf97316 });
+            var raftMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.65, metalness: 0.05 });
             var raft = new THREE.Mesh(raftGeo, raftMat);
             rescueGroup.add(raft);
 
             var floorGeo = new THREE.CylinderGeometry(14, 14, 0.5, 8);
-            var floorMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+            var floorMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.78, metalness: 0.08 });
             var floor = new THREE.Mesh(floorGeo, floorMat);
             floor.position.y = -1.5;
             rescueGroup.add(floor);
 
             var bodyGeo = new THREE.CylinderGeometry(2, 2, 8, 6);
-            var bodyMat = new THREE.MeshLambertMaterial({ color: 0xef4444 });
+            var bodyMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.72, metalness: 0.04 });
             var body = new THREE.Mesh(bodyGeo, bodyMat);
             body.position.y = 2;
             rescueGroup.add(body);
 
             var headGeo = new THREE.SphereGeometry(1.8, 6, 6);
-            var headMat = new THREE.MeshLambertMaterial({ color: 0xfeb080 });
+            var headMat = new THREE.MeshStandardMaterial({ color: 0xfeb080, roughness: 0.80, metalness: 0.02 });
             var head = new THREE.Mesh(headGeo, headMat);
             head.position.y = 7;
             rescueGroup.add(head);
@@ -20387,19 +20578,19 @@ function getFlightCityLayout(city) {
                 poleGroup.position.y = -40;
 
                 var poleGeo = new THREE.CylinderGeometry(1.5, 2.5, 45, 6);
-                var poleMat = new THREE.MeshLambertMaterial({ color: 0x5c4033 });
+                var poleMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.88, metalness: 0.04 });
                 var pole = new THREE.Mesh(poleGeo, poleMat);
                 pole.position.y = 22.5;
                 poleGroup.add(pole);
 
                 var crossGeo = new THREE.BoxGeometry(20, 1.2, 1.2);
-                var crossMat = new THREE.MeshLambertMaterial({ color: 0x5c4033 });
+                var crossMat = poleMat;
                 var cross = new THREE.Mesh(crossGeo, crossMat);
                 cross.position.y = 42;
                 poleGroup.add(cross);
 
                 var insGeo = new THREE.CylinderGeometry(0.5, 0.5, 1, 4);
-                var insMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+                var insMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.40, metalness: 0.35 });
                 
                 var ins1 = new THREE.Mesh(insGeo, insMat);
                 ins1.position.set(-8, 43, 0);
@@ -20695,7 +20886,7 @@ function getFlightCityLayout(city) {
         // 2026-05-10 scroll fix narrowed capture to it, which silently killed
         // throttle-down (Ctrl/-, taught as −), view (V), info (I), forces (F), help (?/),
         // autopilot (B), and quiz answers (1-4) because keysRef never saw them.
-        var FLIGHT_KEYS = { 'arrowup': 1, 'arrowdown': 1, 'arrowleft': 1, 'arrowright': 1, 'w': 1, 'a': 1, 's': 1, 'd': 1, ' ': 1, 'spacebar': 1, 'q': 1, 'e': 1, 'shift': 1, 'control': 1, '-': 1, '=': 1, 'v': 1, 'i': 1, 'f': 1, 'b': 1, 'x': 1, '[': 1, ']': 1, '?': 1, '/': 1, '1': 1, '2': 1, '3': 1, '4': 1, 'escape': 1 };
+        var FLIGHT_KEYS = { 'arrowup': 1, 'arrowdown': 1, 'arrowleft': 1, 'arrowright': 1, 'w': 1, 'a': 1, 's': 1, 'd': 1, 'z': 1, 'c': 1, ' ': 1, 'spacebar': 1, 'q': 1, 'e': 1, 'shift': 1, 'control': 1, '-': 1, '=': 1, 'v': 1, 'i': 1, 'f': 1, 'b': 1, 'x': 1, '[': 1, ']': 1, '?': 1, '/': 1, '1': 1, '2': 1, '3': 1, '4': 1, 'escape': 1 };
         // Edge-triggered keys are consumed (set false) by the RAF loop, not by
         // keyup: a quick tap can go down AND up between two frames — at 30 fps
         // half of instant taps got erased before the loop ever saw them, so
@@ -21487,6 +21678,52 @@ function getFlightCityLayout(city) {
         gfx.beginPath(); gfx.arc(cx, cy, r - 4, -Math.PI * 0.78, -Math.PI * 0.34); gfx.stroke();
         gfx.beginPath(); gfx.arc(cx, cy, r + 1.5, 0, Math.PI * 2); gfx.strokeStyle = 'rgba(2,6,23,0.75)'; gfx.lineWidth = 2.5; gfx.stroke();
         gfx.beginPath(); gfx.arc(cx, cy, r, 0, Math.PI * 2); gfx.strokeStyle = 'rgba(186,230,253,0.48)'; gfx.lineWidth = 1.5; gfx.stroke();
+      };
+
+      // ── Turn-and-Slip Inclinometer (Slip-Ball) & Ground-Effect (GE) HUD Badge ──
+      var drawSlipBall = function(gfx, cx, cy, width, state) {
+        if (!state) return;
+        var slipBall = Number.isFinite(state.slipBall) ? Math.max(-1, Math.min(1, state.slipBall)) : 0;
+        var sideslipDeg = Number.isFinite(state.sideslipDeg) ? state.sideslipDeg : 0;
+        var phi = Number.isFinite(state.groundEffectPhi) ? state.groundEffectPhi : 1;
+        var w = Math.max(48, width || 58);
+        var hTube = 12;
+        var x0 = cx - w / 2, y0 = cy - hTube / 2;
+        gfx.save();
+        gfx.fillStyle = 'rgba(6,13,26,0.82)';
+        gfx.strokeStyle = 'rgba(148,163,184,0.62)';
+        gfx.lineWidth = 1.2;
+        gfx.beginPath();
+        if (typeof gfx.roundRect === 'function') gfx.roundRect(x0, y0, w, hTube, 6);
+        else gfx.rect(x0, y0, w, hTube);
+        gfx.fill(); gfx.stroke();
+        // Center coordination cage lines
+        gfx.strokeStyle = 'rgba(248,250,252,0.78)';
+        gfx.lineWidth = 1.1;
+        gfx.beginPath();
+        gfx.moveTo(cx - 5.5, y0 + 1); gfx.lineTo(cx - 5.5, y0 + hTube - 1);
+        gfx.moveTo(cx + 5.5, y0 + 1); gfx.lineTo(cx + 5.5, y0 + hTube - 1);
+        gfx.stroke();
+        // Slip ball displaced inside curved inclinometer race
+        var maxTravel = w / 2 - 7;
+        var bx = cx + slipBall * maxTravel;
+        var by = cy + 0.6 - (1 - slipBall * slipBall) * 0.6;
+        var coordinated = Math.abs(sideslipDeg) < 1.5;
+        gfx.fillStyle = coordinated ? '#e2e8f0' : '#fbbf24';
+        gfx.strokeStyle = '#0f172a';
+        gfx.lineWidth = 1;
+        gfx.beginPath(); gfx.arc(bx, by, 4.2, 0, Math.PI * 2); gfx.fill(); gfx.stroke();
+        // Compact sideslip & ground-effect readouts
+        gfx.font = 'bold 8px monospace';
+        gfx.textAlign = 'center';
+        gfx.fillStyle = coordinated ? '#94a3b8' : '#fde047';
+        gfx.fillText('β ' + (sideslipDeg >= 0 ? '+' : '') + sideslipDeg.toFixed(1) + '°', cx, y0 + hTube + 9);
+        if (phi < 0.985 && !state.onGround) {
+          var dragDropPct = Math.round((1 - phi) * 100);
+          gfx.fillStyle = '#38bdf8';
+          gfx.fillText('GE -' + dragDropPct + '% CDi', cx, y0 + hTube + 18);
+        }
+        gfx.restore();
       };
 
       // ── Compass rose ──
@@ -30470,6 +30707,10 @@ function getFlightCityLayout(city) {
             if (keys['a'] || keys['arrowleft']) ctrl.bank = Math.max(-controlLimits.bank, ctrl.bank - 1 * dtScale);
             else if (keys['d'] || keys['arrowright']) ctrl.bank = Math.min(controlLimits.bank, ctrl.bank + 1 * dtScale);
             else if (!bankHeld && !fixedWingHeadingHold && !assistanceToggleRequested) ctrl.bank *= Math.pow(0.95, dtScale);
+            // Optional fixed-wing rudder pedals (Z left / C right) to coordinate turns & cancel adverse yaw
+            if (keys['z']) ctrl.rudder = Math.max(-1, (ctrl.rudder || 0) - 0.08 * dtScale);
+            else if (keys['c']) ctrl.rudder = Math.min(1, (ctrl.rudder || 0) + 0.08 * dtScale);
+            else ctrl.rudder = (ctrl.rudder || 0) * Math.pow(0.84, dtScale);
             ctrl.yawRate = 0;
             // Keys, touch stick and tap controls all meet the same runway limit.
             ctrl.pitch = limitFlightGroundPitch(ctrl.pitch, flightRef.current, currentAC);
@@ -31977,6 +32218,9 @@ function getFlightCityLayout(city) {
           var hudBase = instruments.base;
           var attitude = instruments.horizon;
           drawHorizon(gfx, attitude.x, attitude.y, attitude.r, visualCtrl.pitch, state.onGround ? 0 : ctrl.bank);
+          if (!currentAC.isHelicopter && !currentAC.isDrone) {
+            drawSlipBall(gfx, attitude.x, attitude.y + attitude.r + 10, Math.max(48, attitude.r * 1.1), state);
+          }
 
           // Nominal approach guidance follows the procedural training strip's
           // centerline and PAPI position. It is not a certified ILS installation.

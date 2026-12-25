@@ -42,6 +42,12 @@ const _KOKORO_OFFER_MODAL_A11Y_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  [data-kokoro-offer-modal="true"],
+  div.fixed:has(> [data-kokoro-offer-modal="true"]) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-kokoro-offer-modal="true"] .allo-docsuite,
   [data-kokoro-offer-modal="true"] .allo-docsuite[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -233,7 +239,7 @@ function KokoroOfferModal({ setShowKokoroOfferModal, setSelectedVoice, addToast 
   const useFastVoice = typeof window !== 'undefined' && typeof window.__loadKokoroFastTTS === 'function';
   const alreadyDownloading = typeof window !== 'undefined' && (window.__kokoroTTSDownloading === true || (useFastVoice && window.__kokoroFastTTSDownloading === true));
   return (
-    <div data-kokoro-offer-modal="true" className="fixed inset-0 z-[9998] bg-black/60 flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" role="presentation" onClick={() => setShowKokoroOfferModal(false)}>
+    <div data-kokoro-offer-modal="true" className="no-print print:hidden fixed inset-0 z-[9998] bg-black/60 flex items-center justify-center p-4 animate-in fade-in duration-200 motion-reduce:animate-none" role="presentation" onClick={() => setShowKokoroOfferModal(false)}>
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="kokoro-offer-title" aria-describedby="kokoro-offer-reason kokoro-offer-description kokoro-offer-note" data-help-key="kokoro_offer_modal" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl border border-slate-200 p-6 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto animate-in zoom-in-95 duration-200 motion-reduce:animate-none" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3 mb-4">
           <div className="bg-amber-100 p-3 rounded-full" aria-hidden="true"><span className="text-2xl">{'\uD83C\uDFA4'}</span></div>

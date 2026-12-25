@@ -2879,11 +2879,21 @@
       var cssSize = 220;
       var rafId = 0;
       var disposed = false;
-      var reduceMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function isReducedMotion() {
+        if (props.reduceMotion || (__alloMBCtx && __alloMBCtx.reduceMotion)) return true;
+        try {
+          if (typeof document !== 'undefined') {
+            var de = document.documentElement, bd = document.body;
+            if ((de && de.classList && de.classList.contains('reduce-motion')) || (bd && bd.classList && bd.classList.contains('reduce-motion'))) return true;
+          }
+          return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (_) { return false; }
+      }
+      var reduceMotion = isReducedMotion();
       function syncSize() {
         var rect = wrap.getBoundingClientRect ? wrap.getBoundingClientRect() : { width: 220 };
         cssSize = Math.max(170, Math.min(300, Math.round(rect.width || 220)));
-        var dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
         var px = Math.round(cssSize * dpr);
         if (canvas.width !== px || canvas.height !== px) {
           canvas.width = px;
@@ -2891,32 +2901,43 @@
         }
         canvas.style.width = cssSize + 'px';
         canvas.style.height = cssSize + 'px';
-        ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        canvas.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       function drawFrame(tMs) {
         if (disposed) return;
+        if (typeof ctx2d.fillRect !== 'function' || typeof ctx2d.beginPath !== 'function' || typeof ctx2d.stroke !== 'function' || typeof ctx2d.arc !== 'function' || typeof ctx2d.save !== 'function' || typeof ctx2d.restore !== 'function') return;
+        reduceMotion = isReducedMotion();
+        if (typeof document !== 'undefined' && document.hidden) {
+          rafId = 0;
+          return;
+        }
         var t = reduceMotion ? 0 : (tMs || 0) * 0.001;
         var w = cssSize, h = cssSize, cx = w * 0.5, cy = h * 0.5, rad = w * 0.47;
-        ctx2d.clearRect(0, 0, w, h);
+        if (typeof ctx2d.clearRect === 'function') ctx2d.clearRect(0, 0, w, h);
         ctx2d.save();
         ctx2d.beginPath();
         ctx2d.arc(cx, cy, rad, 0, Math.PI * 2);
-        ctx2d.clip();
+        if (typeof ctx2d.clip === 'function') ctx2d.clip();
 
         // Mode-authentic optical background illumination
-        var bg = ctx2d.createRadialGradient(cx * 0.94, cy * 0.92, rad * 0.08, cx, cy, rad);
-        if (opticalMode === 'brightfield') {
-          bg.addColorStop(0, '#fffdf5'); bg.addColorStop(0.75, '#f1ead7'); bg.addColorStop(1, '#cfc5aa');
-        } else if (opticalMode === 'gram') {
-          bg.addColorStop(0, '#faf7ff'); bg.addColorStop(0.78, '#ede7f3'); bg.addColorStop(1, '#cfc5dc');
-        } else if (opticalMode === 'phase') {
-          bg.addColorStop(0, '#788496'); bg.addColorStop(0.76, '#525d6d'); bg.addColorStop(1, '#2b3340');
-        } else if (opticalMode === 'gfp') {
-          bg.addColorStop(0, '#041410'); bg.addColorStop(0.75, '#020a08'); bg.addColorStop(1, '#010403');
+        if (typeof ctx2d.createRadialGradient === 'function') {
+          var bg = ctx2d.createRadialGradient(cx * 0.94, cy * 0.92, rad * 0.08, cx, cy, rad);
+          if (opticalMode === 'brightfield') {
+            bg.addColorStop(0, '#fffdf5'); bg.addColorStop(0.75, '#f1ead7'); bg.addColorStop(1, '#cfc5aa');
+          } else if (opticalMode === 'gram') {
+            bg.addColorStop(0, '#faf7ff'); bg.addColorStop(0.78, '#ede7f3'); bg.addColorStop(1, '#cfc5dc');
+          } else if (opticalMode === 'phase') {
+            bg.addColorStop(0, '#788496'); bg.addColorStop(0.76, '#525d6d'); bg.addColorStop(1, '#2b3340');
+          } else if (opticalMode === 'gfp') {
+            bg.addColorStop(0, '#041410'); bg.addColorStop(0.75, '#020a08'); bg.addColorStop(1, '#010403');
+          } else {
+            bg.addColorStop(0, '#1f2937'); bg.addColorStop(0.78, '#0f172a'); bg.addColorStop(1, '#020617');
+          }
+          ctx2d.fillStyle = bg;
         } else {
-          bg.addColorStop(0, '#1f2937'); bg.addColorStop(0.78, '#0f172a'); bg.addColorStop(1, '#020617');
+          ctx2d.fillStyle = opticalMode === 'brightfield' ? '#f1ead7' : '#0f172a';
         }
-        ctx2d.fillStyle = bg;
         ctx2d.fillRect(0, 0, w, h);
 
         // Apply Abbe NA diffraction + defocus blur
@@ -3057,12 +3078,24 @@
         ctx2d.strokeStyle = '#334155'; ctx2d.lineWidth = 3;
         ctx2d.beginPath(); ctx2d.arc(cx, cy, rad, 0, Math.PI * 2); ctx2d.stroke();
 
-        if (!reduceMotion && typeof requestAnimationFrame === 'function') {
+        if (!reduceMotion && !(typeof document !== 'undefined' && document.hidden) && typeof requestAnimationFrame === 'function') {
+          rafId = requestAnimationFrame(drawFrame);
+        }
+      }
+      function onMicroVis() {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+          rafId = 0;
+        } else if (!isReducedMotion() && !rafId && typeof requestAnimationFrame === 'function') {
           rafId = requestAnimationFrame(drawFrame);
         }
       }
       syncSize();
       drawFrame(0);
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', onMicroVis);
+      }
       var ro = null;
       if (typeof ResizeObserver === 'function') {
         ro = new ResizeObserver(function() { syncSize(); drawFrame(0); });
@@ -3071,9 +3104,12 @@
       return function() {
         disposed = true;
         if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('visibilitychange', onMicroVis);
+        }
         if (ro) ro.disconnect();
       };
-    }, [organism, opticalMode, mag, displayZoom, totalOpticalBlurPx, canSee, apparentSize]);
+    }, [organism, opticalMode, mag, displayZoom, totalOpticalBlurPx, canSee, apparentSize, props.reduceMotion]);
     var buttonStyle = { minHeight: 44, padding: '7px 11px', borderRadius: 7, background: 'rgba(16,185,129,0.10)', color: microInk('#6ee7b7'), border: '1px solid #10b981', fontSize: 11, fontWeight: 700, cursor: 'pointer' };
 
     function renderOrganism(o, size, showLabels) {
@@ -3893,9 +3929,124 @@
     });
   })();
 
+  function getMicroGraphAccess() {
+    if (typeof window === 'undefined') return null;
+    return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+  }
+
+  function describeWave12Graph(input, opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var series = cfg.series === 'substrate' ? 'substrate' : 'population';
+    var points = [];
+    if (Array.isArray(input) && input.length >= 2) {
+      points = input;
+    } else if (input && typeof input === 'object' && Array.isArray(input.points) && input.points.length >= 2) {
+      points = input.points;
+    } else {
+      var cond = MicroGrowth.normalizeConditions((input && typeof input === 'object' && input.conditions) ? input.conditions : (input || {}));
+      var monodSim = MicroGrowth.simulateMonod4Phase(cond, { hours: (cfg.hours || 72) });
+      points = monodSim.points || [];
+    }
+    var samples = points.map(function(p, idx) {
+      var xVal = typeof p.hour === 'number' ? p.hour : (typeof p.x === 'number' ? p.x : idx);
+      var yVal = series === 'substrate' && typeof p.substrate === 'number'
+        ? p.substrate
+        : (typeof p.population === 'number' ? p.population : (typeof p.y === 'number' ? p.y : 0));
+      return { x: Number(xVal), y: Number(yVal.toFixed(2)) };
+    }).filter(function(p) { return isFinite(p.x) && isFinite(p.y); });
+    var name = cfg.name || (series === 'substrate' ? 'Microbial substrate depletion curve' : 'Microbial biomass growth curve');
+    var ga = getMicroGraphAccess();
+    var summary = '';
+    var plan = null;
+    var usedGraphAccess = false;
+    if (ga && typeof ga.describeGraph === 'function') {
+      try {
+        var out = ga.describeGraph(samples, { name: name, xLabel: 'hour', yLabel: series === 'substrate' ? 'substrate mg/L' : 'biomass units' });
+        if (out && out.text) { summary = String(out.text); usedGraphAccess = true; }
+      } catch (_) {}
+    }
+    if (ga && typeof ga.sonifyPlan === 'function' && samples.length >= 2) {
+      try { plan = ga.sonifyPlan(samples, { seconds: 2.2 }); usedGraphAccess = true; } catch (_) {}
+    }
+    if (!summary) {
+      var peak = samples.reduce(function(best, cur) { return cur.y > best.y ? cur : best; }, samples[0] || { x: 0, y: 0 });
+      var end = samples[samples.length - 1] || peak;
+      summary = name + ': peaks at ' + peak.y.toFixed(1) + ' at hour ' + peak.x + ', ending at ' + end.y.toFixed(1) + ' across ' + samples.length + ' samples.';
+    }
+    return { name: name, series: series, samples: samples, summary: summary, plan: plan, usedGraphAccess: usedGraphAccess };
+  }
+
+  function MicrobiologyWave12GraphBar(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var descState = React.useState('');
+    var descText = descState[0];
+    var setDescText = descState[1];
+    var sonifyState = React.useState(false);
+    var sonifying = sonifyState[0];
+    var setSonifying = sonifyState[1];
+    var isContrast = !!props.isContrast;
+    var isDark = !isContrast && props.isDark !== false;
+    var mode = props.mode === 'growth' ? 'growth' : 'monod';
+    var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
+
+    function handleDescribe() {
+      var res = describeWave12Graph(props.points, { name: mode === 'growth' ? '24-hour microbial logistic growth curve' : '72-hour Monod 4-phase biomass trajectory' });
+      var ga = getMicroGraphAccess();
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(res.summary, props.announce);
+      else if (typeof props.announce === 'function') props.announce(res.summary);
+      setDescText(res.summary);
+    }
+
+    function handleSonify() {
+      var ga = getMicroGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'microbiology-' + mode;
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var res = describeWave12Graph(props.points, { name: mode === 'growth' ? '24-hour microbial logistic growth curve' : '72-hour Monod 4-phase biomass trajectory' });
+      if (res.plan && typeof ga.playPlan === 'function') {
+        ga.playPlan(res.plan, { key: key, onEnd: function() { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    var btnStyle = {
+      minHeight: 44,
+      padding: '8px 12px',
+      borderRadius: 10,
+      fontSize: 12,
+      fontWeight: 700,
+      cursor: 'pointer',
+      background: isContrast ? '#000000' : ((astPal && astPal.panel) || '#0f172a'),
+      color: isContrast ? '#ffff00' : '#6ee7b7',
+      border: '2px solid ' + (isContrast ? '#ffff00' : '#10b981')
+    };
+    return h('div', { 'data-micro-graph-access': mode, style: { marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 } },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' } },
+        h('button', { type: 'button', 'data-micro-graph-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe growth curve'),
+        h('button', { type: 'button', 'data-micro-graph-sonify': 'true', 'aria-pressed': sonifying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, sonifying ? 'Stop curve audio' : 'Hear growth curve')
+      ),
+      descText ? h('p', { 'data-micro-graph-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: isContrast ? '#ffff00' : '#cbd5e1' } }, descText) : null
+    );
+  }
+
   if (_mbWin) {
     _mbWin.__MicrobiologyCore = _mbWin.__MicrobiologyCore || {};
     _mbWin.__MicrobiologyCore.growth = MicroGrowth;
+    _mbWin.__alloMicrobiologyPure = Object.assign(_mbWin.__alloMicrobiologyPure || {}, {
+      growth: MicroGrowth,
+      describeWave12Graph: describeWave12Graph,
+      MicrobiologyWave12GraphBar: MicrobiologyWave12GraphBar
+    });
   }
 
   function __alloMicroGrowthQueueFocus(owner, anchor, selector, matches) {
@@ -5925,6 +6076,7 @@
   // end WCAG 1.4.3 high contrast
   if (_mbWin && _mbWin.StemLab && typeof _mbWin.StemLab.registerTool === 'function') {
   _mbWin.StemLab.registerTool('microbiology', {
+    themeMode: 'native',
     icon: '🦠',
     label: 'Microbiology Lab',
     desc: 'NGSS MS-LS1 + HS-LS1 + HS-LS3 + HS-LS4. The microbial world: bacteria (beneficial + pathogenic), viruses (incl. COVID, flu, HIV, phages, measles), microscopy (light + phase + fluorescent + EM + AFM, plus a virtual-microscope slide-swap with rendered E. coli / Streptococcus / Paramecium / Plasmodium / T4 phage), antibiotic resistance evolution (interactive petri-dish selection-pressure sim), the human + soil + ocean microbiome, immune system + vaccines, fermentation (sourdough, yogurt, kimchi, sauerkraut, kombucha, cheese), classic case studies (Snow\'s 1854 cholera map as walkable interactive, Fleming\'s penicillin, MRSA, COVID/mRNA, FMT), AP-style quiz, printable lab safety + key microbes card.',
@@ -6396,10 +6548,11 @@
 
       var tabGroupsBar = h('div', {
         role: 'group',
-        'aria-label': 'Microbiology topic groups',
+        'aria-labelledby': 'micro-nav-groups-label',
         'data-micro-nav-groups': 'true',
         style: { display: 'flex', flexWrap: 'wrap', gap: 6, padding: '6px 16px 2px', alignItems: 'center', background: 'rgba(10, 14, 26, 0.55)' }
       },
+        h('span', { id: 'micro-nav-groups-label', style: { fontSize: 11, fontWeight: 800, color: '#94a3b8', marginRight: 2 } }, 'Topics:'),
         MICRO_TAB_GROUPS.map(function(grp) {
           var activeGrp = microNavGroup ? microNavGroup === grp.id : (showFullMicroNav ? grp.id === 'all' : grp.id === 'core');
           return h('button', {
@@ -7651,7 +7804,7 @@
           h('p', { style: { color: 'var(--allo-stem-text, #cbd5e1)', fontSize: 13, marginBottom: 12, lineHeight: 1.6 } },
             __alloT('stem.microbiology.scope_introduction', 'Practice choosing a viewing method, focusing a specimen, and using a scale bar. Then compare the sizes and microscopy methods below.')
           ),
-          h(VirtualMicroscope, { awardXP: awardXP, d: d, upd: upd, isDark: microbiologyDark, convertEstimate: convertWorkingMeasurement }),
+          h(VirtualMicroscope, { awardXP: awardXP, d: d, upd: upd, isDark: microbiologyDark, reduceMotion: typeof ctx !== 'undefined' && !!(ctx && ctx.reduceMotion), convertEstimate: convertWorkingMeasurement }),
           sectionCard(__alloT('stem.microbiology.scale_reference_title', 'Size reference · micrometers and nanometers'),
             h('div', null,
               h('p', { style: { margin: '0 0 12px', fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.7 } }, __alloT('stem.microbiology.scale_reference_explanation', '1 µm = 1,000 nm. These representative sizes stay the same when magnification changes. Magnification enlarges an image; resolution determines whether nearby details can be distinguished.')),
@@ -10876,6 +11029,7 @@
                 gt('same_conditions', 'The conditions are identical. This deterministic model produces the same curve; try changing one variable.')),
               h('div', { className: 'micro-growth-snapshots' }, h('p', null, h('strong', null, gt('control', 'Control') + ': '), summary(selected.control)), h('p', null, h('strong', null, gt('trial', 'Trial') + ': '), summary(selected.conditions))),
               chart(comparison),
+              h(MicrobiologyWave12GraphBar, { React: React, points: comparison.trial.points, mode: 'growth', isDark: true, isContrast: !!ctx.isContrast || ctx.theme === 'contrast' }),
               h('p', { className: 'micro-growth-muted' }, gt('similar_rule', '“Similar” means the final populations differ by at most 2 arbitrary units. This is a comparison rule, not a statistical test.')),
               h('details', { className: 'micro-growth-table-details' },
                 h('summary', null, gt('data_table', 'Open the accessible data table')),
@@ -10943,16 +11097,17 @@
                   return (idx ? 'L' : 'M') + (p.hour / 72 * 100).toFixed(2) + ',' + (100 - (p.substrate / 100) * 92).toFixed(2);
                 }).join(' ');
                 return h('div', null,
-                  h('h5', { style: { margin: '0 0 6px', fontSize: 14, color: '#7dd3fc' } }, 'Extended 72 h Monod Substrate-Limited Curve (Lag → Log → Stationary → Death)'),
-                  h('p', { className: 'micro-growth-muted', style: { margin: '0 0 8px' } },
+                  h('h5', { id: 'micro-monod-4phase-title', style: { margin: '0 0 6px', fontSize: 14, color: '#7dd3fc' } }, 'Extended 72 h Monod Substrate-Limited Curve (Lag → Log → Stationary → Death)'),
+                  h('p', { id: 'micro-monod-4phase-desc', className: 'micro-growth-muted', style: { margin: '0 0 8px' } },
                     'μ(S) = μ_max·S/(K_s+S) · Peak ' + num(monod.peakPopulation) + ' at ' + monod.peakHour + ' h · Final ' + num(monod.finalPopulation) + ' · Substrate ' + num(monod.finalSubstrate) + ' mg/L · Final pH ' + monod.finalPH.toFixed(2) + (monod.phDrop > 0.05 ? ' (fermentation acid drop −' + monod.phDrop.toFixed(2) + ')' : '')),
-                  h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', role: 'img', 'aria-label': '72-hour Monod 4-phase biomass and substrate trajectory', style: { width: '100%', height: 110, display: 'block', background: '#071426', borderRadius: 6, border: '1px solid #334155' } },
+                  h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', role: 'img', 'aria-labelledby': 'micro-monod-4phase-title', 'aria-describedby': 'micro-monod-4phase-desc', style: { width: '100%', height: 110, display: 'block', background: '#071426', borderRadius: 6, border: '1px solid #334155' } },
                     h('path', { d: sPath, fill: 'none', stroke: '#fbbf24', strokeWidth: 1.8, strokeDasharray: '4 3', vectorEffect: 'non-scaling-stroke' }),
                     h('path', { d: xPath, fill: 'none', stroke: '#34d399', strokeWidth: 2.5, vectorEffect: 'non-scaling-stroke' })
                   ),
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#94a3b8', marginTop: 4 } },
                     h('span', null, '0 h (Lag)'), h('span', { style: { color: '#34d399' } }, '— Biomass X(t)'), h('span', { style: { color: '#fbbf24' } }, '-- Substrate S(t)'), h('span', null, '72 h (Death)')
-                  )
+                  ),
+                  h(MicrobiologyWave12GraphBar, { React: React, points: monod.points, mode: 'monod', isDark: true, isContrast: !!ctx.isContrast || ctx.theme === 'contrast' })
                 );
               })()
             ),

@@ -2423,7 +2423,7 @@ ${bulletText}`;
   })() : null), showInteractiveDialog ? /* @__PURE__ */ React.createElement(
     "div",
     {
-      className: "fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4",
+      className: "no-print print:hidden fixed inset-0 z-[260] flex items-center justify-center bg-black/40 p-4",
       role: "dialog",
       "aria-modal": "true",
       "aria-labelledby": "ac-interactive-dialog-title",

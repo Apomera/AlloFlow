@@ -3867,7 +3867,7 @@ function SiAssessmentReport(p) {
     copyNote && h("p", { role: "note", "data-assessment-copy-status": report.copyStatus, style: { margin: "6px 0 0", color: "#7c2d12", fontSize: "0.8rem" } }, copyNote),
     h(
       "ol",
-      { style: { margin: "8px 0 0", paddingLeft: 22 } },
+      { style: { margin: "8px 0 0", paddingInlineStart: 22 } },
       report.items.map(function(item) {
         var style = SI_ASSESSMENT_VERDICT_STYLE[item.verdict] || SI_ASSESSMENT_VERDICT_STYLE.review;
         return h(
@@ -7042,7 +7042,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
               gap: 7,
               maxHeight: 190,
               overflowY: "auto",
-              paddingRight: 4
+              paddingInlineEnd: 4
             }
           }, assignments.map((assignment) => e(
             "label",
@@ -8012,7 +8012,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                 /* @__PURE__ */ React.createElement(
                   "div",
                   { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" } },
-                  /* @__PURE__ */ React.createElement("span", { style: { fontSize: "0.78rem", fontWeight: 700, color: "#3730a3", marginRight: 4 } }, tr("\u{1F4CB} Presets:")),
+                  /* @__PURE__ */ React.createElement("span", { style: { fontSize: "0.78rem", fontWeight: 700, color: "#3730a3", marginInlineEnd: 4 } }, tr("\u{1F4CB} Presets:")),
                   /* @__PURE__ */ React.createElement("input", {
                     type: "text",
                     "aria-label": tr("Preset name"),
@@ -8532,7 +8532,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                   /* @__PURE__ */ React.createElement("button", {
                     type: "button",
                     onClick: clearAnchors,
-                    style: { padding: "4px 10px", background: "transparent", color: "#92400e", border: "1px solid #fde68a", borderRadius: 6, fontSize: "0.75rem", fontWeight: 600, cursor: "pointer", marginRight: 8 }
+                    style: { padding: "4px 10px", background: "transparent", color: "#92400e", border: "1px solid #fde68a", borderRadius: 6, fontSize: "0.75rem", fontWeight: 600, cursor: "pointer", marginInlineEnd: 8 }
                   }, tr("Clear all")),
                   /* @__PURE__ */ React.createElement(
                     "span",
@@ -8991,7 +8991,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                             onClick: () => setExpandedRow(expandedRow === idx ? null : idx),
                             "aria-expanded": expandedRow === idx,
                             "aria-controls": "submission-inbox-row-details-" + idx,
-                            style: { minHeight: 44, marginRight: 6, padding: "6px 12px", background: "#eef2ff", color: "#3730a3", border: "1px solid #c7d2fe", borderRadius: 6, fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }
+                            style: { minHeight: 44, marginInlineEnd: 6, padding: "6px 12px", background: "#eef2ff", color: "#3730a3", border: "1px solid #c7d2fe", borderRadius: 6, fontSize: "0.8rem", fontWeight: 600, cursor: "pointer" }
                           }, expandedRow === idx ? _alloS2T("submission_inbox.ui.hide", "Hide") : _alloS2T("submission_inbox.ui.view", "View")),
                           /* @__PURE__ */ React.createElement("button", {
                             type: "button",
@@ -9064,7 +9064,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                     onOpenInStudio({ resourceId, responses: resp, content, nickname: row.payload.nickname || row.payload.studentName || "" });
                                   },
                                   title: tr("Rebuild this student's typed workspace inside Applied Challenge Studio so you can coach, comment, and export it"),
-                                  style: { marginBottom: 10, marginRight: 6, padding: "6px 12px", background: "#c2410c", color: "white", border: "1px solid #9a3412", borderRadius: 6, fontWeight: 700, cursor: "pointer", fontSize: "0.8rem" }
+                                  style: { marginBottom: 10, marginInlineEnd: 6, padding: "6px 12px", background: "#c2410c", color: "white", border: "1px solid #9a3412", borderRadius: 6, fontWeight: 700, cursor: "pointer", fontSize: "0.8rem" }
                                 }, resourceIds.length > 1 ? label + ": " + (title || String(index + 1)) : label);
                               });
                             })(),
@@ -9222,7 +9222,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                     })();
                                     return /* @__PURE__ */ React.createElement(
                                       "div",
-                                      { key: "anno-" + i, style: { marginBottom: 5, background: "white", border: "1px solid #fde68a", borderLeft: "4px solid #f59e0b", borderRadius: 6, padding: "6px 8px", fontSize: "0.8rem", color: "#1e293b" } },
+                                      { key: "anno-" + i, style: { marginBottom: 5, background: "white", border: "1px solid #fde68a", borderInlineStart: "4px solid #f59e0b", borderRadius: 6, padding: "6px 8px", fontSize: "0.8rem", color: "#1e293b" } },
                                       /* @__PURE__ */ React.createElement("div", { style: { fontSize: "0.75rem", fontWeight: 700, color: "#92400e", textTransform: "uppercase", marginBottom: 2 } }, annoLabel),
                                       anno.quote && /* @__PURE__ */ React.createElement("div", { style: { fontStyle: "italic", color: "#475569", marginBottom: anno.note ? 3 : 0 } }, "\u201C" + anno.quote + "\u201D"),
                                       anno.note && /* @__PURE__ */ React.createElement("div", { style: { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } }, anno.note),
@@ -9321,9 +9321,9 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                             "div",
                                             { style: small },
                                             tr("Evidence from the source"),
-                                            e.evidenceInSource && /* @__PURE__ */ React.createElement("span", { "data-role-swap-evidence-found": "", style: { marginLeft: 6, padding: "1px 6px", borderRadius: 999, background: "#dcfce7", color: "#166534", border: "1px solid #86efac", fontSize: "0.75rem" } }, "\u2713 " + tr("Found in source"))
+                                            e.evidenceInSource && /* @__PURE__ */ React.createElement("span", { "data-role-swap-evidence-found": "", style: { marginInlineStart: 6, padding: "1px 6px", borderRadius: 999, background: "#dcfce7", color: "#166534", border: "1px solid #86efac", fontSize: "0.75rem" } }, "\u2713 " + tr("Found in source"))
                                           ),
-                                          e.evidence && /* @__PURE__ */ React.createElement("blockquote", { style: { margin: "2px 0 0 0", padding: "2px 8px", borderLeft: "3px solid #a5b4fc", color: "#334155", fontStyle: "italic" } }, e.evidence)
+                                          e.evidence && /* @__PURE__ */ React.createElement("blockquote", { style: { margin: "2px 0 0 0", padding: "2px 8px", borderInlineStart: "3px solid #a5b4fc", color: "#334155", fontStyle: "italic" } }, e.evidence)
                                         );
                                       }),
                                       /* @__PURE__ */ React.createElement("div", { style: Object.assign({}, small, { marginTop: 8 }) }, tr("Student self-check")),
@@ -9385,7 +9385,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                           "div",
                                           { style: { flex: 1, minWidth: 0, fontWeight: 700, color: "#312e81" } },
                                           story.title,
-                                          /* @__PURE__ */ React.createElement("span", { style: { marginLeft: 6, fontWeight: 400, color: "#64748b", fontSize: "0.72rem" } }, tr("{scenes} scenes \xB7 {endings} endings", { scenes: story.scenes.length, endings: story.endings }))
+                                          /* @__PURE__ */ React.createElement("span", { style: { marginInlineStart: 6, fontWeight: 400, color: "#64748b", fontSize: "0.72rem" } }, tr("{scenes} scenes \xB7 {endings} endings", { scenes: story.scenes.length, endings: story.endings }))
                                         ),
                                         /* @__PURE__ */ React.createElement("button", { type: "button", "data-student-story-play": "", "aria-pressed": !!playing, disabled: !playable, onClick: () => setPlayingStoryKey(playing ? null : playKey), title: playable ? void 0 : tr("This story is unfinished, so it cannot be played yet."), style: Object.assign({}, pill, { background: playing ? "#312e81" : "#eef2ff", color: playing ? "white" : "#312e81", border: "1px solid #a5b4fc", opacity: playable ? 1 : 0.6, cursor: playable ? "pointer" : "not-allowed" }) }, playing ? tr("Close player") : tr("\u25B6 Play")),
                                         /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openManualScoreForm(idx, { key: story.key, rawText: story.text }), title: tr("Score this response yourself. It is not sent to the free-response AI grader."), style: Object.assign({}, pill, { background: "#e0f2fe", color: "#075985", border: "1px solid #7dd3fc" }) }, g && g.origin === "teacher-edit" ? tr("Edit score") : tr("Score manually"))
@@ -9402,7 +9402,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                             /* @__PURE__ */ React.createElement("div", null, scene.text || "\u2014"),
                                             scene.choices.length > 0 && /* @__PURE__ */ React.createElement(
                                               "ul",
-                                              { style: { margin: "2px 0 0 0", paddingLeft: 18 } },
+                                              { style: { margin: "2px 0 0 0", paddingInlineStart: 18 } },
                                               scene.choices.map(function(c, k) {
                                                 return /* @__PURE__ */ React.createElement("li", { key: "choice-" + k }, (c.label || "\u2014") + " \u2192 " + tr("Scene {n}", { n: story.number[c.to] || "?" }));
                                               })
@@ -9451,7 +9451,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                         return /* @__PURE__ */ React.createElement(
                                           "div",
                                           { key: "entry-" + j, "data-adventure-reflection": "", style: { marginTop: 6, paddingTop: j ? 6 : 0, borderTop: j ? "1px solid #eef2ff" : "none", whiteSpace: "pre-wrap", overflowWrap: "anywhere" } },
-                                          e.ending && /* @__PURE__ */ React.createElement("blockquote", { style: { margin: "0 0 2px 0", padding: "2px 8px", borderLeft: "3px solid #a5b4fc", color: "#475569", fontStyle: "italic" } }, tr("Ending") + ": " + e.ending),
+                                          e.ending && /* @__PURE__ */ React.createElement("blockquote", { style: { margin: "0 0 2px 0", padding: "2px 8px", borderInlineStart: "3px solid #a5b4fc", color: "#475569", fontStyle: "italic" } }, tr("Ending") + ": " + e.ending),
                                           /* @__PURE__ */ React.createElement("div", null, e.text)
                                         );
                                       })
@@ -9564,7 +9564,7 @@ function SubmissionInboxOpen({ isOpen, onClose, rosterKey, t, addToast, onOpenAl
                                 "label",
                                 { htmlFor: "submission-inbox-row-rubric-" + idx, style: { display: "block", fontSize: "0.78rem", color: "#475569", fontWeight: 600, marginBottom: 4 } },
                                 tr("Rubric (what full credit looks like)"),
-                                (globalRubric.rubric || "").trim() && !(rubrics[idx] && rubrics[idx].rubric || "").trim() ? /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 400, color: "#475569", marginLeft: 6, fontSize: "0.72rem" } }, tr("\u2014 using class rubric above (override here for this submission only)")) : null
+                                (globalRubric.rubric || "").trim() && !(rubrics[idx] && rubrics[idx].rubric || "").trim() ? /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 400, color: "#475569", marginInlineStart: 6, fontSize: "0.72rem" } }, tr("\u2014 using class rubric above (override here for this submission only)")) : null
                               ),
                               /* @__PURE__ */ React.createElement("textarea", {
                                 id: "submission-inbox-row-rubric-" + idx,

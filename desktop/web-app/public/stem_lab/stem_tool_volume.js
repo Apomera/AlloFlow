@@ -142,7 +142,10 @@ window.StemLab = window.StemLab || {
       '@keyframes allo-vol-fade { from { opacity: 0; } to { opacity: 1; } }',
       '.allo-vol-fade { animation: allo-vol-fade 0.4s ease-out 1.3s both; }',
       '@media (prefers-reduced-motion: reduce) { .allo-vol-anim, [data-vol-fig] rect { transition: none !important; } .allo-vol-fade { animation: none !important; opacity: 1 !important; } }',
-      '@media (forced-colors: active) { [data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } [data-volume-root] :is(button,input,select,textarea,summary,[role="progressbar"]) { border-color: ButtonText !important; } [data-volume-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; forced-color-adjust: none !important; } [data-volume-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) * { color: HighlightText !important; forced-color-adjust: none !important; } }'
+      '@media (forced-colors: active) { [data-volume-root] :is(button,input,select,textarea,summary,[tabindex="0"]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } [data-volume-root] :is(button,input,select,textarea,summary,[role="progressbar"]) { border-color: ButtonText !important; } [data-volume-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 1px !important; forced-color-adjust: none !important; } [data-volume-root] :is([role="tab"][aria-selected="true"],button[aria-pressed="true"],[aria-current="page"]) * { color: HighlightText !important; forced-color-adjust: none !important; } }',
+      '[data-volume-root][data-volume-theme="dark"]{color:#e2e8f0;}',
+      '[data-volume-root][data-volume-theme="dark"] .bg-white,[data-volume-root][data-volume-theme="dark"] .bg-slate-50,[data-volume-root][data-volume-theme="dark"] .bg-emerald-50,[data-volume-root][data-volume-theme="dark"] .bg-cyan-50,[data-volume-root][data-volume-theme="dark"] .bg-amber-50,[data-volume-root][data-volume-theme="dark"] .bg-pink-50{background-color:#1e293b!important;border-color:#334155!important;color:#e2e8f0!important;}',
+      '[data-volume-root][data-volume-theme="dark"] .text-slate-600,[data-volume-root][data-volume-theme="dark"] .text-slate-700,[data-volume-root][data-volume-theme="dark"] .text-slate-800,[data-volume-root][data-volume-theme="dark"] .text-cyan-700,[data-volume-root][data-volume-theme="dark"] .text-cyan-800,[data-volume-root][data-volume-theme="dark"] .text-emerald-800,[data-volume-root][data-volume-theme="dark"] .text-amber-800{color:#e2e8f0!important;}'
     ].join('\n');
     document.head.appendChild(st);
   })();
@@ -573,10 +576,15 @@ window.StemLab = window.StemLab || {
       batch = window.StemLab.makeVoxelBatch(T, {
         capacity: capacity,
         geometry: unitGeometry(),
-        material: new T.MeshPhongMaterial({
-          color: 0xffffff, specular: 0x394859, shininess: 32, side: T.DoubleSide,
-          clippingPlanes: [clipPlane], clipShadows: true
-        }),
+        material: typeof T.MeshStandardMaterial === 'function'
+          ? new T.MeshStandardMaterial({
+              color: 0xffffff, roughness: 0.38, metalness: 0.12, side: T.DoubleSide,
+              clippingPlanes: [clipPlane], clipShadows: true
+            })
+          : new T.MeshPhongMaterial({
+              color: 0xffffff, specular: 0x394859, shininess: 32, side: T.DoubleSide,
+              clippingPlanes: [clipPlane], clipShadows: true
+            }),
         clippingPlanes: [clipPlane],
         castShadow: true,
         receiveShadow: true,
@@ -691,7 +699,9 @@ window.StemLab = window.StemLab || {
         var cut = vox.filter(function (v) { return v.z === mdl.crossSection; });
         if (cut.length) {
           var caps = new T.InstancedMesh(new T.PlaneGeometry(0.95, 0.95),
-            new T.MeshPhongMaterial({ color: 0xff8c38, side: T.DoubleSide, shininess: 12 }), cut.length);
+            typeof T.MeshStandardMaterial === 'function'
+              ? new T.MeshStandardMaterial({ color: 0xff8c38, side: T.DoubleSide, roughness: 0.45, metalness: 0.08 })
+              : new T.MeshPhongMaterial({ color: 0xff8c38, side: T.DoubleSide, shininess: 12 }), cut.length);
           caps.frustumCulled = false;
           dummy.rotation.x = -Math.PI / 2;
           cut.forEach(function (v, i) {
@@ -818,7 +828,7 @@ window.StemLab = window.StemLab || {
     function resize() {
       if (!renderer || !canvasEl) return;
       var w = canvasEl.clientWidth || 1, hgt = canvasEl.clientHeight || 1;
-      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
       renderer.setPixelRatio(dpr);
       renderer.setSize(w, hgt, false);
       camera.aspect = w / hgt;
@@ -2091,11 +2101,558 @@ window.StemLab = window.StemLab || {
     { id: 'displacementScientist', icon: '\uD83E\uDDEA', label: 'Displacement Scientist', desc: 'Complete 3 water-displacement trials' }
   ];
 
+  // ── Wave 9 Pure Cavalieri Cross-Section, Square-Cube SA/V & Archimedes 1:2:3 Engine ──
+  function computeArchimedesRatio(radius, sliceFraction) {
+    var r = (typeof radius === 'number' && isFinite(radius) && radius > 0) ? radius : 3;
+    var frac = (typeof sliceFraction === 'number' && isFinite(sliceFraction)) ? Math.max(0, Math.min(1, sliceFraction)) : 0.5;
+    var z = frac * r;
+    var coneVolume = (1 / 3) * Math.PI * r * r * r;
+    var hemisphereVolume = (2 / 3) * Math.PI * r * r * r;
+    var cylinderVolume = Math.PI * r * r * r;
+    var hemisphereArea = Math.PI * Math.max(0, r * r - z * z);
+    var invertedConeArea = Math.PI * z * z;
+    var cylinderArea = Math.PI * r * r;
+    var sumArea = hemisphereArea + invertedConeArea;
+    return {
+      radius: r,
+      height: r,
+      coneVolume: coneVolume,
+      hemisphereVolume: hemisphereVolume,
+      cylinderVolume: cylinderVolume,
+      ratios: {
+        cone: 1,
+        hemisphere: hemisphereVolume / coneVolume,
+        cylinder: cylinderVolume / coneVolume
+      },
+      ratioLabel: '1:2:3',
+      conePlusHemisphereEqualsCylinder: Math.abs((coneVolume + hemisphereVolume) - cylinderVolume) < 1e-9,
+      sliceIdentityAtZ: {
+        frac: frac,
+        z: z,
+        hemisphereArea: hemisphereArea,
+        invertedConeArea: invertedConeArea,
+        sumArea: sumArea,
+        cylinderArea: cylinderArea,
+        difference: Math.abs(sumArea - cylinderArea)
+      }
+    };
+  }
+
+  function computeCavalieriCrossSections(opts) {
+    var cfg = opts && typeof opts === 'object' ? opts : {};
+    var shape = (cfg.shape === 'cylinder' || cfg.shape === 'cone' || cfg.shape === 'prism' || cfg.shape === 'hemisphere' || cfg.shape === 'sphere')
+      ? cfg.shape : 'cylinder';
+    var r = (typeof cfg.radius === 'number' && isFinite(cfg.radius) && cfg.radius > 0) ? cfg.radius : 3;
+    var rawH = (typeof cfg.height === 'number' && isFinite(cfg.height) && cfg.height > 0) ? cfg.height : 6;
+    var H = shape === 'hemisphere' ? r : (shape === 'sphere' ? 2 * r : rawH);
+    var shearOffset = (typeof cfg.shearOffset === 'number' && isFinite(cfg.shearOffset)) ? cfg.shearOffset : 2;
+    var sliceFraction = (typeof cfg.sliceFraction === 'number' && isFinite(cfg.sliceFraction)) ? Math.max(0, Math.min(1, cfg.sliceFraction)) : 0.5;
+    var scaleK = (typeof cfg.scaleK === 'number' && isFinite(cfg.scaleK) && cfg.scaleK > 0) ? Math.max(0.25, Math.min(10, cfg.scaleK)) : 2;
+    var prismSide = 2 * r;
+
+    var volume = 0;
+    var surfaceArea = 0;
+    var obliqueSurfaceArea = 0;
+    function areaAt(frac) {
+      var f = Math.max(0, Math.min(1, frac));
+      var z = f * H;
+      if (shape === 'cylinder') return Math.PI * r * r;
+      if (shape === 'prism') return prismSide * prismSide;
+      if (shape === 'cone') {
+        var rc = r * (1 - f);
+        return Math.PI * rc * rc;
+      }
+      if (shape === 'hemisphere') return Math.PI * Math.max(0, r * r - z * z);
+      var dy = z - r;
+      return Math.PI * Math.max(0, r * r - dy * dy);
+    }
+    function halfWidthAt(frac) {
+      var f = Math.max(0, Math.min(1, frac));
+      var z = f * H;
+      if (shape === 'cylinder' || shape === 'prism') return r;
+      if (shape === 'cone') return r * (1 - f);
+      if (shape === 'hemisphere') return Math.sqrt(Math.max(0, r * r - z * z));
+      var dy = z - r;
+      return Math.sqrt(Math.max(0, r * r - dy * dy));
+    }
+
+    if (shape === 'cylinder') {
+      volume = Math.PI * r * r * H;
+      surfaceArea = 2 * Math.PI * r * (r + H);
+      obliqueSurfaceArea = 2 * Math.PI * r * r + 2 * Math.PI * r * Math.hypot(H, shearOffset);
+    } else if (shape === 'prism') {
+      volume = prismSide * prismSide * H;
+      surfaceArea = 2 * prismSide * prismSide + 4 * prismSide * H;
+      // Two faces shear into parallelograms of equal area; two slanted faces stretch to slant length hypot(H, shearOffset)
+      obliqueSurfaceArea = 2 * prismSide * prismSide + 2 * prismSide * H + 2 * prismSide * Math.hypot(H, shearOffset);
+    } else if (shape === 'cone') {
+      volume = (1 / 3) * Math.PI * r * r * H;
+      surfaceArea = Math.PI * r * (r + Math.hypot(r, H));
+      // Average lateral generator length increases strictly when apex shifts horizontally
+      var avgGen = 0;
+      for (var ai = 0; ai < 32; ai++) {
+        var th = (ai / 32) * Math.PI * 2;
+        avgGen += Math.hypot(shearOffset - r * Math.cos(th), -r * Math.sin(th), H);
+      }
+      obliqueSurfaceArea = Math.PI * r * r + Math.PI * r * (avgGen / 32);
+    } else if (shape === 'hemisphere') {
+      volume = (2 / 3) * Math.PI * r * r * r;
+      surfaceArea = 3 * Math.PI * r * r;
+      obliqueSurfaceArea = surfaceArea;
+    } else {
+      volume = (4 / 3) * Math.PI * r * r * r;
+      surfaceArea = 4 * Math.PI * r * r;
+      obliqueSurfaceArea = surfaceArea;
+    }
+
+    var slices = [];
+    for (var si = 0; si <= 20; si++) {
+      var frac = si / 20;
+      var aVal = areaAt(frac);
+      slices.push({
+        frac: frac,
+        z: frac * H,
+        halfWidth: halfWidthAt(frac),
+        rightArea: aVal,
+        shearedArea: aVal,
+        areaDifference: 0,
+        lateralShift: shearOffset * frac
+      });
+    }
+    var curArea = areaAt(sliceFraction);
+    var curSlice = {
+      frac: sliceFraction,
+      z: sliceFraction * H,
+      halfWidth: halfWidthAt(sliceFraction),
+      rightArea: curArea,
+      shearedArea: curArea,
+      areaDifference: 0,
+      lateralShift: shearOffset * sliceFraction
+    };
+
+    var baseSaToV = volume > 0 ? surfaceArea / volume : 0;
+    var scaleFactors = [0.5, 1, 1.5, 2, 2.5, 3, 4];
+    var scalingSeries = scaleFactors.map(function(k) {
+      var vK = volume * k * k * k;
+      var saK = surfaceArea * k * k;
+      return {
+        k: k,
+        volume: vK,
+        surfaceArea: saK,
+        volumeRatio: k * k * k,
+        surfaceAreaRatio: k * k,
+        saToVRatio: saK / vK,
+        relativeSaToV: 1 / k
+      };
+    });
+
+    var scaledVolume = volume * scaleK * scaleK * scaleK;
+    var scaledSurfaceArea = surfaceArea * scaleK * scaleK;
+    var archimedes = computeArchimedesRatio(r, sliceFraction);
+
+    return {
+      shape: shape,
+      radius: r,
+      height: H,
+      shearOffset: shearOffset,
+      sliceFraction: sliceFraction,
+      scaleK: scaleK,
+      volume: volume,
+      shearedVolume: volume,
+      volumeDifference: 0,
+      cavalieriPreserved: true,
+      surfaceArea: surfaceArea,
+      obliqueSurfaceArea: obliqueSurfaceArea,
+      saToVRatio: baseSaToV,
+      scaled: {
+        k: scaleK,
+        volume: scaledVolume,
+        surfaceArea: scaledSurfaceArea,
+        volumeRatio: scaleK * scaleK * scaleK,
+        surfaceAreaRatio: scaleK * scaleK,
+        saToVRatio: scaledSurfaceArea / scaledVolume
+      },
+      scalingSeries: scalingSeries,
+      currentSlice: curSlice,
+      slices: slices,
+      archimedes: archimedes
+    };
+  }
+
+  if (typeof window !== 'undefined') {
+    window.__alloVolumePure = Object.freeze(Object.assign({}, _VOLUME_ENGINE, {
+      computeCavalieriCrossSections: computeCavalieriCrossSections,
+      computeArchimedesRatio: computeArchimedesRatio
+    }));
+  }
+
+  var _volCavCanvasCache = { react: null, comp: null };
+  function getVolumeCavalieriCanvas(React) {
+    if (_volCavCanvasCache.react === React && _volCavCanvasCache.comp) return _volCavCanvasCache.comp;
+    var h = React.createElement;
+    function VolumeCavalieriCanvas(props) {
+      var isDark = !!(props && props.isDark);
+      var isContrast = !!(props && props.isContrast);
+      var announceToSR = (props && typeof props.announceToSR === 'function') ? props.announceToSR : function() {};
+
+      var shapeState = React.useState('cylinder');
+      var shape = shapeState[0], setShape = shapeState[1];
+      var shearState = React.useState(2);
+      var shearOffset = shearState[0], setShearOffset = shearState[1];
+      var sliceState = React.useState(0.5);
+      var sliceFraction = sliceState[0], setSliceFraction = sliceState[1];
+      var scaleState = React.useState(2);
+      var scaleK = scaleState[0], setScaleK = scaleState[1];
+      var archModeState = React.useState(false);
+      var archMode = archModeState[0], setArchMode = archModeState[1];
+      var stepState = React.useState(3);
+      var stepIdx = stepState[0], setStepIdx = stepState[1];
+      var gaSummaryState = React.useState('');
+      var gaSummary = gaSummaryState[0], setGaSummary = gaSummaryState[1];
+      var gaPlayState = React.useState(false);
+      var gaPlaying = gaPlayState[0], setGaPlaying = gaPlayState[1];
+      var sizeState = React.useState({ w: 680, h: 272 });
+      var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+      var wrapRef = React.useRef(null);
+      var canvasRef = React.useRef(null);
+
+      var data = React.useMemo(function() {
+        return computeCavalieriCrossSections({
+          shape: shape,
+          radius: 3,
+          height: 6,
+          shearOffset: shearOffset,
+          sliceFraction: sliceFraction,
+          scaleK: scaleK
+        });
+      }, [shape, shearOffset, sliceFraction, scaleK]);
+
+      var gaPoints = React.useMemo(function() {
+        return data.scalingSeries.map(function(pt) {
+          return {
+            x: pt.k,
+            y: Number(pt.saToVRatio.toFixed(3)),
+            label: 'Scale k=' + pt.k + ': V×' + pt.volumeRatio.toFixed(2) + ', SA×' + pt.surfaceAreaRatio.toFixed(2) + ', SA/V=' + pt.saToVRatio.toFixed(3)
+          };
+        });
+      }, [data]);
+
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+
+      React.useEffect(function() {
+        var el = wrapRef.current;
+        if (!el) return;
+        function measure() {
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          var w = rect && rect.width > 120 ? Math.round(rect.width) : 680;
+          var hPx = w < 480 ? 300 : 272;
+          setCanvasSize(function(prev) { return (prev.w === w && prev.h === hPx) ? prev : { w: w, h: hPx }; });
+        }
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(measure);
+          ro.observe(el);
+          return function() { ro.disconnect(); };
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          window.addEventListener('resize', measure);
+          return function() { window.removeEventListener('resize', measure); };
+        }
+      }, []);
+
+      React.useEffect(function() {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        var ctx2d = canvas.getContext('2d');
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function' || typeof ctx2d.beginPath !== 'function') return;
+
+        var W = canvasSize.w, H = canvasSize.h;
+        var curDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(W * curDpr);
+        canvas.height = Math.round(H * curDpr);
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (ast ? ast.canvas : (isDark ? '#0f172a' : '#ffffff'));
+        var ink = isContrast ? '#ffffff' : (ast ? ast.ink : (isDark ? '#f8fafc' : '#0f172a'));
+        var mutedInk = isContrast ? '#fde047' : (ast ? ast.muted : (isDark ? '#94a3b8' : '#475569'));
+        var gridCol = isContrast ? '#444444' : (isDark ? '#334155' : '#cbd5e1');
+        var solidCol = isContrast ? '#00ffff' : (isDark ? '#34d399' : '#059669');
+        var shearCol = isContrast ? '#ffff00' : (isDark ? '#38bdf8' : '#0284c7');
+        var sliceCol = isContrast ? '#00ff66' : '#f59e0b';
+        var saCol = isContrast ? '#ff99ff' : '#ec4899';
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.54);
+        ctx2d.strokeStyle = gridCol;
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath(); ctx2d.moveTo(splitX, 12); ctx2d.lineTo(splitX, H - 12); ctx2d.stroke();
+
+        // Left Panel: Cavalieri Upright vs Sheared Slicer OR Archimedes 1:2:3
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        var baseLineY = H - 42;
+        var drawH = H - 94;
+
+        if (archMode) {
+          ctx2d.fillText('ARCHIMEDES 1:2:3 (r=h=' + data.archimedes.radius + '): Cone : Hemi : Cyl', 14, 22);
+          var items = [
+            { label: 'Cone (1)', vol: data.archimedes.coneVolume, kind: 'cone', col: sliceCol },
+            { label: 'Hemi (2)', vol: data.archimedes.hemisphereVolume, kind: 'hemi', col: solidCol },
+            { label: 'Cyl (3)', vol: data.archimedes.cylinderVolume, kind: 'cyl', col: shearCol }
+          ];
+          var slotW = (splitX - 28) / 3;
+          items.forEach(function(it, idx) {
+            var cx = 14 + idx * slotW + slotW / 2;
+            var rPx = Math.min(slotW * 0.36, drawH * 0.42);
+            ctx2d.fillStyle = it.col + '33';
+            ctx2d.strokeStyle = it.col;
+            ctx2d.lineWidth = 2;
+            ctx2d.beginPath();
+            if (it.kind === 'cone') {
+              ctx2d.moveTo(cx, baseLineY - rPx * 1.4);
+              ctx2d.lineTo(cx - rPx, baseLineY);
+              ctx2d.lineTo(cx + rPx, baseLineY);
+              ctx2d.closePath();
+            } else if (it.kind === 'hemi') {
+              ctx2d.arc(cx, baseLineY, rPx, Math.PI, 0, false);
+              ctx2d.closePath();
+            } else {
+              ctx2d.rect(cx - rPx, baseLineY - rPx * 1.4, rPx * 2, rPx * 1.4);
+            }
+            ctx2d.fill();
+            ctx2d.stroke();
+            ctx2d.fillStyle = ink;
+            ctx2d.font = '700 12px ui-monospace, monospace';
+            ctx2d.textAlign = 'center';
+            ctx2d.fillText(it.label, cx, baseLineY + 18);
+            ctx2d.fillStyle = mutedInk;
+            ctx2d.fillText('V=' + it.vol.toFixed(1), cx, baseLineY + 34);
+          });
+        } else {
+          ctx2d.fillText('CAVALIERI SLICER (' + shape.toUpperCase() + ', shear=' + shearOffset.toFixed(1) + ')', 14, 22);
+          var slabCount = 12;
+          var slabH = drawH / slabCount;
+          var maxHalfPx = Math.min(48, splitX * 0.16);
+          var leftCx = Math.round(splitX * 0.25);
+          var rightCx = Math.round(splitX * 0.67);
+          var shiftScale = Math.min(34, splitX * 0.12) / 3;
+
+          for (var i = 0; i < slabCount; i++) {
+            var frac = (i + 0.5) / slabCount;
+            var yTop = baseLineY - (i + 1) * slabH;
+            var hwNorm = data.slices[Math.min(20, Math.round(frac * 20))].halfWidth / Math.max(0.01, data.radius);
+            var hwPx = Math.max(3, hwNorm * maxHalfPx);
+            var isCur = Math.abs(frac - sliceFraction) <= 0.55 / slabCount;
+
+            // Upright solid slab
+            ctx2d.fillStyle = isCur ? sliceCol : solidCol;
+            ctx2d.fillRect(leftCx - hwPx, yTop + 1, hwPx * 2, Math.max(2, slabH - 2));
+            // Oblique sheared solid slab (same width & area, shifted laterally)
+            var shiftPx = shearOffset * frac * shiftScale;
+            ctx2d.fillStyle = isCur ? sliceCol : shearCol;
+            ctx2d.fillRect(rightCx + shiftPx - hwPx, yTop + 1, hwPx * 2, Math.max(2, slabH - 2));
+          }
+
+          // Active slice horizontal line
+          var sliceY = baseLineY - sliceFraction * drawH;
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([5, 4]);
+          ctx2d.strokeStyle = sliceCol;
+          ctx2d.lineWidth = 2;
+          ctx2d.beginPath(); ctx2d.moveTo(16, sliceY); ctx2d.lineTo(splitX - 14, sliceY); ctx2d.stroke();
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+
+          ctx2d.fillStyle = ink;
+          ctx2d.font = '700 12px ui-monospace, monospace';
+          ctx2d.textAlign = 'center';
+          ctx2d.fillText('Upright V=' + data.volume.toFixed(1), leftCx, baseLineY + 18);
+          ctx2d.fillText('Sheared V=' + data.shearedVolume.toFixed(1), rightCx, baseLineY + 18);
+          ctx2d.fillStyle = mutedInk;
+          ctx2d.textAlign = 'left';
+          ctx2d.fillText('Slice A(z) = ' + data.currentSlice.rightArea.toFixed(2) + ' = ' + data.currentSlice.shearedArea.toFixed(2) + ' (Δ=0)', 14, H - 8);
+        }
+
+        // Right Panel: Square-Cube Law Scaling (V ~ k^3, SA ~ k^2, SA/V ~ 1/k)
+        var px0 = splitX + 36, px1 = W - 18, py0 = H - 36, py1 = 36;
+        var pW = Math.max(70, px1 - px0), pH = Math.max(60, py0 - py1);
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText('SQUARE-CUBE SCALING (k³ vs k² vs SA/V)', splitX + 14, 22);
+
+        ctx2d.strokeStyle = ink;
+        ctx2d.lineWidth = 1.5;
+        ctx2d.beginPath(); ctx2d.moveTo(px0, py1); ctx2d.lineTo(px0, py0); ctx2d.lineTo(px1, py0); ctx2d.stroke();
+
+        var maxK = 4, maxRatio = 64;
+        function kx(k) { return px0 + ((k - 0.5) / (maxK - 0.5)) * pW; }
+        function ky(val) { return py0 - (Math.min(maxRatio, val) / maxRatio) * pH; }
+
+        // k^3 volume curve
+        ctx2d.strokeStyle = solidCol;
+        ctx2d.lineWidth = 2.4;
+        ctx2d.beginPath();
+        data.scalingSeries.forEach(function(pt, i) {
+          var cx = kx(pt.k), cy = ky(pt.volumeRatio);
+          if (i === 0) ctx2d.moveTo(cx, cy); else ctx2d.lineTo(cx, cy);
+        });
+        ctx2d.stroke();
+
+        // k^2 surface area curve
+        ctx2d.strokeStyle = saCol;
+        ctx2d.lineWidth = 2.4;
+        ctx2d.beginPath();
+        data.scalingSeries.forEach(function(pt, i) {
+          var cx = kx(pt.k), cy = ky(pt.surfaceAreaRatio);
+          if (i === 0) ctx2d.moveTo(cx, cy); else ctx2d.lineTo(cx, cy);
+        });
+        ctx2d.stroke();
+
+        // Highlight active scale k points
+        var activePt = data.scalingSeries[stepIdx] || data.scalingSeries[3];
+        var akx = kx(activePt.k);
+        ctx2d.fillStyle = solidCol;
+        ctx2d.beginPath(); ctx2d.arc(akx, ky(activePt.volumeRatio), 5.5, 0, Math.PI * 2); ctx2d.fill();
+        ctx2d.fillStyle = saCol;
+        ctx2d.beginPath(); ctx2d.arc(akx, ky(activePt.surfaceAreaRatio), 5.5, 0, Math.PI * 2); ctx2d.fill();
+
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.font = '700 12px ui-monospace, monospace';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText('k=' + activePt.k + ': V×' + activePt.volumeRatio.toFixed(1) + ' SA×' + activePt.surfaceAreaRatio.toFixed(1) + ' SA/V=' + activePt.saToVRatio.toFixed(2), splitX + 14, H - 8);
+      }, [data, shape, shearOffset, sliceFraction, archMode, stepIdx, canvasSize, isDark, isContrast]);
+
+      function getGraphAccess() {
+        return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      }
+      function handleDescribe() {
+        var ga = getGraphAccess();
+        var fallback = 'Cavalieri invariance: upright and sheared ' + shape + ' both have volume ' + data.volume.toFixed(2) + ' with slice area ' + data.currentSlice.rightArea.toFixed(2) + '. Archimedes cone:hemisphere:cylinder ratio is 1:2:3.';
+        if (ga && typeof ga.describeGraph === 'function') {
+          var desc = ga.describeGraph(gaPoints, { name: 'Square-Cube SA/V scaling', xLabel: 'Scale factor k', yLabel: 'SA/V ratio' });
+          var txt = (desc && desc.text) ? desc.text : fallback;
+          setGaSummary(txt);
+          if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+          else announceToSR(txt);
+        } else {
+          setGaSummary(fallback);
+          announceToSR(fallback);
+        }
+      }
+      function handleSonify() {
+        var ga = getGraphAccess();
+        if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+          setGaSummary('SA/V drops smoothly as 1/k while volume cubes.');
+          return;
+        }
+        if (gaPlaying || (typeof ga.isPlaying === 'function' && ga.isPlaying('vol-cavalieri-scaling'))) {
+          if (typeof ga.stop === 'function') ga.stop();
+          setGaPlaying(false);
+          return;
+        }
+        var plan = ga.sonifyPlan(gaPoints, { name: 'SA/V vs scale k', xLabel: 'k', yLabel: 'SA/V' });
+        ga.playPlan(plan, { key: 'vol-cavalieri-scaling', onEnd: function() { setGaPlaying(false); } });
+        setGaPlaying(true);
+      }
+      function handleStepKey(e) {
+        var ga = getGraphAccess();
+        if (ga && typeof ga.stepperKeyDown === 'function') {
+          ga.stepperKeyDown(e, {
+            points: gaPoints,
+            index: stepIdx,
+            onMove: function(nextIdx) {
+              setStepIdx(nextIdx);
+              var p = gaPoints[nextIdx];
+              if (p) {
+                setScaleK(p.x);
+                var txt = (typeof ga.pointText === 'function') ? ga.pointText(p) : p.label;
+                setGaSummary(txt);
+                if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+              }
+            }
+          });
+        }
+      }
+      function handleStepClick() {
+        if (!gaPoints.length) return;
+        var nextIdx = (stepIdx + 1) % gaPoints.length;
+        setStepIdx(nextIdx);
+        var p = gaPoints[nextIdx];
+        if (p) { setScaleK(p.x); setGaSummary(p.label); announceToSR(p.label); }
+      }
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var cardBg = isContrast ? '#000000' : (astPal ? astPal.panel : (isDark ? '#1e293b' : '#ffffff'));
+      var cardInk = isContrast ? '#ffffff' : (astPal ? astPal.ink : (isDark ? '#f8fafc' : '#0f172a'));
+      var cardBorder = isContrast ? '#ffff00' : (astPal ? astPal.border : (isDark ? '#334155' : '#cbd5e1'));
+      var btnStyle = {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer',
+        background: isContrast ? '#000000' : (astPal ? astPal.buttonBg : (isDark ? '#0f172a' : '#f1f5f9')),
+        color: isContrast ? '#ffff00' : (astPal ? astPal.buttonText : cardInk),
+        border: '1px solid ' + cardBorder,
+        fontSize: 12, fontWeight: 700
+      };
+
+      return h('section', {
+        'data-vol-cavalieri-lab': 'true',
+        'aria-labelledby': 'vol-cav-heading',
+        style: { marginTop: 16, padding: 14, borderRadius: 14, background: cardBg, color: cardInk, border: '1px solid ' + cardBorder }
+      }, [
+        h('div', { key: 'head', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } }, [
+          h('div', { key: 'titles' }, [
+            h('h4', { key: 'h', id: 'vol-cav-heading', style: { margin: 0, fontSize: 16, fontWeight: 800 } }, 'Cavalieri Horizontal Slicer, Archimedes 1:2:3 & Square-Cube SA/V Lab'),
+            h('p', { key: 'cap', id: 'vol-cav-caption', style: { margin: '4px 0 0', fontSize: 12, color: isContrast ? '#ffff00' : (astPal ? astPal.muted : '#475569') } },
+              'Slice z/H=' + Math.round(sliceFraction * 100) + '%: A_right = A_sheared = ' + data.currentSlice.rightArea.toFixed(2) + ' | V_upright = V_sheared = ' + data.volume.toFixed(2) + ' | Archimedes 1:2:3 verified.')
+          ]),
+          h('div', { key: 'btns', style: { display: 'flex', flexWrap: 'wrap', gap: 6 } }, [
+            h('button', { key: 'sh-cyl', type: 'button', 'data-vol-cav-shape': 'cylinder', 'aria-pressed': (!archMode && shape === 'cylinder') ? 'true' : 'false', onClick: function() { setArchMode(false); setShape('cylinder'); }, style: btnStyle }, 'Cylinder'),
+            h('button', { key: 'sh-cone', type: 'button', 'data-vol-cav-shape': 'cone', 'aria-pressed': (!archMode && shape === 'cone') ? 'true' : 'false', onClick: function() { setArchMode(false); setShape('cone'); }, style: btnStyle }, 'Cone'),
+            h('button', { key: 'sh-prism', type: 'button', 'data-vol-cav-shape': 'prism', 'aria-pressed': (!archMode && shape === 'prism') ? 'true' : 'false', onClick: function() { setArchMode(false); setShape('prism'); }, style: btnStyle }, 'Prism'),
+            h('button', { key: 'sh-arch', type: 'button', 'data-vol-cav-archimedes': 'true', 'aria-pressed': archMode ? 'true' : 'false', onClick: function() { setArchMode(function(a) { return !a; }); }, style: btnStyle }, 'Archimedes 1:2:3'),
+            h('button', { key: 'shear', type: 'button', 'data-vol-cav-shear': 'true', onClick: function() { setShearOffset(function(s) { return s >= 3 ? 0 : s + 1; }); }, style: btnStyle }, 'Shear: ' + shearOffset.toFixed(1)),
+            h('button', { key: 'desc', type: 'button', 'data-vol-ga-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe scaling'),
+            h('button', { key: 'son', type: 'button', 'data-vol-ga-sonify': 'true', 'aria-pressed': gaPlaying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, gaPlaying ? 'Stop sound' : 'Sonify SA/V'),
+            h('button', { key: 'step', type: 'button', 'data-vol-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnStyle }, 'Step scale k')
+          ])
+        ]),
+        h('div', { key: 'sl', style: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' } }, [
+          h('label', { key: 'lbl', htmlFor: 'vol-cav-slice-slider', style: { fontSize: 12, fontWeight: 700 } }, 'Slice height z/H (' + Math.round(sliceFraction * 100) + '%)'),
+          h('input', {
+            key: 'inp', id: 'vol-cav-slice-slider', type: 'range', min: 0.05, max: 0.95, step: 0.05,
+            value: sliceFraction,
+            onChange: function(e) { setSliceFraction(Number(e.target.value)); },
+            style: { flex: '1 1 180px', minHeight: 28 }
+          })
+        ]),
+        h('div', { key: 'wrap', ref: wrapRef, style: { width: '100%', minWidth: 0 } },
+          h('canvas', {
+            ref: canvasRef,
+            role: 'img',
+            'aria-labelledby': 'vol-cav-heading vol-cav-caption',
+            'data-vol-cavalieri-canvas': 'true',
+            'data-vol-cavalieri-dpr': String(dpr),
+            style: { width: '100%', height: canvasSize.h + 'px', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+          })
+        ),
+        gaSummary ? h('p', { key: 'sum', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, fontWeight: 700 } }, gaSummary) : null
+      ]);
+    }
+    _volCavCanvasCache = { react: React, comp: VolumeCavalieriCanvas };
+    return VolumeCavalieriCanvas;
+  }
+
   window.StemLab.registerTool('volume', {
+    themeMode: 'native',
     icon: '\uD83D\uDCE6', label: '3D Volume Explorer',
     desc: 'Build 3D solids, solve volume challenges, and measure irregular objects with water displacement.',
     color: 'emerald', category: 'math',
-    _engine: _VOLUME_ENGINE,
+    _engine: (typeof window !== 'undefined' && window.__alloVolumePure) ? window.__alloVolumePure : _VOLUME_ENGINE,
     questHooks: [
       { id: 'solve_5', label: 'Solve 5 volume challenges', icon: '📦', check: function(d) { return ((d.score && d.score.correct) || 0) >= 5; }, progress: function(d) { return ((d.score && d.score.correct) || 0) + '/5 solved'; } },
       { id: 'word_3', label: 'Solve 3 word problems', icon: '📖', check: function(d) { return (d.wpSolved || 0) >= 3; }, progress: function(d) { return (d.wpSolved || 0) + '/3 word problems'; } },
@@ -2122,7 +2679,9 @@ window.StemLab = window.StemLab || {
       try { callGemini = ctx && ctx.callGemini; } catch (_) { callGemini = null; }
       // Wave 43: 5-signal fail-closed AI gate (ZERO isTeacherMode bypass).
       var _aiOn = _volAiUsable(ctx, callGemini);
-      var reducedMotion = typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var reducedMotion = !!(ctx && ctx.reduceMotion) ||
+        (typeof document !== 'undefined' && !!((document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) || (document.body && document.body.classList && document.body.classList.contains('reduce-motion')))) ||
+        (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       var activeProfileId = (function () {
         try {
           if (ctx && typeof ctx.activeProfileId === 'string' && ctx.activeProfileId.trim()) return ctx.activeProfileId.trim();
@@ -5599,7 +6158,7 @@ window.StemLab = window.StemLab || {
           nextTab.click();
         }
       };
-      return h('div', { className: 'space-y-4 max-w-5xl mx-auto animate-in fade-in duration-200 ' + bgClass, 'data-volume-root': 'true' },
+      return h('div', { className: 'space-y-4 max-w-5xl mx-auto animate-in fade-in duration-200 ' + bgClass, 'data-volume-root': 'true', 'data-volume-theme': w43HC ? 'contrast' : (w43Dark ? 'dark' : 'light') },
         h(VolumeLifecycleGuard, {
           React: React,
           activeProfileId: activeProfileId,
@@ -6978,7 +7537,7 @@ window.StemLab = window.StemLab || {
                 try { cvEl._volMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; } catch (e) { cvEl._volMq = null; }
                 var W = cvEl.offsetWidth || 600;
                 var H = cvEl.offsetHeight || 220;
-                var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+                var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
                 cvEl.width = W * dpr; cvEl.height = H * dpr;
                 c2.scale(dpr, dpr);
                 cvEl._volTime = 0;
@@ -6989,9 +7548,11 @@ window.StemLab = window.StemLab || {
                   var frameNow = performance.now();
                   var frameDelta = Math.max(0, (frameNow - cvEl._volLastFrame) / 1000);
                   cvEl._volLastFrame = frameNow;
-                  if (cvEl._volMq) cvEl._volPaused = !!(cvEl._volUserPaused || cvEl._volMq.matches);
-                  // Paused and nothing resized: keep the last picture instead of redrawing it.
-                  if (cvEl._volPaused && !cvEl._volDirty) { cvEl._volAnim = requestAnimationFrame(drawVol); return; }
+                  var docHidden = typeof document !== 'undefined' && !!document.hidden;
+                  var clsReduce = typeof document !== 'undefined' && !!((document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) || (document.body && document.body.classList && document.body.classList.contains('reduce-motion')));
+                  if (cvEl._volMq) cvEl._volPaused = !!(cvEl._volUserPaused || cvEl._volMq.matches || clsReduce || (ctx && ctx.reduceMotion));
+                  // Paused or hidden and nothing resized: keep the last picture instead of redrawing it.
+                  if ((cvEl._volPaused || docHidden) && !cvEl._volDirty) { cvEl._volAnim = requestAnimationFrame(drawVol); return; }
                   cvEl._volDirty = false;
                   if (!cvEl._volPaused) cvEl._volTime += frameDelta;
                   var animTime = cvEl._volTime;
@@ -7143,7 +7704,7 @@ window.StemLab = window.StemLab || {
                 drawVol();
                 var ro = new ResizeObserver(function() {
                   W = cvEl.offsetWidth; H = cvEl.offsetHeight;
-                  dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+                  dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
                   cvEl.width = W * dpr; cvEl.height = H * dpr;
                   c2.setTransform(1, 0, 0, 1, 0, 0); c2.scale(dpr, dpr); // reset first — scale() is cumulative
                   cvEl._volDirty = true;
@@ -7155,6 +7716,11 @@ window.StemLab = window.StemLab || {
             })
           )
         ),
+        h(getVolumeCavalieriCanvas(React), {
+          isDark: w43Dark,
+          isContrast: w43HC,
+          announceToSR: announceToSR
+        }),
         pendingDeleteName ? renderDeleteDialog() : null
       );
     }

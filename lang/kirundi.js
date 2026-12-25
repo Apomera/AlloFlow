@@ -12387,7 +12387,8 @@
     "remediation_recent_cleared": "Ibivuyemwo biheruka vyafuswe. Ububiko bw’isuzuma, aho imigwi n’impapuro bigeze, n’amadosiye yasohowe biratandukanye.",
     "remediation_recent_clear_failed": "Ibivuyemwo bimwe biheruka ntivyashoboye gukurwaho. Suzuma uburenganzira bw’ububiko hanyuma usubire ugerageze.",
     "remediation_recent_deleted": "Iki gisubizo cakuwe mu Bikorwa biheruka.",
-    "remediation_no_recovery_download": "Uburyo bwa « Iyi tab gusa » buruguruye. Nta dosiye yo kugarura yamanuwe. Gumiza iyi tab yuguruye kugira usubire ugerageze."
+    "remediation_no_recovery_download": "Uburyo bwa « Iyi tab gusa » buruguruye. Nta dosiye yo kugarura yamanuwe. Gumiza iyi tab yuguruye kugira usubire ugerageze.",
+    "pop_up_blocked_downloaded": "Pop-up yahagaritswe — batch-remediation-dashboard.html yakurwe kugira ngo uyugurure uyisohoroze."
   },
   "large_file": {
     "modal_title": "Inyinjiza Idosiye Nini ya Audio",
@@ -32247,6 +32248,9 @@
       "next": "cikurikira",
       "finish": "Numvise!",
       "replay_aria": "Erekana isomo"
+    },
+    "timeline": {
+      "blurb": "Komeka isomo — urupapuro rw'amateka, amateka y'ubuzima, cyangwa inkuru y'ubuvumbuzi bwa siyansi — maze AI ibone ibyabaye bifite amatariki ibishyire mu murongo w'igihe ushobora kunyuramo intambwe ku yindi. Ni byiza cyane mu guhindura inyandiko yuzuye urukurikirane rusobanutse."
     }
   },
   "glossary_health": {
@@ -47305,7 +47309,9 @@
     "results": "Ivyavuyemwo",
     "run": "Kora isuzuma ry’urubuga",
     "storage_probe": "Gerageza ububiko bw’icuma",
-    "storage_probe_hint": "Gerageza ububiko bw’icuma risuzuma gusa nimba iyi navigator ishobora kugumana amakuru. Kugira ubone, usubizeho, canke ufute ibipfunyika vy’ibikoresho vyabitswe, koresha Ububiko bwo ngaha n’ibikururwa hejuru."
+    "storage_probe_hint": "Gerageza ububiko bw’icuma risuzuma gusa nimba iyi navigator ishobora kugumana amakuru. Kugira ubone, usubizeho, canke ufute ibipfunyika vy’ibikoresho vyabitswe, koresha Ububiko bwo ngaha n’ibikururwa hejuru.",
+    "copied": "Vyakopiwe",
+    "copy_failed": "Gukopa vyanse"
   },
   "ptour": {
     "altformats_text": "Ibirimwo bimwe vyoroshe gushikira nk’igisomwa giteguriwe Braille, ePub ku mashini zisoma ibitabu, igisomwa gisanzwe, na Markdown.\n**Igituma bihambaye:** ukuboneka si ubwoko bumwe gusa — umunyeshure atabona neza ashobora gukenera igisomwa gihindagura umurongo ca ePub, mu gihe uwandika muri Braille w’akarere kawe ashaka dosiye iteguriwe Braille nk’intango. Urwo ni rwo rugendo — ibuto ? itanga imfashanyo ya buri buto ahari ho hose.",

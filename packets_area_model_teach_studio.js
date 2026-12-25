@@ -1325,10 +1325,19 @@
 
       $('am-progress').textContent = (session.turnIndex() + 1) + ' of ' + session.totalTurns();
       $('am-tag').textContent = independent && !item.isRecheck && !item.isFirmUp && !item.isTransfer ? 'Your turn' : item.isRecheck ? 'Delayed return' : (item.isTransfer ? 'Near transfer' : (item.isFirmUp ? '1-min firm-up' : prob.tag));
-      $('am-expr-text').textContent = prob.expr;
+      var activeLang = langSel ? String(langSel.value || 'en') : 'en';
+      if (CORE && typeof CORE.mountStudioMath === 'function') {
+        CORE.mountStudioMath(doc, $('am-expr-text'), prob.expr, { lang: activeLang, stationBilingual: win.AlloPacketStationBilingual });
+      } else {
+        $('am-expr-text').textContent = prob.expr;
+      }
 
       var ansBox = $('am-ans-box');
-      ansBox.textContent = rev ? String(prob.ansDisp != null ? prob.ansDisp : prob.answer) : '?';
+      if (rev && CORE && typeof CORE.mountStudioMath === 'function') {
+        CORE.mountStudioMath(doc, ansBox, String(prob.ansDisp != null ? prob.ansDisp : prob.answer), { lang: activeLang, stationBilingual: win.AlloPacketStationBilingual });
+      } else {
+        ansBox.textContent = rev ? String(prob.ansDisp != null ? prob.ansDisp : prob.answer) : '?';
+      }
       ansBox.classList.toggle('am-ans-revealed', rev);
 
       $('am-dist-box').hidden = independent;
@@ -1404,7 +1413,11 @@
         $('am-step-label').textContent = 'Correction · Fix a partial-product error right away';
         $('am-prompt').textContent = 'Point to every box in the area model and verify each partial product before adding.';
         $('am-fix-partials').textContent = prob.partialsBreakdown;
-        $('am-fix-equation').textContent = prob.equation;
+        if (CORE && typeof CORE.mountStudioMath === 'function') {
+          CORE.mountStudioMath(doc, $('am-fix-equation'), prob.equation, { lang: activeLang, stationBilingual: win.AlloPacketStationBilingual });
+        } else {
+          $('am-fix-equation').textContent = prob.equation;
+        }
         $('am-next-phase').hidden = true; $('am-reveal').hidden = true;
         $('am-got-it').hidden = true; $('am-not-yet').hidden = true;
         $('am-save-group-turn').hidden = true;
@@ -1448,6 +1461,9 @@
       }
       if ($('am-done-lesson-block')) {
         $('am-done-lesson-block').setAttribute('href', buildLessonBlockHandoffHref(lastSummary && lastSummary.learners));
+      }
+      if ($('am-done-secondary')) {
+        $('am-done-secondary').setAttribute('href', buildSecondaryMathHandoffHref(lastSummary && lastSummary.learners));
       }
       if ($('am-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
         win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('am-group-breakdown'), lastSummary, {
@@ -1542,6 +1558,60 @@
     if ($('am-visual-practice')) $('am-visual-practice').addEventListener('click', function () { downloadVisualPractice(null, $('am-setup-status')); });
     if ($('am-done-visual-practice')) $('am-done-visual-practice').addEventListener('click', function () { downloadVisualPractice(lastSummary && lastSummary.taughtEntries, $('am-done-status')); });
 
+    function downloadExitCheck(list, statusEl) {
+      var entries = list && list.length ? list : parseAreaModelLines($('am-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioQuickCheck !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline Exit Check builder is unavailable on this page.';
+        return;
+      }
+      return CORE.downloadStudioQuickCheck({
+        doc: doc,
+        win: win,
+        prefix: 'am',
+        studioTitle: 'Area Model & Partial Products',
+        title: activeTitle + ' — Exit Check',
+        learners: parseLearnerCodes($('am-learner') ? $('am-learner').value : ''),
+        homeLang: langSel ? String(langSel.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        items: entries.map(function (p, i) {
+          var ansText = String(p.ansDisp != null ? p.ansDisp : p.answer);
+          var accepted = [ansText];
+          if (p.answerAscii && accepted.indexOf(p.answerAscii) < 0) accepted.push(p.answerAscii);
+          if (p.kind === 'binomial') {
+            accepted.push(ansText.replace(/\s+/g, ''));
+            if (p.answerAscii) accepted.push(p.answerAscii.replace(/\s+/g, ''));
+          }
+          return {
+            id: 'am-chk-' + String(i + 1).padStart(2, '0'),
+            prompt: p.expr + ' = ?',
+            word: p.expr,
+            target: ansText,
+            acceptedAnswers: accepted,
+            answerKind: p.kind === 'binomial' ? 'binomial' : 'number',
+            svgEl: buildAreaModelSvg(doc, p, 'outline', { revealAnswer: false }),
+            tag: p.tag
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('am-exit-check')) $('am-exit-check').addEventListener('click', function () { downloadExitCheck(null, $('am-setup-status')); });
+    if ($('am-done-exit-check')) $('am-done-exit-check').addEventListener('click', function () {
+      var ordered = [];
+      var seen = Object.create(null);
+      var addProb = function (p) {
+        if (!p) return;
+        var k = p.id || p.expr;
+        if (seen[k]) return;
+        seen[k] = true;
+        ordered.push(p);
+      };
+      if (lastSummary && Array.isArray(lastSummary.needFirmUp)) lastSummary.needFirmUp.forEach(function (o) { addProb(o && o.entry); });
+      if (lastSummary && Array.isArray(lastSummary.taughtEntries)) lastSummary.taughtEntries.forEach(addProb);
+      downloadExitCheck(ordered.length ? ordered : null, $('am-done-status'));
+    });
+
     function downloadSheet(list, statusEl) {
       var entries = list && list.length ? list : parseAreaModelLines($('am-problems').value);
       if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
@@ -1552,6 +1622,42 @@
     }
     $('am-print-sheet').addEventListener('click', function () { downloadSheet(null, $('am-setup-status')); });
     $('am-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('am-done-status')); });
+    function downloadDocx(list, statusEl) {
+      var entries = list && list.length ? list : parseAreaModelLines($('am-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      var first = entries[0];
+      CORE.downloadStudioVisualDocx({
+        doc: doc,
+        win: win,
+        studioKey: 'am',
+        studioLabel: 'Area Model & Partial Products',
+        title: activeTitle + ' — Area Model Worksheet',
+        learners: parseLearnerCodes($('am-learner') ? $('am-learner').value : ''),
+        homeLang: langSel ? String(langSel.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        workspaceType: 'area_model',
+        directions: 'Decompose factors, fill each box in the area model, and add all partial products.',
+        strategyCue: first.cue,
+        workedExamples: [{
+          label: 'Worked Area Model',
+          prompt: first.equation,
+          steps: [first.partialsBreakdown],
+          svgEl: buildAreaModelSvg(doc, first, 'partials', { revealAnswer: true })
+        }],
+        items: entries.map(function (p) {
+          return {
+            prompt: p.expr + ' = ?',
+            expression: p.expr,
+            answer: String(p.ansDisp != null ? p.ansDisp : p.answer),
+            note: p.partialsBreakdown,
+            svgEl: buildAreaModelSvg(doc, p, 'outline', { revealAnswer: false })
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('am-docx')) $('am-docx').addEventListener('click', function () { downloadDocx(null, $('am-setup-status')); });
+    if ($('am-done-docx')) $('am-done-docx').addEventListener('click', function () { downloadDocx(lastSummary && lastSummary.taughtEntries, $('am-done-status')); });
     if ($('am-done-family-note')) {
       $('am-done-family-note').addEventListener('click', function () {
         if (!win.AlloPacketFamilyNote) return;
@@ -1731,6 +1837,8 @@
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref('area_model_20', learners); }
 
+  function buildSecondaryMathHandoffHref(learners) { return CORE.buildSecondaryMathHandoffHref('algebra', 'ms_alg_u4', learners); }
+
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
@@ -1748,6 +1856,7 @@
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
     buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
+    buildSecondaryMathHandoffHref: buildSecondaryMathHandoffHref,
     normalizeFirmUpStore: normalizeFirmUpStore,
     mergeFirmUpStores: mergeFirmUpStores,
     exportFirmUpStoreJson: exportFirmUpStoreJson,

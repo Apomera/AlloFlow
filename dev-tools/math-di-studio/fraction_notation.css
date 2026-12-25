@@ -1,3 +1,4 @@
 .fraction-notation{display:inline-grid;grid-template-rows:auto auto;text-align:center;vertical-align:middle;font-variant-numeric:tabular-nums;line-height:1.13;letter-spacing:normal;white-space:nowrap;min-width:1.35em;margin:0 .08em}
 .fraction-notation>span{display:block;padding:.075em .17em}
 .fraction-notation>span:first-child{border-bottom:.08em solid currentColor}
+.ws-sup{font-size:.72em;line-height:0;vertical-align:super;font-variant-numeric:tabular-nums;margin-left:.04em}

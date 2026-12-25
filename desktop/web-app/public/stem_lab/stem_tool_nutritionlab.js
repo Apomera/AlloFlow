@@ -39,15 +39,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (typeof document === 'undefined' || !document.head || document.getElementById('allo-stem-motion-reduce-css')) return;
     var st = document.createElement('style');
     st.id = 'allo-stem-motion-reduce-css';
-    st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }';
+    st.textContent = '@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } } .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }';
     document.head.appendChild(st);
   })();
 
-  var _prefersReducedMotion = (function() {
+  function _nlPrefersReducedMotion() {
     try {
-      return typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     } catch (e) { return false; }
-  })();
+  }
+  var _prefersReducedMotion = _nlPrefersReducedMotion();
 
   // Print stylesheet
   (function() {
@@ -14594,8 +14599,9 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
     var ro = null;
     var paint = function () {
       if (!alive || !canvas.isConnected) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
       var ctx2 = canvas.getContext && canvas.getContext('2d');
-      if (!ctx2) return;
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function' || typeof ctx2.save !== 'function' || typeof ctx2.restore !== 'function') return;
       var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
       var cssW = Math.max(280, Math.round((rect && rect.width) || canvas.clientWidth || 560));
       var cssH = Math.max(180, Math.round((rect && rect.height) || canvas.clientHeight || 240));
@@ -14604,7 +14610,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
         canvas.width = Math.round(cssW * dpr);
         canvas.height = Math.round(cssH * dpr);
       }
-      ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawFn(ctx2, cssW, cssH);
     };
     paint();
@@ -14618,22 +14624,133 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
     };
   }
 
+  function _nlGetGraphAccess() {
+    return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+  }
+
+  function describeWave12Graph(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var ga = _nlGetGraphAccess();
+    if (cfg.kind === 'energy') {
+      var eSim = simulateEnergySystems(cfg);
+      var ePts = eSim.series.map(function (pt) { return { x: pt.t, y: pt.aerobicPct }; });
+      var eBase = 'Bioenergetics aerobic share over ' + eSim.durationSec + ' s at ' + eSim.intensityPct + '% intensity. Dominant system: ' + eSim.dominantSystem + '.';
+      var eDesc = (ga && typeof ga.describeGraph === 'function') ? ga.describeGraph(ePts, { name: 'Aerobic oxidative energy share (%)' }) : { text: eBase, points: ePts };
+      var ePlan = (ga && typeof ga.sonifyPlan === 'function') ? ga.sonifyPlan(ePts, {}) : null;
+      return { kind: 'energy', points: ePts, summary: eBase, description: eBase + (eDesc && eDesc.text ? ' ' + eDesc.text : ''), sonifyPlan: ePlan, dominantSystem: eSim.dominantSystem };
+    }
+    var gSim = simulatePostprandialGlucose(cfg.preset || cfg.carbsG != null ? cfg : { preset: 'balanced' });
+    var gPts = gSim.series.map(function (pt) { return { x: pt.t, y: pt.glucose }; });
+    var gBase = 'Postprandial blood glucose curve over 240 minutes. Peak glucose ' + gSim.peakGlucose + ' mg/dL at ' + gSim.timeToPeakMin + ' minutes.';
+    var gDesc = (ga && typeof ga.describeGraph === 'function') ? ga.describeGraph(gPts, { name: 'Postprandial blood glucose (mg/dL)' }) : { text: gBase, points: gPts };
+    var gPlan = (ga && typeof ga.sonifyPlan === 'function') ? ga.sonifyPlan(gPts, {}) : null;
+    return { kind: 'glucose', points: gPts, summary: gBase, description: gBase + (gDesc && gDesc.text ? ' ' + gDesc.text : ''), sonifyPlan: gPlan, peakGlucose: gSim.peakGlucose, timeToPeakMin: gSim.timeToPeakMin };
+  }
+
+  function NlGraphAccessBar(props) {
+    var R = props.React;
+    var el = R.createElement;
+    var pts = Array.isArray(props.points) ? props.points : [];
+    var scopeId = String(props.scopeId || 'glucose');
+    var openSt = R.useState(false);
+    var descOpen = openSt[0], setDescOpen = openSt[1];
+    var playSt = R.useState(false);
+    var playing = playSt[0], setPlaying = playSt[1];
+    var gaKey = 'nl-ga-' + scopeId;
+
+    R.useEffect(function () {
+      return function () {
+        try {
+          var g = _nlGetGraphAccess();
+          if (g && g.isPlaying && g.isPlaying(gaKey) && g.stop) g.stop();
+        } catch (_e) {}
+      };
+    }, [gaKey]);
+
+    if (pts.length < 2) return null;
+    var ga = _nlGetGraphAccess();
+    var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function') ? window.AlloStemTheme.palette('light') : null;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(pts, { name: props.primaryName || 'Physiology curve' })
+      : { text: props.summary || '', points: pts };
+    var fullDesc = (props.summary ? props.summary + ' ' : '') + (descObj && descObj.text ? descObj.text : '');
+    var btnStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? '#065f46' : (ast && ast.panel ? ast.panel : '#f8fafc'),
+        color: on ? '#ffffff' : (ast && ast.text ? ast.text : '#0f172a'),
+        border: '1px solid ' + (on ? '#047857' : (ast && ast.border ? ast.border : '#cbd5e1'))
+      };
+    };
+
+    var togglePlay = function () {
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+        else if (props.announce) props.announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(gaKey)) {
+        if (ga.stop) ga.stop();
+        setPlaying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(pts, {});
+      if (plan) {
+        setPlaying(true);
+        var hd = ga.playPlan(plan, { key: gaKey, onEnd: function () { setPlaying(false); } });
+        if (!hd) setPlaying(false);
+      }
+    };
+
+    return el('div', {
+      'data-nl-graph-access': scopeId,
+      style: { display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 10px', borderRadius: 12, border: '1px solid #cbd5e1', background: '#f8fafc' }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' } },
+        el('button', {
+          type: 'button',
+          'data-nl-ga-describe': scopeId,
+          'aria-expanded': descOpen ? 'true' : 'false',
+          style: btnStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+            else if (props.announce) props.announce(fullDesc);
+          }
+        }, descOpen ? 'Hide curve summary' : 'Describe curve'),
+        el('button', {
+          type: 'button',
+          'data-nl-ga-sonify': scopeId,
+          'aria-pressed': playing ? 'true' : 'false',
+          style: btnStyle(playing),
+          onClick: togglePlay
+        }, playing ? 'Stop audio' : 'Hear curve')
+      ),
+      descOpen ? el('p', { 'data-nl-ga-summary': scopeId, style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: '#0f172a' } }, fullDesc) : null
+    );
+  }
+
   window.StemLab.NutritionPhysiology = {
     NL_GLUCOSE_PRESETS: NL_GLUCOSE_PRESETS,
     simulatePostprandialGlucose: simulatePostprandialGlucose,
     NL_BIOAVAIL_PAIRINGS: NL_BIOAVAIL_PAIRINGS,
     computeBioavailability: computeBioavailability,
     NL_ENERGY_PRESETS: NL_ENERGY_PRESETS,
-    simulateEnergySystems: simulateEnergySystems
+    simulateEnergySystems: simulateEnergySystems,
+    describeWave12Graph: describeWave12Graph
   };
   try {
-    window.__alloNutritionPure = Object.freeze({
+    var _nlPureObj = Object.freeze({
       nlMacroModel: nlMacroModel,
       simulatePostprandialGlucose: simulatePostprandialGlucose,
       computeBioavailability: computeBioavailability,
       simulateEnergySystems: simulateEnergySystems,
+      describeWave12Graph: describeWave12Graph,
       PERSONAL_HABIT_SCHEMAS_COUNT: Object.keys(PERSONAL_HABIT_SCHEMAS).length
     });
+    window.__alloNutritionPure = _nlPureObj;
+    window.__alloNutritionLabPure = _nlPureObj;
   } catch (_e) {}
   var __alloNLCtx = null;
   // Module-scope translator: the render-scoped __alloT closes over ctx and is
@@ -15106,11 +15223,11 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
           // ── Crisp 5-Pillar Top Navigation Bar (4 Interactive Science Labs + 1 Personal Toolkit Drawer) ──
           !nlLocked && h('nav', {
             'data-nl-five-pillars': 'true',
-            'aria-label': 'NutritionLab five pillars',
+            'aria-labelledby': 'nl-five-pillars-heading',
             className: 'mb-6 rounded-2xl border-2 border-emerald-300 bg-white p-3 shadow-sm'
           },
             h('div', { className: 'flex items-center justify-between gap-2 mb-2 flex-wrap' },
-              h('span', { className: 'text-xs font-black uppercase tracking-wider text-emerald-900' }, '5 Science & Practice Pillars'),
+              h('span', { id: 'nl-five-pillars-heading', className: 'text-xs font-black uppercase tracking-wider text-emerald-900' }, '5 Science & Practice Pillars'),
               h('span', { className: 'text-[0.75rem] text-slate-600' }, 'Interactive physiology labs separated from your private toolkit drawer')
             ),
             h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2' },
@@ -15333,7 +15450,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             // Optional refined-carb comparison curve
             if (cfg.compareRefined) {
               c.save();
-              c.setLineDash([6, 4]);
+              if (typeof c.setLineDash === 'function') c.setLineDash([6, 4]);
               c.strokeStyle = '#fb7185';
               c.lineWidth = 2;
               c.beginPath();
@@ -15382,11 +15499,12 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
           });
         }, [cfg.carbsG, cfg.fiberG, cfg.proteinG, cfg.fatG, cfg.glycemicIndex, cfg.compareRefined]);
 
+        var glucoseSummary = 'Blood glucose and insulin curve over 240 minutes. Peak glucose ' + sim.peakGlucose + ' mg/dL at ' + sim.timeToPeakMin + ' minutes.';
         return h('section', { 'data-nl-glucose-ode': 'true', className: 'bg-white rounded-2xl shadow border-2 border-emerald-400 p-5 space-y-4' },
           h('div', { className: 'flex items-start justify-between gap-3 flex-wrap' },
             h('div', null,
               h('div', { className: 'text-xs font-black uppercase tracking-wider text-emerald-800' }, 'Interactive Physiology ODE · Homeostasis'),
-              h('h3', { className: 'text-lg font-black text-slate-900' }, 'Postprandial Blood Glucose & Insulin Kinetics'),
+              h('h3', { id: 'nl-glucose-heading', className: 'text-lg font-black text-slate-900' }, 'Postprandial Blood Glucose & Insulin Kinetics'),
               h('p', { className: 'text-xs text-slate-700 mt-0.5' }, 'Compare how fiber, protein, and healthy fats slow gastric emptying and smooth glucose delivery to brain and muscles (2-compartment RK4 model). Informational physiology only — never a restriction score.')
             ),
             h('button', {
@@ -15397,7 +15515,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
               className: 'px-3 py-2 rounded-xl border-2 text-xs font-bold ' + (cfg.compareRefined ? 'bg-rose-50 border-rose-400 text-rose-900' : 'bg-slate-50 border-slate-300 text-slate-800')
             }, cfg.compareRefined ? 'Refined comparison: ON' : 'Compare with refined carb')
           ),
-          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Meal composition presets' },
+          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-labelledby': 'nl-glucose-heading' },
             Object.keys(NL_GLUCOSE_PRESETS).map(function (pid) {
               var pr = NL_GLUCOSE_PRESETS[pid];
               return h('button', {
@@ -15408,12 +15526,22 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             })
           ),
           h('div', { className: 'rounded-xl overflow-hidden border border-slate-800', style: { width: '100%', height: 240 } },
+            h('p', { id: 'nl-glucose-summary', className: 'sr-only' }, glucoseSummary),
             h('canvas', {
               ref: canvasRef, 'data-nl-glucose-canvas': 'true', role: 'img',
-              'aria-label': 'Blood glucose and insulin curve over 240 minutes. Peak glucose ' + sim.peakGlucose + ' mg/dL at ' + sim.timeToPeakMin + ' minutes.',
+              'aria-labelledby': 'nl-glucose-heading',
+              'aria-describedby': 'nl-glucose-summary',
               style: { width: '100%', height: '100%', display: 'block' }
             })
           ),
+          h(NlGraphAccessBar, {
+            React: React,
+            scopeId: 'glucose',
+            primaryName: 'Postprandial blood glucose (mg/dL)',
+            points: sim.series.map(function (pt) { return { x: pt.t, y: pt.glucose }; }),
+            summary: glucoseSummary,
+            announce: ctx && ctx.announceToSR
+          }),
           h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-center' },
             h(StatCard, { label: 'Peak Glucose', value: sim.peakGlucose + ' mg/dL', color: 'text-emerald-700', hint: 'at ' + sim.timeToPeakMin + ' min' }),
             h(StatCard, { label: 'Rise Above Fasting', value: '+' + sim.excursion, unit: 'mg/dL', color: 'text-amber-700', hint: 'Refined: +' + refinedRef.excursion }),
@@ -15475,13 +15603,14 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
           });
         }, [res.nonHemeIronPct, res.fatSolubleFactorPct, res.calciumAbsorptionPct, res.absorbedNonHemeIronMg, res.absorbedCalciumMg]);
 
+        var bioavailSummary = 'Bioavailability absorption chart: non-heme iron ' + res.nonHemeIronPct + '%, fat-soluble vitamins ' + res.fatSolubleFactorPct + '%, calcium ' + res.calciumAbsorptionPct + '%.';
         return h('section', { 'data-nl-bioavailability-lab': 'true', className: 'bg-white rounded-2xl shadow border-2 border-lime-500 p-5 space-y-4' },
           h('div', null,
             h('div', { className: 'text-xs font-black uppercase tracking-wider text-lime-800' }, 'Interactive Nutrient Chemistry'),
-            h('h3', { className: 'text-lg font-black text-slate-900' }, 'Micronutrient Bioavailability & Meal Synergy'),
+            h('h3', { id: 'nl-bioavail-heading', className: 'text-lg font-black text-slate-900' }, 'Micronutrient Bioavailability & Meal Synergy'),
             h('p', { className: 'text-xs text-slate-700 mt-0.5' }, 'How much of a vitamin or mineral actually crosses the intestinal wall depends on meal pairings: Vitamin C boosts plant iron, phytates/tea/high calcium compete with iron, and dietary fat forms micelles for vitamins A, D, E, and K.')
           ),
-          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Interactive meal pairings' },
+          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-labelledby': 'nl-bioavail-heading' },
             NL_BIOAVAIL_PAIRINGS.map(function (pr) {
               var active = cfg.pairingId === pr.id;
               return h('button', {
@@ -15492,9 +15621,11 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             })
           ),
           h('div', { className: 'rounded-xl overflow-hidden border border-slate-800', style: { width: '100%', height: 185 } },
+            h('p', { id: 'nl-bioavail-summary', className: 'sr-only' }, bioavailSummary),
             h('canvas', {
               ref: canvasRef, 'data-nl-bioavail-canvas': 'true', role: 'img',
-              'aria-label': 'Bioavailability absorption chart: non-heme iron ' + res.nonHemeIronPct + '%, fat-soluble vitamins ' + res.fatSolubleFactorPct + '%, calcium ' + res.calciumAbsorptionPct + '%.',
+              'aria-labelledby': 'nl-bioavail-heading',
+              'aria-describedby': 'nl-bioavail-summary',
               style: { width: '100%', height: '100%', display: 'block' }
             })
           ),
@@ -15573,7 +15704,7 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             if (sim.crossoverSec !== null && sim.crossoverSec > 0 && sim.crossoverSec <= maxT) {
               var cx = tx(sim.crossoverSec);
               c.save();
-              c.setLineDash([5, 4]);
+              if (typeof c.setLineDash === 'function') c.setLineDash([5, 4]);
               c.strokeStyle = '#ffffff';
               c.lineWidth = 2;
               c.beginPath(); c.moveTo(cx, padT); c.lineTo(cx, padT + ph); c.stroke();
@@ -15600,13 +15731,14 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
           });
         }, [cfg.durationSec, cfg.intensityPct]);
 
+        var energySummary = 'Stacked bioenergetics chart over ' + sim.durationSec + ' seconds at ' + sim.intensityPct + '% intensity. Dominant system: ' + sim.dominantSystem + '.';
         return h('section', { 'data-nl-energy-crossover': 'true', className: 'bg-white rounded-2xl shadow border-2 border-amber-400 p-5 space-y-4' },
           h('div', null,
             h('div', { className: 'text-xs font-black uppercase tracking-wider text-amber-800' }, 'Interactive Bioenergetics Simulator'),
-            h('h3', { className: 'text-lg font-black text-slate-900' }, 'Three-Energy-System Crossover Graph'),
+            h('h3', { id: 'nl-energy-heading', className: 'text-lg font-black text-slate-900' }, 'Three-Energy-System Crossover Graph'),
             h('p', { className: 'text-xs text-slate-700 mt-0.5' }, 'Pick an activity duration and effort intensity to see how ATP-PCr (0–10 s), anaerobic glycolysis (10–120 s), and aerobic oxidative phosphorylation overlap continuously to supply ATP.')
           ),
-          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-label': 'Activity bioenergetics presets' },
+          h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-labelledby': 'nl-energy-heading' },
             NL_ENERGY_PRESETS.map(function (pr) {
               var active = cfg.preset === pr.id;
               return h('button', {
@@ -15617,12 +15749,22 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             })
           ),
           h('div', { className: 'rounded-xl overflow-hidden border border-slate-800', style: { width: '100%', height: 230 } },
+            h('p', { id: 'nl-energy-summary', className: 'sr-only' }, energySummary),
             h('canvas', {
               ref: canvasRef, 'data-nl-energy-canvas': 'true', role: 'img',
-              'aria-label': 'Stacked bioenergetics chart over ' + sim.durationSec + ' seconds at ' + sim.intensityPct + '% intensity. Dominant system: ' + sim.dominantSystem + '.',
+              'aria-labelledby': 'nl-energy-heading',
+              'aria-describedby': 'nl-energy-summary',
               style: { width: '100%', height: '100%', display: 'block' }
             })
           ),
+          h(NlGraphAccessBar, {
+            React: React,
+            scopeId: 'energy',
+            primaryName: 'Aerobic oxidative energy share (%)',
+            points: sim.series.map(function (pt) { return { x: pt.t, y: pt.aerobicPct }; }),
+            summary: energySummary,
+            announce: ctx && ctx.announceToSR
+          }),
           h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-center' },
             h(StatCard, { label: 'Avg ATP-PCr', value: sim.avgPcrPct + '%', color: 'text-rose-700' }),
             h(StatCard, { label: 'Avg Glycolysis', value: sim.avgGlycPct + '%', color: 'text-amber-700' }),
@@ -15630,13 +15772,13 @@ nlSection('My Omega-3 Tracker', 'Omega-3 DHA is concentrated in the brain and th
             h(StatCard, { label: 'Dominant System', value: sim.dominantSystem.split(' ')[0], color: 'text-slate-800', hint: sim.crossoverSec != null ? ('Aerobic >50% at ' + sim.crossoverSec + 's') : 'Anaerobic dominant' })
           ),
           h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs' },
-            h('label', { className: 'block p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800' },
+            h('label', { htmlFor: 'nl-energy-duration-input', className: 'block p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800' },
               h('div', { className: 'flex justify-between mb-1' }, h('span', null, 'Exercise Duration'), h('span', { className: 'font-mono text-amber-800' }, cfg.durationSec >= 120 ? (cfg.durationSec / 60).toFixed(1) + ' min' : cfg.durationSec + ' s')),
-              h('input', { type: 'range', min: 5, max: 1800, step: 5, value: cfg.durationSec, 'aria-label': 'Exercise duration in seconds', onChange: function (e) { setCfg({ preset: 'custom', durationSec: Number(e.target.value), intensityPct: cfg.intensityPct }); }, className: 'w-full min-h-11 accent-amber-700' })
+              h('input', { id: 'nl-energy-duration-input', type: 'range', min: 5, max: 1800, step: 5, value: cfg.durationSec, onChange: function (e) { setCfg({ preset: 'custom', durationSec: Number(e.target.value), intensityPct: cfg.intensityPct }); }, className: 'w-full min-h-11 accent-amber-700' })
             ),
-            h('label', { className: 'block p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800' },
+            h('label', { htmlFor: 'nl-energy-intensity-input', className: 'block p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-bold text-slate-800' },
               h('div', { className: 'flex justify-between mb-1' }, h('span', null, 'Effort Intensity'), h('span', { className: 'font-mono text-amber-800' }, cfg.intensityPct + '% max')),
-              h('input', { type: 'range', min: 25, max: 100, step: 1, value: cfg.intensityPct, 'aria-label': 'Effort intensity percentage', onChange: function (e) { setCfg({ preset: 'custom', durationSec: cfg.durationSec, intensityPct: Number(e.target.value) }); }, className: 'w-full min-h-11 accent-amber-700' })
+              h('input', { id: 'nl-energy-intensity-input', type: 'range', min: 25, max: 100, step: 1, value: cfg.intensityPct, onChange: function (e) { setCfg({ preset: 'custom', durationSec: cfg.durationSec, intensityPct: Number(e.target.value) }); }, className: 'w-full min-h-11 accent-amber-700' })
             )
           )
         );

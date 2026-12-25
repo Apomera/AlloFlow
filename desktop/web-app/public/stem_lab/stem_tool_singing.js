@@ -15117,7 +15117,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 Math.round(currentNote.freq) + ' Hz' + (currentNote.enharmonicStr && currentNote.enharmonicStr.indexOf('/') !== -1 ? ' \u00B7 ' + currentNote.enharmonicStr : '')),
               h('div', {
                 'data-sing-spectral-hud': 'true',
-                className: 'mt-2 flex flex-wrap justify-center gap-2 text-[11px] font-mono ' + (isDark ? 'text-slate-300' : 'text-slate-600')
+                className: 'mt-2 flex flex-wrap justify-center gap-2 text-xs font-mono ' + (isDark ? 'text-slate-300' : 'text-slate-600')
               },
                 h('span', { className: 'px-2 py-0.5 rounded-full ' + (isDark ? 'bg-slate-700/80 text-rose-200' : 'bg-rose-50 text-rose-700') },
                   'Engine: FFT-NSDF' + (spectralInfo.clock === 'worklet' ? ' (AudioWorklet)' : '')),

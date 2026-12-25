@@ -939,7 +939,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
         focusReviewDeleteControl(restoredIndex);
     };
     return (
-        <div role="presentation" className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] flex items-center justify-center p-2 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300">
+        <div role="presentation" data-ws-review-backdrop="true" className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[200] flex items-center justify-center p-2 sm:p-4 animate-in motion-reduce:animate-none fade-in duration-300 no-print print:hidden">
             <div ref={reviewDialogRef} role="dialog" aria-modal="true" data-ws-review-dialog="true" aria-labelledby="word-sounds-review-title" aria-describedby="word-sounds-review-description" tabIndex={-1} onKeyDown={(event) => { const nested = event.target?.closest?.('[role="alertdialog"]'); if (nested) return; trapReviewFocus(event, reviewDialogRef.current, requestBackToSetup); }} className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-4xl w-full max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] overflow-hidden flex flex-col">
                 <div data-ws-review-header="true" className="p-4 sm:p-6 border-b bg-gradient-to-r from-pink-700 to-violet-700 text-white flex-shrink-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -2419,7 +2419,7 @@ const phonemeLabel = (p) => (typeof p === 'string' ? p : (p && (p.grapheme || p.
                 </div>
             </div>
             {showProbeEndConfirm && (
-                <div role="presentation" className="fixed inset-0 z-[220] bg-black/70 flex items-center justify-center p-4">
+                <div role="presentation" data-probe-confirm-backdrop="true" className="fixed inset-0 z-[220] bg-black/70 flex items-center justify-center p-4 no-print print:hidden">
                     <div ref={probeConfirmRef} data-probe-confirm-dialog="true" role="alertdialog" aria-modal="true" aria-labelledby="probe-end-title" aria-describedby="probe-end-message" tabIndex={-1} onKeyDown={(event) => { event.stopPropagation(); trapReviewFocus(event, probeConfirmRef.current, () => setShowProbeEndConfirm(false)); }} className="w-full max-w-sm rounded-2xl border-2 border-amber-300 bg-white p-6 shadow-2xl">
                         <h3 id="probe-end-title" className="text-lg font-black text-slate-900">{t('word_sounds.end_probe_title') || 'End probe early?'}</h3>
                         <p id="probe-end-message" className="mt-2 text-sm text-slate-700">{t('word_sounds.end_probe_message') || 'Current probe progress will be lost.'}</p>
@@ -2444,6 +2444,7 @@ function _ensureMiscComponentsA11yCss() {
         '[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid #4f46e5;outline-offset:2px;}',
         '@media (forced-colors: active){[data-ws-review-dialog="true"] button:focus-visible,[data-ws-review-dialog="true"] a:focus-visible,[data-ws-review-dialog="true"] input:focus-visible,[data-ws-review-dialog="true"] select:focus-visible,[data-ws-review-dialog="true"] textarea:focus-visible,[data-ws-review-dialog="true"] summary:focus-visible,[data-probe-confirm-dialog="true"] button:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}',
         '@media (prefers-reduced-motion: reduce){[data-ws-review-dialog="true"],[data-ws-review-dialog="true"] *,[data-ws-review-dialog="true"] *::before,[data-ws-review-dialog="true"] *::after,[data-probe-confirm-dialog="true"],[data-probe-confirm-dialog="true"] *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}',
+        '@media print{[data-ws-review-backdrop="true"],[data-ws-review-dialog="true"],[data-probe-confirm-backdrop="true"],[data-probe-confirm-dialog="true"]{display:none !important;}}',
         /* Generic Reading Themes (warm, sepia, blue, green, rose, dyslexia, dim) */
         ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) :where([data-ws-review-dialog="true"], [data-probe-confirm-dialog="true"]) { background-color: var(--allo-rt-bg, #fff1e6) !important; color: var(--allo-rt-fg, #432714) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; }',
         ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) [data-ws-review-dialog="true"] [data-ws-review-header="true"] { background-image: none !important; background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; color: var(--allo-rt-fg, #432714) !important; border-bottom-color: var(--allo-rt-border, #a85b2f) !important; }',

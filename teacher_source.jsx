@@ -6685,7 +6685,7 @@ const TeacherLiveQuizControls = React.memo(({ sessionData, generatedContent, act
                                     <div className="flex justify-between items-center">
                                         <div className="flex items-center gap-2">
                                             <span className="text-sm font-bold text-indigo-900">{group.name}</span>
-                                            <button type="button" onClick={() => handleDeleteGroup(gid)} className="text-xs text-red-600 hover:text-red-600 font-bold focus:outline-none focus:ring-2 focus:ring-red-400 rounded">{t('groups.remove_button')}</button>
+                                            <button type="button" onClick={() => handleDeleteGroup(gid)} className="min-h-11 px-2 text-xs text-red-700 hover:text-red-900 hover:bg-red-50 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 rounded-lg">{t('groups.remove_button')}</button>
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">
@@ -17295,7 +17295,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 {dashboardData.length > 0 && (<>
                     <button type="button"
                         onClick={handleExportCSV} data-help-key="dashboard_export_csv_btn"
-                        className="text-xs font-bold text-green-800 hover:text-green-800 hover:bg-green-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-green-200 shadow-sm min-h-11 flex items-center gap-1"
+                        className="text-xs font-bold text-green-800 hover:text-green-950 hover:bg-green-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-green-200 shadow-sm min-h-11 flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700"
                         title={t('dashboard.export_csv_tooltip')}
                         aria-label={t('dashboard.export_csv_tooltip')}
                     >
@@ -17303,7 +17303,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                     </button>
                     <button type="button"
                         onClick={handleExportResearchPDF} data-help-key="dashboard_export_research_btn"
-                        className="text-xs font-bold text-purple-800 hover:text-purple-800 hover:bg-purple-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-purple-200 shadow-sm min-h-11 flex items-center gap-1"
+                        className="text-xs font-bold text-purple-800 hover:text-purple-950 hover:bg-purple-50 px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-purple-200 shadow-sm min-h-11 flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-700"
                         title={t('research.export_apa_title')}
                         aria-label={t('teacher.research.export_btn_aria') || 'Export Research Report'}
                     >
@@ -17313,7 +17313,7 @@ Return ONLY the feedback text (no JSON, no headers, just the paragraph).
                 {dashboardData.length > 0 && (
                     <button type="button"
                         onClick={handleClearAll} data-help-key="dashboard_clear_all_btn"
-                        className="text-xs font-bold text-red-700 hover:text-red-700 hover:bg-red-50 min-h-11 inline-flex items-center px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-transparent hover:border-red-100"
+                        className="text-xs font-bold text-red-700 hover:text-red-900 hover:bg-red-50 min-h-11 inline-flex items-center px-2 sm:px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none border border-transparent hover:border-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                         title={t('dashboard.reset_tooltip')}
                         aria-label={t('dashboard.reset_tooltip')}
                     >

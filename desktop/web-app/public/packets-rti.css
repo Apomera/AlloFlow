@@ -103,3 +103,138 @@
 .rti-lock h2 { font-size: 1.3rem; margin: 0 0 .5rem; color: var(--ink); }
 .rti-lock .rti-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.35rem; letter-spacing: .06em; font-weight: 700; padding: .6rem .8rem; background: var(--note); border-radius: 7px; user-select: all; overflow-wrap: anywhere; }
 .rti-lock .rti-lock-note { min-height: 1.5em; color: var(--muted); }
+
+/* Wave 8: Math Studio picker, CRA coaching cards, pure-DOM math typography, >=44px controls, 320px SVG reflow, guarded dark-mode >=4.5:1, forced-colors & print */
+.am-math { display: inline; font-variant-numeric: tabular-nums; }
+.am-math-display { display: block; text-align: center; margin: .4em 0; }
+.am-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: -.35em; margin: 0 .14em; line-height: 1.06; font-size: .9em; }
+.am-frac-num { display: block; padding: 0 .16em; text-align: center; border-bottom: 1.8px solid currentColor; }
+.am-frac-bar { display: block; width: 100%; height: 2px; background: currentColor; }
+.am-frac-den { display: block; padding: .06em .16em 0; text-align: center; }
+.am-sqrt { display: inline-flex; align-items: baseline; white-space: nowrap; margin: 0 .06em; }
+.am-sqrt-sign { font-size: 1.05em; line-height: 1; margin-right: .04em; }
+.am-sqrt-rad { display: inline-block; border-top: 1.8px solid currentColor; padding: .04em .14em 0; }
+.am-abs { display: inline-flex; align-items: baseline; white-space: nowrap; margin: 0 .06em; }
+.am-abs-bar { display: inline-block; padding: 0 .1em; font-weight: 700; color: currentColor; }
+sup.am-sup, sub.am-sub, .am-sup, .am-sub { font-size: .74em; line-height: 0; }
+#rti-math-studio-picker {
+  align-items: flex-end;
+  padding: .8rem .95rem;
+  border: 1px solid var(--line-strong);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: .6rem;
+  background: var(--accent-soft);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#rti-math-studio-picker label { margin-top: 0; flex: 1 1 16rem; }
+#rti-math-studio-picker select { min-height: 44px; max-width: 100%; }
+.rti-actions .btn,
+.rti-actions a.btn,
+#rti-math-studio-picker .btn,
+#rti-math-studio-picker a.btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.rti-cra-cell { display: grid; gap: .4rem; max-width: 100%; overflow-wrap: anywhere; }
+.rti-cra-cell > p { margin: 0; }
+.cra-coaching-card,
+.rti-cra-note {
+  padding: .6rem .75rem;
+  border: 1px solid var(--line-strong);
+  border-inline-start: 4px solid var(--accent);
+  border-radius: .5rem;
+  background: var(--note);
+  color: var(--ink);
+  font-size: .92rem;
+  line-height: 1.45;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.rti-cra-note p { margin: .25rem 0; max-width: none; }
+.rti-cra-note p:first-child { margin-top: 0; }
+.rti-cra-note p:last-child { margin-bottom: 0; }
+.rti svg,
+#printout svg { max-width: 100%; height: auto; }
+@media (max-width: 30rem) {
+  #rti-math-studio-picker { padding: .65rem .75rem; }
+  #rti-math-studio-picker a.btn,
+  .rti-actions .btn,
+  .rti-actions a.btn { width: 100%; }
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .btn-primary {
+    background: var(--accent, #93a3fc);
+    color: var(--on-accent, #0b1120);
+    border-color: var(--accent, #93a3fc);
+  }
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) #rti-math-studio-picker,
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .cra-coaching-card,
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .rti-cra-note {
+    background: #16203a;
+    border-color: #93a3fc;
+    color: #f1f5f9;
+  }
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .steps [aria-current],
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .rti summary {
+    color: #c7d2fe;
+  }
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .am-frac-bar {
+    background: #f1f5f9;
+  }
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .am-frac-num,
+  :root:where(:not([data-theme="light"]):not([data-theme="warm"]):not([data-theme="sepia"]):not([data-theme="dim"]):not([data-theme="contrast"]):not([data-reading-theme="default"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not([data-reading-theme="highContrast"]):not(.theme-contrast)) .am-sqrt-rad {
+    border-color: #f1f5f9;
+  }
+}
+:is(html[data-theme="dark"], html[data-reading-theme="dark"]) .btn-primary {
+  background: var(--accent, #93a3fc);
+  color: var(--on-accent, #0b1120);
+  border-color: var(--accent, #93a3fc);
+}
+:is(html[data-theme="dark"], html[data-reading-theme="dark"]) #rti-math-studio-picker,
+:is(html[data-theme="dark"], html[data-reading-theme="dark"]) .cra-coaching-card,
+:is(html[data-theme="dark"], html[data-reading-theme="dark"]) .rti-cra-note {
+  background: #16203a;
+  border-color: #93a3fc;
+  color: #f1f5f9;
+}
+:is(html[data-theme="dark"], html[data-reading-theme="dark"]) .steps [aria-current],
+:is(html[data-theme="dark"], html[data-reading-theme="dark"]) .rti summary {
+  color: #c7d2fe;
+}
+:is(html[data-theme="dark"], html[data-reading-theme="dark"]) .am-frac-bar {
+  background: #f1f5f9;
+}
+:is(html[data-theme="dark"], html[data-reading-theme="dark"]) .am-frac-num,
+:is(html[data-theme="dark"], html[data-reading-theme="dark"]) .am-sqrt-rad {
+  border-color: #f1f5f9;
+}
+@media (forced-colors: active) {
+  #rti-math-studio-picker,
+  .cra-coaching-card,
+  .rti-cra-note {
+    border: 2px solid CanvasText;
+  }
+  .am-frac-num { border-bottom-color: CanvasText; }
+  .am-frac-bar { background: CanvasText; }
+  .am-sqrt-rad { border-top-color: CanvasText; }
+  .am-abs-bar { color: CanvasText; }
+}
+@media print {
+  #rti-math-studio-picker { display: none !important; }
+  .cra-coaching-card,
+  .rti-cra-note {
+    break-inside: avoid;
+    border: 1.5px solid #000000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .am-frac-num { border-bottom-color: #000000 !important; }
+  .am-frac-bar { background: #000000 !important; }
+  .am-sqrt-rad { border-top-color: #000000 !important; }
+  .am-abs-bar { color: #000000 !important; }
+}

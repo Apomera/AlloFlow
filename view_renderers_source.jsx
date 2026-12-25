@@ -908,13 +908,13 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
 
   return (
     <section className="rounded-3xl border border-slate-200 bg-white shadow-sm" aria-label={t('outline.flow_topology') || 'Flow chart topology'}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-3">
+      <div className="no-print print:hidden flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-3">
         <div role="toolbar" aria-label={t('outline.flow_view_controls') || 'Flow chart view controls'} className="flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={() => changeZoom(-0.1)} disabled={zoom <= 0.5} className="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white px-3 font-black text-slate-800 hover:bg-slate-100 disabled:opacity-40" aria-label={t('outline.zoom_out') || 'Zoom out'} title={t('outline.zoom_out') || 'Zoom out'}>−</button>
+          <button type="button" onClick={() => changeZoom(-0.1)} disabled={zoom <= 0.5} className="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white px-3 font-black text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-40" aria-label={t('outline.zoom_out') || 'Zoom out'} title={t('outline.zoom_out') || 'Zoom out'}>−</button>
           <span role="group" className="min-w-14 text-center text-xs font-black tabular-nums text-slate-700" aria-label={(t('outline.current_zoom') || 'Current zoom') + ' ' + Math.round(zoom * 100) + '%'}>{Math.round(zoom * 100)}%</span>
-          <button type="button" onClick={() => changeZoom(0.1)} disabled={zoom >= 1.6} className="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white px-3 font-black text-slate-800 hover:bg-slate-100 disabled:opacity-40" aria-label={t('outline.zoom_in') || 'Zoom in'} title={t('outline.zoom_in') || 'Zoom in'}>+</button>
-          <button type="button" onClick={fitToScreen} className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 text-xs font-black text-indigo-800 hover:bg-indigo-100">{t('outline.fit_to_screen') || 'Fit'}</button>
-          <button type="button" onClick={() => setAllCollapsed(collapsedNodes.size !== branches.length)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-100">
+          <button type="button" onClick={() => changeZoom(0.1)} disabled={zoom >= 1.6} className="min-h-11 min-w-11 rounded-lg border border-slate-300 bg-white px-3 font-black text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 disabled:opacity-40" aria-label={t('outline.zoom_in') || 'Zoom in'} title={t('outline.zoom_in') || 'Zoom in'}>+</button>
+          <button type="button" onClick={fitToScreen} className="min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 text-xs font-black text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{t('outline.fit_to_screen') || 'Fit'}</button>
+          <button type="button" onClick={() => setAllCollapsed(collapsedNodes.size !== branches.length)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
             {collapsedNodes.size === branches.length ? (t('outline.expand_all') || 'Expand all') : (t('outline.collapse_all') || 'Collapse all')}
           </button>
           {isEditingOutline && (
@@ -929,9 +929,9 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
           )}
         </div>
         <div role="toolbar" aria-label={t('outline.flow_export_controls') || 'Flow chart export controls'} className="flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={handleDownloadSvg} disabled={exportState === 'rendering'} className="min-h-11 rounded-lg border border-violet-300 bg-violet-50 px-3 text-xs font-black text-violet-800 hover:bg-violet-100 disabled:opacity-50" aria-label={t('outline.download_svg') || 'Download flow chart as SVG'}>SVG</button>
-          <button type="button" onClick={handleDownloadPng} disabled={exportState === 'rendering'} className="min-h-11 rounded-lg border border-emerald-300 bg-emerald-50 px-3 text-xs font-black text-emerald-800 hover:bg-emerald-100 disabled:opacity-50" aria-busy={exportState === 'rendering'} aria-label={t('outline.download_png') || 'Download flow chart as PNG'}>{exportState === 'rendering' ? (t('outline.rendering') || 'Rendering...') : 'PNG'}</button>
-          <button type="button" onClick={handlePrintFlow} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs font-black text-slate-800 hover:bg-slate-100" aria-label={t('outline.print_pdf') || 'Print or save flow chart as PDF'}>{t('outline.print') || 'Print / PDF'}</button>
+          <button type="button" onClick={handleDownloadSvg} disabled={exportState === 'rendering'} className="min-h-11 rounded-lg border border-violet-300 bg-violet-50 px-3 text-xs font-black text-violet-800 hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 disabled:opacity-50" aria-label={t('outline.download_svg') || 'Download flow chart as SVG'}>SVG</button>
+          <button type="button" onClick={handleDownloadPng} disabled={exportState === 'rendering'} className="min-h-11 rounded-lg border border-emerald-300 bg-emerald-50 px-3 text-xs font-black text-emerald-800 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:opacity-50" aria-busy={exportState === 'rendering'} aria-label={t('outline.download_png') || 'Download flow chart as PNG'}>{exportState === 'rendering' ? (t('outline.rendering') || 'Rendering...') : 'PNG'}</button>
+          <button type="button" onClick={handlePrintFlow} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-xs font-black text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600" aria-label={t('outline.print_pdf') || 'Print or save flow chart as PDF'}>{t('outline.print') || 'Print / PDF'}</button>
         </div>
         <div className="sr-only" role="status" aria-live="polite">{toolbarMessage}</div>
       </div>
@@ -2865,10 +2865,10 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                         {renderMainTitle()}
                         <div className="space-y-6">
                             {branches.map((b, i) => (
-                                 <div key={i} className="relative ps-4 md:pl-0 group">
+                                 <div key={i} className="relative ps-4 md:ps-0 group">
                                      <div className="flex flex-col md:flex-row items-stretch gap-0 bg-white rounded-2xl border border-slate-400 shadow-md overflow-hidden">
                                          <div className="flex-1 p-6 bg-orange-50 border-e border-orange-100 relative">
-                                             <div className="absolute top-0 start-0 bg-orange-200 text-orange-800 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-br-lg">{t('outline.labels.cause')}</div>
+                                             <div className="absolute top-0 start-0 bg-orange-200 text-orange-800 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-ee-lg">{t('outline.labels.cause')}</div>
                                              <div className="pt-2 h-full flex items-center">
                                                  {isEditingOutline ? (
                                                      <textarea
@@ -8130,7 +8130,7 @@ const MemoryPalaceView = ({ data, title, t, addToast, onSafetyFlag, onPersist, c
                                 {quickCreate?.status === 'generating' ? '•••' : quickCreate?.status === 'ready' ? '✓' : '+'}
                             </div>
                             <div className="min-w-0 flex-1">
-                                <div className="pr-10 text-sm font-extrabold text-slate-900 sm:pr-0">
+                                <div className="pe-10 text-sm font-extrabold text-slate-900 sm:pe-0">
                                     {quickCreate?.status === 'generating'
                                         ? (t('memory_palace.quick_creating') || 'Creating a {type} for {label}…').replace('{type}', quickCreate.type).replace('{label}', quickCreate.label)
                                         : quickCreate?.status === 'ready'
@@ -9542,11 +9542,11 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                                 node.type === 'flow-decision' ? 'bg-yellow-50 text-yellow-900 w-32 h-32 rotate-45 border-2 border-yellow-400 text-xs shadow-sm flex items-center justify-center' :
                                 node.type === 'flow-note' ? 'bg-yellow-100 text-yellow-800 px-3 py-2 text-xs border border-yellow-200 shadow-sm max-w-[150px] rounded-bl-none' :
                                 node.type === 'outline-main' ? 'bg-slate-900 text-white w-60 py-4 px-6 rounded-xl border-2 border-slate-700 shadow-xl text-sm z-20' :
-                                node.type === 'outline-branch' ? 'bg-white text-indigo-900 w-48 py-3 px-4 rounded-lg border-l-8 border-l-indigo-600 border-y border-r border-slate-200 text-xs shadow-md z-10' :
+                                node.type === 'outline-branch' ? 'bg-white text-indigo-900 w-48 py-3 px-4 rounded-lg border-s-8 border-s-indigo-600 border-y border-e border-slate-200 text-xs shadow-md z-10' :
                                 node.type === 'outline-item' ? 'bg-slate-50 text-slate-700 w-40 py-2 px-3 rounded border border-slate-400 text-xs shadow-sm hover:bg-white z-0' :
                                 node.type === 'ce-main' ? 'bg-slate-800 text-white w-56 py-4 px-6 rounded-xl border-2 border-slate-600 shadow-xl text-sm z-20' :
-                                node.type === 'cause-node' ? 'bg-orange-50 text-orange-900 w-48 py-3 px-4 rounded-xl border-l-[6px] border-l-orange-400 border-y border-r border-orange-200 text-xs shadow-md hover:shadow-lg hover:border-orange-300 transition-all' :
-                                node.type === 'effect-node' ? 'bg-teal-50 text-teal-900 w-48 py-3 px-4 rounded-xl border-r-[6px] border-r-teal-400 border-y border-l border-teal-200 text-xs shadow-md hover:shadow-lg hover:border-teal-300 transition-all' :
+                                node.type === 'cause-node' ? 'bg-orange-50 text-orange-900 w-48 py-3 px-4 rounded-xl border-s-[6px] border-s-orange-400 border-y border-e border-orange-200 text-xs shadow-md hover:shadow-lg hover:border-orange-300 transition-all' :
+                                node.type === 'effect-node' ? 'bg-teal-50 text-teal-900 w-48 py-3 px-4 rounded-xl border-e-[6px] border-e-teal-400 border-y border-s border-teal-200 text-xs shadow-md hover:shadow-lg hover:border-teal-300 transition-all' :
                                 node.type === 'chain-node' ? 'bg-purple-50 text-purple-900 w-44 py-3 px-4 rounded-lg border-2 border-purple-300 text-xs shadow-md hover:shadow-lg transition-all' :
                                 node.type === 'ps-problem' ? 'bg-red-600 text-white w-64 py-5 px-6 rounded-2xl border-4 border-red-300 text-sm shadow-xl shadow-red-200 z-20' :
                                 node.type === 'ps-solution' ? 'bg-white text-green-900 w-48 py-3 px-4 rounded-xl border-t-[6px] border-t-green-500 border-x border-b border-green-200 text-xs shadow-lg hover:shadow-xl hover:scale-105 transition-all' :
@@ -9582,7 +9582,7 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                           {!isChallengeActive && !isMapLocked && (
                               <button type="button" aria-label={(t('concept_map.tooltips.delete_node') || 'Delete concept') + ': ' + node.text}
                                   onClick={(e) => { e.stopPropagation(); deleteConceptNodeWithFocus(node.id); }}
-                                  className={`absolute -top-1 -right-1 min-w-6 min-h-6 bg-red-700 text-white rounded-full p-1 shadow-sm hover:bg-red-600 transition-colors z-20 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover:scale-110 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 ${node.type === 'flow-decision' ? '-rotate-45 -translate-y-2 translate-x-2' : ''}`}
+                                  className={`no-print print:hidden absolute -top-1 -end-1 min-w-6 min-h-6 bg-red-700 text-white rounded-full p-1 shadow-sm hover:bg-red-600 transition-colors motion-reduce:transition-none z-20 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover:scale-110 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 ${node.type === 'flow-decision' ? '-rotate-45 -translate-y-2 translate-x-2' : ''}`}
                                   title={t('concept_map.tooltips.delete_node')}
                               >
                                   <X size={12} />
@@ -9590,7 +9590,7 @@ const renderInteractiveMap = (deps) => { if (deps && typeof deps.t === 'function
                           )}
                       </div>
                   ))}
-                  <div className="absolute bottom-4 left-4 bg-white/80 backdrop-blur-sm px-3 py-1 rounded-full text-xs text-slate-600 pointer-events-none border border-slate-400 shadow-sm">
+                  <div className="no-print print:hidden absolute bottom-4 start-4 bg-white/80 backdrop-blur-sm px-3 py-1 rounded-full text-xs text-slate-600 pointer-events-none border border-slate-400 shadow-sm">
                       {isVenn
                           ? t('concept_map.overlay.venn_instructions_tap')
                           : (isChallengeActive ? t('concept_map.overlay.challenge_instructions') : t('concept_map.overlay.standard_instructions'))

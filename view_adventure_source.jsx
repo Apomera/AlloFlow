@@ -996,7 +996,7 @@ function AdventureFluencyPractice(props) {
     return m + ':' + (s < 10 ? '0' : '') + s;
   };
   return (
-    <div role="presentation" className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3" onMouseDown={(event) => { if (event.target === event.currentTarget && status !== 'recording' && status !== 'processing') closePractice(); }}>
+    <div role="presentation" className="no-print print:hidden fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-3" onMouseDown={(event) => { if (event.target === event.currentTarget && status !== 'recording' && status !== 'processing') closePractice(); }}>
       <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="adventure-fluency-title" aria-describedby="adventure-fluency-description" style={adventureVisualTokens(props.theme)} className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border-2 border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-ink)] p-5 shadow-2xl focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -3106,7 +3106,7 @@ function AdventureView(props) {
                       </ErrorBoundary>
                       )}
                       {showLedger && (
-                        <div role="presentation" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-200 motion-reduce:animate-none" onMouseDown={e => { if (e.target === e.currentTarget) handleSetShowLedgerToFalse(); }}>
+                        <div role="presentation" className="no-print print:hidden fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-200 motion-reduce:animate-none" onMouseDown={e => { if (e.target === e.currentTarget) handleSetShowLedgerToFalse(); }}>
                             <div ref={ledgerDialogRef} tabIndex={-1} className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 max-w-md w-full max-h-[calc(100vh-1rem)] overflow-y-auto relative border-4 border-indigo-200 transition-all animate-in zoom-in-95 motion-reduce:animate-none" role="dialog" aria-modal="true" aria-labelledby="adventure-ledger-title" aria-describedby="adventure-ledger-subtitle" onClick={e => e.stopPropagation()}>
                                 <button type="button" onClick={handleSetShowLedgerToFalse} data-av-sm-end="3" className="absolute top-2 end-2 sm:top-3 min-w-11 min-h-11 text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-full p-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2" aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
                                 <div className="flex flex-col items-center text-center mb-4">
@@ -3591,7 +3591,7 @@ function AdventureView(props) {
                                                         <Maximize size={14} aria-hidden="true" className="shrink-0" />{adventureSettingsText(t, 'full_illustration', 'Full illustration')}
                                                     </button>
                                                     {showFullIllustration && (
-                                                        <div data-adventure-illustration-lightbox role="presentation" className="fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-3 sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) closeFullIllustration(); }}>
+                                                        <div data-adventure-illustration-lightbox role="presentation" className="no-print print:hidden fixed inset-0 z-[260] flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-3 sm:p-6" onMouseDown={(event) => { if (event.target === event.currentTarget) closeFullIllustration(); }}>
                                                             <div role="dialog" aria-modal="true" aria-label={adventureSettingsText(t, 'full_illustration', 'Full illustration')} className="relative flex w-full items-center justify-center">
                                                                 <img src={adventureState.sceneImage || adventureState.sceneImagePreview} alt="" decoding="async" className="block h-auto w-[96vw] max-w-[1600px] max-h-[92vh] rounded-2xl object-contain shadow-2xl" />
                                                                 <button ref={fullIllustrationCloseRef} type="button" onClick={closeFullIllustration} aria-label={t('common.close') || 'Close'}
@@ -4337,7 +4337,7 @@ function AdventureView(props) {
                         stopPlayback={stopPlayback}
                     />
                     {selectedInventoryItem && (
-                        <div role="presentation" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-200 motion-reduce:animate-none" onMouseDown={e => { if (e.target === e.currentTarget) handleSetSelectedInventoryItemToNull(); }}>
+                        <div role="presentation" className="no-print print:hidden fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 animate-in fade-in duration-200 motion-reduce:animate-none" onMouseDown={e => { if (e.target === e.currentTarget) handleSetSelectedInventoryItemToNull(); }}>
                             <div ref={inventoryDialogRef} tabIndex={-1} className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 max-w-sm w-full max-h-[calc(100vh-1rem)] overflow-y-auto relative border-4 border-indigo-200 transition-all animate-in zoom-in-95 motion-reduce:animate-none" role="dialog" aria-modal="true" aria-labelledby="adventure-inventory-item-title" aria-describedby="adventure-inventory-item-description" onClick={e => e.stopPropagation()}>
                                 <button type="button" onClick={handleSetSelectedInventoryItemToNull} data-av-sm-end="3" className="absolute top-2 end-2 sm:top-3 min-w-11 min-h-11 text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-full p-2 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-700 focus-visible:ring-offset-2" aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
                                 <div className="flex flex-col items-center text-center">

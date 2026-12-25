@@ -7610,7 +7610,9 @@
       "move_right": "向右移动"
     },
     "home": "首页",
-    "more": "更多"
+    "more": "更多",
+    "focus_mode": "专注模式",
+    "focus": "专注"
   },
   "header": {
     "accessible": "无障碍",
@@ -7897,7 +7899,23 @@
     "voice_fast_model_preparing": "快速设备端语音正在准备中，只需片刻。",
     "voice_fast_model_saved": "快速设备端语音已保存在此设备上，将在开始朗读时启动。",
     "voice_fast_model_missing": "快速设备端语音（每个约 2.3–6.5 MB）在本地运行，可为其他语言节省 Gemini 配额。",
-    "voice_fast_model_get": "准备快速语音"
+    "voice_fast_model_get": "准备快速语音",
+    "quick_jump": "快速跳转",
+    "audio_cache_cleared": "已清理临时音频播放缓存。已保存的课程片段和已下载的语音均已保留。",
+    "audio_cache_already_clear": "当前没有活动的临时音频播放缓存。",
+    "audio_cache_ready": "就绪",
+    "audio_cache_saved": "已保存在设备上",
+    "audio_cache_not_downloaded": "未下载",
+    "audio_cache_title": "离线语音与已保存音频",
+    "audio_cache_lesson_clips": "已保存的课程片段",
+    "audio_cache_none": "暂无",
+    "audio_cache_fast_voice": "快速语音",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper 语音",
+    "audio_cache_saved_short": "已保存",
+    "audio_cache_whisper": "Whisper 输入",
+    "audio_cache_storage": "浏览器存储",
+    "audio_cache_clear_buffer": "清理临时播放缓存"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "你好！我是 AlloBot。你学习时，我会分享一些小提示。",
@@ -12784,7 +12802,8 @@
     "remediation_recent_cleared": "已清除最近结果。审核缓存、批量与页面进度以及导出的文件彼此独立。",
     "remediation_recent_clear_failed": "无法移除部分最近结果。请检查存储访问权限后重试。",
     "remediation_recent_deleted": "已从“最近工作”中移除此结果。",
-    "remediation_no_recovery_download": "“仅限此标签页”模式已开启，未下载恢复文件。请保持此标签页打开以重试。"
+    "remediation_no_recovery_download": "“仅限此标签页”模式已开启，未下载恢复文件。请保持此标签页打开以重试。",
+    "pop_up_blocked_downloaded": "弹窗被拦截 — 已下载 batch-remediation-dashboard.html，以便打开并打印。"
   },
   "wizard": {
     "title": "快速开始",
@@ -14874,7 +14893,12 @@
     "zoom_in": "放大",
     "zoom_out": "缩小",
     "blank_empty_hint": "先在上方添加主题标题，再选择“添加分区”来构建你的视觉组织图。",
-    "placeholder_main_title": "主题或组织图标题..."
+    "placeholder_main_title": "主题或组织图标题...",
+    "add_step": "添加步骤",
+    "flow_empty_hint": "从添加第一个步骤开始构建你的流程图。",
+    "remove_step": "移除步骤",
+    "remove_detail": "移除细节",
+    "add_detail": "添加细节"
   },
   "glossary": {
     "title": "词汇表",
@@ -17541,7 +17565,8 @@
       "remove_text_tooltip": "从此图片移除文字 / 标签",
       "refine_placeholder": "例如：让它更可爱",
       "remove_image_aria": "移除此项的图片：",
-      "upload_image_title": "从设备上传图片"
+      "upload_image_title": "从设备上传图片",
+      "read_error": "无法读取图片文件。"
     },
     "progression_label_default": "顺序排列",
     "order_by": "排序方式：",
@@ -21459,7 +21484,8 @@
     "student_online": "已连接：",
     "moved_earlier": "已提前",
     "moved_later": "已延后",
-    "resource_default": "资源"
+    "resource_default": "资源",
+    "group_fallback": "小组"
   },
   "roster": {
     "title": "班级花名册密钥",
@@ -23382,7 +23408,8 @@
     "offline_note_placeholder": "写下你的核心收获，并引用一处 [¶1] 细节...",
     "source_passage_aria": "课文原文段落",
     "teachback_panel_aria": "“讲给别人听”掌握度检验",
-    "teachback_placeholder": "用我自己的话说，之所以这样运作是因为..."
+    "teachback_placeholder": "用我自己的话说，之所以这样运作是因为...",
+    "teachback_input_label": "用你自己的话解释主要观点"
   },
   "learning_hub": {
     "title": "学习工具",
@@ -33151,7 +33178,35 @@
     "take_home_player_word_families_di_rime_cue": "关注结尾部分 -{rime}——同族词有相同的结尾音。",
     "take_home_player_word_families_di_sound_cue": "选择前先听每个单词的结尾音。",
     "take_home_player_word_scramble_slow": "慢速听",
-    "take_home_player_word_scramble_di_retry": "绿色方框位置正确。慢慢读出单词，放好剩下的字母。"
+    "take_home_player_word_scramble_di_retry": "绿色方框位置正确。慢慢读出单词，放好剩下的字母。",
+    "live_pace_region_aria": "实时课堂题目进度控制",
+    "live_pace_on": "教师同步节奏：开启",
+    "live_pace_start": "带领全班同步",
+    "live_pace_hint": "让所有已连接的学生停留在同一道单词发音题目上。",
+    "live_pace_prev_aria": "上一道同步题目",
+    "live_pace_select_aria": "将全班跳转至指定单词题目",
+    "live_pace_next_aria": "下一道同步题目",
+    "live_pace_answered": "人已作答",
+    "live_pace_synced": "已与班级同步",
+    "live_pace_release": "切换为自主节奏",
+    "live_pace_released": "已将班级切换为自主练习节奏。",
+    "live_pace_announced": "全班已切换至第 {n} / {total} 题",
+    "live_pace_reveal": "一起揭晓",
+    "live_pace_revealed": "已向全班揭晓",
+    "live_pace_revealed_short": "已揭晓",
+    "live_pace_revealed_announced": "已向全班揭晓答案：{word}",
+    "live_pace_hidden_announced": "已在学生屏幕上隐藏答案。",
+    "present_pace_on": "班级同步：开启",
+    "present_pace_start": "跟随黑板同步全班",
+    "student_paced_waiting": "做得很好！请等待老师展示下一题…",
+    "student_paced_following": "正在跟随老师 · 第 {n} / {total} 题",
+    "student_paced_following_short": "正在跟随老师",
+    "student_paced_moved": "老师已切换至 {activity} 的第 {n} / {total} 题",
+    "student_paced_moved_short": "老师已切换至下一题",
+    "student_paced_check_together": "一起核对",
+    "student_paced_check_together_aria": "与老师一起核对答案",
+    "student_paced_revealed_sr": "老师揭晓了答案：{word}",
+    "student_paced_revealed_sr_short": "老师已揭晓答案，供大家一起核对。"
   },
   "escape_room": {
     "save_config": "保存配置",
@@ -35029,6 +35084,9 @@
     },
     "narration": {
       "tool_voice_title": "此工具默认朗读——点击可关闭语音旁白"
+    },
+    "timeline": {
+      "blurb": "粘贴一段阅读材料——历史讲义、人物传记、科学发现的故事——AI 会找出其中带日期的事件，并排成一条可滚动、可逐步浏览的互动时间轴。非常适合把密集的文字变成清晰的顺序。"
     }
   },
   "behavior_lens": {
@@ -45430,7 +45488,7 @@
     "warnings_delivery_and_updates_1tlwvof": "警告、交付与更新",
     "weight_in_final_evaluation_1uba7pk": "在最终评估中的权重： ",
     "weight_in_final_evaluation_c37rky": "在最终评估中的权重",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "本学年我引以为豪的成果…我希望与评级一并呈现的背景说明…",
     "what_the_documentation_shows_5puljg": "文档记录所呈现的情况",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "哪些做法有效？有何证据支持？您会作何调整？",
@@ -46931,7 +46989,27 @@
     "clear_student_signal": "清除 {name} 发出的信号",
     "session_count": "课堂学生人数：{count}",
     "synced_seconds": "上次同步：{count} 秒前",
-    "synced_minutes": "上次同步：{count} 分钟前"
+    "synced_minutes": "上次同步：{count} 分钟前",
+    "code_copied": "已复制课堂代码：",
+    "copy_code_aria": "复制课堂代码",
+    "copy_code_title": "在不关闭实时课堂仪表板的情况下复制课堂代码",
+    "connection_qr": "连接与 QR",
+    "resume_screens_title": "恢复学生屏幕",
+    "eyes_up_title": "暂停学生屏幕并显示“抬头看黑板”提示",
+    "unlock_room_title": "允许新学生加入",
+    "lock_room_title": "锁定教室以阻止新学生加入",
+    "room_locked": "已锁定",
+    "lock_room": "锁定教室",
+    "hand_chime_on_title": "学生举手时播放轻柔提示音",
+    "hand_chime_off_title": "开启学生举手时的轻柔提示音",
+    "hand_chime": "举手提示音",
+    "forget_student_title": "从名单中移除已断开连接的学生",
+    "remove_student_title": "将学生移出本次实时课堂",
+    "forget_student": "忘记",
+    "remove_student": "移除",
+    "ws_paced_active": "单词发音教师同步",
+    "item_label": "题目",
+    "open_word_sounds": "打开单词发音"
   },
   "live_lesson": {
     "activity_pulse": "活动脉搏",
@@ -47084,7 +47162,16 @@
       "send_needs_time": "发送给需要时间的学生（{count}）",
       "groups_active_summary": "{count} 个小组活跃中",
       "saved_presets_count": "{count} 个已保存预设"
-    }
+    },
+    "debrief_saved_html": "已保存保护隐私的课堂总结 HTML。",
+    "debrief_save_failed": "无法保存课堂总结 HTML。",
+    "debrief_copied": "已复制保护隐私的课堂总结摘要。",
+    "debrief_copy_failed": "无法复制课堂总结摘要。",
+    "spoken_walkthrough": "语音导览预览（仅自己可见）",
+    "save_debrief_html_aria": "保存保护隐私的课堂总结 HTML",
+    "save_debrief_html": "📄 保存总结 HTML",
+    "copy_debrief_aria": "复制保护隐私的课堂总结摘要",
+    "copy_debrief": "📋 复制总结"
   },
   "live_signals": {
     "button": "✋ 发信号",
@@ -47227,7 +47314,9 @@
     "results": "结果",
     "run": "运行平台检查",
     "storage_probe": "测试设备存储",
-    "storage_probe_hint": "“测试设备存储”仅检测此浏览器能否保存数据。若要查看、恢复或清除已保存的资源包，请使用上方的本地存储与下载。"
+    "storage_probe_hint": "“测试设备存储”仅检测此浏览器能否保存数据。若要查看、恢复或清除已保存的资源包，请使用上方的本地存储与下载。",
+    "copied": "已复制",
+    "copy_failed": "复制失败"
   },
   "ptour": {
     "altformats_text": "同一份无障碍内容，提供盲文就绪文本、电子阅读器适用的 ePub、纯文本与 Markdown。\n**为什么重要：** 无障碍并非单一格式——低视力学生可能需要 ePub 的自适应重排文字，而学区盲文转写人员则需要盲文就绪文件作为起点。导览到此结束——随时可点击 ? 按钮查看各按钮帮助。",
@@ -48660,7 +48749,11 @@
     "admin_autofill": "管理员令牌（复制脚本时自动填入，也可以粘贴现有令牌）",
     "update_setup_notice": "请更新到 v{version}，以简化管理员设置并修复安全和隐私问题。现有令牌、Drive 文件和课堂数据都会保留。请继续使用原部署 URL。",
     "live_retry": "无法加载实时收件箱。正在自动重试。",
-    "pack_shared": "老师分享了 {count} 项资源——请在你的课程包中查看。"
+    "pack_shared": "老师分享了 {count} 项资源——请在你的课程包中查看。",
+    "forget_student_title": "从名单中移除",
+    "remove_student_title": "从实时课堂中移除",
+    "forget_student": "忘记",
+    "remove_student": "移除"
   },
   "standards_finder": {
     "ambiguous_framework": "存在多个精确匹配。请选择所需的标准框架。",

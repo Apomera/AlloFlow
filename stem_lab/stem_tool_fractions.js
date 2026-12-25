@@ -3283,9 +3283,17 @@ window.StemLab = window.StemLab || {
       if (!c2) { cvEl._efDone = false; return; }
       var W = cvEl.offsetWidth || 600;
       var H = cvEl.offsetHeight || 180;
-      cvEl.width = W * 2; cvEl.height = H * 2;
-      if (typeof c2.setTransform === 'function') c2.setTransform(2, 0, 0, 2, 0, 0);
-      else if (typeof c2.scale === 'function') c2.scale(2, 2);
+      function syncEfHiDpi() {
+        W = Math.max(1, cvEl.offsetWidth || 600);
+        H = Math.max(1, cvEl.offsetHeight || 180);
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+        cvEl.width = Math.round(W * dpr);
+        cvEl.height = Math.round(H * dpr);
+        if (cvEl.setAttribute) cvEl.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        else if (typeof c2.scale === 'function') c2.scale(dpr, dpr);
+      }
+      syncEfHiDpi();
       var ro = null;
       var unsubTheme = null;
       var efRaf = null;
@@ -3542,10 +3550,7 @@ window.StemLab = window.StemLab || {
       if (typeof ResizeObserver === 'function') {
         ro = new ResizeObserver(function() {
           if (!cvEl.isConnected) { cleanupEf(); return; }
-          W = cvEl.offsetWidth || 600; H = cvEl.offsetHeight || 180;
-          cvEl.width = W * 2; cvEl.height = H * 2;
-          if (typeof c2.setTransform === 'function') c2.setTransform(2, 0, 0, 2, 0, 0);
-          else if (typeof c2.scale === 'function') c2.scale(2, 2);
+          syncEfHiDpi();
           startEf();
         });
         cvEl._efRO = ro;
@@ -6517,7 +6522,7 @@ window.StemLab = window.StemLab || {
                 tr('stem.fractions.sb_lab_sub', 'Compare two positive fractions a/b < c/d, form their mediant (a+c)/(b+d), verify the Farey determinant bc − ad, and contrast with naive fraction addition.')),
           h('span', {
             style: {
-              padding: '4px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 800,
+              padding: '4px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 800,
               background: res.isFareyNeighbor ? _labTheme.okBg : _labTheme.panelBg,
               color: res.isFareyNeighbor ? _labTheme.okText : _labTheme.muted,
               border: '1px solid ' + (res.isFareyNeighbor ? _labTheme.okBorder : _labTheme.border)
@@ -6568,7 +6573,7 @@ window.StemLab = window.StemLab || {
             { id: 'sb-d', k: 'sbD', val: sbD, min: 1, max: 12, label: tr('stem.fractions.sb_slider_d', 'Right denominator d'), vt: __alloAriaFill(tr('stem.fractions.sb_vt_d', 'Right denominator d equals {v}, right fraction {c} over {d}'), { v: sbD, c: sbC, d: sbD }) }
           ].map(function(sl) {
             return h('div', { key: sl.id, style: { background: _labTheme.panelBg, border: '1px solid ' + _labTheme.border, borderRadius: '10px', padding: '8px' } },
-              h('label', { htmlFor: sl.id, style: { display: 'block', fontSize: '11px', fontWeight: 800, color: _labTheme.text } }, sl.label + ': ' + sl.val),
+              h('label', { htmlFor: sl.id, style: { display: 'block', fontSize: '0.75rem', fontWeight: 800, color: _labTheme.text } }, sl.label + ': ' + sl.val),
               h('input', {
                 id: sl.id, type: 'range', min: String(sl.min), max: String(sl.max), step: '1', value: sl.val,
                 'aria-label': sl.label,
@@ -6672,7 +6677,7 @@ window.StemLab = window.StemLab || {
                   'data-frac-lab-btn': act ? 'active' : 'idle',
                   onClick: function() { sfxClick(); upd({ sbCaseIdx: idx }); },
                   style: {
-                    padding: '4px 9px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
+                    padding: '4px 9px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
                     background: act ? _labTheme.btnActiveBg : _labTheme.btnBg,
                     color: act ? _labTheme.btnActiveText : _labTheme.btnText,
                     border: '1px solid ' + _labTheme.border
@@ -6819,7 +6824,7 @@ window.StemLab = window.StemLab || {
                 tr('stem.fractions.dp_lab_sub', 'Reduce n/d by gcd(n,d), factor the reduced denominator d′ = 2ᵃ·5ᵇ·m, and trace the exact terminating length max(a,b) or multiplicative order ord_m(10) remainder cycle.')),
           h('span', {
             style: {
-              padding: '4px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 800,
+              padding: '4px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 800,
               background: res.terminates ? _labTheme.okBg : _labTheme.warnBg,
               color: res.terminates ? _labTheme.okText : _labTheme.warnText,
               border: '1px solid ' + (res.terminates ? _labTheme.okBorder : _labTheme.warnBorder)
@@ -6854,7 +6859,7 @@ window.StemLab = window.StemLab || {
         // 2 sliders with aria-valuetext
         h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
           h('div', { style: { background: _labTheme.panelBg, border: '1px solid ' + _labTheme.border, borderRadius: '10px', padding: '8px' } },
-            h('label', { htmlFor: 'dp-n', style: { display: 'block', fontSize: '11px', fontWeight: 800, color: _labTheme.text } },
+            h('label', { htmlFor: 'dp-n', style: { display: 'block', fontSize: '0.75rem', fontWeight: 800, color: _labTheme.text } },
               tr('stem.fractions.dp_slider_n', 'Numerator n') + ': ' + dpN),
             h('input', {
               id: 'dp-n', type: 'range', min: '1', max: '40', step: '1', value: dpN,
@@ -6865,7 +6870,7 @@ window.StemLab = window.StemLab || {
             })
           ),
           h('div', { style: { background: _labTheme.panelBg, border: '1px solid ' + _labTheme.border, borderRadius: '10px', padding: '8px' } },
-            h('label', { htmlFor: 'dp-d', style: { display: 'block', fontSize: '11px', fontWeight: 800, color: _labTheme.text } },
+            h('label', { htmlFor: 'dp-d', style: { display: 'block', fontSize: '0.75rem', fontWeight: 800, color: _labTheme.text } },
               tr('stem.fractions.dp_slider_d', 'Denominator d') + ': ' + dpD),
             h('input', {
               id: 'dp-d', type: 'range', min: '2', max: '40', step: '1', value: dpD,
@@ -6972,7 +6977,7 @@ window.StemLab = window.StemLab || {
                   'data-frac-lab-btn': act ? 'active' : 'idle',
                   onClick: function() { sfxClick(); upd({ dpCaseIdx: idx }); },
                   style: {
-                    padding: '4px 9px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
+                    padding: '4px 9px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
                     background: act ? _labTheme.btnActiveBg : _labTheme.btnBg,
                     color: act ? _labTheme.btnActiveText : _labTheme.btnText,
                     border: '1px solid ' + _labTheme.border
@@ -7083,7 +7088,7 @@ window.StemLab = window.StemLab || {
           h('summary', { style: { cursor: 'pointer', fontSize: '14px', fontWeight: 900, color: _labTheme.text, listStylePosition: 'inside' } },
             h('span', { id: 'frac-offline-coach-title-' + slotId }, tr('stem.fractions.offline_coach_title', 'Deterministic Offline Fractions Coach')),
             ' ',
-            h('span', { style: { fontSize: '11px', fontWeight: 700, color: _labTheme.muted, marginLeft: 6 } },
+            h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: _labTheme.muted, marginLeft: 6 } },
               'Active: ' + coachData.num1 + '/' + coachData.den1 + ' ' + coachData.opSymbol + ' ' + coachData.num2 + '/' + coachData.den2)),
           h('div', { className: 'space-y-3 mt-3' },
         h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': tr('stem.fractions.offline_coach_topics_aria', 'Offline fractions coach quick topics') },
@@ -7099,7 +7104,7 @@ window.StemLab = window.StemLab || {
               'data-frac-lab-btn': 'idle',
               onClick: function() { sfxClick(); upd({ coachQuestion: tp.q }); },
               style: {
-                padding: '5px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
+                padding: '5px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', minHeight: '32px',
                 background: _labTheme.btnBg, color: _labTheme.btnText, border: '1px solid ' + _labTheme.border
               }
             }, tp.label);
@@ -9079,12 +9084,29 @@ window.StemLab = window.StemLab || {
             var c2 = cv.getContext('2d');
             if (!c2) return;
             var W = cv.offsetWidth || 600, H = cv.offsetHeight || 96;
-            cv.width = W * 2; cv.height = H * 2;
-            if (typeof c2.setTransform === 'function') c2.setTransform(2, 0, 0, 2, 0, 0);
-            else if (typeof c2.scale === 'function') c2.scale(2, 2);
+            function syncPrHiDpi() {
+              W = Math.max(1, cv.offsetWidth || 600);
+              H = Math.max(1, cv.offsetHeight || 96);
+              var prDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+              var bw = Math.round(W * prDpr), bh = Math.round(H * prDpr);
+              if (cv.width !== bw) cv.width = bw;
+              if (cv.height !== bh) cv.height = bh;
+              if (cv.setAttribute) cv.setAttribute('data-hidpi-dpr', String(prDpr));
+              if (typeof c2.setTransform === 'function') c2.setTransform(prDpr, 0, 0, prDpr, 0, 0);
+              else if (typeof c2.scale === 'function') c2.scale(prDpr, prDpr);
+            }
+            syncPrHiDpi();
+            if (typeof ResizeObserver === 'function' && !cv._prRO) {
+              var prRo = new ResizeObserver(function() {
+                if (!cv.isConnected) { try { prRo.disconnect(); } catch (e) {} cv._prRO = null; return; }
+                syncPrHiDpi();
+              });
+              cv._prRO = prRo;
+              prRo.observe(cv);
+            }
             cv._prActive = null; cv._prStart = performance.now(); cv._prMissed = null; cv._prWarned = null;
             function frame(now) {
-              if (!cv.isConnected) { cancelAnimationFrame(cv._prAnim); cv._prAnim = 0; return; }
+              if (!cv.isConnected) { cancelAnimationFrame(cv._prAnim); cv._prAnim = 0; if (cv._prRO) { try { cv._prRO.disconnect(); } catch (e) {} cv._prRO = null; } return; }
               var L = window._prLive || {};
               W = cv.offsetWidth || W; H = cv.offsetHeight || H;
               var hc = !!(typeof document !== 'undefined' && document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('theme-contrast'));

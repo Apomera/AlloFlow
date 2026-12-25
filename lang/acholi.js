@@ -3651,7 +3651,35 @@
     "collapse_header_controls": "Ban jami tic wi pot me gwoko kabedo skrin",
     "header_controls_show": "Jami tic & kony",
     "header_controls_hide": "Kan jami tic",
-    "adaptive_summary_pill": "Kony kene · {count} ma cok"
+    "adaptive_summary_pill": "Kony kene · {count} ma cok",
+    "live_pace_region_aria": "Rwom pa jemi i pwony ma tye ka timme",
+    "live_pace_on": "Rwom pa lapwony: OYE",
+    "live_pace_start": "Wot kacel ki kilaci",
+    "live_pace_hint": "Gwok lutino kwan ducu ma gikubbe i gin acel i Dwon Nyig Lok.",
+    "live_pace_prev_aria": "Gin mukwongo i rwom",
+    "live_pace_select_aria": "Kal kilaci i gin me nyig lok",
+    "live_pace_next_aria": "Gin malubo i rwom",
+    "live_pace_answered": "ogamo",
+    "live_pace_synced": "Orwatte ki kilaci",
+    "live_pace_release": "Gony me pwonye kene",
+    "live_pace_released": "Kilaci kigonyo me pwonye ki rwomgi kengi.",
+    "live_pace_announced": "Kilaci okobe i gin {n} ki i {total}",
+    "live_pace_reveal": "Nyut kacel",
+    "live_pace_revealed": "Kinyuto bot kilaci",
+    "live_pace_revealed_short": "Kinyuto",
+    "live_pace_revealed_announced": "Lagam kinyuto bot kilaci: {word}",
+    "live_pace_hidden_announced": "Lagam kikanne ki i lanyut pa lutino kwan.",
+    "present_pace_on": "Woto ki kilaci: OYE",
+    "present_pace_start": "Wot ki kilaci ki bao",
+    "student_paced_waiting": "Itimo maber! Ka kuro lapwony me nyuto gin malubo…",
+    "student_paced_following": "Ka lubo lapwonyi · Gin {n} ki i {total}",
+    "student_paced_following_short": "Ka lubo lapwonyi",
+    "student_paced_moved": "Lapwony okobo i gin {n} ki i {total} i {activity}",
+    "student_paced_moved_short": "Lapwony okobo i gin malubo",
+    "student_paced_check_together": "Ngi kacel",
+    "student_paced_check_together_aria": "Ngi lagam kacel ki lapwonyi",
+    "student_paced_revealed_sr": "Lapwony onyuto lagam: {word}",
+    "student_paced_revealed_sr_short": "Lapwony onyuto lagam me ngiyo kacel."
   },
   "common": {
     "enter_value": "Donyo value",
@@ -4441,7 +4469,9 @@
     "simplified_reader_load_failed": "Lakwan coc ma kiyubo pe oyabe.",
     "video_transcript": "Coc Lok Vidiyo",
     "home": "Gaŋ",
-    "more": "Mukene"
+    "more": "Mukene",
+    "focus_mode": "Kit me keto cwiny",
+    "focus": "Ket cwiny"
   },
   "meta": {
     "engagement_ideas": "Tam me Kelo Mit",
@@ -5753,7 +5783,8 @@
     "remediation_recent_cleared": "Recent results cleared. Audit caches, batch and page progress, and exported files are separate.",
     "remediation_recent_clear_failed": "Some recent results could not be removed. Check storage access and try again.",
     "remediation_recent_deleted": "Removed this result from Recent work.",
-    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry."
+    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry.",
+    "pop_up_blocked_downloaded": "Kigengo pop-up — kiwoto batch-remediation-dashboard.html wek iyab ci igo."
   },
   "large_file": {
     "modal_title": "Import Large Audio buk",
@@ -6097,7 +6128,23 @@
     "voice_diagnostics_copy_failed": "Pe otwero loko ŋiyo bal.",
     "voice_diagnostics_copy": "Lok ŋiyo bal",
     "personal_ai_available": "AI piri keni tye",
-    "ai_tools_off": "Jami tic AI kijuko"
+    "ai_tools_off": "Jami tic AI kijuko",
+    "quick_jump": "Kal oyot",
+    "audio_cache_cleared": "Kaka gwoko dwon pi kare manok kijwayo woko. But dwon pwony ma kigwoko ki dwon ma kigolo pud gitye.",
+    "audio_cache_already_clear": "Peke kaka gwoko dwon pi kare manok ma tye ka tic kombeddi.",
+    "audio_cache_ready": "Oyubbe",
+    "audio_cache_saved": "Kigwoko i macin",
+    "audio_cache_not_downloaded": "Pe kigolo",
+    "audio_cache_title": "Dwon ma pe mito intanet ki dwon ma kigwoko",
+    "audio_cache_lesson_clips": "But dwon pwony ma kigwoko",
+    "audio_cache_none": "Pud peke",
+    "audio_cache_fast_voice": "Dwon ma oyot",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Dwon Piper",
+    "audio_cache_saved_short": "kigwoko",
+    "audio_cache_whisper": "Gwoko dwon Whisper",
+    "audio_cache_storage": "Kaka gwoko jami i lanyut intanet",
+    "audio_cache_clear_buffer": "Jwa kaka gwoko dwon pi kare manok"
   },
   "translate": {
     "target_label": "Gony i leb",
@@ -12242,7 +12289,12 @@
     "live_need_two_sections_four_cards": "Med kad i bute aryo, ki kad tic aŋwen ducu, ma peya icako tic pa litino kwan.",
     "live_open_and_save": "Yab ci igwok yub cal ma peya icako tic pa litino kwanne.",
     "live_open_diagram_reflection": "Yab cal ma otum ma peya icako tam matutte.",
-    "live_unsupported": "Tic yub cal ma pe kicwako."
+    "live_unsupported": "Tic yub cal ma pe kicwako.",
+    "add_step": "Med rwom",
+    "flow_empty_hint": "Cak yubo cal me mol pa lok kun imedo rwom mukwongo.",
+    "remove_step": "Kwany rwom",
+    "remove_detail": "Kwany lok ma iye",
+    "add_detail": "Med lok ma iye"
   },
   "visuals": {
     "title": "Cal me pwony",
@@ -13295,7 +13347,8 @@
       "remove_text_tooltip": "Remove text/labels from this image",
       "refine_placeholder": "calo, wek obed mamwonya makato",
       "remove_image_aria": "Kwany cal pi",
-      "upload_image_title": "Ket cal malo ki i kompiuta"
+      "upload_image_title": "Ket cal malo ki i kompiuta",
+      "read_error": "Pe otwero kwano waraga me cal."
     },
     "progression_label_default": "Rwom ma Lubbe",
     "order_by": "Pang lubo:",
@@ -20958,7 +21011,8 @@
     "resource_default": "Gin kony",
     "assign_student_group_aria": "Mi gurup pi",
     "student_offline": "Okere woko:",
-    "student_online": "Okubbe:"
+    "student_online": "Okubbe:",
+    "group_fallback": "Dul"
   },
   "roster": {
     "title": "kilas Roster Key",
@@ -24494,7 +24548,8 @@
     "offline_note_placeholder": "Co gin mapire tek ma inongo dok icim lok [¶1]...",
     "source_passage_aria": "But coc acakki me pwony",
     "teachback_panel_aria": "Lok cen me ngiyo ŋec",
-    "teachback_placeholder": "I leb mera keni, man tiyo pien..."
+    "teachback_placeholder": "I leb mera keni, man tiyo pien...",
+    "teachback_input_label": "Ler tam madit ki i nyig lokki keni"
   },
   "hints": {
     "title": "Tam Kony & Tam Mabeco",
@@ -25555,6 +25610,9 @@
       "hint": "Win: click or tap text in a tool to hear it. Alt+R reads the selection or the focused item. Press Alt+R again or Esc to stop.",
       "no_voice": "No voice for this language on this device",
       "sr_note": "Using a screen reader? Leave Listen off."
+    },
+    "timeline": {
+      "blurb": "Mwon coc me kwan — karatac me tekwaro, kwo pa dano, onyo lok me nong ngec me science — ci AI biyenyo jami ma otime ma tye ki nino dwe ci bicano gi macalo kore me kare ma itwero wot iye acel acel. Ber adada me loko coc ma tek odok yo maleng."
     }
   },
   "glossary_health": {
@@ -38602,7 +38660,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Cik, oo pa kwena, ki roco",
     "weight_in_final_evaluation_1uba7pk": "Pek i ngiyo me agikki: ",
     "weight_in_final_evaluation_c37rky": "Pek i ngiyo me agikki",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "Ngo ma abedo ki awaka i kome i mwaka man… ngec ma amito i nget pimo mamega…",
     "what_the_documentation_shows_5puljg": "Ngo ma coyo lok nyuto",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "Ngo ma otiyo, lanyut mene ma cwako meno, dok ngo ma ibibedo ki miti me loko?",
@@ -40103,7 +40161,27 @@
     "clear_student_signal": "Jwa alama ma oa ki bot {name}",
     "session_count": "Lutino kwan ma tye i kwan man: {count}",
     "synced_seconds": "Ribo ngec me agiki obedo cekend {count} mukato",
-    "synced_minutes": "Ribo ngec me agiki obedo dakika {count} mukato"
+    "synced_minutes": "Ribo ngec me agiki obedo dakika {count} mukato",
+    "code_copied": "Namba pwony kimako:",
+    "copy_code_aria": "Mak namba pwony",
+    "copy_code_title": "Mak namba pwony labongo cego Bao ma Kombeddi",
+    "connection_qr": "Kubbe ki QR",
+    "resume_screens_title": "Cak doki lanyut pa lutino kwan",
+    "eyes_up_title": "Juk lanyut pa lutino kwan pi kare manok ki lok \"Nen Malo\"",
+    "unlock_room_title": "Ye lutino kwan manyen me donyo",
+    "lock_room_title": "Lor ot wek lutino kwan manyen pe gudony",
+    "room_locked": "Kiloro",
+    "lock_room": "Lor ot",
+    "hand_chime_on_title": "Dwan olaŋ ma yom kok ka latin kwan otingo cinge",
+    "hand_chime_off_title": "Yab dwan olaŋ ma yom ka latin kwan otingo cinge",
+    "hand_chime": "Olaŋ me tingo cing",
+    "forget_student_title": "Wil wii ki latin kwan ma pe dong okubbe ki i nyig nying",
+    "remove_student_title": "Kwany latin kwan ki i pwony ma tye ka timme",
+    "forget_student": "Wil wii",
+    "remove_student": "Kwany",
+    "ws_paced_active": "Dwon Nyig Lok Rwom pa Lapwony",
+    "item_label": "Gin",
+    "open_word_sounds": "Yab Dwon Nyig Lok"
   },
   "live_lesson": {
     "activity_pulse": "Kit ma tic tye kawot kwede",
@@ -40256,7 +40334,16 @@
       "send_needs_time": "Cwal bot lutino kwan ma mito kare ({count})",
       "groups_active_summary": "Gurup {count} tye ka tic",
       "saved_presets_count": "Yub ma kigwoko {count}"
-    }
+    },
+    "debrief_saved_html": "Cike me ngiyo kilaci ma gwoko mung kigwoko i HTML.",
+    "debrief_save_failed": "Pe otwero gwoko cike me ngiyo kilaci i HTML.",
+    "debrief_copied": "Cike me ngiyo kilaci ma gwoko mung kimako.",
+    "debrief_copy_failed": "Pe otwero mako cike me ngiyo kilaci.",
+    "spoken_walkthrough": "Neno mukwongo me lero ki dwon (Mung)",
+    "save_debrief_html_aria": "Gwok cike me ngiyo kilaci ma gwoko mung i HTML",
+    "save_debrief_html": "📄 Gwok Cike HTML",
+    "copy_debrief_aria": "Mak cike me ngiyo kilaci ma gwoko mung",
+    "copy_debrief": "📋 Mak Cike"
   },
   "live_signals": {
     "button": "✋ Alama",
@@ -40399,7 +40486,9 @@
     "results": "Adwogi",
     "run": "Ring ngiyo kabedo tic",
     "storage_probe": "Tem kabedo gwok me nyonyo",
-    "storage_probe_hint": "Tem kabedo gwok me nyonyo ngiyo keken ka brauza man twero gwoko ngec. Me neno, dwoko cen, onyo jwayo dul jami pwony ma igwoko, tii ki Kabedo gwok me kany ki jami gamo piny malo."
+    "storage_probe_hint": "Tem kabedo gwok me nyonyo ngiyo keken ka brauza man twero gwoko ngec. Me neno, dwoko cen, onyo jwayo dul jami pwony ma igwoko, tii ki Kabedo gwok me kany ki jami gamo piny malo.",
+    "copied": "Kicob",
+    "copy_failed": "Cobo pe olare"
   },
   "ptour": {
     "altformats_text": "Jami acel ma yot me donyo calo coc ma atera pi braille, ePub pi lakwan buk kompiuta, coc twolo, ki Markdown.\n**Pingo pire tek:** yot pa donyo pe obedo kit fail acel — latin kwan ma neno manok twero mito coc me ePub ma yubbe, ka lacoo braille pa distrik mito fail ma atera pi braille calo kama icako iye. Meno aye wot — baton ? miyo kony pi baton acel acel ka mo keken.",
@@ -41832,7 +41921,11 @@
     "owner_admin_token_placeholder": "Token me Admin ki i Apps Script properties",
     "owner_token_setup": "Cob admin ki i Project Settings > Script properties i kabedo me Admin token piny. Gwok i mung. Penye me web pi lwak pe twero yubo token.",
     "update_v30_fixes": "Lok i v33 pi yubo gwok ki mung: royo donnyo matek loyo, coyo nying ki kwan ma kirucu i ninone me kwanyo, ki lagwan pot karatac ma kwero adres me netwok me mung. Token ma tye, fail me Drive ki data me kilaci ducu kigwoko. Gwok URL acel me tic:",
-    "pack_shared": "Lapwonyi onywako jami {count} — rot gi i pakit meri."
+    "pack_shared": "Lapwonyi onywako jami {count} — rot gi i pakit meri.",
+    "forget_student_title": "Wil wii ki i nyig nying lutino kwan",
+    "remove_student_title": "Kwany ki i pwony ma tye ka timme",
+    "forget_student": "Wil wii",
+    "remove_student": "Kwany"
   },
   "standards_finder": {
     "ambiguous_framework": "Rwatte kikome mapol. Yer yub ma kicimo.",
@@ -59113,7 +59206,7 @@
       "text_settings": "Ter me coc",
       "translate": "Loko leb",
       "timer": "Lagwok cawa me kwan",
-      "notebook": "Kitabu me coc",
+      "notebook": "Buk me coc",
       "directions": "Cik me tic ma kimiyo",
       "source_gen": "Layub jami me kwan",
       "export": "Goo onyo gol woko",
@@ -59173,8 +59266,8 @@
       "close_timer": "Ceg lagwok cawa",
       "list_entries": "Ryed coc ma tye iye",
       "open_entry_1": "Yab coc namba 1",
-      "describe_notebook": "Tit lok i kom kitabu me coc",
-      "close_notebook": "Ceg kitabu me coc",
+      "describe_notebook": "Tit lok i kom buk me coc",
+      "close_notebook": "Ceg buk me coc",
       "read_directions": "Kwan cik me tic",
       "auto_draft_goals": "Yub me acel jami ma imito oo iye kene",
       "save_directions": "Gwok cik me tic",
@@ -59246,7 +59339,7 @@
       "open_text_settings": "Yab ter me coc",
       "open_voice_settings": "Yab ter me dwon",
       "command_study_timer": "Yab lagwok cawa me kwan",
-      "command_open_my_notebook": "Yab kitabu na me coc",
+      "command_open_my_notebook": "Yab buk na me coc",
       "open_recent_messages": "Yab kwena manyen",
       "open_my_xp": "Yab XP na",
       "about_alloflow": "Lok i kom AlloFlow",

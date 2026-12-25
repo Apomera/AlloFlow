@@ -1448,6 +1448,546 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
     return (isDark ? ET_DARK_INK : ET_LIGHT_INK)[key] || hex;
   }
 
+  // ══════════════════════════════════════════════════════════
+  // SABINE ROOM ACOUSTICS, ECHO TIME-OF-FLIGHT & DOPPLER PURE ENGINE + HIDPI CANVAS
+  // Exact Sabine RT60 = 0.161 * V / (S * alpha), c(T) = 331.3 + 0.606 * T,
+  // two-way echo delay 2d / c, inverse-square two-way return attenuation -40 log10(d) dB,
+  // and two-way echo Doppler shift f_echo = f0 * (c + v) / (c - v).
+  // ══════════════════════════════════════════════════════════
+  var ECHO_ACOUSTIC_PRESETS = [
+    { id: 'draped_studio', label: 'Draped Studio', roomVolM3: 110, surfaceAreaM2: 145, avgAbsorption: 0.62, targetDistM: 4, tempC: 20, relativeSpeedMs: 0 },
+    { id: 'classroom', label: 'Classroom', roomVolM3: 210, surfaceAreaM2: 220, avgAbsorption: 0.22, targetDistM: 8, tempC: 20, relativeSpeedMs: 0 },
+    { id: 'gymnasium', label: 'Gymnasium', roomVolM3: 2400, surfaceAreaM2: 1180, avgAbsorption: 0.12, targetDistM: 18, tempC: 18, relativeSpeedMs: 5 },
+    { id: 'cathedral', label: 'Stone Hall', roomVolM3: 9000, surfaceAreaM2: 3100, avgAbsorption: 0.06, targetDistM: 28, tempC: 15, relativeSpeedMs: -4 }
+  ];
+
+  function _echoClamp(v, lo, hi, fallback) {
+    var n = Number(v);
+    if (!isFinite(n)) return fallback;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function computeRoomAcousticsAndEcho(opts) {
+    opts = opts && typeof opts === 'object' ? opts : {};
+    var roomVolM3 = _echoClamp(opts.roomVolM3, 5, 50000, 210);
+    var surfaceAreaM2 = _echoClamp(opts.surfaceAreaM2, 15, 15000, 220);
+    var avgAbsorption = _echoClamp(opts.avgAbsorption, 0.01, 0.99, 0.22);
+    var targetDistM = _echoClamp(opts.targetDistM, 0.25, 200, 8);
+    var tempC = _echoClamp(opts.tempC, -30, 50, 20);
+    var relativeSpeedMs = _echoClamp(opts.relativeSpeedMs, -50, 50, 0);
+    var sourceFreqHz = _echoClamp(opts.sourceFreqHz, 200, 100000, 3000);
+
+    // Exact temperature-dependent speed of sound in dry air (m/s)
+    var speedOfSoundMs = 331.3 + 0.606 * tempC;
+    // Exact Sabine reverberation time RT60 = 0.161 * V / (S * alpha)
+    var totalAbsorptionSabins = surfaceAreaM2 * avgAbsorption;
+    var rt60S = (0.161 * roomVolM3) / totalAbsorptionSabins;
+    var eyringRt60S = (0.161 * roomVolM3) / (-surfaceAreaM2 * Math.log(Math.max(1e-6, 1 - avgAbsorption)));
+    var decayRateDbPerS = 60 / rt60S;
+
+    // Two-way echo round-trip delay: t = 2d / c
+    var echoDelayS = (2 * targetDistM) / speedOfSoundMs;
+    var echoDelayMs = echoDelayS * 1000;
+    var isFused = echoDelayMs < 5;
+    var isDistinctEcho = echoDelayMs >= 15;
+
+    // Inverse-square two-way point-target echo attenuation relative to 1 m: -40 * log10(d) dB
+    var returnAttenDb = -40 * Math.log10(targetDistM);
+    var planeWallTwoWayAttenDb = -20 * Math.log10(Math.max(1e-6, 2 * targetDistM));
+    var surfaceReflectionDb = 10 * Math.log10(Math.max(1e-6, 1 - avgAbsorption));
+
+    // Exact two-way acoustic echo Doppler shift (positive relativeSpeedMs = approaching)
+    var dopplerRatio = (speedOfSoundMs + relativeSpeedMs) / Math.max(1, speedOfSoundMs - relativeSpeedMs);
+    var echoFreqHz = sourceFreqHz * dopplerRatio;
+    var dopplerShiftHz = echoFreqHz - sourceFreqHz;
+    var dopplerShiftPct = (dopplerRatio - 1) * 100;
+
+    // Impulse-response decay curve (0 dB -> -60 dB at RT60)
+    var tMaxS = Math.max(1.0, Math.min(6.0, rt60S * 1.25));
+    var decayCurve = [];
+    var nDecay = 32;
+    for (var i = 0; i <= nDecay; i++) {
+      var tt = (i / nDecay) * tMaxS;
+      var levelDb = Math.max(-75, -60 * (tt / rt60S));
+      decayCurve.push({ timeS: tt, levelDb: levelDb });
+    }
+
+    // Echo range vs time-of-flight & inverse-square return attenuation curve (1 m -> 40 m)
+    var rangeCurve = [];
+    var rangeDists = [1, 2, 3, 5, 8, 10, 14, 18, 24, 30, 35, 40];
+    for (var j = 0; j < rangeDists.length; j++) {
+      var dd = rangeDists[j];
+      rangeCurve.push({
+        distM: dd,
+        delayMs: ((2 * dd) / speedOfSoundMs) * 1000,
+        returnAttenDb: -40 * Math.log10(dd)
+      });
+    }
+
+    var reverbClass = rt60S < 0.4 ? 'dead-studio' : (rt60S < 1.0 ? 'speech-clear' : (rt60S < 2.2 ? 'live-hall' : 'cathedral-reverberant'));
+
+    return {
+      roomVolM3: roomVolM3,
+      surfaceAreaM2: surfaceAreaM2,
+      avgAbsorption: avgAbsorption,
+      targetDistM: targetDistM,
+      tempC: tempC,
+      relativeSpeedMs: relativeSpeedMs,
+      sourceFreqHz: sourceFreqHz,
+      speedOfSoundMs: speedOfSoundMs,
+      totalAbsorptionSabins: totalAbsorptionSabins,
+      rt60S: rt60S,
+      eyringRt60S: eyringRt60S,
+      decayRateDbPerS: decayRateDbPerS,
+      reverbClass: reverbClass,
+      echoDelayS: echoDelayS,
+      echoDelayMs: echoDelayMs,
+      isFused: isFused,
+      isDistinctEcho: isDistinctEcho,
+      returnAttenDb: returnAttenDb,
+      planeWallTwoWayAttenDb: planeWallTwoWayAttenDb,
+      surfaceReflectionDb: surfaceReflectionDb,
+      dopplerRatio: dopplerRatio,
+      echoFreqHz: echoFreqHz,
+      dopplerShiftHz: dopplerShiftHz,
+      dopplerShiftPct: dopplerShiftPct,
+      decayCurve: decayCurve,
+      rangeCurve: rangeCurve
+    };
+  }
+
+  function EchoAcousticsDecayCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'echoac';
+
+    var themeName = (props && props.isContrast) || (props && props.theme === 'contrast')
+      ? 'contrast'
+      : (((props && props.isDark) || (props && props.theme === 'dark')) ? 'dark' : 'light');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+
+    var stPreset = useState('classroom'), activePreset = stPreset[0], setActivePreset = stPreset[1];
+    var stVol = useState(210), roomVolM3 = stVol[0], setRoomVolM3 = stVol[1];
+    var stArea = useState(220), surfaceAreaM2 = stArea[0], setSurfaceAreaM2 = stArea[1];
+    var stAlpha = useState(0.22), avgAbsorption = stAlpha[0], setAvgAbsorption = stAlpha[1];
+    var stDist = useState(8), targetDistM = stDist[0], setTargetDistM = stDist[1];
+    var stTemp = useState(20), tempC = stTemp[0], setTempC = stTemp[1];
+    var stVel = useState(0), relativeSpeedMs = stVel[0], setRelativeSpeedMs = stVel[1];
+    var stMode = useState('decay'), viewMode = stMode[0], setViewMode = stMode[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var cur = computeRoomAcousticsAndEcho({
+      roomVolM3: roomVolM3,
+      surfaceAreaM2: surfaceAreaM2,
+      avgAbsorption: avgAbsorption,
+      targetDistM: targetDistM,
+      tempC: tempC,
+      relativeSpeedMs: relativeSpeedMs
+    });
+
+    function applyPreset(pr) {
+      setActivePreset(pr.id);
+      setRoomVolM3(pr.roomVolM3);
+      setSurfaceAreaM2(pr.surfaceAreaM2);
+      setAvgAbsorption(pr.avgAbsorption);
+      setTargetDistM(pr.targetDistM);
+      setTempC(pr.tempC);
+      setRelativeSpeedMs(pr.relativeSpeedMs);
+    }
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function graphSamples() {
+      if (viewMode === 'range') {
+        return cur.rangeCurve.map(function (pt) {
+          return { x: pt.distM, y: Number(pt.returnAttenDb.toFixed(1)) };
+        });
+      }
+      return cur.decayCurve.map(function (pt) {
+        return { x: Number(pt.timeS.toFixed(3)), y: Number(pt.levelDb.toFixed(1)) };
+      });
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var samples = graphSamples();
+      var summary = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, {
+          name: viewMode === 'range'
+            ? 'two-way inverse-square echo attenuation (-40 log10 d)'
+            : 'Sabine room impulse-response decay (0 dB to -60 dB at RT60)',
+          xLabel: viewMode === 'range' ? 'distance (m)' : 'time (s)',
+          yLabel: 'level (dB)'
+        });
+        summary = (out && out.text) ? String(out.text) : '';
+        if (summary && typeof ga.announceNow === 'function') ga.announceNow(summary, announce);
+      }
+      if (!summary) {
+        summary = [
+          'RT60 ' + cur.rt60S.toFixed(2) + ' s',
+          'c = ' + cur.speedOfSoundMs.toFixed(1) + ' m/s (' + cur.tempC + ' C)',
+          'd = ' + cur.targetDistM.toFixed(1) + ' m → ' + cur.echoDelayMs.toFixed(1) + ' ms',
+          'loss ' + cur.returnAttenDb.toFixed(1) + ' dB',
+          'Doppler ' + (cur.dopplerShiftHz >= 0 ? '+' : '') + cur.dopplerShiftHz.toFixed(1) + ' Hz'
+        ].join(' · ');
+        if (announce) announce(summary);
+      }
+      setDescText(summary);
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification is unavailable in this environment.');
+        return;
+      }
+      var key = 'echo-acoustics-decay';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(graphSamples(), { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(920, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, cssWidth);
+      var cssH = 250;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0b1220') : ((astPal && astPal.canvas) || '#ffffff'));
+      var plotBg = isContrast ? '#000000' : (isDark ? '#111827' : '#f8fafc');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+      var primaryCol = isContrast ? '#00ffff' : '#38bdf8';
+      var secondaryCol = isContrast ? '#00ff00' : '#a78bfa';
+      var warnCol = isContrast ? '#ffff00' : '#f59e0b';
+
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padL = 54, padR = 22, padT = 26, padB = 36;
+      var plotW = Math.max(120, cssW - padL - padR);
+      var plotH = Math.max(110, cssH - padT - padB);
+      ctx2.fillStyle = plotBg;
+      ctx2.fillRect(padL, padT, plotW, plotH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.strokeRect(padL, padT, plotW, plotH);
+
+      if (viewMode === 'decay') {
+        var tMax = cur.decayCurve[cur.decayCurve.length - 1].timeS || 2.0;
+        var sxT = function (tVal) { return padL + (Math.max(0, Math.min(tMax, tVal)) / tMax) * plotW; };
+        var syDb = function (db) { return padT + ((0 - Math.max(-72, Math.min(0, db))) / 72) * plotH; };
+
+        // -60 dB RT60 threshold dashed line
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 4]);
+        ctx2.strokeStyle = warnCol;
+        ctx2.lineWidth = 1.4;
+        ctx2.beginPath(); ctx2.moveTo(padL, syDb(-60)); ctx2.lineTo(padL + plotW, syDb(-60)); ctx2.stroke();
+        if (cur.rt60S <= tMax) {
+          ctx2.beginPath(); ctx2.moveTo(sxT(cur.rt60S), padT); ctx2.lineTo(sxT(cur.rt60S), padT + plotH); ctx2.stroke();
+        }
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+        // Sabine linear dB decay envelope
+        ctx2.strokeStyle = primaryCol;
+        ctx2.lineWidth = 2.6;
+        ctx2.beginPath();
+        for (var di = 0; di < cur.decayCurve.length; di++) {
+          var px = sxT(cur.decayCurve[di].timeS);
+          var py = syDb(cur.decayCurve[di].levelDb);
+          if (di === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        }
+        ctx2.stroke();
+
+        // Direct pulse & first two discrete echo arrivals (2d/c and 4d/c)
+        ctx2.strokeStyle = secondaryCol;
+        ctx2.lineWidth = 2.4;
+        var spikes = [
+          { t: 0, db: 0 },
+          { t: cur.echoDelayS, db: Math.max(-70, -60 * (cur.echoDelayS / cur.rt60S)) },
+          { t: cur.echoDelayS * 2, db: Math.max(-70, -60 * ((cur.echoDelayS * 2) / cur.rt60S)) }
+        ];
+        for (var si = 0; si < spikes.length; si++) {
+          if (spikes[si].t <= tMax) {
+            var spx = sxT(spikes[si].t);
+            ctx2.beginPath();
+            ctx2.moveTo(spx, padT + plotH);
+            ctx2.lineTo(spx, syDb(spikes[si].db));
+            ctx2.stroke();
+          }
+        }
+
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 11px sans-serif';
+          ctx2.textAlign = 'left';
+          ctx2.fillText('Impulse-Response Decay (RT60 = ' + cur.rt60S.toFixed(2) + ' s) & Echo Delay (' + cur.echoDelayMs.toFixed(1) + ' ms)', padL, 16);
+          ctx2.fillStyle = muted;
+          ctx2.font = '10px sans-serif';
+          ctx2.fillText('0 s', padL, padT + plotH + 15);
+          ctx2.textAlign = 'center';
+          ctx2.fillText('Time (s) — Sabine RT60 = 0.161·V/(S·α)', padL + plotW / 2, padT + plotH + 27);
+          ctx2.textAlign = 'right';
+          ctx2.fillText(tMax.toFixed(1) + ' s', padL + plotW, padT + plotH + 15);
+          ctx2.fillText('0 dB', padL - 6, padT + 8);
+          ctx2.fillText('-60 dB', padL - 6, syDb(-60) + 3);
+        }
+      } else {
+        var dMax = 40;
+        var sxD = function (dVal) { return padL + (Math.max(0, Math.min(dMax, dVal)) / dMax) * plotW; };
+        var syAt = function (db) { return padT + ((0 - Math.max(-70, Math.min(0, db))) / 70) * plotH; };
+        var syMs = function (ms) { return padT + plotH - (Math.max(0, Math.min(260, ms)) / 260) * plotH; };
+
+        // Time-of-flight line 2d/c
+        ctx2.strokeStyle = secondaryCol;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        for (var ri = 0; ri < cur.rangeCurve.length; ri++) {
+          var rx = sxD(cur.rangeCurve[ri].distM);
+          var ry = syMs(cur.rangeCurve[ri].delayMs);
+          if (ri === 0) ctx2.moveTo(rx, ry); else ctx2.lineTo(rx, ry);
+        }
+        ctx2.stroke();
+
+        // Inverse-square return attenuation curve -40 log10(d)
+        ctx2.strokeStyle = primaryCol;
+        ctx2.lineWidth = 2.6;
+        ctx2.beginPath();
+        for (var ai = 0; ai < cur.rangeCurve.length; ai++) {
+          var ax = sxD(cur.rangeCurve[ai].distM);
+          var ay = syAt(cur.rangeCurve[ai].returnAttenDb);
+          if (ai === 0) ctx2.moveTo(ax, ay); else ctx2.lineTo(ax, ay);
+        }
+        ctx2.stroke();
+
+        // Selected target distance marker
+        var mdx = sxD(cur.targetDistM);
+        ctx2.fillStyle = warnCol;
+        ctx2.beginPath(); ctx2.arc(mdx, syAt(cur.returnAttenDb), 6, 0, Math.PI * 2); ctx2.fill();
+        ctx2.fillStyle = secondaryCol;
+        ctx2.beginPath(); ctx2.arc(mdx, syMs(cur.echoDelayMs), 5.5, 0, Math.PI * 2); ctx2.fill();
+
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 11px sans-serif';
+          ctx2.textAlign = 'left';
+          ctx2.fillText('Echo Time-of-Flight (2d/c) & Inverse-Square Return Loss (-40·log10 d)', padL, 16);
+          ctx2.fillStyle = muted;
+          ctx2.font = '10px sans-serif';
+          ctx2.fillText('0 m', padL, padT + plotH + 15);
+          ctx2.textAlign = 'center';
+          ctx2.fillText('Target Distance d (m) — selected: ' + cur.targetDistM.toFixed(1) + ' m', padL + plotW / 2, padT + plotH + 27);
+          ctx2.textAlign = 'right';
+          ctx2.fillText('40 m', padL + plotW, padT + plotH + 15);
+          ctx2.fillText('0 dB', padL - 6, padT + 8);
+          ctx2.fillText('-70 dB', padL - 6, padT + plotH);
+        }
+      }
+    }, [cssWidth, roomVolM3, surfaceAreaM2, avgAbsorption, targetDistM, tempC, relativeSpeedMs, viewMode, themeName]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#111827' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+    var inkText = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
+    var mutedText = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: (isContrast ? '2px solid ' : '1px solid ') + (active ? (isContrast ? '#00ff00' : '#38bdf8') : cardBorder),
+        background: active ? (isContrast ? '#00ff00' : '#0284c7') : (isContrast ? '#000000' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: active ? (isContrast ? '#000000' : '#ffffff') : inkText
+      };
+    };
+
+    return h('section', {
+      ref: wrapRef,
+      'data-echo-acoustics-lab': 'true',
+      'aria-labelledby': uid + '-heading',
+      style: { padding: 14, borderRadius: 12, background: cardBg, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, color: inkText, marginTop: 8 }
+    },
+      h('h4', { id: uid + '-heading', style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: inkText } },
+        'Room Acoustics (Sabine RT60) & Echo Time-of-Flight Analyzer'),
+      h('p', { id: uid + '-caption', style: { margin: '0 0 10px', fontSize: 12, color: mutedText, lineHeight: 1.5 } },
+        'Explore Sabine reverberation time RT60 = 0.161·V/(S·α), temperature-dependent sound speed c(T) = 331.3 + 0.606·T, round-trip delay 2d/c, two-way return loss −40·log10(d) dB, and acoustic Doppler shift.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+        ECHO_ACOUSTIC_PRESETS.map(function (pr) {
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-echo-acoustics-preset': pr.id,
+            'aria-pressed': activePreset === pr.id ? 'true' : 'false',
+            onClick: function () { applyPreset(pr); },
+            style: btnStyle(activePreset === pr.id)
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        h('button', {
+          type: 'button',
+          'data-echo-acoustics-mode': 'decay',
+          'aria-pressed': viewMode === 'decay' ? 'true' : 'false',
+          onClick: function () { setViewMode('decay'); },
+          style: btnStyle(viewMode === 'decay')
+        }, 'RT60 Decay Envelope'),
+        h('button', {
+          type: 'button',
+          'data-echo-acoustics-mode': 'range',
+          'aria-pressed': viewMode === 'range' ? 'true' : 'false',
+          onClick: function () { setViewMode('range'); },
+          style: btnStyle(viewMode === 'range')
+        }, 'Echo Range & Return Loss'),
+        h('button', {
+          type: 'button',
+          'data-echo-acoustics-describe': 'true',
+          onClick: handleDescribe,
+          style: btnStyle(false)
+        }, 'Describe Curve'),
+        h('button', {
+          type: 'button',
+          'data-echo-acoustics-sonify': 'true',
+          onClick: handleSonify,
+          style: btnStyle(sonifying)
+        }, sonifying ? 'Stop Audio' : 'Sonify Curve')
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 8, marginBottom: 10 } },
+        h('div', null,
+          h('label', { htmlFor: uid + '-vol', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            'Room Volume V: ' + Math.round(cur.roomVolM3) + ' m³'),
+          h('input', {
+            id: uid + '-vol', type: 'range', min: 20, max: 10000, step: 10, value: roomVolM3,
+            onChange: function (e) { setActivePreset('custom'); setRoomVolM3(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-alpha', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            'Avg Absorption α: ' + cur.avgAbsorption.toFixed(2)),
+          h('input', {
+            id: uid + '-alpha', type: 'range', min: 0.03, max: 0.90, step: 0.01, value: avgAbsorption,
+            onChange: function (e) { setActivePreset('custom'); setAvgAbsorption(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-dist', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            'Target Distance d: ' + cur.targetDistM.toFixed(1) + ' m'),
+          h('input', {
+            id: uid + '-dist', type: 'range', min: 0.5, max: 40, step: 0.5, value: targetDistM,
+            onChange: function (e) { setActivePreset('custom'); setTargetDistM(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-temp', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            'Air Temp T: ' + cur.tempC.toFixed(0) + ' °C'),
+          h('input', {
+            id: uid + '-temp', type: 'range', min: -10, max: 40, step: 1, value: tempC,
+            onChange: function (e) { setActivePreset('custom'); setTempC(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-vel', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            'Target Speed v: ' + (cur.relativeSpeedMs >= 0 ? '+' : '') + cur.relativeSpeedMs.toFixed(0) + ' m/s'),
+          h('input', {
+            id: uid + '-vel', type: 'range', min: -25, max: 25, step: 1, value: relativeSpeedMs,
+            onChange: function (e) { setActivePreset('custom'); setRelativeSpeedMs(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        )
+      ),
+      h('canvas', {
+        ref: canvasRef,
+        'data-echo-acoustics-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': uid + '-heading ' + uid + '-caption',
+        style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
+      }),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, fontSize: 12 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Sabine RT60: '), cur.rt60S.toFixed(2) + ' s'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Sound Speed c(T): '), cur.speedOfSoundMs.toFixed(1) + ' m/s'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Echo Delay (2d/c): '), cur.echoDelayMs.toFixed(1) + ' ms'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Return Loss: '), cur.returnAttenDb.toFixed(1) + ' dB'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Doppler Shift (3 kHz): '), (cur.dopplerShiftHz >= 0 ? '+' : '') + cur.dopplerShiftHz.toFixed(1) + ' Hz')
+      ),
+      descText ? h('p', {
+        role: 'status',
+        'data-echo-acoustics-description': 'true',
+        style: { margin: '8px 0 0', fontSize: 12, color: mutedText, lineHeight: 1.45 }
+      }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloEchoTrainerPure = Object.assign(window.__alloEchoTrainerPure || {}, {
+      ECHO_ACOUSTIC_PRESETS: ECHO_ACOUSTIC_PRESETS,
+      computeRoomAcousticsAndEcho: computeRoomAcousticsAndEcho,
+      EchoAcousticsDecayCanvas: EchoAcousticsDecayCanvas
+    });
+  } catch (_) {}
+
   window.StemLab.registerTool('echoTrainer', {
     icon: '\uD83C\uDFA7',
     label: 'Echo Navigator',
@@ -1455,6 +1995,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
     color: 'indigo',
     category: 'applied',
     gradeRange: '3-8',
+    themeMode: 'native',
     questHooks: [
       { id: 'et_explain_echo', label: 'Explain how distance changes the echo, in your own words', icon: '💡',
         check: function (d) { var iq = (d && d._echoHunt) || {}; return !!iq.understood && typeof iq.explanation === 'string' && iq.explanation.trim().length >= 40; },
@@ -1969,10 +2510,24 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             setTimeout(function () { upd('webglError', true); }, 0);
           });
         }
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        var _etClampedDpr = function() {
+          return Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        };
+        renderer.setPixelRatio(_etClampedDpr());
         var container = mountRef.current;
         var rw = container.clientWidth || 700; var rh = container.clientHeight || 450;
         renderer.setSize(rw, rh);
+        var ro3d = null;
+        if (typeof ResizeObserver !== 'undefined') {
+          ro3d = new ResizeObserver(function() {
+            var nw = container.clientWidth || 700;
+            var nh = container.clientHeight || 450;
+            if (renderer && typeof renderer.setPixelRatio === 'function') renderer.setPixelRatio(_etClampedDpr());
+            if (renderer && typeof renderer.setSize === 'function') renderer.setSize(nw, nh);
+            if (camera) { camera.aspect = nw / Math.max(1, nh); camera.updateProjectionMatrix(); }
+          });
+          ro3d.observe(container);
+        }
         // ── Bloom post-processing (guarded, auto-fallback) — AlloFlow FX rollout ──
         renderer._alloComposer = null;
         (function(){
@@ -2261,7 +2816,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             }
           }
           var activePulses = []; var nowMs = Date.now();
-          var etReduced = !!reduceRef.current || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          var etReduced = !!reduceRef.current ||
+            (typeof document !== 'undefined' && ((document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) || (document.body && document.body.classList && document.body.classList.contains('reduce-motion')))) ||
+            !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
           var etSec = etReduced ? 2.1 : now * 0.001;
           if (sd.acousticTimeUniform) sd.acousticTimeUniform.value = etSec;
           var maxSonarFlash = 0;
@@ -2600,6 +3157,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         if (!(typeof document !== 'undefined' && document.hidden)) animRef.current = requestAnimationFrame(loop);
         return function() {
           running = false; if (animRef.current) cancelAnimationFrame(animRef.current);
+          if (ro3d) { try { ro3d.disconnect(); } catch (e) {} ro3d = null; }
           keysRef.current = {};
           window.removeEventListener('blur', onBlur3d);
           if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis3d);
@@ -2654,9 +3212,21 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
       // ══════════════════════════════════════════════════════════
       useEffect(function() {
         if (!canvasRef.current) return;
-        var canvas = canvasRef.current; var gfx = canvas.getContext('2d');
-        if (!gfx) return;
+        var canvas = canvasRef.current; var gfx = null;
+        try { gfx = canvas.getContext('2d'); } catch (_) { gfx = null; }
+        if (!gfx || typeof gfx.fillRect !== 'function' || typeof gfx.beginPath !== 'function') return;
         var running = true; var rafId2d = 0; var goalCheckTimer2d = 0;
+        var cssW2d = has3D ? 200 : (canvas.clientWidth || 800);
+        var cssH2d = has3D ? 200 : (canvas.clientHeight || 400);
+        var syncCanvasSize2d = function() {
+          cssW2d = has3D ? 200 : Math.max(240, canvas.clientWidth || 800);
+          cssH2d = has3D ? 200 : Math.max(200, canvas.clientHeight || 400);
+        };
+        var ro2d = null;
+        if (typeof ResizeObserver !== 'undefined') {
+          ro2d = new ResizeObserver(syncCanvasSize2d);
+          ro2d.observe(canvas);
+        }
         var onKeyDown2d = null; var onKeyUp2d = null; var onBlur2d = null;
         if (!has3D) {
           onKeyDown2d = function(e) {
@@ -2685,9 +3255,23 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
           var map = mapRef.current; var player = playerRef.current; var agents = agentsRef.current; var keys = d.disclaimerDismissed ? keysRef.current : {};
           if (!map) return;
           var isMinimap = has3D; var W, H, scale, ox, oy;
-          if (isMinimap) { W = canvas.width = 200; H = canvas.height = 200; scale = Math.min(W / map.W, H / map.H); ox = 0; oy = 0; }
+          var dpr2d = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+          if (isMinimap) {
+            W = 200; H = 200;
+            if (canvas.width !== Math.round(W * dpr2d) || canvas.height !== Math.round(H * dpr2d)) {
+              canvas.width = Math.round(W * dpr2d); canvas.height = Math.round(H * dpr2d);
+            }
+            canvas.setAttribute('data-hidpi-dpr', String(dpr2d));
+            if (typeof gfx.setTransform === 'function') gfx.setTransform(dpr2d, 0, 0, dpr2d, 0, 0);
+            scale = Math.min(W / map.W, H / map.H); ox = 0; oy = 0;
+          }
           else {
-            W = canvas.width = canvas.clientWidth || 800; H = canvas.height = canvas.clientHeight || 400;
+            W = cssW2d || canvas.clientWidth || 800; H = cssH2d || canvas.clientHeight || 400;
+            if (canvas.width !== Math.round(W * dpr2d) || canvas.height !== Math.round(H * dpr2d)) {
+              canvas.width = Math.round(W * dpr2d); canvas.height = Math.round(H * dpr2d);
+            }
+            canvas.setAttribute('data-hidpi-dpr', String(dpr2d));
+            if (typeof gfx.setTransform === 'function') gfx.setTransform(dpr2d, 0, 0, dpr2d, 0, 0);
             scale = Math.min(W / map.W, H / map.H); ox = (W - map.W * scale) / 2; oy = (H - map.H * scale) / 2;
             var ms2 = 2.5, ts2 = 0.045;
             if (keys['ArrowLeft'] || keys['KeyA']) player.angle -= ts2;
@@ -2706,7 +3290,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             if (player._bumpCooldown > 0) player._bumpCooldown--;
             updateAgents(agents, (1 / 60) * diff.agentSpeedMult, map);
           }
-          var etReduced2d = !!reduceRef.current || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          var etReduced2d = !!reduceRef.current ||
+            (typeof document !== 'undefined' && ((document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) || (document.body && document.body.classList && document.body.classList.contains('reduce-motion')))) ||
+            !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
           gfx.clearRect(0, 0, W, H);
           // Deep phosphor-CRT radar backdrop with subtle radial scope vignette
           var scopeBg = gfx.createRadialGradient(W * 0.5, H * 0.5, 8, W * 0.5, H * 0.5, Math.max(W, H) * 0.65);
@@ -2955,6 +3541,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
         if (!(typeof document !== 'undefined' && document.hidden)) loop2d();
         return function() {
           running = false;
+          if (ro2d) { try { ro2d.disconnect(); } catch (_) {} ro2d = null; }
           if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis2d);
           if (rafId2d) { try { cancelAnimationFrame(rafId2d); } catch (_) {} rafId2d = 0; }
           if (onKeyDown2d) document.removeEventListener('keydown', onKeyDown2d);
@@ -4014,6 +4601,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('echoTrainer'))
             h('button', { type: 'button', onClick: downloadEchoSummary, style: actBtn('plain') }, '⬇ ' + t('stem.echotrainer.download_summary', 'Download .txt'))),
           moreHead(t('stem.echotrainer.more_lab', 'Echo lab')),
           elInquiry,
+          h(EchoAcousticsDecayCanvas, {
+            React: React,
+            isDark: isDark,
+            isContrast: isContrast,
+            theme: theme,
+            reduceMotion: !!(ctx && ctx.reduceMotion),
+            announceToSR: announceToSR
+          }),
           moreHead(t('stem.echotrainer.more_help', 'Help and background')),
           elHints,
           elWhoFor,

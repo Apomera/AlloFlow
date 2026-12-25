@@ -6270,7 +6270,7 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
             h('ul', { className: 'text-xs', style: { listStyle: 'disc', paddingLeft: '16px', margin: 0, lineHeight: '1.2' } },
               (accomList.length ? accomList : ['(Add accommodations)']).slice(0, 6).map(function(a, i) { return h('li', { key: i }, a); })
             ),
-            h('div', { className: 'text-xs', style: { marginTop: '4px', fontStyle: 'italic', fontSize: '9px' } }, 'Contact: ' + (c.contact || 'Case manager') + (c.caseManagerEmail ? ' · ' + c.caseManagerEmail : ''))
+            h('div', { className: 'text-xs', style: { marginTop: '4px', fontStyle: 'italic', fontSize: '0.75rem' } }, 'Contact: ' + (c.contact || 'Case manager') + (c.caseManagerEmail ? ' · ' + c.caseManagerEmail : ''))
           )
         );
 
@@ -6376,13 +6376,13 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           // On-screen preview (not the print one)
           h('section', { className: 'p-4 rounded-xl bg-slate-800/60 border border-amber-500/30 no-print' },
             h('h3', { className: 'text-sm font-black text-amber-300 mb-2' }, 'Preview (this is what will print)'),
-            h('div', { className: 'mx-auto bg-white text-black border-2 border-black p-3', style: { width: '3.5in', maxWidth: '100%', height: '2in', boxSizing: 'border-box', fontSize: '11px', lineHeight: '1.2' } },
+            h('div', { className: 'mx-auto bg-white text-black border-2 border-black p-3', style: { width: '3.5in', maxWidth: '100%', height: '2in', boxSizing: 'border-box', fontSize: '0.75rem', lineHeight: '1.2' } },
               h('div', { className: 'font-bold', style: { borderBottom: '1px solid #888', paddingBottom: '2px', marginBottom: '4px' } }, (c.name || '[Name]') + ' — ' + (c.grade || '[Grade]') + ' · ' + (c.school || '[School]')),
               h('div', { className: 'font-bold' }, 'My Accommodations (' + (c.planType || '[Plan]') + '):'),
               h('ul', { style: { listStyle: 'disc', paddingLeft: '16px', margin: '2px 0' } },
                 (accomList.length ? accomList : ['(Add accommodations above)']).slice(0, 6).map(function(a, i) { return h('li', { key: i }, a); })
               ),
-              h('div', { style: { marginTop: '4px', fontStyle: 'italic', fontSize: '9px' } }, 'Contact: ' + (c.contact || '[Contact]') + (c.caseManagerEmail ? ' · ' + c.caseManagerEmail : ''))
+              h('div', { style: { marginTop: '4px', fontStyle: 'italic', fontSize: '0.75rem' } }, 'Contact: ' + (c.contact || '[Contact]') + (c.caseManagerEmail ? ' · ' + c.caseManagerEmail : ''))
             )
           ),
 

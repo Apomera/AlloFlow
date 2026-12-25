@@ -1088,7 +1088,7 @@ function SentenceFramesView(props) {
   return (
                   <div className="space-y-6" data-sentence-frames-view="true">
                       {scaffoldSrMsg ? <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{scaffoldSrMsg}</div> : null}
-                      <div className="bg-rose-50 p-4 rounded-lg border border-rose-100 mb-6 flex flex-wrap justify-between items-center gap-4" data-help-key="scaffolds_goal_panel">
+                      <div className="no-print print:hidden bg-rose-50 p-4 rounded-lg border border-rose-100 mb-6 flex flex-wrap justify-between items-center gap-4" data-help-key="scaffolds_goal_panel">
                         {isTeacherMode && <p className="text-sm text-rose-800 flex-grow"><strong>{label('about.udl_action_title', 'Action & Expression')}</strong> {label('about.udl_action_desc', 'Options for interacting with materials, expressing ideas, and planning and monitoring work.')}</p>}
                         {!effectiveEditingScaffolds && !isSessionOpen && draftStats.total > 0 && (
                             <div data-scaffolds-progress data-frames-progress="true" role="status" aria-live="polite" aria-atomic="true" className="no-print print:hidden flex flex-wrap items-center gap-2">
@@ -1110,7 +1110,7 @@ function SentenceFramesView(props) {
                                 )}
                             </div>
                         )}
-                        <div className="flex flex-wrap items-center gap-3 ml-auto">
+                        <div className="flex flex-wrap items-center gap-3 ms-auto">
                             {KR && sfAudio && sfAudio.totalCount > 0 && (
                                 <KR.KaraokeAudioControls audio={sfAudio} isTeacherMode={!!isTeacherMode} t={t} />
                             )}
@@ -1211,6 +1211,42 @@ function SentenceFramesView(props) {
                             )}
                             {isTeacherMode && (
                             <>
+                            {!effectiveEditingScaffolds && (
+                              <button
+                                type="button"
+                                data-sentence-frames-open-offline="true"
+                                onClick={() => {
+                                  const clean = (s) => String(s == null ? '' : s).replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+                                  const topic = clean(generatedContent?.title || generatedContent?.config?.topic || scaffoldData?.frameType || 'Tiered Writing').slice(0, 80);
+                                  let frames = [];
+                                  if (scaffoldData?.mode === 'paragraph' && typeof scaffoldData?.text === 'string') {
+                                    frames = scaffoldData.text.split(/(?<=[.!?])\s+|\n+/).map(clean).filter(Boolean).slice(0, 8);
+                                  } else if (Array.isArray(usableItems)) {
+                                    frames = usableItems.filter(isUsableItem).map((it) => {
+                                      if (typeof it === 'string') return clean(it);
+                                      return clean(it && (it.frame || it.text || it.starter || it.prompt || ''));
+                                    }).filter(Boolean).slice(0, 8);
+                                  }
+                                  if (!frames.length) return;
+                                  const prompt = clean(scaffoldData?.prompt || scaffoldData?.instructions || ('Write your response about ' + topic + ' using the sentence frames.')).slice(0, 200);
+                                  const starters = frames.slice(0, 4).map((f) => f.split('___')[0].trim()).filter(Boolean);
+                                  const base = (typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || ''))
+                                    ? './packets-choice.html'
+                                    : 'https://alloflow-cdn.pages.dev/packets-choice.html';
+                                  let url = base + '#activity=tiered_writing&topic=' + encodeURIComponent(topic)
+                                    + '&prompt=' + encodeURIComponent(prompt)
+                                    + '&frames=' + encodeURIComponent(frames.join('\n').slice(0, 1800))
+                                    + '&from=alloflow';
+                                  if (starters.length) url += '&starters=' + encodeURIComponent(starters.join('\n').slice(0, 800));
+                                  if (Array.isArray(wordBank) && wordBank.length) url += '&bank=' + encodeURIComponent(wordBank.slice(0, 20).join(', '));
+                                  if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+                                }}
+                                title="Open in AlloFlow Packets to build a zero-AI offline student Tiered Writing (.html) file"
+                                className="no-print min-h-11 flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-white border border-emerald-300 hover:bg-emerald-50 px-3 py-1.5 rounded-full transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                              >
+                                <span>Offline Writing Packet</span><span aria-hidden="true">→</span>
+                              </button>
+                            )}
                             {canMutateScaffolds && (
                               <div data-scaffolds-mode-toggle role="group" aria-label={label('scaffolds.mode_toggle_aria', 'Scaffold format')} className="inline-flex rounded-full border border-rose-200 bg-white p-0.5">
                                 <button

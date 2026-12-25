@@ -85,7 +85,7 @@ const TOOLS = [
   {
     name: 'export_alt_format',
     title: 'Export alt formats or bundle',
-    description: 'Export accessible HTML to epub, daisy, brf, before_after screen-reader diff, or multi-format bundle offline.',
+    description: 'Export accessible HTML to epub, daisy, brf, before_after screen-reader diff, or multi-format bundle (including Large Print) offline.',
     inputSchema: {
       type: 'object', required: ['file_path', 'format'],
       properties: {
@@ -261,10 +261,13 @@ const TOOLS = [
   {
     name: 'audit_two_engines',
     title: 'Audit with two engines',
-    description: 'Run axe-core and IBM Equal Access locally on HTML and report disagreements offline.',
+    description: 'Run axe-core and IBM Equal Access locally on HTML and report disagreements offline (optional include_layout_audit adds live Chromium contrast, 320px Reflow, and 24px Target Size checks).',
     inputSchema: {
       type: 'object', required: ['file_path'],
-      properties: { file_path: { type: 'string' } },
+      properties: {
+        file_path: { type: 'string' },
+        include_layout_audit: { type: 'boolean' },
+      },
       additionalProperties: false,
     },
     annotations: { title: 'Audit with two engines', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
@@ -272,12 +275,14 @@ const TOOLS = [
   {
     name: 'check_document_structure',
     title: 'Check structure and plain text',
-    description: 'Check heading hierarchy (WCAG 1.3.1) and optionally write plain text from HTML offline.',
+    description: 'Check heading hierarchy (WCAG 1.3.1), optionally write plain text (output_path), or apply deterministic zero-prose-mutation HTML structural repair (repair: true) offline.',
     inputSchema: {
       type: 'object', required: ['file_path'],
       properties: {
         file_path: { type: 'string' },
         output_path: { type: 'string' },
+        repair: { type: 'boolean' },
+        repaired_html_path: { type: 'string' },
       },
       additionalProperties: false,
     },
@@ -320,13 +325,14 @@ const TOOLS = [
   {
     name: 'pdf_validate_ua',
     title: 'Validate PDF/UA or WTPDF conformance',
-    description: 'Offline PDF/UA-1/2 or WTPDF 1.0 (wt1a/wt1r) byte check via veraPDF + Java (NO Gemini key).',
+    description: 'Offline PDF/UA-1/2 or WTPDF 1.0 (wt1a/wt1r) byte check via veraPDF + Java (NO Gemini key). Pass file_path (single) or file_paths (1-50 batched).',
     inputSchema: {
       type: 'object',
-      required: ['file_path'],
       properties: {
         file_path: { type: 'string' },
+        file_paths: { type: 'array', minItems: 1, maxItems: 50, items: { type: 'string' } },
         profile: { type: 'string', enum: ['ua1', 'ua2', 'wt1a', 'wt1r'] },
+        chunk_size: { type: 'integer', minimum: 1, maximum: 50 },
       },
       additionalProperties: false,
     },
@@ -1301,10 +1307,10 @@ const OUTPUT_SCHEMAS = {
   audit_two_engines: obj({
     input: S_STR, axe: {}, equalAccess: {}, equalAccessError: {type:['string','null']}, checks: {}, engineErrors: {}, scope: S_STR,
     onlyAxe: { type: 'array', items: S_STR }, onlyEqualAccess: { type: 'array', items: S_STR },
-    disagreements: S_NUM, note: S_STR,
+    disagreements: S_NUM, layoutAudit: {}, note: S_STR,
   }, ['input', 'axe']),
   check_document_structure: obj({
-    input: S_STR, output: S_STR, characters: S_NUM, headingCounts: {},
+    input: S_STR, output: S_STR, repairedOutput: S_STR, structuralRepair: {}, characters: S_NUM, headingCounts: {},
     headingSkips: S_NUM,
     headingIssue: {}, reviewStatus: S_STR, note: S_STR,
   }, ['input', 'characters']),
@@ -1369,8 +1375,9 @@ const OUTPUT_SCHEMAS = {
   }, ['input', 'output', 'format']),
   pdf_audit: S_AUDIT,
   pdf_validate_ua: obj({
-    input: S_STR, standard: S_STR, validator: S_STR,
+    input: S_STR, mode: { type: 'string', enum: ['single', 'batch'] }, standard: S_STR, validator: S_STR,
     compliant: S_BOOL, failedChecks: S_NUM, failedRuleCount: S_NUM, failedRules: { type: 'array' }, passedChecks: S_NUM, passedRuleCount: S_NUM, validatorVersion: S_STR, profile: S_STR, transport: S_STR,
+    totalFiles: S_NUM, compliantCount: S_NUM, nonCompliantCount: S_NUM, errorCount: S_NUM, results: { type: 'array' },
     inputSha256: { type: 'string', pattern: '^[a-f0-9]{64}$' },
     inputBytes: S_NUM, validatedAt: S_STR, validationDurationMs: S_NUM, note: S_STR,
   }, ['compliant', 'inputSha256', 'inputBytes', 'validatedAt']),

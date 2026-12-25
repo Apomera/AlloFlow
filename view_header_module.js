@@ -1061,6 +1061,7 @@ function HeaderBar(props) {
     };
   }, [showVoiceSettings, selectedVoice]);
   const [kokoroFastDownloading, setKokoroFastDownloading] = React.useState(() => !!window.__kokoroFastTTSDownloading);
+  const [kokoroFastPct, setKokoroFastPct] = React.useState(0);
   const [kokoroFastSavedOnDevice, setKokoroFastSavedOnDevice] = React.useState(null);
   const [audioStorageEstimate, setAudioStorageEstimate] = React.useState(null);
   const [whisperSavedOnDevice, setWhisperSavedOnDevice] = React.useState(null);
@@ -1147,14 +1148,23 @@ function HeaderBar(props) {
     if (!canUseKokoroVoicePicker || !hasEnglishVoiceLanguage || alreadyReady || window.__kokoroFastTTSDownloading || !window.__loadKokoroFastTTS) return;
     window.__kokoroFastTTSDownloading = true;
     setKokoroFastDownloading(true);
+    setKokoroFastPct(0);
     const sizeHint = targetVoice === "af_heart_fast" ? "~2.3 MB" : targetVoice === "bm_edwin_fast" ? "~6.5 MB" : "~5.3 MB";
     addToast(
       tr("header.voice_kokoro_fast_downloading", "Preparing fast on-device voice (" + sizeHint + ", instant after load)..."),
       "info"
     );
-    Promise.resolve().then(() => window.__loadKokoroFastTTS(null, targetVoice)).then((ok) => {
-      if (ok && window._kokoroFastTTS?.ready) addToast(tr("header.voice_kokoro_fast_ready_toast", "Fast on-device voice ready. Runs locally with no cloud quota."), "success");
-      else addToast(tr("header.voice_kokoro_failed_toast", "The on-device voice could not be prepared. Retry the download or select another spoken-output voice."), "error");
+    const onFastProgress = (info) => {
+      const raw = typeof info === "number" ? info : info && Number.isFinite(Number(info.progress)) ? Number(info.progress) : null;
+      if (raw != null) setKokoroFastPct(Math.max(0, Math.min(100, Math.round(raw <= 1 ? raw * 100 : raw))));
+    };
+    Promise.resolve().then(() => window.__loadKokoroFastTTS(onFastProgress, targetVoice)).then((ok) => {
+      if (ok && window._kokoroFastTTS?.ready) {
+        setKokoroFastPct(100);
+        addToast(tr("header.voice_kokoro_fast_ready_toast", "Fast on-device voice ready. Runs locally with no cloud quota."), "success");
+      } else {
+        addToast(tr("header.voice_kokoro_failed_toast", "The on-device voice could not be prepared. Retry the download or select another spoken-output voice."), "error");
+      }
     }).catch(() => {
       addToast(tr("header.voice_kokoro_failed_toast", "The on-device voice could not be prepared. Retry the download or select another spoken-output voice."), "error");
     }).finally(() => {
@@ -3952,10 +3962,47 @@ function HeaderBar(props) {
       previewChoice.label ? previewChoice.sourceLabel + " \xB7 " + previewChoice.label : previewChoice.sourceLabel + " \xB7 " + previewChoice.language.label,
       previewChoice.language,
       previewChoice.unavailable
-    )), outputVoice === "browser" && /* @__PURE__ */ React.createElement("p", { "data-device-voice-tip": "true", className: `mt-2 p-2 rounded-lg border text-xs leading-snug ${_skin.surface}` }, deviceVoiceInstallTip), !studentDeviceVoiceOnly && kokoroChoice && (speechProvider === "browser" || speechProvider === "off") && /* @__PURE__ */ React.createElement("p", { role: "status", className: `mt-2 text-xs ${_skin.label}` }, speechProvider === "browser" ? t("header.kokoro_browser_provider") || "The speech provider is set to Device voice. Read-aloud will use the device voice. Choose Auto or Local in speech provider settings to hear Kokoro." : t("header.kokoro_disabled_provider") || "Speech output is off. Choose Auto or Local in speech provider settings to hear Kokoro."), canUseKokoroVoicePicker && kokoroChoice && /_fast$/i.test(kokoroChoice.id) && /* @__PURE__ */ React.createElement("div", { className: `mt-2 p-2 rounded-lg border ${_skin.surface}`, "data-kokoro-fast-model-status": window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== "function" || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id)) ? "ready" : kokoroFastDownloading || window.__kokoroFastTTSDownloading ? "preparing" : kokoroFastSavedOnDevice ? "saved" : "missing" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs m-0" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("header.voice_model_label") || "Voice model", ":"), " ", window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== "function" || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id)) ? t("header.voice_fast_model_ready") || "Fast on-device voice \u2014 ready on this device. Instant English speech with no cloud quota." : kokoroFastDownloading || window.__kokoroFastTTSDownloading ? t("header.voice_fast_model_preparing") || "Fast on-device voice is preparing. It takes just a moment." : kokoroFastSavedOnDevice ? t("header.voice_fast_model_saved") || "Fast on-device voice is saved on this device. It starts when reading begins." : hasEnglishVoiceLanguage ? t("header.voice_fast_model_missing") || "Fast on-device voices (~2.3\u20136.5 MB each) run locally and save Gemini quota for other languages." : t("header.kokoro_english_only") || "Fast on-device voice applies to English content"), hasEnglishVoiceLanguage && !(window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== "function" || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id))) && !(kokoroFastDownloading || window.__kokoroFastTTSDownloading) && window.__loadKokoroFastTTS && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+    )), outputVoice === "browser" && /* @__PURE__ */ React.createElement("p", { "data-device-voice-tip": "true", className: `mt-2 p-2 rounded-lg border text-xs leading-snug ${_skin.surface}` }, deviceVoiceInstallTip), !studentDeviceVoiceOnly && kokoroChoice && (speechProvider === "browser" || speechProvider === "off") && /* @__PURE__ */ React.createElement("p", { role: "status", className: `mt-2 text-xs ${_skin.label}` }, speechProvider === "browser" ? t("header.kokoro_browser_provider") || "The speech provider is set to Device voice. Read-aloud will use the device voice. Choose Auto or Local in speech provider settings to hear Kokoro." : t("header.kokoro_disabled_provider") || "Speech output is off. Choose Auto or Local in speech provider settings to hear Kokoro."), canUseKokoroVoicePicker && kokoroChoice && /_fast$/i.test(kokoroChoice.id) && /* @__PURE__ */ React.createElement("div", { className: `mt-2 p-2 rounded-lg border ${_skin.surface}`, "data-kokoro-fast-model-status": window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== "function" || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id)) ? "ready" : kokoroFastDownloading || window.__kokoroFastTTSDownloading ? "preparing" : kokoroFastSavedOnDevice ? "saved" : "missing" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-1.5 mb-1" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold" }, t("header.voice_model_label") || "Voice model"), window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== "function" || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id)) || kokoroFastSavedOnDevice ? /* @__PURE__ */ React.createElement("span", { "data-kokoro-fast-cache-badge": "ready", className: "rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900" }, t("header.voice_fast_cached_badge") || "Cached offline \u2713") : kokoroFastDownloading || window.__kokoroFastTTSDownloading ? /* @__PURE__ */ React.createElement("span", { "data-kokoro-fast-cache-badge": "downloading", className: "rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-900 tabular-nums" }, kokoroFastPct > 0 ? `${t("header.voice_fast_downloading_badge") || "Downloading"} ${kokoroFastPct}%` : t("header.voice_fast_preparing_badge") || "Preparing\u2026") : null), /* @__PURE__ */ React.createElement("p", { className: "text-xs m-0" }, window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== "function" || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id)) ? t("header.voice_fast_model_ready") || "Fast on-device voice \u2014 ready on this device. Instant English speech with no cloud quota." : kokoroFastDownloading || window.__kokoroFastTTSDownloading ? t("header.voice_fast_model_preparing") || "Fast on-device voice is preparing. It takes just a moment." : kokoroFastSavedOnDevice ? t("header.voice_fast_model_saved") || "Fast on-device voice is saved on this device. It starts when reading begins." : hasEnglishVoiceLanguage ? t("header.voice_fast_model_missing") || "Fast on-device voices (~2.3\u20136.5 MB each) run locally and save Gemini quota for other languages." : t("header.kokoro_english_only") || "Fast on-device voice applies to English content"), (kokoroFastDownloading || window.__kokoroFastTTSDownloading) && /* @__PURE__ */ React.createElement(
+      "progress",
+      {
+        "data-kokoro-fast-progress": "true",
+        value: kokoroFastPct > 0 ? kokoroFastPct : void 0,
+        max: 100,
+        "aria-label": t("header.voice_fast_progress_label") || "Fast voice download progress",
+        className: "mt-1.5 w-full h-2 rounded overflow-hidden"
+      }
+    ), hasEnglishVoiceLanguage && !(window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== "function" || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id))) && !(kokoroFastDownloading || window.__kokoroFastTTSDownloading) && window.__loadKokoroFastTTS && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       startKokoroFastVoiceDownload(kokoroChoice.id);
       setKokoroFastSavedOnDevice(null);
-    }, "data-kokoro-fast-get-voice": true, className: `mt-2 min-h-11 rounded-lg border px-3.5 text-xs font-bold ${_skin.ghost}` }, t("header.voice_fast_model_get") || "Prepare Fast Voice")), canUseKokoroVoicePicker && kokoroChoice && !/_fast$/i.test(kokoroChoice.id) && /* @__PURE__ */ React.createElement("div", { className: `mt-2 p-2 rounded-lg border ${_skin.surface}`, "data-kokoro-model-status": window._kokoroTTS?.ready ? "ready" : kokoroDownloading || window.__kokoroTTSDownloading ? "preparing" : kokoroSavedOnDevice ? "saved" : "missing" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs m-0" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("header.voice_model_label") || "Voice model", ":"), " ", window._kokoroTTS?.ready ? t("header.voice_model_ready") || "Kokoro (~88MB) \u2014 ready on this device. Downloaded once; reads offline." : kokoroDownloading || window.__kokoroTTSDownloading ? t("header.voice_model_preparing") || "Kokoro (~88MB) is preparing. Try reading again when the voice is ready." : kokoroSavedOnDevice ? t("header.voice_model_saved") || "Kokoro (~88MB) is saved on this device. It starts when reading begins." : hasEnglishVoiceLanguage ? t("header.voice_model_missing") || "Kokoro (~88MB) is not on this device yet. Get the voice to read aloud with it." : t("header.kokoro_english_only") || "Kokoro voice applies to English content"), hasEnglishVoiceLanguage && !window._kokoroTTS?.ready && !(kokoroDownloading || window.__kokoroTTSDownloading) && !kokoroSavedOnDevice && window.__loadKokoroTTS && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+    }, "data-kokoro-fast-get-voice": true, className: `mt-2 min-h-11 rounded-lg border px-3.5 text-xs font-bold ${_skin.ghost}` }, t("header.voice_fast_model_get") || "Prepare Fast Voice"), hasEnglishVoiceLanguage && (window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== "function" || window._kokoroFastTTS.isVoiceReady(kokoroChoice.id)) || kokoroFastSavedOnDevice) && !(kokoroFastDownloading || window.__kokoroFastTTSDownloading) && /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-kokoro-fast-test-voice": "true",
+        onClick: () => {
+          const sample = t("header.voice_fast_test_phrase") || "AlloFlow fast on-device voice is ready.";
+          const voiceId = kokoroChoice.id;
+          const runTest = () => {
+            const api = window._kokoroFastTTS;
+            if (!api || typeof api.speak !== "function") return;
+            Promise.resolve(api.speak(sample, voiceId, 1)).then((url) => {
+              if (typeof url === "string" && typeof api.play === "function") api.play(url, 1, 1);
+            }).catch(() => {
+            });
+          };
+          if (window._kokoroFastTTS?.ready && (typeof window._kokoroFastTTS.isVoiceReady !== "function" || window._kokoroFastTTS.isVoiceReady(voiceId))) {
+            runTest();
+          } else if (typeof window.__loadKokoroFastTTS === "function") {
+            Promise.resolve(window.__loadKokoroFastTTS(null, voiceId)).then((ok) => {
+              if (ok) runTest();
+            }).catch(() => {
+            });
+          }
+        },
+        className: `mt-2 min-h-11 rounded-lg border px-3.5 text-xs font-bold ${_skin.ghost}`
+      },
+      t("header.voice_fast_test_btn") || "Test voice"
+    )), canUseKokoroVoicePicker && kokoroChoice && !/_fast$/i.test(kokoroChoice.id) && /* @__PURE__ */ React.createElement("div", { className: `mt-2 p-2 rounded-lg border ${_skin.surface}`, "data-kokoro-model-status": window._kokoroTTS?.ready ? "ready" : kokoroDownloading || window.__kokoroTTSDownloading ? "preparing" : kokoroSavedOnDevice ? "saved" : "missing" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs m-0" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("header.voice_model_label") || "Voice model", ":"), " ", window._kokoroTTS?.ready ? t("header.voice_model_ready") || "Kokoro (~88MB) \u2014 ready on this device. Downloaded once; reads offline." : kokoroDownloading || window.__kokoroTTSDownloading ? t("header.voice_model_preparing") || "Kokoro (~88MB) is preparing. Try reading again when the voice is ready." : kokoroSavedOnDevice ? t("header.voice_model_saved") || "Kokoro (~88MB) is saved on this device. It starts when reading begins." : hasEnglishVoiceLanguage ? t("header.voice_model_missing") || "Kokoro (~88MB) is not on this device yet. Get the voice to read aloud with it." : t("header.kokoro_english_only") || "Kokoro voice applies to English content"), hasEnglishVoiceLanguage && !window._kokoroTTS?.ready && !(kokoroDownloading || window.__kokoroTTSDownloading) && !kokoroSavedOnDevice && window.__loadKokoroTTS && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       startKokoroVoiceDownload();
       setKokoroSavedOnDevice(null);
     }, "data-kokoro-get-voice": true, className: `mt-2 min-h-11 rounded-lg border px-3.5 text-xs font-bold ${_skin.ghost}` }, t("header.voice_model_get") || "Get the voice (88 MB)")), !studentDeviceVoiceOnly && /* @__PURE__ */ React.createElement("div", { className: `mt-2 p-2 rounded-lg border ${_skin.surface}` }, /* @__PURE__ */ React.createElement("label", { className: "flex items-start gap-2 cursor-pointer" }, /* @__PURE__ */ React.createElement(

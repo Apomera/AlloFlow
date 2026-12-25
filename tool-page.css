@@ -72,7 +72,7 @@
 }
 .tool-page-crumbs li + li::before {
     content: "/";
-    margin-right: 10px;
+    margin-inline-end: 10px;
     color: #64748b;
 }
 .tool-page-crumbs a {

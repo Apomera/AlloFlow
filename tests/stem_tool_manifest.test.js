@@ -66,14 +66,12 @@ describe('STEM runtime manifest', () => {
     expect(res.out).toMatch(/selftest: removing .* is detected/);
   });
 
-  it('known-unreachable tools stay visible rather than silently allowlisted', () => {
-    // forge and timelineStudio are deep-linkable with no loadable module: the
-    // URL resolves the name and then loads nothing. That is a decision pending,
-    // not a regression — but a dead end nobody is reminded of becomes permanent.
+  it('has zero known-unreachable holes and keeps any future allowlisted entries visible', () => {
+    // forge and timelineStudio were formerly allowlisted while deep-linkable
+    // without a manifest entry; both are now live, so known-unreachable is 0.
+    // If anything is ever allowlisted again, it must still be named in output.
     const plain = runGate([]).out;
-    expect(plain).toMatch(/Known-unreachable/);
-    for (const id of report.known.map((k) => k.id)) {
-      expect(plain, `${id} should be named in the report`).toContain(id);
-    }
+    expect(report.known, report.known.map((k) => k.id).join(', ')).toHaveLength(0);
+    expect(plain).not.toMatch(/Known-unreachable/);
   });
 });

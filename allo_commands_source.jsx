@@ -1330,6 +1330,67 @@ function buildAlloCommands(ctx, opts = {}) { if (ctx && typeof ctx.t === 'functi
       c.toggleQuizAnswers();
       return t("cmd.toggle_quiz_answers_done", "Quiz answer key toggled.");
     } },
+    { id: "ws_pace_next", icon: "\u25B6\uFE0F", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-ws-presenter="true"] [data-present-next="true"], [data-ws-live-pace-next="true"]'), label: t("cmd.ws_pace_next", "Next Word Sounds item"), aliases: ["next word", "advance word", "next word sounds item", "siguiente palabra"], hint: t("cmd.ws_pace_next_hint", "Advance Word Sounds presentation or teacher-paced class to the next item"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-ws-presenter="true"] [data-present-next="true"], [data-ws-live-pace-next="true"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return t("cmd.ws_pace_next_end", "Already on the last word.");
+      btn.click();
+      return t("cmd.ws_pace_next_done", "Moved to the next word.");
+    } },
+    { id: "ws_pace_prev", icon: "\u25C0\uFE0F", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-ws-presenter="true"] [data-present-prev="true"], [data-ws-live-pace-prev="true"]'), label: t("cmd.ws_pace_prev", "Previous Word Sounds item"), aliases: ["previous word", "back a word", "previous word sounds item", "palabra anterior"], hint: t("cmd.ws_pace_prev_hint", "Return Word Sounds presentation or teacher-paced class to the previous item"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-ws-presenter="true"] [data-present-prev="true"], [data-ws-live-pace-prev="true"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return t("cmd.ws_pace_prev_start", "Already on the first word.");
+      btn.click();
+      return t("cmd.ws_pace_prev_done", "Moved to the previous word.");
+    } },
+    { id: "ws_pace_reveal", icon: "\u{1F441}\uFE0F", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-ws-presenter="true"] [data-present-reveal="true"], [data-ws-live-pace-reveal="true"]'), label: t("cmd.ws_pace_reveal", "Reveal Word Sounds answer"), aliases: ["reveal answer", "reveal word", "reveal together", "mostrar respuesta"], hint: t("cmd.ws_pace_reveal_hint", "Reveal the current Word Sounds answer on the board and synced student screens"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-ws-presenter="true"] [data-present-reveal="true"], [data-ws-live-pace-reveal="true"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return t("cmd.ws_pace_reveal_none", "No word answer is ready to reveal.");
+      btn.click();
+      return t("cmd.ws_pace_reveal_done", "Revealed the word answer.");
+    } },
+    { id: "ws_pace_toggle", icon: "\u{1F4E1}", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-ws-presenter="true"] [data-present-live-pace-toggle="true"], [data-ws-live-pace-toggle="true"]'), label: t("cmd.ws_pace_toggle", "Toggle teacher-paced Word Sounds"), aliases: ["pace class", "pace class with board", "pace class together", "teacher paced", "marcar el ritmo"], hint: t("cmd.ws_pace_toggle_hint", "Turn live teacher pacing on or off for connected Word Sounds students"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-ws-presenter="true"] [data-present-live-pace-toggle="true"], [data-ws-live-pace-toggle="true"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      const wasOn = btn.getAttribute("aria-pressed") === "true";
+      btn.click();
+      return wasOn
+        ? t("cmd.ws_pace_toggle_off", "Live class pacing stopped \u2014 students can work at their own pace.")
+        : t("cmd.ws_pace_toggle_on", "Live class pacing on \u2014 students follow your board.");
+    } },
+    { id: "ws_pace_release", icon: "\u{1F513}", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-ws-live-pace-stop="true"], [data-ws-presenter="true"] [data-present-live-pace-toggle="true"][aria-pressed="true"]'), label: t("cmd.ws_pace_release", "Release class to self-paced"), aliases: ["release pacing", "stop pacing", "own pace", "release to self paced", "soltar ritmo"], hint: t("cmd.ws_pace_release_hint", "Let connected Word Sounds students continue at their own pace"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-ws-live-pace-stop="true"], [data-ws-presenter="true"] [data-present-live-pace-toggle="true"][aria-pressed="true"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      btn.click();
+      return t("cmd.ws_pace_release_done", "Released the class to self-paced mode.");
+    } },
+    { id: "live_poll_toggle_projector", icon: "\u{1F4FA}", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-live-command-center] input[aria-keyshortcuts="Alt+P"]'), label: t("cmd.live_poll_toggle_projector", "Toggle anonymous projector view"), aliases: ["project anonymous view", "toggle anonymous view", "hide student names", "projector safe mode", "vista an\u00F3nima"], hint: t("cmd.live_poll_toggle_projector_hint", "Switch the Live Polling board between anonymous projection and full student names"), run: () => {
+      const input = typeof document !== "undefined" ? document.querySelector('[data-live-command-center] input[aria-keyshortcuts="Alt+P"]') : null;
+      if (!input) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      const nextChecked = !input.checked;
+      input.click();
+      return nextChecked
+        ? t("cmd.live_poll_projector_on", "Anonymous projector view on.")
+        : t("cmd.live_poll_projector_off", "Anonymous projector view off.");
+    } },
+    { id: "live_poll_toggle_lock", icon: "\u23F8\uFE0F", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-live-command-center] button[aria-keyshortcuts="Alt+L"]'), label: t("cmd.live_poll_toggle_lock", "Pause or resume live poll"), aliases: ["pause poll", "resume poll", "lock poll", "pause and review", "pausar encuesta"], hint: t("cmd.live_poll_toggle_lock_hint", "Pause or resume student submissions on the active live poll"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-live-command-center] button[aria-keyshortcuts="Alt+L"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      const wasLocked = btn.getAttribute("aria-pressed") === "true";
+      btn.click();
+      return wasLocked
+        ? t("cmd.live_poll_resumed", "Resumed collecting poll responses.")
+        : t("cmd.live_poll_paused", "Paused poll responses for review.");
+    } },
+    { id: "live_poll_share_results", icon: "\u{1F4CA}", roles: "teacher", when: () => typeof document !== "undefined" && !!document.querySelector('[data-live-command-center] button[aria-keyshortcuts="Alt+R"]'), label: t("cmd.live_poll_share_results", "Share anonymous poll results"), aliases: ["share poll results", "share anonymous results", "reveal word cloud", "compartir resultados"], hint: t("cmd.live_poll_share_results_hint", "Share anonymous poll results or reveal the approved word cloud to students"), run: () => {
+      const btn = typeof document !== "undefined" ? document.querySelector('[data-live-command-center] button[aria-keyshortcuts="Alt+R"]') : null;
+      if (!btn) return { ok: false, narration: t("palette.unavailable", "This command is not available in the current context.") };
+      if (btn.disabled || btn.getAttribute("aria-disabled") === "true") return t("cmd.live_poll_share_none", "No poll responses are ready to share yet.");
+      btn.click();
+      return t("cmd.live_poll_share_done", "Shared anonymous poll results with the class.");
+    } },
     { id: "toggle_side_by_side", icon: "\u{1F4D1}", roles: "all", when: (c) => !!c.contentIsSimplified && (typeof c.compareWithOriginal === "function" || typeof c.toggleSideBySide === "function"), label: t("cmd.toggle_side_by_side", "Compare with the original"), aliases: ["side by side", "compare original", "original next to adapted"], hint: t("cmd.toggle_side_by_side_hint", "Shows the adapted text next to the original source"), run: (c) => {
       // An older command context has only toggleSideBySide, which switches the translation columns.
       if (typeof c.compareWithOriginal !== "function") {
@@ -7590,6 +7651,8 @@ const DIRECT_ACT_COMMAND_IDS = new Set([
   'voice_engine_whisper', 'voice_engine_webspeech', 'voice_engine_auto', 'open_voice_help', 'voice_last_heard',
   'open_hints_messages', 'open_xp_progress', 'open_app_info',
   'scroll_page_down', 'scroll_page_up', 'scroll_page_top', 'scroll_page_bottom',
+  'ws_pace_next', 'ws_pace_prev', 'ws_pace_reveal', 'ws_pace_toggle', 'ws_pace_release',
+  'live_poll_toggle_projector', 'live_poll_toggle_lock', 'live_poll_share_results',
 ]);
 function commandChangesScreen(command) {
   if (!command || !command.id) return false;
@@ -10755,7 +10818,7 @@ const CMD_GROUP = {
   toggle_dictation:'accessibility', toggle_socratic:'accessibility', zen_on:'accessibility', zen_off:'accessibility',
   switch_theme:'display', toggle_color_overlay:'display', toggle_animations:'display',
   pipeline_score:'pipeline', pipeline_issues:'pipeline', pipeline_downloads:'pipeline', pipeline_verification:'pipeline', translate_document:'pipeline',
-  app_tour:'help', pipeline_tour:'help', report_problem:'help',
+  app_tour:'help', pipeline_tour:'help', report_problem:'help', open_keyboard_shortcuts:'help',
   voice_start:'voice', voice_stop:'voice',
   open_stem_lab:'tools', open_stem_tool:'tools', open_storyforge:'tools', open_allohaven:'tools', open_behavior_lens:'tools', open_report_writer:'tools',
   open_symbol_studio:'tools', open_video_studio:'tools', open_cinematic_studio:'tools', open_allo_studio:'tools', open_it_coach:'tools',
@@ -10788,12 +10851,14 @@ const CMD_GROUP = {
   // W3 (C5): Math Fluency's palette entries. 'tools' rather than 'create',
   // because these open an existing instrument rather than generating a resource.
   open_math_fluency:'tools', open_fluency_maze:'tools', open_word_sounds:'tools',
+  ws_pace_next:'live', ws_pace_prev:'live', ws_pace_reveal:'live', ws_pace_toggle:'live', ws_pace_release:'live',
+  live_poll_toggle_projector:'live', live_poll_toggle_lock:'live', live_poll_share_results:'live',
 };
 const CMD_CONTEXT = {
   pipeline_score:['pipeline'], pipeline_issues:['pipeline'], pipeline_downloads:['pipeline'], pipeline_verification:['pipeline'], pipeline_tour:['pipeline'], translate_document:['pipeline'],
   open_project_save:['content'], open_document_builder:['educatorHub','content'], open_lesson_map:['educatorHub','content'], start_lesson_walkthrough:['content'], open_source_input:['sourceSetup'], open_source_url:['sourceSetup'], open_source_generator:['sourceSetup'], open_history:['content'], open_wizard:['educatorHub'], create_lesson:['educatorHub'], open_translate:['educatorHub','content'],
   open_class_session:['educatorHub','liveSession'], open_class_analytics:['educatorHub','behaviorLens'], open_share_collect:['educatorHub'],
-  open_live_session_center:['liveSession'], open_live_poll:['liveSession'], open_quick_check:['liveSession'], open_pictionary_host:['liveSession'], open_group_tools:['liveSession'], open_student_signal:['liveSession'], open_roster:['educatorHub'], open_project_settings:['educatorHub'],
+  open_live_session_center:['liveSession'], open_live_poll:['liveSession'], open_quick_check:['liveSession'], open_pictionary_host:['liveSession'], open_group_tools:['liveSession'], open_student_signal:['liveSession'], live_poll_toggle_projector:['liveSession'], live_poll_toggle_lock:['liveSession'], live_poll_share_results:['liveSession'], open_roster:['educatorHub'], open_project_settings:['educatorHub'],
   open_notebook:['learningHub'], toggle_socratic:['learningHub'],
   open_video_studio:['educatorHub','videoStudio'], open_cinematic_studio:['educatorHub','videoStudio','cinematicStudio'], open_allo_studio:['educatorHub','alloStudio'],
   open_open_groove:['learningHub','openGroove'], open_timeline_studio:['learningHub','timelineStudio'], open_lingua_practice:['learningHub','content','linguaPractice'], open_test_prep_hub:['learningHub','testPrepHub'], open_research_hub:['learningHub','content','researchHub'], open_lit_lab:['learningHub','litLab'], open_learning_web_explorer:['learningHub','content','learningWebExplorer'], open_mind_map:['educatorHub','content','mindMap'], open_poet_tree:['learningHub','poetTree'],
@@ -10911,6 +10976,8 @@ function _ensureAlloCommandsA11yCss() {
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-allo-command-progress="true"] :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
     '@media (forced-colors: active) { [data-allo-command-palette="true"] .allo-docsuite { border: 1px solid CanvasText !important; } [data-allo-command-palette="true"] :focus-visible, [data-allo-command-progress="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-allo-command-palette="true"], [data-allo-command-palette="true"] *, [data-allo-command-progress="true"], [data-allo-command-progress="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media screen { html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-allo-command-progress="true"] :where(article, [data-allo-progress-pill]) { background-color: var(--allo-rt-surface, #faf5eb) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; color: var(--allo-rt-fg, #1f2937) !important; } html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-allo-command-progress="true"] button { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; border-color: var(--allo-rt-border, #94a3b8) !important; color: var(--allo-rt-fg, #1f2937) !important; } }',
+    '@media print { [data-allo-command-palette="true"], [data-allo-command-progress="true"] { display: none !important; } }',
     '[data-acmd-end="4"]{inset-inline-end:1rem;}',
     ':is(.theme-dark,html.dark,[data-reading-theme="dark"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]) { background-color: #1e293b !important; color: #cbd5e1 !important; border: 2px dashed #64748b !important; opacity: 1 !important; cursor: not-allowed !important; }',
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]), :is(.theme-contrast,[data-reading-theme="highContrast"]) :is([data-allo-command-palette="true"],[data-allo-command-progress="true"]) button:is(:disabled,[aria-disabled="true"]):hover { background-color: #000000 !important; background-image: none !important; color: #e2e8f0 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; cursor: not-allowed !important; }',

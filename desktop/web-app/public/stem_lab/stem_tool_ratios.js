@@ -3522,8 +3522,614 @@
         ];
       }
     };
+  // ── Wave 8 Pure Ratio, Tape-Partition & Proportionality Engine ──
+  function _rCleanNum(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return 0;
+    var r = Math.round(n * 1e9) / 1e9;
+    return r === 0 ? 0 : r;
+  }
+  function _rGcdInt(x, y) {
+    var a = Math.abs(Math.round(Number(x) || 0));
+    var b = Math.abs(Math.round(Number(y) || 0));
+    while (b) { var tmp = b; b = a % b; a = tmp; }
+    return a || 1;
+  }
+  function computeRatioEquivalents(opts) {
+    opts = opts || {};
+    var rawA = Number(opts.a);
+    var rawB = Number(opts.b);
+    var a = (isFinite(rawA) && rawA > 0) ? rawA : 2;
+    var b = (isFinite(rawB) && rawB > 0) ? rawB : 3;
+    var scaleInt = 1;
+    while (scaleInt < 10000 && (Math.abs(a * scaleInt - Math.round(a * scaleInt)) > 1e-7 || Math.abs(b * scaleInt - Math.round(b * scaleInt)) > 1e-7)) {
+      scaleInt *= 10;
+    }
+    var aScaled = Math.max(1, Math.round(a * scaleInt));
+    var bScaled = Math.max(1, Math.round(b * scaleInt));
+    var gScaled = _rGcdInt(aScaled, bScaled);
+    var reducedA = aScaled / gScaled;
+    var reducedB = bScaled / gScaled;
+    var gcdVal = _rCleanNum(gScaled / scaleInt);
+    var totalParts = _rCleanNum(a + b);
+    var unitRate = _rCleanNum(b / a);
+    var inverseUnitRate = _rCleanNum(a / b);
+    var partToWholeA = _rCleanNum(a / totalParts);
+    var partToWholeB = _rCleanNum(b / totalParts);
+    var rawFactors = Array.isArray(opts.scaleFactors) && opts.scaleFactors.length
+      ? opts.scaleFactors : [1, 2, 3, 4, 5];
+    var scaleFactors = [];
+    for (var i = 0; i < rawFactors.length; i++) {
+      var sf = Number(rawFactors[i]);
+      if (isFinite(sf) && sf > 0) scaleFactors.push(sf);
+    }
+    if (!scaleFactors.length) scaleFactors = [1, 2, 3, 4, 5];
+    var equivalents = scaleFactors.map(function(sf) {
+      var sa = _rCleanNum(a * sf);
+      var sb = _rCleanNum(b * sf);
+      return { scale: sf, a: sa, b: sb, total: _rCleanNum(sa + sb), unitRate: unitRate };
+    });
+    var rawT = Number(opts.targetTotal);
+    var targetTotal = (opts.targetTotal != null && isFinite(rawT) && rawT > 0) ? rawT : totalParts;
+    var k = _rCleanNum(targetTotal / totalParts);
+    var partA = _rCleanNum(a * k);
+    var partB = _rCleanNum(b * k);
+    var reducedTotal = reducedA + reducedB;
+    var tapePartition = {
+      targetTotal: _rCleanNum(targetTotal),
+      k: k,
+      multiplier: k,
+      partA: partA,
+      partB: partB,
+      totalParts: totalParts,
+      sumCheck: _rCleanNum(partA + partB),
+      reducedBlocksA: reducedA,
+      reducedBlocksB: reducedB,
+      valuePerReducedBlock: _rCleanNum(targetTotal / reducedTotal)
+    };
+    var rayPoints = [{ x: 0, y: 0, scale: 0 }].concat(equivalents.map(function(eq) {
+      return { x: eq.a, y: eq.b, scale: eq.scale };
+    }));
+    rayPoints.sort(function(p1, p2) { return p1.x - p2.x; });
+    return {
+      a: _rCleanNum(a),
+      b: _rCleanNum(b),
+      gcd: gcdVal,
+      reducedA: reducedA,
+      reducedB: reducedB,
+      reducedLabel: reducedA + ':' + reducedB,
+      unitRate: unitRate,
+      inverseUnitRate: inverseUnitRate,
+      totalParts: totalParts,
+      partToWholeA: partToWholeA,
+      partToWholeB: partToWholeB,
+      partToWholeFractions: {
+        a: { num: reducedA, den: reducedTotal, decimal: partToWholeA, percent: _rCleanNum(partToWholeA * 100) },
+        b: { num: reducedB, den: reducedTotal, decimal: partToWholeB, percent: _rCleanNum(partToWholeB * 100) }
+      },
+      scaleFactors: scaleFactors,
+      equivalents: equivalents,
+      tapePartition: tapePartition,
+      rayPoints: rayPoints
+    };
+  }
+  function checkProportionality(pairs) {
+    var list = Array.isArray(pairs) ? pairs : [];
+    var pts = [];
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      var px = Array.isArray(item) ? Number(item[0]) : Number(item && item.x);
+      var py = Array.isArray(item) ? Number(item[1]) : Number(item && item.y);
+      if (isFinite(px) && isFinite(py)) pts.push({ x: px, y: py });
+    }
+    if (pts.length < 2) {
+      return {
+        isProportional: false,
+        constantOfProportionality: null,
+        unitRate: null,
+        passesThroughOrigin: pts.length === 1 ? (Math.abs(pts[0].x) > 1e-9 || Math.abs(pts[0].y) <= 1e-9) : true,
+        isAdditiveMisconception: false,
+        additiveConstant: null,
+        pattern: 'insufficient-data',
+        equation: '',
+        diagnosis: 'At least two (x, y) pairs are needed to test proportionality.',
+        ratios: [],
+        differences: pts.map(function(p) { return _rCleanNum(p.y - p.x); }),
+        pairCount: pts.length
+      };
+    }
+    var TOL = 1e-6;
+    var originViolation = false;
+    var nonZero = [];
+    var ratios = [];
+    var differences = [];
+    for (var j = 0; j < pts.length; j++) {
+      var p = pts[j];
+      differences.push(_rCleanNum(p.y - p.x));
+      if (Math.abs(p.x) <= 1e-12) {
+        if (Math.abs(p.y) > TOL) originViolation = true;
+        ratios.push(null);
+      } else {
+        var r = p.y / p.x;
+        ratios.push(_rCleanNum(r));
+        nonZero.push({ x: p.x, y: p.y, r: r });
+      }
+    }
+    var ratioConsistent = !originViolation && nonZero.length >= 1;
+    var k0 = nonZero.length ? nonZero[0].r : null;
+    if (ratioConsistent && nonZero.length >= 2) {
+      for (var m = 1; m < nonZero.length; m++) {
+        if (Math.abs(nonZero[m].r - k0) > TOL * Math.max(1, Math.abs(k0))) {
+          ratioConsistent = false;
+          break;
+        }
+      }
+    }
+    if (ratioConsistent && k0 != null) {
+      var kClean = _rCleanNum(k0);
+      return {
+        isProportional: true,
+        constantOfProportionality: kClean,
+        unitRate: kClean,
+        passesThroughOrigin: true,
+        isAdditiveMisconception: false,
+        additiveConstant: null,
+        pattern: 'proportional',
+        equation: 'y = ' + kClean + 'x',
+        diagnosis: 'Constant ratio y/x = ' + kClean + ' across all pairs, passing through (0, 0).',
+        ratios: ratios,
+        differences: differences,
+        pairCount: pts.length
+      };
+    }
+    // Check additive shift misconception: y = x + c with c != 0
+    var diff0 = pts[0].y - pts[0].x;
+    var distinctX = false;
+    var additiveConsistent = Math.abs(diff0) > TOL;
+    for (var dIdx = 1; dIdx < pts.length; dIdx++) {
+      if (Math.abs(pts[dIdx].x - pts[0].x) > TOL) distinctX = true;
+      if (Math.abs((pts[dIdx].y - pts[dIdx].x) - diff0) > TOL * Math.max(1, Math.abs(diff0))) {
+        additiveConsistent = false;
+      }
+    }
+    if (additiveConsistent && distinctX) {
+      var cClean = _rCleanNum(diff0);
+      var signStr = cClean >= 0 ? '+ ' + cClean : '- ' + Math.abs(cClean);
+      return {
+        isProportional: false,
+        constantOfProportionality: null,
+        unitRate: null,
+        passesThroughOrigin: false,
+        isAdditiveMisconception: true,
+        additiveConstant: cClean,
+        pattern: 'additive',
+        equation: 'y = x ' + signStr,
+        diagnosis: 'Additive misconception detected: every pair follows y = x ' + signStr + ' (constant difference ' + cClean + ', not constant ratio y/x), so the graph misses (0, 0).',
+        ratios: ratios,
+        differences: differences,
+        pairCount: pts.length
+      };
+    }
+    // Check general affine y = mx + b with b != 0
+    var pA = pts[0];
+    var pB = null;
+    for (var q = 1; q < pts.length; q++) {
+      if (Math.abs(pts[q].x - pA.x) > TOL) { pB = pts[q]; break; }
+    }
+    var linearFit = false;
+    var slope = null, intercept = null;
+    if (pB) {
+      slope = (pB.y - pA.y) / (pB.x - pA.x);
+      intercept = pA.y - slope * pA.x;
+      linearFit = Math.abs(intercept) > TOL;
+      for (var q2 = 0; linearFit && q2 < pts.length; q2++) {
+        if (Math.abs((slope * pts[q2].x + intercept) - pts[q2].y) > TOL * Math.max(1, Math.abs(pts[q2].y))) {
+          linearFit = false;
+        }
+      }
+    }
+    if (linearFit) {
+      var mC = _rCleanNum(slope), bC = _rCleanNum(intercept);
+      return {
+        isProportional: false,
+        constantOfProportionality: null,
+        unitRate: null,
+        passesThroughOrigin: false,
+        isAdditiveMisconception: false,
+        additiveConstant: null,
+        pattern: 'linear-nonzero-intercept',
+        slope: mC,
+        intercept: bC,
+        equation: 'y = ' + mC + 'x ' + (bC >= 0 ? '+ ' + bC : '- ' + Math.abs(bC)),
+        diagnosis: 'Linear with non-zero y-intercept (' + bC + '); proportional lines must pass through (0, 0).',
+        ratios: ratios,
+        differences: differences,
+        pairCount: pts.length
+      };
+    }
+    return {
+      isProportional: false,
+      constantOfProportionality: null,
+      unitRate: null,
+      passesThroughOrigin: !originViolation,
+      isAdditiveMisconception: false,
+      additiveConstant: null,
+      pattern: 'non-proportional',
+      equation: '',
+      diagnosis: 'Ratios y/x vary across the pairs, so the relationship is not proportional.',
+      ratios: ratios,
+      differences: differences,
+      pairCount: pts.length
+    };
+  }
+  root.__alloRatiosPure = _ratioDeepFreeze({
+    gcdInt: _rGcdInt,
+    computeRatioEquivalents: computeRatioEquivalents,
+    checkProportionality: checkProportionality
+  });
+
+  // ── Wave 8 HiDPI Canvas2D: Linked Tape Diagram + Double Number Line + y = kx Ray ──
+  var _ratiosCanvasCache = { react: null, comp: null };
+  function getRatiosProportionalCanvas(React) {
+    if (_ratiosCanvasCache.react === React && _ratiosCanvasCache.comp) return _ratiosCanvasCache.comp;
+    function RatiosProportionalCanvas(props) {
+      var h = React.createElement;
+      var isDark = !!props.isDark;
+      var isContrast = !!props.isContrast;
+      var announceToSR = typeof props.announceToSR === 'function' ? props.announceToSR : function() {};
+      var ratioPairState = React.useState({ a: 2, b: 3, targetTotal: 25 });
+      var rp = ratioPairState[0], setRp = ratioPairState[1];
+      var addTrapState = React.useState(false);
+      var showAdditiveTrap = addTrapState[0], setShowAdditiveTrap = addTrapState[1];
+      var stepState = React.useState(1);
+      var stepIdx = stepState[0], setStepIdx = stepState[1];
+      var gaSummaryState = React.useState('');
+      var gaSummary = gaSummaryState[0], setGaSummary = gaSummaryState[1];
+      var gaPlayState = React.useState(false);
+      var gaPlaying = gaPlayState[0], setGaPlaying = gaPlayState[1];
+      var sizeState = React.useState({ w: 680, h: 270 });
+      var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+      var wrapRef = React.useRef(null);
+      var canvasRef = React.useRef(null);
+
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      var model = React.useMemo(function() {
+        return computeRatioEquivalents({ a: rp.a, b: rp.b, scaleFactors: [1, 2, 3, 4, 5], targetTotal: rp.targetTotal });
+      }, [rp.a, rp.b, rp.targetTotal]);
+
+      var additiveShift = Math.max(1, Math.round(rp.b - rp.a) || 2);
+      var additivePairs = React.useMemo(function() {
+        return [1, 2, 3, 4].map(function(x) { return { x: x * rp.a, y: x * rp.a + additiveShift }; });
+      }, [rp.a, additiveShift]);
+      var diagResult = React.useMemo(function() {
+        return checkProportionality(showAdditiveTrap ? additivePairs : model.rayPoints);
+      }, [showAdditiveTrap, additivePairs, model.rayPoints]);
+
+      var gaPoints = React.useMemo(function() {
+        return model.rayPoints.map(function(pt) {
+          return { x: pt.x, y: pt.y, label: 'Scale ' + pt.scale + 'x: (' + pt.x + ', ' + pt.y + ')' };
+        });
+      }, [model.rayPoints]);
+
+      React.useEffect(function() {
+        var el = wrapRef.current;
+        if (!el) return;
+        function measure() {
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          var w = rect && rect.width > 120 ? Math.round(rect.width) : 680;
+          var hPx = w < 480 ? 310 : 270;
+          setCanvasSize(function(prev) { return (prev.w === w && prev.h === hPx) ? prev : { w: w, h: hPx }; });
+        }
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(measure);
+          ro.observe(el);
+          return function() { ro.disconnect(); };
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          window.addEventListener('resize', measure);
+          return function() { window.removeEventListener('resize', measure); };
+        }
+      }, []);
+
+      React.useEffect(function() {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        var ctx2d = canvas.getContext('2d');
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function') return;
+        var W = canvasSize.w, H = canvasSize.h;
+        var curDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(W * curDpr);
+        canvas.height = Math.round(H * curDpr);
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (ast ? ast.canvas : (isDark ? '#0f172a' : '#ffffff'));
+        var ink = isContrast ? '#ffffff' : (ast ? ast.ink : (isDark ? '#e2e8f0' : '#0f172a'));
+        var mutedInk = isContrast ? '#ffff00' : (ast ? ast.muted : (isDark ? '#94a3b8' : '#475569'));
+        var gridCol = isContrast ? '#444444' : (isDark ? '#334155' : '#e2e8f0');
+        var colA = isContrast ? '#00ffff' : (isDark ? '#38bdf8' : '#2563eb');
+        var colB = isContrast ? '#ffff00' : (isDark ? '#a78bfa' : '#7c3aed');
+        var colTrap = isContrast ? '#ff6b6b' : '#ef4444';
+        var colFocus = isContrast ? '#00ff00' : '#f59e0b';
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.52);
+        // Divider between left (Tape + DNL) and right (y = kx ray)
+        ctx2d.strokeStyle = gridCol;
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath(); ctx2d.moveTo(splitX, 10); ctx2d.lineTo(splitX, H - 10); ctx2d.stroke();
+
+        // 1. Tape Diagram (top-left)
+        var leftPad = 14, leftW = Math.max(120, splitX - 28);
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText('TAPE DIAGRAM · ' + model.reducedLabel + ' (T = ' + model.tapePartition.targetTotal + ')', leftPad, 22);
+        var maxBlocks = Math.max(model.reducedA, model.reducedB, 1);
+        var blkW = Math.min(34, (leftW - 58) / maxBlocks);
+        var blkH = 24;
+        var valStr = String(Math.round(model.tapePartition.valuePerReducedBlock * 10) / 10);
+        // Row A
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.font = '700 11px ui-monospace, monospace';
+        ctx2d.fillText('A=' + model.tapePartition.partA, leftPad, 48);
+        for (var ia = 0; ia < model.reducedA; ia++) {
+          var bxA = leftPad + 54 + ia * (blkW + 3);
+          ctx2d.fillStyle = colA;
+          ctx2d.fillRect(bxA, 32, blkW, blkH);
+          ctx2d.strokeStyle = bg;
+          ctx2d.strokeRect(bxA, 32, blkW, blkH);
+          ctx2d.fillStyle = isContrast ? '#000000' : '#ffffff';
+          ctx2d.textAlign = 'center';
+          ctx2d.fillText(valStr, bxA + blkW / 2, 48);
+        }
+        // Row B
+        ctx2d.textAlign = 'left';
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.fillText('B=' + model.tapePartition.partB, leftPad, 80);
+        for (var ib = 0; ib < model.reducedB; ib++) {
+          var bxB = leftPad + 54 + ib * (blkW + 3);
+          ctx2d.fillStyle = colB;
+          ctx2d.fillRect(bxB, 64, blkW, blkH);
+          ctx2d.strokeStyle = bg;
+          ctx2d.strokeRect(bxB, 64, blkW, blkH);
+          ctx2d.fillStyle = isContrast ? '#000000' : '#ffffff';
+          ctx2d.textAlign = 'center';
+          ctx2d.fillText(valStr, bxB + blkW / 2, 80);
+        }
+
+        // 2. Double Number Line (bottom-left)
+        var dnlY1 = Math.round(H * 0.56), dnlY2 = Math.round(H * 0.78);
+        var dnlX0 = leftPad + 24, dnlX1 = splitX - 18;
+        ctx2d.textAlign = 'left';
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.fillText('DOUBLE NUMBER LINE · k = ' + (Math.round(model.unitRate * 100) / 100), leftPad, dnlY1 - 22);
+        ctx2d.strokeStyle = colA; ctx2d.lineWidth = 2.5;
+        ctx2d.beginPath(); ctx2d.moveTo(dnlX0, dnlY1); ctx2d.lineTo(dnlX1, dnlY1); ctx2d.stroke();
+        ctx2d.strokeStyle = colB; ctx2d.lineWidth = 2.5;
+        ctx2d.beginPath(); ctx2d.moveTo(dnlX0, dnlY2); ctx2d.lineTo(dnlX1, dnlY2); ctx2d.stroke();
+        ctx2d.fillStyle = colA; ctx2d.font = '700 10px ui-monospace, monospace'; ctx2d.fillText('A', leftPad, dnlY1 + 4);
+        ctx2d.fillStyle = colB; ctx2d.fillText('B', leftPad, dnlY2 + 4);
+
+        var maxTickX = model.rayPoints[model.rayPoints.length - 1].x || 1;
+        model.rayPoints.forEach(function(pt, idx) {
+          var tx = dnlX0 + (pt.x / maxTickX) * (dnlX1 - dnlX0);
+          var isSel = idx === stepIdx;
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([3, 3]);
+          ctx2d.strokeStyle = isSel ? colFocus : gridCol;
+          ctx2d.lineWidth = isSel ? 2 : 1;
+          ctx2d.beginPath(); ctx2d.moveTo(tx, dnlY1); ctx2d.lineTo(tx, dnlY2); ctx2d.stroke();
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+          ctx2d.fillStyle = isSel ? colFocus : colA;
+          ctx2d.beginPath(); ctx2d.arc(tx, dnlY1, isSel ? 5 : 3.5, 0, Math.PI * 2); ctx2d.fill();
+          ctx2d.fillStyle = isSel ? colFocus : colB;
+          ctx2d.beginPath(); ctx2d.arc(tx, dnlY2, isSel ? 5 : 3.5, 0, Math.PI * 2); ctx2d.fill();
+          ctx2d.fillStyle = ink;
+          ctx2d.textAlign = 'center';
+          ctx2d.fillText(String(pt.x), tx, dnlY1 - 7);
+          ctx2d.fillText(String(pt.y), tx, dnlY2 + 15);
+        });
+
+        // 3. y = kx Ray Graph (right panel)
+        var gx0 = splitX + 36, gx1 = W - 18, gy0 = H - 30, gy1 = 30;
+        var gW = Math.max(60, gx1 - gx0), gH = Math.max(60, gy0 - gy1);
+        var maxX = Math.max(10, model.rayPoints[model.rayPoints.length - 1].x * 1.1);
+        var maxY = Math.max(10, model.rayPoints[model.rayPoints.length - 1].y * 1.15);
+        if (showAdditiveTrap) {
+          var lastAdd = additivePairs[additivePairs.length - 1];
+          if (lastAdd) maxY = Math.max(maxY, lastAdd.y * 1.15);
+        }
+        function xPx(v) { return gx0 + (v / maxX) * gW; }
+        function yPx(v) { return gy0 - (v / maxY) * gH; }
+
+        ctx2d.textAlign = 'left';
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.fillText('RAY y = ' + (Math.round(model.unitRate * 100) / 100) + 'x (THROUGH ORIGIN)', splitX + 14, 20);
+
+        // Gridlines + axes
+        ctx2d.strokeStyle = gridCol; ctx2d.lineWidth = 1;
+        for (var gi = 1; gi <= 4; gi++) {
+          var gxv = gx0 + (gi / 4) * gW;
+          var gyv = gy0 - (gi / 4) * gH;
+          ctx2d.beginPath(); ctx2d.moveTo(gxv, gy1); ctx2d.lineTo(gxv, gy0); ctx2d.stroke();
+          ctx2d.beginPath(); ctx2d.moveTo(gx0, gyv); ctx2d.lineTo(gx1, gyv); ctx2d.stroke();
+        }
+        ctx2d.strokeStyle = ink; ctx2d.lineWidth = 1.6;
+        ctx2d.beginPath(); ctx2d.moveTo(gx0, gy1); ctx2d.lineTo(gx0, gy0); ctx2d.lineTo(gx1, gy0); ctx2d.stroke();
+
+        // Proportional ray y = kx
+        var lastPt = model.rayPoints[model.rayPoints.length - 1];
+        ctx2d.strokeStyle = colA; ctx2d.lineWidth = 2.8;
+        ctx2d.beginPath(); ctx2d.moveTo(xPx(0), yPx(0)); ctx2d.lineTo(xPx(lastPt.x), yPx(lastPt.y)); ctx2d.stroke();
+
+        // Optional additive misconception trap line y = x + c (misses origin!)
+        if (showAdditiveTrap) {
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([6, 4]);
+          ctx2d.strokeStyle = colTrap; ctx2d.lineWidth = 2.2;
+          ctx2d.beginPath(); ctx2d.moveTo(xPx(0), yPx(additiveShift)); ctx2d.lineTo(xPx(lastPt.x), yPx(lastPt.x + additiveShift)); ctx2d.stroke();
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+          additivePairs.forEach(function(ap) {
+            ctx2d.fillStyle = colTrap;
+            ctx2d.beginPath(); ctx2d.arc(xPx(ap.x), yPx(ap.y), 4, 0, Math.PI * 2); ctx2d.fill();
+          });
+        }
+
+        // Plot proportional points + stepped focus ring
+        model.rayPoints.forEach(function(pt, idx) {
+          var cx = xPx(pt.x), cy = yPx(pt.y);
+          var sel = idx === stepIdx;
+          ctx2d.fillStyle = sel ? colFocus : colB;
+          ctx2d.beginPath(); ctx2d.arc(cx, cy, sel ? 6.5 : 4.2, 0, Math.PI * 2); ctx2d.fill();
+          if (sel) {
+            ctx2d.strokeStyle = ink; ctx2d.lineWidth = 1.8;
+            ctx2d.beginPath(); ctx2d.arc(cx, cy, 9.5, 0, Math.PI * 2); ctx2d.stroke();
+          }
+        });
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.font = '700 10px ui-monospace, monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText('x (Part A)', gx0 + gW / 2, H - 8);
+      }, [model, showAdditiveTrap, additivePairs, additiveShift, stepIdx, canvasSize, isDark, isContrast]);
+
+      function getGraphAccess() {
+        return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      }
+      function handleDescribe() {
+        var ga = getGraphAccess();
+        var fallback = 'Proportional ray y = ' + (Math.round(model.unitRate * 100) / 100) + 'x for ratio ' + model.reducedLabel + '; tape partition for T = ' + model.tapePartition.targetTotal + ' is ' + model.tapePartition.partA + ' and ' + model.tapePartition.partB + '. ' + diagResult.diagnosis;
+        if (ga && typeof ga.describeGraph === 'function') {
+          var desc = ga.describeGraph(gaPoints, { name: 'Proportional ray y = ' + model.unitRate + 'x', xLabel: 'Part A', yLabel: 'Part B' });
+          var txt = (desc && desc.text) ? desc.text : fallback;
+          setGaSummary(txt);
+          if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+          else announceToSR(txt);
+        } else {
+          setGaSummary(fallback);
+          announceToSR(fallback);
+        }
+      }
+      function handleSonify() {
+        var ga = getGraphAccess();
+        if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+          setGaSummary('Sonification pitch tracks y = kx across ' + gaPoints.length + ' equivalent ratio pairs.');
+          return;
+        }
+        if (gaPlaying || (typeof ga.isPlaying === 'function' && ga.isPlaying('ratios-ray'))) {
+          if (typeof ga.stop === 'function') ga.stop();
+          setGaPlaying(false);
+          return;
+        }
+        var plan = ga.sonifyPlan(gaPoints, { name: 'y = kx ratio ray', xLabel: 'Part A', yLabel: 'Part B' });
+        ga.playPlan(plan, { key: 'ratios-ray', onEnd: function() { setGaPlaying(false); } });
+        setGaPlaying(true);
+      }
+      function handleStepKey(e) {
+        var ga = getGraphAccess();
+        if (ga && typeof ga.stepperKeyDown === 'function') {
+          ga.stepperKeyDown(e, {
+            points: gaPoints,
+            index: stepIdx,
+            onMove: function(nextIdx) {
+              setStepIdx(nextIdx);
+              var p = gaPoints[nextIdx];
+              if (p) {
+                var txt = (typeof ga.pointText === 'function') ? ga.pointText(p) : p.label;
+                setGaSummary(txt);
+                if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+              }
+            }
+          });
+        }
+      }
+      function handleStepClick() {
+        var nextIdx = (stepIdx + 1) % gaPoints.length;
+        setStepIdx(nextIdx);
+        var p = gaPoints[nextIdx];
+        if (p) {
+          setGaSummary(p.label);
+          announceToSR(p.label);
+        }
+      }
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var cardBg = isContrast ? '#000000' : (astPal ? astPal.panel : (isDark ? '#162033' : '#ffffff'));
+      var cardInk = isContrast ? '#ffffff' : (astPal ? astPal.ink : (isDark ? '#e2e8f0' : '#172033'));
+      var cardBorder = isContrast ? '#ffffff' : (astPal ? astPal.border : (isDark ? '#3a4961' : '#cbd5e1'));
+      var btnBase = {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer',
+        background: isContrast ? '#000000' : (astPal ? astPal.buttonBg : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? '#ffff00' : (astPal ? astPal.buttonText : cardInk),
+        border: '1px solid ' + (isContrast ? '#ffff00' : cardBorder),
+        fontSize: 12, fontWeight: 700
+      };
+      var activePt = gaPoints[stepIdx] || gaPoints[0];
+
+      return h('section', {
+        'data-ratios-prop-visualizer': 'true',
+        'aria-labelledby': 'ratios-prop-vis-heading',
+        className: 'rounded-xl p-4 space-y-3',
+        style: { background: cardBg, color: cardInk, border: '1px solid ' + cardBorder }
+      },
+        h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+          h('div', null,
+            h('h3', { id: 'ratios-prop-vis-heading', className: 'text-sm font-black' }, 'Linked Tape Diagram, Double Number Line & y = kx Ray'),
+            h('p', { id: 'ratios-prop-vis-caption', className: 'text-xs', style: { color: isContrast ? '#ffff00' : (astPal ? astPal.muted : '#64748b') } },
+              'Reduced ' + model.reducedLabel + ' · Unit rate k = ' + (Math.round(model.unitRate * 100) / 100) +
+              ' · Tape T=' + model.tapePartition.targetTotal + ' → A=' + model.tapePartition.partA + ', B=' + model.tapePartition.partB +
+              ' · ' + (showAdditiveTrap ? diagResult.diagnosis : 'Active: ' + activePt.label))
+          ),
+          h('div', { className: 'flex flex-wrap gap-2' },
+            h('button', { type: 'button', 'data-ratios-ga-describe': 'true', onClick: handleDescribe, style: btnBase }, 'Describe graph'),
+            h('button', { type: 'button', 'data-ratios-ga-sonify': 'true', 'aria-pressed': gaPlaying ? 'true' : 'false', onClick: handleSonify, style: btnBase }, gaPlaying ? 'Stop sound' : 'Sonify ray'),
+            h('button', { type: 'button', 'data-ratios-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnBase }, 'Step ray (' + activePt.x + ', ' + activePt.y + ')'),
+            h('button', { type: 'button', 'data-ratios-additive-toggle': 'true', 'aria-pressed': showAdditiveTrap ? 'true' : 'false', onClick: function() { setShowAdditiveTrap(!showAdditiveTrap); }, style: Object.assign({}, btnBase, showAdditiveTrap ? { borderColor: isContrast ? '#00ff00' : '#ef4444' } : null) }, showAdditiveTrap ? 'Hide additive trap' : 'Compare additive trap (+' + additiveShift + ')')
+          )
+        ),
+        h('div', { ref: wrapRef, style: { width: '100%', minWidth: 0 } },
+          h('canvas', {
+            ref: canvasRef,
+            role: 'img',
+            'aria-labelledby': 'ratios-prop-vis-heading ratios-prop-vis-caption',
+            'data-ratios-prop-canvas': 'true',
+            'data-ratios-dpr': String(dpr),
+            style: { width: '100%', height: canvasSize.h + 'px', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+          })
+        ),
+        h('details', { 'data-ratios-canvas-presets': 'true', className: 'rounded-lg p-2', style: { border: '1px solid ' + cardBorder } },
+          h('summary', { className: 'cursor-pointer text-xs font-bold', style: { minHeight: 24 } }, 'Adjust ratio & tape total (' + rp.a + ':' + rp.b + ', T=' + rp.targetTotal + ')'),
+          h('div', { className: 'flex flex-wrap gap-2 mt-2' },
+            [
+              { label: '2 : 3 (T = 25)', a: 2, b: 3, targetTotal: 25 },
+              { label: '3 : 5 (T = 40)', a: 3, b: 5, targetTotal: 40 },
+              { label: '4 : 6 → 2 : 3 (T = 30)', a: 4, b: 6, targetTotal: 30 },
+              { label: '5 : 2 (T = 35)', a: 5, b: 2, targetTotal: 35 }
+            ].map(function(pre) {
+              return h('button', {
+                key: pre.label,
+                type: 'button',
+                onClick: function() { setRp({ a: pre.a, b: pre.b, targetTotal: pre.targetTotal }); setStepIdx(1); },
+                style: btnBase
+              }, pre.label);
+            })
+          )
+        ),
+        gaSummary && h('p', { role: 'status', 'aria-live': 'polite', className: 'text-xs font-semibold', style: { margin: 0 } }, gaSummary)
+      );
+    }
+    _ratiosCanvasCache = { react: React, comp: RatiosProportionalCanvas };
+    return RatiosProportionalCanvas;
+  }
+
   window.StemLab.registerTool('ratioLab', {
     _engine: _ratioPureEngine,
+    themeMode: 'native',
     icon: '➗',
     label: 'Ratios, Rates & Proportions Lab',
     desc: 'Explore ratio tables, double number lines, unit rates, percents, and proportional relationships.',
@@ -3576,11 +4182,13 @@
       var LOCAL_CHALLENGES = buildFixedChallenges(t);
       var isDark = !!ctx.isDark;
       var isContrast = !!ctx.isContrast;
-      var text = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#172033');
-      var muted = isContrast ? '#f8fafc' : (isDark ? '#a9b7ca' : '#56657a');
-      var panel = isContrast ? '#000000' : (isDark ? '#162033' : '#ffffff');
-      var soft = isContrast ? '#101010' : (isDark ? '#101827' : '#f4f7ff');
-      var border = isContrast ? '#ffffff' : (isDark ? '#3a4961' : '#cbd5e1');
+      var _ratioAst = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var text = isContrast ? '#ffffff' : (_ratioAst ? _ratioAst.ink : (isDark ? '#e2e8f0' : '#172033'));
+      var muted = isContrast ? '#f8fafc' : (_ratioAst ? _ratioAst.muted : (isDark ? '#a9b7ca' : '#56657a'));
+      var panel = isContrast ? '#000000' : (_ratioAst ? _ratioAst.surface : (isDark ? '#162033' : '#ffffff'));
+      var soft = isContrast ? '#101010' : (_ratioAst ? _ratioAst.panel : (isDark ? '#101827' : '#f4f7ff'));
+      var border = isContrast ? '#ffffff' : (_ratioAst ? _ratioAst.border : (isDark ? '#3a4961' : '#cbd5e1'));
       var accent = isContrast ? '#ffff00' : (isDark ? '#a5b4fc' : '#4f46e5');
       var accentStrong = isContrast ? '#ffff00' : (isDark ? '#a5b4fc' : '#4338ca');
       var accentText = isContrast ? '#000000' : (isDark ? '#111827' : '#ffffff');
@@ -7286,6 +7894,12 @@
         labView === 'missions' && renderMissions()),
 
         renderTeacherPanel(),
+
+        h(getRatiosProportionalCanvas(React), {
+          isDark: isDark,
+          isContrast: isContrast,
+          announceToSR: announce
+        }),
 
         h('section', { className: 'rounded-xl p-4 space-y-3', 'aria-labelledby': 'ratio-links-heading', style: cardStyle, 'data-ratio-links': true },
           h('h2', { id: 'ratio-links-heading', className: 'font-bold' }, t('stem.ratios.links_heading', 'Connect to other tools')),

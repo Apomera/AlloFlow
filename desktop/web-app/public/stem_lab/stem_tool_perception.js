@@ -1008,6 +1008,9 @@
     var ctx = props.ctx, React = ctx.React, h = React.createElement, state = normalize((ctx.toolData || {}).perceptionLab), meta = experiment(state.experiment), model = state.models[meta.id];
     var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast');
     var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
+    var astThemePal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
     var experimentThumbnails = React.useMemo(function () {
       function miniature(item, key) { if (typeof item === 'string') return item; var attrs = { key: key }; Object.keys(item.props).forEach(function (name) { if (name.indexOf('data-') !== 0) attrs[name] = item.props[name]; }); if (item.tag === 'rect' && Number(attrs.width) >= 700) attrs.style = Object.assign({ maxWidth: '100%' }, attrs.style); return h(item.tag, attrs, item.children.map(function (child, index) { return miniature(child, key + '-' + index); })); }
       return EXPERIMENTS.map(function (item) { return h('svg', { key: item.id, className: 'perception-experiment-thumbnail', viewBox: '0 0 800 480', 'aria-hidden': true, focusable: 'false', 'data-perception-thumbnail': item.id }, scene(item.id, normalizeModel(item.id, {})).map(miniature)); });
@@ -3376,6 +3379,7 @@
           button(t('delete_saved_study', 'Delete saved study'), function (event) { openGroupDelete(reviewedGroup, event); }, { 'data-perception-delete-group': reviewedGroup, disabled: studyLocked || studyBusy || importBusy }),
           button(t('close_study_review', 'Close study review'), closeReview)),
         maskStudyViews ? h('p', null, t('study_notebook_paused', 'Notebook observations are hidden while you make these matches. They return after recording all three matches or ending the study.')) : notebookResults()),
+      !focusValid && h(PerceptionPsychophysicsCanvas, { React: React, isDark: isDark, isContrast: isContrast, reduceMotion: reducedMotion, announceToSR: announce, themePalette: astThemePal }),
       h('dialog', { ref: focusRef, className: 'perception-focus-dialog', 'data-perception-focus-dialog': true, 'aria-labelledby': uid + '-focus-heading', 'aria-describedby': uid + '-focus-hint', onCancel: function (event) { event.preventDefault(); event.stopPropagation(); closeFocusedExperiment(); }, onClose: function (event) { if (!event.currentTarget.open) setFocusSession(null); }, onKeyDown: focusedExperimentKeyDown },
         focusValid && h(React.Fragment, null,
           h('header', { className: 'perception-focus-heading' }, h('div', null, h('h2', { id: uid + '-focus-heading', tabIndex: -1 }, format(t('focused_experiment', 'Focused experiment: {experiment}'), { experiment: t(meta.id + '_title', meta.title) })), h('p', { className: 'perception-focus-description', 'data-perception-focus-description': true }, focusedDescription()), h('p', { id: uid + '-focus-hint' }, t('focus_hint', 'In compact view, controls and drawings scroll separately when space allows. Closing this view keeps your drawing, notes, and layout.'))), h('nav', { className: 'perception-focus-navigation', 'aria-label': t('focused_navigation', 'Focused workspace navigation') }, button(t('close_focus', 'Back to workspace'), closeFocusedExperiment, { 'data-perception-close-focus': true }), button(t('go_to_drawing', 'Go to drawing'), function () { focusWorkspacePart('drawing'); }, { 'data-perception-focus-drawing': true, 'aria-controls': uid + '-live-pair' }), button(t('go_to_controls', 'Go to controls'), function () { focusWorkspacePart('controls'); }, { 'data-perception-focus-controls': true }))),
@@ -3400,6 +3404,483 @@
             h('div', { id: uid + '-viewer-pair', className: 'perception-viewer-pair', 'data-perception-viewer-pair': true, 'data-layout': viewer.switching ? 'switch' : viewer.stacked ? 'stacked' : 'auto', 'data-stacked': String(viewer.stacked) }, recordedPreview(viewer.groupId, viewer.slot, viewer.heading, 'viewer-a'), recordedPreview(viewer.comparison.groupId, 'b', viewer.comparison.heading, 'viewer-b'))) :
             recordedPreview(viewer.groupId, viewer.slot, viewer.heading, true))));
   }
+  // ── Wave 9: Weber-Fechner & Stevens Psychophysics + Opponent-Process Pure Engine + PerceptionPsychophysicsCanvas ──
+  function _plClamp(v, lo, hi, fb) {
+    var n = (typeof v === 'number') ? v : Number(v);
+    if (typeof v === 'boolean' || v === null || v === '' || !isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function _plClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    return Math.max(1, Math.min(2.5, isFinite(raw) ? raw : 1));
+  }
+
+  var PSYCHOPHYSICS_MODALITIES = Object.freeze({
+    brightness: Object.freeze({ id: 'brightness', label: 'Brightness', weberK: 0.08, stevensExp: 0.33, unit: 'cd/m\u00B2' }),
+    loudness: Object.freeze({ id: 'loudness', label: 'Loudness', weberK: 0.05, stevensExp: 0.67, unit: 'mPa' }),
+    length: Object.freeze({ id: 'length', label: 'Line Length', weberK: 0.03, stevensExp: 1.00, unit: 'mm' }),
+    weight: Object.freeze({ id: 'weight', label: 'Heaviness', weberK: 0.02, stevensExp: 1.45, unit: 'g' }),
+    pain: Object.freeze({ id: 'pain', label: 'Electric Shock', weberK: 0.013, stevensExp: 2.00, unit: 'mA' })
+  });
+
+  function computeOpponentChannels(lmsInput) {
+    var src = (lmsInput && typeof lmsInput === 'object') ? lmsInput : {};
+    var l = _plClamp(src.l, 0, 1, 0.72);
+    var m = _plClamp(src.m, 0, 1, 0.58);
+    var s = _plClamp(src.s, 0, 1, 0.36);
+    var luminance = (2 * l + m) / 3;
+    var redGreen = l - m;
+    var blueYellow = s - 0.5 * (l + m);
+    return {
+      l: l,
+      m: m,
+      s: s,
+      luminance: luminance,
+      redGreen: redGreen,
+      blueYellow: blueYellow
+    };
+  }
+
+  function computeWeberFechnerPsychophysics(params) {
+    var o = (params && typeof params === 'object') ? params : {};
+    var modKey = (typeof o.modality === 'string' && own(PSYCHOPHYSICS_MODALITIES, o.modality)) ? o.modality : 'brightness';
+    var modMeta = PSYCHOPHYSICS_MODALITIES[modKey];
+
+    var baseIntensity = _plClamp(o.baseIntensity, 0.01, 10000, 100);
+    var deltaIntensity = _plClamp(o.deltaIntensity, 0, 10000, 10);
+    var weberK = _plClamp(o.weberK, 0.001, 1.0, modMeta.weberK);
+    var stevensExp = _plClamp(o.stevensExp, 0.1, 4.0, modMeta.stevensExp);
+    var referenceI0 = _plClamp(o.referenceI0, 0.001, 1000, 1.0);
+    var stevensScaleA = _plClamp(o.stevensScaleA, 0.01, 1000, 1.0);
+
+    // Exact Weber fraction deltaI / I vs threshold k
+    var weberFraction = deltaIntensity / baseIntensity;
+    var jndThresholdDeltaI = weberK * baseIntensity;
+    var jndRatio = weberFraction / weberK;
+    var isDetectable = weberFraction >= weberK;
+    var detectionProbability = 1 / (1 + Math.exp(-4 * (jndRatio - 1)));
+
+    // Fechner logarithmic law: S = (1/k) * ln(I / I0)
+    var ratioI = Math.max(1e-6, baseIntensity / referenceI0);
+    var fechnerLog = Math.log(ratioI);
+    var fechnerSensation = (1 / weberK) * Math.max(0, fechnerLog);
+    var fechnerDeltaS = (1 / weberK) * Math.log((baseIntensity + deltaIntensity) / baseIntensity);
+
+    // Stevens power law: psi = a * I^n
+    var stevensSensation = stevensScaleA * Math.pow(baseIntensity, stevensExp);
+    var stevensCompare = stevensScaleA * Math.pow(baseIntensity + deltaIntensity, stevensExp);
+    var stevensDeltaPsi = stevensCompare - stevensSensation;
+    var stevensRegime = stevensExp < 0.95 ? 'compressive' : (stevensExp > 1.05 ? 'expansive' : 'linear');
+
+    // Opponent-process LMS -> Luminance / R-G / B-Y
+    var opponent = computeOpponentChannels(o.lms);
+
+    // Curve samples across [1, 200] for plotting & GraphAccess sonification
+    var curvePoints = [];
+    var maxI = Math.max(200, baseIntensity + deltaIntensity);
+    var steps = 24;
+    for (var i = 0; i <= steps; i++) {
+      var iv = referenceI0 + (i / steps) * (maxI - referenceI0);
+      curvePoints.push({
+        intensity: iv,
+        fechner: (1 / weberK) * Math.max(0, Math.log(iv / referenceI0)),
+        stevens: stevensScaleA * Math.pow(iv, stevensExp),
+        jndStep: weberK * iv
+      });
+    }
+
+    // Discrete Weber JND staircase starting from referenceI0 * 10
+    var staircase = [];
+    var curI = Math.max(referenceI0, baseIntensity * 0.2);
+    for (var sIdx = 0; sIdx < 10; sIdx++) {
+      staircase.push({ step: sIdx, intensity: curI, deltaJnd: weberK * curI });
+      curI = curI * (1 + weberK);
+    }
+
+    return {
+      modality: modKey,
+      modalityLabel: modMeta.label,
+      unit: modMeta.unit,
+      baseIntensity: baseIntensity,
+      deltaIntensity: deltaIntensity,
+      weberK: weberK,
+      stevensExp: stevensExp,
+      referenceI0: referenceI0,
+      weberFraction: weberFraction,
+      jndThresholdDeltaI: jndThresholdDeltaI,
+      jndRatio: jndRatio,
+      isDetectable: isDetectable,
+      detectionProbability: detectionProbability,
+      fechnerLog: fechnerLog,
+      fechnerSensation: fechnerSensation,
+      fechnerDeltaS: fechnerDeltaS,
+      stevensSensation: stevensSensation,
+      stevensCompare: stevensCompare,
+      stevensDeltaPsi: stevensDeltaPsi,
+      stevensRegime: stevensRegime,
+      opponent: opponent,
+      curvePoints: curvePoints,
+      staircase: staircase
+    };
+  }
+
+  function _plCheckReducedMotion(propFlag) {
+    if (propFlag === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function PerceptionPsychophysicsCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'plpsy';
+
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var reduceMotionProp = !!(props && props.reduceMotion);
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+
+    var stMod = useState('brightness'), modality = stMod[0], setModality = stMod[1];
+    var stBase = useState(100), baseIntensity = stBase[0], setBaseIntensity = stBase[1];
+    var stDelta = useState(10), deltaIntensity = stDelta[0], setDeltaIntensity = stDelta[1];
+    var stL = useState(0.76), coneL = stL[0], setConeL = stL[1];
+    var stM = useState(0.54), coneM = stM[0], setConeM = stM[1];
+    var stS = useState(0.32), coneS = stS[0], setConeS = stS[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(660), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var modMeta = PSYCHOPHYSICS_MODALITIES[modality] || PSYCHOPHYSICS_MODALITIES.brightness;
+    var res = computeWeberFechnerPsychophysics({
+      modality: modality,
+      baseIntensity: baseIntensity,
+      deltaIntensity: deltaIntensity,
+      weberK: modMeta.weberK,
+      stevensExp: modMeta.stevensExp,
+      lms: { l: coneL, m: coneM, s: coneS }
+    });
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function sensationSamples() {
+      return res.curvePoints.map(function (pt) {
+        return { x: Number(pt.intensity.toFixed(1)), y: Number(pt.stevens.toFixed(3)) };
+      });
+    }
+
+    function handleDescribeGraph() {
+      var ga = getGraphAccess();
+      var samples = sensationSamples();
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: res.modalityLabel + ' Stevens power-law sensation', xLabel: 'intensity (' + res.unit + ')', yLabel: 'sensation' });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = res.modalityLabel + ': Weber fraction ' + (res.weberFraction * 100).toFixed(1) + '% vs threshold ' + (res.weberK * 100).toFixed(1) + '% (' + (res.isDetectable ? 'detectable' : 'below JND') + '), Stevens exponent n = ' + res.stevensExp.toFixed(2) + ' (' + res.stevensRegime + ').';
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonifyGraph() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'perception-psychophysics';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(sensationSamples(), { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 660);
+        if (w >= 240) setCssWidth(Math.min(960, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(280, cssWidth);
+      var cssH = 268;
+      var dpr = _plClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (props && props.themePalette) || (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function'
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+        : null);
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#102738') : ((astPal && astPal.canvas) || '#ffffff'));
+      var panelBg = isContrast ? '#000000' : (isDark ? '#183447' : '#f8fafc');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#4a6b7d' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#e7f3f8' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#b9d0dc' : '#475569');
+      var fechnerCol = isContrast ? '#00ffff' : '#0284c7';
+      var stevensCol = isContrast ? '#ffff00' : '#ea580c';
+      var okCol = isContrast ? '#00ff00' : '#10b981';
+
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var pad = 16;
+      var gap = 16;
+      var leftW = Math.floor((cssW - pad * 2 - gap) * 0.56);
+      var rightX = pad + leftW + gap;
+      var rightW = cssW - rightX - pad;
+      var topY = 28;
+      var plotH = cssH - topY - 36;
+
+      // Left panel: Normalized Weber-Fechner log vs Stevens power-law curves
+      ctx2.fillStyle = panelBg;
+      ctx2.fillRect(pad, topY, leftW, plotH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.strokeRect(pad, topY, leftW, plotH);
+
+      var pts = res.curvePoints;
+      var maxI = Math.max(1, pts[pts.length - 1].intensity);
+      var maxF = Math.max(1e-6, pts[pts.length - 1].fechner);
+      var maxS = Math.max(1e-6, pts[pts.length - 1].stevens);
+      function sx(iv) { return pad + 8 + (iv / maxI) * (leftW - 16); }
+      function syNorm(norm) { return topY + plotH - 8 - Math.max(0, Math.min(1, norm)) * (plotH - 16); }
+
+      // Fechner logarithmic curve (dashed)
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 4]);
+      ctx2.strokeStyle = fechnerCol;
+      ctx2.lineWidth = 2.2;
+      ctx2.beginPath();
+      for (var fi = 0; fi < pts.length; fi++) {
+        var fx = sx(pts[fi].intensity), fy = syNorm(pts[fi].fechner / maxF);
+        if (fi === 0) ctx2.moveTo(fx, fy);
+        else ctx2.lineTo(fx, fy);
+      }
+      ctx2.stroke();
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+      // Stevens power-law curve (solid)
+      ctx2.strokeStyle = stevensCol;
+      ctx2.lineWidth = 2.5;
+      ctx2.beginPath();
+      for (var si = 0; si < pts.length; si++) {
+        var stx = sx(pts[si].intensity), sty = syNorm(pts[si].stevens / maxS);
+        if (si === 0) ctx2.moveTo(stx, sty);
+        else ctx2.lineTo(stx, sty);
+      }
+      ctx2.stroke();
+
+      // Active base I and I + deltaI markers on Stevens curve
+      var baseX = sx(res.baseIntensity);
+      var baseY = syNorm(res.stevensSensation / maxS);
+      var cmpX = sx(Math.min(maxI, res.baseIntensity + res.deltaIntensity));
+      var cmpY = syNorm(Math.min(1, res.stevensCompare / maxS));
+      ctx2.fillStyle = fechnerCol;
+      ctx2.beginPath(); ctx2.arc(baseX, baseY, 5, 0, Math.PI * 2); ctx2.fill();
+      ctx2.fillStyle = res.isDetectable ? okCol : stevensCol;
+      ctx2.beginPath(); ctx2.arc(cmpX, cmpY, 5.5, 0, Math.PI * 2); ctx2.fill();
+
+      ctx2.fillStyle = ink;
+      ctx2.font = 'bold 12px sans-serif';
+      ctx2.fillText('Fechner ln(I/I0) vs Stevens I^' + res.stevensExp.toFixed(2), pad, topY - 8);
+      ctx2.fillStyle = muted;
+      ctx2.font = '11px sans-serif';
+      ctx2.fillText('Stimulus I = ' + res.baseIntensity + ', \u0394I = ' + res.deltaIntensity + ' ' + res.unit, pad, topY + plotH + 18);
+
+      // Right panel: JND Staircase (top half) + Opponent-Process Channels (bottom half)
+      var stairH = Math.floor(plotH * 0.50);
+      ctx2.fillStyle = panelBg;
+      ctx2.fillRect(rightX, topY, rightW, stairH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.strokeRect(rightX, topY, rightW, stairH);
+
+      var stArr = res.staircase;
+      var maxSt = Math.max(1, stArr[stArr.length - 1].intensity);
+      ctx2.strokeStyle = okCol;
+      ctx2.lineWidth = 2;
+      ctx2.beginPath();
+      for (var k = 0; k < stArr.length; k++) {
+        var x0 = rightX + 8 + (k / stArr.length) * (rightW - 16);
+        var x1 = rightX + 8 + ((k + 1) / stArr.length) * (rightW - 16);
+        var yk = topY + stairH - 8 - (stArr[k].intensity / maxSt) * (stairH - 22);
+        if (k === 0) ctx2.moveTo(x0, yk);
+        else ctx2.lineTo(x0, yk);
+        ctx2.lineTo(x1, yk);
+      }
+      ctx2.stroke();
+      ctx2.fillStyle = ink;
+      ctx2.font = 'bold 11px sans-serif';
+      ctx2.fillText('Weber JND Staircase (\u0394I/I = ' + (res.weberFraction * 100).toFixed(1) + '% vs k=' + (res.weberK * 100).toFixed(1) + '%)', rightX + 6, topY + 14);
+
+      // Opponent-process LMS -> R-G / B-Y / Luminance bars
+      var oppY = topY + stairH + 10;
+      var oppH = plotH - stairH - 10;
+      ctx2.fillStyle = panelBg;
+      ctx2.fillRect(rightX, oppY, rightW, oppH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.strokeRect(rightX, oppY, rightW, oppH);
+      var bars = [
+        { lbl: 'R-G', val: res.opponent.redGreen, min: -1, max: 1, col: res.opponent.redGreen >= 0 ? '#ef4444' : '#22c55e' },
+        { lbl: 'B-Y', val: res.opponent.blueYellow, min: -1, max: 1, col: res.opponent.blueYellow >= 0 ? '#3b82f6' : '#eab308' },
+        { lbl: 'Lum', val: res.opponent.luminance, min: 0, max: 1, col: isContrast ? '#ffffff' : '#94a3b8' }
+      ];
+      var bMaxW = Math.max(40, rightW - 84);
+      for (var bi = 0; bi < bars.length; bi++) {
+        var by = oppY + 10 + bi * Math.max(18, Math.floor((oppH - 16) / 3));
+        ctx2.fillStyle = ink;
+        ctx2.font = '11px sans-serif';
+        ctx2.fillText(bars[bi].lbl, rightX + 6, by + 11);
+        var bx = rightX + 42;
+        if (bars[bi].min < 0) {
+          var midX = bx + bMaxW * 0.5;
+          var wSigned = bars[bi].val * (bMaxW * 0.5);
+          ctx2.fillStyle = isContrast ? '#ffff00' : bars[bi].col;
+          ctx2.fillRect(wSigned >= 0 ? midX : midX + wSigned, by + 1, Math.max(2, Math.abs(wSigned)), 11);
+        } else {
+          ctx2.fillStyle = bars[bi].col;
+          ctx2.fillRect(bx, by + 1, Math.max(2, bars[bi].val * bMaxW), 11);
+        }
+        ctx2.fillStyle = muted;
+        ctx2.fillText(bars[bi].val.toFixed(2), bx + bMaxW + 4, by + 11);
+      }
+
+      ctx2.fillStyle = muted;
+      ctx2.font = '11px sans-serif';
+      ctx2.fillText('JND = ' + res.jndRatio.toFixed(2) + 'x (' + (res.isDetectable ? 'Detectable' : 'Sub-threshold') + ') | Opponent LMS', rightX, topY + plotH + 18);
+    }, [cssWidth, modality, baseIntensity, deltaIntensity, coneL, coneM, coneS, isDark, isContrast, reduceMotionProp]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#183447' : '#ffffff');
+    var borderCol = isContrast ? '#ffff00' : (isDark ? '#4a6b7d' : '#cbd5e1');
+    var ink = isContrast ? '#ffffff' : (isDark ? '#e7f3f8' : '#0f172a');
+    var muted = isContrast ? '#ffff00' : (isDark ? '#b9d0dc' : '#475569');
+    var btnCss = {
+      minHeight: 44, padding: '8px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? '#102738' : '#f1f5f9'), color: ink, border: '1px solid ' + borderCol
+    };
+    var btnOn = Object.assign({}, btnCss, {
+      background: isContrast ? '#ffff00' : '#0369a1', color: isContrast ? '#000000' : '#ffffff', border: '2px solid ' + (isContrast ? '#ffff00' : '#7dd3fc')
+    });
+
+    var headingId = uid + '-pl-psy-heading';
+    var summaryId = uid + '-pl-psy-summary';
+
+    return h('section', {
+      className: 'perception-card',
+      'data-perception-psychophysics': 'true',
+      'aria-labelledby': headingId,
+      style: { marginTop: 16, padding: 16, borderRadius: 14, background: cardBg, color: ink, border: '1px solid ' + borderCol }
+    },
+      h('h3', { id: headingId, style: { margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: ink } }, 'Weber\u2013Fechner vs. Stevens Psychophysics Curve & JND Staircase'),
+      h('p', { id: summaryId, style: { margin: '0 0 10px', fontSize: 13, lineHeight: 1.5, color: muted } },
+        res.modalityLabel + ': \u0394I/I = ' + (res.weberFraction * 100).toFixed(1) + '% vs Weber k = ' + (res.weberK * 100).toFixed(1) + '% (' + (res.isDetectable ? 'Above JND' : 'Below JND') + '), Stevens n = ' + res.stevensExp.toFixed(2) + ' (' + res.stevensRegime + '), Opponent R-G = ' + res.opponent.redGreen.toFixed(2) + ', B-Y = ' + res.opponent.blueYellow.toFixed(2) + '.'
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        Object.keys(PSYCHOPHYSICS_MODALITIES).map(function (k) {
+          var item = PSYCHOPHYSICS_MODALITIES[k];
+          var on = modality === k;
+          return h('button', {
+            key: k,
+            type: 'button',
+            'aria-pressed': on ? 'true' : 'false',
+            'data-perception-psy-modality': k,
+            onClick: function () { setModality(k); },
+            style: on ? btnOn : btnCss
+          }, item.label);
+        }),
+        h('button', { type: 'button', 'data-perception-psy-describe': 'true', onClick: handleDescribeGraph, style: btnCss }, 'Describe Curve'),
+        h('button', { type: 'button', 'aria-pressed': sonifying ? 'true' : 'false', 'data-perception-psy-sonify': 'true', onClick: handleSonifyGraph, style: sonifying ? btnOn : btnCss }, sonifying ? 'Stop Audio Graph' : 'Sonify Sensation')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10 } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-perception-psychophysics-canvas': 'true',
+          style: { display: 'block', width: '100%', maxWidth: '100%', borderRadius: 10 }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: uid + '-pl-base', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Base intensity I: ' + baseIntensity + ' ' + res.unit),
+          h('input', { id: uid + '-pl-base', type: 'range', min: 10, max: 200, step: 5, value: baseIntensity, onChange: function (e) { setBaseIntensity(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-pl-delta', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Increment \u0394I: ' + deltaIntensity + ' ' + res.unit),
+          h('input', { id: uid + '-pl-delta', type: 'range', min: 0, max: 40, step: 1, value: deltaIntensity, onChange: function (e) { setDeltaIntensity(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-pl-conel', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'L-cone: ' + coneL.toFixed(2)),
+          h('input', { id: uid + '-pl-conel', type: 'range', min: 0, max: 1, step: 0.02, value: coneL, onChange: function (e) { setConeL(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-pl-conem', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'M-cone: ' + coneM.toFixed(2)),
+          h('input', { id: uid + '-pl-conem', type: 'range', min: 0, max: 1, step: 0.02, value: coneM, onChange: function (e) { setConeM(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-pl-cones', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'S-cone: ' + coneS.toFixed(2)),
+          h('input', { id: uid + '-pl-cones', type: 'range', min: 0, max: 1, step: 0.02, value: coneS, onChange: function (e) { setConeS(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      descText ? h('p', { role: 'status', 'data-perception-psy-description': 'true', style: { margin: '10px 0 0', padding: 8, borderRadius: 8, fontSize: 12, border: '1px solid ' + borderCol, color: ink } }, descText) : null
+    );
+  }
+
+  var __alloPerceptionPureApi = Object.freeze({
+    PSYCHOPHYSICS_MODALITIES: PSYCHOPHYSICS_MODALITIES,
+    clampedDpr: _plClampedDpr,
+    computeOpponentChannels: computeOpponentChannels,
+    computeWeberFechnerPsychophysics: computeWeberFechnerPsychophysics,
+    PerceptionPsychophysicsCanvas: PerceptionPsychophysicsCanvas
+  });
+  if (typeof window !== 'undefined') {
+    try { window.__alloPerceptionPure = __alloPerceptionPureApi; } catch (_) {}
+  }
+
   window.StemLab.PerceptionEngine = { normalize: normalize, normalizeModel: normalizeModel, scene: scene, experiments: EXPERIMENTS, matching: MATCHING, measurements: measurements, newMatchStart: newMatchStart, notebookCapacity: notebookCapacity, deleteSavedStudy: deleteSavedStudy, restoreDeletedStudy: restoreDeletedStudy, deleteStudy: deleteStudy, restoreDeleted: restoreDeleted, parseNotebook: parseNotebook, planNotebookImport: planNotebookImport, notebookView: notebookView, comparisonChanges: comparisonChanges, inquiryChanges: inquiryChanges, planInquiryRestore: planInquiryRestore, planInquiryReport: planInquiryReport, createStudy: createStudy, normalizeStudy: normalizeStudy, studyModel: studyModel, sameStudySettings: sameStudySettings, recordStudyTrial: recordStudyTrial, studySummary: studySummary, revealStudy: revealStudy, savedStudy: savedStudy, revealSavedStudy: revealSavedStudy, recordedTrial: recordedTrial, planObservationReview: planObservationReview, planStudyReport: planStudyReport, guidedSettings: guidedSettings, planRepeat: planRepeat, savedStudies: savedStudies, compareStudies: compareStudies, defaults: function () { return normalize({}); } };
   var PerceptionLabPure = Object.freeze({ normalize: normalize, normalizeModel: normalizeModel, scene: scene, experiments: EXPERIMENTS, matching: MATCHING, measurements: measurements, newMatchStart: newMatchStart, comparisonChanges: comparisonChanges, inquiryChanges: inquiryChanges, studySummary: studySummary, compareStudies: compareStudies, isGlobalMuted: isPerceptionGlobalMuted, diagnosePerceptionImpression: diagnosePerceptionImpression, buildOfflinePsychophysicsBrief: buildOfflinePsychophysicsBrief });
   window.PerceptionLabPure = PerceptionLabPure;
@@ -3409,6 +3890,25 @@
     var walkPair = React.useState(false), walk = walkPair[0], setWalk = walkPair[1];
     function t(key, fallback) { var value; try { value = typeof ctx.t === 'function' ? ctx.t('stem.perception.' + key, fallback) : fallback; } catch (_) {} return typeof value === 'string' && value !== 'stem.perception.' + key ? value : fallback; }
     var returnFocus = React.useRef(false), returnWalkFocus = React.useRef(false), hostRef = React.useRef(null);
+    React.useEffect(function () {
+      var el = hostRef.current;
+      if (!el) return;
+      function syncViewportAttr() {
+        try {
+          var rect = typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null;
+          var w = Math.round((rect && rect.width) || el.clientWidth || 0);
+          if (w > 0) el.setAttribute('data-perception-width', String(w));
+          el.setAttribute('data-hidpi-dpr', String(_plClampedDpr()));
+        } catch (_) {}
+      }
+      syncViewportAttr();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncViewportAttr);
+        ro.observe(el);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
     React.useEffect(function () {
       if (!gallery) return;
       var active = true, lab = window.StemLab;
@@ -3430,5 +3930,5 @@
         h('section', { className: 'perception-gallery-loading', style: { padding: 24 }, 'aria-label': walk ? t('a11y_walk_through_challenges', 'Walk-through challenges') : t('a11y_3d_perception_gallery', '3D perception gallery') }, h('h2', null, walk ? 'Walk-through challenges' : '3D perception gallery'), h('p', { role: 'status' }, loading === 'failed' ? 'This space could not load. Your experiments and observations are saved.' : 'Opening the space...'),
           loading === 'failed' && h('button', { type: 'button', onClick: function () { setRetry(retry + 1); }, style: { minHeight: 44, marginRight: 12 } }, 'Retry'), h('button', { type: 'button', onClick: close, style: { minHeight: 44 } }, walk ? 'Back to gallery' : 'Back to experiments')));
   }
-  window.StemLab.registerTool('perceptionLab', { icon: '👁', label: 'Perception Lab', desc: 'Seven visual experiments and a 3D illusion gallery with puzzles, geometry reveals, and saved observations.', color: 'cyan', category: 'science', _engine: PerceptionLabPure, render: function (ctx) { return ctx.React.createElement(PerceptionWorkspace, { ctx: ctx, key: ctx.activeProfileId || 'default' }); } });
+  window.StemLab.registerTool('perceptionLab', { themeMode: 'native', icon: '👁', label: 'Perception Lab', desc: 'Seven visual experiments and a 3D illusion gallery with puzzles, geometry reveals, and saved observations.', color: 'cyan', category: 'science', _engine: PerceptionLabPure, render: function (ctx) { return ctx.React.createElement(PerceptionWorkspace, { ctx: ctx, key: ctx.activeProfileId || 'default' }); } });
 })();

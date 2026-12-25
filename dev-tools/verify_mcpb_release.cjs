@@ -66,8 +66,42 @@ function resolveNpmCliJs() {
   return null;
 }
 
+const MAX_RELEASE_JSON_BYTES = 16 * 1024 * 1024;
+const MAX_RELEASE_SOURCE_BYTES = 16 * 1024 * 1024;
+const MAX_MCPB_ARCHIVE_BYTES = 512 * 1024 * 1024;
+const MAX_MCPB_ENTRY_UNCOMPRESSED_BYTES = 64 * 1024 * 1024;
+
+function safeJsonReviver(key, value) {
+  if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+  return value;
+}
+
+function readRegularBufferNoFollow(filePath, maxBytes) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error(`Unsafe, non-regular, or oversized file: ${filePath}`);
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error(`Unsafe, non-regular, or oversized file after open: ${filePath}`);
+    }
+    const buf = Buffer.allocUnsafe(st.size);
+    let offset = 0;
+    while (offset < st.size) {
+      const n = fs.readSync(fd, buf, offset, st.size - offset, offset);
+      if (n <= 0) break;
+      offset += n;
+    }
+    return offset === st.size ? buf : buf.subarray(0, offset);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function readJsonFile(filePath) {
-  return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  return JSON.parse(readRegularBufferNoFollow(filePath, MAX_RELEASE_JSON_BYTES).toString('utf8'), safeJsonReviver);
 }
 
 function readConnectorVersion(rootDir) {
@@ -80,11 +114,10 @@ function readConnectorVersion(rootDir) {
 }
 
 function inspectMcpbViaNode(mcpbPath, bar2Modules, allServerFiles = []) {
-  const stat = fs.lstatSync(mcpbPath);
-  if (stat.isSymbolicLink() || !stat.isFile() || stat.size < 22) {
+  const buf = readRegularBufferNoFollow(mcpbPath, MAX_MCPB_ARCHIVE_BYTES);
+  if (buf.length < 22) {
     throw new Error('MCPB archive is missing or unsafe: ' + mcpbPath);
   }
-  const buf = fs.readFileSync(mcpbPath);
   let eocdOffset = -1;
   const minOffset = Math.max(0, buf.length - 22 - 65535);
   for (let i = buf.length - 22; i >= minOffset; i -= 1) {
@@ -105,12 +138,18 @@ function inspectMcpbViaNode(mcpbPath, bar2Modules, allServerFiles = []) {
   ]);
   const readEntryBytes = (entry) => {
     const lfh = entry.localHeaderOffset;
-    if (lfh + 30 > buf.length || buf.readUInt32LE(lfh) !== 0x04034b50) {
+    if (lfh + 30 > cdOffset || buf.readUInt32LE(lfh) !== 0x04034b50) {
       throw new Error('Invalid ZIP local header for ' + entry.name);
     }
     const nameLen = buf.readUInt16LE(lfh + 26);
     const extraLen = buf.readUInt16LE(lfh + 28);
     const start = lfh + 30 + nameLen + extraLen;
+    if (start + entry.compressedSize > cdOffset) {
+      throw new Error('ZIP entry payload out of bounds for ' + entry.name);
+    }
+    if (entry.uncompressedSize > MAX_MCPB_ENTRY_UNCOMPRESSED_BYTES) {
+      throw new Error('ZIP entry exceeds uncompressed size bound for ' + entry.name);
+    }
     const comp = buf.subarray(start, start + entry.compressedSize);
     if (entry.method === 0) return comp;
     if (entry.method === 8) return zlib.inflateRawSync(comp, { maxOutputLength: Math.max(entry.uncompressedSize, 1) });
@@ -191,12 +230,20 @@ function verifyMcpbZipContents(opts = {}) {
     Object.prototype.hasOwnProperty.call(manifest.user_config, 'toolsets')
   );
 
+  const hashSourceNoFollow = (srcPath) => {
+    try {
+      return sha256Buffer(readRegularBufferNoFollow(srcPath, MAX_RELEASE_SOURCE_BYTES));
+    } catch (_) {
+      return null;
+    }
+  };
+
   const bar2Details = {};
   let bar2Matches = 0;
   for (const modName of BAR2_MODULES) {
     const srcPath = path.join(rootDir, 'desktop', 'mcp', modName);
     const zipHash = zipData.bar2Hashes ? zipData.bar2Hashes[modName] : null;
-    const srcHash = fs.existsSync(srcPath) ? sha256Buffer(fs.readFileSync(srcPath)) : null;
+    const srcHash = hashSourceNoFollow(srcPath);
     const match = Boolean(zipHash && srcHash && zipHash === srcHash);
     if (match) bar2Matches++;
     bar2Details[modName] = { match, zipHash: zipHash ? zipHash.slice(0, 12) : null, srcHash: srcHash ? srcHash.slice(0, 12) : null };
@@ -210,10 +257,11 @@ function verifyMcpbZipContents(opts = {}) {
     const srcPath = path.join(rootDir, 'desktop', 'mcp', modName);
     const zipHash = zipData.serverHashes ? zipData.serverHashes[modName] : null;
     if (zipHash) serverFilesPresent++;
-    const srcHash = fs.existsSync(srcPath) ? sha256Buffer(fs.readFileSync(srcPath)) : null;
+    const srcHash = hashSourceNoFollow(srcPath);
     if (zipHash && srcHash && zipHash === srcHash) serverFilesMatches++;
     else serverFilesMismatched.push(modName);
   }
+  const serverFilesAllMatch = allServerFiles.length === 0 || (serverFilesPresent === allServerFiles.length && serverFilesMatches === allServerFiles.length);
 
   const ok = Boolean(
     stagingRemoved &&
@@ -223,7 +271,7 @@ function verifyMcpbZipContents(opts = {}) {
     toolsCount === 50 &&
     hasToolsetConfig &&
     bar2AllMatch &&
-    (allServerFiles.length === 0 || serverFilesPresent === allServerFiles.length)
+    serverFilesAllMatch
   );
 
   return {
@@ -243,6 +291,7 @@ function verifyMcpbZipContents(opts = {}) {
     serverFilesPresent,
     serverFilesMatches,
     serverFilesTotal: allServerFiles.length,
+    serverFilesAllMatch,
     serverFilesMismatched,
   };
 }
@@ -257,7 +306,7 @@ function verifyVersionParity(opts = {}) {
   const runtimeLock = readJsonFile(path.join(rootDir, 'desktop', 'mcp', 'runtime', 'package-lock.json'));
   const buildMcpb = require(path.join(rootDir, 'desktop', 'mcp', 'build_mcpb.cjs'));
   const builtManifestVersion = buildMcpb.buildManifest().version;
-  const releaseNotes = fs.readFileSync(path.join(rootDir, 'desktop', 'mcp', 'MCPB_RELEASE.md'), 'utf8');
+  const releaseNotes = readRegularBufferNoFollow(path.join(rootDir, 'desktop', 'mcp', 'MCPB_RELEASE.md'), MAX_RELEASE_SOURCE_BYTES).toString('utf8');
 
   const versions = {
     connector_version: connectorVersion,

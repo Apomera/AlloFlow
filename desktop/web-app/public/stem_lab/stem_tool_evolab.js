@@ -1506,33 +1506,42 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           var T = window.THREE;
           if (!T || !host.current) return fail();
           renderer = new T.WebGLRenderer({ antialias: true, alpha: false });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
           if (T.sRGBEncoding !== undefined) renderer.outputEncoding = T.sRGBEncoding;
-          if (T.ACESFilmicToneMapping !== undefined) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.06; }
+          if (T.ACESFilmicToneMapping !== undefined) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; }
           renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
           var canvas = renderer.domElement;
           canvas.setAttribute('aria-hidden', 'true'); canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y';
           host.current.appendChild(canvas);
           var scene = new T.Scene(), camera = new T.PerspectiveCamera(39, 1, 0.1, 240);
-          scene.add(new T.HemisphereLight('#e4f3ff', '#5e5b44', 0.90));
-          var sun = new T.DirectionalLight('#fff0d5', 1.08); sun.position.set(-12, 20, 9); scene.add(sun);
+          scene.add(new T.HemisphereLight('#e4f3ff', '#5e5b44', 0.96));
+          var sun = new T.DirectionalLight('#fff0d5', 1.15); sun.position.set(-12, 20, 9); scene.add(sun);
           sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
           Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 65 });
           sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
-          var fill = new T.DirectionalLight('#c4e4ff', 0.28); fill.position.set(9, 6, -9); scene.add(fill);
-          var rim = new T.DirectionalLight('#ffe2b8', 0.32); rim.position.set(14, 11, -13); scene.add(rim);
+          var fill = new T.DirectionalLight('#c4e4ff', 0.32); fill.position.set(9, 6, -9); scene.add(fill);
+          var rim = new T.DirectionalLight('#ffe2b8', 0.36); rim.position.set(14, 11, -13); scene.add(rim);
           remove.push(function() { if (sun.shadow.map) sun.shadow.map.dispose(); });
           var cache = {};
-          function mat(color) { if (!cache[color]) { cache[color] = new T.MeshLambertMaterial({ color: new T.Color(color).convertSRGBToLinear() }); materials.push(cache[color]); } return cache[color]; }
+          function pbrMat(color, roughness, metalness) {
+            var r = roughness == null ? 0.78 : roughness, m = metalness == null ? 0.05 : metalness;
+            var key = color + '|' + r + '|' + m;
+            if (!cache[key]) {
+              cache[key] = new T.MeshStandardMaterial({ color: new T.Color(color).convertSRGBToLinear(), roughness: r, metalness: m });
+              materials.push(cache[key]);
+            }
+            return cache[key];
+          }
+          function mat(color) { return pbrMat(color, 0.78, 0.05); }
           var selectedAuraMat = new T.MeshBasicMaterial({ color: new T.Color('#fff5ba').convertSRGBToLinear(), transparent: true, opacity: 0.92, depthWrite: false });
           var familyAuraMat = new T.MeshBasicMaterial({ color: new T.Color('#f5b83d').convertSRGBToLinear(), transparent: true, opacity: 0.78, depthWrite: false });
           materials.push(selectedAuraMat, familyAuraMat);
           function geo(g) { geometries.push(g); return g; }
-          var sphere = geo(new T.SphereGeometry(1, 18, 12)), cone = geo(new T.ConeGeometry(1, 1, 7)), rockGeo = geo(new T.DodecahedronGeometry(1, 0));
+          var sphere = geo(new T.SphereGeometry(1, 20, 14)), cone = geo(new T.ConeGeometry(1, 1, 10)), rockGeo = geo(new T.DodecahedronGeometry(1, 0));
           var ringGeo = geo(new T.TorusGeometry(0.63, 0.042, 6, 32));
           var contactShadowGeo = geo(new T.PlaneGeometry(1.15, 1.35));
-          function mesh(g, color, parent, x, y, z, sx, sy, sz) {
-            var m = new T.Mesh(g, mat(color)); m.position.set(x || 0, y || 0, z || 0); m.scale.set(sx || 1, sy || sx || 1, sz || sx || 1); parent.add(m); return m;
+          function mesh(g, color, parent, x, y, z, sx, sy, sz, matOverride) {
+            var m = new T.Mesh(g, matOverride || mat(color)); m.position.set(x || 0, y || 0, z || 0); m.scale.set(sx || 1, sy || sx || 1, sz || sx || 1); parent.add(m); return m;
           }
           // Adapt the ecosystem renderer's vertex terrain, cutout foliage,
           // procedural surfaces and instancing. No ecosystem simulation state.
@@ -1612,7 +1621,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           }
           isletGeo.computeVertexNormals(); isletGeo.computeBoundingSphere();
           var terrain = new T.Mesh(terrainGeo, groundMat); terrain.name = 'Evolution island terrain'; terrain.receiveShadow = true; scene.add(terrain);
-          var waterMat = new T.MeshPhongMaterial({ vertexColors: true, shininess: 75, specular: new T.Color('#376a76').convertSRGBToLinear() }); materials.push(waterMat);
+          var waterMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.18 }); materials.push(waterMat);
           var waterTime = { value: 0 };
           waterGeo.setAttribute('islandDepth', new T.BufferAttribute(new Float32Array(waterGeo.attributes.position.count), 1));
           waterGeo.setAttribute('islandShore', new T.BufferAttribute(new Float32Array(waterGeo.attributes.position.count * 2), 2));
@@ -1788,34 +1797,69 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
           function populate(frame) {
             while (animals.children.length) animals.remove(animals.children[0]);
             residents = []; hitMeshes = [];
+            var eyeCorneaMat = pbrMat('#182421', 0.12, 0.18);
+            var eyeScleraMat = pbrMat('#fff9ea', 0.28, 0.04);
+            var beakKeratinMat = pbrMat('#c9954c', 0.32, 0.10);
+            var earInnerMat = pbrMat('#cfa891', 0.74, 0.02);
             frame.population.forEach(function(o, index) {
               var shade = IslandModel.value(o, 'shade'), fur = IslandModel.value(o, 'fur'), legs = IslandModel.value(o, 'legs');
-              var root = new T.Group(), body = new T.Group(); root.add(body); animals.add(root); root.name = 'Spriglet ' + o.id; root.userData.islandResident = true;
+              var root = new T.Group(), body = new T.Group(); root.add(body); animals.add(root); root.name = 'Spriglet ' + o.id;
               var layout = latest.current.layoutPopulation || frame.population;
               var layoutIndex = layout.findIndex(function(resident) { return resident.id === o.id; });
               var site = landscape.position(layoutIndex < 0 ? index : layoutIndex, layout.length, o.id), x = site.x, z = site.z;
               root.position.set(x, site.y + 0.025, z); root.rotation.y = noise(o.id + 1000) * 6.28;
-              var c = new T.Color('#5d5348').lerp(new T.Color('#f2ead0'), Math.round(shade * 20) / 20).getStyle();
+              var coatColor = new T.Color('#4d443b').lerp(new T.Color('#f4eed6'), Math.round(shade * 20) / 20);
+              var c = coatColor.getStyle();
+              var bellyTint = coatColor.clone().lerp(new T.Color('#f7f1de'), 0.34).getStyle();
+              var crestTint = coatColor.clone().lerp(new T.Color('#3c352d'), 0.22).getStyle();
+              var coatMat = coat(c);
+              var bellyMat = coat(bellyTint);
+              var crestMat = pbrMat(crestTint, 0.72, 0.06);
               var legH = 0.12 + legs * 0.35, belly = 0.3 + fur * 0.12;
-              mesh(sphere, c, body, 0, legH + belly * 0.8, 0, 0.37 + fur * 0.1, belly, 0.53).castShadow = true;
-              mesh(sphere, c, body, 0, legH + 0.47, 0.35, 0.3, 0.29, 0.29).castShadow = true;
+              var beakDepth = 0.055 + (0.45 * fur + 0.55 * (1 - legs)) * 0.075;
+              root.userData.islandResident = true;
+              root.userData.pbrOrganism = true;
+              root.userData.traits = { shade: shade, fur: fur, legs: legs, beakDepth: beakDepth, camouflageColor: c };
+              // Sculpted PBR body: main torso + chest contour + dorsal shoulder mantle + haunch curves
+              var torso = mesh(sphere, c, body, 0, legH + belly * 0.8, 0, 0.37 + fur * 0.1, belly, 0.54, coatMat); torso.name = 'Organism body'; torso.castShadow = true;
+              var chest = mesh(sphere, bellyTint, body, 0, legH + belly * 0.72, 0.23, 0.28 + fur * 0.07, belly * 0.78, 0.30, bellyMat); chest.castShadow = true;
+              var haunch = mesh(sphere, c, body, 0, legH + belly * 0.76, -0.25, 0.32 + fur * 0.08, belly * 0.86, 0.32, coatMat); haunch.castShadow = true;
+              // Sculpted PBR head + cheek contours + variable snout/beak crest
+              var head = mesh(sphere, c, body, 0, legH + 0.49, 0.37, 0.29, 0.28, 0.30, coatMat); head.name = 'Organism head'; head.castShadow = true;
+              var snout = mesh(cone, '#c9954c', body, 0, legH + 0.42, 0.67, 0.085 + beakDepth * 0.4, 0.20 + beakDepth * 0.7, beakDepth, beakKeratinMat);
+              snout.name = 'Organism beak'; snout.rotation.x = Math.PI / 2; snout.castShadow = true;
+              // Sculpted layered ears, glossy PBR eyes, lateral winglet plumage flaps & articulated legs
               [-1, 1].forEach(function(side) {
-                var ear = mesh(sphere, c, body, side * 0.17, legH + 0.79, 0.3, 0.09, 0.27 - fur * 0.09, 0.08); ear.rotation.z = side * -0.22;
-                mesh(sphere, '#ccaa94', body, side * 0.17, legH + 0.8, 0.35, 0.045, 0.15 - fur * 0.05, 0.035);
-                mesh(sphere, '#fff8e4', body, side * 0.145, legH + 0.52, 0.585, 0.092, 0.103, 0.045);
-                mesh(sphere, '#253531', body, side * 0.15, legH + 0.52, 0.624, 0.043, 0.058, 0.025);
-                [-1, 1].forEach(function(end) { mesh(sphere, c, body, side * 0.25, legH * 0.6, end * 0.31, 0.10, legH * 0.7, 0.13); });
+                var ear = mesh(sphere, c, body, side * 0.17, legH + 0.80, 0.31, 0.088, 0.28 - fur * 0.09, 0.075, coatMat); ear.rotation.z = side * -0.22; ear.castShadow = true;
+                mesh(sphere, '#cfa891', body, side * 0.17, legH + 0.81, 0.36, 0.044, 0.15 - fur * 0.05, 0.035, earInnerMat);
+                mesh(sphere, '#fff9ea', body, side * 0.145, legH + 0.54, 0.595, 0.090, 0.100, 0.045, eyeScleraMat);
+                mesh(sphere, '#182421', body, side * 0.15, legH + 0.54, 0.634, 0.044, 0.058, 0.028, eyeCorneaMat);
+                // Sculpted lateral plumage/winglet ridge that responds to insulation trait
+                var wing = mesh(sphere, crestTint, body, side * (0.35 + fur * 0.09), legH + belly * 0.88, -0.02, 0.075 + fur * 0.04, 0.18 + fur * 0.06, 0.34, crestMat);
+                wing.name = 'Organism wing'; wing.rotation.z = side * 0.28; wing.rotation.y = side * -0.14; wing.castShadow = true;
+                // Articulated limbs (upper leg cylinder + rounded paw)
+                [-1, 1].forEach(function(end) {
+                  var limb = mesh(trunkGeo, c, body, side * 0.24, legH * 0.56, end * 0.30, 0.088, legH * 0.82, 0.096, coatMat);
+                  limb.castShadow = true;
+                  mesh(sphere, crestTint, body, side * 0.24, 0.055, end * 0.33, 0.092, 0.048, 0.125, crestMat);
+                });
               });
-              mesh(sphere, '#735449', body, 0, legH + 0.40, 0.64, 0.07, 0.045, 0.045);
-              mesh(sphere, '#e2d7b8', body, 0, legH + 0.34, -0.52, 0.15 + fur * 0.06);
-              if (fur > 0.5) for (var tuft = 0; tuft < 3; tuft++) mesh(cone, c, body, (tuft - 1) * 0.15, legH + belly * 1.8, -0.08, 0.1, fur * 0.24, 0.1);
+              // Sculpted multi-segment tapered tail plume
+              var tailBase = mesh(sphere, bellyTint, body, 0, legH + 0.35, -0.52, 0.14 + fur * 0.05, 0.13 + fur * 0.04, 0.18 + fur * 0.05, bellyMat);
+              tailBase.name = 'Organism tail'; tailBase.castShadow = true;
+              var tailPlume = mesh(cone, crestTint, body, 0, legH + 0.42, -0.66, 0.10 + fur * 0.04, 0.28 + fur * 0.10, 0.10 + fur * 0.04, crestMat);
+              tailPlume.rotation.x = -Math.PI / 2.4; tailPlume.castShadow = true;
+              if (fur > 0.45) for (var tuft = 0; tuft < 3; tuft++) {
+                var ruff = mesh(cone, c, body, (tuft - 1) * 0.14, legH + belly * 1.76, -0.06, 0.09, fur * 0.24, 0.09, coatMat);
+                ruff.castShadow = true;
+              }
               if (contactShadowMat) {
                 var cShadow = new T.Mesh(contactShadowGeo, contactShadowMat);
                 cShadow.rotation.x = -Math.PI / 2; cShadow.position.y = 0.015;
                 root.add(cShadow);
               }
               var ring = new T.Mesh(ringGeo, familyAuraMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; root.add(ring);
-              body.traverse(function(m) { if (m.isMesh) { if (m.material === mat(c)) m.material = coat(c); m.receiveShadow = true; m.userData.organismId = o.id; hitMeshes.push(m); } });
+              body.traverse(function(m) { if (m.isMesh) { m.receiveShadow = true; m.userData.organismId = o.id; hitMeshes.push(m); } });
               residents.push({ root: root, body: body, ring: ring, id: o.id, organism: o, markerBase: legH + 1.11, x: x, z: z, angle: root.rotation.y });
             });
           }
@@ -1968,7 +2012,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
     .ei-app{--ei-ink:#203d36;--ei-muted:#51675e;--ei-line:#d4dfd5;--ei-paper:#fffef9;--ei-green:#255c47;color:var(--ei-ink);background:#f2f4eb;font-family:system-ui,sans-serif;width:100%;min-width:0;padding:24px;box-sizing:border-box;color-scheme:light}
     .ei-app *{box-sizing:border-box}.ei-app h1,.ei-app h2,.ei-app h3,.ei-app p{margin:0}.ei-app h1{font-size:clamp(27px,3.2vw,43px);font-weight:750;letter-spacing:-1.5px;line-height:1.1}.ei-app h2{font-size:19px;font-weight:750}.ei-app h3{font-size:15px;font-weight:750}
     .ei-app p{line-height:1.55}.ei-app button,.ei-app select,.ei-app input{font:inherit}.ei-app button{cursor:pointer;min-height:42px;border:1px solid var(--ei-line);border-radius:10px;padding:9px 13px;background:var(--ei-paper);color:var(--ei-ink);font-weight:650;line-height:1.3}.ei-app button:hover:not(:disabled){background:#e9efdf;border-color:#739383}.ei-app button:disabled{cursor:default;opacity:.48}.ei-app :is(button,select,input,summary,a):focus-visible{outline:3px solid #ae591d;outline-offset:3px}.ei-app .ei-primary{background:#255c47;color:#fffef7;border-color:#255c47}.ei-app .ei-primary:hover:not(:disabled){background:#164d38;color:#fffef7}.ei-app .ei-quiet{background:transparent}
-    .ei-app select,.ei-app input[type=text]{width:100%;min-height:42px;padding:8px;border:1px solid #8c9e91;border-radius:8px;background:white;color:#203d36}.ei-app input[type=range]{accent-color:#255c47;width:100%;min-height:30px}.ei-app label{font-size:13px;font-weight:650}.ei-app summary{cursor:pointer;font-weight:700;min-height:36px;padding:6px 0}.ei-app small,.ei-small{font-size:12px;color:var(--ei-muted);line-height:1.5}.ei-kicker{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#547264}.ei-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ei-between{justify-content:space-between}.ei-stack{display:grid;gap:13px}.ei-header{max-width:1440px;margin:0 auto 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.ei-title{display:grid;gap:6px}.ei-header p{font-size:14px;color:var(--ei-muted)}
+    .ei-app select,.ei-app input[type=text]{width:100%;min-height:42px;padding:8px;border:1px solid #8c9e91;border-radius:8px;background:white;color:#203d36}.ei-app input[type=range]{accent-color:#255c47;width:100%;min-height:30px}.ei-app label{font-size:13px;font-weight:650}.ei-app summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}.ei-app small,.ei-small{font-size:12px;color:var(--ei-muted);line-height:1.5}.ei-kicker{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#547264}.ei-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ei-between{justify-content:space-between}.ei-stack{display:grid;gap:13px}.ei-header{max-width:1440px;margin:0 auto 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.ei-title{display:grid;gap:6px}.ei-header p{font-size:14px;color:var(--ei-muted)}
     .ei-shell{max-width:1440px;margin:auto}.ei-mission{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:13px 17px;border:1px solid var(--ei-line);border-radius:12px;background:#e7eddd;margin-bottom:17px;font-size:12px}.ei-mission strong{font-size:13px}.ei-mission span{display:flex;align-items:center;gap:6px}.ei-mission b{display:inline-flex;border:1px solid #6a8473;border-radius:50%;width:22px;height:22px;align-items:center;justify-content:center;font-size:11px}.ei-mission .ei-done b{background:#255c47;color:white}.ei-board{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:17px;align-items:start}.ei-main{min-width:0;display:grid;gap:14px}.ei-card{border:1px solid var(--ei-line);background:var(--ei-paper);border-radius:15px;padding:18px;min-width:0}.ei-card-head{margin-bottom:13px}.ei-habitat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ei-app .ei-habitat{font-size:12px;text-align:left;min-height:70px;padding:10px}.ei-habitat i{display:block;font-style:normal;font-size:19px;margin-bottom:4px}.ei-app .ei-habitat[aria-pressed=true]{background:#e6eecf;border:2px solid #537248;padding:9px}.ei-switch{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5}.ei-switch input{margin-top:3px;accent-color:#255c47;width:24px;height:24px;flex-shrink:0}.ei-switch small{display:block;font-weight:400}
     .ei-stage{position:relative;border:1px solid #b9cdba;border-radius:18px;overflow:hidden;background:#d5ebdd}.ei-stage-wrap{position:relative}.ei-scene{height:480px;position:relative;overflow:hidden}.ei-stage-top{position:absolute;z-index:2;top:17px;left:18px;right:18px;display:flex;justify-content:space-between;gap:12px;pointer-events:none}.ei-stage-label{background:rgba(255,254,244,.92);padding:10px 13px;border-radius:11px;border:1px solid #bccfbd;box-shadow:0 3px 14px #163c3612}.ei-stage-label strong{font-size:14px}.ei-stage-label small{display:block}.ei-live-dot{display:inline-block;width:7px;height:7px;background:#297354;border-radius:50%;margin-right:6px}.ei-camera{position:absolute;bottom:47px;left:14px;display:flex;gap:5px}.ei-camera button{min-width:40px;padding:7px;background:#fffef8ed;font-size:18px}.ei-scene-caption{padding:10px 15px;font-size:11px;background:#edf2e6;border-top:1px solid #c6d8c6;color:#35564a;line-height:1.5}.ei-loading{position:absolute;top:45%;left:15%;right:15%;text-align:center;font-size:14px}.ei-fallback{position:absolute;inset:85px 20px 65px;z-index:1;background:#f1f3e5;border-radius:16px;padding:15px;font-size:12px;overflow:auto}.ei-map{margin-top:15px;display:flex;flex-wrap:wrap;gap:8px;border-radius:40%;padding:30px;justify-content:center}.ei-app .ei-map-creature{border-radius:45%;min-height:32px;min-width:32px;padding:4px;color:white;font-size:10px;text-shadow:0 1px 3px #000}
     .ei-transport{display:grid;gap:12px;padding:15px 18px}.ei-generations{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:12px}.ei-generation{font-variant-numeric:tabular-nums;font-weight:800}.ei-app .ei-speed{width:auto;min-width:84px;min-height:40px;font-size:12px}.ei-story{border-left:3px solid #a1b37d;padding-left:13px;font-size:13px;color:#385345}.ei-loop{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ei-line);border-radius:12px;overflow:hidden;background:#fffef8}.ei-loop>div{padding:13px 10px;border-right:1px solid var(--ei-line)}.ei-loop>div:last-child{border-right:0}.ei-loop strong{display:block;font-size:20px;letter-spacing:-.5px}.ei-loop small{display:block;font-size:10px}.ei-organism{display:flex;align-items:center;gap:12px;margin:10px 0}.ei-portrait{width:72px;height:76px;flex-shrink:0}.ei-trait{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:12px}.ei-meter{grid-column:1/-1;height:6px;border-radius:6px;background:#e7eadd;overflow:hidden}.ei-meter>span{display:block;height:100%;border-radius:6px}.ei-parents{display:flex;gap:6px;flex-wrap:wrap}.ei-app .ei-parents button{font-size:11px;padding:5px 9px;min-height:32px}.ei-tag{padding:4px 8px;border-radius:20px;background:#e9ecd9;font-size:10px;font-weight:750;color:#455e43}.ei-evidence{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(min(100%,260px),1fr);gap:17px;margin-top:17px}.ei-chart{width:100%;height:auto;display:block}.ei-chart text{font-size:11px;fill:#496455}.ei-chart-legend{display:flex;gap:13px;flex-wrap:wrap;font-size:11px}.ei-chart-legend span:before{content:'';display:inline-block;width:17px;height:3px;background:var(--trait-color);vertical-align:middle;margin-right:5px}.ei-table-wrap{overflow:auto;max-width:100%;min-width:0}.ei-app details{min-width:0;max-width:100%}.ei-app table{border-collapse:collapse;width:100%;font-size:12px;margin-top:10px}.ei-app td,.ei-app th{padding:8px 9px;border-bottom:1px solid var(--ei-line);text-align:left;white-space:nowrap}.ei-app th{font-weight:750}.ei-callout{padding:12px;border-radius:10px;background:#edf0df;font-size:12px;line-height:1.6}.ei-app .ei-warning{background:#f6ead8;color:#6e4a22}.ei-app a{color:#255c47;text-decoration:underline}.ei-reset{margin-top:15px;border-top:1px solid var(--ei-line);padding-top:10px}.ei-expedition{background:#183e35;color:#fff9df;padding:30px;border-radius:20px;display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:center;overflow:hidden;position:relative;margin-bottom:22px}.ei-expedition h2{font-size:clamp(30px,4vw,48px);letter-spacing:-1.8px;line-height:1.06;font-weight:750;margin:9px 0 14px}.ei-expedition p{color:#dae7d4;font-size:14px}.ei-expedition .ei-kicker{color:#cae2a3}.ei-expedition .ei-primary{background:#e6f0bd;border-color:#e6f0bd;color:#244734;margin-top:20px;padding:13px 20px}.ei-expedition-art{height:240px;position:relative;display:flex;align-items:center;justify-content:center}.ei-mini-island{position:absolute;width:95%;height:60%;background:#789563;border:12px solid #a5af7a;box-shadow:0 17px 0 #8f8060,0 22px 0 #576d53,0 35px 45px #071f2366;border-radius:50%;transform:rotate(-10deg)}.ei-mini-creatures{position:relative;display:flex;gap:0;width:90%;align-items:center;justify-content:center;transform:translateY(-30px)}.ei-mini-creatures svg{width:38%;height:130px;filter:drop-shadow(0 10px 0 #1f3f3422)}.ei-mini-creatures svg:nth-child(2){transform:translateY(-20px) scale(.8)}
@@ -4311,25 +4355,33 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         if (disposed || renderer) return;
         try {
           var T = window.THREE; if (!T || !host.current) return fail();
-          clearTimeout(timeout); renderer = new T.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+          clearTimeout(timeout); renderer = new T.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
           if (T.sRGBEncoding !== undefined) renderer.outputEncoding = T.sRGBEncoding;
-          if (T.ACESFilmicToneMapping !== undefined) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; }
+          if (T.ACESFilmicToneMapping !== undefined) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08; }
           var canvas = renderer.domElement; canvas.setAttribute('aria-hidden', 'true'); host.current.appendChild(canvas);
           var scene = new T.Scene(); scene.background = new T.Color('#c9e5e9').convertSRGBToLinear(); scene.fog = new T.Fog(new T.Color('#c9e5e9').convertSRGBToLinear(), 95, 180);
           var camera = new T.PerspectiveCamera(43, 1, .1, 260), angle = .38, elevation = Math.atan(.63);
-          scene.add(new T.HemisphereLight('#f0f9ff', '#556148', 1.05)); var sun = new T.DirectionalLight('#fff2d2', 1.12); sun.position.set(-8, 25, 12); scene.add(sun);
-          var archRim = new T.DirectionalLight('#bae6fd', 0.34); archRim.position.set(16, 12, -16); scene.add(archRim);
+          scene.add(new T.HemisphereLight('#f0f9ff', '#556148', 1.08)); var sun = new T.DirectionalLight('#fff2d2', 1.18); sun.position.set(-8, 25, 12); scene.add(sun);
+          var archRim = new T.DirectionalLight('#bae6fd', 0.38); archRim.position.set(16, 12, -16); scene.add(archRim);
           function geo(g) { geometries.push(g); return g; }
-          var cache = {}; function mat(c) { if (!cache[c]) { cache[c] = new T.MeshLambertMaterial({ color: new T.Color(c).convertSRGBToLinear() }); materials.push(cache[c]); } return cache[c]; }
-          var sphere = geo(new T.SphereGeometry(1, 12, 8)), cone = geo(new T.ConeGeometry(1, 1, 7)), cylinder = geo(new T.CylinderGeometry(.7, 1, 1, 6)), ring = geo(new T.TorusGeometry(1, .055, 5, 24)), rock = geo(new T.DodecahedronGeometry(1, 0));
+          var cache = {};
+          function mat(c, opts) {
+            var r = opts && opts.roughness != null ? opts.roughness : 0.78;
+            var mVal = opts && opts.metalness != null ? opts.metalness : 0.05;
+            var key = c + '|' + r + '|' + mVal;
+            if (!cache[key]) {
+              cache[key] = new T.MeshStandardMaterial({ color: new T.Color(c).convertSRGBToLinear(), roughness: r, metalness: mVal });
+              materials.push(cache[key]);
+            }
+            return cache[key];
+          }
+          var sphere = geo(new T.SphereGeometry(1, 16, 10)), cone = geo(new T.ConeGeometry(1, 1, 10)), cylinder = geo(new T.CylinderGeometry(.7, 1, 1, 8)), ring = geo(new T.TorusGeometry(1, .055, 6, 24)), rock = geo(new T.DodecahedronGeometry(1, 0));
           var archShadowGeo = geo(new T.CircleGeometry(0.42, 16));
           var archShadowMat = new T.MeshBasicMaterial({ color: 0x16241d, transparent: true, opacity: 0.24, depthWrite: false });
           materials.push(archShadowMat);
-          function mesh(g, c, parent, x, y, z, sx, sy, sz) { var m = new T.Mesh(g, mat(c)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m; }
-          var oceanMat = typeof T.MeshStandardMaterial === 'function'
-            ? new T.MeshStandardMaterial({ color: new T.Color('#2b7487').convertSRGBToLinear(), roughness: 0.28, metalness: 0.14 })
-            : mat('#2b7487');
-          if (oceanMat !== cache['#2b7487']) materials.push(oceanMat);
+          function mesh(g, c, parent, x, y, z, sx, sy, sz, opts) { var m = new T.Mesh(g, mat(c, opts)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m); return m; }
+          var oceanMat = new T.MeshStandardMaterial({ color: new T.Color('#2b7487').convertSRGBToLinear(), roughness: 0.24, metalness: 0.16 });
+          materials.push(oceanMat);
           var ocean = new T.Mesh(geo(new T.PlaneGeometry(360, 360)), oceanMat); ocean.position.set(0, -.1, 0); ocean.rotation.x = -Math.PI / 2; scene.add(ocean);
           // Presentation units only. The model's island coordinates and migration distances stay independent.
           var landScale = .70, heightScale = .90, spread = landScale / .55;
@@ -4346,7 +4398,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               if (r < rings && s < segments) { var v = r * (segments + 1) + s, n = v + segments + 1; indices.push(v, v + 1, n, v + 1, n + 1, n); }
             }
             var g = geo(new T.BufferGeometry()); g.setAttribute('position', new T.Float32BufferAttribute(points, 3)); g.setAttribute('color', new T.Float32BufferAttribute(colors, 3)); g.setIndex(indices); g.computeVertexNormals(); g.computeBoundingBox();
-            var m = new T.MeshLambertMaterial({ vertexColors: true }); materials.push(m); var islandMesh = new T.Mesh(g, m); islandMesh.name = 'Archipelago terrain ' + i; islandMesh.userData = { island: i, terrain: true }; scene.add(islandMesh); lands.push(islandMesh);
+            var m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.90, metalness: 0.04 }); materials.push(m); var islandMesh = new T.Mesh(g, m); islandMesh.name = 'Archipelago terrain ' + i; islandMesh.userData = { island: i, terrain: true }; scene.add(islandMesh); lands.push(islandMesh);
             // Shallow water follows this island's bays and headlands instead of a circular plate.
             var shorePoints = [], shoreColors = [], shoreIndices = [];
             for (var band = 0; band < 2; band++) for (var s = 0; s <= segments; s++) {
@@ -4423,21 +4475,43 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 var y = land.sample(x / landScale, z / landScale).height * heightScale, group = new T.Group(); group.position.set(x + center.x, y, z + center.z); group.userData = { id: o.id, species: sp, island: i }; group.rotation.y = land.noise(o.id + 117) * Math.PI * 2; animals.add(group);
                 var v = ArchipelagoModel.value(o);
                 if (sp === 'birds') {
-                  mesh(sphere, '#795348', group, 0, .44, 0, .24, .33, .37);
-                  mesh(sphere, '#c9b18b', group, 0, .46, .21, .20, .25, .18);
-                  mesh(sphere, '#473e39', group, 0, .78, .22, .19, .18, .19);
-                  var beak = mesh(cone, '#d5a158', group, 0, .74, .49, .085 + v * .15, .32, .075 + v * .075); beak.name = 'Seedwing beak'; beak.rotation.x = Math.PI / 2;
-                  var tail = mesh(cone, '#56453b', group, 0, .44, -.42, .18, .43, .055); tail.name = 'Seedwing tail'; tail.rotation.x = -Math.PI / 2;
-                  mesh(sphere, '#1e292e', group, -.14, .81, .34, .027, .027, .027); mesh(sphere, '#1e292e', group, .14, .81, .34, .027, .027, .027);
-                  mesh(sphere, '#56453b', group, -.21, .43, -.04, .055, .23, .26); mesh(sphere, '#56453b', group, .21, .43, -.04, .055, .23, .26);
-                  [-.10, .10].forEach(function(side) { mesh(cylinder, '#ad8255', group, side, .13, 0, .023, .26, .023); mesh(sphere, '#ad8255', group, side, .018, .075, .045, .018, .11); });
+                  var plumageTone = new T.Color('#8a684f').lerp(new T.Color('#5a4035'), v).getStyle();
+                  var wingTone = new T.Color('#645045').lerp(new T.Color('#3b2f2a'), v).getStyle();
+                  var beakDepth = 0.08 + v * 0.17;
+                  group.userData.pbrOrganism = true;
+                  group.userData.beakDepth = beakDepth;
+                  group.userData.camouflageColor = plumageTone;
+                  var birdBody = mesh(sphere, plumageTone, group, 0, .44, 0, .24, .32, .39, { roughness: 0.80, metalness: 0.04 }); birdBody.name = 'Seedwing body';
+                  mesh(sphere, '#d2bc98', group, 0, .45, .21, .20, .24, .19, { roughness: 0.82, metalness: 0.03 });
+                  var birdHead = mesh(sphere, '#473e39', group, 0, .78, .22, .19, .185, .20, { roughness: 0.76, metalness: 0.05 }); birdHead.name = 'Seedwing head';
+                  var crown = mesh(cone, wingTone, group, 0, .93, .16, .08, .12, .11, { roughness: 0.78, metalness: 0.04 }); crown.rotation.x = -.35;
+                  // Variable beak-depth upper & lower keratin mandibles visibly driven by selection trait v
+                  var beak = mesh(cone, '#d9a452', group, 0, .76, .49, .085 + v * .15, .31 + v * .06, beakDepth, { roughness: 0.28, metalness: 0.10 }); beak.name = 'Seedwing beak'; beak.rotation.x = Math.PI / 2 - 0.08;
+                  var lowerBeak = mesh(cone, '#ba853c', group, 0, .71 - v * 0.025, .45, .072 + v * .12, .25 + v * .05, beakDepth * 0.72, { roughness: 0.34, metalness: 0.08 }); lowerBeak.rotation.x = Math.PI / 2 + 0.12;
+                  // Sculpted multi-feather fanned tail
+                  var tail = mesh(cone, wingTone, group, 0, .44, -.44, .19, .45, .055, { roughness: 0.78, metalness: 0.05 }); tail.name = 'Seedwing tail'; tail.rotation.x = -Math.PI / 2 + 0.12;
+                  [-1, 1].forEach(function(side) {
+                    var tailSide = mesh(cone, plumageTone, group, side * .09, .43, -.42, .11, .38, .042, { roughness: 0.78, metalness: 0.05 });
+                    tailSide.rotation.x = -Math.PI / 2 + 0.10; tailSide.rotation.z = side * 0.22;
+                    // Glossy PBR eye + orbital ring
+                    mesh(sphere, '#ece4d0', group, side * .135, .81, .33, .038, .038, .022, { roughness: 0.32, metalness: 0.04 });
+                    mesh(sphere, '#152024', group, side * .142, .81, .35, .027, .027, .027, { roughness: 0.12, metalness: 0.18 });
+                    // Sculpted layered primary & secondary swept wings
+                    var wingPrimary = mesh(sphere, wingTone, group, side * .22, .45, -.05, .062, .23, .31, { roughness: 0.74, metalness: 0.06 });
+                    wingPrimary.name = 'Seedwing wing'; wingPrimary.rotation.z = side * -0.14; wingPrimary.rotation.x = -0.18;
+                    var wingTip = mesh(cone, '#3a2e28', group, side * .23, .38, -.26, .048, .26, .11, { roughness: 0.72, metalness: 0.06 });
+                    wingTip.rotation.x = -Math.PI / 2.2;
+                  });
+                  [-.10, .10].forEach(function(side) { mesh(cylinder, '#ad8255', group, side, .13, 0, .023, .26, .023, { roughness: 0.56, metalness: 0.06 }); mesh(sphere, '#ad8255', group, side, .018, .075, .045, .018, .11, { roughness: 0.56, metalness: 0.06 }); });
                 } else {
-                  mesh(cylinder, '#6e5b3e', group, 0, .35, 0, .042, .70, .042);
-                  [-1, 1].forEach(function(side) { var leaf = mesh(sphere, '#4a8061', group, side * .23, .42, 0, .30, .055, .13); leaf.name = 'Shellseed leaves'; leaf.rotation.z = side * .26; });
-                  var branch = mesh(cylinder, '#6e5b3e', group, .09, .68, .02, .025, .28, .025); branch.rotation.z = -.65;
-                  var pod = mesh(sphere, '#ce965d', group, .18, .87, .04, .18, .23, .17); pod.name = 'Shellseed pod';
+                  group.userData.pbrOrganism = true;
+                  group.userData.shellHardness = v;
+                  mesh(cylinder, '#6e5b3e', group, 0, .35, 0, .042, .70, .042, { roughness: 0.88, metalness: 0.03 });
+                  [-1, 1].forEach(function(side) { var leaf = mesh(sphere, '#4a8061', group, side * .23, .42, 0, .30, .055, .13, { roughness: 0.62, metalness: 0.04 }); leaf.name = 'Shellseed leaves'; leaf.rotation.z = side * .26; });
+                  var branch = mesh(cylinder, '#6e5b3e', group, .09, .68, .02, .025, .28, .025, { roughness: 0.88, metalness: 0.03 }); branch.rotation.z = -.65;
+                  var pod = mesh(sphere, '#ce965d', group, .18, .87, .04, .18, .23, .17, { roughness: 0.42 - v * 0.16, metalness: 0.08 + v * 0.10 }); pod.name = 'Shellseed pod';
                   // Fixed pod size: rib thickness is a schematic cue for inherited hardness.
-                  [-1, 1].forEach(function(face) { [-1, 0, 1].forEach(function(rib) { var seam = mesh(cylinder, '#805739', group, .18 + rib * .09, .87, .04 + face * (rib === 0 ? .167 : .135), .012 + v * .024, rib === 0 ? .36 : .29, .012 + v * .024); seam.name = 'Shellseed seam'; }); });
+                  [-1, 1].forEach(function(face) { [-1, 0, 1].forEach(function(rib) { var seam = mesh(cylinder, '#805739', group, .18 + rib * .09, .87, .04 + face * (rib === 0 ? .167 : .135), .012 + v * .024, rib === 0 ? .36 : .29, .012 + v * .024, { roughness: 0.48, metalness: 0.10 }); seam.name = 'Shellseed seam'; }); });
                 }
                 var orgShadow = new T.Mesh(archShadowGeo, archShadowMat); orgShadow.rotation.x = -Math.PI / 2; orgShadow.position.y = 0.015; group.add(orgShadow);
                 if (o.id === p.selected) { var halo = mesh(ring, '#f4d573', group, 0, .025, 0, .57, .57, .57); halo.rotation.x = -Math.PI / 2; }
@@ -4445,7 +4519,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             }); draw();
           }
           function resize() { if (!host.current || disposed) return; var box = host.current.getBoundingClientRect(); renderer.setSize(Math.max(1, box.width), Math.max(1, box.height), false); camera.aspect = Math.max(1, box.width) / Math.max(1, box.height); camera.updateProjectionMatrix(); draw(); }
-          observer = new ResizeObserver(resize); observer.observe(host.current);
+          if (typeof ResizeObserver === 'function') { observer = new ResizeObserver(resize); observer.observe(host.current); }
+          else { window.addEventListener('resize', resize); remove.push(function() { window.removeEventListener('resize', resize); }); }
           var raycaster = new T.Raycaster(); function select(event) {
             var box = canvas.getBoundingClientRect(); raycaster.setFromCamera(new T.Vector2((event.clientX - box.left) / box.width * 2 - 1, -((event.clientY - box.top) / box.height) * 2 + 1), camera);
             var targets = animals.children.filter(function(group) { return group.visible; }).concat(lands.filter(function(land) { return land.visible; }), scenery.filter(function(habitat) { return habitat.visible; }).reduce(function(list, habitat) { return list.concat(habitat.children.filter(function(prop) { return prop.visible; })); }, [])), hits = raycaster.intersectObjects(targets, true);
@@ -6109,8 +6184,13 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
               h('label', { className: 'ea-check' }, h('input', { type: 'checkbox', checked: world.settings.reciprocal, disabled: !world.settings.selection, onChange: function(e) { change('reciprocal', e.target.checked); } }), ax('reciprocal', 'Reciprocal trait selection')),
               h('label', { className: 'ea-check' }, h('input', { type: 'checkbox', checked: world.settings.selection, onChange: function(e) { change('selection', e.target.checked); } }), ax('selection', 'Trait-dependent breeding weights')),
               !world.settings.selection && h('p', { className: 'ea-note' }, ax('neutral', 'Every resident has equal breeding weight. Finite sampling, inheritance, dispersal and mutation remain; partner and rainfall traits have no fitness effect.')),
-              model.islands.map(function(item, i) { return h('label', { key: i, htmlFor: 'ea-rain-' + i }, archIslandName(i) + ' · ' + ax('rainfall', 'Rainfall index') + ': ' + world.settings.rainfall[i].toFixed(2), h('input', { id: 'ea-rain-' + i, type: 'range', min: 0, max: 1, step: .05, value: world.settings.rainfall[i], 'aria-valuetext': __alloFill(__alloT('stem.evolab.vt_rainfall_index', 'Rainfall index {value1}'), { value1: world.settings.rainfall[i].toFixed(2) }), onChange: function(e) { var values = world.settings.rainfall.slice(); values[i] = Number(e.target.value); change('rainfall', values); } })); }),
-              h('label', { htmlFor: 'ea-mutation' }, ax('mutation', 'Trait mutation probability per allele') + ': ' + world.settings.mutation.toFixed(3), h('input', { id: 'ea-mutation', type: 'range', min: 0, max: .05, step: .005, value: world.settings.mutation, 'aria-valuetext': __alloFill(__alloT('stem.evolab.vt_mutation_prob', '{value1} mutation probability'), { value1: world.settings.mutation.toFixed(3) }), onChange: function(e) { change('mutation', Number(e.target.value)); } }))),
+              h('details', { className: 'evo-param-drawer', 'data-evo-param-drawer': 'archipelago-climate' },
+                h('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' } }, '\uD83C\uDF26\uFE0F Island Rainfall & Mutation Controls'),
+                h('div', { className: 'ei-stack', style: { marginTop: 8 } },
+                  model.islands.map(function(item, i) { return h('label', { key: i, htmlFor: 'ea-rain-' + i }, archIslandName(i) + ' · ' + ax('rainfall', 'Rainfall index') + ': ' + world.settings.rainfall[i].toFixed(2), h('input', { id: 'ea-rain-' + i, type: 'range', min: 0, max: 1, step: .05, value: world.settings.rainfall[i], 'aria-valuetext': __alloFill(__alloT('stem.evolab.vt_rainfall_index', 'Rainfall index {value1}'), { value1: world.settings.rainfall[i].toFixed(2) }), onChange: function(e) { var values = world.settings.rainfall.slice(); values[i] = Number(e.target.value); change('rainfall', values); } })); }),
+                  h('label', { htmlFor: 'ea-mutation' }, ax('mutation', 'Trait mutation probability per allele') + ': ' + world.settings.mutation.toFixed(3), h('input', { id: 'ea-mutation', type: 'range', min: 0, max: .05, step: .005, value: world.settings.mutation, 'aria-valuetext': __alloFill(__alloT('stem.evolab.vt_mutation_prob', '{value1} mutation probability'), { value1: world.settings.mutation.toFixed(3) }), onChange: function(e) { change('mutation', Number(e.target.value)); } }))
+                )
+              )),
             h('section', { className: 'ei-card ei-stack ea-forecast', 'aria-labelledby': 'ea-predict-title' }, h('h2', { id: 'ea-predict-title' }, ax('predict', 'Predict before you advance')), h('p', { className: 'ea-note' }, ax('predict_help', 'Try isolating the islands. Will marker diversity change within each island, between islands, or both? Or predict what happens when birds face harder seeds.')), h('label', { htmlFor: 'ea-prediction' }, ax('prediction', 'My prediction')), h('input', { id: 'ea-prediction', type: 'text', maxLength: 500, value: forecast, onChange: function(e) { forecastState[1](e.target.value); props.onPrediction(e.target.value); } })),
             h('section', { className: 'ei-card ei-stack ea-inspector', ref: inspector, tabIndex: -1, 'aria-labelledby': 'ea-resident-title', 'data-arch-inspector': selected || '' }, h('h2', { id: 'ea-resident-title' }, archIslandName(island) + ' · ' + archSpecies(sp)), h('p', { className: 'ea-note' }, ax('inspect', 'Meet an individual. Compare its inherited alleles, its actual parents and the offspring it left.')),
               h('label', { htmlFor: 'ea-resident' }, ax('resident', 'Choose a resident of this generation')), h('select', { id: 'ea-resident', value: population.some(function(o) { return o.id === selected; }) ? selected : '', onChange: function(e) { selectedState[1](Number(e.target.value)); overviewState[1](false); } }, h('option', { value: '' }, ax('choose_resident', 'Choose a resident…')), population.map(function(o) { return h('option', { key: o.id, value: o.id }, '#' + o.id + ' · ' + archTrait(sp) + ' ' + (model.value(o) * 100).toFixed(1)); })),
@@ -10298,7 +10378,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             h('div', { role: 'status', 'aria-live': 'polite', className: 'p-3 rounded-lg text-center font-bold ' + (alleleChanged ? 'bg-amber-50 border-2 border-amber-400 text-amber-800' : 'bg-emerald-50 border-2 border-emerald-400 text-emerald-800') },
               equilibriumStatus
             ),
-            // Sliders grid
+            // Primary Sliders
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
               h(LabeledSlider, {
                 label: t('stem.evolab.1_allele_frequency_p', '1. Allele Frequency p'),
@@ -10316,43 +10396,49 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 valueColor: selCoef > 0 ? 'text-rose-700' : 'text-slate-600',
                 accent: 'accent-rose-500',
                 hint: t('stem.evolab.selection_coefficient_relative_survival', 'Relative reduction in aa survival compared with AA and Aa. 0 = equal survival in this model; 1 = no aa survivors.')
-              }),
-              h(LabeledSlider, {
-                label: t('stem.evolab.2b_selection_against_aa_het', '2b. Selection Against AA (heterozygote advantage)'),
-                value: hetSel, min: 0, max: 1, step: 0.01,
-                onChange: function(v) { setHetSel(v); },
-                valueText: hetSel === 0 ? t('stem.evolab.hetadv_off', 'Off: AA as fit as Aa') : 't = ' + hetSel.toFixed(2) + (selCoef > 0 ? ' · q̂ = ' + (hetSel / (selCoef + hetSel)).toFixed(2) : ''),
-                valueColor: hetSel > 0 ? 'text-rose-700' : 'text-slate-600',
-                accent: 'accent-rose-700',
-                hint: t('stem.evolab.hetadv_hint', 'Relative reduction in AA survival while Aa pays nothing. With slider 2 also on, the heterozygote is fittest and the a allele is held at q̂ = t/(s + t): sickle cell in a malarial region. Set t and s equal to hold p at 0.50.')
-              }),
-              h(LabeledSlider, {
-                label: t('stem.evolab.3_mutation_rate_a_a', '3. Mutation Rate (A → a)'),
-                value: mutRate, min: 0, max: 0.1, step: 0.001,
-                onChange: function(v) { setMutRate(v); },
-                valueText: mutRate === 0 ? 'No mutation' : 'μ = ' + mutRate.toFixed(3) + ' / gen',
-                valueColor: mutRate > 0 ? 'text-amber-700' : 'text-slate-600',
-                accent: 'accent-amber-500',
-                hint: t('stem.evolab.one_way_mutation_rate_model_limit', 'One-way A → a mutation probability per modeled generation. Real rates vary by organism and locus and are generally far below this deliberately exaggerated teaching range.')
-              }),
-              h(LabeledSlider, {
-                label: t('stem.evolab.4_migration_in_allele_a_from_outside', '4. Migration In (allele A from outside)'),
-                value: migRate, min: 0, max: 0.5, step: 0.01,
-                onChange: function(v) { setMigRate(v); },
-                valueText: migRate === 0 ? 'No migration' : 'm = ' + migRate.toFixed(2) + ' / gen',
-                valueColor: migRate > 0 ? 'text-cyan-700' : 'text-slate-600',
-                accent: 'accent-cyan-500',
-                hint: t('stem.evolab.each_generation_this_fraction_of_the_p', 'Each generation, this fraction of the population is replaced by immigrants with p = 0.5.')
-              }),
-              h(LabeledSlider, {
-                label: t('stem.evolab.5_inbreeding_f', '5. Inbreeding (F)'),
-                value: inbreed, min: 0, max: 1, step: 0.01,
-                onChange: function(v) { setInbreed(v); },
-                valueText: inbreed === 0 ? t('stem.evolab.random_mating', 'Random mating') : 'F = ' + inbreed.toFixed(2),
-                valueColor: inbreed > 0 ? 'text-violet-700' : 'text-slate-600',
-                accent: 'accent-violet-500',
-                hint: t('stem.evolab.inbreeding_hint', 'The chance that an individual\'s two alleles are copies of one ancestral allele: about 0.06 for children of first cousins, 0.25 for children of siblings, climbing toward 1 in self-fertilising plants. It changes genotype proportions, not p.')
               })
+            ),
+            // Secondary evolutionary forces grouped in a progressive drawer
+            h('details', { className: 'evo-param-drawer bg-slate-50 rounded-xl border border-slate-300 px-3 py-1', 'data-evo-param-drawer': 'hardy-weinberg-advanced' },
+              h('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' }, className: 'text-xs font-black text-slate-800 select-none' }, '\u2699\uFE0F Advanced Forces (Heterozygote Advantage, Mutation, Migration, Inbreeding)'),
+              h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3 pb-3 pt-1' },
+                h(LabeledSlider, {
+                  label: t('stem.evolab.2b_selection_against_aa_het', '2b. Selection Against AA (heterozygote advantage)'),
+                  value: hetSel, min: 0, max: 1, step: 0.01,
+                  onChange: function(v) { setHetSel(v); },
+                  valueText: hetSel === 0 ? t('stem.evolab.hetadv_off', 'Off: AA as fit as Aa') : 't = ' + hetSel.toFixed(2) + (selCoef > 0 ? ' · q̂ = ' + (hetSel / (selCoef + hetSel)).toFixed(2) : ''),
+                  valueColor: hetSel > 0 ? 'text-rose-700' : 'text-slate-600',
+                  accent: 'accent-rose-700',
+                  hint: t('stem.evolab.hetadv_hint', 'Relative reduction in AA survival while Aa pays nothing. With slider 2 also on, the heterozygote is fittest and the a allele is held at q̂ = t/(s + t): sickle cell in a malarial region. Set t and s equal to hold p at 0.50.')
+                }),
+                h(LabeledSlider, {
+                  label: t('stem.evolab.3_mutation_rate_a_a', '3. Mutation Rate (A → a)'),
+                  value: mutRate, min: 0, max: 0.1, step: 0.001,
+                  onChange: function(v) { setMutRate(v); },
+                  valueText: mutRate === 0 ? 'No mutation' : 'μ = ' + mutRate.toFixed(3) + ' / gen',
+                  valueColor: mutRate > 0 ? 'text-amber-700' : 'text-slate-600',
+                  accent: 'accent-amber-500',
+                  hint: t('stem.evolab.one_way_mutation_rate_model_limit', 'One-way A → a mutation probability per modeled generation. Real rates vary by organism and locus and are generally far below this deliberately exaggerated teaching range.')
+                }),
+                h(LabeledSlider, {
+                  label: t('stem.evolab.4_migration_in_allele_a_from_outside', '4. Migration In (allele A from outside)'),
+                  value: migRate, min: 0, max: 0.5, step: 0.01,
+                  onChange: function(v) { setMigRate(v); },
+                  valueText: migRate === 0 ? 'No migration' : 'm = ' + migRate.toFixed(2) + ' / gen',
+                  valueColor: migRate > 0 ? 'text-cyan-700' : 'text-slate-600',
+                  accent: 'accent-cyan-500',
+                  hint: t('stem.evolab.each_generation_this_fraction_of_the_p', 'Each generation, this fraction of the population is replaced by immigrants with p = 0.5.')
+                }),
+                h(LabeledSlider, {
+                  label: t('stem.evolab.5_inbreeding_f', '5. Inbreeding (F)'),
+                  value: inbreed, min: 0, max: 1, step: 0.01,
+                  onChange: function(v) { setInbreed(v); },
+                  valueText: inbreed === 0 ? t('stem.evolab.random_mating', 'Random mating') : 'F = ' + inbreed.toFixed(2),
+                  valueColor: inbreed > 0 ? 'text-violet-700' : 'text-slate-600',
+                  accent: 'accent-violet-500',
+                  hint: t('stem.evolab.inbreeding_hint', 'The chance that an individual\'s two alleles are copies of one ancestral allele: about 0.06 for children of first cousins, 0.25 for children of siblings, climbing toward 1 in self-fertilising plants. It changes genotype proportions, not p.')
+                })
+              )
             ),
             // Step / reset buttons
             h('div', { className: 'flex gap-3 justify-center' },
@@ -11837,8 +11923,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 hint: t('stem.evolab.landscape_width_hint', 'How far from the peak fitness stays high. Narrow = strong selection and a tight population; wide = almost neutral.')
               })
             ),
-            // Sliders
-            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3' },
+            // Primary Sliders
+            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
               h(LabeledSlider, {
                 label: t('stem.evolab.population_size', 'Population Size'),
                 value: popSize, min: 10, max: 200, step: 10,
@@ -11854,23 +11940,28 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 valueText: selStrength === 0 ? 'Off (drift only)' : 'Strength = ' + selStrength.toFixed(2),
                 accent: 'accent-emerald-500',
                 hint: t('stem.evolab.how_strongly_the_environment_selects_a', 'How strongly the environment selects against unfit creatures. 0 = no selection (genetic drift only); 1 = full selection.')
-              }),
-              h(LabeledSlider, {
-                label: t('stem.evolab.mutation_size', 'Mutation Size'),
-                value: mutSize, min: 0, max: 0.15, step: 0.01,
-                onChange: function(v) { setMutSize(v); },
-                valueText: mutSize === 0 ? 'No mutation (clonal)' : 'σ = ' + mutSize.toFixed(2),
-                accent: 'accent-violet-500',
-                hint: t('stem.evolab.standard_deviation_of_trait_change_bet', 'Standard deviation of trait change between parent and offspring. Higher = more variation each generation.')
-              }),
-              h(LabeledSlider, {
-                label: t('stem.evolab.heritability_h2', 'Heritability (h²)'),
-                value: herit, min: 0, max: 1, step: 0.1,
-                onChange: function(v) { setHerit(v); heritRef.current = v; splitGenes(v); var hr = heritRangeRef.current; heritRangeRef.current = { min: Math.min(hr.min, v), max: Math.max(hr.max, v) }; },
-                valueText: 'h² = ' + herit.toFixed(1) + (generation > 0 && Math.abs(realizedH2(creaturesRef.current) - herit) >= 0.05 ? ' · ' + t('stem.evolab.h2_now', 'now') + ' ' + realizedH2(creaturesRef.current).toFixed(2) + (census <= 20 ? ' ' + t('stem.evolab.h2_noisy', '(± a lot at this N)') : '') : ''),
-                accent: 'accent-amber-600',
-                hint: t('stem.evolab.heritability_hint', 'How much of the differences between creatures is genetic. Survivors pass on only the heritable part of their advantage; at 0 it dies with them. Takes effect at once, and "now" shows the share that is still heritable after selection has used some up.')
               })
+            ),
+            h('details', { className: 'evo-param-drawer bg-slate-50 rounded-xl border border-slate-300 px-3 py-1', 'data-evo-param-drawer': 'selection-advanced' },
+              h('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' }, className: 'text-xs font-black text-slate-800 select-none' }, '\uD83E\uDDEC Advanced Genetics (Mutation Size & Heritability h\u00B2)'),
+              h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3 pb-3 pt-1' },
+                h(LabeledSlider, {
+                  label: t('stem.evolab.mutation_size', 'Mutation Size'),
+                  value: mutSize, min: 0, max: 0.15, step: 0.01,
+                  onChange: function(v) { setMutSize(v); },
+                  valueText: mutSize === 0 ? 'No mutation (clonal)' : 'σ = ' + mutSize.toFixed(2),
+                  accent: 'accent-violet-500',
+                  hint: t('stem.evolab.standard_deviation_of_trait_change_bet', 'Standard deviation of trait change between parent and offspring. Higher = more variation each generation.')
+                }),
+                h(LabeledSlider, {
+                  label: t('stem.evolab.heritability_h2', 'Heritability (h²)'),
+                  value: herit, min: 0, max: 1, step: 0.1,
+                  onChange: function(v) { setHerit(v); heritRef.current = v; splitGenes(v); var hr = heritRangeRef.current; heritRangeRef.current = { min: Math.min(hr.min, v), max: Math.max(hr.max, v) }; },
+                  valueText: 'h² = ' + herit.toFixed(1) + (generation > 0 && Math.abs(realizedH2(creaturesRef.current) - herit) >= 0.05 ? ' · ' + t('stem.evolab.h2_now', 'now') + ' ' + realizedH2(creaturesRef.current).toFixed(2) + (census <= 20 ? ' ' + t('stem.evolab.h2_noisy', '(± a lot at this N)') : '') : ''),
+                  accent: 'accent-amber-600',
+                  hint: t('stem.evolab.heritability_hint', 'How much of the differences between creatures is genetic. Survivors pass on only the heritable part of their advantage; at 0 it dies with them. Takes effect at once, and "now" shows the share that is still heritable after selection has used some up.')
+                })
+              )
             ),
             // Controls
             h('div', { className: 'flex flex-wrap gap-3 justify-center' },
@@ -14876,24 +14967,8 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 className: 'transition-colors motion-reduce:transition-none px-5 py-3 rounded-xl font-bold bg-slate-200 hover:bg-slate-300 text-slate-700'
               }, t('stem.evolab.reset_dish', '↺ Reset Dish'))
             ),
-            // Sliders
-            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3' },
-              h(LabeledSlider, {
-                label: t('stem.evolab.cost_of_resistance', 'Cost of Resistance'),
-                value: resCost, min: 0, max: 0.5, step: 0.05,
-                onChange: function(v) { setResCost(v); },
-                valueText: resCost === 0 ? t('stem.evolab.no_cost_resistance_is_free', 'None: resistance is free') : Math.round(resCost * 100) + '% ' + t('stem.evolab.fewer_offspring_at_full_resistance', 'fewer offspring at full resistance'),
-                accent: 'accent-emerald-600',
-                hint: t('stem.evolab.cost_of_resistance_hint', 'Resistance often carries a growth cost (a pump or altered enzyme to maintain). With the drug off, cells keep dying and dividing (10% a tick) and 5% of a resistant cell\'s divisions lose the plasmid, so a cost of 0.30 or more rolls resistance back over about a hundred ticks; at zero cost it barely moves. Real bacteria show both, and compensatory mutations can erase a cost over time.')
-              }),
-              h(LabeledSlider, {
-                label: t('stem.evolab.plasmid_transfer', 'Plasmid Transfer (HGT)'),
-                value: hgtRate, min: 0, max: 0.25, step: 0.01,
-                onChange: function(v) { setHgtRate(v); },
-                valueText: hgtRate === 0 ? t('stem.evolab.no_plasmid_transfer', 'Off: genes pass only parent to child') : Math.round(hgtRate * 100) + '% ' + t('stem.evolab.per_contact_per_tick', 'per contact per tick'),
-                accent: 'accent-fuchsia-600',
-                hint: t('stem.evolab.plasmid_transfer_hint', 'Real bacteria also pass resistance genes sideways, by horizontal gene transfer: a plasmid copies itself into a neighbouring cell. Here a susceptible cell touching a resistant one (within 30 px) picks up its resistance at this rate. Try it with the antibiotic OFF.')
-              }),
+            // Primary Sliders
+            h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
               h(LabeledSlider, {
                 label: t('stem.evolab.antibiotic_dose', 'Antibiotic Dose'),
                 value: doseStrength, min: 0.3, max: 1.0, step: 0.05,
@@ -14903,14 +14978,6 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 hint: t('stem.evolab.antibiotic_dose_model_limit', 'In this model, increasing dose lowers survival more strongly for susceptible cells. Real dose-response and resistance selection depend on the drug, organism, exposure, and prescribed regimen.')
               }),
               h(LabeledSlider, {
-                label: t('stem.evolab.mutation_rate_2', 'Mutation Rate'),
-                value: mutRate, min: 0, max: 0.15, step: 0.01,
-                onChange: function(v) { setMutRate(v); },
-                valueText: 'σ = ' + mutRate.toFixed(2),
-                accent: 'accent-violet-500',
-                hint: t('stem.evolab.how_much_offspring_resistance_varies_f', 'How much offspring resistance varies from parent. Real bacterial mutation is much rarer; here exaggerated to be visible.')
-              }),
-              h(LabeledSlider, {
                 label: t('stem.evolab.starting_resistance', 'Starting Resistance'),
                 value: startRes, min: 0, max: 0.3, step: 0.01,
                 onChange: function(v) { setStartRes(v); },
@@ -14918,6 +14985,35 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 accent: 'accent-fuchsia-500',
                 hint: t('stem.evolab.antibiotic_starting_resistance_limit', 'Fraction of the initial modeled population above the resistance threshold. Outcomes vary stochastically; a small resistant minority can expand under selection but is not guaranteed to do so.')
               })
+            ),
+            h('details', { className: 'evo-param-drawer bg-slate-50 rounded-xl border border-slate-300 px-3 py-1', 'data-evo-param-drawer': 'antibiotic-advanced' },
+              h('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' }, className: 'text-xs font-black text-slate-800 select-none' }, '\uD83E\uDDEA Resistance Mechanics (Fitness Cost, Plasmid HGT & Mutation)'),
+              h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3 pb-3 pt-1' },
+                h(LabeledSlider, {
+                  label: t('stem.evolab.cost_of_resistance', 'Cost of Resistance'),
+                  value: resCost, min: 0, max: 0.5, step: 0.05,
+                  onChange: function(v) { setResCost(v); },
+                  valueText: resCost === 0 ? t('stem.evolab.no_cost_resistance_is_free', 'None: resistance is free') : Math.round(resCost * 100) + '% ' + t('stem.evolab.fewer_offspring_at_full_resistance', 'fewer offspring at full resistance'),
+                  accent: 'accent-emerald-600',
+                  hint: t('stem.evolab.cost_of_resistance_hint', 'Resistance often carries a growth cost (a pump or altered enzyme to maintain). With the drug off, cells keep dying and dividing (10% a tick) and 5% of a resistant cell\'s divisions lose the plasmid, so a cost of 0.30 or more rolls resistance back over about a hundred ticks; at zero cost it barely moves. Real bacteria show both, and compensatory mutations can erase a cost over time.')
+                }),
+                h(LabeledSlider, {
+                  label: t('stem.evolab.plasmid_transfer', 'Plasmid Transfer (HGT)'),
+                  value: hgtRate, min: 0, max: 0.25, step: 0.01,
+                  onChange: function(v) { setHgtRate(v); },
+                  valueText: hgtRate === 0 ? t('stem.evolab.no_plasmid_transfer', 'Off: genes pass only parent to child') : Math.round(hgtRate * 100) + '% ' + t('stem.evolab.per_contact_per_tick', 'per contact per tick'),
+                  accent: 'accent-fuchsia-600',
+                  hint: t('stem.evolab.plasmid_transfer_hint', 'Real bacteria also pass resistance genes sideways, by horizontal gene transfer: a plasmid copies itself into a neighbouring cell. Here a susceptible cell touching a resistant one (within 30 px) picks up its resistance at this rate. Try it with the antibiotic OFF.')
+                }),
+                h(LabeledSlider, {
+                  label: t('stem.evolab.mutation_rate_2', 'Mutation Rate'),
+                  value: mutRate, min: 0, max: 0.15, step: 0.01,
+                  onChange: function(v) { setMutRate(v); },
+                  valueText: 'σ = ' + mutRate.toFixed(2),
+                  accent: 'accent-violet-500',
+                  hint: t('stem.evolab.how_much_offspring_resistance_varies_f', 'How much offspring resistance varies from parent. Real bacterial mutation is much rarer; here exaggerated to be visible.')
+                })
+              )
             ),
             // Dosing schedule picker
             h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3' },
@@ -15585,7 +15681,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
             renderHistoryChart(),
             h(DataTable, { title: t('stem.evolab.dt_speciation_title', 'Trait means and overlap by generation'), heading: 'text-indigo-800', rows: historyRef.current, columns: [{ key: 'gen', label: t('stem.evolab.col_generation', 'Generation') }, { key: 'lMean', label: t('stem.evolab.col_left_mean', 'Left mean'), digits: 3 }, { key: 'rMean', label: t('stem.evolab.col_right_mean', 'Right mean'), digits: 3 }, { key: 'compat', label: t('stem.evolab.col_overlap', 'Overlap proxy'), digits: 3 }] }),
             renderMatingTrial(),
-            // Sliders for each side's selection ideal
+            // Primary sliders for each side's selection ideal
             h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3' },
               h(LabeledSlider, {
                 label: t('stem.evolab.left_side_ideal_trait', 'Left side: ideal trait'),
@@ -15602,31 +15698,36 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 valueText: 'Ideal = ' + idealRight.toFixed(2),
                 accent: 'accent-amber-500',
                 hint: t('stem.evolab.right_trait_optimum_divergence', 'What trait value selection favors on the right (hot/dry) side. A larger gap usually produces faster divergence in the modeled trait.')
-              }),
-              h(LabeledSlider, {
-                label: t('stem.evolab.selection_strength_both_sides', 'Selection Strength (both sides)'),
-                value: selStrength, min: 0, max: 1, step: 0.05,
-                onChange: function(v) { setSelStrength(v); },
-                valueText: selStrength === 0 ? 'Off (drift only)' : 'Strength = ' + selStrength.toFixed(2),
-                accent: 'accent-emerald-500',
-                hint: t('stem.evolab.selection_off_trait_drift_limit', 'How strongly each side selects toward its ideal. With selection off, random sampling may still separate the modeled trait means. That alone does not establish speciation.')
-              }),
-              h(LabeledSlider, {
-                label: t('stem.evolab.gene_flow_migration', 'Gene flow (migration)'),
-                value: migration, min: 0, max: 0.2, step: 0.01,
-                onChange: function(v) { setMigration(v); },
-                valueText: migration === 0 ? t('stem.evolab.barrier_complete', 'Barrier complete (0)') : Math.round(migration * POP_PER_SIDE) + ' ' + t('stem.evolab.cross_per_generation', 'cross per generation'),
-                accent: 'accent-cyan-600',
-                hint: t('stem.evolab.gene_flow_hint', 'The fraction of each side that crosses the barrier every generation. Even a little gene flow fights divergence; strong selection can hold it off. Try letting the sides diverge, then open the barrier.')
-              }),
-              h(LabeledSlider, {
-                label: t('stem.evolab.mutation_size_2', 'Mutation Size'),
-                value: mutSize, min: 0.01, max: 0.15, step: 0.01,
-                onChange: function(v) { setMutSize(v); },
-                valueText: 'σ = ' + mutSize.toFixed(2),
-                accent: 'accent-violet-500',
-                hint: t('stem.evolab.offspring_variation_model_limit', 'Larger offspring variation can speed movement toward an optimum while also maintaining broader trait distributions. This slider is not a biological mutation-rate estimate.')
               })
+            ),
+            h('details', { className: 'evo-param-drawer bg-slate-50 rounded-xl border border-slate-300 px-3 py-1', 'data-evo-param-drawer': 'speciation-advanced' },
+              h('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' }, className: 'text-xs font-black text-slate-800 select-none' }, '\uD83C\uDF0A Population Flow & Variation (Selection Strength, Gene Flow & Mutation)'),
+              h('div', { className: 'grid grid-cols-1 md:grid-cols-3 gap-3 pb-3 pt-1' },
+                h(LabeledSlider, {
+                  label: t('stem.evolab.selection_strength_both_sides', 'Selection Strength (both sides)'),
+                  value: selStrength, min: 0, max: 1, step: 0.05,
+                  onChange: function(v) { setSelStrength(v); },
+                  valueText: selStrength === 0 ? 'Off (drift only)' : 'Strength = ' + selStrength.toFixed(2),
+                  accent: 'accent-emerald-500',
+                  hint: t('stem.evolab.selection_off_trait_drift_limit', 'How strongly each side selects toward its ideal. With selection off, random sampling may still separate the modeled trait means. That alone does not establish speciation.')
+                }),
+                h(LabeledSlider, {
+                  label: t('stem.evolab.gene_flow_migration', 'Gene flow (migration)'),
+                  value: migration, min: 0, max: 0.2, step: 0.01,
+                  onChange: function(v) { setMigration(v); },
+                  valueText: migration === 0 ? t('stem.evolab.barrier_complete', 'Barrier complete (0)') : Math.round(migration * POP_PER_SIDE) + ' ' + t('stem.evolab.cross_per_generation', 'cross per generation'),
+                  accent: 'accent-cyan-600',
+                  hint: t('stem.evolab.gene_flow_hint', 'The fraction of each side that crosses the barrier every generation. Even a little gene flow fights divergence; strong selection can hold it off. Try letting the sides diverge, then open the barrier.')
+                }),
+                h(LabeledSlider, {
+                  label: t('stem.evolab.mutation_size_2', 'Mutation Size'),
+                  value: mutSize, min: 0.01, max: 0.15, step: 0.01,
+                  onChange: function(v) { setMutSize(v); },
+                  valueText: 'σ = ' + mutSize.toFixed(2),
+                  accent: 'accent-violet-500',
+                  hint: t('stem.evolab.offspring_variation_model_limit', 'Larger offspring variation can speed movement toward an optimum while also maintaining broader trait distributions. This slider is not a biological mutation-rate estimate.')
+                })
+              )
             ),
             // Controls
             h('div', { className: 'flex flex-wrap gap-3 justify-center' },
@@ -17333,33 +17434,38 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
                 trialsLogRef.current.map(function(x, i) { return h('span', { key: i, className: 'inline-block mr-2 rounded px-1.5 ' + (x.status === 'survived' ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900') }, x.rate.toFixed(3) + ' ' + (x.status === 'survived' ? '✓' : '✗') + ' (σ ' + x.mutSize.toFixed(2) + (x.rescue ? ' + ' + t('stem.evolab.migrants_short', 'migrants') : '') + (x.plast ? ' + ' + t('stem.evolab.acclimation_short', 'acclimation') + ' ' + x.plast.toFixed(1) : '') + ')'); })
               )
             ),
-            // Mutation rate slider
-            h(LabeledSlider, {
-              label: t('stem.evolab.mutation_size_offspring_trait_variatio', 'Mutation Size (offspring trait variation)'),
-              value: mutSize, min: 0.01, max: 0.12, step: 0.01,
-              onChange: function(v) { setMutSize(v); },
-              valueText: 'σ = ' + mutSize.toFixed(2),
-              accent: 'accent-violet-500',
-              hint: t('stem.evolab.higher_mutation_rate_faster_adaptation', 'Higher mutation rate = faster adaptation. Population can survive faster temperature changes when offspring vary more from parents.')
-            }),
-            h(LabeledSlider, {
-              label: t('stem.evolab.acclimation_label', 'Acclimation (plasticity within a lifetime)'),
-              value: plasticity, min: 0, max: 0.6, step: 0.1,
-              onChange: function(v) { setPlasticity(Math.round(v * 10) / 10); },
-              valueText: plasticity === 0 ? t('stem.evolab.acclimation_none', 'None: tolerance is fixed for life') : __alloFill(t('stem.evolab.acclimation_value', 'Each individual closes {value1}% of its gap, up to {value2}'), { value1: Math.round(plasticity * 100), value2: PLAST_CAP.toFixed(2) }),
-              accent: 'accent-orange-600',
-              hint: t('stem.evolab.acclimation_hint', 'How far an individual can shift its tolerance toward the current temperature within its own lifetime, capped at 0.08. Not inherited. Rate challenges and the record count only trials run with this at 0.')
-            }),
-            h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3 flex flex-wrap items-center justify-between gap-3' },
-              h('div', null,
-                h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, t('stem.evolab.assisted_gene_flow', '🧳 Migrants from a warmer region')),
-                h('div', { className: 'text-sm text-slate-600' }, rescue
-                  ? t('stem.evolab.rescue_on_desc', 'ON: two individuals already suited to the current temperature arrive each generation and breed. Gene flow from an adapted neighbour can rescue a population that could not adapt fast enough on its own; conservation biologists call moving them on purpose assisted gene flow. Rate challenges and the record ignore trials with migrants.')
-                  : t('stem.evolab.rescue_off_desc', 'OFF: the population must adapt from its own variation. Turn on to see whether gene flow from an already-adapted neighbour rescues a rate that went extinct.'))),
-              h('button', {
-                type: 'button', onClick: function() { setRescue(!rescue); }, 'aria-pressed': rescue, disabled: !!(trial && trial.status === 'running'),
-                className: 'px-4 py-2 rounded-lg font-bold disabled:opacity-50 ' + (rescue ? 'transition-colors motion-reduce:transition-none bg-sky-700 hover:bg-sky-800 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-200 hover:bg-slate-300 text-slate-800')
-              }, rescue ? '✓ ' + t('stem.evolab.migrants_on', 'Migrants on') : t('stem.evolab.migrants_off', 'Migrants off'))
+            // Secondary climate rescue sliders grouped into a clean progressive drawer
+            h('details', { className: 'evo-param-drawer bg-slate-50 rounded-xl border border-slate-300 px-3 py-1', 'data-evo-param-drawer': 'climate-advanced' },
+              h('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' }, className: 'text-xs font-black text-slate-800 select-none' }, '\uD83E\uDDEC Evolutionary Rescue Controls (Mutation \u03C3, Acclimation & Assisted Gene Flow)'),
+              h('div', { className: 'space-y-3 pb-3 pt-1' },
+                h(LabeledSlider, {
+                  label: t('stem.evolab.mutation_size_offspring_trait_variatio', 'Mutation Size (offspring trait variation)'),
+                  value: mutSize, min: 0.01, max: 0.12, step: 0.01,
+                  onChange: function(v) { setMutSize(v); },
+                  valueText: 'σ = ' + mutSize.toFixed(2),
+                  accent: 'accent-violet-500',
+                  hint: t('stem.evolab.higher_mutation_rate_faster_adaptation', 'Higher mutation rate = faster adaptation. Population can survive faster temperature changes when offspring vary more from parents.')
+                }),
+                h(LabeledSlider, {
+                  label: t('stem.evolab.acclimation_label', 'Acclimation (plasticity within a lifetime)'),
+                  value: plasticity, min: 0, max: 0.6, step: 0.1,
+                  onChange: function(v) { setPlasticity(Math.round(v * 10) / 10); },
+                  valueText: plasticity === 0 ? t('stem.evolab.acclimation_none', 'None: tolerance is fixed for life') : __alloFill(t('stem.evolab.acclimation_value', 'Each individual closes {value1}% of its gap, up to {value2}'), { value1: Math.round(plasticity * 100), value2: PLAST_CAP.toFixed(2) }),
+                  accent: 'accent-orange-600',
+                  hint: t('stem.evolab.acclimation_hint', 'How far an individual can shift its tolerance toward the current temperature within its own lifetime, capped at 0.08. Not inherited. Rate challenges and the record count only trials run with this at 0.')
+                }),
+                h('div', { className: 'bg-white rounded-xl shadow border border-slate-300 p-3 flex flex-wrap items-center justify-between gap-3' },
+                  h('div', null,
+                    h('div', { className: 'text-xs font-bold uppercase tracking-wider text-slate-700' }, t('stem.evolab.assisted_gene_flow', '🧳 Migrants from a warmer region')),
+                    h('div', { className: 'text-sm text-slate-600' }, rescue
+                      ? t('stem.evolab.rescue_on_desc', 'ON: two individuals already suited to the current temperature arrive each generation and breed. Gene flow from an adapted neighbour can rescue a population that could not adapt fast enough on its own; conservation biologists call moving them on purpose assisted gene flow. Rate challenges and the record ignore trials with migrants.')
+                      : t('stem.evolab.rescue_off_desc', 'OFF: the population must adapt from its own variation. Turn on to see whether gene flow from an already-adapted neighbour rescues a rate that went extinct.'))),
+                  h('button', {
+                    type: 'button', onClick: function() { setRescue(!rescue); }, 'aria-pressed': rescue, disabled: !!(trial && trial.status === 'running'),
+                    className: 'px-4 py-2 rounded-lg font-bold disabled:opacity-50 ' + (rescue ? 'transition-colors motion-reduce:transition-none bg-sky-700 hover:bg-sky-800 text-white' : 'transition-colors motion-reduce:transition-none bg-slate-200 hover:bg-slate-300 text-slate-800')
+                  }, rescue ? '✓ ' + t('stem.evolab.migrants_on', 'Migrants on') : t('stem.evolab.migrants_off', 'Migrants off'))
+                )
+              )
             ),
             renderAcclimation(),
             trial && trial.status !== 'running' && trial.plast > 0 && h(CheckCard, {

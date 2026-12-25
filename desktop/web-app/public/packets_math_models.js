@@ -191,6 +191,332 @@
     shapes += text(240, 32, 'Keep both sides equal', 15);
     return picture(480, 162, shapes);
   }
+  function fmtSignedNum(n) {
+    var num = Number(n);
+    if (!isFinite(num)) return '0';
+    return num < 0 ? '−' + Math.abs(num) : String(num);
+  }
+  function coordGeometry(spec) {
+    var hasP1 = Array.isArray(spec.p1) && spec.p1.length === 2;
+    var hasP2 = Array.isArray(spec.p2) && spec.p2.length === 2;
+    var mRise, mRun;
+    if (Array.isArray(spec.m) && spec.m.length === 2) {
+      mRise = Number(spec.m[0]) || 0;
+      mRun = Number(spec.m[1]) || 1;
+    } else if (spec.m != null && isFinite(Number(spec.m))) {
+      var mv = Number(spec.m);
+      if (Math.abs(mv - Math.round(mv)) < 1e-9) { mRise = Math.round(mv); mRun = 1; }
+      else { mRise = Math.round(mv * 2); mRun = 2; }
+    } else {
+      mRise = 2; mRun = 1;
+    }
+    var bVal = spec.b != null && isFinite(Number(spec.b)) ? Number(spec.b) : 1;
+    var x1 = hasP1 ? Number(spec.p1[0]) : 0;
+    var y1 = hasP1 ? Number(spec.p1[1]) : bVal;
+    var x2 = hasP2 ? Number(spec.p2[0]) : (x1 + mRun);
+    var y2 = hasP2 ? Number(spec.p2[1]) : (y1 + mRise);
+    var targetRun = x2 - x1;
+    var targetRise = y2 - y1;
+    var yInt = targetRun !== 0 ? Math.round((y1 - (targetRise / targetRun) * x1) * 100) / 100 : null;
+    var lo = Math.min(-6, x1 - 1, y1 - 1, x2 - 1, y2 - 1);
+    var hi = Math.max(6, x1 + 1, y1 + 1, x2 + 1, y2 + 1);
+    var min = spec.min != null ? Number(spec.min) : Math.floor(lo);
+    var max = spec.max != null ? Number(spec.max) : Math.ceil(hi);
+    if (max <= min) { min = -6; max = 6; }
+    return { x1: x1, y1: y1, x2: x2, y2: y2, hasP2: hasP2, targetRun: targetRun, targetRise: targetRise, yInt: yInt, min: min, max: max };
+  }
+  function coordinateSvg(spec, run, rise, showLine) {
+    var g = coordGeometry(spec);
+    var gx = 32, gy = 18, size = 252, span = g.max - g.min;
+    var px = size / span;
+    function toX(v) { return Math.round((gx + (v - g.min) * px) * 10) / 10; }
+    function toY(v) { return Math.round((gy + (g.max - v) * px) * 10) / 10; }
+    var shapes = rect(gx, gy, size, size, '#ffffff', 1.5);
+    var tickStep = span <= 14 ? 1 : 2;
+    var labelStep = span <= 14 ? 2 : 4;
+    for (var t = g.min; t <= g.max; t += tickStep) {
+      var lx = toX(t), ly = toY(t);
+      shapes += '<line x1="' + lx + '" y1="' + gy + '" x2="' + lx + '" y2="' + (gy + size) + '" stroke="#dbe4ee" stroke-width="1"/>';
+      shapes += '<line x1="' + gx + '" y1="' + ly + '" x2="' + (gx + size) + '" y2="' + ly + '" stroke="#dbe4ee" stroke-width="1"/>';
+    }
+    var axX = toX(Math.max(g.min, Math.min(g.max, 0)));
+    var axY = toY(Math.max(g.min, Math.min(g.max, 0)));
+    shapes += line(gx, axY, gx + size, axY, 2.5) + line(axX, gy, axX, gy + size, 2.5);
+    for (var tl = g.min; tl <= g.max; tl += labelStep) {
+      if (tl === 0) continue;
+      if (tl > g.min && tl < g.max) {
+        shapes += text(toX(tl), Math.min(gy + size - 4, axY + 15), fmtSignedNum(tl), 11);
+        shapes += text(Math.max(gx + 12, axX - 14), toY(tl) + 4, fmtSignedNum(tl), 11);
+      }
+    }
+    shapes += text(gx + size - 8, axY - 6, 'x', 13) + text(axX + 12, gy + 14, 'y', 13);
+    var px1 = toX(g.x1), py1 = toY(g.y1);
+    var curX = g.x1 + run, curY = g.y1 + rise;
+    var cx = toX(curX), cy = toY(curY);
+    if (showLine && (run !== 0 || rise !== 0)) {
+      var xA, yA, xB, yB;
+      if (run === 0) {
+        xA = px1; yA = gy; xB = px1; yB = gy + size;
+      } else {
+        var sl = rise / run;
+        xA = g.min; yA = g.y1 + sl * (xA - g.x1);
+        xB = g.max; yB = g.y1 + sl * (xB - g.x1);
+        if (yA < g.min) { yA = g.min; xA = g.x1 + (yA - g.y1) / sl; }
+        if (yA > g.max) { yA = g.max; xA = g.x1 + (yA - g.y1) / sl; }
+        if (yB < g.min) { yB = g.min; xB = g.x1 + (yB - g.y1) / sl; }
+        if (yB > g.max) { yB = g.max; xB = g.x1 + (yB - g.y1) / sl; }
+        xA = toX(xA); yA = toY(yA); xB = toX(xB); yB = toY(yB);
+      }
+      shapes += '<line x1="' + xA + '" y1="' + yA + '" x2="' + xB + '" y2="' + yB + '" stroke="' + ink + '" stroke-width="2.5"/>';
+    }
+    if (run !== 0) {
+      shapes += '<line x1="' + px1 + '" y1="' + py1 + '" x2="' + cx + '" y2="' + py1 + '" stroke="' + blue + '" stroke-width="3" stroke-dasharray="5 3"/>';
+      shapes += text((px1 + cx) / 2, py1 + (rise >= 0 ? 16 : -8), 'run ' + fmtSignedNum(run), 12);
+    }
+    if (rise !== 0) {
+      shapes += '<line x1="' + cx + '" y1="' + py1 + '" x2="' + cx + '" y2="' + cy + '" stroke="' + teal + '" stroke-width="3" stroke-dasharray="5 3"/>';
+      shapes += text(cx + (run >= 0 ? 28 : -28), (py1 + cy) / 2 + 4, 'rise ' + fmtSignedNum(rise), 12);
+    }
+    if (g.hasP2 && (curX !== g.x2 || curY !== g.y2)) {
+      shapes += '<circle cx="' + toX(g.x2) + '" cy="' + toY(g.y2) + '" r="7" fill="none" stroke="' + blue + '" stroke-width="2" stroke-dasharray="3 2"/>';
+    }
+    shapes += dot(px1, py1, 6, teal);
+    if (run !== 0 || rise !== 0) shapes += dot(cx, cy, 6, blue);
+    if (showLine && g.yInt != null && g.yInt >= g.min && g.yInt <= g.max && g.min <= 0 && g.max >= 0) {
+      shapes += '<circle cx="' + toX(0) + '" cy="' + toY(g.yInt) + '" r="5" fill="#fde68a" stroke="' + ink + '" stroke-width="2"/>';
+    }
+    shapes += rect(304, 24, 162, 168, '#f8fafc', 1.5);
+    shapes += text(385, 48, 'Slope Triangle', 14);
+    shapes += text(385, 74, 'Start (' + fmtSignedNum(g.x1) + ', ' + fmtSignedNum(g.y1) + ')', 13);
+    shapes += text(385, 98, 'Now (' + fmtSignedNum(curX) + ', ' + fmtSignedNum(curY) + ')', 13);
+    shapes += text(385, 126, 'run Δx = ' + fmtSignedNum(run), 13);
+    shapes += text(385, 148, 'rise Δy = ' + fmtSignedNum(rise), 13);
+    shapes += text(385, 174, g.yInt != null ? 'y-int b = ' + fmtSignedNum(g.yInt) : 'vertical line', 12);
+    return picture(480, 286, shapes);
+  }
+  function ineqMeta(spec) {
+    var vName = spec.variable || 'x';
+    var rawOp = String(spec.op || '<').trim();
+    var op = rawOp === '<=' ? '≤' : rawOp === '>=' ? '≥' : rawOp;
+    if (op !== '<' && op !== '≤' && op !== '>' && op !== '≥') op = '<';
+    var boundary = Number(spec.boundary);
+    if (!isFinite(boundary)) boundary = 0;
+    var lo = spec.min != null ? Number(spec.min) : Math.min(-6, Math.floor(boundary) - 4);
+    var hi = spec.max != null ? Number(spec.max) : Math.max(6, Math.ceil(boundary) + 4);
+    if (hi <= lo) { lo = -6; hi = 6; }
+    var origin = (lo <= 0 && hi >= 0) ? 0 : Math.round((lo + hi) / 2);
+    var closed = op === '≤' || op === '≥';
+    var right = op === '>' || op === '≥';
+    return { vName: vName, op: op, boundary: boundary, min: lo, max: hi, origin: origin, closed: closed, right: right };
+  }
+  function inequalitySvg(spec, pos, circleType, rayDir) {
+    var m = ineqMeta(spec);
+    var left = 32, rightEdge = 448, span = m.max - m.min;
+    var px = (rightEdge - left) / span;
+    function toX(v) { return Math.round((left + (v - m.min) * px) * 10) / 10; }
+    var shapes = text(240, 26, escText(m.vName + ' ' + m.op + ' ' + fmtSignedNum(m.boundary)), 17);
+    shapes += line(left, 76, rightEdge, 76, 2.5);
+    shapes += '<polygon points="20,76 32,70 32,82" fill="' + ink + '"/><polygon points="460,76 448,70 448,82" fill="' + ink + '"/>';
+    var step = span <= 16 ? 1 : 2;
+    for (var i = m.min; i <= m.max; i += step) {
+      var tx = toX(i);
+      shapes += line(tx, 68, tx, 84, i === 0 ? 3.5 : 1.8);
+      shapes += text(tx, 108, fmtSignedNum(i), span > 14 ? 12 : 13);
+    }
+    var bx = toX(pos);
+    if (rayDir === 1) {
+      shapes += '<line x1="' + bx + '" y1="76" x2="26" y2="76" stroke="' + teal + '" stroke-width="6"/>';
+      shapes += '<polygon points="16,76 34,67 34,85" fill="' + teal + '"/>';
+    } else if (rayDir === 2) {
+      shapes += '<line x1="' + bx + '" y1="76" x2="454" y2="76" stroke="' + teal + '" stroke-width="6"/>';
+      shapes += '<polygon points="464,76 446,67 446,85" fill="' + teal + '"/>';
+    }
+    if (circleType === 1) {
+      shapes += '<circle cx="' + bx + '" cy="76" r="8.5" fill="#ffffff" stroke="' + teal + '" stroke-width="3.5"/>';
+    } else if (circleType === 2) {
+      shapes += '<circle cx="' + bx + '" cy="76" r="8.5" fill="' + teal + '" stroke="' + ink + '" stroke-width="2"/>';
+    } else {
+      shapes += '<circle cx="' + bx + '" cy="76" r="8.5" fill="#ffffff" stroke="' + blue + '" stroke-width="2" stroke-dasharray="3 2"/>';
+    }
+    shapes += text(bx, 54, fmtSignedNum(pos), 13);
+    return picture(480, 128, shapes);
+  }
+  function chipsSvg(pos, neg, pairsCount) {
+    var shapes = rect(10, 10, 460, 146, '#f8fafc', 1.5);
+    var pCount = Math.min(pairsCount, pos, neg);
+    var remPos = pos - pCount, remNeg = neg - pCount;
+    shapes += text(115, 30, 'Zero pairs (' + pCount + ' = 0)', 13);
+    shapes += line(222, 18, 222, 148, 1.5);
+    shapes += text(346, 30, 'Remaining chips', 13);
+    var pairCols = Math.min(pCount, 6);
+    for (var p = 0; p < pairCols; p++) {
+      var px = 30 + p * 32;
+      shapes += rect(px - 13, 42, 26, 76, '#eef2f7', 1.2);
+      shapes += '<circle cx="' + px + '" cy="60" r="11" fill="#fde68a" stroke="' + ink + '" stroke-width="1.5"/>' + text(px, 65, '+', 14);
+      shapes += '<circle cx="' + px + '" cy="98" r="11" fill="#fecaca" stroke="' + ink + '" stroke-width="1.5"/>' + text(px, 103, '−', 14);
+      shapes += '<line x1="' + (px - 11) + '" y1="45" x2="' + (px + 11) + '" y2="115" stroke="' + ink + '" stroke-width="1.5" stroke-dasharray="3 2"/>';
+    }
+    if (pCount > 6) shapes += text(115, 138, '+ ' + (pCount - 6) + ' more pairs', 12);
+    var rx0 = 248, idx = 0;
+    function drawRem(count, isPos) {
+      for (var k = 0; k < Math.min(count, 12); k++, idx++) {
+        var cx = rx0 + (idx % 6) * 34;
+        var cy = 62 + Math.floor(idx / 6) * 40;
+        shapes += '<circle cx="' + cx + '" cy="' + cy + '" r="13" fill="' + (isPos ? '#fde68a' : '#fecaca') + '" stroke="' + ink + '" stroke-width="2"/>';
+        shapes += text(cx, cy + 5, isPos ? '+' : '−', 16);
+      }
+    }
+    drawRem(remPos, true);
+    drawRem(remNeg, false);
+    if (remPos === 0 && remNeg === 0) shapes += text(346, 86, '0 remaining', 15);
+    return picture(480, 166, shapes);
+  }
+  function fmtAlgX(coeff, vName) {
+    if (coeff === 0) return '0';
+    if (coeff === 1) return vName;
+    if (coeff === -1) return '−' + vName;
+    return fmtSignedNum(coeff) + vName;
+  }
+  function fmtBinTerm(n) {
+    return n < 0 ? '− ' + Math.abs(n) : '+ ' + Math.abs(n);
+  }
+  function uniqueOpts(list) {
+    var out = [];
+    list.forEach(function (v) {
+      var s = String(v);
+      if (out.indexOf(s) < 0) out.push(s);
+    });
+    return out;
+  }
+  function distributiveSvg(spec, picks) {
+    var vName = spec.variable || 'x';
+    var a = Number(spec.a); if (!isFinite(a) || a === 0) a = 2;
+    var b = Number(spec.b); if (!isFinite(b)) b = 3;
+    var coef = Number(spec.coef); if (!isFinite(coef) || coef === 0) coef = 1;
+    if (!spec.binomial) {
+      var shapes = text(240, 24, escText(fmtSignedNum(a) + '(' + fmtAlgX(coef, vName) + ' ' + fmtBinTerm(b) + ')'), 17);
+      shapes += text(172, 54, escText(fmtAlgX(coef, vName)), 15) + text(352, 54, escText(fmtBinTerm(b)), 15);
+      shapes += text(54, 108, escText(fmtSignedNum(a)), 16);
+      shapes += rect(84, 66, 176, 76, picks[0] ? '#e2f5ee' : '#ffffff', 2);
+      shapes += rect(260, 66, 184, 76, picks[1] ? '#dbeafe' : '#ffffff', 2);
+      shapes += text(172, 110, escText(picks[0] || '?'), 17);
+      shapes += text(352, 110, escText(picks[1] || '?'), 17);
+      return picture(480, 162, shapes);
+    }
+    var bShapes = text(240, 24, escText('(' + vName + ' ' + fmtBinTerm(a) + ')(' + vName + ' ' + fmtBinTerm(b) + ')'), 17);
+    bShapes += text(180, 52, escText(vName), 15) + text(350, 52, escText(fmtBinTerm(b)), 15);
+    bShapes += text(56, 98, escText(vName), 15) + text(56, 164, escText(fmtBinTerm(a)), 15);
+    bShapes += rect(92, 62, 174, 64, picks[0] ? '#e2f5ee' : '#ffffff', 2);
+    bShapes += rect(266, 62, 168, 64, picks[1] ? '#dbeafe' : '#ffffff', 2);
+    bShapes += rect(92, 126, 174, 64, picks[2] ? '#dbeafe' : '#ffffff', 2);
+    bShapes += rect(266, 126, 168, 64, picks[3] ? '#fef3c7' : '#ffffff', 2);
+    bShapes += text(179, 100, escText(picks[0] || '?'), 16);
+    bShapes += text(350, 100, escText(picks[1] || '?'), 16);
+    bShapes += text(179, 164, escText(picks[2] || '?'), 16);
+    bShapes += text(350, 164, escText(picks[3] || '?'), 16);
+    return picture(480, 206, bShapes);
+  }
+  function medianOf(arr) {
+    var n = arr.length;
+    if (!n) return 0;
+    var mid = Math.floor(n / 2);
+    return n % 2 ? arr[mid] : Math.round(((arr[mid - 1] + arr[mid]) / 2) * 100) / 100;
+  }
+  function dataStats(rawValues) {
+    var raw = (Array.isArray(rawValues) && rawValues.length >= 3 ? rawValues : [2, 4, 4, 6, 7, 8, 9])
+      .map(function (v) { return Number(v); })
+      .filter(function (v) { return isFinite(v); })
+      .slice(0, 15);
+    if (raw.length < 3) raw = [2, 4, 4, 6, 7, 8, 9];
+    var sorted = raw.slice().sort(function (x, y) { return x - y; });
+    var n = sorted.length;
+    var half = Math.floor(n / 2);
+    var lower = sorted.slice(0, half);
+    var upper = sorted.slice(n % 2 ? half + 1 : half);
+    var min = sorted[0], max = sorted[n - 1];
+    var med = medianOf(sorted);
+    var q1 = medianOf(lower);
+    var q3 = medianOf(upper);
+    var mean = Math.round((raw.reduce(function (s, v) { return s + v; }, 0) / n) * 10) / 10;
+    var unsortedMid = raw[Math.floor(n / 2)];
+    return { raw: raw, sorted: sorted, min: min, q1: q1, median: med, q3: q3, max: max, iqr: Math.round((q3 - q1) * 100) / 100, mean: mean, unsortedMid: unsortedMid };
+  }
+  function dataPlotSvg(spec, stats, isSorted, medVal, showBox) {
+    var lo = Math.floor(stats.min) - 1;
+    var hi = Math.ceil(stats.max) + 1;
+    var span = Math.max(2, hi - lo);
+    var left = 36, right = 444, px = (right - left) / span;
+    function toX(v) { return Math.round((left + (v - lo) * px) * 10) / 10; }
+    var listText = (isSorted ? 'Sorted: ' : 'Data: ') + (isSorted ? stats.sorted : stats.raw).map(fmtSignedNum).join(', ');
+    var shapes = text(240, 20, escText(listText.slice(0, 56)), 13);
+    if (showBox) {
+      var xMin = toX(stats.min), xQ1 = toX(stats.q1), xMed = toX(stats.median), xQ3 = toX(stats.q3), xMax = toX(stats.max);
+      shapes += line(xMin, 58, xQ1, 58, 2.5) + line(xQ3, 58, xMax, 58, 2.5);
+      shapes += line(xMin, 46, xMin, 70, 2.5) + line(xMax, 46, xMax, 70, 2.5);
+      shapes += rect(xQ1, 42, Math.max(2, xQ3 - xQ1), 32, '#e2f5ee', 2.5);
+      shapes += '<line x1="' + xMed + '" y1="42" x2="' + xMed + '" y2="74" stroke="' + teal + '" stroke-width="4"/>';
+      shapes += text(xMin, 38, 'Min', 11) + text(xQ1, 86, 'Q1', 11) + text(xMed, 38, 'Med', 11) + text(xQ3, 86, 'Q3', 11) + text(xMax, 38, 'Max', 11);
+    } else if (medVal != null) {
+      var mx = toX(medVal);
+      shapes += '<line x1="' + mx + '" y1="36" x2="' + mx + '" y2="146" stroke="' + teal + '" stroke-width="2.5" stroke-dasharray="4 3"/>';
+      shapes += text(mx, 34, 'Med ' + fmtSignedNum(medVal), 12);
+    }
+    var counts = Object.create(null);
+    stats.sorted.forEach(function (v) {
+      var key = String(v);
+      counts[key] = (counts[key] || 0) + 1;
+      var dy = 138 - (counts[key] - 1) * 14;
+      shapes += dot(toX(v), Math.max(92, dy), 5.5, blue);
+    });
+    shapes += line(left, 150, right, 150, 2.5);
+    var step = span <= 14 ? 1 : span <= 28 ? 2 : 5;
+    for (var t = lo; t <= hi; t += step) {
+      var tx = toX(t);
+      shapes += line(tx, 144, tx, 156, 2);
+      shapes += text(tx, 174, fmtSignedNum(t), 12);
+    }
+    if (spec.label) shapes += text(240, 192, escText(String(spec.label).slice(0, 36)), 12);
+    return picture(480, 200, shapes);
+  }
+  function pythagoreanSvg(spec, sqLevel) {
+    var a = Math.max(1, Number(spec.a) || 3);
+    var b = Math.max(1, Number(spec.b) || 4);
+    var c = spec.c != null && isFinite(Number(spec.c)) && Number(spec.c) > 0
+      ? Number(spec.c)
+      : Math.round(Math.sqrt(a * a + b * b) * 100) / 100;
+    var find = spec.find === 'a' || spec.find === 'b' ? spec.find : 'c';
+    var ratio = Math.max(0.55, Math.min(1.85, a / b));
+    var va = ratio, vb = 1;
+    var scale = Math.min(190 / (2 * va + vb), 175 / (va + 2 * vb));
+    var lenA = Math.round(va * scale);
+    var lenB = Math.round(vb * scale);
+    var totalW = 2 * lenA + lenB, totalH = lenA + 2 * lenB;
+    var ox = Math.round((480 - totalW) / 2 + lenA);
+    var oy = Math.round((256 - totalH) / 2 + lenA + lenB);
+    var ax = ox, ay = oy - lenA;
+    var bx = ox + lenB, by = oy;
+    var shapes = '';
+    if (sqLevel >= 1) {
+      shapes += rect(ox - lenA, ay, lenA, lenA, '#e2f5ee', 2);
+      shapes += text(ox - lenA / 2, ay + lenA / 2 + 5, find === 'a' ? 'a² = ?' : 'a² = ' + (a * a), 13);
+    }
+    if (sqLevel >= 2) {
+      shapes += rect(ox, oy, lenB, lenB, '#dbeafe', 2);
+      shapes += text(ox + lenB / 2, oy + lenB / 2 + 5, find === 'b' ? 'b² = ?' : 'b² = ' + (b * b), 13);
+    }
+    if (sqLevel >= 3) {
+      var cx1 = bx + lenA, cy1 = by - lenB;
+      var cx2 = ax + lenA, cy2 = ay - lenB;
+      shapes += '<polygon points="' + ax + ',' + ay + ' ' + bx + ',' + by + ' ' + cx1 + ',' + cy1 + ' ' + cx2 + ',' + cy2 + '" fill="#fef3c7" stroke="' + ink + '" stroke-width="2"/>';
+      shapes += text(Math.round((ax + bx + cx1 + cx2) / 4), Math.round((ay + by + cy1 + cy2) / 4) + 5, find === 'c' ? 'c² = ?' : 'c² = ' + Math.round(c * c * 100) / 100, 13);
+    }
+    shapes += '<polygon points="' + ox + ',' + oy + ' ' + ax + ',' + ay + ' ' + bx + ',' + by + '" fill="#ffffff" stroke="' + ink + '" stroke-width="3"/>';
+    shapes += rect(ox, oy - 12, 12, 12, 'none', 1.5);
+    shapes += text(ox - 14, (oy + ay) / 2 + 5, find === 'a' ? 'a = ?' : String(a), 14);
+    shapes += text((ox + bx) / 2, oy + 18, find === 'b' ? 'b = ?' : String(b), 14);
+    shapes += text((ax + bx) / 2 + 12, (ay + by) / 2 - 4, find === 'c' ? 'c = ?' : String(c), 14);
+    return picture(480, 260, shapes);
+  }
   function pairs(top, bottom) {
     var shapes = '';
     for (var i = 0; i < 13; i++) {
@@ -262,6 +588,10 @@
     function adjust(index, amount, max, title) {
       var n = (state[index] || 0) + amount;
       return move(title || (amount < 0 ? '−' : '+') + Math.abs(amount), n >= 0 && n <= max ? set(index, n) : null);
+    }
+    function adjustRange(index, amount, minVal, maxVal, title) {
+      var n = (state[index] || 0) + amount;
+      return move(title || (amount < 0 ? '−' : '+') + Math.abs(amount), n >= minVal && n <= maxVal ? set(index, n) : null);
     }
     function choose(label, index, options) {
       row(label, options.map(function (title, i) {
@@ -549,6 +879,234 @@
       talk = 'Explain why each move must happen to both sides of the scale, and substitute your value back to check.';
       equation = eqText + (konst !== 0 ? '  →  ' + (coeff === 1 ? vName : coeff + vName) + ' = ' + (rhs - konst) : '') +
         (coeff > 1 ? '  →  ' + vName + ' = (' + (rhs - konst) + ' ÷ ' + coeff + ') = ?' : '  →  ' + vName + ' = ?');
+    } else if (spec.kind === 'coordinate') {
+      var cg = coordGeometry(spec);
+      var cRun = state[0] || 0, cRise = state[1] || 0, cShow = state[2] || 0;
+      var minRun = cg.min - cg.x1, maxRun = cg.max - cg.x1;
+      var minRise = cg.min - cg.y1, maxRise = cg.max - cg.y1;
+      guide = cg.hasP2
+        ? 'Start at (' + fmtSignedNum(cg.x1) + ', ' + fmtSignedNum(cg.y1) + '). Build the slope triangle (run Δx and rise Δy) to (' + fmtSignedNum(cg.x2) + ', ' + fmtSignedNum(cg.y2) + '), then draw the line.'
+        : 'Start at (' + fmtSignedNum(cg.x1) + ', ' + fmtSignedNum(cg.y1) + '). Step by run (Δx) and rise (Δy) to plot a second point on the line, then draw the line.';
+      row('Run (Δx · left / right)', [
+        adjustRange(0, -1, minRun, maxRun, 'Left 1'),
+        adjustRange(0, 1, minRun, maxRun, 'Right 1')
+      ]);
+      row('Rise (Δy · down / up)', [
+        adjustRange(1, -1, minRise, maxRise, 'Down 1'),
+        adjustRange(1, 1, minRise, maxRise, 'Up 1')
+      ]);
+      row('Line', [move('Draw line through points', (cRun !== 0 || cRise !== 0) ? set(2, cShow ? 0 : 1) : null, !!cShow)]);
+      drawing = coordinateSvg(spec, cRun, cRise, !!cShow);
+      readout = 'Start (' + fmtSignedNum(cg.x1) + ', ' + fmtSignedNum(cg.y1) + ') → run ' + fmtSignedNum(cRun) +
+        ', rise ' + fmtSignedNum(cRise) + ' → (' + fmtSignedNum(cg.x1 + cRun) + ', ' + fmtSignedNum(cg.y1 + cRise) + ').' +
+        (cShow ? ' Line drawn.' : '');
+      var exactSlope = cg.hasP2
+        ? (cRun === cg.targetRun && cRise === cg.targetRise)
+        : ((cRun !== 0 || cRise !== 0) && (cRise * cg.targetRun === cg.targetRise * cRun));
+      if (cRun === 0 && cRise === 0) {
+        cue = 'Start at (' + fmtSignedNum(cg.x1) + ', ' + fmtSignedNum(cg.y1) + '). Move horizontally (run Δx) and vertically (rise Δy) to plot the second point.';
+      } else if (!exactSlope && cRun === cg.targetRise && cRise === cg.targetRun && cg.targetRise !== cg.targetRun) {
+        cue = 'Check the order of rise and run. Run (Δx) moves left or right, and rise (Δy) moves up or down. Remember m = rise ÷ run.';
+      } else if (!exactSlope) {
+        cue = cg.hasP2
+          ? 'Count horizontal spaces from ' + fmtSignedNum(cg.x1) + ' to ' + fmtSignedNum(cg.x2) + ' for run (Δx), then vertical spaces from ' + fmtSignedNum(cg.y1) + ' to ' + fmtSignedNum(cg.y2) + ' for rise (Δy).'
+          : 'Check the ratio rise ÷ run so your second point stays on the line.';
+      } else if (!cShow) {
+        cue = 'Your slope triangle reaches the point. Select Draw line through points to check the line and y-intercept.';
+      }
+      talk = 'Point to the horizontal run (Δx) and vertical rise (Δy). How do those two lengths give the slope m = Δy ÷ Δx?';
+      equation = 'm = Δy ÷ Δx = ' + fmtSignedNum(cRise) + ' ÷ ' + fmtSignedNum(cRun) + ' = ?' +
+        (cg.yInt != null ? ',  y = ?x ' + fmtBinTerm(cg.yInt) : '');
+    } else if (spec.kind === 'inequality') {
+      var im = ineqMeta(spec);
+      var iCircle = state[0] || 0;
+      var iOff = state[1] || 0;
+      var iDir = state[2] || 0;
+      var iPos = im.origin + iOff;
+      var iText = im.vName + ' ' + im.op + ' ' + fmtSignedNum(im.boundary);
+      guide = 'Graph ' + iText + '. Choose open or closed circle, place the boundary at ' + fmtSignedNum(im.boundary) + ', and shade the solution ray.';
+      choose('Boundary circle', 0, ['Open circle ○ (<, >)', 'Closed dot ● (≤, ≥)']);
+      row('Boundary position', [
+        adjustRange(1, -1, im.min - im.origin, im.max - im.origin, 'Left 1'),
+        adjustRange(1, 1, im.min - im.origin, im.max - im.origin, 'Right 1')
+      ]);
+      choose('Shade ray', 2, ['Shade left ←', 'Shade right →']);
+      drawing = inequalitySvg(spec, iPos, iCircle, iDir);
+      readout = 'Boundary at ' + fmtSignedNum(iPos) + ' · ' +
+        (iCircle === 1 ? 'Open circle' : iCircle === 2 ? 'Closed dot' : 'Circle not chosen') + ' · ' +
+        (iDir === 1 ? 'Shaded left' : iDir === 2 ? 'Shaded right' : 'Ray not shaded') + '.';
+      var wantCircle = im.closed ? 2 : 1;
+      var wantDir = im.right ? 2 : 1;
+      if (!iCircle) cue = 'Decide whether ' + fmtSignedNum(im.boundary) + ' itself is included. Use open ○ for < or >, and closed ● for ≤ or ≥.';
+      else if (iCircle !== wantCircle) cue = im.closed
+        ? 'The sign ' + im.op + ' includes "or equal to", so ' + fmtSignedNum(im.boundary) + ' is part of the solution. Use a closed dot ●.'
+        : 'The sign ' + im.op + ' does not include equality, so ' + fmtSignedNum(im.boundary) + ' is excluded. Use an open circle ○.';
+      else if (iPos !== im.boundary) cue = 'Move the boundary point to ' + fmtSignedNum(im.boundary) + ' on the number line.';
+      else if (!iDir) cue = 'Choose which direction makes ' + iText + ' true.';
+      else if (iDir !== wantDir) cue = 'Test a number on your shaded side in ' + iText + '. Shade the side where values make the inequality true.';
+      talk = 'Pick one number on the shaded ray and substitute it into ' + iText + '. Why is the boundary circle ' + (im.closed ? 'closed' : 'open') + '?';
+      equation = iText + '  →  boundary ' + fmtSignedNum(im.boundary) + ' (' + (im.closed ? 'included' : 'not included') + '), shade ' + (im.right ? 'right' : 'left');
+    } else if (spec.kind === 'chips') {
+      var chA = Number(spec.a) || 0, chB = Number(spec.b) || 0;
+      var chSub = spec.op === '-' || spec.op === '−';
+      var chMax = Math.max(12, Math.abs(chA) + Math.abs(chB) + 4, Number(spec.maxChips) || 12);
+      var chTarget = chSub ? (chA - chB) : (chA + chB);
+      var cPos = state[0] || 0, cNeg = state[1] || 0, cPairs = Math.min(state[2] || 0, cPos, cNeg);
+      var chExpr = fmtSignedNum(chA) + (chSub ? ' − ' : ' + ') + (chB < 0 ? '(' + fmtSignedNum(chB) + ')' : String(chB));
+      guide = 'Model ' + chExpr + ' with yellow (+1) and red (−1) chips. Pair each +1 and −1 into zero pairs to find what remains.';
+      row('Yellow +1 chips', [
+        move('−1 yellow', cPos > 0 ? [cPos - 1, cNeg, Math.min(cPairs, cPos - 1)] : null),
+        move('+1 yellow', cPos < chMax ? [cPos + 1, cNeg, cPairs] : null)
+      ]);
+      row('Red −1 chips', [
+        move('−1 red', cNeg > 0 ? [cPos, cNeg - 1, Math.min(cPairs, cNeg - 1)] : null),
+        move('+1 red', cNeg < chMax ? [cPos, cNeg + 1, cPairs] : null)
+      ]);
+      row('Zero pairs (+1 and −1)', [
+        move('Add zero pair', (cPos < chMax && cNeg < chMax) ? [cPos + 1, cNeg + 1, cPairs] : null),
+        move('Cancel 1 pair', cPairs < Math.min(cPos, cNeg) ? [cPos, cNeg, cPairs + 1] : null),
+        move('Uncancel pair', cPairs > 0 ? [cPos, cNeg, cPairs - 1] : null)
+      ]);
+      drawing = chipsSvg(cPos, cNeg, cPairs);
+      var remP = cPos - cPairs, remN = cNeg - cPairs;
+      readout = 'Yellow (+1): ' + cPos + ' · Red (−1): ' + cNeg + ' · Zero pairs cancelled: ' + cPairs +
+        ' · Remaining: ' + (remP ? remP + ' yellow (+)' : remN ? remN + ' red (−)' : '0') + '.';
+      var wantPosAdd = (chA > 0 ? chA : 0) + (chB > 0 ? chB : 0);
+      var wantNegAdd = (chA < 0 ? -chA : 0) + (chB < 0 ? -chB : 0);
+      var netVal = cPos - cNeg;
+      var hasEnoughForAdd = chSub || (cPos >= wantPosAdd && cNeg >= wantNegAdd);
+      if (cPos === 0 && cNeg === 0 && (chA !== 0 || chB !== 0)) {
+        cue = 'Place yellow (+1) chips for positive values and red (−1) chips for negative values to represent ' + chExpr + '.';
+      } else if (!hasEnoughForAdd) {
+        cue = 'Show both numbers from ' + chExpr + ' on the mat before cancelling zero pairs.';
+      } else if (netVal !== chTarget) {
+        cue = chSub
+          ? 'To subtract ' + fmtSignedNum(chB) + ', add zero pairs if needed and remove ' + Math.abs(chB) + ' ' + (chB < 0 ? 'red (−1)' : 'yellow (+1)') + ' chips.'
+          : 'Check your chip counts against ' + chExpr + '. Positive numbers use yellow (+1) and negative numbers use red (−1).';
+      } else if (cPairs < Math.min(cPos, cNeg)) {
+        cue = 'You still have opposite chips on the mat. Cancel each (+1, −1) zero pair so only one color remains.';
+      }
+      talk = 'Why does every pair of one yellow (+1) and one red (−1) equal zero? Count the chips left over.';
+      equation = chExpr + ' = ' + (cPairs ? '(' + cPairs + ' zero pairs) + ' : '') + '?';
+    } else if (spec.kind === 'distributive') {
+      var dv = spec.variable || 'x';
+      var da = Number(spec.a); if (!isFinite(da) || da === 0) da = 2;
+      var db = Number(spec.b); if (!isFinite(db)) db = 3;
+      var dc = Number(spec.coef); if (!isFinite(dc) || dc === 0) dc = 1;
+      if (!spec.binomial) {
+        var box1Ans = fmtAlgX(da * dc, dv);
+        var box2Ans = fmtSignedNum(da * db);
+        var b1Opts = uniqueOpts([box1Ans, fmtAlgX(dc, dv), fmtAlgX(da + dc, dv), fmtSignedNum(da * dc), fmtAlgX(da * dc + 1, dv)]).slice(0, 4);
+        var b2Opts = uniqueOpts([box2Ans, fmtSignedNum(db), fmtSignedNum(da + db), fmtSignedNum(-da * db), fmtSignedNum(da * db + da)]).slice(0, 4);
+        var dExpr = fmtSignedNum(da) + '(' + fmtAlgX(dc, dv) + ' ' + fmtBinTerm(db) + ')';
+        guide = 'Fill both area boxes for ' + dExpr + ' by multiplying the outside factor by each term along the top.';
+        choose('Box 1 · ' + fmtSignedNum(da) + ' × ' + fmtAlgX(dc, dv), 0, b1Opts);
+        choose('Box 2 · ' + fmtSignedNum(da) + ' × ' + fmtSignedNum(db), 1, b2Opts);
+        var p1 = a ? b1Opts[a - 1] : '', p2 = b ? b2Opts[b - 1] : '';
+        drawing = distributiveSvg(spec, [p1, p2]);
+        readout = dExpr + ' → Box 1: ' + (p1 || '?') + ' · Box 2: ' + (p2 || '?') + '.';
+        if (!p1) cue = 'Multiply ' + fmtSignedNum(da) + ' by the first term (' + fmtAlgX(dc, dv) + ') for Box 1.';
+        else if (p1 !== box1Ans) cue = 'Multiply the coefficients (' + fmtSignedNum(da) + ' × ' + fmtSignedNum(dc) + ') and keep the variable ' + dv + '.';
+        else if (!p2) cue = 'Now multiply ' + fmtSignedNum(da) + ' by the second term (' + fmtSignedNum(db) + ') for Box 2.';
+        else if (p2 === fmtSignedNum(db) && da !== 1) cue = 'Multiply the outside factor ' + fmtSignedNum(da) + ' by BOTH terms inside the parentheses, not just the first term.';
+        else if (p2 !== box2Ans) cue = 'Multiply ' + fmtSignedNum(da) + ' × ' + fmtSignedNum(db) + ' (watch the sign) for Box 2.';
+        talk = 'Explain why the outside factor multiplies every term inside the parentheses.';
+        equation = dExpr + ' = ' + box1Ans + (da * db < 0 ? ' − ' + Math.abs(da * db) : ' + ' + Math.abs(da * db));
+      } else {
+        var sqLbl = dv + '²';
+        var trAns = fmtAlgX(db, dv), blAns = fmtAlgX(da, dv), brAns = fmtSignedNum(da * db);
+        var tlOpts = uniqueOpts([sqLbl, '2' + dv, dv, '1']).slice(0, 4);
+        var trOpts = uniqueOpts([trAns, fmtSignedNum(db), fmtAlgX(-db, dv), fmtAlgX(db + 1, dv), fmtAlgX(db + 2, dv)]).slice(0, 4);
+        var blOpts = uniqueOpts([blAns, fmtSignedNum(da), fmtAlgX(-da, dv), fmtAlgX(da + 1, dv), fmtAlgX(da + 2, dv)]).slice(0, 4);
+        var brOpts = uniqueOpts([brAns, fmtSignedNum(da + db), fmtSignedNum(-da * db), fmtSignedNum(da * db + 1), fmtSignedNum(Math.abs(da - db))]).slice(0, 4);
+        var binExpr = '(' + dv + ' ' + fmtBinTerm(da) + ')(' + dv + ' ' + fmtBinTerm(db) + ')';
+        guide = 'Fill all four partial-product boxes for ' + binExpr + ', then combine the like ' + dv + ' terms.';
+        choose('Top-left · ' + dv + ' × ' + dv, 0, tlOpts);
+        choose('Top-right · ' + dv + ' × ' + fmtSignedNum(db), 1, trOpts);
+        choose('Bottom-left · ' + fmtSignedNum(da) + ' × ' + dv, 2, blOpts);
+        choose('Bottom-right · ' + fmtSignedNum(da) + ' × ' + fmtSignedNum(db), 3, brOpts);
+        var bp = [
+          state[0] ? tlOpts[state[0] - 1] : '',
+          state[1] ? trOpts[state[1] - 1] : '',
+          state[2] ? blOpts[state[2] - 1] : '',
+          state[3] ? brOpts[state[3] - 1] : ''
+        ];
+        drawing = distributiveSvg(spec, bp);
+        readout = binExpr + ' → ' + bp.map(function (v) { return v || '?'; }).join(' + ') + '.';
+        if (!bp[0] || bp[0] !== sqLbl) cue = 'For the top-left box, multiply ' + dv + ' × ' + dv + ' = ' + sqLbl + '.';
+        else if (!bp[1] || bp[1] !== trAns) cue = 'For the top-right box, multiply ' + dv + ' × ' + fmtSignedNum(db) + '.';
+        else if (!bp[2] || bp[2] !== blAns) cue = 'For the bottom-left box, multiply ' + fmtSignedNum(da) + ' × ' + dv + '.';
+        else if (!bp[3]) cue = 'For the bottom-right box, multiply the two constants ' + fmtSignedNum(da) + ' × ' + fmtSignedNum(db) + '.';
+        else if (bp[3] === fmtSignedNum(da + db) && da * db !== da + db) cue = 'Multiply the two constant edges (' + fmtSignedNum(da) + ' × ' + fmtSignedNum(db) + ') rather than adding them.';
+        else if (bp[3] !== brAns) cue = 'Check the product ' + fmtSignedNum(da) + ' × ' + fmtSignedNum(db) + ' (including its sign).';
+        talk = 'Which two boxes hold like terms? Combine those ' + dv + ' terms to write the final expression.';
+        equation = binExpr + ' = ' + sqLbl + ' + (' + trAns + ' + ' + blAns + ') ' + fmtBinTerm(da * db) + ' = ' + sqLbl + ' + ?' + dv + ' ' + fmtBinTerm(da * db);
+      }
+    } else if (spec.kind === 'data_plot') {
+      var ds = dataStats(spec.values);
+      var dpSort = state[0] || 0, dpMedIdx = state[1] || 0, dpBox = state[2] || 0;
+      var medCands = uniqueOpts([
+        fmtSignedNum(ds.median),
+        fmtSignedNum(ds.unsortedMid),
+        fmtSignedNum(ds.mean),
+        fmtSignedNum(ds.q1),
+        fmtSignedNum(ds.q3),
+        fmtSignedNum(ds.median + 1)
+      ]).slice(0, 4);
+      var pickedMedStr = dpMedIdx ? medCands[dpMedIdx - 1] : '';
+      var pickedMedNum = dpMedIdx ? Number(pickedMedStr.replace('−', '-')) : null;
+      var isSorted = dpSort === 2;
+      var showBox = isSorted && pickedMedStr === fmtSignedNum(ds.median) && dpBox === 2;
+      guide = 'Sort the data least to greatest, locate the median, then draw the 5-number summary box plot.';
+      choose('Step 1 · Order the data', 0, ['Keep unsorted', 'Sort least to greatest']);
+      choose('Step 2 · Mark the median', 1, medCands);
+      choose('Step 3 · Box plot', 2, ['Dot plot only', 'Draw 5-number box plot']);
+      drawing = dataPlotSvg(spec, ds, isSorted, pickedMedNum, showBox);
+      readout = (isSorted ? 'Sorted: ' + ds.sorted.map(fmtSignedNum).join(', ') : 'Unsorted data') +
+        (pickedMedStr ? ' · Median pick: ' + pickedMedStr : '') +
+        (showBox ? ' · Box plot: Min ' + fmtSignedNum(ds.min) + ', Q1 ' + fmtSignedNum(ds.q1) + ', Med ' + fmtSignedNum(ds.median) + ', Q3 ' + fmtSignedNum(ds.q3) + ', Max ' + fmtSignedNum(ds.max) : '') + '.';
+      if (!isSorted) cue = 'Sort the data values from least to greatest first before finding the median or quartiles.';
+      else if (!pickedMedStr) cue = 'Count inward from both ends of the sorted list to mark the middle value (median).';
+      else if (pickedMedStr === fmtSignedNum(ds.unsortedMid) && ds.unsortedMid !== ds.median) {
+        cue = 'That is the middle number of the unsorted list. Use the middle value of the sorted data instead.';
+      } else if (pickedMedStr !== fmtSignedNum(ds.median)) {
+        cue = 'Cross off one value from each end of the sorted list until you reach the middle (average the two middle numbers if even).';
+      } else if (dpBox !== 2) {
+        cue = 'Now select Draw 5-number box plot to view Q1, Q3, and the interquartile range (IQR).';
+      }
+      talk = 'How do Q1 and Q3 divide the sorted data into quarters? Explain how the box width shows the IQR (Q3 − Q1).';
+      equation = 'Min ' + fmtSignedNum(ds.min) + ',  Q1 = ' + fmtSignedNum(ds.q1) + ',  Median = ' + fmtSignedNum(ds.median) +
+        ',  Q3 = ' + fmtSignedNum(ds.q3) + ',  Max ' + fmtSignedNum(ds.max) + '  →  IQR = ' + fmtSignedNum(ds.q3) + ' − ' + fmtSignedNum(ds.q1) + ' = ?';
+    } else if (spec.kind === 'pythagorean') {
+      var pa = Math.max(1, Number(spec.a) || 3);
+      var pb = Math.max(1, Number(spec.b) || 4);
+      var pc = spec.c != null && isFinite(Number(spec.c)) && Number(spec.c) > 0
+        ? Number(spec.c)
+        : Math.round(Math.sqrt(pa * pa + pb * pb) * 100) / 100;
+      var pFind = spec.find === 'a' || spec.find === 'b' ? spec.find : 'c';
+      var pSq = state[0] || 0, pOp = state[1] || 0;
+      var sqOpts = ['Show leg a²', 'Show legs a² and b²', 'Show all three squares (a², b², c²)'];
+      var opOpts = ['Add: a² + b² = c²', 'Subtract: c² − ' + (pFind === 'a' ? 'b²' : 'a²')];
+      guide = 'Build the squares on each side of the right triangle, then decide whether to add or subtract areas to find ' + pFind + '.';
+      choose('Step 1 · Side squares', 0, sqOpts);
+      choose('Step 2 · Area relation', 1, opOpts);
+      drawing = pythagoreanSvg(spec, pSq);
+      readout = 'Right triangle with ' + (pFind === 'a' ? 'a = ?' : 'a = ' + pa) + ', ' +
+        (pFind === 'b' ? 'b = ?' : 'b = ' + pb) + ', ' + (pFind === 'c' ? 'c = ?' : 'c = ' + pc) +
+        (pSq ? ' · ' + sqOpts[pSq - 1] : '') + (pOp ? ' · ' + opOpts[pOp - 1] : '') + '.';
+      var wantOp = pFind === 'c' ? 1 : 2;
+      if (pSq < 3) cue = 'Build all three side-area squares (a², b², and c²) so you can compare the two leg squares with the hypotenuse square.';
+      else if (!pOp) cue = 'Is the missing side the hypotenuse (across from the 90° angle) or a leg? Choose add or subtract.';
+      else if (pOp !== wantOp) cue = pFind === 'c'
+        ? 'The hypotenuse c is the longest side across from the right angle. Add the two leg squares (a² + b²) to find c².'
+        : 'You already know the hypotenuse square c². Subtract the known leg square from c² to find the missing leg square.';
+      talk = 'Explain why the area of the two leg squares together equals the area of the square on the hypotenuse, then take the square root.';
+      var a2 = Math.round(pa * pa * 100) / 100, b2 = Math.round(pb * pb * 100) / 100, c2 = Math.round(pc * pc * 100) / 100;
+      equation = pFind === 'c'
+        ? ('a² + b² = c²  →  ' + a2 + ' + ' + b2 + ' = c²  →  c = √?')
+        : (pFind === 'a'
+          ? ('a² = c² − b²  →  a² = ' + c2 + ' − ' + b2 + '  →  a = √?')
+          : ('b² = c² − a²  →  b² = ' + c2 + ' − ' + a2 + '  →  b = √?'));
     }
     return { guide: guide, rows: rows, drawing: drawing, readout: readout, cue: cue, talk: talk,
       equation: cue ? '' : equation, joined: joined };
@@ -606,6 +1164,45 @@
       explain = konst !== 0
         ? 'I keep the scale balanced by undoing ' + (konst > 0 ? '+ ' + konst : '− ' + Math.abs(konst)) + ' on both sides first.'
         : 'I divide both sides into ' + (spec.a || 1) + ' equal groups to find one ' + (spec.variable || 'x') + '.';
+    } else if (spec.kind === 'coordinate') {
+      var fcg = coordGeometry(spec);
+      if (fcg.targetRun === 0) {
+        var vMove = task(spec, []).rows[1].moves[fcg.targetRise < 0 ? 0 : 1];
+        return {
+          state: vMove.next,
+          explain: 'I start at (' + fmtSignedNum(fcg.x1) + ', ' + fmtSignedNum(fcg.y1) + ') and move 1 unit ' +
+            (fcg.targetRise < 0 ? 'down' : 'up') + ' along the vertical rise (Δy).'
+        };
+      }
+      index = fcg.targetRun < 0 ? 0 : 1;
+      explain = 'I start at (' + fmtSignedNum(fcg.x1) + ', ' + fmtSignedNum(fcg.y1) + ') and move 1 unit ' +
+        (index ? 'right' : 'left') + ' along the horizontal run (Δx).';
+    } else if (spec.kind === 'inequality') {
+      var fim = ineqMeta(spec);
+      index = fim.closed ? 1 : 0;
+      explain = fim.closed
+        ? 'The sign ' + fim.op + ' includes "or equal to", so I start with a closed dot ● at the boundary.'
+        : 'The sign ' + fim.op + ' excludes the boundary value, so I start with an open circle ○.';
+    } else if (spec.kind === 'chips') {
+      var fca = Number(spec.a) || 0;
+      if (fca >= 0) {
+        index = 1;
+        explain = 'I start by placing a yellow (+1) chip on the mat for the positive amount.';
+      } else {
+        var negMove = task(spec, []).rows[1].moves[1];
+        return { state: negMove.next, explain: 'I start by placing a red (−1) chip on the mat for the negative amount.' };
+      }
+    } else if (spec.kind === 'distributive') {
+      index = 0;
+      explain = spec.binomial
+        ? 'I start with the top-left box and multiply the two variable edges (' + (spec.variable || 'x') + ' × ' + (spec.variable || 'x') + ').'
+        : 'I start with Box 1 and multiply the outside factor by the first term inside the parentheses.';
+    } else if (spec.kind === 'data_plot') {
+      index = 1;
+      explain = 'Before finding the median or quartiles, I always sort the data from least to greatest.';
+    } else if (spec.kind === 'pythagorean') {
+      index = 0;
+      explain = 'I draw the square on leg a first so I can see its area (a²) directly on the right triangle.';
     }
     var move = task(spec, []).rows[0].moves[index];
     return { state: move.next, explain: explain };
@@ -759,6 +1356,92 @@
       blanks(250, ['Step 2 (both sides)', 'Solution'], [190, 250]);
       record = 'Equation ______________________     Step 1 ________     Step 2 ________     Solution ______';
       tell = 'Why must every step be applied to both sides of the balance scale?';
+    } else if (spec.kind === 'coordinate') {
+      build = 'Plot both points on the 4-quadrant coordinate plane. Draw a right triangle for run (Δx) and rise (Δy), then connect the points with a straight line.';
+      how = 'Fill in the x–y table to verify at least three points on your line.';
+      description = 'A blank four-quadrant coordinate plane from negative six to six beside a blank x and y table.';
+      var mgx = 24, mgy = 24, mgs = 264, mpx = mgs / 12;
+      shapes += rect(mgx, mgy, mgs, mgs, '#ffffff', 1.5);
+      for (var ci = 0; ci <= 12; ci++) {
+        var cxp = mgx + ci * mpx, cyp = mgy + ci * mpx;
+        shapes += '<line x1="' + cxp + '" y1="' + mgy + '" x2="' + cxp + '" y2="' + (mgy + mgs) + '" stroke="#cbd5e1" stroke-width="1"/>';
+        shapes += '<line x1="' + mgx + '" y1="' + cyp + '" x2="' + (mgx + mgs) + '" y2="' + cyp + '" stroke="#cbd5e1" stroke-width="1"/>';
+      }
+      shapes += line(mgx, mgy + mgs / 2, mgx + mgs, mgy + mgs / 2, 2.5) + line(mgx + mgs / 2, mgy, mgx + mgs / 2, mgy + mgs, 2.5);
+      for (var cl = -6; cl <= 6; cl += 2) {
+        if (cl === 0) continue;
+        shapes += text(mgx + (cl + 6) * mpx, mgy + mgs / 2 + 15, fmtSignedNum(cl), 11);
+        shapes += text(mgx + mgs / 2 - 14, mgy + (6 - cl) * mpx + 4, fmtSignedNum(cl), 11);
+      }
+      shapes += text(mgx + mgs - 8, mgy + mgs / 2 - 6, 'x', 13) + text(mgx + mgs / 2 + 12, mgy + 14, 'y', 13);
+      shapes += text(384, 38, 'x – y Table', 14);
+      shapes += rect(316, 48, 68, 30) + rect(384, 48, 68, 30) + text(350, 68, 'x', 14) + text(418, 68, 'y', 14);
+      for (var tr = 0; tr < 5; tr++) {
+        shapes += rect(316, 78 + tr * 40, 68, 40) + rect(384, 78 + tr * 40, 68, 40);
+      }
+      record = 'Rise Δy ______   Run Δx ______   Slope m = Δy ÷ Δx = ______   y-intercept b = ______   y = ____x + ____';
+      tell = 'How can you tell from the line whether the slope is positive, negative, or zero?';
+    } else if (spec.kind === 'inequality') {
+      build = 'Mark the boundary number with an open circle ○ (< or >) or closed dot ● (≤ or ≥), then shade the ray that makes the inequality true.';
+      how = 'Choose one test value from your shaded side and substitute it to check.';
+      description = 'Two blank integer number lines from negative eight to eight with open and closed circle legend.';
+      shapes += text(240, 26, 'Open ○ (<, >) excludes boundary   ·   Closed ● (≤, ≥) includes boundary', 13);
+      [62, 192].forEach(function (y, i) {
+        shapes += text(240, y - 8, i ? 'Check with a second inequality or test point' : 'Graph the solution ray', 14);
+        shapes += line(24, y + 32, 456, y + 32, 2.5);
+        for (var ii = -8; ii <= 8; ii++) {
+          var ix = 24 + (ii + 8) * 27;
+          shapes += line(ix, y + 24, ix, y + 40, ii === 0 ? 3.5 : 1.5);
+          if (ii % 2 === 0) shapes += text(ix, y + 60, fmtSignedNum(ii), 12);
+        }
+      });
+      record = 'Inequality ______________   Circle: Open / Closed   Test value ______   True? Yes / No';
+      tell = 'Why does substituting a test value prove your ray points in the right direction?';
+    } else if (spec.kind === 'chips') {
+      build = 'Draw or place + chips (positive) and − chips (negative). Loop every (+, −) zero pair and cross it out.';
+      how = 'For subtraction, add zero pairs if you need more chips to take away.';
+      description = 'A blank signed integer work mat with sections for positive chips, negative chips, and zero pairs.';
+      shapes += text(120, 26, 'Positive (+1) chips', 15) + rect(14, 36, 214, 120);
+      shapes += text(360, 26, 'Negative (−1) chips', 15) + rect(252, 36, 214, 120);
+      shapes += text(240, 184, 'Zero pairs (+1 and −1 = 0) · Loop and cancel', 15) + rect(14, 194, 452, 118);
+      record = 'Start ______   Change ______   Zero pairs ______   Remaining chips ______   Sign: + / −';
+      tell = 'Explain why adding or removing a zero pair never changes the value on the mat.';
+    } else if (spec.kind === 'distributive') {
+      build = 'Write the factors along the outside edges. Multiply row by column inside each box, then add all boxes and combine like terms.';
+      how = 'Use the top box for a(x + b) and the bottom 2×2 box for (x + a)(x + b).';
+      description = 'A blank 1 by 2 distributive area box above a blank 2 by 2 binomial area box.';
+      shapes += text(240, 22, 'Monomial × Binomial · a(x + b)', 14);
+      shapes += rect(80, 34, 175, 72) + rect(255, 34, 175, 72);
+      shapes += text(240, 146, 'Binomial × Binomial · (x + a)(x + b)', 14);
+      shapes += rect(80, 160, 175, 68) + rect(255, 160, 175, 68);
+      shapes += rect(80, 228, 175, 68) + rect(255, 228, 175, 68);
+      record = 'Partial products ______________________________   Combined expression ______________________';
+      tell = 'Which boxes in a 2×2 area model can be combined as like terms?';
+    } else if (spec.kind === 'data_plot') {
+      build = 'First list all values in order from least to greatest. Plot a dot for each value above the number line, then draw the box plot above your dots.';
+      how = 'Find the median first, then Q1 (middle of lower half) and Q3 (middle of upper half).';
+      description = 'A blank sorted-data strip above a blank box-plot band and integer dot-plot number line.';
+      shapes += text(240, 20, 'Step 1 · Sorted data (least to greatest)', 14) + rect(14, 30, 452, 46);
+      shapes += text(240, 102, 'Step 2 · Box plot (Min, Q1, Median, Q3, Max)', 14) + rect(14, 112, 452, 82);
+      shapes += text(240, 218, 'Step 3 · Dot plot', 14) + line(24, 286, 456, 286, 2.5);
+      for (var di = 0; di <= 12; di++) {
+        var dxp = 24 + di * 36;
+        shapes += line(dxp, 278, dxp, 294, 2);
+      }
+      record = 'Min _____   Q1 _____   Median _____   Q3 _____   Max _____   IQR = Q3 − Q1 = _____';
+      tell = 'Why must the data be sorted before finding the median or IQR?';
+    } else if (spec.kind === 'pythagorean') {
+      build = 'Label legs a and b (touching the 90° corner) and hypotenuse c (across from 90°). Write the area inside each attached square.';
+      how = 'Add a² + b² to find c², or subtract c² minus the known leg square to find a missing leg.';
+      description = 'A blank right triangle with a right-angle square and three attached side-area squares labeled a squared, b squared, and c squared.';
+      shapes += rect(110, 130, 74, 74, '#e2f5ee', 2) + text(147, 172, 'a²', 16);
+      shapes += rect(184, 204, 96, 96, '#dbeafe', 2) + text(232, 258, 'b²', 16);
+      shapes += '<polygon points="184,130 280,204 354,108 258,34" fill="#fef3c7" stroke="' + ink + '" stroke-width="2"/>' + text(269, 124, 'c²', 16);
+      shapes += '<polygon points="184,204 184,130 280,204" fill="#ffffff" stroke="' + ink + '" stroke-width="3"/>';
+      shapes += rect(184, 190, 14, 14, 'none', 1.8);
+      shapes += text(172, 170, 'a', 14) + text(232, 222, 'b', 14) + text(240, 160, 'c', 14);
+      record = 'a² = _____   b² = _____   c² = _____   a² + b² = c²   Missing side = √_____ = _____';
+      tell = 'How can you tell which side is the hypotenuse c before deciding to add or subtract?';
     } else {
       build = 'Write the ending amount. Undo the last change first. Then undo the earlier change to find the start.';
       how = 'Check your work by going forward. Add a sign and an amount for each move.';
@@ -808,5 +1491,7 @@
       '<p class="record">Keep the pieces for another lesson. You can also draw directly on a copy of the mat.</p></main>';
   }
 
-  return { task: task, firstMove: firstMove, matPage: matPage, piecesPage: piecesPage };
+  var KINDS = ['frame', 'pairs', 'line', 'groups', 'bars', 'grid', 'story', 'reverse', 'ratio', 'balance', 'coordinate', 'inequality', 'chips', 'distributive', 'data_plot', 'pythagorean'];
+  var SECONDARY_KINDS = ['ratio', 'balance', 'coordinate', 'inequality', 'chips', 'distributive', 'data_plot', 'pythagorean'];
+  return { task: task, firstMove: firstMove, matPage: matPage, piecesPage: piecesPage, kinds: KINDS, secondaryKinds: SECONDARY_KINDS };
 });

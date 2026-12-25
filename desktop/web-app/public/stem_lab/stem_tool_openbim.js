@@ -690,32 +690,310 @@
     buildAiPrompt: aiPrompt
   };
 
+  // ── Pure 2D Floor-Plan & ADA Egress Validation Engine (Wave 7) ──
+  var ADA_MIN_DOOR_IN = 36;
+  var ADA_TURNING_CIRCLE_IN = 60;
+  var ADA_TURNING_CIRCLE_M = 1.524;
+  var ADA_MIN_ROUTE_IN = 36;
+  var IBC_MIN_CORRIDOR_IN = 44;
+  var MIN_DAYLIGHT_RATIO = 0.08;
+  var INCHES_PER_METRE = 39.37007874;
+
+  var DEFAULT_BIM_ROOMS = [
+    { id: 'room-studio', name: 'Main Studio', x: 0, y: 0, w: 6.0, d: 4.6, type: 'room', doorWidthIn: 38, doorWall: 'south', windowAreaM2: 3.4, color: '#0ea5e9' },
+    { id: 'room-quiet', name: 'Quiet Study', x: 6.0, y: 0, w: 3.4, d: 4.6, type: 'room', doorWidthIn: 36, doorWall: 'south', windowAreaM2: 1.8, color: '#14b8a6' },
+    { id: 'room-corridor', name: 'Egress Corridor', x: 0, y: 4.6, w: 9.4, d: 1.55, type: 'corridor', doorWidthIn: 42, doorWall: 'east', windowAreaM2: 0.9, color: '#f59e0b' },
+    { id: 'room-restroom', name: 'Accessible Restroom', x: 6.0, y: 6.15, w: 3.4, d: 2.4, type: 'room', doorWidthIn: 36, doorWall: 'north', windowAreaM2: 0.4, color: '#8b5cf6' }
+  ];
+
+  function normalizeBimRooms(rooms) {
+    var list = Array.isArray(rooms) && rooms.length ? rooms : DEFAULT_BIM_ROOMS;
+    return list.slice(0, 24).map(function (r, idx) {
+      var raw = r && typeof r === 'object' ? r : {};
+      var w = clamp(raw.w != null ? raw.w : (raw.width != null ? raw.width : (raw.widthM != null ? raw.widthM : 4)), 0.6, 40);
+      var d = clamp(raw.d != null ? raw.d : (raw.depth != null ? raw.depth : (raw.depthM != null ? raw.depthM : (raw.height != null ? raw.height : 3))), 0.6, 40);
+      var x = clamp(raw.x != null ? raw.x : idx * 3.5, -20, 60);
+      var y = clamp(raw.y != null ? raw.y : 0, -20, 60);
+      var doorIn;
+      if (raw.doorWidthIn != null && isFinite(Number(raw.doorWidthIn))) doorIn = Number(raw.doorWidthIn);
+      else if (raw.doorIn != null && isFinite(Number(raw.doorIn))) doorIn = Number(raw.doorIn);
+      else if (raw.doorWidthM != null && isFinite(Number(raw.doorWidthM))) doorIn = Number(raw.doorWidthM) * INCHES_PER_METRE;
+      else doorIn = 36;
+      doorIn = clamp(Math.round(doorIn * 10) / 10, 18, 96);
+      var winM2 = clamp(raw.windowAreaM2 != null ? raw.windowAreaM2 : (raw.windowArea != null ? raw.windowArea : 0), 0, w * d);
+      var kind = (raw.type === 'corridor' || raw.isCorridor === true || /corridor|hall|egress/i.test(String(raw.name || ''))) ? 'corridor' : 'room';
+      var corridorIn = raw.corridorWidthIn != null && isFinite(Number(raw.corridorWidthIn))
+        ? clamp(Number(raw.corridorWidthIn), 18, 240)
+        : (kind === 'corridor' ? Math.round(Math.min(w, d) * INCHES_PER_METRE * 10) / 10 : null);
+      var wall = ['north', 'south', 'east', 'west'].indexOf(raw.doorWall) !== -1 ? raw.doorWall : 'south';
+      return {
+        id: plain(raw.id || ('room-' + (idx + 1)), 48) || ('room-' + (idx + 1)),
+        name: plain(raw.name || ('Space ' + (idx + 1)), 60) || ('Space ' + (idx + 1)),
+        x: Math.round(x * 100) / 100,
+        y: Math.round(y * 100) / 100,
+        w: Math.round(w * 100) / 100,
+        d: Math.round(d * 100) / 100,
+        type: kind,
+        doorWidthIn: doorIn,
+        doorWall: wall,
+        windowAreaM2: Math.round(winM2 * 100) / 100,
+        corridorWidthIn: corridorIn,
+        color: typeof raw.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(raw.color) ? raw.color : ['#0ea5e9', '#14b8a6', '#f59e0b', '#8b5cf6', '#ec4899'][idx % 5]
+      };
+    });
+  }
+
+  function validateBimFloorPlan(rooms) {
+    var norm = normalizeBimRooms(rooms);
+    var wallThicknessM = 0.12;
+    var grossAreaM2 = 0;
+    var netAreaM2 = 0;
+    var totalWindowAreaM2 = 0;
+    var failingDoors = [];
+    var failingTurningRooms = [];
+    var corridorWidthsIn = [];
+    var minDoorWidthIn = Infinity;
+    var minTurningSpanIn = Infinity;
+
+    norm.forEach(function (rm) {
+      var gArea = rm.w * rm.d;
+      var innerW = Math.max(0.2, rm.w - wallThicknessM);
+      var innerD = Math.max(0.2, rm.d - wallThicknessM);
+      var nArea = Math.min(gArea, innerW * innerD);
+      grossAreaM2 += gArea;
+      netAreaM2 += nArea;
+      totalWindowAreaM2 += rm.windowAreaM2;
+
+      if (rm.doorWidthIn < minDoorWidthIn) minDoorWidthIn = rm.doorWidthIn;
+      if (rm.doorWidthIn < ADA_MIN_DOOR_IN) {
+        failingDoors.push({ id: rm.id, name: rm.name, doorWidthIn: rm.doorWidthIn, shortfallIn: Math.round((ADA_MIN_DOOR_IN - rm.doorWidthIn) * 10) / 10 });
+      }
+
+      var clearSpanM = Math.min(rm.w, rm.d);
+      var clearSpanIn = Math.round(clearSpanM * INCHES_PER_METRE * 10) / 10;
+      if (rm.type !== 'corridor') {
+        if (clearSpanIn < minTurningSpanIn) minTurningSpanIn = clearSpanIn;
+        if (clearSpanM + 1e-6 < ADA_TURNING_CIRCLE_M) {
+          failingTurningRooms.push({ id: rm.id, name: rm.name, clearSpanIn: clearSpanIn, clearSpanM: Math.round(clearSpanM * 100) / 100 });
+        }
+      }
+      if (rm.corridorWidthIn != null) {
+        corridorWidthsIn.push({ id: rm.id, name: rm.name, widthIn: rm.corridorWidthIn });
+      }
+    });
+
+    if (!isFinite(minDoorWidthIn)) minDoorWidthIn = 0;
+    if (!isFinite(minTurningSpanIn)) {
+      minTurningSpanIn = norm.length ? Math.round(Math.min.apply(null, norm.map(function (r) { return Math.min(r.w, r.d); })) * INCHES_PER_METRE * 10) / 10 : 0;
+    }
+
+    var minCorridorWidthIn = corridorWidthsIn.length
+      ? Math.min.apply(null, corridorWidthsIn.map(function (c) { return c.widthIn; }))
+      : Math.round(Math.min.apply(null, norm.map(function (r) { return Math.min(r.w, r.d); })) * INCHES_PER_METRE * 10) / 10;
+    var adaDoorCompliant = failingDoors.length === 0;
+    var adaTurningCompliant = failingTurningRooms.length === 0;
+    var adaRouteCompliant = minCorridorWidthIn >= ADA_MIN_ROUTE_IN;
+    var egressCorridorCompliant = minCorridorWidthIn >= IBC_MIN_CORRIDOR_IN;
+    var daylightRatio = grossAreaM2 > 0 ? totalWindowAreaM2 / grossAreaM2 : 0;
+    var daylightRatioPct = Math.round(daylightRatio * 1000) / 10;
+    var daylightCompliant = daylightRatio >= MIN_DAYLIGHT_RATIO;
+    var adaCompliant = adaDoorCompliant && adaTurningCompliant && egressCorridorCompliant;
+    var allPassed = adaCompliant && daylightCompliant;
+
+    var issues = [];
+    if (!adaDoorCompliant) {
+      failingDoors.forEach(function (f) {
+        issues.push(f.name + ': clear door width ' + f.doorWidthIn + '" is below ADA 36" minimum.');
+      });
+    }
+    if (!adaTurningCompliant) {
+      failingTurningRooms.forEach(function (f) {
+        issues.push(f.name + ': minimum clear span ' + f.clearSpanIn + '" cannot fit a 60" wheelchair turning circle.');
+      });
+    }
+    if (!egressCorridorCompliant) {
+      issues.push('Egress corridor clear width ' + Math.round(minCorridorWidthIn * 10) / 10 + '" is below 44" egress target.');
+    }
+    if (!daylightCompliant) {
+      issues.push('Window-to-floor daylight ratio ' + daylightRatioPct.toFixed(1) + '% is below 8.0% natural-light target.');
+    }
+
+    return {
+      rooms: norm,
+      grossAreaM2: Math.round(grossAreaM2 * 100) / 100,
+      netAreaM2: Math.round(netAreaM2 * 100) / 100,
+      totalWindowAreaM2: Math.round(totalWindowAreaM2 * 100) / 100,
+      minDoorWidthIn: Math.round(minDoorWidthIn * 10) / 10,
+      minTurningSpanIn: Math.round(minTurningSpanIn * 10) / 10,
+      corridorWidthIn: Math.round(minCorridorWidthIn * 10) / 10,
+      daylightRatio: Math.round(daylightRatio * 10000) / 10000,
+      daylightRatioPct: daylightRatioPct,
+      adaDoorCompliant: adaDoorCompliant,
+      adaTurningCompliant: adaTurningCompliant,
+      adaRouteCompliant: adaRouteCompliant,
+      egressCorridorCompliant: egressCorridorCompliant,
+      daylightCompliant: daylightCompliant,
+      adaCompliant: adaCompliant,
+      allPassed: allPassed,
+      failingDoors: failingDoors,
+      failingTurningRooms: failingTurningRooms,
+      issues: issues,
+      checks: [
+        { id: 'doors', pass: adaDoorCompliant, label: 'ADA 36" clear doors', value: minDoorWidthIn.toFixed(1) + '" min' },
+        { id: 'turning', pass: adaTurningCompliant, label: 'ADA 60" turning circle', value: minTurningSpanIn.toFixed(1) + '" clear' },
+        { id: 'corridor', pass: egressCorridorCompliant, label: 'Egress corridor (>=44")', value: minCorridorWidthIn.toFixed(1) + '"' },
+        { id: 'daylight', pass: daylightCompliant, label: 'Daylight ratio (>=8%)', value: daylightRatioPct.toFixed(1) + '%' }
+      ]
+    };
+  }
+
+  window.__alloOpenBimPure = Object.freeze({
+    DEFAULT_BIM_ROOMS: DEFAULT_BIM_ROOMS,
+    ADA_MIN_DOOR_IN: ADA_MIN_DOOR_IN,
+    ADA_TURNING_CIRCLE_IN: ADA_TURNING_CIRCLE_IN,
+    ADA_TURNING_CIRCLE_M: ADA_TURNING_CIRCLE_M,
+    IBC_MIN_CORRIDOR_IN: IBC_MIN_CORRIDOR_IN,
+    MIN_DAYLIGHT_RATIO: MIN_DAYLIGHT_RATIO,
+    normalizeBimRooms: normalizeBimRooms,
+    validateBimFloorPlan: validateBimFloorPlan
+  });
+
   var OB_FLOOR_STUDY_CFG = {
-    attr: 'data-openbim-3d', rot: { x: 30, y: -26 }, fov: 33, fitSlack: 1.2,
-    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.74); },
+    attr: 'data-openbim-3d', rot: { x: 32, y: -28 }, fov: 34, fitSlack: 1.22,
+    lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
     build: function (T, S, m) {
       var hc = !!m.hc;
       var shade = window.StemLab.studyBackdrop(T, S, hc ? 0 : 0x030c18, hc ? 0 : 0x0c2742);
-      shade(0, -0.5, 0, 6.2, 3.8, 0.5);
+      shade(0, -0.5, 0, 6.8, 4.2, 0.5);
+
+      if (Array.isArray(m.rooms) && m.rooms.length) {
+        var rooms = normalizeBimRooms(m.rooms);
+        var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        rooms.forEach(function (r) {
+          if (r.x < minX) minX = r.x;
+          if (r.y < minY) minY = r.y;
+          if (r.x + r.w > maxX) maxX = r.x + r.w;
+          if (r.y + r.d > maxY) maxY = r.y + r.d;
+        });
+        var spanX = Math.max(1, maxX - minX);
+        var spanZ = Math.max(1, maxY - minY);
+        var scale3 = 3.8 / Math.max(spanX, spanZ, 1);
+        var cx = (minX + maxX) / 2;
+        var cz = (minY + maxY) / 2;
+        var wallH = 0.88;
+        var wallT = 0.055;
+
+        // Ground foundation pad (PBR MeshStandardMaterial)
+        var padMat = new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x0b1626, roughness: 0.88, metalness: 0.14 });
+        var pad = new T.Mesh(new T.BoxGeometry(spanX * scale3 + 0.9, 0.08, spanZ * scale3 + 0.9), padMat);
+        pad.position.set(0, -0.1, 0); S.model.add(pad);
+
+        var steelColMat = new T.MeshStandardMaterial({ color: hc ? 0xffff00 : 0x94a3b8, roughness: 0.28, metalness: 0.76 });
+        var wallBaseMat = new T.MeshStandardMaterial({ color: hc ? 0x00ffff : 0xdbeafe, roughness: 0.62, metalness: 0.12, transparent: true, opacity: hc ? 0.65 : 0.72 });
+        var glassMat = new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x38bdf8, emissive: hc ? 0x004400 : 0x0284c7, emissiveIntensity: 0.28, roughness: 0.14, metalness: 0.25, transparent: true, opacity: 0.68 });
+        var doorOkMat = new T.MeshStandardMaterial({ color: hc ? 0x00ff00 : 0x10b981, emissive: hc ? 0x003300 : 0x047857, emissiveIntensity: 0.3, roughness: 0.35, metalness: 0.4 });
+        var doorBadMat = new T.MeshStandardMaterial({ color: hc ? 0xff00ff : 0xf43f5e, emissive: hc ? 0x440044 : 0xbe123c, emissiveIntensity: 0.45, roughness: 0.35, metalness: 0.35 });
+
+        rooms.forEach(function (rm) {
+          var rw = rm.w * scale3;
+          var rd = rm.d * scale3;
+          var rx = (rm.x + rm.w / 2 - cx) * scale3;
+          var rz = (rm.y + rm.d / 2 - cz) * scale3;
+          var isSel = m.selectedId && m.selectedId === rm.id;
+          var rmColor = hc ? (isSel ? 0xffff00 : 0x00ffff) : rm.color;
+          var slabMat = new T.MeshStandardMaterial({
+            color: rmColor,
+            emissive: rmColor,
+            emissiveIntensity: isSel ? 0.36 : 0.14,
+            roughness: 0.48,
+            metalness: 0.22
+          });
+          var slab = new T.Mesh(new T.BoxGeometry(rw - 0.03, 0.1, rd - 0.03), slabMat);
+          slab.position.set(rx, 0, rz);
+          S.model.add(slab);
+
+          // 4 structural perimeter walls (PBR MeshStandardMaterial)
+          var northW = new T.Mesh(new T.BoxGeometry(rw, wallH, wallT), wallBaseMat);
+          northW.position.set(rx, wallH / 2 + 0.04, rz - rd / 2 + wallT / 2); S.model.add(northW);
+          var southW = new T.Mesh(new T.BoxGeometry(rw, wallH, wallT), wallBaseMat);
+          southW.position.set(rx, wallH / 2 + 0.04, rz + rd / 2 - wallT / 2); S.model.add(southW);
+          var westW = new T.Mesh(new T.BoxGeometry(wallT, wallH, rd), wallBaseMat);
+          westW.position.set(rx - rw / 2 + wallT / 2, wallH / 2 + 0.04, rz); S.model.add(westW);
+          var eastW = new T.Mesh(new T.BoxGeometry(wallT, wallH, rd), wallBaseMat);
+          eastW.position.set(rx + rw / 2 - wallT / 2, wallH / 2 + 0.04, rz); S.model.add(eastW);
+
+          // Structural corner steel columns
+          [[-rw / 2, -rd / 2], [rw / 2, -rd / 2], [-rw / 2, rd / 2], [rw / 2, rd / 2]].forEach(function (cPt) {
+            var col = new T.Mesh(new T.BoxGeometry(0.08, wallH + 0.12, 0.08), steelColMat);
+            col.position.set(rx + cPt[0], (wallH + 0.12) / 2, rz + cPt[1]);
+            S.model.add(col);
+          });
+
+          // Door leaf / frame indicator synced to ADA 36" check
+          var doorW3 = clamp((rm.doorWidthIn / INCHES_PER_METRE) * scale3, 0.18, Math.min(rw, rd) * 0.72);
+          var dMat = rm.doorWidthIn >= ADA_MIN_DOOR_IN ? doorOkMat : doorBadMat;
+          var isNS = rm.doorWall === 'north' || rm.doorWall === 'south';
+          var doorMesh = new T.Mesh(new T.BoxGeometry(isNS ? doorW3 : wallT * 1.9, wallH * 0.78, isNS ? wallT * 1.9 : doorW3), dMat);
+          var dx = rx, dz = rz;
+          if (rm.doorWall === 'north') dz = rz - rd / 2 + wallT / 2;
+          else if (rm.doorWall === 'south') dz = rz + rd / 2 - wallT / 2;
+          else if (rm.doorWall === 'west') dx = rx - rw / 2 + wallT / 2;
+          else dx = rx + rw / 2 - wallT / 2;
+          doorMesh.position.set(dx, wallH * 0.39 + 0.05, dz);
+          S.model.add(doorMesh);
+
+          // Glazed daylight window ribbon on north exterior edge if windowAreaM2 > 0
+          if (rm.windowAreaM2 > 0.05) {
+            var winLen = clamp(Math.min(rw * 0.7, (rm.windowAreaM2 / 1.2) * scale3), 0.2, rw * 0.78);
+            var winMesh = new T.Mesh(new T.BoxGeometry(winLen, wallH * 0.42, wallT * 1.75), glassMat);
+            winMesh.position.set(rx, wallH * 0.62, rz - rd / 2 + wallT / 2);
+            S.model.add(winMesh);
+          }
+
+          // Optional 60" ADA wheelchair turning circle ring on floor
+          if (m.showTurningCircles && rm.type !== 'corridor' && typeof T.TorusGeometry === 'function') {
+            var turnRad = (ADA_TURNING_CIRCLE_M / 2) * scale3;
+            var turnOk = Math.min(rm.w, rm.d) + 1e-6 >= ADA_TURNING_CIRCLE_M;
+            var ringCol = turnOk ? (hc ? 0x00ff00 : 0x22c55e) : (hc ? 0xff00ff : 0xf43f5e);
+            var ringMat = new T.MeshStandardMaterial({ color: ringCol, emissive: ringCol, emissiveIntensity: 0.45, roughness: 0.3, metalness: 0.35 });
+            var ring = new T.Mesh(new T.TorusGeometry(turnRad, 0.024, 8, 32), ringMat);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.set(rx, 0.08, rz);
+            S.model.add(ring);
+          }
+        });
+
+        var halfX = (spanX * scale3) / 2 + 0.55;
+        var halfZ = (spanZ * scale3) / 2 + 0.55;
+        S.target.set(0, 0.42, 0);
+        S.fitPts = [
+          new T.Vector3(-halfX, -0.18, -halfZ),
+          new T.Vector3(halfX, -0.18, halfZ),
+          new T.Vector3(-halfX, 1.32, halfZ),
+          new T.Vector3(halfX, 1.32, -halfZ)
+        ];
+        return;
+      }
+
       var fw = Math.max(0.5, Number(m.fw) || 8), fd = Math.max(0.5, Number(m.fd) || 6);
       var ww = Math.max(0.5, Number(m.ww) || 6), wd = Math.max(0.5, Number(m.wd) || 4);
       var maxDim = Math.max(fw, fd, ww, wd, 1);
       var sc = 3.4 / maxDim;
       var fW = fw * sc, fD = fd * sc, wW = ww * sc, wD = wd * sc;
       // Ground drafting plate
-      var ground = new T.Mesh(new T.BoxGeometry(Math.max(fW, wW) + 1.0, 0.08, Math.max(fD, wD) + 1.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x071525, roughness: 0.92 }));
+      var ground = new T.Mesh(new T.BoxGeometry(Math.max(fW, wW) + 1.0, 0.08, Math.max(fD, wD) + 1.0), new T.MeshStandardMaterial({ color: hc ? 0x000000 : 0x071525, roughness: 0.9, metalness: 0.12 }));
       ground.position.set(0, -0.14, 0); S.model.add(ground);
       // Structural floor slab centered around (-fW/2, -fD/2) origin corner so overflow extends visually past +X/+Z!
       var offX = -Math.max(fW, wW) / 2, offZ = -Math.max(fD, wD) / 2;
       var floorCol = hc ? 0x00ffff : 0x1e3a5f;
       var floorSlab = new T.Mesh(
         new T.BoxGeometry(fW, 0.16, fD),
-        new T.MeshStandardMaterial({ color: floorCol, emissive: floorCol, emissiveIntensity: hc ? 0.3 : 0.14, roughness: 0.55 })
+        new T.MeshStandardMaterial({ color: floorCol, emissive: floorCol, emissiveIntensity: hc ? 0.3 : 0.14, roughness: 0.52, metalness: 0.2 })
       );
       floorSlab.position.set(offX + fW / 2, 0, offZ + fD / 2); S.model.add(floorSlab);
       // 4 structural corner columns rising to roof datum
       var colCol = hc ? 0xffff00 : 0x93c5fd;
-      var colMat = new T.MeshStandardMaterial({ color: colCol, emissive: colCol, emissiveIntensity: hc ? 0.35 : 0.18, roughness: 0.35 });
+      var colMat = new T.MeshStandardMaterial({ color: colCol, emissive: colCol, emissiveIntensity: hc ? 0.35 : 0.18, roughness: 0.28, metalness: 0.72 });
       [[offX, offZ], [offX + fW, offZ], [offX, offZ + fD], [offX + fW, offZ + fD]].forEach(function (pt) {
         var col = new T.Mesh(new T.BoxGeometry(0.11, 1.15, 0.11), colMat);
         col.position.set(pt[0], 0.58, pt[1]); S.model.add(col);
@@ -736,11 +1014,11 @@
       var wzH = 0.88;
       var wzBox = new T.Mesh(
         new T.BoxGeometry(wW, wzH, wD),
-        new T.MeshStandardMaterial({ color: wzCol, emissive: wzCol, emissiveIntensity: hc ? 0.35 : 0.22, transparent: true, opacity: hc ? 0.52 : 0.44, roughness: 0.25 })
+        new T.MeshStandardMaterial({ color: wzCol, emissive: wzCol, emissiveIntensity: hc ? 0.35 : 0.22, transparent: true, opacity: hc ? 0.52 : 0.44, roughness: 0.24, metalness: 0.3 })
       );
       wzBox.position.set(offX + wW / 2, 0.08 + wzH / 2, offZ + wD / 2); S.model.add(wzBox);
       // Dimension roof border on work zone
-      var wzEdge = new T.MeshStandardMaterial({ color: wzCol, emissive: wzCol, emissiveIntensity: 0.4 });
+      var wzEdge = new T.MeshStandardMaterial({ color: wzCol, emissive: wzCol, emissiveIntensity: 0.4, roughness: 0.3, metalness: 0.55 });
       [[offX, offZ, offX + wW, offZ], [offX + wW, offZ, offX + wW, offZ + wD], [offX + wW, offZ + wD, offX, offZ + wD], [offX, offZ + wD, offX, offZ]].forEach(function (e) {
         S.model.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(e[0], 0.08 + wzH, e[1]), new T.Vector3(e[2], 0.08 + wzH, e[3])), 2, 0.024, 6, false), wzEdge));
       });
@@ -764,6 +1042,263 @@
     }
   };
 
+  function OpenBimFloorPlanCanvas(props) {
+    var React = props.React;
+    var el = React.createElement;
+    var rooms = props.rooms;
+    var selectedId = props.selectedId;
+    var showTurning = !!props.showTurning;
+    var onSelectRoom = props.onSelectRoom;
+    var onUpdateRoom = props.onUpdateRoom;
+    var colors = props.colors;
+    var isContrast = !!props.isContrast;
+    var validation = props.validation;
+
+    var hostRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+    var layoutRef = React.useRef({ scale: 36, offX: 32, offY: 32, minX: 0, minY: 0, w: 560, h: 320 });
+    var dragRef = React.useRef(null);
+    var sizeState = React.useState({ w: 560, h: 320 });
+    var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+    React.useEffect(function () {
+      var host = hostRef.current;
+      if (!host) return undefined;
+      var measure = function () {
+        var cw = Math.max(280, Math.min(820, Math.round(host.clientWidth || 560)));
+        var ch = Math.max(240, Math.min(360, Math.round(cw * 0.56)));
+        setCanvasSize(function (prev) { return (prev.w === cw && prev.h === ch) ? prev : { w: cw, h: ch }; });
+      };
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure);
+        ro.observe(host);
+        return function () { ro.disconnect(); };
+      }
+      window.addEventListener('resize', measure);
+      return function () { window.removeEventListener('resize', measure); };
+    }, []);
+
+    React.useEffect(function () {
+      var cvs = canvasRef.current;
+      if (!cvs) return;
+      var ctx2d = cvs.getContext ? cvs.getContext('2d') : null;
+      if (!ctx2d) return;
+      var dpr = Math.max(1, Math.min(2.5, Number(window.devicePixelRatio) || 1));
+      var W = canvasSize.w, H = canvasSize.h;
+      cvs.width = Math.round(W * dpr);
+      cvs.height = Math.round(H * dpr);
+      cvs.setAttribute('data-openbim-dpr', String(dpr));
+      if (ctx2d.setTransform) ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      rooms.forEach(function (r) {
+        if (r.x < minX) minX = r.x;
+        if (r.y < minY) minY = r.y;
+        if (r.x + r.w > maxX) maxX = r.x + r.w;
+        if (r.y + r.d > maxY) maxY = r.y + r.d;
+      });
+      if (!isFinite(minX)) { minX = 0; minY = 0; maxX = 10; maxY = 8; }
+      var pad = 34;
+      var spanX = Math.max(2, maxX - minX);
+      var spanY = Math.max(2, maxY - minY);
+      var scale = Math.min((W - pad * 2) / spanX, (H - pad * 2 - 22) / spanY);
+      var offX = (W - spanX * scale) / 2 - minX * scale;
+      var offY = (H - 18 - spanY * scale) / 2 - minY * scale + 10;
+      layoutRef.current = { scale: scale, offX: offX, offY: offY, minX: minX, minY: minY, w: W, h: H };
+
+      // Blueprint background
+      ctx2d.fillStyle = isContrast ? '#000000' : '#081829';
+      ctx2d.fillRect(0, 0, W, H);
+
+      // 1-metre drafting grid
+      ctx2d.strokeStyle = isContrast ? 'rgba(255,255,0,0.18)' : 'rgba(125,211,252,0.13)';
+      ctx2d.lineWidth = 1;
+      for (var gx = Math.floor(minX) - 1; gx <= Math.ceil(maxX) + 1; gx++) {
+        var sx = offX + gx * scale;
+        ctx2d.beginPath(); ctx2d.moveTo(sx, 14); ctx2d.lineTo(sx, H - 18); ctx2d.stroke();
+      }
+      for (var gy = Math.floor(minY) - 1; gy <= Math.ceil(maxY) + 1; gy++) {
+        var sy = offY + gy * scale;
+        ctx2d.beginPath(); ctx2d.moveTo(12, sy); ctx2d.lineTo(W - 12, sy); ctx2d.stroke();
+      }
+
+      // Draw each room
+      rooms.forEach(function (rm) {
+        var rx = offX + rm.x * scale;
+        var ry = offY + rm.y * scale;
+        var rw = rm.w * scale;
+        var rd = rm.d * scale;
+        var isSel = rm.id === selectedId;
+        var doorOk = rm.doorWidthIn >= ADA_MIN_DOOR_IN;
+        var turnOk = rm.type === 'corridor' || (Math.min(rm.w, rm.d) + 1e-6 >= ADA_TURNING_CIRCLE_M);
+
+        ctx2d.fillStyle = isContrast ? (isSel ? 'rgba(255,255,0,0.2)' : '#000000') : (isSel ? 'rgba(56,189,248,0.24)' : 'rgba(30,58,95,0.52)');
+        ctx2d.fillRect(rx, ry, rw, rd);
+
+        ctx2d.strokeStyle = isContrast ? (isSel ? '#00ff00' : '#ffff00') : (isSel ? '#38bdf8' : rm.color);
+        ctx2d.lineWidth = isSel ? 3 : 2;
+        ctx2d.strokeRect(rx, ry, rw, rd);
+
+        // Glazed window bar on north edge
+        if (rm.windowAreaM2 > 0.05) {
+          var winPx = Math.min(rw - 12, Math.max(16, (rm.windowAreaM2 / 1.2) * scale));
+          ctx2d.fillStyle = isContrast ? '#00ff00' : '#7dd3fc';
+          ctx2d.fillRect(rx + (rw - winPx) / 2, ry - 2.5, winPx, 5);
+        }
+
+        // Door opening & swing arc
+        var doorPx = Math.min(Math.min(rw, rd) * 0.65, Math.max(14, (rm.doorWidthIn / INCHES_PER_METRE) * scale));
+        var dCol = doorOk ? (isContrast ? '#00ff00' : '#34d399') : (isContrast ? '#ff00ff' : '#fb7185');
+        ctx2d.strokeStyle = dCol;
+        ctx2d.lineWidth = 2.4;
+        var dx = rx + rw / 2, dy = ry + rd;
+        if (rm.doorWall === 'north') { dx = rx + rw / 2; dy = ry; }
+        else if (rm.doorWall === 'east') { dx = rx + rw; dy = ry + rd / 2; }
+        else if (rm.doorWall === 'west') { dx = rx; dy = ry + rd / 2; }
+        ctx2d.beginPath();
+        if (rm.doorWall === 'south' || rm.doorWall === 'north') {
+          ctx2d.moveTo(dx - doorPx / 2, dy);
+          ctx2d.lineTo(dx + doorPx / 2, dy);
+          ctx2d.stroke();
+          ctx2d.beginPath();
+          ctx2d.setLineDash([4, 3]);
+          ctx2d.arc(dx - doorPx / 2, dy, doorPx, rm.doorWall === 'south' ? -Math.PI / 2 : 0, rm.doorWall === 'south' ? 0 : Math.PI / 2);
+          ctx2d.stroke();
+          ctx2d.setLineDash([]);
+        } else {
+          ctx2d.moveTo(dx, dy - doorPx / 2);
+          ctx2d.lineTo(dx, dy + doorPx / 2);
+          ctx2d.stroke();
+          ctx2d.beginPath();
+          ctx2d.setLineDash([4, 3]);
+          ctx2d.arc(dx, dy - doorPx / 2, doorPx, 0, Math.PI / 2);
+          ctx2d.stroke();
+          ctx2d.setLineDash([]);
+        }
+
+        // ADA 60" wheelchair turning circle overlay
+        if (showTurning && rm.type !== 'corridor') {
+          var tRad = (ADA_TURNING_CIRCLE_M / 2) * scale;
+          var cx = rx + rw / 2, cy = ry + rd / 2;
+          ctx2d.save();
+          ctx2d.beginPath();
+          ctx2d.arc(cx, cy, tRad, 0, Math.PI * 2);
+          ctx2d.fillStyle = turnOk ? 'rgba(16,185,129,0.18)' : 'rgba(244,63,94,0.24)';
+          ctx2d.fill();
+          ctx2d.strokeStyle = turnOk ? (isContrast ? '#00ff00' : '#34d399') : (isContrast ? '#ff00ff' : '#fb7185');
+          ctx2d.lineWidth = 1.8;
+          ctx2d.setLineDash([5, 3]);
+          ctx2d.stroke();
+          ctx2d.setLineDash([]);
+          ctx2d.fillStyle = turnOk ? (isContrast ? '#00ff00' : '#a7f3d0') : (isContrast ? '#ff00ff' : '#fecdd3');
+          ctx2d.font = '700 10px ui-monospace, monospace';
+          ctx2d.textAlign = 'center';
+          ctx2d.fillText('60" Ø', cx, cy + 15);
+          ctx2d.restore();
+        }
+
+        // Room title & dimensions
+        ctx2d.fillStyle = isContrast ? '#ffff00' : '#f1f5f9';
+        ctx2d.font = '700 11px system-ui, sans-serif';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText(rm.name, rx + rw / 2, ry + Math.max(15, rd / 2 - 4));
+        ctx2d.fillStyle = isContrast ? '#ffffff' : '#bae6fd';
+        ctx2d.font = '600 10px ui-monospace, monospace';
+        ctx2d.fillText(rm.w.toFixed(1) + '×' + rm.d.toFixed(1) + 'm · ' + rm.doorWidthIn + '" door', rx + rw / 2, ry + Math.max(27, rd / 2 + 8));
+
+        // Corner resize handle on selected room
+        if (isSel) {
+          ctx2d.fillStyle = isContrast ? '#00ff00' : '#fbbf24';
+          ctx2d.fillRect(rx + rw - 7, ry + rd - 7, 14, 14);
+          ctx2d.strokeStyle = '#0f172a';
+          ctx2d.lineWidth = 1.5;
+          ctx2d.strokeRect(rx + rw - 7, ry + rd - 7, 14, 14);
+        }
+      });
+
+      // Header & scale bar
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#93c5fd';
+      ctx2d.font = '700 10px ui-monospace, monospace';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('2D FLOOR PLAN · CLICK ROOM TO SELECT · DRAG AMBER CORNER TO RESIZE', 14, 14);
+      ctx2d.textAlign = 'right';
+      ctx2d.fillText('Gross ' + validation.grossAreaM2.toFixed(1) + ' m² · Net ' + validation.netAreaM2.toFixed(1) + ' m²', W - 14, H - 5);
+    }, [rooms, selectedId, showTurning, canvasSize, isContrast, validation]);
+
+    function clientToCanvas(ev) {
+      var cvs = canvasRef.current;
+      if (!cvs) return { x: 0, y: 0 };
+      var rect = cvs.getBoundingClientRect();
+      return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+    }
+
+    function handlePointerDown(ev) {
+      var pt = clientToCanvas(ev);
+      var L = layoutRef.current;
+      // Check resize handle of currently selected room first
+      var cur = rooms.find(function (r) { return r.id === selectedId; });
+      if (cur) {
+        var hx = L.offX + (cur.x + cur.w) * L.scale;
+        var hy = L.offY + (cur.y + cur.d) * L.scale;
+        if (Math.abs(pt.x - hx) <= 14 && Math.abs(pt.y - hy) <= 14) {
+          dragRef.current = { id: cur.id, startX: pt.x, startY: pt.y, origW: cur.w, origD: cur.d };
+          try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (_) {}
+          return;
+        }
+      }
+      // Hit test rooms
+      for (var i = rooms.length - 1; i >= 0; i--) {
+        var r = rooms[i];
+        var rx = L.offX + r.x * L.scale, ry = L.offY + r.y * L.scale;
+        if (pt.x >= rx && pt.x <= rx + r.w * L.scale && pt.y >= ry && pt.y <= ry + r.d * L.scale) {
+          onSelectRoom(r.id);
+          return;
+        }
+      }
+    }
+
+    function handlePointerMove(ev) {
+      if (!dragRef.current) return;
+      var pt = clientToCanvas(ev);
+      var L = layoutRef.current;
+      var dw = (pt.x - dragRef.current.startX) / Math.max(8, L.scale);
+      var dd = (pt.y - dragRef.current.startY) / Math.max(8, L.scale);
+      var nextW = Math.round(clamp(dragRef.current.origW + dw, 0.9, 18) * 10) / 10;
+      var nextD = Math.round(clamp(dragRef.current.origD + dd, 0.9, 14) * 10) / 10;
+      onUpdateRoom(dragRef.current.id, { w: nextW, d: nextD });
+    }
+
+    function handlePointerUp() {
+      dragRef.current = null;
+    }
+
+    return el('div', { ref: hostRef, style: { width: '100%' } },
+      el('canvas', {
+        ref: canvasRef,
+        'data-openbim-floorplan-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': 'ob-fp-heading ob-fp-caption',
+        onPointerDown: handlePointerDown,
+        onPointerMove: handlePointerMove,
+        onPointerUp: handlePointerUp,
+        onPointerCancel: handlePointerUp,
+        style: {
+          display: 'block',
+          width: '100%',
+          height: canvasSize.h + 'px',
+          borderRadius: 10,
+          border: isContrast ? '2px solid #ffff00' : '1px solid rgba(56,189,248,0.35)',
+          touchAction: 'none',
+          cursor: 'crosshair'
+        }
+      }),
+      el('p', { id: 'ob-fp-caption', style: { margin: '6px 0 0', fontSize: 12, color: colors.soft, lineHeight: 1.45 } },
+        'Interactive 2D floor plan showing ' + rooms.length + ' spaces, clear doorway widths, exterior daylight glazing, and ' + (showTurning ? 'visible' : 'hidden') + ' 60-inch ADA wheelchair turning circles.'
+      )
+    );
+  }
+
   window.StemLab.registerTool('openBim', {
     name: 'OpenBIM Companion',
     label: 'OpenBIM Companion',
@@ -786,6 +1321,40 @@
       var mountedRef = React.useRef(true);
       var _obSpeakState = React.useState('');
       var speakingKey = _obSpeakState[0], setSpeakingKey = _obSpeakState[1];
+      var _fpRoomsState = React.useState(function () { return normalizeBimRooms(state.floorPlanRooms || DEFAULT_BIM_ROOMS); });
+      var fpRooms = _fpRoomsState[0], setFpRooms = _fpRoomsState[1];
+      var _fpSelState = React.useState(function () { return (fpRooms[0] && fpRooms[0].id) || 'room-studio'; });
+      var fpSelectedId = _fpSelState[0], setFpSelectedId = _fpSelState[1];
+      var _fpTurnState = React.useState(true);
+      var fpShowTurning = _fpTurnState[0], setFpShowTurning = _fpTurnState[1];
+      var fpValidation = validateBimFloorPlan(fpRooms);
+      var fpSelectedRoom = fpRooms.find(function (r) { return r.id === fpSelectedId; }) || fpRooms[0];
+      function updateFpRoom(roomId, patch) {
+        setFpRooms(function (prev) {
+          var next = normalizeBimRooms(prev.map(function (r) {
+            return r.id === roomId ? Object.assign({}, r, patch) : r;
+          }));
+          update({ floorPlanRooms: next });
+          return next;
+        });
+      }
+      function addFpRoom() {
+        setFpRooms(function (prev) {
+          if (prev.length >= 10) return prev;
+          var idx = prev.length + 1;
+          var newRoom = { id: 'room-custom-' + idx, name: 'Lab Room ' + idx, x: 0, y: 6.15, w: 3.2, d: 2.4, type: 'room', doorWidthIn: 36, doorWall: 'north', windowAreaM2: 0.9, color: '#ec4899' };
+          var next = normalizeBimRooms(prev.concat([newRoom]));
+          setFpSelectedId(newRoom.id);
+          update({ floorPlanRooms: next });
+          return next;
+        });
+      }
+      function resetFpRooms() {
+        var next = normalizeBimRooms(DEFAULT_BIM_ROOMS);
+        setFpRooms(next);
+        setFpSelectedId(next[0].id);
+        update({ floorPlanRooms: next });
+      }
       function stopBimSpeech() {
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
         try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
@@ -1661,6 +2230,145 @@
         );
       }
 
+      function renderInteractiveFloorPlanEditor() {
+        var sel = fpSelectedRoom || fpRooms[0];
+        var fpModel = {
+          sig: fpRooms.map(function (r) { return [r.id, r.x, r.y, r.w, r.d, r.doorWidthIn, r.windowAreaM2].join(':'); }).join('|') + '|' + fpSelectedId + '|' + (fpShowTurning ? 1 : 0) + '|' + (isContrast ? 1 : 0),
+          hc: isContrast,
+          rooms: fpRooms,
+          selectedId: fpSelectedId,
+          showTurningCircles: fpShowTurning
+        };
+        var canvasNode = el(OpenBimFloorPlanCanvas, {
+          React: React,
+          rooms: fpRooms,
+          selectedId: fpSelectedId,
+          showTurning: fpShowTurning,
+          onSelectRoom: setFpSelectedId,
+          onUpdateRoom: updateFpRoom,
+          colors: colors,
+          isContrast: isContrast,
+          validation: fpValidation
+        });
+        var editorVisual = (window.StemLab && window.StemLab.StudyStage)
+          ? el(window.StemLab.StudyStage, {
+              React: React, t: __alloT, name: 'openbim-floorplan', compareColumns: 440,
+              cfg: OB_FLOOR_STUDY_CFG, height: 'clamp(240px,30vw,330px)', contrast: isContrast,
+              editorLabel: '2D Floor Plan',
+              title: '2D Floor Plan & 3D PBR Structural Massing',
+              views: [
+                { label: '3D PBR Massing', description: 'Synced 3D structural walls, doors, windows, and 60-inch ADA turning rings.', caption: '3D PBR MeshStandardMaterial massing synced live to the 2D floor plan.', model: fpModel },
+                { label: 'Compare 2D + 3D', paired: true, description: 'Side-by-side 2D floor plan and 3D structural massing.', caption: 'Live 2D floor plan paired with 3D PBR massing.', model: fpModel }
+              ]
+            }, canvasNode)
+          : canvasNode;
+        var tapBtnStyle = function (active) {
+          return {
+            minHeight: 44,
+            padding: '8px 13px',
+            borderRadius: 9,
+            border: (isContrast ? '2px solid ' : '1px solid ') + (active ? colors.teal : colors.border),
+            background: active ? (isContrast ? '#000000' : colors.navActiveBg) : colors.surface,
+            color: active ? (isContrast ? '#00ff00' : colors.teal) : colors.ink,
+            fontSize: 12.5,
+            fontWeight: 800,
+            cursor: 'pointer'
+          };
+        };
+        return el('section', {
+          'data-openbim-floorplan-editor': 'true',
+          'aria-labelledby': 'ob-fp-heading',
+          style: { margin: '16px 0', padding: 16, borderRadius: 14, background: colors.panel, border: isContrast ? '2px solid #ffff00' : '1px solid ' + colors.border }
+        },
+          el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 } },
+            el('div', null,
+              el('h3', { id: 'ob-fp-heading', style: { margin: 0, color: colors.ink, fontSize: 18 } }, 'Interactive 2D Floor-Plan & ADA Egress Editor'),
+              el('p', { style: { margin: '4px 0 0', color: colors.soft, fontSize: 12.5, lineHeight: 1.45 } }, 'Click or drag any room to resize, adjust clear door openings, and check ADA 36" doors, 60" wheelchair turning circles, 44" egress corridor width, and 8% daylight ratio.')
+            ),
+            el('span', {
+              'data-openbim-ada-badge': fpValidation.allPassed ? 'pass' : 'revise',
+              style: {
+                padding: '6px 12px',
+                borderRadius: 999,
+                fontSize: 12,
+                fontWeight: 850,
+                border: '1px solid ' + (fpValidation.allPassed ? colors.teal : colors.danger),
+                color: fpValidation.allPassed ? colors.teal : colors.danger,
+                background: colors.surface
+              }
+            }, fpValidation.allPassed ? 'ADA & Daylight Targets Met' : fpValidation.issues.length + ' Code/ADA Check(s) Need Attention')
+          ),
+          el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 } },
+            fpRooms.map(function (rm) {
+              return el('button', {
+                key: rm.id,
+                type: 'button',
+                'aria-pressed': rm.id === fpSelectedId ? 'true' : 'false',
+                onClick: function () { setFpSelectedId(rm.id); },
+                style: tapBtnStyle(rm.id === fpSelectedId)
+              }, rm.name + ' (' + rm.w.toFixed(1) + '×' + rm.d.toFixed(1) + 'm)');
+            }),
+            el('button', {
+              type: 'button',
+              'data-openbim-turning-toggle': 'true',
+              'aria-pressed': fpShowTurning ? 'true' : 'false',
+              onClick: function () { setFpShowTurning(function (v) { return !v; }); },
+              style: tapBtnStyle(fpShowTurning)
+            }, fpShowTurning ? 'Hide 60" Turning Circles' : 'Show 60" Turning Circles'),
+            el('button', { type: 'button', onClick: addFpRoom, disabled: fpRooms.length >= 10, style: tapBtnStyle(false) }, '+ Add Room'),
+            el('button', { type: 'button', onClick: resetFpRooms, style: tapBtnStyle(false) }, 'Reset Plan')
+          ),
+          el('div', { className: 'ob-grid' },
+            el('div', { style: { minWidth: 0 } }, editorVisual),
+            el('div', { style: { display: 'grid', gap: 10, alignContent: 'start', minWidth: 0 } },
+              sel && el('div', { style: { padding: 12, borderRadius: 10, background: colors.surface, border: '1px solid ' + colors.border } },
+                el('h4', { style: { margin: '0 0 8px', color: colors.ink, fontSize: 14 } }, 'Selected Space: ' + sel.name),
+                el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: 10 } },
+                  el('label', { style: { display: 'block', fontSize: 12, fontWeight: 750, color: colors.ink } }, 'Width (' + sel.w.toFixed(1) + ' m)',
+                    el('input', { type: 'range', min: 1.0, max: 12.0, step: 0.1, value: sel.w, onChange: function (e) { updateFpRoom(sel.id, { w: parseFloat(e.target.value) }); }, style: { width: '100%', minHeight: 44 } })
+                  ),
+                  el('label', { style: { display: 'block', fontSize: 12, fontWeight: 750, color: colors.ink } }, 'Depth (' + sel.d.toFixed(1) + ' m)',
+                    el('input', { type: 'range', min: 1.0, max: 10.0, step: 0.1, value: sel.d, onChange: function (e) { updateFpRoom(sel.id, { d: parseFloat(e.target.value) }); }, style: { width: '100%', minHeight: 44 } })
+                  ),
+                  el('label', { style: { display: 'block', fontSize: 12, fontWeight: 750, color: colors.ink } }, 'Door Clear Width (' + sel.doorWidthIn + '")',
+                    el('input', { type: 'range', min: 26, max: 54, step: 1, value: sel.doorWidthIn, onChange: function (e) { updateFpRoom(sel.id, { doorWidthIn: parseInt(e.target.value, 10) }); }, style: { width: '100%', minHeight: 44 } })
+                  ),
+                  el('label', { style: { display: 'block', fontSize: 12, fontWeight: 750, color: colors.ink } }, 'Window Area (' + sel.windowAreaM2.toFixed(1) + ' m²)',
+                    el('input', { type: 'range', min: 0, max: 6.0, step: 0.1, value: sel.windowAreaM2, onChange: function (e) { updateFpRoom(sel.id, { windowAreaM2: parseFloat(e.target.value) }); }, style: { width: '100%', minHeight: 44 } })
+                  )
+                ),
+                el('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 } },
+                  el('button', { type: 'button', onClick: function () { updateFpRoom(sel.id, { doorWidthIn: 32 }); }, style: tapBtnStyle(sel.doorWidthIn === 32) }, '32" Narrow Door'),
+                  el('button', { type: 'button', onClick: function () { updateFpRoom(sel.id, { doorWidthIn: 36 }); }, style: tapBtnStyle(sel.doorWidthIn === 36) }, '36" ADA Door'),
+                  el('button', { type: 'button', onClick: function () { updateFpRoom(sel.id, { doorWidthIn: 42 }); }, style: tapBtnStyle(sel.doorWidthIn === 42) }, '42" Wide Egress')
+                )
+              ),
+              el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 8 } },
+                fpValidation.checks.map(function (chk) {
+                  return el('div', {
+                    key: chk.id,
+                    'data-openbim-check': chk.id,
+                    style: {
+                      padding: 10,
+                      borderRadius: 9,
+                      background: colors.surface,
+                      border: '1px solid ' + (chk.pass ? colors.teal : colors.danger)
+                    }
+                  },
+                    el('div', { style: { fontSize: 11, fontWeight: 800, color: chk.pass ? colors.teal : colors.danger } }, (chk.pass ? 'PASS · ' : 'REVISE · ') + chk.label),
+                    el('div', { style: { fontSize: 14, fontWeight: 900, color: colors.ink, marginTop: 2 } }, chk.value)
+                  );
+                })
+              ),
+              el('p', { role: 'status', style: { margin: 0, fontSize: 12, color: colors.soft, lineHeight: 1.45 } },
+                'Gross Area: ' + fpValidation.grossAreaM2.toFixed(1) + ' m² · Net Area: ' + fpValidation.netAreaM2.toFixed(1) + ' m² · Daylight: ' + fpValidation.daylightRatioPct.toFixed(1) + '%.' +
+                (fpValidation.issues.length ? ' ' + fpValidation.issues.join(' ') : ' All educational ADA & daylight checks currently pass.')
+              )
+            )
+          )
+        );
+      }
+
       return el('div', { className: 'openbim-root', style: { height: '100%', overflowY: 'auto', overflowX: 'hidden', background: colors.surface, color: colors.ink } },
         el('style', null, '.openbim-root *{box-sizing:border-box}.openbim-root .ob-shell{max-width:1180px;margin:0 auto;padding:20px}.openbim-root .ob-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(min(100%,310px),.92fr);gap:14px;align-items:start}.openbim-root button:focus-visible,.openbim-root input:focus-visible,.openbim-root textarea:focus-visible,.openbim-root select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}.openbim-root :is(button,input,select,textarea,summary){touch-action:manipulation}@keyframes obCadDashFlow{from{stroke-dashoffset:0}to{stroke-dashoffset:-22}}@keyframes obBlueprintSweep{0%,100%{transform:translateX(-88px);opacity:0}18%{opacity:.22}50%{transform:translateX(460px);opacity:.3}82%{opacity:0}}@keyframes obNodeBeacon{0%,100%{transform:scale(.85);opacity:.54}50%{transform:scale(1.48);opacity:.12}}@keyframes obGridShimmer{0%,100%{opacity:.62}50%{opacity:1}}@keyframes obGlazeShimmer{0%,100%{opacity:.26}50%{opacity:.78}}.openbim-root .ob-cad-dash{animation:obCadDashFlow 3.2s linear infinite}.openbim-root .ob-cad-dash-slow{animation:obCadDashFlow 4.6s linear infinite}.openbim-root .ob-bp-sweep{animation:obBlueprintSweep 7.2s ease-in-out infinite;pointer-events:none}.openbim-root .ob-struct-beacon{transform-box:fill-box;transform-origin:center;animation:obNodeBeacon 3.4s ease-in-out infinite;pointer-events:none}.openbim-root .ob-grid-line{animation:obGridShimmer 6.2s ease-in-out infinite;pointer-events:none}.openbim-root .ob-grid-alt{animation-delay:-3.1s}.openbim-root .ob-glaze-shimmer{animation:obGlazeShimmer 4.4s ease-in-out infinite;pointer-events:none}.theme-contrast .openbim-root .ob-bp-sweep,.theme-contrast .openbim-root .ob-struct-beacon,.theme-contrast .openbim-root .ob-glaze-shimmer{display:none!important}.theme-contrast .openbim-root .ob-cad-dash,.theme-contrast .openbim-root .ob-cad-dash-slow,.theme-contrast .openbim-root .ob-grid-line{animation:none!important}@media(max-width:820px){.openbim-root .ob-grid{grid-template-columns:1fr}.openbim-root .ob-shell{padding:14px}}@media(forced-colors:active){.openbim-root .ob-bp-sweep,.openbim-root .ob-struct-beacon,.openbim-root .ob-glaze-shimmer{display:none!important}.openbim-root .ob-cad-dash,.openbim-root .ob-cad-dash-slow,.openbim-root .ob-grid-line{animation:none!important}.openbim-root :is(button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}@media(prefers-reduced-motion:reduce){.openbim-root *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}'),
         el('section', { className: 'ob-shell', 'aria-label': __alloT('stem.openbim.workspace_aria', 'OpenBIM Companion') },
@@ -1669,6 +2377,7 @@
           state.statusMessage && el('div', { role: 'status', 'aria-live': 'polite', style: { marginBottom: 12, borderLeft: '4px solid ' + colors.teal, background: colors.chipBg, color: colors.chipInk, borderRadius: 7, padding: '9px 11px', fontSize: 12, fontWeight: 750 } }, state.statusMessage),
           briefStage,
           reviewStage,
+          renderInteractiveFloorPlanEditor(),
           renderDesignWorkbench(),
           exportStage,
           learnStage,

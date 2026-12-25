@@ -155,6 +155,9 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
 
   const workbookXml = readEntryUtf8('xl/workbook.xml');
   if (!workbookXml) throw new Error('xlsx_missing_workbook_xml');
+  const wbPrMatch = /<(?:\w+:)?workbookPr\s([^>]*?)\/?>/.exec(workbookXml);
+  const wbPrAttrs = wbPrMatch ? parseAttrs(wbPrMatch[1]) : {};
+  const isDate1904 = wbPrAttrs.date1904 === '1' || String(wbPrAttrs.date1904 || '').toLowerCase() === 'true';
 
   // Parse relationships (xl/_rels/workbook.xml.rels)
   const relsMap = new Map();
@@ -207,12 +210,18 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
 
   const BUILTIN_PCT = new Set([9, 10]);
   const BUILTIN_CURRENCY = new Set([5, 6, 7, 8, 37, 38, 39, 40, 41, 42, 43, 44]);
+  const BUILTIN_DATE = new Set([14, 15, 16, 17]);
+  const BUILTIN_TIME = new Set([18, 19, 20, 21, 45, 46, 47]);
+  const BUILTIN_DATETIME = new Set([22]);
   const detectNumFormat = (styleIdx) => {
     if (!Number.isInteger(styleIdx) || styleIdx < 0 || styleIdx >= xfNumFmtIds.length) return null;
     const nfId = xfNumFmtIds[styleIdx];
     const rawCode = customNumFmts.get(nfId) || '';
-    const code = rawCode.replace(/"[^"]*"/g, '').replace(/\\./g, '');
+    const code = rawCode.replace(/"[^"]*"/g, '').replace(/\\./g, '').replace(/\[[^\]]*\]/g, '');
     const posSection = code.split(';')[0] || '';
+    if (BUILTIN_DATETIME.has(nfId)) return { kind: 'datetime' };
+    if (BUILTIN_DATE.has(nfId)) return { kind: 'date' };
+    if (BUILTIN_TIME.has(nfId)) return { kind: 'time', includeSeconds: nfId === 19 || nfId === 21 || nfId === 45 || nfId === 47 };
     const decMatch = /\.([0#]+)/.exec(posSection);
     const decimals = decMatch ? Math.min(6, decMatch[1].length) : null;
     if (BUILTIN_PCT.has(nfId) || posSection.includes('%')) {
@@ -226,28 +235,67 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
     if (currencySym) {
       return { kind: 'currency', symbol: currencySym, decimals: decimals !== null ? decimals : (nfId === 5 || nfId === 6 || nfId === 37 || nfId === 38 ? 0 : 2) };
     }
+    // Custom Excel date/time format codes (e.g., yyyy-mm-dd, m/d/yy, mm/dd/yyyy hh:mm)
+    if (posSection && !/[#0?]/.test(posSection)) {
+      const hasDateTok = /(?:yy|dd|mm[/-]|[/-]mm|\bd{1,4}\b)/i.test(posSection);
+      const hasTimeTok = /(?:h{1,2}:m{1,2}|m{1,2}:s{1,2}|am\/pm)/i.test(posSection);
+      if (hasDateTok && hasTimeTok) return { kind: 'datetime', includeSeconds: /:s/i.test(posSection) };
+      if (hasDateTok) return { kind: 'date' };
+      if (hasTimeTok) return { kind: 'time', includeSeconds: /:s/i.test(posSection) };
+    }
     if (decimals !== null && /[0#],[0#]/.test(posSection)) {
       return { kind: 'number', decimals };
     }
     return null;
   };
 
+  const formatExcelSerialDateTime = (serial, kind, includeSeconds = false) => {
+    if (!Number.isFinite(serial) || serial < 0 || serial > 2958466) return String(serial);
+    const pad2 = (x) => String(x).padStart(2, '0');
+    if (kind === 'time') {
+      const frac = serial - Math.floor(serial);
+      const totalSec = Math.round(frac * 86400) % 86400;
+      const hh = Math.floor(totalSec / 3600);
+      const mm = Math.floor((totalSec % 3600) / 60);
+      const ss = totalSec % 60;
+      return includeSeconds ? `${pad2(hh)}:${pad2(mm)}:${pad2(ss)}` : `${pad2(hh)}:${pad2(mm)}`;
+    }
+    // Excel 1900 date system includes fictitious 1900-02-29 (serial 60), so serial >= 60 anchors on 1899-12-30 UTC.
+    const wholeDays = Math.floor(serial);
+    const fracDay = serial - wholeDays;
+    const baseMs = isDate1904
+      ? Date.UTC(1904, 0, 1)
+      : (wholeDays >= 60 ? Date.UTC(1899, 11, 30) : Date.UTC(1899, 11, 31));
+    const totalMs = baseMs + wholeDays * 86400000 + Math.round(fracDay * 86400) * 1000;
+    const dt = new Date(totalMs);
+    if (Number.isNaN(dt.getTime())) return String(serial);
+    const datePart = `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+    if (kind === 'date') return datePart;
+    const hh = pad2(dt.getUTCHours());
+    const mm = pad2(dt.getUTCMinutes());
+    const ss = pad2(dt.getUTCSeconds());
+    return includeSeconds ? `${datePart} ${hh}:${mm}:${ss}` : `${datePart} ${hh}:${mm}`;
+  };
+
   const formatNumberWithStyle = (rawVal, styleIdx) => {
     const n = Number(rawVal);
-    if (!Number.isFinite(n)) return String(rawVal);
+    if (!Number.isFinite(n)) return { text: String(rawVal), isTemporal: false };
     const fmt = detectNumFormat(styleIdx);
-    if (!fmt) return String(rawVal);
+    if (!fmt) return { text: String(rawVal), isTemporal: false };
+    if (fmt.kind === 'date' || fmt.kind === 'time' || fmt.kind === 'datetime') {
+      return { text: formatExcelSerialDateTime(n, fmt.kind, Boolean(fmt.includeSeconds)), isTemporal: true };
+    }
     if (fmt.kind === 'percent') {
-      return `${(n * 100).toFixed(fmt.decimals)}%`;
+      return { text: `${(n * 100).toFixed(fmt.decimals)}%`, isTemporal: false };
     }
     const absFormatted = Math.abs(n).toLocaleString('en-US', {
       minimumFractionDigits: fmt.decimals,
       maximumFractionDigits: fmt.decimals,
     });
     if (fmt.kind === 'currency') {
-      return n < 0 ? `-${fmt.symbol}${absFormatted}` : `${fmt.symbol}${absFormatted}`;
+      return { text: n < 0 ? `-${fmt.symbol}${absFormatted}` : `${fmt.symbol}${absFormatted}`, isTemporal: false };
     }
-    return n < 0 ? `-${absFormatted}` : absFormatted;
+    return { text: n < 0 ? `-${absFormatted}` : absFormatted, isTemporal: false };
   };
 
   // Parse sheets list
@@ -350,8 +398,9 @@ function extractXlsxWorkbookToSemanticHtml(input, opts) {
           if (vm) {
             const rawV = vm[1].trim();
             if (rawV && !Number.isNaN(Number(rawV))) {
-              value = formatNumberWithStyle(rawV, styleIdx);
-              isNumeric = true;
+              const formatted = formatNumberWithStyle(rawV, styleIdx);
+              value = formatted.text;
+              isNumeric = !formatted.isTemporal;
             } else {
               value = xmlDecode(rawV);
             }

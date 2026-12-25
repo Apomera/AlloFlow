@@ -5203,6 +5203,680 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
     );
   }
 
+  // ── Pure FBA Conditional Probability & Single-Case Design PND Engine (Wave 11) ──
+  var SBT_FBA_FUNCTIONS = [
+    { code: 'ATT', label: 'Attention', color: '#60a5fa' },
+    { code: 'ESC', label: 'Escape', color: '#f87171' },
+    { code: 'TAN', label: 'Tangible', color: '#f59e0b' },
+    { code: 'AUT', label: 'Sensory / Automatic', color: '#a78bfa' }
+  ];
+
+  var SBT_FBA_CANVAS_PRESETS = [
+    {
+      id: 'escape_strong',
+      label: 'Escape-Maintained (Break Card)',
+      counts: { ATT: { occurrences: 3, opportunities: 12 }, ESC: { occurrences: 11, opportunities: 14 }, TAN: { occurrences: 2, opportunities: 10 }, AUT: { occurrences: 1, opportunities: 10 } },
+      baselineRates: [7, 8, 6, 9, 7],
+      interventionRates: [4, 3, 2, 2, 1, 1]
+    },
+    {
+      id: 'attention_cico',
+      label: 'Attention-Maintained (CICO)',
+      counts: { ATT: { occurrences: 10, opportunities: 12 }, ESC: { occurrences: 2, opportunities: 11 }, TAN: { occurrences: 3, opportunities: 10 }, AUT: { occurrences: 1, opportunities: 9 } },
+      baselineRates: [9, 11, 8, 10, 9],
+      interventionRates: [7, 5, 4, 3, 3, 2]
+    },
+    {
+      id: 'tangible_fct',
+      label: 'Tangible-Maintained (FCT)',
+      counts: { ATT: { occurrences: 2, opportunities: 10 }, ESC: { occurrences: 2, opportunities: 10 }, TAN: { occurrences: 9, opportunities: 11 }, AUT: { occurrences: 1, opportunities: 10 } },
+      baselineRates: [6, 7, 5, 8, 6],
+      interventionRates: [4, 3, 2, 1, 1, 1]
+    },
+    {
+      id: 'sensory_auto',
+      label: 'Sensory / Automatic (Accommodation)',
+      counts: { ATT: { occurrences: 2, opportunities: 10 }, ESC: { occurrences: 3, opportunities: 10 }, TAN: { occurrences: 2, opportunities: 10 }, AUT: { occurrences: 11, opportunities: 13 } },
+      baselineRates: [8, 9, 8, 7, 9],
+      interventionRates: [6, 5, 5, 4, 4, 3]
+    }
+  ];
+
+  function _sbtNormalizeFnCode(raw) {
+    var s = String(raw || '').trim().toUpperCase();
+    if (s === 'ATT' || s.indexOf('ATTEN') === 0) return 'ATT';
+    if (s === 'ESC' || s.indexOf('ESCAP') === 0 || s.indexOf('AVOID') === 0) return 'ESC';
+    if (s === 'TAN' || s.indexOf('TANG') === 0 || s.indexOf('ITEM') === 0) return 'TAN';
+    if (s === 'AUT' || s.indexOf('SENS') === 0 || s.indexOf('AUTO') === 0) return 'AUT';
+    return null;
+  }
+
+  function _sbtOlsSlope(values) {
+    var n = values.length;
+    if (n < 2) return 0;
+    var sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+    for (var i = 0; i < n; i++) {
+      sumX += i;
+      sumY += values[i];
+      sumXY += i * values[i];
+      sumXX += i * i;
+    }
+    var denom = n * sumXX - sumX * sumX;
+    return denom === 0 ? 0 : (n * sumXY - sumX * sumY) / denom;
+  }
+
+  function analyzeFbaFunctionProfile(opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var tallies = {
+      ATT: { occurrences: 0, opportunities: 0 },
+      ESC: { occurrences: 0, opportunities: 0 },
+      TAN: { occurrences: 0, opportunities: 0 },
+      AUT: { occurrences: 0, opportunities: 0 }
+    };
+
+    var obs = o.observations;
+    var hasObs = false;
+    if (Array.isArray(obs) && obs.length > 0) {
+      for (var i = 0; i < obs.length; i++) {
+        var row = obs[i];
+        if (!row || typeof row !== 'object') continue;
+        var code = _sbtNormalizeFnCode(row.function || row.fn || row.condition || row.code);
+        if (!code) continue;
+        hasObs = true;
+        if (row.opportunities != null && isFinite(Number(row.opportunities))) {
+          var opp = Math.max(0, Math.round(Number(row.opportunities)));
+          var occ = Math.max(0, Math.min(opp, Math.round(Number(row.occurrences != null ? row.occurrences : 0) || 0)));
+          tallies[code].opportunities += opp;
+          tallies[code].occurrences += occ;
+        } else {
+          var hit = !!(row.behaviorOccurred || row.occurred || row.hit || row.behavior === true);
+          tallies[code].opportunities += 1;
+          if (hit) tallies[code].occurrences += 1;
+        }
+      }
+    } else if (obs && typeof obs === 'object' && !Array.isArray(obs)) {
+      var keys = Object.keys(obs);
+      for (var ki = 0; ki < keys.length; ki++) {
+        var c2 = _sbtNormalizeFnCode(keys[ki]);
+        if (!c2) continue;
+        var rec = obs[keys[ki]];
+        if (rec && typeof rec === 'object') {
+          var opp2 = Math.max(0, Math.round(Number(rec.opportunities) || 0));
+          var occ2 = Math.max(0, Math.min(opp2, Math.round(Number(rec.occurrences) || 0)));
+          tallies[c2].opportunities += opp2;
+          tallies[c2].occurrences += occ2;
+          hasObs = true;
+        }
+      }
+    }
+
+    if (!hasObs) {
+      var defCounts = SBT_FBA_CANVAS_PRESETS[0].counts;
+      SBT_FBA_FUNCTIONS.forEach(function (f) {
+        tallies[f.code].occurrences = defCounts[f.code].occurrences;
+        tallies[f.code].opportunities = defCounts[f.code].opportunities;
+      });
+    }
+
+    var totalOpp = 0;
+    var totalOcc = 0;
+    SBT_FBA_FUNCTIONS.forEach(function (f) {
+      totalOpp += tallies[f.code].opportunities;
+      totalOcc += tallies[f.code].occurrences;
+    });
+    var overallBaseRate = totalOpp > 0 ? totalOcc / totalOpp : 0;
+
+    var byCode = {};
+    var functions = SBT_FBA_FUNCTIONS.map(function (f) {
+      var tRec = tallies[f.code];
+      var prob = tRec.opportunities > 0 ? (tRec.occurrences / tRec.opportunities) : 0;
+      var entry = {
+        code: f.code,
+        label: f.label,
+        color: f.color,
+        occurrences: tRec.occurrences,
+        opportunities: tRec.opportunities,
+        probability: Number(prob.toFixed(6)),
+        probabilityPct: Number((prob * 100).toFixed(2)),
+        lift: Number((prob - overallBaseRate).toFixed(6))
+      };
+      byCode[f.code] = entry;
+      return entry;
+    });
+
+    var ranked = functions.slice().sort(function (a, b) { return b.probability - a.probability; });
+    var primary = ranked[0];
+    var secondary = ranked[1];
+    var diffMargin = Number((primary.probability - secondary.probability).toFixed(6));
+    var isDifferentiated = diffMargin >= 0.15 && primary.probability >= 0.4;
+
+    // Single-Case Design (A-B) PND & Trend Reduction
+    var cleanRates = function (arr, fallback) {
+      if (!Array.isArray(arr)) return fallback.slice();
+      var out = [];
+      for (var ri = 0; ri < arr.length; ri++) {
+        var v = Number(arr[ri]);
+        if (isFinite(v) && v >= 0) out.push(v);
+      }
+      return out.length ? out : fallback.slice();
+    };
+    var baseRates = cleanRates(o.baselineRates, SBT_FBA_CANVAS_PRESETS[0].baselineRates);
+    var intRates = cleanRates(o.interventionRates, SBT_FBA_CANVAS_PRESETS[0].interventionRates);
+    var direction = (String(o.direction || 'decrease').toLowerCase() === 'increase') ? 'increase' : 'decrease';
+
+    var baseMean = baseRates.reduce(function (a, b) { return a + b; }, 0) / baseRates.length;
+    var intMean = intRates.reduce(function (a, b) { return a + b; }, 0) / intRates.length;
+    var baseMin = Math.min.apply(null, baseRates);
+    var baseMax = Math.max.apply(null, baseRates);
+    var intMin = Math.min.apply(null, intRates);
+    var intMax = Math.max.apply(null, intRates);
+
+    var nonOverlappingCount = 0;
+    for (var ii = 0; ii < intRates.length; ii++) {
+      if (direction === 'decrease') {
+        if (intRates[ii] < baseMin) nonOverlappingCount += 1;
+      } else {
+        if (intRates[ii] > baseMax) nonOverlappingCount += 1;
+      }
+    }
+    var pndPct = (nonOverlappingCount / intRates.length) * 100;
+    var pndCategory = pndPct >= 90 ? 'Highly effective' : (pndPct >= 70 ? 'Effective' : (pndPct >= 50 ? 'Questionable' : 'Ineffective'));
+    var meanReduction = baseMean - intMean;
+    var percentReduction = baseMean > 0 ? ((baseMean - intMean) / baseMean) * 100 : 0;
+
+    return {
+      functions: functions,
+      byCode: byCode,
+      totalOccurrences: totalOcc,
+      totalOpportunities: totalOpp,
+      overallBaseRate: Number(overallBaseRate.toFixed(6)),
+      primaryFunction: {
+        code: primary.code,
+        label: primary.label,
+        probability: primary.probability,
+        probabilityPct: primary.probabilityPct
+      },
+      secondaryFunction: {
+        code: secondary.code,
+        label: secondary.label,
+        probability: secondary.probability,
+        probabilityPct: secondary.probabilityPct
+      },
+      differentiationMargin: diffMargin,
+      isDifferentiated: isDifferentiated,
+      singleCase: {
+        direction: direction,
+        baselineRates: baseRates,
+        interventionRates: intRates,
+        baselineMean: Number(baseMean.toFixed(4)),
+        baselineMin: baseMin,
+        baselineMax: baseMax,
+        interventionMean: Number(intMean.toFixed(4)),
+        interventionMin: intMin,
+        interventionMax: intMax,
+        nonOverlappingCount: nonOverlappingCount,
+        totalInterventionSessions: intRates.length,
+        pndPct: Number(pndPct.toFixed(2)),
+        pndCategory: pndCategory,
+        meanReduction: Number(meanReduction.toFixed(4)),
+        percentReduction: Number(percentReduction.toFixed(2)),
+        baselineSlope: Number(_sbtOlsSlope(baseRates).toFixed(4)),
+        interventionSlope: Number(_sbtOlsSlope(intRates).toFixed(4))
+      }
+    };
+  }
+
+  function _sbtCheckReducedMotion(propFlag) {
+    if (propFlag === true) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.hidden === true) return true;
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq && mq.matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function SchoolBehaviorFbaCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var ce = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'sbtfba';
+
+    var themeName = (props && (props.isContrast || props.theme === 'contrast'))
+      ? 'contrast'
+      : (((props && props.isDark) === false || (props && props.theme === 'light')) ? 'light' : 'dark');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var reduceMotion = _sbtCheckReducedMotion(props && props.reduceMotion);
+    var announce = (props && typeof props.announceToSR === 'function') ? props.announceToSR : null;
+
+    var stPreset = useState('escape_strong'), activePresetId = stPreset[0], setActivePresetId = stPreset[1];
+    var stView = useState('dual'), chartView = stView[0], setChartView = stView[1];
+    var stFidelity = useState(1.0), fidelityScale = stFidelity[0], setFidelityScale = stFidelity[1];
+    var stPrimBoost = useState(0), primaryBoost = stPrimBoost[0], setPrimaryBoost = stPrimBoost[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonify = useState(false), sonifying = stSonify[0], setSonifying = stSonify[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var preset = SBT_FBA_CANVAS_PRESETS[0];
+    for (var pi = 0; pi < SBT_FBA_CANVAS_PRESETS.length; pi++) {
+      if (SBT_FBA_CANVAS_PRESETS[pi].id === activePresetId) { preset = SBT_FBA_CANVAS_PRESETS[pi]; break; }
+    }
+
+    // Apply interactive fidelity slider to intervention rates and primaryBoost to leading function count
+    var modCounts = {
+      ATT: { occurrences: preset.counts.ATT.occurrences, opportunities: preset.counts.ATT.opportunities },
+      ESC: { occurrences: preset.counts.ESC.occurrences, opportunities: preset.counts.ESC.opportunities },
+      TAN: { occurrences: preset.counts.TAN.occurrences, opportunities: preset.counts.TAN.opportunities },
+      AUT: { occurrences: preset.counts.AUT.occurrences, opportunities: preset.counts.AUT.opportunities }
+    };
+    var leadCode = activePresetId === 'attention_cico' ? 'ATT' : (activePresetId === 'tangible_fct' ? 'TAN' : (activePresetId === 'sensory_auto' ? 'AUT' : 'ESC'));
+    modCounts[leadCode].occurrences = Math.max(0, Math.min(modCounts[leadCode].opportunities, modCounts[leadCode].occurrences + primaryBoost));
+
+    var baseMeanRef = preset.baselineRates.reduce(function (a, b) { return a + b; }, 0) / preset.baselineRates.length;
+    var modIntRates = preset.interventionRates.map(function (r) {
+      // Fidelity 1.0 uses preset intervention rate; lower fidelity moves rates back toward baseline
+      return Number((r + (baseMeanRef - r) * (1 - fidelityScale)).toFixed(2));
+    });
+
+    var analysis = analyzeFbaFunctionProfile({
+      observations: modCounts,
+      baselineRates: preset.baselineRates,
+      interventionRates: modIntRates
+    });
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function curveSamples() {
+      if (chartView === 'fba') {
+        return analysis.functions.map(function (fn, idx) {
+          return { x: idx + 1, y: fn.probabilityPct };
+        });
+      }
+      var combined = analysis.singleCase.baselineRates.concat(analysis.singleCase.interventionRates);
+      return combined.map(function (val, idx) {
+        return { x: idx + 1, y: val };
+      });
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var samples = curveSamples();
+      var name = chartView === 'fba'
+        ? 'FBA conditional probabilities P(behavior | function) across ATT, ESC, TAN, AUT'
+        : 'Single-case baseline to intervention behavior rates with PND = ' + analysis.singleCase.pndPct.toFixed(0) + '%';
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: name });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = 'Primary hypothesized function: ' + analysis.primaryFunction.label + ' (' + analysis.primaryFunction.code + ') at P = ' +
+          analysis.primaryFunction.probabilityPct.toFixed(1) + '%. Baseline mean ' + analysis.singleCase.baselineMean.toFixed(1) +
+          ' → intervention mean ' + analysis.singleCase.interventionMean.toFixed(1) + ' (' + analysis.singleCase.percentReduction.toFixed(1) +
+          '% reduction, PND = ' + analysis.singleCase.pndPct.toFixed(1) + '%, ' + analysis.singleCase.pndCategory + ').';
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification is unavailable in this environment.');
+        return;
+      }
+      var key = 'sbt-fba-pnd-chart';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(curveSamples(), { duration: 2.2 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(860, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, cssWidth);
+      var cssH = 270;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' ||
+          typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : ((astPal && astPal.canvas) || '#ffffff'));
+      var plotBg = isContrast ? '#000000' : (isDark ? '#162235' : '#f8fafc');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+      var baseCol = isContrast ? '#ffffff' : '#f59e0b';
+      var intCol = isContrast ? '#00ff00' : '#2dd4bf';
+      var floorCol = isContrast ? '#00ffff' : '#f87171';
+
+      if (typeof ctx2.save === 'function') ctx2.save();
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padT = 30, padB = 38;
+      var isDual = chartView === 'dual' && cssW >= 460;
+
+      function drawFbaBars(x0, wBox) {
+        var hBox = cssH - padT - padB;
+        ctx2.fillStyle = plotBg;
+        ctx2.fillRect(x0, padT, wBox, hBox);
+        ctx2.strokeStyle = borderCol;
+        ctx2.lineWidth = 1.1;
+        if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(x0, padT, wBox, hBox);
+
+        var funcs = analysis.functions;
+        var slotW = wBox / funcs.length;
+        for (var i = 0; i < funcs.length; i++) {
+          var fn = funcs[i];
+          var barW = Math.max(16, slotW * 0.56);
+          var bx = x0 + i * slotW + (slotW - barW) / 2;
+          var bh = (fn.probability) * (hBox - 22);
+          var by = padT + hBox - bh;
+          var isLead = fn.code === analysis.primaryFunction.code;
+          ctx2.fillStyle = isContrast ? (isLead ? '#00ff00' : '#ffff00') : fn.color;
+          ctx2.fillRect(bx, by, barW, bh);
+          if (isLead && typeof ctx2.strokeRect === 'function') {
+            ctx2.strokeStyle = isContrast ? '#ffffff' : '#fef08a';
+            ctx2.lineWidth = 2;
+            ctx2.strokeRect(bx, by, barW, bh);
+          }
+          if (typeof ctx2.fillText === 'function') {
+            ctx2.fillStyle = ink;
+            ctx2.font = 'bold 10px sans-serif';
+            ctx2.textAlign = 'center';
+            ctx2.fillText(Math.round(fn.probabilityPct) + '%', bx + barW / 2, Math.max(padT + 11, by - 4));
+            ctx2.fillStyle = muted;
+            ctx2.fillText(fn.code, bx + barW / 2, padT + hBox + 14);
+          }
+        }
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 11px sans-serif';
+          ctx2.textAlign = 'left';
+          ctx2.fillText('P(Behavior | Function)', x0, 18);
+          ctx2.fillStyle = muted;
+          ctx2.font = '10px sans-serif';
+          ctx2.textAlign = 'center';
+          ctx2.fillText('Primary: ' + analysis.primaryFunction.code + ' (' + analysis.primaryFunction.probabilityPct.toFixed(0) + '%)', x0 + wBox / 2, padT + hBox + 28);
+        }
+      }
+
+      function drawPndSeries(x0, wBox) {
+        var hBox = cssH - padT - padB;
+        ctx2.fillStyle = plotBg;
+        ctx2.fillRect(x0, padT, wBox, hBox);
+        ctx2.strokeStyle = borderCol;
+        ctx2.lineWidth = 1.1;
+        if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(x0, padT, wBox, hBox);
+
+        var sc = analysis.singleCase;
+        var allPts = sc.baselineRates.concat(sc.interventionRates);
+        var maxY = Math.max(10, Math.ceil(Math.max.apply(null, allPts) * 1.15));
+        var nTotal = allPts.length;
+        var sx = function (idx) { return x0 + 18 + (idx / Math.max(1, nTotal - 1)) * Math.max(40, wBox - 36); };
+        var sy = function (val) { return padT + hBox - 6 - (val / maxY) * (hBox - 18); };
+
+        // Phase change line between A (baseline) and B (intervention)
+        var phaseX = (sx(sc.baselineRates.length - 1) + sx(sc.baselineRates.length)) / 2;
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
+        ctx2.strokeStyle = muted;
+        ctx2.lineWidth = 1.5;
+        ctx2.beginPath(); ctx2.moveTo(phaseX, padT); ctx2.lineTo(phaseX, padT + hBox); ctx2.stroke();
+
+        // Baseline floor threshold (min baseline rate) for PND non-overlap
+        var floorY = sy(sc.baselineMin);
+        ctx2.strokeStyle = floorCol;
+        ctx2.lineWidth = 1.4;
+        ctx2.beginPath(); ctx2.moveTo(x0 + 4, floorY); ctx2.lineTo(x0 + wBox - 4, floorY); ctx2.stroke();
+        if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+        // Baseline polyline + markers
+        ctx2.strokeStyle = baseCol;
+        ctx2.lineWidth = 2.2;
+        ctx2.beginPath();
+        for (var bi = 0; bi < sc.baselineRates.length; bi++) {
+          var bx = sx(bi), by = sy(sc.baselineRates[bi]);
+          if (bi === 0) ctx2.moveTo(bx, by); else ctx2.lineTo(bx, by);
+        }
+        ctx2.stroke();
+        for (var bi2 = 0; bi2 < sc.baselineRates.length; bi2++) {
+          ctx2.fillStyle = baseCol;
+          ctx2.beginPath(); ctx2.arc(sx(bi2), sy(sc.baselineRates[bi2]), 4.2, 0, Math.PI * 2); ctx2.fill();
+        }
+
+        // Intervention polyline + markers (non-overlapping points highlighted)
+        ctx2.strokeStyle = intCol;
+        ctx2.lineWidth = 2.4;
+        ctx2.beginPath();
+        for (var ii = 0; ii < sc.interventionRates.length; ii++) {
+          var ix = sx(sc.baselineRates.length + ii), iy = sy(sc.interventionRates[ii]);
+          if (ii === 0) ctx2.moveTo(ix, iy); else ctx2.lineTo(ix, iy);
+        }
+        ctx2.stroke();
+        for (var ii2 = 0; ii2 < sc.interventionRates.length; ii2++) {
+          var rateVal = sc.interventionRates[ii2];
+          var isNonOverlap = rateVal < sc.baselineMin;
+          ctx2.fillStyle = isNonOverlap ? intCol : floorCol;
+          ctx2.beginPath(); ctx2.arc(sx(sc.baselineRates.length + ii2), sy(rateVal), isNonOverlap ? 5.0 : 4.2, 0, Math.PI * 2); ctx2.fill();
+        }
+
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 11px sans-serif';
+          ctx2.textAlign = 'left';
+          ctx2.fillText('A\u2013B Single-Case PND: ' + sc.pndPct.toFixed(0) + '% (' + sc.pndCategory + ')', x0, 18);
+          ctx2.fillStyle = muted;
+          ctx2.font = '10px sans-serif';
+          ctx2.textAlign = 'center';
+          ctx2.fillText('Baseline (A) \u2192 Intervention (B) · Floor = ' + sc.baselineMin, x0 + wBox / 2, padT + hBox + 26);
+        }
+      }
+
+      if (isDual) {
+        var gap = 22;
+        var leftW = Math.floor((cssW - 36 - gap) * 0.44);
+        var rightW = cssW - 36 - gap - leftW;
+        drawFbaBars(18, leftW);
+        drawPndSeries(18 + leftW + gap, rightW);
+      } else if (chartView === 'fba') {
+        drawFbaBars(24, cssW - 48);
+      } else {
+        drawPndSeries(24, cssW - 48);
+      }
+      if (typeof ctx2.restore === 'function') ctx2.restore();
+    }, [cssWidth, activePresetId, chartView, fidelityScale, primaryBoost, themeName, reduceMotion]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#101d2e' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+    var inkText = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var mutedText = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: (isContrast ? '2px solid ' : '1px solid ') + (active ? (isContrast ? '#00ff00' : '#14b8a6') : cardBorder),
+        background: active ? (isContrast ? '#00ff00' : '#0f766e') : (isContrast ? '#000000' : (isDark ? '#0b1120' : '#f1f5f9')),
+        color: active ? (isContrast ? '#000000' : '#ffffff') : inkText
+      };
+    };
+
+    return ce('section', {
+      ref: wrapRef,
+      'data-sbt-fba-pnd-lab': 'true',
+      'aria-labelledby': uid + '-heading',
+      style: { padding: 14, borderRadius: 12, background: cardBg, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, marginTop: 12, marginBottom: 14, color: inkText }
+    },
+      ce('h3', { id: uid + '-heading', style: { margin: '0 0 6px', fontSize: 15, color: inkText } },
+        'FBA Conditional-Probability & Single-Case PND Analyzer'),
+      ce('p', { id: uid + '-caption', style: { margin: '0 0 10px', fontSize: 12, color: mutedText, lineHeight: 1.5 } },
+        'Quantifies P(behavior | function) across Attention (ATT), Escape (ESC), Tangible (TAN), and Sensory/Automatic (AUT) \u2192 pairs the primary hypothesized function with Baseline vs. Intervention Percentage of Non-Overlapping Data (PND).'),
+      ce('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        SBT_FBA_CANVAS_PRESETS.map(function (pr) {
+          return ce('button', {
+            key: pr.id,
+            type: 'button',
+            'data-sbt-fba-preset': pr.id,
+            'aria-pressed': activePresetId === pr.id ? 'true' : 'false',
+            onClick: function () { setActivePresetId(pr.id); setPrimaryBoost(0); setFidelityScale(1.0); },
+            style: btnStyle(activePresetId === pr.id)
+          }, pr.label);
+        })
+      ),
+      ce('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        ce('button', {
+          type: 'button',
+          'data-sbt-fba-view': 'dual',
+          'aria-pressed': chartView === 'dual' ? 'true' : 'false',
+          onClick: function () { setChartView('dual'); },
+          style: btnStyle(chartView === 'dual')
+        }, 'Dual FBA + PND'),
+        ce('button', {
+          type: 'button',
+          'data-sbt-fba-view': 'fba',
+          'aria-pressed': chartView === 'fba' ? 'true' : 'false',
+          onClick: function () { setChartView('fba'); },
+          style: btnStyle(chartView === 'fba')
+        }, 'FBA Conditional Bars'),
+        ce('button', {
+          type: 'button',
+          'data-sbt-fba-view': 'pnd',
+          'aria-pressed': chartView === 'pnd' ? 'true' : 'false',
+          onClick: function () { setChartView('pnd'); },
+          style: btnStyle(chartView === 'pnd')
+        }, 'Baseline \u2192 Intervention PND'),
+        ce('button', {
+          type: 'button',
+          'data-sbt-fba-describe': 'true',
+          onClick: handleDescribe,
+          style: btnStyle(false)
+        }, 'Describe Chart'),
+        ce('button', {
+          type: 'button',
+          'data-sbt-fba-sonify': 'true',
+          onClick: handleSonify,
+          style: btnStyle(sonifying)
+        }, sonifying ? 'Stop Audio' : 'Sonify Trend')
+      ),
+      ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginBottom: 10 } },
+        ce('div', null,
+          ce('label', { htmlFor: uid + '-fidelity', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+            'BIP Implementation Fidelity: ' + Math.round(fidelityScale * 100) + '% (PND ' + analysis.singleCase.pndPct.toFixed(0) + '%)'),
+          ce('input', {
+            id: uid + '-fidelity',
+            type: 'range',
+            min: 0.2,
+            max: 1.0,
+            step: 0.05,
+            value: fidelityScale,
+            onChange: function (e) { setFidelityScale(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        ce('div', null,
+          ce('label', { htmlFor: uid + '-boost', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText, marginBottom: 4 } },
+            'Primary Function Signal Shift (' + leadCode + '): ' + (primaryBoost >= 0 ? '+' : '') + primaryBoost + ' obs'),
+          ce('input', {
+            id: uid + '-boost',
+            type: 'range',
+            min: -4,
+            max: 2,
+            step: 1,
+            value: primaryBoost,
+            onChange: function (e) { setPrimaryBoost(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        )
+      ),
+      ce('canvas', {
+        ref: canvasRef,
+        'data-sbt-fba-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': uid + '-heading ' + uid + '-caption',
+        style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
+      }),
+      ce('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, fontSize: 12 } },
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, 'Primary Function: '), analysis.primaryFunction.label + ' (' + analysis.primaryFunction.probabilityPct.toFixed(1) + '%)'),
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, 'Single-Case PND: '), analysis.singleCase.pndPct.toFixed(1) + '% (' + analysis.singleCase.pndCategory + ')'),
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, 'Mean Reduction: '), analysis.singleCase.baselineMean.toFixed(1) + ' \u2192 ' + analysis.singleCase.interventionMean.toFixed(1) + ' (' + analysis.singleCase.percentReduction.toFixed(1) + '%)'),
+        ce('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          ce('strong', null, 'Differentiation: '), analysis.isDifferentiated ? 'Clear (+' + (analysis.differentiationMargin * 100).toFixed(0) + ' pts)' : 'Mixed / low margin')
+      ),
+      descText ? ce('p', {
+        role: 'status',
+        'data-sbt-fba-description': 'true',
+        style: { margin: '8px 0 0', fontSize: 12, color: mutedText, lineHeight: 1.45 }
+      }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloSchoolBehaviorPure = Object.assign(window.__alloSchoolBehaviorPure || {}, {
+      SBT_FBA_FUNCTIONS: SBT_FBA_FUNCTIONS,
+      SBT_FBA_CANVAS_PRESETS: SBT_FBA_CANVAS_PRESETS,
+      analyzeFbaFunctionProfile: analyzeFbaFunctionProfile,
+      SchoolBehaviorFbaCanvas: SchoolBehaviorFbaCanvas
+    });
+  } catch (_) {}
+
   var SBT_ESC_STUDY_CFG = {
     attr: 'data-sbt-escalation-3d', rot: { x: 18, y: -18 }, fov: 33, fitSlack: 1.2,
     lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
@@ -5269,6 +5943,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
     desc: 'Applied K-12 behavior practice — what school psychs and educators actually do with operant-conditioning science. PBIS three-tier framework, replacement behaviors mapped to FBA functions, setting events (the slow triggers most BIPs miss), Geoff Colvin\'s seven-phase Acting-Out Cycle for crisis de-escalation, and Restraint & Seclusion ethics anchored in Maine Chapter 33. Sister tool to BehaviorLab (which teaches the science) and Disability Voices in SEL Hub (which centers the people the field has been done to).',
     color: 'teal',
     category: 'science',
+    themeMode: 'native',
     _engine: SCHOOL_BEHAVIOR_ENGINE,
     questHooks: [
       { id: 'open_pbis', label: 'Open the PBIS three-tier framework', icon: '🏫', check: function(d) { return !!(d && d.sbtViewedPbis); }, progress: function(d) { return (d && d.sbtViewedPbis) ? 'opened' : 'not yet'; } }
@@ -6181,6 +6856,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('schoolBehavior
             isDark: isDark,
             reduceMotion: reduceMotion,
             t: t
+          }),
+          h(SchoolBehaviorFbaCanvas, {
+            React: React,
+            isDark: isDark,
+            isContrast: hcMode,
+            theme: hcMode ? 'contrast' : (isDark ? 'dark' : 'light'),
+            reduceMotion: reduceMotion
           }),
           h(OfflineBehaviorCoach, {
             React: React,

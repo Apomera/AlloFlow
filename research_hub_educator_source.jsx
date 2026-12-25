@@ -440,15 +440,15 @@ function _alloE2T(key, fallback, params) {
                   minWidth: '160px', maxWidth: '240px',
                 }}>
                   <div style={{ fontSize: '12px', color: '#7c3aed', fontWeight: 800 }}>
-                    v{edScalar(s.v) || (i + 1)}{hasLoopOrigin && <React.Fragment><span aria-hidden="true" style={{ marginLeft: '4px' }}>{'\u{1F501}'}</span><span className="rhe-sr-only"> ({_alloE2T("research_hub_ed.ui.from_loop_back", "created after loop-back")})</span></React.Fragment>}
-                    <span style={{ color: '#475569', fontWeight: 400, marginLeft: '6px' }}>· {fmtTime(s.ts)}</span>
+                    v{edScalar(s.v) || (i + 1)}{hasLoopOrigin && <React.Fragment><span aria-hidden="true" style={{ marginInlineStart: '4px' }}>{'\u{1F501}'}</span><span className="rhe-sr-only"> ({_alloE2T("research_hub_ed.ui.from_loop_back", "created after loop-back")})</span></React.Fragment>}
+                    <span style={{ color: '#475569', fontWeight: 400, marginInlineStart: '6px' }}>· {fmtTime(s.ts)}</span>
                   </div>
                   <div style={{ marginTop: '4px', fontSize: '12px', color: '#1e293b', lineHeight: 1.4,
                     display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                     {edScalar(s.text)}
                   </div>
                   <div style={{ marginTop: '4px', fontSize: '12px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.confidence", "confidence:")} {edScalar(s.confidence) || '?'}
-                    {confDelta && <span style={{ marginLeft: '6px', color: '#7c3aed', fontStyle: 'italic' }}>({confDelta})</span>}
+                    {confDelta && <span style={{ marginInlineStart: '6px', color: '#7c3aed', fontStyle: 'italic' }}>({confDelta})</span>}
                   </div>
                   {edScalar(s.knownUnknowns) && (
                     <div style={{ marginTop: '4px', fontSize: '12px', color: '#475569', fontStyle: 'italic' }}>{_alloE2T("research_hub_ed.ui.unknowns", "unknowns:")} {clip(s.knownUnknowns, 60)}
@@ -481,13 +481,13 @@ function _alloE2T(key, fallback, params) {
         {claims.length > 0 && (
           <div style={{ marginTop: '8px' }}>
             <strong style={{ fontSize: '12px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.final_claims", "Final claims (")}{claims.length}):</strong>
-            <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b' }}>
+            <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b' }}>
               {claims.map(function (c, i) {
                 var lbl = edScalar(c.label);
                 return (
                   <li key={c.id || i}>
                     {clip(c.text, 100)}
-                    {lbl && (<span style={{ marginLeft: '6px', color: c.staleLabel ? '#92400e' : '#166534', fontWeight: 700 }}>
+                    {lbl && (<span style={{ marginInlineStart: '6px', color: c.staleLabel ? '#92400e' : '#166534', fontWeight: 700 }}>
                       [{lbl}{c.staleLabel ? (" " + _alloE2T("research_hub_ed.ui.stale", "— STALE")) : ''}]
                     </span>)}
                   </li>
@@ -543,8 +543,8 @@ function _alloE2T(key, fallback, params) {
                   minWidth: '160px', maxWidth: '220px',
                 }}>
                   <div style={{ fontSize: '12px', color: '#b45309', fontWeight: 800 }}>
-                    v{edScalar(b.v) || (bi + 1)}{hasLoopOrigin && <React.Fragment><span aria-hidden="true" style={{ marginLeft: '4px' }}>{'\u{1F501}'}</span><span className="rhe-sr-only"> ({_alloE2T("research_hub_ed.ui.from_loop_back", "created after loop-back")})</span></React.Fragment>}
-                    <span style={{ color: '#475569', fontWeight: 400, marginLeft: '6px' }}>· {fmtTime(b.ts)}</span>
+                    v{edScalar(b.v) || (bi + 1)}{hasLoopOrigin && <React.Fragment><span aria-hidden="true" style={{ marginInlineStart: '4px' }}>{'\u{1F501}'}</span><span className="rhe-sr-only"> ({_alloE2T("research_hub_ed.ui.from_loop_back", "created after loop-back")})</span></React.Fragment>}
+                    <span style={{ color: '#475569', fontWeight: 400, marginInlineStart: '6px' }}>· {fmtTime(b.ts)}</span>
                   </div>
                   <div style={{ marginTop: '4px', fontSize: '12px', color: '#1e293b', lineHeight: 1.4,
                     display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
@@ -563,7 +563,7 @@ function _alloE2T(key, fallback, params) {
         {failureLog.length > 0 && (
           <div style={{ marginTop: '8px' }}>
             <strong style={{ fontSize: '12px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.failure_loops", "Failure loops (")}{failureLog.length}):</strong>
-            <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b' }}>
+            <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b' }}>
               {failureLog.map(function (f, i) {
                 var src = runs.filter(function (r) { return r.id && r.id === f.fromTestRunId; })[0];
                 var retest = f.retestRunId ? runs.filter(function (r) { return r.id && r.id === f.retestRunId; })[0] : null;
@@ -578,7 +578,7 @@ function _alloE2T(key, fallback, params) {
                   <li key={f.id || i}>
                     <em>{clip(f.modeText, 60)}</em>{changedVar ? (' · ' + _alloE2T("research_hub_ed.ui.changed", "changed:") + ' ' + clip(changedVar, 40)) : ''}{deltaText}
                     {pvr && (
-                      <span style={{ marginLeft: '6px',
+                      <span style={{ marginInlineStart: '6px',
                         color: pvr === 'confirmed' ? '#166534' :
                                pvr === 'refuted' ? '#991b1b' : '#92400e',
                         fontWeight: 700 }}>
@@ -596,7 +596,7 @@ function _alloE2T(key, fallback, params) {
             <summary style={{ cursor: 'pointer', fontSize: '12px', fontWeight: 800, color: '#334155', minHeight: '44px', display: 'flex', alignItems: 'center' }}>
               {_alloE2T("research_hub_ed.ui.trade_off_ledger_summary", "Trade-off ledger ({count} decision(s))", { count: tradeOffs.length })}
             </summary>
-            <ul style={{ margin: '6px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#334155', lineHeight: 1.5 }}>
+            <ul style={{ margin: '6px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#334155', lineHeight: 1.5 }}>
               {tradeOffs.slice(-6).map(function (trItem, idx) {
                 return (
                   <li key={trItem.id || idx}>
@@ -618,13 +618,13 @@ function _alloE2T(key, fallback, params) {
         {designClaims.length > 0 && (
           <div style={{ marginTop: '8px' }}>
             <strong style={{ fontSize: '12px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.final_design_claims", "Final design claims (")}{designClaims.length}):</strong>
-            <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b' }}>
+            <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b' }}>
               {designClaims.map(function (c, i) {
                 var lbl = edScalar(c.label);
                 return (
                   <li key={c.id || i}>
                     {clip(c.text, 100)}
-                    {lbl && (<span style={{ marginLeft: '6px', color: c.staleLabel ? '#92400e' : '#166534', fontWeight: 700 }}>
+                    {lbl && (<span style={{ marginInlineStart: '6px', color: c.staleLabel ? '#92400e' : '#166534', fontWeight: 700 }}>
                       [{lbl}{c.staleLabel ? (" " + _alloE2T("research_hub_ed.ui.stale", "— STALE")) : ''}]
                     </span>)}
                   </li>
@@ -746,7 +746,7 @@ function _alloE2T(key, fallback, params) {
               {qLog.some(function (q) { return edScalar(q.fromQualifier) || edScalar(q.toQualifier); }) && (
                 <details style={{ marginTop: '6px', fontSize: '12px', color: '#334155' }}>
                   <summary style={{ cursor: 'pointer', fontWeight: 700, minHeight: '44px', display: 'flex', alignItems: 'center' }}>{_alloE2T("research_hub_ed.ui.view_qualifier_shifts", "View qualifier wording shifts")}</summary>
-                  <ul style={{ margin: '4px 0 0', paddingLeft: '18px' }}>
+                  <ul style={{ margin: '4px 0 0', paddingInlineStart: '18px' }}>
                     {qLog.map(function (q, qi) {
                       return <li key={qi}>{clip(q.fromQualifier, 60) || '—'} {'→'} {clip(q.toQualifier, 60) || _alloE2T("research_hub_ed.ui.awaiting_student_revision", "(awaiting revision)")}</li>;
                     })}
@@ -762,7 +762,7 @@ function _alloE2T(key, fallback, params) {
             <summary style={{ cursor: 'pointer', fontSize: '12px', fontWeight: 800, color: '#334155', minHeight: '44px', display: 'flex', alignItems: 'center' }}>
               {_alloE2T("research_hub_ed.ui.positionality_timeline", "Standpoint & positionality shift ({count} snapshot(s))", { count: positionalitySnapshots.length })}
             </summary>
-            <ol style={{ margin: '6px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#334155', lineHeight: 1.5 }}>
+            <ol style={{ margin: '6px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#334155', lineHeight: 1.5 }}>
               {positionalitySnapshots.map(function (ps, pi) {
                 return (
                   <li key={ps.id || pi}>
@@ -795,7 +795,7 @@ function _alloE2T(key, fallback, params) {
         {compositions.length > 0 && (
           <div style={{ marginTop: '8px' }}>
             <strong style={{ fontSize: '12px', color: '#475569' }}>{_alloE2T("research_hub_ed.ui.composition_foreclosure_coda", "Composition + Foreclosure Coda:")}</strong>
-            <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b' }}>
+            <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b' }}>
               {compositions.map(function (c, i) {
                 var check = evaluateForeclosureCoda(j, c);
                 var gaps = [];
@@ -850,7 +850,7 @@ function _alloE2T(key, fallback, params) {
           <summary style={{ cursor: 'pointer', fontSize: '12px', fontWeight: 700, color: '#334155', minHeight: '44px', display: 'flex', alignItems: 'center' }}>
             {_alloE2T("research_hub_ed.ui.view_loop_back_log", "Inspect individual loop-backs ({count})", { count: loops.length })}
           </summary>
-          <ul style={{ margin: '4px 0 0', paddingLeft: '18px', fontSize: '12px', color: '#334155', lineHeight: 1.5 }}>
+          <ul style={{ margin: '4px 0 0', paddingInlineStart: '18px', fontSize: '12px', color: '#334155', lineHeight: 1.5 }}>
             {loops.slice(-10).map(function (l, i) {
               return (
                 <li key={l.id || i}>
@@ -945,7 +945,7 @@ function _alloE2T(key, fallback, params) {
         background: '#fef2f2', border: '1px solid #fecaca' }}>
         <summary className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 rounded" style={{ cursor: 'pointer', fontSize: '12px', fontWeight: 800, color: '#991b1b', minHeight: '44px', display: 'flex', alignItems: 'center' }}>
           <span aria-hidden="true">{'\u{1F6AB} '}</span>{_alloE2T("research_hub_ed.ui.what_not_to_grade_on_click", "What NOT to grade on (click to expand)")}</summary>
-        <ul style={{ margin: '8px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#7f1d1d', lineHeight: 1.6 }}>
+        <ul style={{ margin: '8px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#7f1d1d', lineHeight: 1.6 }}>
           <li>{bt(_alloE2T("research_hub_ed.ui.how_polished_is_the_op_ed", "\"How polished is the op-ed / model / design\" — all three lanes are designed so polish does not require thinking"))}</li>
           <li>{_alloE2T("research_hub_ed.ui.mark_down_loop_backs_they_are", "Mark down loop-backs — they are")} <em>{_alloE2T("research_hub_ed.ui.the", "the")}</em> {_alloE2T("research_hub_ed.ui.signal_of_real_revision", "signal of real revision")}</li>
           <li>{_alloE2T("research_hub_ed.ui.count_source_tier_downgrades_as_failure", "Count source tier downgrades as failure — downgrades = lateral reading working as intended")}</li>
@@ -1016,7 +1016,7 @@ function _alloE2T(key, fallback, params) {
       <Panel title={_alloE2T("research_hub_ed.ui.evidence_audit_title", "Argument & evidence audit")} subtitle={audit.status === 'ready' ? _alloE2T("research_hub_ed.ui.audit_ready", "no gaps detected") : (actionCount + ' ' + _alloE2T("research_hub_ed.ui.action_items", "action") + ' · ' + reviewCount + ' ' + _alloE2T("research_hub_ed.ui.review_items", "review"))}>
         <div data-educator-evidence-audit="true">
           {audit.issues.length > 0 ? (
-            <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '12px', color: '#334155', lineHeight: 1.55 }}>
+            <ul style={{ margin: 0, paddingInlineStart: '20px', fontSize: '12px', color: '#334155', lineHeight: 1.55 }}>
               {audit.issues.map(function (issue, idx) {
                 var isAct = issue.severity === 'action';
                 return (
@@ -1130,7 +1130,7 @@ function _alloE2T(key, fallback, params) {
           <p style={{ margin: 0, fontSize: '12px', color: '#475569', lineHeight: 1.5 }}>
             {_alloE2T("research_hub_ed.ui.conference_udl_tip", "UDL conference options: invite the learner to respond orally, play back a saved voice note, point to a diagram or model version, or annotate in writing.")}
           </p>
-          <ol style={{ margin: 0, paddingLeft: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.55, display: 'grid', gap: '6px' }}>
+          <ol style={{ margin: 0, paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.55, display: 'grid', gap: '6px' }}>
             {prompts.map(function (item, idx) {
               return (
                 <li key={idx}>
@@ -1162,7 +1162,7 @@ function _alloE2T(key, fallback, params) {
           <span> {_alloE2T("research_hub_ed.ui.approved_tool_artifacts", "· Approved tool artifacts:")} <strong>{artifacts.length}</strong></span>
         </div>
         {episodes.length > 0 && (
-          <ol style={{ margin: '9px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#475569' }}>
+          <ol style={{ margin: '9px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#475569' }}>
             {episodes.slice(-8).map(function (episode, ei) {
               return <li key={episode.id || ei}><strong>{methodPackLabel(episode.methodPackId)}</strong> · {fmtTime(episode.startedAt)}{edScalar(episode.questionAtStart) ? ' · “' + clip(episode.questionAtStart, 70) + '”' : ''}</li>;
             })}
@@ -1243,7 +1243,7 @@ function _alloE2T(key, fallback, params) {
                 {missingFields.length > 0 && <div style={{ marginTop: '3px', fontSize: '12px', color: '#92400e' }}><strong>{_alloE2T("research_hub_ed.ui.receipt_gaps", "Receipt gaps:")}</strong> {missingFields.join(', ')}</div>}
                 {privFindings.length > 0 && <div style={{ marginTop: '3px', fontSize: '12px', color: '#6b21a8' }}><strong>{_alloE2T("research_hub_ed.ui.privacy_controls", "Privacy controls:")}</strong> {privFindings.map(function (finding) { return edScalar(finding.code); }).filter(Boolean).join(', ')}</div>}
                 {artifact.legacyProvenance && typeof artifact.legacyProvenance === 'object' && <div style={{ marginTop: '3px', fontSize: '12px', color: '#92400e' }}><strong>{_alloE2T("research_hub_ed.ui.legacy_metadata", "Legacy metadata:")}</strong> {edScalar(artifact.legacyProvenance.reason)}{edScalar(artifact.legacyContextNote) ? (" " + _alloE2T("research_hub_ed.ui.learner_context_attached", "Learner context attached.")) : ''}</div>}
-                {healthIssues.length > 0 && <ul style={{ margin: '4px 0 0', paddingLeft: '17px', fontSize: '12px', color: '#475569' }}>{healthIssues.map(function (issue, ii) { return <li key={issue.code || ii}>{edScalar(issue.message)}</li>; })}</ul>}
+                {healthIssues.length > 0 && <ul style={{ margin: '4px 0 0', paddingInlineStart: '17px', fontSize: '12px', color: '#475569' }}>{healthIssues.map(function (issue, ii) { return <li key={issue.code || ii}>{edScalar(issue.message)}</li>; })}</ul>}
               </div>
             );
           })}

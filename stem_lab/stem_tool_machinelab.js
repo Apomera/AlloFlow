@@ -5031,6 +5031,29 @@ window.StemLab = window.StemLab || {
     return f * f;
   }
 
+  function clampMachineDpr(raw) {
+    var n = Number(raw);
+    if (!Number.isFinite(n) || n <= 0) return 1;
+    return Math.max(1, Math.min(2.5, n));
+  }
+  function syncMachineCanvasHiDpi(canvas, cssW, cssH, dprOverride) {
+    var dpr = clampMachineDpr(dprOverride != null ? dprOverride : ((typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    var w = Math.max(1, Math.round(Number(cssW) || (canvas && canvas.clientWidth) || 340));
+    var hgt = Math.max(1, Math.round(Number(cssH) || (canvas && canvas.clientHeight) || 72));
+    var bw = Math.round(w * dpr);
+    var bh = Math.round(hgt * dpr);
+    if (canvas) {
+      if (canvas.width !== bw) canvas.width = bw;
+      if (canvas.height !== bh) canvas.height = bh;
+      if (canvas.setAttribute) canvas.setAttribute('data-machinelab-dpr', String(dpr));
+      try {
+        var c2 = canvas.getContext && canvas.getContext('2d');
+        if (c2 && typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      } catch (_) {}
+    }
+    return { dpr: dpr, cssWidth: w, cssHeight: hgt, backingWidth: bw, backingHeight: bh };
+  }
+
   function makeCanvasTexture(THREE, size, paint) {
     if (typeof document === 'undefined' || !THREE || typeof THREE.CanvasTexture !== 'function') return null;
     var c;
@@ -5086,7 +5109,7 @@ window.StemLab = window.StemLab || {
     try {
       c = document.createElement('canvas');
       if (c.setAttribute) c.setAttribute('aria-hidden', 'true');
-      c.width = 256; c.height = 128;
+      syncMachineCanvasHiDpi(c, 256, 128);
       g = c.getContext('2d');
       if (!g) return null;
     } catch (e) { return null; }
@@ -8705,6 +8728,7 @@ window.StemLab = window.StemLab || {
 
     // Exposed for tests: the pure model, with no DOM or React in sight.
     _math: _machineMath,
+    _hidpi: { clampDpr: clampMachineDpr, syncCanvasHiDpi: syncMachineCanvasHiDpi },
     _benchFigure: benchFigure,
     _figAmount: figAmount,
     _resolveBand: resolveBand,
@@ -15048,6 +15072,57 @@ window.StemLab = window.StemLab || {
                   __alloT('stem.machinelab.aria_traj3', ' metres, flight time ') + fmt(s.flightTime, 1) +
                   __alloT('stem.machinelab.aria_traj4', ' seconds.')
               }, trajectoryGraph(s)),
+              h('canvas', {
+                key: 'g-hidpi',
+                'aria-hidden': 'true',
+                'data-machinelab-hidpi-canvas': 'true',
+                'data-machinelab-dpr': String(clampMachineDpr((typeof window !== 'undefined' && window.devicePixelRatio) || 1)),
+                style: { width: '100%', height: 54, display: 'block', marginTop: 6, borderRadius: 8, border: '1px solid ' + T.border },
+                ref: function (cv) {
+                  if (!cv) return;
+                  var paintStrip = function () {
+                    if (!cv.isConnected) {
+                      if (cv._mlRo) { try { cv._mlRo.disconnect(); } catch (_) {} cv._mlRo = null; }
+                      return;
+                    }
+                    var cssW = cv.clientWidth || (cv.parentElement && cv.parentElement.clientWidth) || 340;
+                    var m = syncMachineCanvasHiDpi(cv, cssW, 54);
+                    var c2 = null;
+                    try { c2 = cv.getContext && cv.getContext('2d'); } catch (_) { c2 = null; }
+                    if (!c2) return;
+                    var W = m.cssWidth, H = m.cssHeight;
+                    c2.clearRect(0, 0, W, H);
+                    c2.fillStyle = T.bg;
+                    c2.fillRect(0, 0, W, H);
+                    var pts = (cv._mlPath && cv._mlPath.length > 1) ? cv._mlPath : [];
+                    if (pts.length < 2) return;
+                    var maxX = 1, maxV = 1;
+                    for (var i = 0; i < pts.length; i++) {
+                      if (pts[i].x > maxX) maxX = pts[i].x;
+                      if ((pts[i].v || 0) > maxV) maxV = pts[i].v;
+                    }
+                    c2.strokeStyle = T.effort;
+                    c2.lineWidth = 2;
+                    c2.beginPath();
+                    for (var j = 0; j < pts.length; j++) {
+                      var px = 12 + (pts[j].x / maxX) * (W - 24);
+                      var py = (H - 12) - ((pts[j].v || 0) / maxV) * (H - 22);
+                      if (j === 0) c2.moveTo(px, py); else c2.lineTo(px, py);
+                    }
+                    c2.stroke();
+                  };
+                  cv._mlPath = s && Array.isArray(s.path) ? s.path : [];
+                  cv._mlPaint = paintStrip;
+                  paintStrip();
+                  if (!cv._mlRo && typeof ResizeObserver === 'function') {
+                    cv._mlRo = new ResizeObserver(function () {
+                      if (!cv.isConnected) { try { cv._mlRo.disconnect(); } catch (_) {} cv._mlRo = null; return; }
+                      if (typeof cv._mlPaint === 'function') cv._mlPaint();
+                    });
+                    cv._mlRo.observe(cv.parentElement || cv);
+                  }
+                }
+              }),
               ((d.showOverlay !== false) && (Array.isArray(d.shotHistory) ? d.shotHistory : []).length > 1) ? h('p', {
                 key: 'ovtxt',
                 style: { margin: '6px 0 0', fontSize: 12, color: T.dim, lineHeight: 1.5 }

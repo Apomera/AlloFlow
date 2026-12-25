@@ -24,6 +24,7 @@
 <script src="packets_class_recordings.js" defer></script>
 <script src="packets_class_reading.js" defer></script>
 <script src="packet_math_practice_builder.js" defer></script>
+<script src="packet_manipulative_builder.js" defer></script>
 <script src="packets_zip.js" defer></script>
 <script src="packets_handoff.js" defer></script>
 <script src="packets_results_reader.js" defer></script>
@@ -168,7 +169,7 @@
     <label for="today" id="today-label">Practice for this lesson</label>
     <select id="today"><option value="">Use each student’s focus</option></select>
     <fieldset id="today-multi" class="today-multi" hidden>
-      <legend class="small">Also include in the same Word Sounds packet (optional)</legend>
+      <legend class="small" id="today-multi-legend">Also include in the same Word Sounds packet (optional)</legend>
       <div id="today-multi-list" class="today-multi-list"></div>
     </fieldset>
     <p id="mix" class="small"></p>
@@ -240,6 +241,21 @@
       <textarea rows="2" id="facts" maxlength="1000" aria-describedby="facts-status" placeholder="2 + 3, 6 - 4, 3 × 5, 8 ÷ 2"></textarea>
       <p class="small material-status" id="facts-status" role="status"></p>
     </div>
+    <div id="manip-box" hidden>
+      <label for="manip-starter">Starter manipulative set (optional)</label>
+      <select id="manip-starter"></select>
+      <label for="manip-label-mode">Visual scaffold labels</label>
+      <select id="manip-label-mode">
+        <option value="auto" selected>Match student level (Guided shows labels; Standard hides until checked; Assessment keeps hidden)</option>
+        <option value="after">Hide labels until checked (All students — Recommended)</option>
+        <option value="always">Show visual labels during practice (All students)</option>
+        <option value="never">Keep labels hidden (Assessment check for all students)</option>
+      </select>
+      <label for="manip" id="manip-label">Visual math problems (one per line)</label>
+      <p class="small" id="manip-hint">Choose a starter set above or edit one problem per line.</p>
+      <textarea rows="4" id="manip" maxlength="3000" spellcheck="false" aria-describedby="manip-hint manip-status"></textarea>
+      <p class="small material-status" id="manip-status" role="status"></p>
+    </div>
     <details id="weekly-retries" hidden>
       <summary id="weekly-retry-heading">Check retry lists</summary>
       <p class="small">Open a code name to edit the list or use class materials instead. A retry list stays with its original activity.</p>
@@ -277,6 +293,7 @@
         <button type="button" class="btn" id="class-teach-script" hidden>Teacher script</button>
         <a class="btn" id="class-teach-screen" href="packets-try.html" target="_blank" rel="noopener" hidden>Teach together on screen <span class="sr-only">(opens in a new tab)</span></a>
         <a class="btn" id="class-teach-sounds" href="packets-make.html#teach=words" target="_blank" rel="noopener" hidden>Teach sounds &amp; blending <span class="sr-only">(opens in a new tab)</span></a>
+        <a class="btn" id="class-teach-math-studio" href="packets-math-studio.html" target="_blank" rel="noopener" hidden>Open Live Math Teach Studio <span class="sr-only">(opens in a new tab)</span></a>
         <button type="button" class="bare" id="class-log-toggle">Log that I taught this</button>
       </div>
       <div id="class-log-panel" class="ctf-log" hidden>
@@ -465,9 +482,18 @@
       <p class="small" id="lite-status" role="status"></p>
       <div id="lite-active-box" hidden>
         <p class="brief">Live room <strong id="lite-room-code"></strong> is open. Share this link with students (the encryption key stays in the <code>#</code> fragment and never reaches any server):</p>
+        <label for="lite-target-page">Where students open this room</label>
+        <select id="lite-target-page">
+          <option value="packets-open.html">Offline packet file (Manipulatives, Phonics, Vocab, Math Facts)</option>
+          <option value="packets-pathway.html">Guided Reading Pathway (K–12)</option>
+          <option value="packets-math-pathway.html">Guided Math Pathway (K–8 CRA)</option>
+          <option value="packets-story-trail.html">Wordwright&#39;s Cottage (Story Trail)</option>
+        </select>
         <input id="lite-student-link" type="text" readonly aria-label="Student live turn-in link">
         <div class="actions">
           <button type="button" class="btn btn-primary" id="lite-copy-link">Copy student link</button>
+          <button type="button" class="btn" id="lite-copy-class-links" hidden>Copy per-student class links</button>
+          <button type="button" class="btn" id="lite-copy-kiosk-link" hidden>Copy Chromebook Kiosk link</button>
           <button type="button" class="btn" id="lite-check-now">Check now</button>
           <button type="button" class="btn" id="lite-open-received" disabled>Open received in Add up results</button>
           <button type="button" class="bare" id="lite-download-all" disabled>Download all collected</button>

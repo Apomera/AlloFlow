@@ -353,7 +353,7 @@
     var answer = text(obj.answer != null ? obj.answer : display).replace(/\s+/g, ' ').trim().toLowerCase();
     if (!display || !answer || display.length > 24 || answer.length > 24) return null;
     var dots = Number(obj.dots);
-    var isNumericAns = /^-?\d+(?:\.\d+)?$/.test(answer) || /^-?\d+\/[1-9]\d*$/.test(answer);
+    var isNumericAns = isNumericToken(answer);
     var cat = text(obj.category).trim() || (obj.stroopInk ? 'color_stroop' : (isNumericAns ? 'number' : 'letter'));
     var out = {
       word: display,
@@ -379,20 +379,32 @@
 
   var CUSTOM_OK = (function () { try { return new RegExp("^[\\p{L}\\p{N}](?:[\\p{L}\\p{M}\\p{N}'\u2019-]*[\\p{L}\\p{M}\\p{N}])?$", 'u'); } catch (_) { return /^[A-Za-z0-9](?:[A-Za-z0-9'-]*[A-Za-z0-9])?$/; } })();
   var CUSTOM_PROMPT_OK = (function () {
-    try { return new RegExp("^[\\p{L}\\p{M}\\p{N}\\s+\\-\u2212\u2013\u00d7*/\u00f7?=()'\u2019_.,]{1,24}$", 'u'); }
-    catch (_) { return /^[A-Za-z0-9\s+\-\u2212\u2013\u00d7*/\u00f7?=()'_\.,]{1,24}$/; }
+    try { return new RegExp("^[\\p{L}\\p{M}\\p{N}\\s+\\-\u2212\u2013\u00d7*/\u00f7?=()'\u2019_.,^\u00b2\u00b3\u221a%<>\u2264\u2265:]{1,24}$", 'u'); }
+    catch (_) { return /^[A-Za-z0-9\s+\-\u2212\u2013\u00d7*/\u00f7?=()'_\.,^\u00b2\u00b3\u221a%<>\u2264\u2265:]{1,24}$/; }
   })();
   var HAS_ALNUM = (function () {
     try { return new RegExp('[\\p{L}\\p{N}]', 'u'); } catch (_) { return /[A-Za-z0-9]/; }
   })();
 
+  function hasHtmlTagPattern(s) {
+    return /<[a-z\/!?]/i.test(text(s));
+  }
+
+  function isNumericToken(tok) {
+    var s = text(tok).trim();
+    if (!s || hasHtmlTagPattern(s)) return false;
+    return /^[-−]?\d+(?:\.\d+)?%?$/.test(s)
+      || /^[-−]?\d+\/[1-9]\d*$/.test(s)
+      || /^[a-z]\s*(?:=|<=|>=|<|>|\u2264|\u2265)\s*[-−]?\d+(?:\.\d+)?(?:\/[1-9]\d*)?%?$/i.test(s);
+  }
+
   function cleanCustomAnswer(raw) {
     var s = text(raw).replace(/^\uFEFF/, '').replace(/\s+/g, ' ').trim();
     try { s = s.normalize('NFC'); } catch (_) {}
-    if (!s || s.length > 24) return '';
-    if (CUSTOM_OK.test(s) || /^-?\d+(?:\.\d+)?$/.test(s) || /^-?\d+\/[1-9]\d*$/.test(s)) return s;
+    if (!s || s.length > 24 || hasHtmlTagPattern(s)) return '';
+    if (CUSTOM_OK.test(s) || isNumericToken(s)) return s;
     var stripped = s.replace(/^["'\u201c\u201d\u2018\u2019(\[{]+|["'\u201c\u201d\u2018\u2019)\]}.,!?:;]+$/g, '');
-    if (stripped && (CUSTOM_OK.test(stripped) || /^-?\d+(?:\.\d+)?$/.test(stripped) || /^-?\d+\/[1-9]\d*$/.test(stripped))) return stripped;
+    if (stripped && !hasHtmlTagPattern(stripped) && (CUSTOM_OK.test(stripped) || isNumericToken(stripped))) return stripped;
     return '';
   }
 
@@ -401,14 +413,10 @@
     String(str || '').split(/\s+/).forEach(function (part) {
       if (!part) return;
       // Preserve numeric fractions like 1/2, 3/4, -2/5 instead of splitting on '/'.
-      if (/^-?\d+\/[1-9]\d*$/.test(part)) { out.push(part); return; }
+      if (/^[-−]?\d+\/[1-9]\d*$/.test(part)) { out.push(part); return; }
       part.split('/').forEach(function (sub) { if (sub) out.push(sub); });
     });
     return out;
-  }
-
-  function isNumericToken(tok) {
-    return /^-?\d+(?:\.\d+)?$/.test(tok) || /^-?\d+\/[1-9]\d*$/.test(tok);
   }
 
   function parseItems(input) {
@@ -444,11 +452,12 @@
       try { s = s.normalize('NFC'); } catch (_) {}
       if (!s) continue;
       if (s.indexOf('|') >= 0) {
+        if (hasHtmlTagPattern(s)) continue;
         var pipeParts = s.split('|');
         if (pipeParts.length === 2) {
           var promptPart = pipeParts[0].replace(/\s+/g, ' ').trim();
           var ansPart = cleanCustomAnswer(pipeParts[1]);
-          if (promptPart && ansPart && promptPart.length <= 24 && CUSTOM_PROMPT_OK.test(promptPart) && HAS_ALNUM.test(promptPart)) {
+          if (promptPart && ansPart && promptPart.length <= 24 && !hasHtmlTagPattern(promptPart) && CUSTOM_PROMPT_OK.test(promptPart) && HAS_ALNUM.test(promptPart)) {
             var pCat = isNumericToken(ansPart) ? 'number' : (Array.from(ansPart).length > 1 ? 'word' : 'letter');
             pushNorm(normalizeItem({ word: promptPart, answer: ansPart, category: pCat }));
             continue;
@@ -1010,9 +1019,14 @@
 
   var SYMBOL_ANSWERS = {
     soundAnswerMatches: function (given, answer) {
-      var a = String(answer == null ? '' : answer).replace(/\s+/g, ' ').trim().toLowerCase();
-      var g = String(given == null ? '' : given).replace(/\s+/g, ' ').trim().toLowerCase();
-      return g !== '' && g === a;
+      var a = String(answer == null ? '' : answer).replace(/\u2212/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+      var g = String(given == null ? '' : given).replace(/\u2212/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (!g) return false;
+      if (g === a) return true;
+      if (/[=<>≤≥]/.test(a)) {
+        return g.replace(/\s+/g, '') === a.replace(/\s+/g, '');
+      }
+      return false;
     },
   };
 

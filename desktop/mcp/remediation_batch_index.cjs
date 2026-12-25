@@ -71,9 +71,68 @@ function fmtNum(n) {
   return Number(n || 0).toLocaleString('en-US');
 }
 
+function readBoundedFileNoFollow(filePath, maxBytes = 32 * 1024 * 1024) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error('Rejected symlink, non-file, or oversized file.');
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error('Rejected non-file or oversized file.');
+    }
+    return fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function writeFileAtomic(targetPath, content) {
+  const dir = path.dirname(targetPath);
+  fs.mkdirSync(dir, { recursive: true });
+  const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content), 'utf8');
+  const stamp = `${process.pid}-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
+  const tmpPath = `${targetPath}.${stamp}.tmp`;
+  let renamed = false;
+  try {
+    const fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    try {
+      let off = 0;
+      while (off < buf.length) {
+        const n = fs.writeSync(fd, buf, off, buf.length - off);
+        if (n <= 0) throw new Error(`Short write while saving ${path.basename(targetPath)}`);
+        off += n;
+      }
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(tmpPath, targetPath);
+    renamed = true;
+  } finally {
+    if (!renamed) {
+      try { fs.unlinkSync(tmpPath); } catch (_) {}
+    }
+  }
+}
+
+function isRegularDirectoryNoFollow(dirPath) {
+  try {
+    const ls = fs.lstatSync(dirPath);
+    return !ls.isSymbolicLink() && ls.isDirectory();
+  } catch (_) {
+    return false;
+  }
+}
+
 function sha256File(filePath) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile()) {
+    throw new Error('Refusing to hash symlink or non-file: ' + path.basename(String(filePath)));
+  }
   const hash = crypto.createHash('sha256');
-  const fd = fs.openSync(filePath, 'r');
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
   try {
     const chunk = Buffer.allocUnsafe(65536);
     let bytesRead;
@@ -129,9 +188,7 @@ function inspectPdfQuick(filePath) {
   if (!filePath || !fs.existsSync(filePath)) return empty;
   let buf;
   try {
-    const st = fs.statSync(filePath);
-    if (!st.isFile() || st.size > 128 * 1024 * 1024) return empty;
-    buf = fs.readFileSync(filePath);
+    buf = readBoundedFileNoFollow(filePath, 128 * 1024 * 1024);
   } catch (_) {
     return empty;
   }
@@ -218,11 +275,7 @@ function parseWebHtmlMeta(webPath) {
   }
   let html = '';
   try {
-    const st = fs.statSync(webPath);
-    if (!st.isFile() || st.size > 32 * 1024 * 1024) {
-      return { title: '', lang: 'en', dir: 'ltr', hasRtl: false, prematureSignoff: false };
-    }
-    html = fs.readFileSync(webPath, 'utf8');
+    html = readBoundedFileNoFollow(webPath, 32 * 1024 * 1024).toString('utf8');
   } catch (_) {
     return { title: '', lang: 'en', dir: 'ltr', hasRtl: false, prematureSignoff: false };
   }
@@ -266,7 +319,12 @@ function parseReportHtml(reportPath) {
     verdictLevel: null,
   };
   if (!reportPath || !fs.existsSync(reportPath)) return empty;
-  const html = fs.readFileSync(reportPath, 'utf8');
+  let html = '';
+  try {
+    html = readBoundedFileNoFollow(reportPath, 32 * 1024 * 1024).toString('utf8');
+  } catch (_) {
+    return empty;
+  }
   const plain = decodeHtmlEntities(
     html.replace(/<script[\s\S]*?<\/script>/gi, ' ')
       .replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -407,9 +465,8 @@ function parseReportJson(jsonPath) {
   if (!jsonPath) return null;
   let r;
   try {
-    const st = fs.lstatSync(jsonPath);
-    if (st.isSymbolicLink() || !st.isFile() || st.size > 32 * 1024 * 1024) return null;
-    r = JSON.parse(fs.readFileSync(jsonPath, 'utf8').replace(/^﻿/, ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const rawJson = readBoundedFileNoFollow(jsonPath, 32 * 1024 * 1024).toString('utf8');
+    r = JSON.parse(rawJson.replace(/^﻿/, ''), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   } catch (_) {
     return null;
   }
@@ -433,6 +490,25 @@ function parseReportJson(jsonPath) {
       if (typeof item === 'string' && item.trim()) reasons.push(item.trim().slice(0, 110));
     }
     if (!list.length) reasons.push('Verdict: review required');
+  }
+  // Surface Wave C/D Stage 1 & Stage 2 Comprehensive QA blockers (e.g., broken /Lang, computed contrast, 320px Reflow, RTL dir)
+  const cqa = obj(r.comprehensiveQa);
+  const cqaS1 = obj(cqa.stage1);
+  const cqaS2 = obj(cqa.stage2);
+  const s1Fails = num(cqaS1.failCount);
+  const s2Fails = num(cqaS2.failCount);
+  if (s1Fails !== null && s1Fails > 0) {
+    reasons.push(`Stage 1 QA: ${s1Fails} failure(s)`);
+  }
+  const s2Layout = obj(obj(cqaS2.summary).layoutSummary);
+  if (s2Fails !== null && s2Fails > 0) {
+    const layoutHints = [];
+    if (num(s2Layout.computedContrastFailures) > 0) layoutHints.push(`${s2Layout.computedContrastFailures} contrast`);
+    if (num(s2Layout.reflow320pxOverflowPx) > 24) layoutHints.push(`320px reflow +${s2Layout.reflow320pxOverflowPx}px`);
+    if (num(s2Layout.brokenAnchors) > 0) layoutHints.push(`${s2Layout.brokenAnchors} broken anchor`);
+    if (num(s2Layout.duplicateIds) > 0) layoutHints.push(`${s2Layout.duplicateIds} duplicate id`);
+    if (s2Layout.rtlDirMismatch === true) layoutHints.push('missing dir="rtl"');
+    reasons.push(`Stage 2 QA: ${s2Fails} failure(s)${layoutHints.length ? ' (' + layoutHints.join(', ') + ')' : ''}`);
   }
   return {
     aiComplete: r.semanticAuditComplete === true && r.aiVerificationIncomplete !== true,
@@ -469,7 +545,7 @@ function discoverBatchUnits(dirPath, rootReal) {
 
   // Check Layout 1: nested remediated_documents/<doc_folder>
   const nestedRemDir = path.join(dirPath, 'remediated_documents');
-  const subdirBase = (fs.existsSync(nestedRemDir) && fs.statSync(nestedRemDir).isDirectory() && isInsideRoot(rootReal, nestedRemDir))
+  const subdirBase = (isRegularDirectoryNoFollow(nestedRemDir) && isInsideRoot(rootReal, nestedRemDir))
     ? nestedRemDir
     : dirPath;
 
@@ -897,9 +973,9 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
     .empty-cell { padding: 1.5rem 1rem; text-align: center; color: var(--muted); font-size: 0.95rem; }
     .table-wrap { width: 100%; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    caption { caption-side: top; text-align: left; font-weight: 700; color: var(--navy); padding: 0.45rem 0; }
+    caption { caption-side: top; text-align: start; font-weight: 700; color: var(--navy); padding: 0.45rem 0; }
     thead th {
-      text-align: left;
+      text-align: start;
       background: #f1f5f9;
       color: var(--navy);
       font-weight: 700;
@@ -911,7 +987,7 @@ function buildHubHtml({ title, subtitle, noindex, docs, totals, jsonFiles }) {
       padding: 0.75rem 0.65rem;
       border-bottom: 1px solid #e2e8f0;
       vertical-align: top;
-      text-align: left;
+      text-align: start;
     }
     tbody tr[hidden] { display: none; }
     .doc-title { font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; }
@@ -1311,7 +1387,7 @@ function buildReadmeText({ title, totals, jsonFiles }) {
 
 function buildBatchReviewIndex(options = {}) {
   const dirPath = path.resolve(String(options.dirPath || ''));
-  if (!dirPath || !fs.existsSync(dirPath) || !fs.statSync(dirPath).isDirectory()) {
+  if (!dirPath || !isRegularDirectoryNoFollow(dirPath)) {
     throw new Error('dir_path must be an existing directory: ' + dirPath);
   }
   const outputDir = options.outputDir ? path.resolve(String(options.outputDir)) : dirPath;
@@ -1375,8 +1451,10 @@ function buildBatchReviewIndex(options = {}) {
 
     let reviewCopyPremature = false;
     if (revPath && fs.existsSync(revPath)) {
-      const revHtml = fs.readFileSync(revPath, 'utf8').replace(/<script[\s\S]*?<\/script>/gi, '');
-      reviewCopyPremature = /Reviewed by a person/i.test(revHtml);
+      try {
+        const revHtml = readBoundedFileNoFollow(revPath, 32 * 1024 * 1024).toString('utf8').replace(/<script[\s\S]*?<\/script>/gi, '');
+        reviewCopyPremature = /Reviewed by a person/i.test(revHtml);
+      } catch (_) {}
     }
     const prematureSignoff = Boolean(webMeta.prematureSignoff || rep.prematureSignoff || reviewCopyPremature);
     if (prematureSignoff) prematureSignoffCount++;
@@ -1503,7 +1581,7 @@ function buildBatchReviewIndex(options = {}) {
     }
     if (st.isSymbolicLink() || !st.isFile()) return false;
     try {
-      return fs.readFileSync(filePath, 'utf8').includes(marker);
+      return readBoundedFileNoFollow(filePath, 8 * 1024 * 1024).toString('utf8').includes(marker);
     } catch (_) {
       return false;
     }
@@ -1515,14 +1593,14 @@ function buildBatchReviewIndex(options = {}) {
   if (!isOwnHtml(startHerePath)) {
     throw new Error('00_START_HERE.html already exists in ' + outputDir + ' and was not written by this tool. Pass output_dir to write the review hub somewhere else.');
   }
-  fs.writeFileSync(startHerePath, html, 'utf8');
+  writeFileAtomic(startHerePath, html);
 
   let indexPath = null;
   if (writeIndexHtml) {
     const candidate = path.join(outputDir, 'index.html');
     if (isOwnHtml(candidate)) {
       indexPath = candidate;
-      fs.writeFileSync(indexPath, html, 'utf8');
+      writeFileAtomic(indexPath, html);
     } else {
       skippedExisting.push('index.html');
     }
@@ -1533,7 +1611,7 @@ function buildBatchReviewIndex(options = {}) {
     const candidate = path.join(outputDir, 'README.txt');
     if (isOwnOutput(candidate, HUB_README_MARKER)) {
       readmePath = candidate;
-      fs.writeFileSync(readmePath, buildReadmeText({ title, totals, jsonFiles }), 'utf8');
+      writeFileAtomic(readmePath, buildReadmeText({ title, totals, jsonFiles }));
     } else {
       skippedExisting.push('README.txt');
     }

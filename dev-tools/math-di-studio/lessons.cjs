@@ -110,4 +110,5 @@ module.exports=skills.map(([id,title,strand,prior,codes,story,answer])=>{
 });
 // Reuse the same worked-example logic for the follow-up bank without changing the lesson records.
 Object.defineProperty(module.exports,'make',{value:make});
+Object.defineProperty(module.exports,'allLessons',{value:()=>[...module.exports,...require('./skill_adapter.cjs').adaptedLessons(module.exports)]});
 

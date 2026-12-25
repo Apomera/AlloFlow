@@ -11,6 +11,7 @@
 
 const ALLOWED_EXTENSIONS = new Set(['.pdf', '.docx', '.pptx', '.xlsx']);
 const MAX_PAGES_HARD_CAP = 20;
+const MAX_JSON_RESPONSE_BYTES = 10 * 1024 * 1024;
 const DEFAULT_TIMEOUT_MS = 12000;
 const REDACT_VALUE = '[REDACTED]';
 
@@ -97,6 +98,45 @@ function parseLinkHeaderNext(linkHeader) {
   return null;
 }
 
+async function readBoundedResponseText(res, maxBytes = MAX_JSON_RESPONSE_BYTES) {
+  const cl = res && res.headers && typeof res.headers.get === 'function' ? Number(res.headers.get('content-length')) : NaN;
+  if (Number.isFinite(cl) && cl > maxBytes) {
+    const err = new Error(`Upstream JSON response exceeds ${maxBytes} byte safety limit.`);
+    err.code = 'RESPONSE_TOO_LARGE';
+    throw err;
+  }
+  if (res && res.body && typeof res.body.getReader === 'function') {
+    const reader = res.body.getReader();
+    const chunks = [];
+    let total = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const buf = Buffer.from(value);
+        total += buf.length;
+        if (total > maxBytes) {
+          try { await reader.cancel(); } catch (_) {}
+          const err = new Error(`Upstream JSON response exceeded ${maxBytes} byte safety limit.`);
+          err.code = 'RESPONSE_TOO_LARGE';
+          throw err;
+        }
+        chunks.push(buf);
+      }
+    } finally {
+      try { reader.releaseLock(); } catch (_) {}
+    }
+    return Buffer.concat(chunks, total).toString('utf8');
+  }
+  const text = await res.text();
+  if (Buffer.byteLength(text, 'utf8') > maxBytes) {
+    const err = new Error(`Upstream JSON response exceeded ${maxBytes} byte safety limit.`);
+    err.code = 'RESPONSE_TOO_LARGE';
+    throw err;
+  }
+  return text;
+}
+
 async function fetchJsonSafe(fetchImpl, url, accessToken, timeoutMs) {
   const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
@@ -109,6 +149,7 @@ async function fetchJsonSafe(fetchImpl, url, accessToken, timeoutMs) {
     const res = await fetchImpl(url, {
       method: 'GET',
       redirect: 'manual',
+      credentials: 'omit',
       headers,
       signal: ctrl ? ctrl.signal : undefined,
     });
@@ -118,7 +159,7 @@ async function fetchJsonSafe(fetchImpl, url, accessToken, timeoutMs) {
       err.status = (res && res.status) || 0;
       throw err;
     }
-    const text = await res.text();
+    const text = await readBoundedResponseText(res, MAX_JSON_RESPONSE_BYTES);
     const json = JSON.parse(text, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v);
     const linkHeader = res.headers && typeof res.headers.get === 'function' ? res.headers.get('link') : null;
     return { json, linkHeader };

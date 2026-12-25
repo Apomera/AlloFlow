@@ -253,7 +253,8 @@ function _alloE2T(key, fallback, params) {
       /* prefers-contrast: more */
       + '@media (prefers-contrast:more){:root:not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]) ' + R + ' :is(.rlh-card,.rlh-tinted,.rlh-muted,button,input,select,textarea){border-width:2px!important;border-color:#0f172a!important}:root:not(.dark):not(.theme-dark):not([data-theme="dark"]):not([data-reading-theme="dark"]):not([data-reading-theme="warm"]):not([data-reading-theme="sepia"]):not([data-reading-theme="dim"]):not(.theme-contrast):not([data-theme="high-contrast"]):not([data-reading-theme="highContrast"]) ' + R + ' :is(p,li,small,label,summary,legend){color:#0f172a!important}}'
       + '@media (forced-colors:active){' + R + ' :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}' + R + ' [role="dialog"]{border:1px solid CanvasText!important}' + R + ' [role="tab"][aria-selected="true"],' + R + ' [aria-pressed="true"],' + R + ' [aria-current="step"]{forced-color-adjust:none;background:Highlight!important;color:HighlightText!important;border:2px solid Highlight!important}' + R + ' [role="progressbar"]{border:1px solid CanvasText!important}' + R + ' [role="progressbar"]>div{forced-color-adjust:none;background:Highlight!important}}'
-      + '@media (prefers-reduced-motion:reduce){' + R + ',' + R + ' *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}';
+      + '@media (prefers-reduced-motion:reduce){' + R + ',' + R + ' *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}'
+      + '@media print{' + R + ' [role="dialog"]{display:none!important}}';
     document.head.appendChild(style);
   }
 
@@ -1590,7 +1591,7 @@ function _alloE2T(key, fallback, params) {
       <div role="alert" aria-atomic="true" style={{ padding: '10px 12px', borderRadius: '10px',
         background: '#fef3c7', border: '1px solid #fbbf24',
         fontSize: '0.75rem', color: '#92400e', lineHeight: 1.5 }}>
-        <strong style={{ marginRight: '4px' }}>
+        <strong style={{ marginInlineEnd: '4px' }}>
           <span aria-hidden="true">{'\u{1F6E1}\u{FE0F} '}</span>
           {t('humanities.blocked_prefix') || 'AI helper paused:'}
         </strong>
@@ -1754,7 +1755,7 @@ function _alloE2T(key, fallback, params) {
       return (
         <div style={{ marginTop: '6px' }}>
           <strong style={{ fontSize: '0.75rem', color: '#9d174d' }}>{label}</strong>
-          <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.6 }}>
+          <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px', fontSize: '12px', color: '#1e293b', lineHeight: 1.6 }}>
             {items.map(function (q, i) { return <li key={i}>{aiScalarText(q)}</li>; })}
           </ul>
         </div>
@@ -1859,7 +1860,7 @@ function _alloE2T(key, fallback, params) {
           return (
             <div key={i} style={{ marginTop: '6px' }}>
               <strong style={{ fontSize: '0.75rem', color: '#9d174d' }}>{(t('humanities.aiq_pressure_test_via') || 'Pressure test via [{frame}]:').replace('{frame}', (chip ? chip.label : fid))}</strong>
-              <ul style={{ margin: '4px 0 0', paddingLeft: '20px', fontSize: '12px' }}>
+              <ul style={{ margin: '4px 0 0', paddingInlineStart: '20px', fontSize: '12px' }}>
                 {qs.map(function (q, j) { return <li key={j}>{aiScalarText(q)}</li>; })}
               </ul>
             </div>
@@ -1953,7 +1954,7 @@ function _alloE2T(key, fallback, params) {
           <div style={{ flex: 1, minWidth: '200px' }}>
             <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#9d174d' }}>
               {t('humanities.positionality_card_title') || 'Standpoint'}{' v' + (ps.length || 1)}
-              {pos.staleLabel && (<span style={{ marginLeft: '6px', color: '#92400e', fontWeight: 800, fontSize: '0.75rem' }}>{t('humanities.positionality_stale') || '(stale — re-version)'}</span>)}
+              {pos.staleLabel && (<span style={{ marginInlineStart: '6px', color: '#92400e', fontWeight: 800, fontSize: '0.75rem' }}>{t('humanities.positionality_stale') || '(stale — re-version)'}</span>)}
             </div>
             <div style={{ fontSize: '0.75rem', color: '#831843', marginTop: '2px', lineHeight: 1.5 }}>
               {displayText && displayText.length > 140 ? displayText.slice(0, 140) + '…' : displayText}
@@ -1961,7 +1962,7 @@ function _alloE2T(key, fallback, params) {
             {(visibility || obscuring) && (
               <div style={{ marginTop: '4px', fontSize: '0.75rem', color: '#9d174d' }}>
                 {visibility && (<span><strong>{_alloE2T("humanities.ui.see", "see:")}</strong> {visibility.length > 50 ? visibility.slice(0, 50) + '…' : visibility} </span>)}
-                {obscuring && (<span style={{ marginLeft: '6px' }}><strong>{_alloE2T("humanities.ui.miss", "miss:")}</strong> {obscuring.length > 50 ? obscuring.slice(0, 50) + '…' : obscuring}</span>)}
+                {obscuring && (<span style={{ marginInlineStart: '6px' }}><strong>{_alloE2T("humanities.ui.miss", "miss:")}</strong> {obscuring.length > 50 ? obscuring.slice(0, 50) + '…' : obscuring}</span>)}
               </div>
             )}
             {epi && (
@@ -2204,7 +2205,7 @@ function _alloE2T(key, fallback, params) {
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
               fontSize: '0.75rem', fontWeight: 700, color: '#1e293b' }}>
             <span>
-              <span aria-hidden="true" style={{ marginRight: '6px' }}>{ok ? '\u{2713}' : '\u{25CB}'}</span>
+              <span aria-hidden="true" style={{ marginInlineEnd: '6px' }}>{ok ? '\u{2713}' : '\u{25CB}'}</span>
               {label}
             </span>
             <span aria-hidden="true">{isOpen ? '\u{25B2}' : '\u{25BC}'}</span>
@@ -2789,13 +2790,13 @@ function _alloE2T(key, fallback, params) {
           <div style={{ marginTop: '10px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: '10px' }}>
             <div className="rlh-card" style={{ borderRadius: '11px', padding: '10px', background: 'rgba(255,255,255,0.84)', border: '1px solid #ffe4e6' }}>
               <div style={{ fontSize: '0.75rem', fontWeight: 900, color: '#9f1239' }}>{_alloE2T("humanities.ui.question_starters", "Question starters")}</div>
-              <ul style={{ margin: '6px 0 0', paddingLeft: '18px', fontSize: '0.75rem', lineHeight: 1.5, color: '#475569' }}>
+              <ul style={{ margin: '6px 0 0', paddingInlineStart: '18px', fontSize: '0.75rem', lineHeight: 1.5, color: '#475569' }}>
                 {methodGuide.questionStems.map(function (stem) { return <li key={stem}>{stem}</li>; })}
               </ul>
             </div>
             <div className="rlh-card" style={{ borderRadius: '11px', padding: '10px', background: 'rgba(255,255,255,0.84)', border: '1px solid #ede9fe' }}>
               <div style={{ fontSize: '0.75rem', fontWeight: 900, color: '#6d28d9' }}>{_alloE2T("humanities.ui.rigor_commitments", "Rigor commitments")}</div>
-              <ul style={{ margin: '6px 0 0', paddingLeft: '18px', fontSize: '0.75rem', lineHeight: 1.5, color: '#475569' }}>
+              <ul style={{ margin: '6px 0 0', paddingInlineStart: '18px', fontSize: '0.75rem', lineHeight: 1.5, color: '#475569' }}>
                 {methodGuide.rigorChecks.map(function (check) { return <li key={check}>{check}</li>; })}
               </ul>
             </div>
@@ -3873,7 +3874,7 @@ function _alloE2T(key, fallback, params) {
               );
             })}
             <button type="button" disabled={!hpCanSave} onClick={saveHp}
-              style={{ marginLeft: 'auto', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
+              style={{ marginInlineStart: 'auto', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                 background: hpCanSave ? '#be185d' : '#64748b', color: '#fff', border: 'none',
                 fontWeight: 700, fontSize: '0.75rem', cursor: hpCanSave ? 'pointer' : 'not-allowed' }}>{_alloE2T("humanities.ui.save_position", "Save position")}</button>
           </div>
@@ -3999,17 +4000,17 @@ function _alloE2T(key, fallback, params) {
                   <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                     <label style={{ fontSize: '0.75rem', color: '#475569', fontWeight: 700 }}>{_alloE2T("humanities.ui.answers_framing", "Answers framing:")}<select value={l.answersFramingId || ''}
                         onChange={function (e) { updateLink(l.id, { answersFramingId: e.target.value }); }}
-                        style={{ minHeight: '44px', marginLeft: '4px', padding: '6px 8px', borderRadius: '6px',
+                        style={{ minHeight: '44px', marginInlineStart: '4px', padding: '6px 8px', borderRadius: '6px',
                           border: '1px solid #cbd5e1', fontSize: '0.75rem' }}>
                         <option value="">—</option>
                         {framings.map(function (f) { return <option key={f.id} value={f.id}>{f.label}</option>; })}
                       </select>
                     </label>
-                    <label style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#475569', fontWeight: 700, marginLeft: '12px', cursor: 'pointer' }}>
+                    <label style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: '#475569', fontWeight: 700, marginInlineStart: '12px', cursor: 'pointer' }}>
                       <input type="checkbox" checked={!!l.stuckSignal}
                         onChange={function (e) { updateLink(l.id, { stuckSignal: e.target.checked }); }} />{_alloE2T("humanities.ui.i_am_stuck_give_me_an", "I am stuck — give me an analog domain")}</label>
                     <button type="button" disabled={busy} aria-busy={(busy && targetLinkId === l.id) || undefined} onClick={function () { askQuestioner(l.id); }}
-                      style={{ marginLeft: 'auto', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
+                      style={{ marginInlineStart: 'auto', minHeight: '44px', padding: '8px 14px', borderRadius: '999px',
                         display: 'inline-flex', alignItems: 'center', gap: '4px',
                         background: busy ? '#64748b' : '#0f766e', color: '#fff', border: 'none',
                         fontWeight: 700, fontSize: '0.75rem', cursor: busy ? 'wait' : 'pointer' }}>
@@ -4028,7 +4029,7 @@ function _alloE2T(key, fallback, params) {
                               display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                               <span style={{ flex: 1, fontSize: '0.75rem', color: '#1e293b' }}>
                                 <strong>{f.label}</strong>
-                                {latest && (<span style={{ marginLeft: '4px', color:
+                                {latest && (<span style={{ marginInlineStart: '4px', color:
                                   latest.verdict === 'warrant_survives' ? '#15803d' :
                                   latest.verdict === 'warrant_contracts' ? '#92400e' : '#b91c1c' }}>
                                   ({latest.verdict.replace(/_/g, ' ')})
@@ -4169,7 +4170,7 @@ function _alloE2T(key, fallback, params) {
           style={{ background: '#fff', borderRadius: '16px', maxWidth: '520px', width: '100%',
             padding: '20px', boxShadow: '0 20px 50px rgba(0,0,0,0.3)', maxHeight: '90vh', overflowY: 'auto' }}>
           <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#1e293b' }}>
-            <span aria-hidden="true" style={{ color: color, marginRight: '6px' }}>{'\u{25CF}'}</span>
+            <span aria-hidden="true" style={{ color: color, marginInlineEnd: '6px' }}>{'\u{25CF}'}</span>
             {t('humanities.framing_probe_modal_title') || 'Record framing probe verdict'}
           </h3>
           <p style={{ margin: '6px 0', fontSize: '0.75rem', color: '#475569', lineHeight: 1.5 }}>{_alloE2T("humanities.ui.framing", "Framing:")} <strong>{framing.label || _alloE2T("humanities.ui.unnamed", "(unnamed)")}</strong>

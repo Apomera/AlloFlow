@@ -2670,9 +2670,12 @@ describe('Visual math lessons from the picker to Packets Results', () => {
   });
 
   it('supports offline localService-only Read-Aloud with graceful fallback, aria-pressed, and pagehide cancel', () => {
-    // 1. Unavailable speechSynthesis hides the button gracefully
+    // 1. Unavailable speechSynthesis: with Wave 4 Vertex AI Kore MP3 clips embedded, Listen stays available
+    //    for on-device MP3 playback; without embedded clips it hides the button gracefully.
+    // 2026-12-25 Wave 4/5: packets_read_aloud_math_routines.js now ships 891/891 recorded MP3 clips.
     const noSpeech = ui('make-ten', true, 'focus');
-    expect(noSpeech.d.querySelector('.mr-listen-bar').hidden).toBe(true);
+    const hasEmbeddedMp3 = api.studentFile('make-ten', 'focus').includes('data:audio/mpeg;base64,');
+    expect(noSpeech.d.querySelector('.mr-listen-bar').hidden).toBe(!hasEmbeddedMp3);
 
     // 2. Remote-only voices keep Listen disabled and never call speak()
     const remoteHtml = api.studentFile('make-ten', 'focus');

@@ -3364,7 +3364,17 @@ function SourceView(props) {
       </section>
       {!readOnly && aiReady && typeof refineSourceSuggestion === 'function' && !!text.trim() && (
         <section data-source-refine data-help-key="source_view_refine" aria-labelledby="source-refine-title" className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
-          <h3 id="source-refine-title" className="font-bold text-slate-900">{say('source_view.refine_title', 'Ask AI to adjust this text')}</h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 id="source-refine-title" className="font-bold text-slate-900">{say('source_view.refine_title', 'Ask AI to adjust this text')}</h3>
+            {genLengthMeta && genLengthMeta.requestedWords > 0 && (
+              <span
+                data-source-length-meter="true"
+                className={'rounded-full border px-2.5 py-0.5 text-xs font-bold tabular-nums ' + (words >= Math.round(genLengthMeta.requestedWords * 0.85) && words <= Math.round(genLengthMeta.requestedWords * 1.2) ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-950')}
+              >
+                {`${words} / ~${genLengthMeta.requestedWords} words (${Math.round((words / genLengthMeta.requestedWords) * 100)}%)`}
+              </span>
+            )}
+          </div>
           <p className="mt-1 text-xs text-slate-600">{say('source_view.refine_desc', 'You get a suggested rewrite to review. Your text changes only if you use it.')}</p>
           <div data-source-length-adjust className="mt-2 flex flex-wrap items-center gap-2">
             {genLengthMeta && genLengthMeta.requestedWords > 0 && words < Math.round(genLengthMeta.requestedWords * 0.85) && (
@@ -3376,6 +3386,17 @@ function SourceView(props) {
                 className="min-h-11 rounded-lg border-2 border-violet-600 bg-violet-50 px-3 text-xs font-bold text-violet-900 hover:bg-violet-100 disabled:opacity-60"
               >
                 {fill(say('source_view.expand_to_target', 'Expand to ~{target} words (currently {words})'), { target: genLengthMeta.requestedWords, words })}
+              </button>
+            )}
+            {genLengthMeta && genLengthMeta.requestedWords > 0 && words > Math.round(genLengthMeta.requestedWords * 1.2) && (
+              <button
+                type="button"
+                data-source-refine-trim-target
+                disabled={refining}
+                onClick={() => suggestRewrite(`Tighten this passage to about ${genLengthMeta.requestedWords} words by trimming repetition while keeping every key fact, heading, and the same reading level.`)}
+                className="min-h-11 rounded-lg border-2 border-amber-600 bg-amber-50 px-3 text-xs font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-60"
+              >
+                {fill(say('source_view.trim_to_target', 'Trim to ~{target} words (currently {words})'), { target: genLengthMeta.requestedWords, words })}
               </button>
             )}
             <button
@@ -3422,6 +3443,23 @@ function SourceView(props) {
               className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
             >
               {say('source_view.refine_structure', 'Add headings & bullets')}
+            </button>
+            <button
+              type="button"
+              data-source-refine-section-expand="true"
+              disabled={refining}
+              onClick={() => {
+                const blocks = String(text || '').split(/\n{2,}/).map(b => b.trim()).filter(b => b && !/^#+\s/.test(b));
+                const shortest = blocks.reduce((best, cur) => (!best || cur.split(/\s+/).length < best.split(/\s+/).length ? cur : best), '');
+                const snippet = shortest ? shortest.slice(0, 80).replace(/\s+/g, ' ') : '';
+                const instr = snippet
+                  ? `Keep all other paragraphs intact and expand only the shortest section starting with "${snippet}" by adding 2–3 concrete sentences and a student-friendly example.`
+                  : 'Keep all existing sections intact and expand the briefest section with 2–3 concrete sentences and an example.';
+                suggestRewrite(instr);
+              }}
+              className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
+            >
+              {say('source_view.refine_expand_section', 'Expand shortest section')}
             </button>
             <button
               type="button"

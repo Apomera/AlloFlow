@@ -17956,7 +17956,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             )
           ),
           el('div', { className: 'gw-status-cluster', 'aria-label': currentLesson.sandbox ? 'Build status and tools' : __alloT('stem.geometryworld.a11y_lesson_status_and_game_menu', 'Lesson status and game menu') },
-            engine && el('span', { className: 'gw-stat-chip', style: { fontSize: '11px', color: '#cbd5e1' } },
+            engine && el('span', { className: 'gw-stat-chip', style: { fontSize: '0.75rem', color: '#cbd5e1' } },
               '\uD83E\uDDF1 ' + (engine.blocksPlaced || 0) + ' placed'
             ),
             totalQ > 0 && el('span', { className: 'gw-stat-chip', role: 'status', 'aria-live': 'polite', 'aria-label': __alloFill(__alloT('stem.geometryworld.a11y_lesson_progress_of_questions_complete', 'Lesson progress: {value1} of {value2} questions complete'), { value1: score, value2: totalQ }), style: { fontSize: '12px', color: score >= totalQ && totalQ > 0 ? '#fbbf24' : '#4ade80', fontWeight: 800 } },
@@ -18067,7 +18067,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               el('h3', { id: 'gw-prediction-title', className: 'gw-prediction-title' }, '\uD83D\uDCDD Volume estimate challenge'),
               el('button', { type: 'button', className: 'gw-prediction-close gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_close_volume_estimate_drawer', 'Close volume estimate drawer'), onClick: function() { upd('showPredictionPanel', false); focusWorldSurface(); } }, '\u00D7')
             ),
-            el('p', { style: { gridColumn: '1 / -1', margin: 0, color: '#dbeafe', fontSize: '10px', lineHeight: 1.4 } }, 'This is an ungraded estimate. Aim at one unmeasured structure, commit your thinking, then measure that same structure.'),
+            el('p', { style: { gridColumn: '1 / -1', margin: 0, color: '#dbeafe', fontSize: '0.75rem', lineHeight: 1.4 } }, 'This is an ungraded estimate. Aim at one unmeasured structure, commit your thinking, then measure that same structure.'),
             el('label', { htmlFor: 'gw-volume-prediction', className: 'gw-prediction-field' },
             el('span', null, 'Estimated volume'),
             el('input', {
@@ -18079,7 +18079,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               'aria-invalid': String(volumePrediction || '').trim() && !volumeEstimateDraftValid ? 'true' : 'false',
               'aria-describedby': 'gw-volume-prediction-unit gw-volume-estimate-status',
               title: volumeEstimateCommitment ? 'This estimate is locked until it is measured or you choose Change estimate.' : 'Enter an estimate before measuring. Decimals and fractions such as 3/4 are supported.',
-              style: { width: '58px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid #64748b', borderRadius: '4px', padding: '2px 4px', color: '#fff', fontSize: '11px', fontFamily: 'monospace' }
+              style: { width: '58px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid #64748b', borderRadius: '4px', padding: '2px 4px', color: '#fff', fontSize: '0.75rem', fontFamily: 'monospace' }
             }),
             el('span', { id: 'gw-volume-prediction-unit', className: 'gw-prediction-unit' }, 'cubic units')),
             el('label', { htmlFor: 'gw-prediction-strategy', className: 'gw-prediction-field' },
@@ -18088,7 +18088,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               id: 'gw-prediction-strategy', value: predictionStrategy, disabled: !!volumeEstimateCommitment,
               onChange: function(ev) { upd({ predictionStrategy: ev.target.value, volumeEstimateCommitError: '' }); },
               'aria-label': __alloT('stem.geometryworld.a11y_estimation_strategy', 'Estimation strategy'),
-              style: { maxWidth: '132px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid #64748b', borderRadius: '4px', padding: '2px', color: '#fff', fontSize: '9px' }
+              style: { maxWidth: '132px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid #64748b', borderRadius: '4px', padding: '2px', color: '#fff', fontSize: '0.75rem' }
             },
               el('option', { value: '' }, predictionScaffold.strategyPrompt),
               el('option', { value: 'counting cubes' }, 'Count cubes'),
@@ -18104,7 +18104,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               onChange: function(ev) { upd({ predictionReason: ev.target.value, volumeEstimateCommitError: '' }); },
               placeholder: predictionScaffold.reasonPrompt,
               'aria-label': __alloT('stem.geometryworld.a11y_brief_reason_for_estimate', 'Brief reason for estimate'),
-              style: { width: '125px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid #64748b', borderRadius: '4px', padding: '2px 4px', color: '#fff', fontSize: '9px' }
+              style: { width: '125px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid #64748b', borderRadius: '4px', padding: '2px 4px', color: '#fff', fontSize: '0.75rem' }
             })),
             el('button', {
               type: 'button', className: 'gw-compact-action gw-focusable',
@@ -18140,17 +18140,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               },
               style: { minHeight: '30px', padding: '4px 9px' }
             }, volumeEstimateCommitment ? 'Change estimate' : 'Commit estimate'),
-            el('div', { id: 'gw-volume-estimate-status', role: 'status', 'aria-live': 'polite', 'data-geometry-estimate-status': volumeEstimateCommitment ? 'locked' : volumeEstimateCommitError || (String(volumePrediction || '').trim() && !volumeEstimateDraftValid) ? 'error' : 'draft', style: { gridColumn: '1 / -1', color: volumeEstimateCommitError || (String(volumePrediction || '').trim() && !volumeEstimateDraftValid) ? '#fecaca' : volumeEstimateCommitment ? '#a7f3d0' : '#bfdbfe', fontSize: '9px', fontWeight: volumeEstimateCommitment || volumeEstimateCommitError ? 750 : 600, lineHeight: 1.4 } },
+            el('div', { id: 'gw-volume-estimate-status', role: 'status', 'aria-live': 'polite', 'data-geometry-estimate-status': volumeEstimateCommitment ? 'locked' : volumeEstimateCommitError || (String(volumePrediction || '').trim() && !volumeEstimateDraftValid) ? 'error' : 'draft', style: { gridColumn: '1 / -1', color: volumeEstimateCommitError || (String(volumePrediction || '').trim() && !volumeEstimateDraftValid) ? '#fecaca' : volumeEstimateCommitment ? '#a7f3d0' : '#bfdbfe', fontSize: '0.75rem', fontWeight: volumeEstimateCommitment || volumeEstimateCommitError ? 750 : 600, lineHeight: 1.4 } },
               volumeEstimateCommitment
                 ? (Number.isFinite(volumeEstimateCommitment.prediction) && volumeEstimateCommitment.prediction > 0 ? 'Estimate of ' + formatMeasurementQuantity(volumeEstimateCommitment.prediction, 'volume') + ' locked' : 'Estimate locked') + ' for the aimed structure. Measure that same structure; the original stays fixed.'
                 : volumeEstimateCommitError || (String(volumePrediction || '').trim() && !volumeEstimateDraftValid ? 'Enter a positive number, decimal, or fraction before committing.' : 'Aim at an unmeasured structure, commit, then ' + (isMobile && touchMode ? 'tap Measure.' : 'press M.') + ' Difference is described only for an estimate committed before measurement; it is not scored.')
             ),
-            el('div', { 'data-geometry-prediction-scaffold': predictionScaffold.level, title: predictionScaffold.cue, style: { flexBasis: '100%', display: 'flex', gap: '5px', alignItems: 'center', color: predictionScaffold.level === 'independent' ? '#86efac' : '#bfdbfe', fontSize: '9px', lineHeight: 1.3 } },
+            el('div', { 'data-geometry-prediction-scaffold': predictionScaffold.level, title: predictionScaffold.cue, style: { flexBasis: '100%', display: 'flex', gap: '5px', alignItems: 'center', color: predictionScaffold.level === 'independent' ? '#86efac' : '#bfdbfe', fontSize: '0.75rem', lineHeight: 1.3 } },
               el('span', { style: { fontWeight: 800, whiteSpace: 'nowrap' } }, predictionScaffold.label + ':'),
               el('span', null, predictionScaffold.cue)
             )
           ),
-          measureResult && hudPanel !== 'history' && el('div', { role: 'region', className: 'gw-measure-card', 'data-measurement-compact': 'true', 'data-details-open': measurementDetailsOpen ? 'true' : 'false', 'aria-label': __alloT('stem.geometryworld.a11y_measurement_inspector', 'Measurement inspector'), tabIndex: 0, style: { display: 'flex', flexDirection: 'column', gap: '1px', fontSize: '11px', color: '#67e8f9', background: '#0c4a6e', padding: '4px 10px', borderRadius: '6px', lineHeight: 1.3 } },
+          measureResult && hudPanel !== 'history' && el('div', { role: 'region', className: 'gw-measure-card', 'data-measurement-compact': 'true', 'data-details-open': measurementDetailsOpen ? 'true' : 'false', 'aria-label': __alloT('stem.geometryworld.a11y_measurement_inspector', 'Measurement inspector'), tabIndex: 0, style: { display: 'flex', flexDirection: 'column', gap: '1px', fontSize: '0.75rem', color: '#67e8f9', background: '#0c4a6e', padding: '4px 10px', borderRadius: '6px', lineHeight: 1.3 } },
             el('div', { className: 'gw-measure-heading', style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' } },
               el('div', { role: 'status', 'aria-live': 'polite', style: { fontWeight: 800, color: '#cffafe' } }, '\uD83D\uDCCF ' + (measureResult.isComplete === false ? 'Large structure - incomplete measurement' : measureResult.isSolidPrism ? 'Solid rectangular prism' : 'Composite structure')),
               el('button', { type: 'button', className: 'gw-measure-close', 'aria-label': __alloT('stem.geometryworld.a11y_close_measurement_inspector', 'Close measurement inspector'), title: __alloT('stem.geometryworld.close_measurement_inspector','Close measurement inspector'), onClick: function() { var eng = window[engineKey]; if (eng && eng.clearLayerFocus) eng.clearLayerFocus(); setLayerFocus(0); setMeasurementDetailsOpen(false); upd('measureResult', null); setTimeout(focusWorldSurface, 0); } }, '\u00D7')
@@ -18195,19 +18195,19 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 ? 'V = ' + measureResult.L + ' \u00d7 ' + measureResult.W + ' \u00d7 ' + measureResult.H + ' = ' + measureResult.formattedOccupiedVolume
                 : 'Occupied volume = ' + measureResult.formattedOccupiedVolume + ' cubic units'
             ),
-            measureResult.isComplete !== false && !measureResult.isSolidPrism && el('div', { className: 'gw-measure-equation-note', style: { fontSize: '10px', color: '#fde68a' } },
+            measureResult.isComplete !== false && !measureResult.isSolidPrism && el('div', { className: 'gw-measure-equation-note', style: { fontSize: '0.75rem', color: '#fde68a' } },
               'Bounding box ' + measureResult.boundingVolume + ' \u2212 empty ' + formatVolume(measureResult.missingVolume) + ' = ' + measureResult.formattedOccupiedVolume + ' (' + measureResult.fillPercent + '% filled)'
             ),
-            el('div', { 'data-geometry-surface-area': measureResult.surfaceAreaExact ? 'exact' : 'partial', style: { fontSize: '10px', color: measureResult.surfaceAreaExact ? '#86efac' : '#cbd5e1' } },
+            el('div', { 'data-geometry-surface-area': measureResult.surfaceAreaExact ? 'exact' : 'partial', style: { fontSize: '0.75rem', color: measureResult.surfaceAreaExact ? '#86efac' : '#cbd5e1' } },
               measureResult.isComplete === false
                 ? 'Surface area unavailable until the full structure is measured'
                 : measureResult.surfaceAreaExact ? 'Exposed surface area = ' + measureResult.exposedSurfaceArea + ' square units' : measureResult.hasFractions ? 'Exact exposed surface area is unavailable for partial blocks.' : 'Exact exposed surface area is unavailable for this structure.'),
             layerExplorerHeight > 1 && el('section', { className: 'gw-layer-explorer', role: 'region', 'aria-label': __alloT('stem.geometryworld.a11y_layer_explorer', 'Layer explorer'), 'data-geometry-layer-explorer': 'true', style: { marginTop: '4px', padding: '7px 8px', border: '1px solid rgba(45,212,191,0.28)', borderRadius: '8px', background: 'rgba(13,148,136,0.1)' } },
               el('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' } },
-                el('span', { style: { color: '#99f6e4', fontSize: '9px', fontWeight: 850, letterSpacing: '0.05em', textTransform: 'uppercase' } }, 'Layer explorer'),
-                el('output', { htmlFor: 'gw-layer-focus', 'aria-live': 'polite', style: { color: '#f0fdfa', fontSize: '9px', fontWeight: 800 } }, layerFocus === 0 ? 'All layers' : 'Layers 1-' + layerFocus + ' of ' + layerExplorerHeight)
+                el('span', { style: { color: '#99f6e4', fontSize: '0.75rem', fontWeight: 850, letterSpacing: '0.05em', textTransform: 'uppercase' } }, 'Layer explorer'),
+                el('output', { htmlFor: 'gw-layer-focus', 'aria-live': 'polite', style: { color: '#f0fdfa', fontSize: '0.75rem', fontWeight: 800 } }, layerFocus === 0 ? 'All layers' : 'Layers 1-' + layerFocus + ' of ' + layerExplorerHeight)
               ),
-              el('label', { htmlFor: 'gw-layer-focus', style: { display: 'block', marginTop: '4px', color: '#ccfbf1', fontSize: '9px', fontWeight: 700 } }, 'Reveal through layer'),
+              el('label', { htmlFor: 'gw-layer-focus', style: { display: 'block', marginTop: '4px', color: '#ccfbf1', fontSize: '0.75rem', fontWeight: 700 } }, 'Reveal through layer'),
               el('input', {
                 id: 'gw-layer-focus', type: 'range', min: 0, max: layerExplorerHeight, step: 1, value: layerFocus,
                 className: 'gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_layer_explorer_depth', 'Layer explorer depth'),
@@ -18220,31 +18220,31 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 },
                 style: { display: 'block', width: '100%', margin: '5px 0 2px', accentColor: '#2dd4bf' }
               }),
-              el('div', { style: { display: 'flex', justifyContent: 'space-between', color: '#99f6e4', fontSize: '8px' } },
+              el('div', { style: { display: 'flex', justifyContent: 'space-between', color: '#99f6e4', fontSize: '0.75rem' } },
                 el('span', null, 'All'),
                 el('span', null, 'Top layer ' + layerExplorerHeight)
               ),
-              el('button', { type: 'button', className: 'gw-focusable', disabled: layerFocus === 0, 'aria-label': __alloT('stem.geometryworld.a11y_show_all_layers', 'Show all layers'), onClick: function() { var eng = window[engineKey]; if (eng && eng.clearLayerFocus) eng.clearLayerFocus(); setLayerFocus(0); }, style: { minHeight: 28, marginTop: '5px', padding: '3px 8px', border: '1px solid rgba(153,246,228,0.28)', borderRadius: '6px', background: 'rgba(15,23,42,0.54)', color: '#ccfbf1', fontSize: '9px', fontWeight: 800, cursor: layerFocus === 0 ? 'not-allowed' : 'pointer', opacity: layerFocus === 0 ? 0.6 : 1 } }, 'Show all layers')
+              el('button', { type: 'button', className: 'gw-focusable', disabled: layerFocus === 0, 'aria-label': __alloT('stem.geometryworld.a11y_show_all_layers', 'Show all layers'), onClick: function() { var eng = window[engineKey]; if (eng && eng.clearLayerFocus) eng.clearLayerFocus(); setLayerFocus(0); }, style: { minHeight: 28, marginTop: '5px', padding: '3px 8px', border: '1px solid rgba(153,246,228,0.28)', borderRadius: '6px', background: 'rgba(15,23,42,0.54)', color: '#ccfbf1', fontSize: '0.75rem', fontWeight: 800, cursor: layerFocus === 0 ? 'not-allowed' : 'pointer', opacity: layerFocus === 0 ? 0.6 : 1 } }, 'Show all layers')
             ),            predictionResult && el('div', { 'data-geometry-prediction-result': 'true', 'data-geometry-estimate-result': 'committed-before-measurement', style: { marginTop: '2px', padding: '5px 6px', borderRadius: '4px', background: 'rgba(251,191,36,0.12)', border: '1px solid rgba(251,191,36,0.35)' } },
-              el('div', { style: { color: '#fef3c7', fontFamily: 'monospace', fontSize: '10px' } }, 'Committed estimate ' + formatVolume(predictionResult.prediction) + ' \u2192 Measured ' + formatVolume(predictionResult.actual)),
-              el('div', { style: { color: '#bfdbfe', fontSize: '10px', fontWeight: 700 } }, predictionResult.accuracyLabel + (predictionResult.relation === 'exact' ? '. Descriptive, ungraded.' : ' (' + predictionResult.percentError + '% ' + predictionResult.relation + 'estimate). Descriptive, ungraded.')),
-              (predictionResult.strategy || predictionResult.reason) && el('div', { style: { color: '#bfdbfe', fontSize: '9px' } },
+              el('div', { style: { color: '#fef3c7', fontFamily: 'monospace', fontSize: '0.75rem' } }, 'Committed estimate ' + formatVolume(predictionResult.prediction) + ' \u2192 Measured ' + formatVolume(predictionResult.actual)),
+              el('div', { style: { color: '#bfdbfe', fontSize: '0.75rem', fontWeight: 700 } }, predictionResult.accuracyLabel + (predictionResult.relation === 'exact' ? '. Descriptive, ungraded.' : ' (' + predictionResult.percentError + '% ' + predictionResult.relation + 'estimate). Descriptive, ungraded.')),
+              (predictionResult.strategy || predictionResult.reason) && el('div', { style: { color: '#bfdbfe', fontSize: '0.75rem' } },
                 (predictionResult.strategy ? 'Strategy: ' + predictionResult.strategy : '') + (predictionResult.reason ? ' \u2022 Reason: ' + predictionResult.reason : '')
               ),
-              predictionResult.learningPrompt && el('div', { 'data-geometry-misconception-feedback': predictionResult.diagnosisCode || 'general', style: { marginTop: '3px', color: '#fff', fontSize: '10px', fontWeight: 700 } }, 'Think: ' + predictionResult.learningPrompt),
+              predictionResult.learningPrompt && el('div', { 'data-geometry-misconception-feedback': predictionResult.diagnosisCode || 'general', style: { marginTop: '3px', color: '#fff', fontSize: '0.75rem', fontWeight: 700 } }, 'Think: ' + predictionResult.learningPrompt),
               el('div', { style: { display: 'flex', gap: '4px', alignItems: 'center', flexWrap: 'wrap', marginTop: '4px' } },
-                el('label', { htmlFor: 'gw-prediction-revision', style: { color: '#c4b5fd', fontSize: '9px', fontWeight: 700 } }, 'Revise after evidence'),
+                el('label', { htmlFor: 'gw-prediction-revision', style: { color: '#c4b5fd', fontSize: '0.75rem', fontWeight: 700 } }, 'Revise after evidence'),
                 el('input', {
                   id: 'gw-prediction-revision', type: 'text', inputMode: 'decimal', value: predictionRevision,
                   onChange: function(ev) { upd({ predictionRevision: ev.target.value, predictionRevisionResult: null }); },
                   placeholder: __alloT('stem.geometryworld.new_v','new V'), 'aria-label': __alloT('stem.geometryworld.a11y_revised_volume_estimate_after_evidence', 'Revised volume estimate after evidence'),
-                  style: { width: '52px', background: '#0f172a', border: '1px solid #a78bfa', borderRadius: '4px', padding: '2px 4px', color: '#fff', fontSize: '9px' }
+                  style: { width: '52px', background: '#0f172a', border: '1px solid #a78bfa', borderRadius: '4px', padding: '2px 4px', color: '#fff', fontSize: '0.75rem' }
                 }),
                 el('input', {
                   type: 'text', value: predictionReflection,
                   onChange: function(ev) { upd('predictionReflection', ev.target.value); },
                   placeholder: __alloT('stem.geometryworld.what_changed_in_your_thinking','What changed in your thinking?'), 'aria-label': __alloT('stem.geometryworld.a11y_explain_what_changed_in_your_reasoning', 'Explain what changed in your reasoning'),
-                  style: { width: '160px', background: '#0f172a', border: '1px solid #64748b', borderRadius: '4px', padding: '2px 4px', color: '#fff', fontSize: '9px' }
+                  style: { width: '160px', background: '#0f172a', border: '1px solid #64748b', borderRadius: '4px', padding: '2px 4px', color: '#fff', fontSize: '0.75rem' }
                 }),
                 el('button', {
                   type: 'button', className: 'gw-focusable gw-measure-check-revision',
@@ -18255,17 +18255,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     var eng = window[engineKey];
                     if (eng && eng.logEvent) eng.logEvent('prediction_revision', { originalPrediction: predictionResult.prediction, revisedPrediction: revision.prediction, actualVolume: revision.actual, originalPercentError: predictionResult.percentError, revisedPercentError: revision.percentError, improvement: revision.improvement, strategy: predictionResult.strategy || '', misconception: predictionResult.diagnosisCode || '', reflection: predictionReflection.trim() });
                   },
-                  style: { background: '#7c3aed', border: 'none', borderRadius: '4px', padding: '3px 7px', color: '#fff', fontSize: '9px', fontWeight: 700, cursor: 'pointer' }
+                  style: { background: '#7c3aed', border: 'none', borderRadius: '4px', padding: '3px 7px', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                 }, 'Check revision')
               ),
-              predictionRevisionResult && el('div', { role: 'status', 'data-geometry-revision-result': 'true', style: { marginTop: '3px', color: predictionRevisionResult.improvement >= 0 ? '#86efac' : '#fca5a5', fontSize: '10px', fontWeight: 700 } },
+              predictionRevisionResult && el('div', { role: 'status', 'data-geometry-revision-result': 'true', style: { marginTop: '3px', color: predictionRevisionResult.improvement >= 0 ? '#86efac' : '#fca5a5', fontSize: '0.75rem', fontWeight: 700 } },
                 predictionRevisionResult.feedback + ' Revised error: ' + predictionRevisionResult.percentError + '%.'
               )
             ),
 
             volumeRepresentations.length > 1 && activeVolumeRepresentation && el('div', { 'data-geometry-volume-representation': activeVolumeRepresentation.key, style: { marginTop: '3px', padding: '5px 6px', borderRadius: '5px', background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(167,139,250,0.3)', maxWidth: '320px' } },
               el('div', { className: 'gw-measure-view-picker', style: { display: 'flex', gap: '5px', alignItems: 'center', marginBottom: '3px' } },
-                el('label', { htmlFor: 'gw-volume-representation', style: { color: '#c4b5fd', fontSize: '9px', fontWeight: 800, whiteSpace: 'nowrap' } }, 'Equivalent view'),
+                el('label', { htmlFor: 'gw-volume-representation', style: { color: '#c4b5fd', fontSize: '0.75rem', fontWeight: 800, whiteSpace: 'nowrap' } }, 'Equivalent view'),
                 el('select', {
                   id: 'gw-volume-representation', value: activeVolumeRepresentation.key, className: 'gw-focusable',
                   'aria-label': __alloT('stem.geometryworld.a11y_choose_an_equivalent_volume_representation', 'Choose an equivalent volume representation'),
@@ -18283,10 +18283,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     if (eng && eng.logEvent) eng.logEvent('representation_view', { representation: key, shape: measureResult.isSolidPrism ? 'solid_prism' : measureResult.hasFractions ? 'fractional' : 'composite', volume: measureResult.occupiedVolume });
                     if (selectedView) announceToSR(__alloFill(__alloT('stem.geometryworld.sr_showing_equivalent_view', 'Showing equivalent view: {value1}. {value2}. {value3}'), { value1: selectedView.label, value2: selectedView.expression, value3: selectedView.question }));
                   },
-                  style: { flex: 1, minWidth: '110px', background: '#0f172a', border: '1px solid #64748b', borderRadius: '4px', padding: '2px', color: '#fff', fontSize: '9px' }
+                  style: { flex: 1, minWidth: '110px', background: '#0f172a', border: '1px solid #64748b', borderRadius: '4px', padding: '2px', color: '#fff', fontSize: '0.75rem' }
                 }, volumeRepresentations.map(function(view) { return el('option', { key: view.key, value: view.key }, view.label); }))
               ),
-              el('div', { className: 'gw-measure-equation', style: { color: '#fef3c7', fontFamily: 'monospace', fontSize: '10px', fontWeight: 700 } }, activeVolumeRepresentation.expression),
+              el('div', { className: 'gw-measure-equation', style: { color: '#fef3c7', fontFamily: 'monospace', fontSize: '0.75rem', fontWeight: 700 } }, activeVolumeRepresentation.expression),
               el('div', {
                 role: 'progressbar',
                 'data-complete': representationExploration.complete ? 'true' : 'false',
@@ -18297,15 +18297,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 'aria-valuenow': representationExploration.progressValue,
                 style: { marginBottom: '4px' }
               },
-                el('div', { className: 'gw-measure-view-progress-caption', style: { display: 'flex', justifyContent: 'space-between', color: representationExploration.complete ? '#86efac' : '#ddd6fe', fontSize: '9px', fontWeight: 700 } }, el('span', null, 'Views compared: ' + representationExploration.visitedCount + '/' + representationExploration.target), el('span', null, representationExploration.complete ? '\u2713 Ready to explain' : 'Compare 2 views')),
+                el('div', { className: 'gw-measure-view-progress-caption', style: { display: 'flex', justifyContent: 'space-between', color: representationExploration.complete ? '#86efac' : '#ddd6fe', fontSize: '0.75rem', fontWeight: 700 } }, el('span', null, 'Views compared: ' + representationExploration.visitedCount + '/' + representationExploration.target), el('span', null, representationExploration.complete ? '\u2713 Ready to explain' : 'Compare 2 views')),
                 el('div', { style: { height: '3px', marginTop: '2px', borderRadius: '999px', overflow: 'hidden', background: 'rgba(148,163,184,0.25)' } }, el('div', { className: 'gw-measure-view-progress-fill', style: { width: representationExploration.percent + '%', height: '100%', borderRadius: '999px', background: representationExploration.complete ? '#22c55e' : '#a78bfa', transition: 'width 0.2s ease' } }))
               ),
-              el('div', { className: 'gw-measure-prompt', style: { color: '#cbd5e1', fontSize: '8px', marginBottom: '3px' } }, representationExploration.prompt),
-              el('div', { id: 'gw-representation-connect-prompt', style: { color: '#bfdbfe', fontSize: '9px', marginTop: '2px' } }, 'Connect: ' + activeVolumeRepresentation.question),
+              el('div', { className: 'gw-measure-prompt', style: { color: '#cbd5e1', fontSize: '0.75rem', marginBottom: '3px' } }, representationExploration.prompt),
+              el('div', { id: 'gw-representation-connect-prompt', style: { color: '#bfdbfe', fontSize: '0.75rem', marginTop: '2px' } }, 'Connect: ' + activeVolumeRepresentation.question),
               recommendedVolumeRepresentation && el('div', {
                 role: 'note',
                 'data-geometry-representation-recommendation': recommendedVolumeRepresentation.diagnosisCode,
-                style: { marginBottom: '4px', padding: '4px 5px', borderRadius: '4px', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(251,191,36,0.28)', color: '#fde68a', fontSize: '8px', lineHeight: 1.35 }
+                style: { marginBottom: '4px', padding: '4px 5px', borderRadius: '4px', background: 'rgba(245,158,11,0.12)', border: '1px solid rgba(251,191,36,0.28)', color: '#fde68a', fontSize: '0.75rem', lineHeight: 1.35 }
               },
                 el('div', { style: { fontWeight: 800 } }, 'Recommended next: ' + recommendedVolumeRepresentation.label),
                 el('div', null, recommendedVolumeRepresentation.reason),
@@ -18334,11 +18334,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     var eng = window[engineKey];
                     if (eng && eng.logEvent) eng.logEvent('representation_view', { representation: key, source: 'misconception_recommendation', misconception: recommendedVolumeRepresentation.diagnosisCode, shape: measureResult.isSolidPrism ? 'solid_prism' : measureResult.hasFractions ? 'fractional' : 'composite', volume: measureResult.occupiedVolume });
                   },
-                  style: { marginTop: '3px', background: '#b45309', border: 'none', borderRadius: '4px', padding: '3px 6px', color: '#fff', fontSize: '8px', fontWeight: 800, cursor: 'pointer' }
+                  style: { marginTop: '3px', background: '#b45309', border: 'none', borderRadius: '4px', padding: '3px 6px', color: '#fff', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }
                 }, 'Open recommended view')
               ),
               volumeRepresentationFromKey && volumeRepresentationFromKey !== activeVolumeRepresentation.key && el('div', { 'data-geometry-representation-connection': 'true', style: { marginTop: '5px', display: 'grid', gap: '4px' } },
-                el('label', { htmlFor: 'gw-representation-reason', style: { color: '#ddd6fe', fontSize: '9px', fontWeight: 700 } }, 'Explain: Both views show the same volume because...'),
+                el('label', { htmlFor: 'gw-representation-reason', style: { color: '#ddd6fe', fontSize: '0.75rem', fontWeight: 700 } }, 'Explain: Both views show the same volume because...'),
                 el('textarea', {
                   id: 'gw-representation-reason', className: 'gw-focusable',
                   value: volumeRepresentationReason,
@@ -18347,12 +18347,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   'aria-describedby': representationSentenceStarter ? 'gw-representation-connect-prompt gw-representation-sentence-starter' : 'gw-representation-connect-prompt',
                   placeholder: representationSentenceStarter || ('Both views show ' + formatVolume(measureResult.occupiedVolume) + ' cubic units because...'),
                   onChange: function(ev) { upd({ volumeRepresentationReason: ev.target.value, volumeRepresentationConnectionSaved: false }); },
-                  style: { resize: 'vertical', minHeight: '34px', background: '#0f172a', border: '1px solid #64748b', borderRadius: '4px', padding: '4px', color: '#fff', fontSize: '9px', lineHeight: 1.35 }
+                  style: { resize: 'vertical', minHeight: '34px', background: '#0f172a', border: '1px solid #64748b', borderRadius: '4px', padding: '4px', color: '#fff', fontSize: '0.75rem', lineHeight: 1.35 }
                 }),
-                representationSentenceStarter && el('div', { id: 'gw-representation-sentence-starter', 'data-geometry-representation-sentence-starter': predictionScaffold.level, style: { padding: '3px 4px', borderRadius: '4px', background: 'rgba(59,130,246,0.1)', color: '#bfdbfe', fontSize: '8px', lineHeight: 1.35 } },
+                representationSentenceStarter && el('div', { id: 'gw-representation-sentence-starter', 'data-geometry-representation-sentence-starter': predictionScaffold.level, style: { padding: '3px 4px', borderRadius: '4px', background: 'rgba(59,130,246,0.1)', color: '#bfdbfe', fontSize: '0.75rem', lineHeight: 1.35 } },
                   el('strong', null, 'Sentence starter: '), '\u201c' + representationSentenceStarter + '\u201d'
                 ),
-                el('div', { role: 'group', className: 'gw-measure-self-check', 'aria-label': __alloT('stem.geometryworld.a11y_explanation_self_check', 'Explanation self-check'), style: { display: 'grid', gap: '2px', color: '#ddd6fe', fontSize: '8px' } },
+                el('div', { role: 'group', className: 'gw-measure-self-check', 'aria-label': __alloT('stem.geometryworld.a11y_explanation_self_check', 'Explanation self-check'), style: { display: 'grid', gap: '2px', color: '#ddd6fe', fontSize: '0.75rem' } },
                   el('label', { style: { display: 'flex', gap: '4px', alignItems: 'flex-start', cursor: 'pointer' } },
                     el('input', { type: 'checkbox', className: 'gw-focusable', checked: volumeRepresentationInvariantChecked, disabled: volumeRepresentationConnectionSaved, onChange: function(ev) { upd({ volumeRepresentationInvariantChecked: ev.target.checked, volumeRepresentationConnectionSaved: false }); } }),
                     el('span', null, 'I named what stays the same.')
@@ -18375,9 +18375,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     var eng = window[engineKey];
                     if (eng && eng.logEvent) eng.logEvent('representation_connection', { from: volumeRepresentationFromKey, to: activeVolumeRepresentation.key, text: response, viewsExplored: representationExploration.visitedCount, selfCheck: { invariant: true, evidence: true }, volume: measureResult.occupiedVolume, shape: measureResult.isSolidPrism ? 'solid_prism' : measureResult.hasFractions ? 'fractional' : 'composite' });
                   },
-                  style: { justifySelf: 'start', background: volumeRepresentationConnectionSaved ? '#166534' : representationConnectionReadiness.ready ? '#7c3aed' : '#475569', border: 'none', borderRadius: '4px', padding: '3px 7px', color: '#fff', fontSize: '9px', fontWeight: 700, cursor: volumeRepresentationConnectionSaved ? 'default' : 'pointer' }
+                  style: { justifySelf: 'start', background: volumeRepresentationConnectionSaved ? '#166534' : representationConnectionReadiness.ready ? '#7c3aed' : '#475569', border: 'none', borderRadius: '4px', padding: '3px 7px', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: volumeRepresentationConnectionSaved ? 'default' : 'pointer' }
                 }, volumeRepresentationConnectionSaved ? '\u2713 Connection saved' : 'Save connection'),
-                volumeRepresentationConnectionSaved && el('div', { role: 'status', 'aria-live': 'polite', style: { color: '#86efac', fontSize: '9px', fontWeight: 700 } }, 'Your explanation is part of the learning evidence.'),
+                volumeRepresentationConnectionSaved && el('div', { role: 'status', 'aria-live': 'polite', style: { color: '#86efac', fontSize: '0.75rem', fontWeight: 700 } }, 'Your explanation is part of the learning evidence.'),
                 hasUnsavedRepresentationDraft && el('button', {
                   type: 'button',
                   className: 'gw-focusable',
@@ -18387,11 +18387,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     if (addToast) addToast('Explanation draft discarded.', 'info');
                     announceToSR(__alloT('stem.geometryworld.sr_explanation_draft_discarded_you_can_now_choose_an', 'Explanation draft discarded. You can now choose another view.'));
                   },
-                  style: { justifySelf: 'start', background: 'transparent', border: '1px solid #94a3b8', borderRadius: '4px', padding: '3px 7px', color: '#cbd5e1', fontSize: '9px', fontWeight: 700, cursor: 'pointer' }
+                  style: { justifySelf: 'start', background: 'transparent', border: '1px solid #94a3b8', borderRadius: '4px', padding: '3px 7px', color: '#cbd5e1', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                 }, 'Discard draft'),
               )
             ),
-            el('div', { className: 'gw-measure-block-count', style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+            el('div', { className: 'gw-measure-block-count', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
               measureResult.count + ' blocks' + (measureResult.hasFractions
                 ? ' (' + Object.keys(measureResult.shapeCounts).map(function(s) {
                     var sd = BLOCK_SHAPES.find(function(bs) { return bs.id === s; });
@@ -18399,7 +18399,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   }).join(' + ') + ')'
                 : measureResult.isSolidPrism ? ' \u2713' : ' (count the occupied cubes)')
             ),
-            Object.keys(measureResult.materialCounts || {}).length > 1 && el('div', { 'data-geometry-material-breakdown': 'true', style: { fontSize: '10px', color: '#bfdbfe' } },
+            Object.keys(measureResult.materialCounts || {}).length > 1 && el('div', { 'data-geometry-material-breakdown': 'true', style: { fontSize: '0.75rem', color: '#bfdbfe' } },
               'Materials: ' + Object.keys(measureResult.materialCounts).map(function(type) { return measureResult.materialCounts[type] + ' ' + type; }).join(', ')
             ),
             el('button', { type: 'button', className: 'gw-reflect-trigger gw-focusable', 'data-geometry-reflect-trigger': 'measurement', title: 'Reflect on this structure', onClick: openGeometryReflection }, toolbarIcon('Sparkles', 'talk'), 'Reflect on this structure'),
@@ -18420,7 +18420,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 if (eng && eng.logEvent) eng.logEvent('manipulative_card', { L: measureResult.L, W: measureResult.W, H: measureResult.H, V: measuredVolume(measureResult), boundingVolume: measureResult.boundingVolume });
               },
               title: __alloT('stem.geometryworld.print_a_card_to_build_this_structure_w', 'Print a card to build this structure with physical cubes'),
-              style: { background: '#7c3aed', border: 'none', borderRadius: '4px', padding: '2px 8px', color: '#fff', fontSize: '10px', cursor: 'pointer', fontWeight: 700, marginTop: '2px' }
+              style: { background: '#7c3aed', border: 'none', borderRadius: '4px', padding: '2px 8px', color: '#fff', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 700, marginTop: '2px' }
             }, '\uD83E\uDDF1 Build This!')
               )
             )
@@ -18571,7 +18571,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               if (lessonKey === 'practice_new' || lessonKey === 'practice_new_s') { var newLevel = lessonKey === 'practice_new_s' ? 'stretch' : 'core'; lessonKey = geometryPracticeKey(geometryPracticeNewSeed(geometryStorage(), newLevel), newLevel); }
               upd({ pendingLesson: lessonKey, showLessonIntro: true, showReflection: false, showGameSettings: false });
             },
-            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '3px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontFamily: 'inherit', cursor: 'pointer' }
+            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '3px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontFamily: 'inherit', cursor: 'pointer' }
           },
             el('optgroup', { label: __alloT('stem.geometryworld.built_in_lessons', 'Built-in Lessons') },
               el('option', { value: 'volumeExplorer' }, '\uD83D\uDCCF Volume Explorer'),
@@ -18606,7 +18606,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             value: homeLang,
             onChange: function(ev) { upd({ homeLang: ev.target.value, npcTranslations: {} }); },
             title: __alloT('stem.geometryworld.student_home_language_npcs_will_speak_', 'Student home language \u2014 NPCs will speak bilingually'),
-            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '3px 8px', color: homeLang !== 'en' ? '#fbbf24' : '#e2e8f0', fontSize: '11px', fontFamily: 'inherit', cursor: 'pointer' }
+            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '3px 8px', color: homeLang !== 'en' ? '#fbbf24' : '#e2e8f0', fontSize: '0.75rem', fontFamily: 'inherit', cursor: 'pointer' }
           },
             el('option', { value: 'en' }, '\uD83C\uDDFA\uD83C\uDDF8 English'),
             el('option', { value: 'es' }, '\uD83C\uDDEA\uD83C\uDDF8 Espa\u00f1ol'),
@@ -18621,7 +18621,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           // Help toggle
           el('button', { type: 'button',
             onClick: function() { upd({ showHelp: !showHelp, showGameSettings: false }); },
-            style: { background: 'var(--allo-stem-panel, #1e293b)', border: 'none', color: 'var(--allo-stem-text-soft, #94a3b8)', borderRadius: '6px', padding: '4px 10px', cursor: 'pointer', fontSize: '11px', fontWeight: 600 }
+            style: { background: 'var(--allo-stem-panel, #1e293b)', border: 'none', color: 'var(--allo-stem-text-soft, #94a3b8)', borderRadius: '6px', padding: '4px 10px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600 }
           }, showHelp ? 'Hide Help' : '? Help'),
           // Sound mute toggle
           el('label', { className: 'gw-settings-check' }, el('input', {
@@ -18662,7 +18662,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               try { document.body.appendChild(a); a.click(); okD = true; } finally { if (a.parentNode) a.parentNode.removeChild(a); setTimeout(function () { try { URL.revokeObjectURL(_wUrl); } catch (_) {} }, okD ? 1500 : 0); }
               if (okD && addToast) addToast('\uD83D\uDCBE Saved ' + checkedWorld.summary.blockCount + ' editable student blocks', 'success');
             },
-            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
+            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }
           }, '\uD83D\uDCBE Save'),
           // 3D Print Export (STL)
           engine && el('button', { type: 'button',
@@ -18771,7 +18771,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               if (eng.logEvent) eng.logEvent('stl_export', { blocks: blockKeys.length, triangles: numTriangles, shapedBlocks: shapedCount });
             },
             title: __alloT('stem.geometryworld.export_structures_as_stl_file_for_3d_p', 'Export structures as STL file for 3D printing'),
-            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: '#f472b6', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
+            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: '#f472b6', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }
           }, '\uD83E\uDE78 3D Print'),
           // Screenshot capture
           engine && el('button', { type: 'button',
@@ -18797,7 +18797,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               }
             },
             title: __alloT('stem.geometryworld.capture_a_screenshot_of_your_world_sav', 'Capture a screenshot of your world (saves to downloads)'),
-            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: '#60a5fa', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
+            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: '#60a5fa', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }
           }, '\uD83D\uDCF8 Photo'),
           // Student, teacher and evidence exports are distinct documents.
           ['student', 'teacher', 'record'].map(function(format) {
@@ -18805,14 +18805,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             return el('button', {key:'worksheet-'+format,type:'button',onClick:function(){openGeometryWorksheet(format);},
               'aria-label':format === 'student' ? 'Open printable student worksheet' : 'Open printable '+label.toLowerCase(),
               title:format === 'student' ? 'Blank questions, construction tasks, and handwritten reasoning space' : format === 'teacher' ? 'Separate authored answer key and teaching notes' : 'Worksheet with saved concept snapshots and notes',
-              style:{background:'var(--allo-stem-panel, #1e293b)',border:'1px solid var(--allo-stem-border, #334155)',borderRadius:'6px',padding:'4px 10px',color:'#f59e0b',fontSize:'11px',cursor:'pointer',fontWeight:600}
+              style:{background:'var(--allo-stem-panel, #1e293b)',border:'1px solid var(--allo-stem-border, #334155)',borderRadius:'6px',padding:'4px 10px',color:'#f59e0b',fontSize: '0.75rem',cursor:'pointer',fontWeight:600}
             },label);
           }),
-          worldActive && el('button',{type:'button',onClick:function(){var eng=window[engineKey];if(eng && eng.openConceptSnapshots)eng.openConceptSnapshots();else if(addToast)addToast('Concept snapshots are still loading. Try again in a moment.','info');},title:__alloT('stem.geometryworld.save_a_moment_in_the_world_with_observations','Save a moment in the world with observations and mathematical reasoning'),style:{background:'var(--allo-stem-panel, #1e293b)',border:'1px solid var(--allo-stem-border, #334155)',borderRadius:'6px',padding:'4px 10px',color:'#60a5fa',fontSize:'11px',cursor:'pointer',fontWeight:600}},'Concept snapshots'),
+          worldActive && el('button',{type:'button',onClick:function(){var eng=window[engineKey];if(eng && eng.openConceptSnapshots)eng.openConceptSnapshots();else if(addToast)addToast('Concept snapshots are still loading. Try again in a moment.','info');},title:__alloT('stem.geometryworld.save_a_moment_in_the_world_with_observations','Save a moment in the world with observations and mathematical reasoning'),style:{background:'var(--allo-stem-panel, #1e293b)',border:'1px solid var(--allo-stem-border, #334155)',borderRadius:'6px',padding:'4px 10px',color:'#60a5fa',fontSize: '0.75rem',cursor:'pointer',fontWeight:600}},'Concept snapshots'),
           // Creator Mode toggle
           el('button', { type: 'button',
             onClick: function() { upd({ creatorMode: !creatorMode, showGameSettings: false }); if (!creatorMode && addToast) addToast('\uD83C\uDFA8 Creator Mode ON \u2014 build a lesson for your classmates!', 'info'); },
-            style: { background: creatorMode ? '#7c3aed' : '#1e293b', border: '1px solid ' + (creatorMode ? '#a78bfa' : '#334155'), borderRadius: '6px', padding: '4px 10px', color: creatorMode ? '#fff' : '#a78bfa', fontSize: '11px', cursor: 'pointer', fontWeight: 700 }
+            style: { background: creatorMode ? '#7c3aed' : '#1e293b', border: '1px solid ' + (creatorMode ? '#a78bfa' : '#334155'), borderRadius: '6px', padding: '4px 10px', color: creatorMode ? '#fff' : '#a78bfa', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 700 }
           }, creatorMode ? '\uD83C\uDFA8 Creating...' : '\uD83C\uDFA8 Create'),
           // Load World (import JSON)
           el('button', { type: 'button',
@@ -18900,7 +18900,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               input.click();
             },
             title: __alloT('stem.geometryworld.import_a_world_from_json_file', 'Import a world from JSON file'),
-            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
+            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }
           }, '\uD83D\uDCC2 Load'),
           // Research data export (session analytics as CSV)
           engine && engine.sessionLog && engine.sessionLog.length > 0 && el('button', { type: 'button',
@@ -18918,7 +18918,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               if (okD && addToast) addToast('\uD83D\uDCCA Session data exported (' + eng.sessionLog.length + ' events)', 'success');
             },
             title: __alloT('stem.geometryworld.export_session_analytics_as_csv_for_re', 'Export session analytics as CSV for research'),
-            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: '#22d3ee', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
+            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: '#22d3ee', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }
           }, '\uD83D\uDCCA Data'),
           // MTSS Progress Report export
           engine && engine.sessionLog && engine.sessionLog.length > 0 && el('button', { type: 'button',
@@ -18929,7 +18929,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               if (addToast) addToast('\uD83D\uDCCB MTSS Report: ' + report.accuracy + ' accuracy \u2192 ' + report.rtiTierSuggestion, 'success');
             },
             title: __alloT('stem.geometryworld.export_mtss_progress_monitoring_report', 'Export MTSS progress monitoring report (RTI tier classification, longitudinal data)'),
-            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: '#4ade80', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
+            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: '#4ade80', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }
           }, '\uD83D\uDCCB MTSS'),
           // ── Peer Worlds: Share button ──
           sessionCode && engine && el('button', { type: 'button',
@@ -18957,13 +18957,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               shareWorldToClass(worldData);
             },
             title: __alloT('stem.geometryworld.share_this_world_to_the_class_library', 'Share this world to the class library'),
-            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: '#c084fc', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
+            style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 10px', color: '#c084fc', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }
           }, '\uD83C\uDF10 Share'),
           // ── Peer Worlds: Browse class library ──
           sessionCode && el('button', { type: 'button',
             onClick: function() { upd('showGameSettings', false); loadPeerWorlds(); },
             title: __alloT('stem.geometryworld.browse_worlds_shared_by_classmates', 'Browse worlds shared by classmates'),
-            style: { background: showPeerWorlds ? '#7c3aed' : '#1e293b', border: '1px solid ' + (showPeerWorlds ? '#a78bfa' : '#334155'), borderRadius: '6px', padding: '4px 10px', color: showPeerWorlds ? '#fff' : '#c084fc', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
+            style: { background: showPeerWorlds ? '#7c3aed' : '#1e293b', border: '1px solid ' + (showPeerWorlds ? '#a78bfa' : '#334155'), borderRadius: '6px', padding: '4px 10px', color: showPeerWorlds ? '#fff' : '#c084fc', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }
           }, '\uD83D\uDCDA Class Worlds'),
           // ── Collaborative Mode toggle ──
           sessionCode && el('button', { type: 'button',
@@ -18980,13 +18980,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               }
             },
             title: collabMode ? 'Building together \u2014 click to disconnect' : 'Start collaborative building with classmates',
-            style: { background: collabMode ? '#059669' : '#1e293b', border: '1px solid ' + (collabMode ? '#34d399' : '#334155'), borderRadius: '6px', padding: '4px 10px', color: collabMode ? '#fff' : '#34d399', fontSize: '11px', cursor: 'pointer', fontWeight: 700, animation: collabMode ? 'none' : 'none' }
+            style: { background: collabMode ? '#059669' : '#1e293b', border: '1px solid ' + (collabMode ? '#34d399' : '#334155'), borderRadius: '6px', padding: '4px 10px', color: collabMode ? '#fff' : '#34d399', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 700, animation: collabMode ? 'none' : 'none' }
           }, collabMode ? '\uD83D\uDC65 Building...' : '\uD83D\uDC65 Collab'),
           // ── Teacher Command Center toggle ──
           isTeacher && sessionCode && el('button', { type: 'button',
             onClick: function() { upd('showGameSettings', false); toggleTeacherView(); },
             title: showTeacherView ? 'Close teacher dashboard' : 'Open real-time student progress dashboard',
-            style: { background: showTeacherView ? '#dc2626' : '#1e293b', border: '1px solid ' + (showTeacherView ? '#f87171' : '#334155'), borderRadius: '6px', padding: '4px 10px', color: showTeacherView ? '#fff' : '#f87171', fontSize: '11px', cursor: 'pointer', fontWeight: 700 }
+            style: { background: showTeacherView ? '#dc2626' : '#1e293b', border: '1px solid ' + (showTeacherView ? '#f87171' : '#334155'), borderRadius: '6px', padding: '4px 10px', color: showTeacherView ? '#fff' : '#f87171', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 700 }
           }, showTeacherView ? '\uD83D\uDCCA Live!' : '\uD83D\uDCCA Teacher'),
           el('h3', { className: 'gw-settings-section-title' }, 'AI lesson builder'),
           // ── AI Lesson Generator (enhanced) ──
@@ -18996,13 +18996,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               onChange: function(ev) { upd('aiPrompt', ev.target.value); },
               onKeyDown: function(ev) { if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return; if (ev.key === 'Enter') generateWorld(); },
               placeholder: __alloT('stem.geometryworld.describe_a_lesson_topic', 'Describe a lesson topic...'),
-              style: { width: '150px', background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontFamily: 'inherit' }
+              style: { width: '150px', background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontFamily: 'inherit' }
             }),
             // Grade level selector
             el('select', {
               'aria-label': __alloT('stem.geometryworld.target_grade_level', 'Target grade level'), value: aiGradeLevel,
               onChange: function(ev) { upd('aiGradeLevel', ev.target.value); },
-              style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '3px 4px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '10px' }
+              style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '3px 4px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem' }
             },
               el('option', { value: '3' }, 'Gr 3'), el('option', { value: '4' }, 'Gr 4'),
               el('option', { value: '5' }, 'Gr 5'), el('option', { value: '6' }, 'Gr 6'),
@@ -19015,21 +19015,21 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 'aria-label': __alloT('stem.geometryworld.lesson_depth_and_estimated_length','Lesson depth and estimated length'), 'aria-valuetext': aiDepthProfile.label + ', ' + aiDepthProfile.minutes + ', ' + aiDepthProfile.activities + ' activities',
                 'aria-describedby': 'gw-lesson-depth-help', onChange: function(ev) { upd('aiLessonDepth', Number(ev.target.value)); },
                 style: { width: '100%', minHeight: '44px', accentColor: '#a78bfa', margin: 0 } }),
-              el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+              el('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
                 el('span', null, 'Quick'), el('span', null, 'Guided'), el('span', null, 'Expedition')),
-              el('p', { id: 'gw-lesson-depth-help', style: { margin: 0, fontSize: '11px', lineHeight: 1.5, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+              el('p', { id: 'gw-lesson-depth-help', style: { margin: 0, fontSize: '0.75rem', lineHeight: 1.5, color: 'var(--allo-stem-text-soft, #94a3b8)' } },
                 aiDepthProfile.detail + ' Longer lessons take more time to generate. Time estimates are for students; generation includes planning and checks.')
             ),
             el('button', { type: 'button',
               onClick: generateWorld, disabled: aiGenerating || !aiPrompt.trim(),
               title: 'Plan and generate a connected lesson with ' + aiDepthProfile.activities + ' activities',
-              style: { background: aiGenerating ? '#334155' : '#7c3aed', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px 12px', cursor: 'pointer', fontSize: '11px', fontWeight: 700, minHeight: '44px' }
+              style: { background: aiGenerating ? '#334155' : '#7c3aed', color: '#fff', border: 'none', borderRadius: '6px', padding: '8px 12px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, minHeight: '44px' }
             }, aiGenerating ? 'Creating lesson…' : 'Generate ' + aiDepthProfile.label.toLowerCase() + ' lesson'),
             aiGenerating && el('button', { type: 'button', onClick: cancelWorldGeneration,
               title: __alloT('stem.geometryworld.keep_your_current_world_a_request_already_se','Keep your current world. A request already sent may finish, but its result will not be applied.'),
               style: { minHeight: '44px', padding: '8px 12px', borderRadius: '6px', border: '1px solid #64748b', color: 'var(--allo-stem-text, #e2e8f0)', background: 'var(--allo-stem-panel, #1e293b)', cursor: 'pointer' }
             }, 'Cancel generation'),
-            d.aiGenerationStatus && el('p', { role: 'status', 'aria-live': 'polite', style: { flexBasis: '100%', fontSize: '11px', margin: '2px 0 6px', lineHeight: 1.5 } }, d.aiGenerationStatus),
+            d.aiGenerationStatus && el('p', { role: 'status', 'aria-live': 'polite', style: { flexBasis: '100%', fontSize: '0.75rem', margin: '2px 0 6px', lineHeight: 1.5 } }, d.aiGenerationStatus),
             d.pendingGeneratedLesson && el('button', { type: 'button', 'data-gw-pending-generated': 'true', onClick: function() { finishGeneration(d.pendingGeneratedLesson); }, style: { minHeight: '44px', padding: '8px 12px', border: '1px solid #7ba998', borderRadius: '6px', background: '#196754', color: '#fff', fontSize: '12px', fontWeight: 700, cursor: 'pointer' } }, toolbarIcon('Play', 'talk'), 'Open ready lesson: ' + (d.pendingGeneratedLesson.title || 'Generated lesson')),
             // Surprise Me (grade-aware topics)
             el('button', { type: 'button',
@@ -19046,13 +19046,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 upd('aiPrompt', pool[Math.floor(Math.random() * pool.length)]);
               },
               disabled: aiGenerating, title: __alloT('stem.geometryworld.random_topic', 'Random topic'),
-              style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 6px', color: '#fbbf24', fontSize: '11px', cursor: 'pointer', fontWeight: 700 }
+              style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 6px', color: '#fbbf24', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 700 }
             }, '\uD83C\uDFB2'),
             // My Lessons library button
             el('button', { type: 'button',
               onClick: function() { upd({ showMyLessons: !showMyLessons, showGameSettings: false }); },
               title: __alloT('stem.geometryworld.browse_saved_ai_generated_lessons', 'Browse saved AI-generated lessons'),
-              style: { background: showMyLessons ? '#7c3aed' : '#1e293b', border: '1px solid ' + (showMyLessons ? '#a78bfa' : '#334155'), borderRadius: '6px', padding: '4px 8px', color: showMyLessons ? '#fff' : '#a78bfa', fontSize: '11px', cursor: 'pointer', fontWeight: 700 }
+              style: { background: showMyLessons ? '#7c3aed' : '#1e293b', border: '1px solid ' + (showMyLessons ? '#a78bfa' : '#334155'), borderRadius: '6px', padding: '4px 8px', color: showMyLessons ? '#fff' : '#a78bfa', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 700 }
             }, '\uD83D\uDCDA ' + getMyLessons().length)
           ),
           // ── Refine bar (shown when a lesson was just generated) ──
@@ -19062,16 +19062,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               onChange: function(ev) { upd('aiRefinePrompt', ev.target.value); },
               onKeyDown: function(ev) { if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return; if (ev.key === 'Enter') refineLesson(); },
               placeholder: __alloT('stem.geometryworld.refine_make_it_harder_add_more_npcs_ch', 'Refine: "Make it harder" / "Add more NPCs" / "Change theme to ocean"...'),
-              style: { flex: 1, minWidth: '180px', background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid #7c3aed33', borderRadius: '6px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '10px', fontFamily: 'inherit' }
+              style: { flex: 1, minWidth: '180px', background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid #7c3aed33', borderRadius: '6px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontFamily: 'inherit' }
             }),
             el('button', { type: 'button',
               onClick: refineLesson, disabled: !aiRefinePrompt.trim(),
-              style: { background: '#7c3aed', color: '#fff', border: 'none', borderRadius: '6px', padding: '4px 8px', cursor: 'pointer', fontSize: '10px', fontWeight: 700 }
+              style: { background: '#7c3aed', color: '#fff', border: 'none', borderRadius: '6px', padding: '4px 8px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 }
             }, '\uD83D\uDD04 Refine'),
             el('button', { type: 'button',
               onClick: function() { upd({ showLessonEditor: !showLessonEditor, showGameSettings: false }); },
               title: __alloT('stem.geometryworld.edit_the_raw_lesson_json_manually', 'Edit the raw lesson JSON manually'),
-              style: { background: showLessonEditor ? '#f59e0b' : '#1e293b', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 8px', color: showLessonEditor ? '#000' : '#f59e0b', fontSize: '10px', cursor: 'pointer', fontWeight: 700 }
+              style: { background: showLessonEditor ? '#f59e0b' : '#1e293b', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 8px', color: showLessonEditor ? '#000' : '#f59e0b', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 700 }
             }, '\u270F\uFE0F JSON')
           )
               )
@@ -19084,15 +19084,15 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         // Compact status card top-left below the toolbar. Students always see lesson title +
         // NPC progress + blocks placed without opening a menu.
         worldActive && openModals.length === 0 && hudPanel === 'progress' && el('section', { id: 'gw-progress-hud',
-          style: { position: 'absolute', top: '56px', left: '10px', zIndex: 5, padding: '8px 12px', borderRadius: '10px', background: 'rgba(15,23,42,0.72)', backdropFilter: 'blur(6px)', border: '1px solid rgba(124,58,237,0.22)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontWeight: 600, maxWidth: '260px', pointerEvents: 'auto' },
+          style: { position: 'absolute', top: '56px', left: '10px', zIndex: 5, padding: '8px 12px', borderRadius: '10px', background: 'rgba(15,23,42,0.72)', backdropFilter: 'blur(6px)', border: '1px solid rgba(124,58,237,0.22)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontWeight: 600, maxWidth: '260px', pointerEvents: 'auto' },
           role: 'status', 'aria-live': 'polite', 'aria-label': 'Lesson progress: ' + (currentLesson.title || 'Lesson') + ', ' + Object.keys(answeredNpcs).length + ' of ' + totalQ + ' NPCs answered, ' + ((engine && engine.blocksPlaced) || 0) + ' blocks placed'
         },
           el('button', { type: 'button', className: 'gw-hud-panel-close gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_hide_progress_hud', 'Hide progress HUD'), onClick: function() { closeHudPanel('Progress'); }, style: { float: 'right', margin: '-3px -5px 3px 8px' } }, '\u00D7 Hide'),
           el('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' } },
             el('span', { style: { fontSize: '13px' } }, '📐'),
-            el('span', { style: { color: '#c4b5fd', fontSize: '11px', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '200px' } }, currentLesson.title || 'Geometry Lesson')
+            el('span', { style: { color: '#c4b5fd', fontSize: '0.75rem', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '200px' } }, currentLesson.title || 'Geometry Lesson')
           ),
-          el('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', fontSize: '10px' } },
+          el('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', fontSize: '0.75rem' } },
             totalQ > 0 && el('span', { title: __alloT('stem.geometryworld.npcs_answered', 'NPCs answered'), style: { color: Object.keys(answeredNpcs).length === totalQ ? '#4ade80' : '#94a3b8' } },
               '💬 ' + Object.keys(answeredNpcs).length + '/' + totalQ),
             el('span', { title: __alloT('stem.geometryworld.blocks_placed_this_session', 'Blocks placed this session'), style: { color: '#fbbf24' } },
@@ -19205,7 +19205,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         },
           // Status pill: list of open overlays
           el('div', { className: 'gw-return-status',
-            style: { pointerEvents: 'auto', padding: '4px 10px', borderRadius: '14px', background: 'rgba(15,23,42,0.85)', backdropFilter: 'blur(6px)', border: '1px solid rgba(124,58,237,0.3)', color: '#c4b5fd', fontSize: '10px', fontWeight: 600, maxWidth: '420px', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+            style: { pointerEvents: 'auto', padding: '4px 10px', borderRadius: '14px', background: 'rgba(15,23,42,0.85)', backdropFilter: 'blur(6px)', border: '1px solid rgba(124,58,237,0.3)', color: '#c4b5fd', fontSize: '0.75rem', fontWeight: 600, maxWidth: '420px', textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
             title: openModals.length + ' overlay' + (openModals.length === 1 ? '' : 's') + ' open: ' + openModals.map(function(m) { return m.emoji + ' ' + m.label; }).join(', ')
           },
             openModals.length === 1 ? (openModals[0].emoji + ' ' + openModals[0].label + ' open') :
@@ -19222,16 +19222,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           },
             el('span', { style: { fontSize: '18px' } }, '🎮'),
             'Back to Game',
-            openModals.length > 1 && el('span', { style: { fontSize: '10px', padding: '2px 6px', borderRadius: '10px', background: 'rgba(0,0,0,0.25)', fontWeight: 700 } }, 'close all ' + openModals.length)
+            openModals.length > 1 && el('span', { style: { fontSize: '0.75rem', padding: '2px 6px', borderRadius: '10px', background: 'rgba(0,0,0,0.25)', fontWeight: 700 } }, 'close all ' + openModals.length)
           ),
           // Keyboard hint (subtle)
-          el('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '9px', fontWeight: 600 } },
+          el('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', fontWeight: 600 } },
             openModals.length === 1 ? 'Esc also closes this' : 'Esc closes one · Shift+Esc closes all'
           )
         ),
 
         // Help overlay
-        showHelp && el('div', { role: 'dialog', className: 'gw-dialog gw-dialog--compact', 'aria-modal': 'true', 'aria-label': __alloT('stem.geometryworld.a11y_controls_and_help', 'Controls and help'), tabIndex: -1, ref: gwDialogRef, style: { position: 'absolute', top: '48px', right: '8px', zIndex: 20, background: 'rgba(15,23,42,0.95)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '10px', padding: '12px', fontSize: '11px', color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6, maxWidth: '240px' } },
+        showHelp && el('div', { role: 'dialog', className: 'gw-dialog gw-dialog--compact', 'aria-modal': 'true', 'aria-label': __alloT('stem.geometryworld.a11y_controls_and_help', 'Controls and help'), tabIndex: -1, ref: gwDialogRef, style: { position: 'absolute', top: '48px', right: '8px', zIndex: 20, background: 'rgba(15,23,42,0.95)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '10px', padding: '12px', fontSize: '0.75rem', color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: 1.6, maxWidth: '240px' } },
           el('div', { style: { fontWeight: 700, color: '#a78bfa', marginBottom: '6px', fontSize: '12px' } }, '\uD83C\uDFAE Controls'),
           el('div', { style: { display: 'grid', gridTemplateColumns: '70px 1fr', gap: '2px 8px', marginBottom: '10px' } },
             el('span', { style: { color: '#c4b5fd', fontWeight: 700 } }, 'WASD'), 'Move around',
@@ -19277,7 +19277,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             )
           ),
           el('div', { style: { fontWeight: 700, color: '#22d3ee', marginBottom: '4px', fontSize: '12px' } }, '\uD83D\uDCCF Formulas'),
-          el('div', { style: { background: '#0c4a6e', borderRadius: '6px', padding: '6px 8px', marginBottom: '8px', fontFamily: 'monospace', fontSize: '11px' } },
+          el('div', { style: { background: '#0c4a6e', borderRadius: '6px', padding: '6px 8px', marginBottom: '8px', fontFamily: 'monospace', fontSize: '0.75rem' } },
             el('div', null, 'Volume = L \u00d7 W \u00d7 H'),
             el('div', null, 'Volume = Area \u00d7 Height'),
             el('div', null, 'Area = L \u00d7 W'),
@@ -19290,7 +19290,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             el('div', null, '4 quarters = 1 cube \u2713')
           ),
           el('div', { style: { fontWeight: 700, color: '#4ade80', marginBottom: '4px', fontSize: '12px' } }, '\uD83C\uDF31 Tips'),
-          el('div', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+          el('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
             '\u2022 Walk up to NPCs and press E to talk', el('br'),
             '\u2022 Point at a structure and press M to measure', el('br'),
             '\u2022 Right-click to place blocks, left-click to break', el('br'),
@@ -19299,7 +19299,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           // Multilingual math vocabulary (when home language is set)
           homeLang !== 'en' && el('div', { style: { marginTop: '8px' } },
             el('div', { style: { fontWeight: 700, color: '#fbbf24', marginBottom: '4px', fontSize: '12px' } }, '\uD83C\uDF0D Math Words'),
-            el('div', { style: { fontSize: '10px', lineHeight: 1.8, background: '#0c4a6e', borderRadius: '6px', padding: '6px 8px' } },
+            el('div', { style: { fontSize: '0.75rem', lineHeight: 1.8, background: '#0c4a6e', borderRadius: '6px', padding: '6px 8px' } },
               (function() {
                 var MATH_VOCAB = {
                   es: { Volume: 'Volumen', Length: 'Longitud', Width: 'Ancho', Height: 'Altura', 'Cubic units': 'Unidades c\u00fabicas', Area: '\u00c1rea', Block: 'Bloque', Measure: 'Medir' },
@@ -19323,17 +19323,17 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           )
         ),
         // ── My Lessons Library Panel ──
-        showMyLessons && el('div', { role: 'dialog', className: 'gw-dialog gw-dialog--compact', 'aria-modal': 'true', 'aria-label': __alloT('stem.geometryworld.a11y_my_lessons', 'My lessons'), tabIndex: -1, ref: gwDialogRef, style: { position: 'absolute', top: '48px', right: '8px', zIndex: 22, background: 'rgba(15,23,42,0.95)', border: '1px solid #7c3aed', borderRadius: '10px', padding: '12px', fontSize: '11px', color: 'var(--allo-stem-text, #cbd5e1)', maxWidth: '280px', maxHeight: '320px', overflowY: 'auto' } },
+        showMyLessons && el('div', { role: 'dialog', className: 'gw-dialog gw-dialog--compact', 'aria-modal': 'true', 'aria-label': __alloT('stem.geometryworld.a11y_my_lessons', 'My lessons'), tabIndex: -1, ref: gwDialogRef, style: { position: 'absolute', top: '48px', right: '8px', zIndex: 22, background: 'rgba(15,23,42,0.95)', border: '1px solid #7c3aed', borderRadius: '10px', padding: '12px', fontSize: '0.75rem', color: 'var(--allo-stem-text, #cbd5e1)', maxWidth: '280px', maxHeight: '320px', overflowY: 'auto' } },
           el('div', { style: { fontWeight: 800, color: '#a78bfa', fontSize: '12px', marginBottom: '8px', display: 'flex', justifyContent: 'space-between' } },
             '\uD83D\uDCDA My Lessons (' + getMyLessons().length + ')',
             el('button', { type: 'button', className: 'gw-dialog-close', 'aria-label': __alloT('stem.geometryworld.close_my_lessons', 'Close My Lessons'), onClick: function() { upd('showMyLessons', false); }, style: { background: 'none', border: 'none', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '14px', cursor: 'pointer' } }, '\u00d7')
           ),
-          getMyLessons().length === 0 && el('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '10px', padding: '12px 0', textAlign: 'center' } }, 'No saved lessons yet. Generate one with AI!'),
+          getMyLessons().length === 0 && el('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', padding: '12px 0', textAlign: 'center' } }, 'No saved lessons yet. Generate one with AI!'),
           getMyLessons().map(function(lesson, li) {
             return el('div', { key: lesson._id || li, style: { display: 'flex', alignItems: 'center', gap: '6px', padding: '6px', borderRadius: '6px', background: 'rgba(30,41,59,0.5)', marginBottom: '4px', border: '1px solid rgba(100,116,139,0.15)' } },
               el('div', { style: { flex: 1, minWidth: 0 } },
-                el('div', { style: { fontWeight: 700, fontSize: '11px', color: 'var(--allo-stem-text, #e2e8f0)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, lesson.title || 'Untitled'),
-                el('div', { style: { fontSize: '9px', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+                el('div', { style: { fontWeight: 700, fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } }, lesson.title || 'Untitled'),
+                el('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
                   (lesson.npcs || []).length + ' NPCs \u2022 ' + (lesson.structures || []).length + ' structures' + (lesson._savedAt ? ' \u2022 ' + new Date(lesson._savedAt).toLocaleDateString() : ''))
               ),
               el('button', {
@@ -19346,7 +19346,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   // addressable rather than collapsing onto "whatever was last made".
                   if (eng) runWorldTransition(eng, lesson, function() { if (eng.loadLesson(lesson) === false) return false; upd({ showMyLessons: false, lastGeneratedLesson: lesson, lessonEditorJson: JSON.stringify(lesson, null, 2), activeLesson: lesson._id || 'ai_generated' }); return true; });
                 },
-                style: { background: '#7c3aed', color: '#fff', border: 'none', borderRadius: '4px', padding: '3px 8px', fontSize: '10px', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }
+                style: { background: '#7c3aed', color: '#fff', border: 'none', borderRadius: '4px', padding: '3px 8px', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }
               }, '\u25B6'),
               el('button', {
                 type: 'button', className: 'gw-focusable', 'aria-label': 'Delete saved lesson: ' + (lesson.title || 'Untitled lesson'),
@@ -19358,16 +19358,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           })
         ),
         // ── JSON Lesson Editor Panel ──
-        showLessonEditor && lastGeneratedLesson && el('div', { role: 'dialog', className: 'gw-dialog gw-dialog--compact', 'aria-modal': 'true', 'aria-label': __alloT('stem.geometryworld.a11y_lesson_editor', 'Lesson editor'), tabIndex: -1, ref: gwDialogRef, style: { position: 'absolute', top: '48px', left: '50%', transform: 'translateX(-50%)', zIndex: 26, background: 'rgba(15,23,42,0.97)', border: '2px solid #f59e0b', borderRadius: '12px', padding: '14px', width: '400px', maxHeight: '400px', fontSize: '11px' } },
+        showLessonEditor && lastGeneratedLesson && el('div', { role: 'dialog', className: 'gw-dialog gw-dialog--compact', 'aria-modal': 'true', 'aria-label': __alloT('stem.geometryworld.a11y_lesson_editor', 'Lesson editor'), tabIndex: -1, ref: gwDialogRef, style: { position: 'absolute', top: '48px', left: '50%', transform: 'translateX(-50%)', zIndex: 26, background: 'rgba(15,23,42,0.97)', border: '2px solid #f59e0b', borderRadius: '12px', padding: '14px', width: '400px', maxHeight: '400px', fontSize: '0.75rem' } },
           el('div', { style: { fontWeight: 800, color: '#f59e0b', fontSize: '13px', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
             '\u270F\uFE0F Lesson JSON Editor',
             el('button', { type: 'button', className: 'gw-dialog-close', 'aria-label': __alloT('stem.geometryworld.close_editor', 'Close editor'), onClick: function() { upd('showLessonEditor', false); }, style: { background: 'none', border: 'none', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '14px', cursor: 'pointer' } }, '\u00d7')
           ),
-          el('p', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '9px', margin: '0 0 6px', lineHeight: 1.3 } }, 'Edit the lesson JSON directly. Change NPC dialogue, add questions, move structures. Click Apply to reload.'),
+          el('p', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', margin: '0 0 6px', lineHeight: 1.3 } }, 'Edit the lesson JSON directly. Change NPC dialogue, add questions, move structures. Click Apply to reload.'),
           el('textarea', {
             value: lessonEditorJson,
             onChange: function(ev) { upd('lessonEditorJson', ev.target.value); },
-            style: { width: '100%', height: '250px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '10px', fontFamily: 'monospace', resize: 'vertical', lineHeight: 1.4 },
+            style: { width: '100%', height: '250px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontFamily: 'monospace', resize: 'vertical', lineHeight: 1.4 },
             spellCheck: false
           }),
           el('div', { style: { display: 'flex', gap: '6px', marginTop: '6px' } },
@@ -19400,7 +19400,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   if (addToast) addToast('\u274C ' + tr('stem.geometryworld.toast_invalid_json', 'Invalid JSON: {message}').replace('{message}', function() { return String(e && e.message); }), 'error');
                 }
               },
-              style: { flex: 1, background: '#22c55e', color: '#000', border: 'none', borderRadius: '6px', padding: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+              style: { flex: 1, background: '#22c55e', color: '#000', border: 'none', borderRadius: '6px', padding: '6px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
             }, '\u2705 Apply & Save'),
             el('button', { type: 'button',
               onClick: function() {
@@ -19411,32 +19411,32 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   if (addToast) addToast(tr('stem.geometryworld.toast_cannot_format_json', 'Cannot format: invalid JSON'), 'error');
                 }
               },
-              style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '6px 10px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px', cursor: 'pointer', fontWeight: 600 }
+              style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '6px 10px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }
             }, '\uD83D\uDCCB Format')
           )
         ),
         // ── Creator Mode Panel ──
-        creatorMode && el('div', { role: 'dialog', className: 'gw-dialog gw-dialog--compact', 'aria-modal': 'true', 'aria-label': __alloT('stem.geometryworld.a11y_creator_mode', 'Creator mode'), tabIndex: -1, ref: gwDialogRef, style: { position: 'absolute', top: '48px', left: '50%', transform: 'translateX(-50%)', zIndex: 25, background: 'rgba(15,23,42,0.95)', border: '2px solid #7c3aed', borderRadius: '12px', padding: '14px', width: '320px', fontSize: '11px' } },
+        creatorMode && el('div', { role: 'dialog', className: 'gw-dialog gw-dialog--compact', 'aria-modal': 'true', 'aria-label': __alloT('stem.geometryworld.a11y_creator_mode', 'Creator mode'), tabIndex: -1, ref: gwDialogRef, style: { position: 'absolute', top: '48px', left: '50%', transform: 'translateX(-50%)', zIndex: 25, background: 'rgba(15,23,42,0.95)', border: '2px solid #7c3aed', borderRadius: '12px', padding: '14px', width: '320px', fontSize: '0.75rem' } },
           el('div', { style: { fontWeight: 800, color: '#a78bfa', fontSize: '13px', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
             '\uD83C\uDFA8 Lesson Creator',
             el('button', { type: 'button', className: 'gw-dialog-close', 'aria-label': __alloT('stem.geometryworld.close_creator_panel', 'Close creator panel'), onClick: function() { upd('creatorMode', false); }, style: { background: 'none', border: 'none', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '14px', cursor: 'pointer' } }, '\u00d7')
           ),
-          el('p', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '10px', margin: '0 0 8px', lineHeight: 1.4 } }, 'Build structures with blocks (right-click), then add an NPC teacher below. Save your world to share with classmates!'),
+          el('p', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', margin: '0 0 8px', lineHeight: 1.4 } }, 'Build structures with blocks (right-click), then add an NPC teacher below. Save your world to share with classmates!'),
           // NPC Creator form
           el('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
-            el('input', { type: 'text', value: creatorNpcName, 'aria-label': __alloT('stem.geometryworld.npc_name', 'NPC name'), onChange: function(ev) { upd('creatorNpcName', ev.target.value); }, placeholder: __alloT('stem.geometryworld.npc_name_e_g_professor_volume', 'NPC Name (e.g. Professor Volume)'), style: { background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '5px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontFamily: 'inherit' } }),
+            el('input', { type: 'text', value: creatorNpcName, 'aria-label': __alloT('stem.geometryworld.npc_name', 'NPC name'), onChange: function(ev) { upd('creatorNpcName', ev.target.value); }, placeholder: __alloT('stem.geometryworld.npc_name_e_g_professor_volume', 'NPC Name (e.g. Professor Volume)'), style: { background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '5px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontFamily: 'inherit' } }),
             el('button', { type: 'button', className: 'gw-focusable gw-npc-preview-voice', disabled: !String(creatorNpcDialogue || '').trim(),
               'aria-label': __alloT('stem.geometryworld.a11y_preview_voice', 'Preview this dialogue in the current voice'),
               onClick: function() { speakNpcLine(creatorNpcDialogue, { name: creatorNpcName }, { force: true }); },
-              style: { alignSelf: 'flex-start', fontSize: '11px', padding: '4px 10px', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.4)', background: 'rgba(15,23,42,0.6)', color: '#e2e8f0', cursor: 'pointer' } },
+              style: { alignSelf: 'flex-start', fontSize: '0.75rem', padding: '4px 10px', borderRadius: '8px', border: '1px solid rgba(148,163,184,0.4)', background: 'rgba(15,23,42,0.6)', color: '#e2e8f0', cursor: 'pointer' } },
               '\uD83D\uDD0A ', __alloT('stem.geometryworld.preview_voice', 'Preview voice')),
-            el('textarea', { value: creatorNpcDialogue, 'aria-label': __alloT('stem.geometryworld.npc_dialogue', 'NPC dialogue'), onChange: function(ev) { upd('creatorNpcDialogue', ev.target.value); }, placeholder: __alloT('stem.geometryworld.what_should_the_npc_say_e_g_look_at_th', 'What should the NPC say? (e.g. "Look at the structure behind me!")'), rows: 2, style: { background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '5px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontFamily: 'inherit', resize: 'vertical' } }),
-            el('input', { type: 'text', value: creatorNpcQuestion, 'aria-label': __alloT('stem.geometryworld.npc_question_optional', 'NPC question (optional)'), onChange: function(ev) { upd('creatorNpcQuestion', ev.target.value); }, placeholder: __alloT('stem.geometryworld.question_optional_e_g_what_is_the_volu', 'Question (optional, e.g. "What is the volume?")'), style: { background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '5px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontFamily: 'inherit' } }),
+            el('textarea', { value: creatorNpcDialogue, 'aria-label': __alloT('stem.geometryworld.npc_dialogue', 'NPC dialogue'), onChange: function(ev) { upd('creatorNpcDialogue', ev.target.value); }, placeholder: __alloT('stem.geometryworld.what_should_the_npc_say_e_g_look_at_th', 'What should the NPC say? (e.g. "Look at the structure behind me!")'), rows: 2, style: { background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '5px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontFamily: 'inherit', resize: 'vertical' } }),
+            el('input', { type: 'text', value: creatorNpcQuestion, 'aria-label': __alloT('stem.geometryworld.npc_question_optional', 'NPC question (optional)'), onChange: function(ev) { upd('creatorNpcQuestion', ev.target.value); }, placeholder: __alloT('stem.geometryworld.question_optional_e_g_what_is_the_volu', 'Question (optional, e.g. "What is the volume?")'), style: { background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '5px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontFamily: 'inherit' } }),
             creatorNpcQuestion.trim() && el('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px' } },
-              el('input', { type: 'text', value: creatorNpcChoices, 'aria-label': __alloT('stem.geometryworld.answer_choices_separated_by_pipe_chara', 'Answer choices, separated by pipe character'), onChange: function(ev) { upd('creatorNpcChoices', ev.target.value); }, placeholder: __alloT('stem.geometryworld.answers_separated_by_e_g_24_units_12_u', 'Answers separated by | (e.g. 24 units|12 units|36 units)'), style: { background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '5px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontFamily: 'inherit' } }),
+              el('input', { type: 'text', value: creatorNpcChoices, 'aria-label': __alloT('stem.geometryworld.answer_choices_separated_by_pipe_chara', 'Answer choices, separated by pipe character'), onChange: function(ev) { upd('creatorNpcChoices', ev.target.value); }, placeholder: __alloT('stem.geometryworld.answers_separated_by_e_g_24_units_12_u', 'Answers separated by | (e.g. 24 units|12 units|36 units)'), style: { background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '5px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontFamily: 'inherit' } }),
               el('div', { style: { display: 'flex', gap: '4px', alignItems: 'center' } },
-                el('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '10px' } }, 'Correct answer #:'),
-                el('input', { type: 'number', min: 1, max: 5, value: creatorNpcCorrect + 1, onChange: function(ev) { upd('creatorNpcCorrect', Math.max(0, parseInt(ev.target.value, 10) - 1)); }, style: { width: '40px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '5px', padding: '3px 6px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', textAlign: 'center' } })
+                el('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem' } }, 'Correct answer #:'),
+                el('input', { type: 'number', min: 1, max: 5, value: creatorNpcCorrect + 1, onChange: function(ev) { upd('creatorNpcCorrect', Math.max(0, parseInt(ev.target.value, 10) - 1)); }, style: { width: '40px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '5px', padding: '3px 6px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', textAlign: 'center' } })
               )
             ),
             el('button', { type: 'button',
@@ -19474,7 +19474,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               disabled: !creatorNpcName.trim() || !creatorNpcDialogue.trim(),
               style: { background: creatorNpcName.trim() && creatorNpcDialogue.trim() ? '#7c3aed' : '#334155', color: '#fff', border: 'none', borderRadius: '6px', padding: '6px 12px', cursor: 'pointer', fontSize: '12px', fontWeight: 700, marginTop: '4px' }
             }, '\uD83E\uDDD1\u200D\uD83C\uDFEB Place NPC Here'),
-            el('p', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '9px', margin: '4px 0 0' } }, 'The NPC will appear near where you\u2019re standing. Build structures first, then add NPCs that ask questions about them. Save your world with \uD83D\uDCBE to share!')
+            el('p', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', margin: '4px 0 0' } }, 'The NPC will appear near where you\u2019re standing. Build structures first, then add NPCs that ask questions about them. Save your world with \uD83D\uDCBE to share!')
           )
         ),
         // Objectives panel (left side) — glass style with progress bar
@@ -19523,7 +19523,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 el('span', { className: 'gw-objective-marker', 'aria-hidden': 'true' }, isDone ? '\u2713' : i + 1),
                 el('span', { className: 'gw-objective-copy' },
                   el('span', { style: { textDecoration: isDone ? 'line-through' : 'none' } }, objectiveText),
-                  status.evidence && el('small', { className: 'gw-objective-evidence', style: { display: 'block', marginTop: '2px', fontSize: '10px', opacity: 0.85 } }, status.evidence))
+                  status.evidence && el('small', { className: 'gw-objective-evidence', style: { display: 'block', marginTop: '2px', fontSize: '0.75rem', opacity: 0.85 } }, status.evidence))
               );
             }));
           })(),
@@ -19706,7 +19706,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           // Rotation badge. Always present so R is discoverable; inert for the
           // cube, which has nothing to rotate.
           el('button', {
-            style: { fontSize: '8px', color: blockRotation > 0 ? '#fbbf24' : '#94a3b8', padding: '0 3px', fontWeight: 600, cursor: 'pointer' },
+            style: { fontSize: '0.75rem', color: blockRotation > 0 ? '#fbbf24' : '#94a3b8', padding: '0 3px', fontWeight: 600, cursor: 'pointer' },
             disabled: selectedShape === 0,
             type: 'button', className: 'gw-focusable gw-shape-rotate', 'aria-keyshortcuts': 'R',
             'aria-label': __alloFill(__alloT('stem.geometryworld.a11y_rotate_selected_shape_current_rotation_degrees', 'Rotate selected shape. Current rotation {value1} degrees'), { value1: (blockRotation * 90) }),
@@ -19820,50 +19820,50 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             disabled:openModals.length>0 || !worldActive || !!d.showcaseActive || !!engine._destroyed,
             onClick:function(){var liveEngine=window[engineKey];if(liveEngine && liveEngine.matchAimedBlock)liveEngine.matchAimedBlock();},
             title:__alloT('stem.geometryworld.match_material_shape_and_rotation_i_or_middl','Match material, shape and rotation (I or middle-click)'),
-            style:{background:'rgba(30,41,59,0.6)',border:'1px solid rgba(100,116,139,0.2)',borderRadius:'6px',padding:'2px 8px',fontSize:'9px',color:'#d4e8ca',fontWeight:600,cursor:'pointer',backdropFilter:'blur(4px)'}
+            style:{background:'rgba(30,41,59,0.6)',border:'1px solid rgba(100,116,139,0.2)',borderRadius:'6px',padding:'2px 8px',fontSize: '0.75rem',color:'#d4e8ca',fontWeight:600,cursor:'pointer',backdropFilter:'blur(4px)'}
           },renderWorkspaceAction(el,'match','Match')),
           // Fly mode toggle (always visible)
           el('button', {
             type: 'button', className: 'gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_toggle_fly_mode', 'Toggle fly mode'), 'aria-pressed':engine.flyMode ? 'true':'false', 'data-gw-utility':'fly',
             onClick: toggleFlyMode,
             title: __alloT('stem.geometryworld.toggle_fly_mode_or_double_tap_space', 'Toggle fly mode (or double-tap Space)'),
-            style: { background: engine.flyMode ? 'rgba(99,102,241,0.35)' : 'rgba(30,41,59,0.6)', border: '1px solid ' + (engine.flyMode ? 'rgba(99,102,241,0.5)' : 'rgba(100,116,139,0.2)'), borderRadius: '6px', padding: '2px 8px', fontSize: '9px', color: engine.flyMode ? '#a5b4fc' : '#94a3b8', fontWeight: 600, cursor: 'pointer', backdropFilter: 'blur(4px)' }
+            style: { background: engine.flyMode ? 'rgba(99,102,241,0.35)' : 'rgba(30,41,59,0.6)', border: '1px solid ' + (engine.flyMode ? 'rgba(99,102,241,0.5)' : 'rgba(100,116,139,0.2)'), borderRadius: '6px', padding: '2px 8px', fontSize: '0.75rem', color: engine.flyMode ? '#a5b4fc' : '#94a3b8', fontWeight: 600, cursor: 'pointer', backdropFilter: 'blur(4px)' }
           }, renderWorkspaceAction(el,'fly','Fly')),
           // Ruler, angle and net were keyboard-only (T, V, N); these reach them by pointer.
           !(isMobile && touchMode) && MEASURING_TOOLS.map(function(tool) {
             return el('button', { key: 'tool-' + tool.id, type: 'button', className: 'gw-focusable', 'data-gw-utility': tool.id, 'aria-keyshortcuts': tool.key, title: tool.title,
               disabled: openModals.length > 0 || !worldActive || !!d.showcaseActive || !!engine._destroyed,
               onClick: function() { var live = window[engineKey]; if (live && live[tool.action]) live[tool.action](); },
-              style: { background: 'rgba(30,41,59,0.6)', border: '1px solid rgba(100,116,139,0.2)', borderRadius: '6px', padding: '2px 8px', fontSize: '9px', color: '#d4e8ca', fontWeight: 600, cursor: 'pointer', backdropFilter: 'blur(4px)' }
+              style: { background: 'rgba(30,41,59,0.6)', border: '1px solid rgba(100,116,139,0.2)', borderRadius: '6px', padding: '2px 8px', fontSize: '0.75rem', color: '#d4e8ca', fontWeight: 600, cursor: 'pointer', backdropFilter: 'blur(4px)' }
             }, renderWorkspaceAction(el, tool.id, tool.label));
           }),
-          engine._gridHelper && el('div', { style: { background: 'rgba(34,211,238,0.15)', border: '1px solid rgba(34,211,238,0.3)', borderRadius: '6px', padding: '2px 8px', fontSize: '9px', color: '#67e8f9', fontWeight: 600, backdropFilter: 'blur(4px)' } }, '\uD83D\uDCCF GRID'),
+          engine._gridHelper && el('div', { style: { background: 'rgba(34,211,238,0.15)', border: '1px solid rgba(34,211,238,0.3)', borderRadius: '6px', padding: '2px 8px', fontSize: '0.75rem', color: '#67e8f9', fontWeight: 600, backdropFilter: 'blur(4px)' } }, '\uD83D\uDCCF GRID'),
           // History controls stay in place when the last action is used.
           el('button', {
             type: 'button', className: 'gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_undo_last_action', 'Undo last action')+'. '+undoCount+' action'+(undoCount===1?'':'s')+' available.', 'data-gw-utility':'undo',
             'aria-disabled':historyUnavailable || !undoCount?'true':'false','aria-keyshortcuts':'Control+Z Meta+Z',
-            style: { background: 'rgba(251,191,36,0.15)', border: '1px solid rgba(251,191,36,0.3)', borderRadius: '6px', padding: '2px 8px', fontSize: '9px', color: '#fbbf24', fontWeight: 600, cursor: 'pointer', backdropFilter: 'blur(4px)' },
+            style: { background: 'rgba(251,191,36,0.15)', border: '1px solid rgba(251,191,36,0.3)', borderRadius: '6px', padding: '2px 8px', fontSize: '0.75rem', color: '#fbbf24', fontWeight: 600, cursor: 'pointer', backdropFilter: 'blur(4px)' },
             onClick: function() { changeBuildHistory('undo'); },
             title: 'Undo (Ctrl+Z) — ' + undoCount + ' action'+(undoCount===1?'':'s')
           }, renderWorkspaceAction(el,'undo','Undo',undoCount)),
           el('button', {
             type: 'button', className: 'gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_redo_last_action', 'Redo last action')+'. '+redoCount+' action'+(redoCount===1?'':'s')+' available.', 'data-gw-utility':'redo',
             'aria-disabled':historyUnavailable || !redoCount?'true':'false','aria-keyshortcuts':'Control+Y Meta+Y Control+Shift+Z Meta+Shift+Z',
-            style: { background: 'rgba(34,211,238,0.15)', border: '1px solid rgba(34,211,238,0.3)', borderRadius: '6px', padding: '2px 8px', fontSize: '9px', color: '#67e8f9', fontWeight: 600, cursor: 'pointer', backdropFilter: 'blur(4px)' },
+            style: { background: 'rgba(34,211,238,0.15)', border: '1px solid rgba(34,211,238,0.3)', borderRadius: '6px', padding: '2px 8px', fontSize: '0.75rem', color: '#67e8f9', fontWeight: 600, cursor: 'pointer', backdropFilter: 'blur(4px)' },
             onClick: function() { changeBuildHistory('redo'); },
             title: 'Redo (Ctrl+Y or Ctrl+Shift+Z) — ' + redoCount + ' action'+(redoCount===1?'':'s')
           }, renderWorkspaceAction(el,'redo','Redo',redoCount)),
           // Home (return to spawn)
           worldActive && el('button', {
             type: 'button', className: 'gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_return_to_spawn_point', 'Return to spawn point'),
-            style: { background: 'rgba(59,130,246,0.15)', border: '1px solid rgba(59,130,246,0.3)', borderRadius: '6px', padding: '2px 8px', fontSize: '9px', color: '#93c5fd', fontWeight: 700, cursor: 'pointer', backdropFilter: 'blur(4px)' },
+            style: { background: 'rgba(59,130,246,0.15)', border: '1px solid rgba(59,130,246,0.3)', borderRadius: '6px', padding: '2px 8px', fontSize: '0.75rem', color: '#93c5fd', fontWeight: 700, cursor: 'pointer', backdropFilter: 'blur(4px)' },
             onClick: function() { if (engine && engine.returnToSpawn) { engine.returnToSpawn(); if (addToast) addToast('🏠 Teleported to spawn', 'info'); } },
             title: __alloT('stem.geometryworld.return_to_spawn_point_h', 'Return to spawn point (H)')
           }, renderWorkspaceAction(el,'home','Home')),
           // Clear my blocks
           worldActive && el('button', {
             type: 'button', className: 'gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_clear_my_placed_blocks', 'Clear my placed blocks'),
-            style: { background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '6px', padding: '2px 8px', fontSize: '9px', color: '#fca5a5', fontWeight: 700, cursor: 'pointer', backdropFilter: 'blur(4px)' },
+            style: { background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: '6px', padding: '2px 8px', fontSize: '0.75rem', color: '#fca5a5', fontWeight: 700, cursor: 'pointer', backdropFilter: 'blur(4px)' },
             onClick: async function() {
               if (!engine || !engine.clearPlayerBlocks) return;
               var count = 0;
@@ -20106,7 +20106,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 'aria-label': retrievalComplete ? 'Answer correct' : __alloT('stem.geometryworld.a11y_check_retrieval_answer', 'Check retrieval answer')
               }, retrievalComplete ? 'Correct' : 'Check')
             ),
-            activeRetrievalResult && el('div', { id: 'gw-retrieval-feedback', role: 'status', 'data-geometry-retrieval-result': activeRetrievalResult.correct ? 'correct' : 'retry', style: { marginTop: '3px', color: activeRetrievalResult.correct ? '#86efac' : '#fde68a', fontSize: '9px', fontWeight: 700 } }, activeRetrievalResult.feedback),
+            activeRetrievalResult && el('div', { id: 'gw-retrieval-feedback', role: 'status', 'data-geometry-retrieval-result': activeRetrievalResult.correct ? 'correct' : 'retry', style: { marginTop: '3px', color: activeRetrievalResult.correct ? '#86efac' : '#fde68a', fontSize: '0.75rem', fontWeight: 700 } }, activeRetrievalResult.feedback),
             el('details', { key: activeLesson + '-' + activeRetrievalCheckpoint.id, className: 'gw-retrieval-hint', 'data-geometry-retrieval-hint': 'true' },
               el('summary', { className: 'gw-focusable' }, 'Hint'),
               el('p', null, activeRetrievalCheckpoint.hint))
@@ -20212,7 +20212,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               el('button', { type: 'button', className: 'gw-tutorial-skip gw-focusable',
                 'aria-label': __alloT('stem.geometryworld.skip_tutorial_and_proceed_to_lesson', 'Skip tutorial and proceed to lesson'),
                 onClick: function() { upd({ tutorialStep: 4, tutorialDismissed: true }); },
-                style: { pointerEvents: 'auto', background: 'rgba(100,116,139,0.2)', border: '1px solid rgba(100,116,139,0.3)', borderRadius: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '10px', padding: '4px 12px', cursor: 'pointer' }
+                style: { pointerEvents: 'auto', background: 'rgba(100,116,139,0.2)', border: '1px solid rgba(100,116,139,0.3)', borderRadius: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', padding: '4px 12px', cursor: 'pointer' }
               }, 'Skip tutorial'),
               el('button', { type: 'button', className: 'gw-tutorial-next gw-focusable',
                 'aria-label': tutorialStep === 3 ? 'Finish tutorial and start exploring' : __alloT('stem.geometryworld.next_tutorial_step', 'Next tutorial step'),
@@ -20221,7 +20221,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   if (nextStep >= 4) { upd({ tutorialStep: 4, tutorialDismissed: true }); }
                   else { upd('tutorialStep', nextStep); }
                 },
-                style: { background: '#7c3aed', border: 'none', borderRadius: '8px', color: '#fff', fontSize: '10px', padding: '4px 14px', cursor: 'pointer', fontWeight: 700 }
+                style: { background: '#7c3aed', border: 'none', borderRadius: '8px', color: '#fff', fontSize: '0.75rem', padding: '4px 14px', cursor: 'pointer', fontWeight: 700 }
               }, tutorialStep === 3 ? 'Start exploring' : 'Next \u2192')
             )
           )
@@ -20384,10 +20384,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               el('ul', { 'aria-label': __alloT('stem.geometryworld.a11y_skills_this_round', 'Skills this round'), style: { listStyle: 'none', margin: '0 0 8px', padding: 0, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '6px' } },
                 GW_PRACTICE_STATIONS.map(function(station) {
                   var missed = geometryPracticeStationMissed(engine && engine.sessionLog, station);
-                  return el('li', { key: station, 'data-station': station, 'data-first-try': missed ? 'false' : 'true', style: { padding: '4px 9px', borderRadius: '999px', fontSize: '10px', fontWeight: 750, border: '1px solid ' + (missed ? 'rgba(251,191,36,.45)' : 'rgba(74,222,128,.45)'), color: missed ? '#fde68a' : '#bbf7d0', background: missed ? 'rgba(120,53,15,.25)' : 'rgba(20,83,45,.3)' } },
+                  return el('li', { key: station, 'data-station': station, 'data-first-try': missed ? 'false' : 'true', style: { padding: '4px 9px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 750, border: '1px solid ' + (missed ? 'rgba(251,191,36,.45)' : 'rgba(74,222,128,.45)'), color: missed ? '#fde68a' : '#bbf7d0', background: missed ? 'rgba(120,53,15,.25)' : 'rgba(20,83,45,.3)' } },
                     (missed ? '\u21BB ' : '\u2713 ') + GW_PRACTICE_SKILLS[station] + (missed ? ': took another try' : ': right first time'));
                 })),
-              focus && el('p', { className: 'gw-completion-focus', style: { margin: '0 0 12px', color: '#cbd5e1', fontSize: '11px' } }, 'Focus next: ' + focus + '.'));
+              focus && el('p', { className: 'gw-completion-focus', style: { margin: '0 0 12px', color: '#cbd5e1', fontSize: '0.75rem' } }, 'Focus next: ' + focus + '.'));
           })(),
           el('div', { className: 'gw-completion-metrics', role: 'list', 'aria-label': __alloT('stem.geometryworld.a11y_lesson_activity_summary', 'Lesson activity summary') },
             el('span', { className: 'gw-completion-metric', role: 'listitem' }, (engine ? (engine.blocksPlaced || 0) : 0) + ' blocks placed'),
@@ -20469,7 +20469,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         engine && (engine.getConstructionBlockCount ? engine.getConstructionBlockCount() : Object.keys(engine.blocks).length) > MAX_BLOCKS * 0.8 && el('div', {
           style: { position: 'absolute', top: '48px', left: '50%', transform: 'translateX(-50%)', zIndex: 30, pointerEvents: 'none',
             background: (engine.getConstructionBlockCount ? engine.getConstructionBlockCount() : Object.keys(engine.blocks).length) >= MAX_BLOCKS ? 'rgba(239,68,68,0.9)' : 'rgba(251,191,36,0.85)',
-            borderRadius: '8px', padding: '4px 14px', fontSize: '11px', color: '#fff', fontWeight: 700 }
+            borderRadius: '8px', padding: '4px 14px', fontSize: '0.75rem', color: '#fff', fontWeight: 700 }
         }, (engine.getConstructionBlockCount ? engine.getConstructionBlockCount() : Object.keys(engine.blocks).length) >= MAX_BLOCKS
           ? '\u26A0\uFE0F Block limit reached (' + MAX_BLOCKS + ') \u2014 remove some blocks for performance'
           : '\u26A0\uFE0F ' + (engine.getConstructionBlockCount ? engine.getConstructionBlockCount() : Object.keys(engine.blocks).length) + '/' + MAX_BLOCKS + ' blocks \u2014 approaching limit'),
@@ -20654,7 +20654,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               el('div', { style: { width: '32px', height: '32px', borderRadius: '50%', background: 'linear-gradient(135deg, ' + npcHexColor + ', ' + npcHexColor + '88)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', color: '#fff', fontWeight: 800, flexShrink: 0, border: '2px solid ' + npcHexColor + '66' } }, data.name.charAt(0)),
               el('div', { style: { flex: 1 } },
                 el('div', { style: { fontSize: '13px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)' } }, data.name),
-                data.question && !isAnswered && el('div', { style: { display: 'inline-flex', marginTop: '2px', padding: '2px 6px', border: '1px solid rgba(251,191,36,0.4)', borderRadius: '999px', background: 'rgba(15,23,42,0.92)', color: '#fde68a', fontSize: '10px', fontWeight: 800, letterSpacing: '0.3px' } }, 'HAS A QUESTION')
+                data.question && !isAnswered && el('div', { style: { display: 'inline-flex', marginTop: '2px', padding: '2px 6px', border: '1px solid rgba(251,191,36,0.4)', borderRadius: '999px', background: 'rgba(15,23,42,0.92)', color: '#fde68a', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.3px' } }, 'HAS A QUESTION')
               ),
               el('button', { type: 'button', className: 'gw-npc-look gw-focusable', 'aria-label': __alloT('stem.geometryworld.a11y_look_around_fold_this_question_away_back_to_que', 'Look around: fold this question away. Back to question brings it back.'), title: 'Look at the world, then come back to the question',
                 onClick: function() { upd('npcDialogPeek', true); announceToSR(__alloT('stem.geometryworld.sr_question_folded_away_look_around_then_choose_back', 'Question folded away. Look around, then choose Back to question.')); focusWorldSurface(); } }, el('span', { 'aria-hidden': 'true' }, '\uD83D\uDC41'), 'Look'),
@@ -20706,11 +20706,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               title: __alloT('stem.geometryworld.click_to_hear_translation_spoken_aloud', 'Click to hear translation spoken aloud'),
               style: { display: 'block', width: '100%', textAlign: 'start', background: 'transparent', border: 'none', fontFamily: 'inherit', margin: '0 0 10px', padding: '0 0 0 8px', fontSize: '12px', color: '#fbbf24', lineHeight: 1.5, fontStyle: 'italic', borderLeft: '3px solid #fbbf24', cursor: 'pointer' }
             }, '\uD83D\uDD0A ' + translation.dialogue),
-            homeLang !== 'en' && !translation && npcIsTranslating && el('div', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '10px' } }, '\u23F3 Translating...'),
+            homeLang !== 'en' && !translation && npcIsTranslating && el('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '10px' } }, '\u23F3 Translating...'),
             homeLang !== 'en' && !translation && !npcIsTranslating && ctx && ctx.aiHintsEnabled && callGemini && el('button', { type: 'button',
               onClick: doTranslate,
               title: __alloT('stem.geometryworld.translate_this_dialogue_with_ai_uses_a', 'Translate this dialogue with AI (uses an AI request)'),
-              style: { fontSize: '11px', color: '#fbbf24', background: 'rgba(251,191,36,0.12)', border: '1px solid rgba(251,191,36,0.4)', borderRadius: '8px', padding: '4px 10px', marginBottom: '10px', cursor: 'pointer', fontWeight: 700 }
+              style: { fontSize: '0.75rem', color: '#fbbf24', background: 'rgba(251,191,36,0.12)', border: '1px solid rgba(251,191,36,0.4)', borderRadius: '8px', padding: '4px 10px', marginBottom: '10px', cursor: 'pointer', fontWeight: 700 }
             }, '\uD83C\uDF10 Translate (AI)'),
             data.question && !isAnswered && (function() {
               // Determine current question (base or follow-up)
@@ -20754,7 +20754,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   if (result.status === 'other') submitAnswer(-1, String(text).trim().slice(0, 40), 'typed');
                   else submitAnswer(result.choiceIndex, curQ.choices[result.choiceIndex], 'typed');
                 } },
-                  el('label', { htmlFor: inputId, style: { display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)', marginBottom: '4px' } }, 'Your answer'),
+                  el('label', { htmlFor: inputId, style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)', marginBottom: '4px' } }, 'Your answer'),
                   expectedUnit && el('span', { id: unitId, className: 'gw-answer-unit' }, expectedUnit),
                   el('div', { className: 'gw-answer-input-row', style: { display: 'flex', gap: '6px' } },
                     el('input', { id: inputId, type: 'text', inputMode: 'decimal', autoComplete: 'off', maxLength: 48, value: draftText, onChange: function(ev) { retainAnswerDraft(ev.target.value); }, className: 'gw-focusable', 'aria-invalid': feedbackNote && (feedbackNote.kind === 'invalid' || feedbackNote.kind === 'unit') ? 'true' : undefined, 'aria-describedby': [expectedUnit ? unitId : '', feedbackNote ? 'gw-answer-feedback-' + dialogNpcIdx : ''].filter(Boolean).join(' ') || undefined,
@@ -20880,7 +20880,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 el('div', { className: 'gw-question-progress' }, 'Step ' + (curStep + 1) + ' of ' + totalSteps),
                 renderSolvedSteps(),
                 el('h3', { className: 'gw-question-text' }, curQ.text),
-                homeLang !== 'en' && translation && translation.question && curStep === 0 && el('div', { style: { fontSize: '11px', color: '#fbbf24', marginBottom: '6px', fontStyle: 'italic' } }, translation.question),
+                homeLang !== 'en' && translation && translation.question && curStep === 0 && el('div', { style: { fontSize: '0.75rem', color: '#fbbf24', marginBottom: '6px', fontStyle: 'italic' } }, translation.question),
                 typeable && el('div', { role: 'group', className: 'gw-answer-modes', 'aria-label': 'Response method' },
                   el('button', { type: 'button', className: 'gw-focusable gw-answer-mode', 'aria-pressed': typeMode ? 'false' : 'true', onClick: function() { upd('gwTypeAnswers', false); } }, 'Choices'),
                   el('button', { type: 'button', className: 'gw-focusable gw-answer-mode', 'aria-pressed': typeMode ? 'true' : 'false', onClick: function() { upd('gwTypeAnswers', true); } }, 'Type answer')),
@@ -20909,7 +20909,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     var hintSeq = ++_gwReqRef.current.hint;
                     _gwSafeCall(hintCtx.getHint, ['geometryworld', curQ.text, lw != null ? String(lw) : '', String(curQ.choices[curQ.correct]), wc, function(hint) { if (!_gwMountedRef.current || hintSeq !== _gwReqRef.current.hint) return; if (addToast) addToast(hint, 'info'); }], hintCtx).catch(function() {});
                   },
-                  style: { display: 'block', width: '100%', padding: '6px 12px', marginTop: '2px', background: 'rgba(124,58,237,0.15)', border: '1px solid #7c3aed', borderRadius: '7px', color: '#c4b5fd', fontSize: '11px', fontWeight: 700, cursor: 'pointer', textAlign: 'center', fontFamily: 'inherit' }
+                  style: { display: 'block', width: '100%', padding: '6px 12px', marginTop: '2px', background: 'rgba(124,58,237,0.15)', border: '1px solid #7c3aed', borderRadius: '7px', color: '#c4b5fd', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', textAlign: 'center', fontFamily: 'inherit' }
                 }, '🤖 Ask AI for a hint')
               );
             })(),
@@ -20923,11 +20923,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             ),
             // ── AI Chat with NPC (ask anything) ──
             callGemini && el('div', { style: { marginTop: '10px', borderTop: '1px solid var(--allo-stem-border, #334155)', paddingTop: '8px' } },
-              el('div', { style: { fontSize: '10px', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '4px' } }, '\uD83D\uDCAC Ask ' + data.name + ' anything:'),
+              el('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '4px' } }, '\uD83D\uDCAC Ask ' + data.name + ' anything:'),
               // Chat history for this NPC
               (npcChatHistory[dialogNpcIdx] || []).length > 0 && el('div', { tabIndex: 0, style: { maxHeight: '100px', overflowY: 'auto', marginBottom: '6px' } },
                 (npcChatHistory[dialogNpcIdx] || []).map(function(msg, mi) {
-                  return el('div', { key: mi, style: { fontSize: '11px', marginBottom: '3px', color: msg.role === 'user' ? '#e2e8f0' : '#4ade80', paddingLeft: msg.role === 'user' ? '0' : '8px', borderLeft: msg.role === 'user' ? 'none' : '2px solid #4ade80' } },
+                  return el('div', { key: mi, style: { fontSize: '0.75rem', marginBottom: '3px', color: msg.role === 'user' ? '#e2e8f0' : '#4ade80', paddingLeft: msg.role === 'user' ? '0' : '8px', borderLeft: msg.role === 'user' ? 'none' : '2px solid #4ade80' } },
                     msg.role === 'user' ? '\uD83D\uDDE3\uFE0F ' + msg.text : msg.text
                   );
                 })
@@ -20942,7 +20942,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   },
                   disabled: npcChatLoading,
                   placeholder: npcChatLoading ? 'Thinking...' : 'Ask a question...',
-                  style: { flex: 1, background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontFamily: 'inherit' }
+                  style: { flex: 1, background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '6px', padding: '4px 8px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontFamily: 'inherit' }
                 }),
                 el('button', { type: 'button',
                   onClick: function() {
@@ -20950,7 +20950,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     sendNpcChat();
                   },
                   disabled: npcChatLoading || !npcChatInput.trim(),
-                  style: { background: npcChatInput.trim() && !npcChatLoading ? '#7c3aed' : '#334155', color: '#fff', border: 'none', borderRadius: '6px', padding: '4px 8px', cursor: 'pointer', fontSize: '11px', fontWeight: 700 }
+                  style: { background: npcChatInput.trim() && !npcChatLoading ? '#7c3aed' : '#334155', color: '#fff', border: 'none', borderRadius: '6px', padding: '4px 8px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 }
                 }, npcChatLoading ? '\u23F3' : '\u2728')
               ),
               el('div', { style: { fontSize: 11, opacity: 0.7, marginTop: 4 } },
@@ -21069,9 +21069,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                     el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
                       el('div', null,
                         el('div', { style: { fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '13px' } }, '\uD83E\uDDF1 ' + world.title),
-                        el('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'by ' + world.author)
+                        el('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'by ' + world.author)
                       ),
-                      el('div', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+                      el('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
                         world.timestamp ? new Date(world.timestamp).toLocaleTimeString() : '',
                         el('div', null, (world.data.blocks ? world.data.blocks.length + ' blocks' : ''))
                       )
@@ -21091,7 +21091,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             el('button', { type: 'button', className: 'gw-dialog-close', 'aria-label': __alloT('stem.geometryworld.close_teacher_dashboard', 'Close teacher dashboard'), onClick: toggleTeacherView, style: { background: 'none', border: 'none', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '16px', cursor: 'pointer' } }, '\u00d7')
           ),
           // Live session info
-          el('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '10px', padding: '6px 8px', background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: '6px' } },
+          el('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '10px', padding: '6px 8px', background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: '6px' } },
             'Session: ' + sessionCode + ' \u2022 ' + Object.keys(studentProgressMap).length + ' students connected'
           ),
           // A class practice round: one number every student types, the same world on every
@@ -21099,12 +21099,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           (function() {
             var classRound = geometryPracticeRound(d.classPracticeRound);
             var box = { marginBottom: '10px', padding: '8px 10px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '8px' };
-            var buttonStyle = { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid #38bdf8', color: 'var(--allo-stem-text, #e2e8f0)', borderRadius: '6px', padding: '4px 10px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' };
+            var buttonStyle = { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid #38bdf8', color: 'var(--allo-stem-text, #e2e8f0)', borderRadius: '6px', padding: '4px 10px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' };
             function newClassRound(level) { upd('classPracticeRound', geometryPracticeKey(geometryPracticeNewSeed(geometryStorage(), level), level)); }
-            var title = el('h3', { id: 'gw-teacher-class-round-title', style: { margin: '0 0 6px', fontSize: '11px', fontWeight: 800, color: '#38bdf8' } }, '\uD83C\uDFB2 Class practice round');
+            var title = el('h3', { id: 'gw-teacher-class-round-title', style: { margin: '0 0 6px', fontSize: '0.75rem', fontWeight: 800, color: '#38bdf8' } }, '\uD83C\uDFB2 Class practice round');
             if (!classRound) {
               return el('section', { className: 'gw-teacher-class-round', 'aria-labelledby': 'gw-teacher-class-round-title', style: box }, title,
-                el('p', { style: { margin: '0 0 6px', fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Choose a round and every student plays the same world, with the same numbers.'),
+                el('p', { style: { margin: '0 0 6px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Choose a round and every student plays the same world, with the same numbers.'),
                 el('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                   el('button', { type: 'button', 'data-gw-class-round-new': 'core', onClick: function() { newClassRound('core'); }, style: buttonStyle }, 'New round'),
                   el('button', { type: 'button', 'data-gw-class-round-new': 'stretch', onClick: function() { newClassRound('stretch'); }, style: buttonStyle }, 'New stretch round')));
@@ -21117,12 +21117,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             var finished = playing.filter(function(x) { return x.practice.finished; }).length;
             return el('section', { className: 'gw-teacher-class-round', 'data-gw-class-round': classRound.key, 'aria-labelledby': 'gw-teacher-class-round-title', style: box }, title,
               el('p', { className: 'gw-teacher-class-code', style: { margin: '0 0 2px', fontSize: '28px', fontWeight: 900, letterSpacing: '0.04em', color: 'var(--allo-stem-text, #f8fafc)' } }, code),
-              el('p', { className: 'gw-teacher-class-how', style: { margin: '0 0 6px', fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+              el('p', { className: 'gw-teacher-class-how', style: { margin: '0 0 6px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
                 geometryPracticeLabel(classRound) + '. Students open Learn and type ' + code + ' under \u201cPlaying a round with your class?\u201d'),
-              el('p', { role: 'status', style: { margin: '0 0 4px', fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)' } },
+              el('p', { role: 'status', style: { margin: '0 0 4px', fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)' } },
                 playing.length ? playing.length + (playing.length === 1 ? ' student' : ' students') + ' on this round, ' + finished + ' finished' : 'No one has started this round yet.'),
               playing.length > 0 && el('ul', { style: { listStyle: 'none', margin: '0 0 6px', padding: 0, display: 'grid', gap: '2px' } }, playing.map(function(x) {
-                return el('li', { key: x.id, 'data-gw-class-round-student': x.id, style: { fontSize: '11px', color: 'var(--allo-stem-text, #e2e8f0)' } },
+                return el('li', { key: x.id, 'data-gw-class-round-student': x.id, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)' } },
                   x.name + ': ' + (x.practice.finished ? 'finished' : x.practice.solved + ' of ' + GW_PRACTICE_STATIONS.length + ' stations'));
               })),
               el('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
@@ -21135,16 +21135,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             var cls = geometryPracticeClassSummary(studentProgressMap);
             if (!cls.students) return null;
             return el('section', { className: 'gw-teacher-practice', 'aria-labelledby': 'gw-teacher-practice-title', style: { marginBottom: '10px', padding: '8px 10px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)', borderRadius: '8px' } },
-              el('h3', { id: 'gw-teacher-practice-title', style: { margin: '0 0 6px', fontSize: '11px', fontWeight: 800, color: '#38bdf8' } }, '\uD83C\uDFB2 Practice skills, ' + cls.students + (cls.students === 1 ? ' student' : ' students')),
+              el('h3', { id: 'gw-teacher-practice-title', style: { margin: '0 0 6px', fontSize: '0.75rem', fontWeight: 800, color: '#38bdf8' } }, '\uD83C\uDFB2 Practice skills, ' + cls.students + (cls.students === 1 ? ' student' : ' students')),
               el('ul', { style: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '5px' } }, cls.skills.filter(function(sk) { return sk.tries > 0; }).map(function(sk) {
                 var pct = Math.round(100 * sk.firstTry / sk.tries);
-                return el('li', { key: sk.station, 'data-gw-class-skill': sk.station, style: { display: 'grid', gridTemplateColumns: '1fr auto', gap: '2px 8px', fontSize: '11px', color: 'var(--allo-stem-text, #e2e8f0)' } },
+                return el('li', { key: sk.station, 'data-gw-class-skill': sk.station, style: { display: 'grid', gridTemplateColumns: '1fr auto', gap: '2px 8px', fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)' } },
                   el('span', null, sk.skill),
                   el('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)' } }, sk.firstTry + ' of ' + sk.tries + ' right first time'),
                   el('span', { 'aria-hidden': 'true', style: { gridColumn: '1 / -1', height: '4px', borderRadius: '2px', background: 'var(--allo-stem-border, #334155)', overflow: 'hidden' } },
                     el('span', { style: { display: 'block', width: pct + '%', height: '100%', background: pct >= 70 ? '#22c55e' : pct >= 40 ? '#f59e0b' : '#ef4444' } })));
               })),
-              cls.focus && el('p', { className: 'gw-teacher-practice-focus', style: { margin: '6px 0 0', fontSize: '11px', fontWeight: 700, color: '#fbbf24' } }, 'Class focus: ' + cls.focus));
+              cls.focus && el('p', { className: 'gw-teacher-practice-focus', style: { margin: '6px 0 0', fontSize: '0.75rem', fontWeight: 700, color: '#fbbf24' } }, 'Class focus: ' + cls.focus));
           })(),
           // Student cards
           Object.keys(studentProgressMap).length === 0
@@ -21168,39 +21168,39 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   },
                     el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' } },
                       el('div', { style: { fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '12px' } }, sp.studentNickname || sid),
-                      hasStats && el('div', { style: { background: tierColor, color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '10px', fontWeight: 700 } }, tierLabel + ' ' + Math.round(accuracy) + '%')
+                      hasStats && el('div', { style: { background: tierColor, color: '#fff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 700 } }, tierLabel + ' ' + Math.round(accuracy) + '%')
                     ),
                     // Stats row
                     hasStats && el('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
-                      el('span', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)', background: 'var(--allo-stem-canvas, #0f172a)', padding: '2px 6px', borderRadius: '4px' } },
+                      el('span', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', background: 'var(--allo-stem-canvas, #0f172a)', padding: '2px 6px', borderRadius: '4px' } },
                         '\u2B50 ' + (stats.globalPoints || 0) + ' XP'),
-                      stats.focusRatio !== undefined && el('span', { style: { fontSize: '10px', color: stats.focusRatio > 0.7 ? '#4ade80' : '#f59e0b', background: 'var(--allo-stem-canvas, #0f172a)', padding: '2px 6px', borderRadius: '4px' } },
+                      stats.focusRatio !== undefined && el('span', { style: { fontSize: '0.75rem', color: stats.focusRatio > 0.7 ? '#4ade80' : '#f59e0b', background: 'var(--allo-stem-canvas, #0f172a)', padding: '2px 6px', borderRadius: '4px' } },
                         '\uD83C\uDFAF ' + Math.round((stats.focusRatio || 0) * 100) + '% focus'),
-                      el('span', { style: { fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)', background: 'var(--allo-stem-canvas, #0f172a)', padding: '2px 6px', borderRadius: '4px' } },
+                      el('span', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', background: 'var(--allo-stem-canvas, #0f172a)', padding: '2px 6px', borderRadius: '4px' } },
                         '\uD83D\uDD52 ' + (stats.engagedMinutes || 0) + 'min')
                     ),
                     // Practice rounds: each skill tried, right first time out of the last six.
-                    practice && el('div', { className: 'gw-teacher-student-practice', 'data-gw-student-practice': sid, style: { marginTop: '6px', fontSize: '10px', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
+                    practice && el('div', { className: 'gw-teacher-student-practice', 'data-gw-student-practice': sid, style: { marginTop: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } },
                       el('div', null, '\uD83C\uDFB2 ' + practice.rounds + (practice.rounds === 1 ? ' practice round' : ' practice rounds') + (practice.roundLabel ? ' \u2022 on ' + practice.roundLabel : '')),
                       el('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '3px' } }, practice.skills.filter(function(sk) { return sk.tries > 0; }).map(function(sk) {
                         return el('span', { key: sk.station, 'data-gw-skill': sk.station, style: { background: 'var(--allo-stem-canvas, #0f172a)', padding: '2px 6px', borderRadius: '4px', color: 'var(--allo-stem-text, #e2e8f0)' } }, sk.skill + ' ' + sk.firstTry + '/' + sk.tries);
                       })),
                       practice.focus && el('div', { style: { marginTop: '3px', color: '#fbbf24', fontWeight: 700 } }, 'Focus: ' + practice.focus)),
                     // Last synced
-                    sp.lastSynced && el('div', { style: { fontSize: '9px', color: 'var(--allo-stem-text-soft, #475569)', marginTop: '4px' } },
+                    sp.lastSynced && el('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #475569)', marginTop: '4px' } },
                       'Last sync: ' + new Date(sp.lastSynced).toLocaleTimeString())
                   );
                 })
               ),
           // Collab players in geometry world
           Object.keys(collabPlayers).length > 0 && el('div', { style: { marginTop: '12px', borderTop: '1px solid var(--allo-stem-border, #334155)', paddingTop: '10px' } },
-            el('div', { style: { fontWeight: 700, color: '#34d399', fontSize: '11px', marginBottom: '6px' } }, '\uD83E\uDDF1 In Geometry World Right Now'),
+            el('div', { style: { fontWeight: 700, color: '#34d399', fontSize: '0.75rem', marginBottom: '6px' } }, '\uD83E\uDDF1 In Geometry World Right Now'),
             Object.keys(collabPlayers).map(function(key) {
               var p = collabPlayers[key];
-              return el('div', { key: key, style: { fontSize: '11px', color: 'var(--allo-stem-text, #cbd5e1)', padding: '2px 0', display: 'flex', alignItems: 'center', gap: '6px' } },
+              return el('div', { key: key, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #cbd5e1)', padding: '2px 0', display: 'flex', alignItems: 'center', gap: '6px' } },
                 el('div', { style: { width: '8px', height: '8px', borderRadius: '50%', background: p.color || '#34d399' } }),
                 p.name,
-                el('span', { style: { color: 'var(--allo-stem-text-soft, #475569)', fontSize: '9px' } },
+                el('span', { style: { color: 'var(--allo-stem-text-soft, #475569)', fontSize: '0.75rem' } },
                   p.position ? ' at (' + Math.round(p.position[0]) + ', ' + Math.round(p.position[2]) + ')' : '')
               );
             })
@@ -21224,7 +21224,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             },
               el('span', { className: 'gw-collab-dot', 'aria-hidden': 'true', style: { background: p.color || '#34d399' } }),
               el('span', { style: { fontWeight: isMe ? 700 : 500 } }, p.name + (isMe ? ' (you)' : '')),
-              p.position && el('span', { style: { color: '#a8b3c7', fontSize: '9px' } },
+              p.position && el('span', { style: { color: '#a8b3c7', fontSize: '0.75rem' } },
                 '(' + Math.round(p.position[0]) + ', ' + Math.round(p.position[2]) + ')')
             );
           })
@@ -21315,7 +21315,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   el('div', { style: { position: 'absolute', top: '0', left: '50%', transform: 'translateX(-50%)', width: '1px', height: '6px', background: chColor, boxShadow: chRing, transition: 'background 0.15s' } }),
                   el('div', { style: { position: 'absolute', bottom: '0', left: '50%', transform: 'translateX(-50%)', width: '1px', height: '6px', background: chColor, boxShadow: chRing, transition: 'background 0.15s' } }),
                   // Target label hint
-                  ct === 'npc_question' && el('div', { className: 'gw-target-hint', style: { position: 'absolute', top: '14px', left: '50%', transform: 'translateX(-50%)', fontSize: '8px', color: '#fbbf24', fontWeight: 700, whiteSpace: 'nowrap', textShadow: '0 1px 3px rgba(0,0,0,0.8)' } }, isMobile ? 'Tap Talk' : 'Press E')
+                  ct === 'npc_question' && el('div', { className: 'gw-target-hint', style: { position: 'absolute', top: '14px', left: '50%', transform: 'translateX(-50%)', fontSize: '0.75rem', color: '#fbbf24', fontWeight: 700, whiteSpace: 'nowrap', textShadow: '0 1px 3px rgba(0,0,0,0.8)' } }, isMobile ? 'Tap Talk' : 'Press E')
                 );
               })(),
               // Keyboard contract, announced on focus. Previously the only hint was

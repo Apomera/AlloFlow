@@ -717,7 +717,7 @@ window.SelHub = window.SelHub || {
           style: { padding: '10px 22px', background: _ccC('#fff'), color: _ccC(TEAL_DARK), border: '2px solid ' + TEAL, borderRadius: '10px', fontWeight: 800, fontSize: '14px', cursor: 'pointer' }
         }, __alloT('sel.crisiscompanion.ui.pause', '⏸ Pause'))
       ),
-      h('p', { style: { fontSize: '11px', color: SLATE_MID, fontStyle: 'italic', margin: '14px 0 0', lineHeight: 1.55 } },
+      h('p', { style: { fontSize: '0.75rem', color: SLATE_MID, fontStyle: 'italic', margin: '14px 0 0', lineHeight: 1.55 } },
         __alloT('sel.crisiscompanion.ui.if_breathing_exercises_feel_uncomfortable_or', 'If breathing exercises feel uncomfortable or make you more anxious, that\'s actually common — stop and try grounding instead. Reduced-motion settings will hold the circle still and rely on the phase label.')
       )
     );
@@ -786,7 +786,7 @@ window.SelHub = window.SelHub || {
           h('p', { style: { fontSize: '17px', fontWeight: 700, color: SLATE_TEXT, lineHeight: 1.5, margin: '0 0 6px' } }, current.prompt),
           h('p', { style: { fontSize: '12px', fontStyle: 'italic', color: SLATE_MID, margin: 0, lineHeight: 1.55 } }, current.helper)
         ),
-        h('label', { htmlFor: 'cc-ground-' + stepIdx, style: { fontSize: '11px', color: SLATE_MID, display: 'block', marginBottom: '4px' } }, __alloT('sel.crisiscompanion.ui.optional_jot_what_you_notice_private', 'Optional: jot what you notice (private, not saved).')),
+        h('label', { htmlFor: 'cc-ground-' + stepIdx, style: { fontSize: '0.75rem', color: SLATE_MID, display: 'block', marginBottom: '4px' } }, __alloT('sel.crisiscompanion.ui.optional_jot_what_you_notice_private', 'Optional: jot what you notice (private, not saved).')),
         h('textarea', {
           id: 'cc-ground-' + stepIdx,
           value: entries[stepIdx] || '',
@@ -839,7 +839,7 @@ window.SelHub = window.SelHub || {
       ),
       // "My toolkit" summary at top
       saved.length > 0 && h('div', { style: { background: _ccC(TEAL_LIGHT), border: '1px solid ' + TEAL_BORDER, borderRadius: '10px', padding: '12px 14px', marginBottom: '14px' } },
-        h('div', { style: { fontSize: '11px', fontWeight: 700, color: TEAL_DARK, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, _selFill(__alloT('sel.crisiscompanion.ui.my_toolkit_savedcount', '✓ My toolkit ({savedCount})'), { savedCount: saved.length })),
+        h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: TEAL_DARK, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, _selFill(__alloT('sel.crisiscompanion.ui.my_toolkit_savedcount', '✓ My toolkit ({savedCount})'), { savedCount: saved.length })),
         h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
           saved.map(function(id) {
             var s = COPING_STRATEGIES.filter(function(x) { return x.id === id; })[0];
@@ -849,7 +849,7 @@ window.SelHub = window.SelHub || {
               key: id,
               onClick: function() { toggle(id); },
               'aria-label': _selFill(__alloT('sel.crisiscompanion.ui.remove_label_from_toolkit', 'Remove "{label}" from toolkit'), { label: s.label }),
-              style: { padding: '4px 10px', background: TEAL, color: '#fff', border: 'none', borderRadius: '999px', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+              style: { padding: '4px 10px', background: TEAL, color: '#fff', border: 'none', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
             }, s.label + ' ✕');
           })
         )
@@ -880,7 +880,7 @@ window.SelHub = window.SelHub || {
           )
         );
       }),
-      h('p', { style: { fontSize: '11px', color: SLATE_MID, fontStyle: 'italic', margin: '8px 0 0', lineHeight: 1.55 } },
+      h('p', { style: { fontSize: '0.75rem', color: SLATE_MID, fontStyle: 'italic', margin: '8px 0 0', lineHeight: 1.55 } },
         __alloT('sel.crisiscompanion.ui.note_this_toolkit_is_a_complement', 'Note: this toolkit is a complement to, not a replacement for, professional support. If you\'re in crisis, call/text 988.')
       )
     );
@@ -1043,7 +1043,7 @@ window.SelHub = window.SelHub || {
         h('div', { style: { flex: 1, height: '6px', background: '#e5e7eb', borderRadius: '3px', overflow: 'hidden' }, 'aria-hidden': 'true' },
           h('div', { style: { width: (filledCount / STEPS.length * 100).toFixed(0) + '%', height: '100%', background: EMERALD, transition: 'width 0.3s' } })
         ),
-        h('span', { style: { fontSize: '11px', color: SLATE_MID, fontWeight: 700 } }, _selFill(__alloT('sel.crisiscompanion.ui.filledcount_stepscount_filled', '{filledCount} / {STEPSCount} filled'), { filledCount: filledCount, STEPSCount: STEPS.length }))
+        h('span', { style: { fontSize: '0.75rem', color: SLATE_MID, fontWeight: 700 } }, _selFill(__alloT('sel.crisiscompanion.ui.filledcount_stepscount_filled', '{filledCount} / {STEPSCount} filled'), { filledCount: filledCount, STEPSCount: STEPS.length }))
       ),
       // Steps
       STEPS.map(function(s) {
@@ -1084,7 +1084,7 @@ window.SelHub = window.SelHub || {
           style: { padding: '10px 16px', background: _ccC('#fff'), color: _ccC('#9f1239'), border: '2px solid ' + ROSE, borderRadius: '8px', fontWeight: 700, fontSize: '12px', cursor: 'pointer' }
         }, __alloT('sel.crisiscompanion.ui.clear_plan', '✕ Clear plan'))
       ),
-      h('p', { style: { fontSize: '11px', color: SLATE_MID, fontStyle: 'italic', margin: '14px 0 0', lineHeight: 1.55 } },
+      h('p', { style: { fontSize: '0.75rem', color: SLATE_MID, fontStyle: 'italic', margin: '14px 0 0', lineHeight: 1.55 } },
         __alloT('sel.crisiscompanion.ui.stanley_brown_safety_planning_intervention_is', 'Stanley-Brown Safety Planning Intervention is endorsed by the Suicide Prevention Resource Center and is one of the most-studied evidence-based safety plans. The full clinical version walks through it with a trained provider.')
       )
     );
@@ -1787,7 +1787,7 @@ window.SelHub = window.SelHub || {
         var description = clearingPlan ? __alloT('sel.crisiscompanion.ui.this_permanently_removes_every_step_of', 'This permanently removes every step of your saved safety plan from this device. This cannot be undone. Print or save a copy first if you may need it.') : __alloT('sel.crisiscompanion.ui.this_permanently_deletes_your_entire_distress', 'This permanently deletes your entire distress-reading history, including notes and trend data. This cannot be undone.');
         return h('div', {
           id: 'cc-destructive-confirm',
-          className: 'fixed inset-0 z-[10003] flex items-center justify-center bg-slate-950/80 p-4',
+          className: 'no-print print:hidden fixed inset-0 z-[10003] flex items-center justify-center bg-slate-950/80 p-4',
           role: 'alertdialog',
           'aria-modal': 'true',
           'aria-labelledby': 'cc-confirm-title',
@@ -1959,8 +1959,8 @@ window.SelHub = window.SelHub || {
         }
         return h('div', { style: { background: _ccC(TEAL_LIGHT), border: '1px solid ' + TEAL_BORDER, borderRadius: '12px', padding: '10px 12px', marginBottom: '14px' } },
           h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: TEAL_DARK, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('sel.crisiscompanion.ui.crisis_companion', 'Crisis Companion')),
-            h('div', { style: { fontSize: '11px', color: TEAL_DARK, fontWeight: 600 } }, _selFill(__alloT('sel.crisiscompanion.ui.visitedcount_sectionscount_sections_visited', '{visitedCount} / {SECTIONSCount} sections visited'), { visitedCount: visitedCount, SECTIONSCount: SECTIONS.length }))
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: TEAL_DARK, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('sel.crisiscompanion.ui.crisis_companion', 'Crisis Companion')),
+            h('div', { style: { fontSize: '0.75rem', color: TEAL_DARK, fontWeight: 600 } }, _selFill(__alloT('sel.crisiscompanion.ui.visitedcount_sectionscount_sections_visited', '{visitedCount} / {SECTIONSCount} sections visited'), { visitedCount: visitedCount, SECTIONSCount: SECTIONS.length }))
           ),
           h('div', { 'role': 'tablist', 'aria-label': __alloT('sel.crisiscompanion.ui.crisis_companion_sections', 'Crisis Companion sections'), style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
             SECTIONS.map(function(s, sIdx) {
@@ -2486,7 +2486,7 @@ window.SelHub = window.SelHub || {
                 h('h3', { style: { fontSize: '16px', fontWeight: 800, color: TEAL_DARK, margin: 0 } }, sg.title)
               ),
               h('p', { style: { fontSize: '13px', color: SLATE_TEXT, lineHeight: 1.7, margin: '0 0 10px' } }, sg.desc),
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: SLATE_MID, textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.05em' } }, __alloT('sel.crisiscompanion.ui.examples', 'Examples')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: SLATE_MID, textTransform: 'uppercase', marginBottom: '6px', letterSpacing: '0.05em' } }, __alloT('sel.crisiscompanion.ui.examples', 'Examples')),
               h('ul', { style: { fontSize: '13px', color: SLATE_TEXT, lineHeight: 1.7, margin: '0 0 10px', paddingLeft: '20px' } },
                 sg.examples.map(function(ex, i) { return h('li', { key: i }, ex); })
               ),
@@ -2717,7 +2717,7 @@ window.SelHub = window.SelHub || {
             var picked = picks[i];
             var revealed = picked != null;
             return h('div', { key: i, style: { background: _ccC('#fff'), border: '2px solid ' + TEAL_BORDER, borderRadius: '12px', padding: '16px', marginBottom: '12px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: SLATE_MID, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, _selFill(__alloT('sel.crisiscompanion.ui.myth_value_of_mythscount', 'Myth {value} of {MYTHSCount}'), { value: (i + 1), MYTHSCount: MYTHS.length })),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: SLATE_MID, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, _selFill(__alloT('sel.crisiscompanion.ui.myth_value_of_mythscount', 'Myth {value} of {MYTHSCount}'), { value: (i + 1), MYTHSCount: MYTHS.length })),
               h('div', { style: { background: _ccC('#f1f5f9'), borderLeft: '4px solid #94a3b8', padding: '10px 14px', borderRadius: '6px', marginBottom: '12px' } },
                 h('p', { style: { fontSize: '14px', fontStyle: 'italic', color: SLATE_TEXT, lineHeight: 1.7, margin: 0 } }, '"' + m.claim + '"')
               ),
@@ -2741,7 +2741,7 @@ window.SelHub = window.SelHub || {
                 h('p', { style: { fontSize: '14px', color: SLATE_TEXT, lineHeight: 1.7, margin: '0 0 8px' } },
                   h('strong', { style: { color: TEAL_DARK } }, __alloT('sel.crisiscompanion.ui.what_the_evidence_says', 'What the evidence says: ')),
                   m.truth),
-                h('p', { style: { fontSize: '11px', color: SLATE_MID, fontStyle: 'italic', margin: 0, fontFamily: 'monospace' } },
+                h('p', { style: { fontSize: '0.75rem', color: SLATE_MID, fontStyle: 'italic', margin: 0, fontFamily: 'monospace' } },
                   _selFill(__alloT('sel.crisiscompanion.ui.sources_cite', 'Sources: {cite}'), { cite: m.cite }))
               )
             );

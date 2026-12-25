@@ -797,7 +797,7 @@ function OutlineView(props) {
     "aria-atomic": "true",
     className: "sr-only"
   }, outlineSrMsg) : null, /*#__PURE__*/React.createElement("div", {
-    className: "bg-orange-50 p-4 rounded-lg border border-orange-100 mb-6 flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4"
+    className: "no-print print:hidden bg-orange-50 p-4 rounded-lg border border-orange-100 mb-6 flex flex-col sm:flex-row flex-wrap justify-between items-start gap-4"
   }, isTeacherMode && /*#__PURE__*/React.createElement("div", {
     "data-organizer-udl-goal": true,
     className: "text-sm text-orange-800"
@@ -815,7 +815,7 @@ function OutlineView(props) {
   }), " ", standardsInput))), /*#__PURE__*/React.createElement("div", {
     role: "group",
     "aria-label": tl('outline.toolbar_aria', 'Graphic organizer controls'),
-    className: "flex flex-wrap gap-2"
+    className: "no-print print:hidden flex flex-wrap gap-2"
   }, isTeacherMode && (generatedContent?.data?.structureType !== 'Venn Diagram' || isInteractiveVenn || isVennPlaying) && /*#__PURE__*/React.createElement("button", {
     type: "button",
     style: controlSize,

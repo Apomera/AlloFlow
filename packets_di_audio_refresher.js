@@ -29,16 +29,49 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  function getMathRender() {
+    if (root && root.AlloPacketMathRender && typeof root.AlloPacketMathRender === 'object') return root.AlloPacketMathRender;
+    if (typeof require === 'function') {
+      try {
+        var loaded = require('./packets_math_render.js');
+        if (loaded && typeof loaded === 'object') return loaded;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function getStationBilingual() {
+    if (root && root.AlloPacketStationBilingual && typeof root.AlloPacketStationBilingual === 'object') return root.AlloPacketStationBilingual;
+    return null;
+  }
+
+  function detectActiveStudioLang(doc, btn) {
+    var explicit = btn && typeof btn.getAttribute === 'function' ? String(btn.getAttribute('data-speak-lang') || '').trim() : '';
+    if (explicit) return explicit.toLowerCase().split('-')[0] || 'en';
+    var d = doc || (root && root.document);
+    if (d && typeof d.querySelector === 'function') {
+      var sel = d.querySelector('select[id$="-home-lang"]');
+      var val = sel && sel.value ? String(sel.value).trim() : '';
+      if (val) return val.toLowerCase().split('-')[0] || 'en';
+    }
+    return 'en';
+  }
+
   function pickLocalVoice(langPrefix) {
     if (!root || !root.speechSynthesis || typeof root.speechSynthesis.getVoices !== 'function') return null;
     var voices = root.speechSynthesis.getVoices() || [];
     var local = voices.filter(function (v) { return v && v.localService === true; });
     if (!local.length) return null;
-    var target = String(langPrefix || 'en').toLowerCase().split('-')[0];
+    var target = String(langPrefix || 'en').toLowerCase().split('-')[0] || 'en';
     for (var i = 0; i < local.length; i++) {
       if (String(local[i].lang || '').toLowerCase().indexOf(target) === 0) return local[i];
     }
-    return target === 'en' ? local[0] : null;
+    if (target !== 'en') {
+      for (var j = 0; j < local.length; j++) {
+        if (String(local[j].lang || '').toLowerCase().indexOf('en') === 0) return local[j];
+      }
+    }
+    return local[0];
   }
 
   function speakLocal(text, opts) {
@@ -585,10 +618,24 @@
     );
   }
 
-  function normalizeSpokenMathText(raw) {
-    return String(raw || '')
+  function normalizeSpokenMathText(raw, langCode, stationBilingual) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    var lang = String(langCode || 'en').trim().toLowerCase().split('-')[0] || 'en';
+    var bi = stationBilingual || getStationBilingual();
+    var mr = getMathRender();
+    var prepped = s
       .replace(/_{2,}/g, ' blank ')
-      .replace(/\u2192|->/g, ' to ')
+      .replace(/\u2192|->/g, ' to ');
+    if (lang === 'en') {
+      prepped = prepped
+        .replace(/<\s*,\s*=\s*,\s*or\s*>/gi, ' less than, equals, or greater than ')
+        .replace(/=\s*\?/g, ' equals what ');
+    }
+    if (mr && typeof mr.toSpokenMath === 'function') {
+      return mr.toSpokenMath(prepped, lang, bi);
+    }
+    return prepped
       .replace(/\u00d7/g, ' times ')
       .replace(/\u00f7/g, ' divided by ')
       .replace(/\u2212/g, ' minus ')
@@ -656,7 +703,10 @@
     return uris;
   }
 
-  function buildSpeakPlan(texts) {
+  function buildSpeakPlan(texts, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var lang = String(o.lang || 'en').trim().toLowerCase().split('-')[0] || 'en';
+    var bi = o.stationBilingual || getStationBilingual();
     var bank = getRecordedBank();
     var seenRef = Object.create(null);
     var plan = [];
@@ -667,18 +717,20 @@
       if (hit && hit.uri) {
         if (!seenRef[hit.ref]) {
           seenRef[hit.ref] = true;
-          plan.push({ kind: 'audio', uri: hit.uri, text: trimmed });
+          plan.push({ kind: 'audio', uri: hit.uri, text: trimmed, lang: 'en' });
         }
       } else {
-        var spoken = normalizeSpokenMathText(trimmed);
-        if (spoken) plan.push({ kind: 'tts', text: spoken });
+        var spoken = normalizeSpokenMathText(trimmed, lang, bi);
+        if (spoken) plan.push({ kind: 'tts', text: spoken, lang: lang });
       }
     });
     return plan;
   }
 
-  function playSpeakPlan(plan, rate, onDone) {
+  function playSpeakPlan(plan, rate, onDone, opts) {
     if (!plan || !plan.length) { if (onDone) onDone(); return false; }
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var defaultLang = String(o.lang || 'en').trim().toLowerCase().split('-')[0] || 'en';
     var i = 0;
     var r = Number(rate) > 0 ? Number(rate) : 1.0;
     function next() {
@@ -687,7 +739,7 @@
       if (step.kind === 'audio') {
         if (!playRecordedUri(step.uri, { rate: r, onend: next })) next();
       } else {
-        if (!speakLocal(step.text, { rate: r, cancel: false, onend: next })) next();
+        if (!speakLocal(step.text, { rate: r, lang: step.lang || defaultLang, cancel: false, onend: next })) next();
       }
     }
     next();
@@ -768,11 +820,13 @@
       }
       function runPlan(texts, token) {
         if (token !== pendingPlayToken) { setActiveUi(false); return; }
-        var plan = buildSpeakPlan(texts);
+        var activeLang = detectActiveStudioLang(d, btn);
+        var planOpts = { lang: activeLang, stationBilingual: getStationBilingual() };
+        var plan = buildSpeakPlan(texts, planOpts);
         if (!plan.length) { setActiveUi(false); return; }
         playSpeakPlan(plan, 1.0, function () {
           if (token === pendingPlayToken) setActiveUi(false);
-        });
+        }, planOpts);
       }
       btn.addEventListener('click', function (ev) {
         if (btn.getAttribute('aria-pressed') === 'true' && (activeAudioEl || pendingPlayToken > 0 || (root && root.speechSynthesis && root.speechSynthesis.speaking))) {
@@ -830,6 +884,9 @@
   var api = {
     GRAPHEME_SOUND_MAP: GRAPHEME_SOUND_MAP,
     soundCueForGrapheme: soundCueForGrapheme,
+    detectActiveStudioLang: detectActiveStudioLang,
+    pickLocalVoice: pickLocalVoice,
+    speakLocal: speakLocal,
     findRecordedClipsForTexts: findRecordedClipsForTexts,
     findShardIdsForTexts: findShardIdsForTexts,
     buildSpeakPlan: buildSpeakPlan,

@@ -20,6 +20,12 @@ try {
 } catch (_) {
   MessyHeuristics = null;
 }
+let ComprehensiveQa = null;
+try {
+  ComprehensiveQa = require('./remediation_comprehensive_qa.cjs');
+} catch (_) {
+  ComprehensiveQa = null;
+}
 
 const HOTSPOT_TYPES = Object.freeze([
   'DRAFT_ALT_TEXT',
@@ -97,10 +103,48 @@ function stripInjectedOverlay(html) {
     .replace(/\r?\n?<section\b[^>]*data-allo-hotspot-overlay="1"[^>]*>[\s\S]*?<\/section>/gi, '');
 }
 
+function stripAlloInteractiveChrome(html) {
+  // Strip AlloFlow interactive widgets (UDL bar, karaoke, low-vision bar, lang switcher, bilingual review)
+  // while deliberately preserving `.allo-unsigned-banner` OCR draft notices for LOW_CONF_OCR detection.
+  const src = String(html || '');
+  const openRe = /<(nav|section|div|aside)\b([^>]*)>/gi;
+  const isWidget = (attrs) => (
+    /\bdata-allo-(?:udl-bar|udl-mask|low-vision-bar|karaoke|lang-switcher|bilingual-review|bi-en-pane)\b/i.test(attrs)
+    || /\bid\s*=\s*(?:"allo-(?:lv-bar|udl-mask|reader-bar)"|'allo-(?:lv-bar|udl-mask|reader-bar)')/i.test(attrs)
+    || /\bclass\s*=\s*(?:"[^"]*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-lang-switcher)\b[^"]*"|'[^']*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-lang-switcher)\b[^']*')/i.test(attrs)
+  );
+  let out = '';
+  let pos = 0;
+  let m;
+  while ((m = openRe.exec(src)) !== null) {
+    if (m.index < pos) continue;
+    if (!isWidget(m[2] || '')) continue;
+    const tag = m[1].toLowerCase();
+    out += src.slice(pos, m.index) + ' ';
+    const nestedRe = new RegExp('<(/?)' + tag + '\\b[^>]*>', 'gi');
+    nestedRe.lastIndex = openRe.lastIndex;
+    let depth = 1;
+    let t;
+    while ((t = nestedRe.exec(src)) !== null) {
+      if (t[1] === '/') {
+        depth -= 1;
+        if (depth === 0) { pos = nestedRe.lastIndex; break; }
+      } else if (!/\/\s*>$/.test(t[0])) {
+        depth += 1;
+      }
+    }
+    if (depth > 0) { pos = src.length; break; }
+    openRe.lastIndex = pos;
+  }
+  return out + src.slice(pos);
+}
+
 function stripCodeAndHead(html) {
-  return stripInjectedOverlay(html)
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<(script|style|head|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ');
+  return stripAlloInteractiveChrome(
+    stripInjectedOverlay(html)
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<(script|style|head|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, ' ')
+  );
 }
 
 function textContent(fragment) {
@@ -376,9 +420,9 @@ function analyzeReviewHotspots(html, opts = {}) {
     const tr = tableRanges[i];
     const capM = /<caption\b[^>]*>([\s\S]*?)<\/caption>/i.exec(tr.raw);
     const capTxt = capM ? textContent(capM[1]) : '';
-    const beforeCtx = bodyHtml.slice(Math.max(0, tr.start - 180), tr.start);
+    const beforeCtx = bodyHtml.slice(Math.max(0, tr.start - 400), tr.start);
     const isRescued =
-      /\bdata-allo-rescued\b|\bw25-table-wrap\b|\bw25-recovered\b/i.test(beforeCtx + ' ' + tr.raw.slice(0, 200)) ||
+      /\bdata-allo-(?:auto-)?rescued\b|\ballo-auto-rescued-tables\b|\bw25-table-wrap\b|\bw25-recovered\b/i.test(beforeCtx + ' ' + tr.raw.slice(0, 200)) ||
       /\b(?:recovered|rescued|data table\s+\d+|reconstructed)\b/i.test(capTxt);
     if (isRescued) {
       pushItem('RESCUED_TABLE', 'medium', `Table #${i + 1} was algorithmically recovered — verify headers, row spans, and numbers.`, capTxt || `Table ${i + 1}`);
@@ -461,6 +505,12 @@ function analyzeReviewHotspots(html, opts = {}) {
     const leakM = NON_ENGLISH_ENGLISH_LEAK_RE.exec(plain);
     if (leakM) {
       pushItem('UNTRANSLATED_PLACEHOLDER', 'medium', `Non-English document (lang="${lang}") appears to contain untranslated English boilerplate.`, leakM[0]);
+    }
+    if (ComprehensiveQa && typeof ComprehensiveQa.detectDeclaredLangMismatch === 'function') {
+      const langCheck = ComprehensiveQa.detectDeclaredLangMismatch(plain, lang);
+      if (langCheck && langCheck.code === 'declared-lang-script-mismatch') {
+        pushItem('UNTRANSLATED_PLACEHOLDER', 'high', langCheck.detail, `lang="${lang}"`);
+      }
     }
   }
 
@@ -564,16 +614,16 @@ function injectReviewHotspotOverlay(html, reportInput) {
   ].join('\n');
 
   if (/<\/head>/i.test(out)) {
-    out = out.replace(/<\/head>/i, css + '\n</head>');
+    out = out.replace(/<\/head>/i, () => css + '\n</head>');
   } else {
     out = css + '\n' + out;
   }
 
   // Place cleanly right inside <main> (preserves landmark & heading hierarchy)
   if (/<main\b[^>]*>/i.test(out)) {
-    out = out.replace(/(<main\b[^>]*>)/i, '$1\n' + sectionHtml);
+    out = out.replace(/(<main\b[^>]*>)/i, (_m, g1) => g1 + '\n' + sectionHtml);
   } else if (/<body\b[^>]*>/i.test(out)) {
-    out = out.replace(/(<body\b[^>]*>)/i, '$1\n' + sectionHtml);
+    out = out.replace(/(<body\b[^>]*>)/i, (_m, g1) => g1 + '\n' + sectionHtml);
   } else {
     out = sectionHtml + '\n' + out;
   }

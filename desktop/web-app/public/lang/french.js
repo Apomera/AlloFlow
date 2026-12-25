@@ -7706,7 +7706,9 @@
       "move_right": "Déplacer vers la droite"
     },
     "home": "Accueil",
-    "more": "Plus"
+    "more": "Plus",
+    "focus_mode": "Mode concentration",
+    "focus": "Concentration"
   },
   "meta": {
     "engagement_ideas": "Idées d'engagement",
@@ -9102,7 +9104,23 @@
     "voice_fast_model_preparing": "La voix rapide sur l'appareil est en cours de préparation. Cela ne prend qu'un instant.",
     "voice_fast_model_saved": "La voix rapide sur l'appareil est enregistrée sur cet appareil. Elle se lance dès le début de la lecture.",
     "voice_fast_model_missing": "Les voix rapides sur l'appareil (~2.3–6.5 MB chacune) fonctionnent en local et préservent le quota Gemini pour d'autres langues.",
-    "voice_fast_model_get": "Préparer la voix rapide"
+    "voice_fast_model_get": "Préparer la voix rapide",
+    "quick_jump": "Accès rapide",
+    "audio_cache_cleared": "Cache temporaire de lecture audio vidé. Les extraits de leçon enregistrés et les voix téléchargées ont été conservés.",
+    "audio_cache_already_clear": "Aucun cache temporaire de lecture audio n’est actif actuellement.",
+    "audio_cache_ready": "Prêt",
+    "audio_cache_saved": "Enregistré sur l’appareil",
+    "audio_cache_not_downloaded": "Non téléchargé",
+    "audio_cache_title": "Voix hors ligne et audio enregistré",
+    "audio_cache_lesson_clips": "Extraits de leçon enregistrés",
+    "audio_cache_none": "Aucun pour l’instant",
+    "audio_cache_fast_voice": "Voix rapide",
+    "audio_cache_kokoro_full": "Kokoro (~88 Mo)",
+    "audio_cache_piper": "Voix Piper",
+    "audio_cache_saved_short": "enregistrées",
+    "audio_cache_whisper": "Entrée Whisper",
+    "audio_cache_storage": "Stockage du navigateur",
+    "audio_cache_clear_buffer": "Vider le cache de lecture temporaire"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Salut ! Je suis AlloBot. Je partagerai des astuces pendant que tu travailles.",
@@ -12194,7 +12212,8 @@
     "remediation_recent_cleared": "Résultats récents effacés. Les caches d'audit, la progression des lots et des pages et les fichiers exportés sont séparés.",
     "remediation_recent_clear_failed": "Certains résultats récents n'ont pas pu être supprimés. Vérifiez l'accès au stockage et réessayez.",
     "remediation_recent_deleted": "Ce résultat a été retiré de Travaux récents.",
-    "remediation_no_recovery_download": "Le mode « Cet onglet uniquement » est activé. Aucun fichier de récupération n'a été téléchargé. Gardez l'onglet ouvert pour réessayer."
+    "remediation_no_recovery_download": "Le mode « Cet onglet uniquement » est activé. Aucun fichier de récupération n'a été téléchargé. Gardez l'onglet ouvert pour réessayer.",
+    "pop_up_blocked_downloaded": "Fenêtre contextuelle bloquée — batch-remediation-dashboard.html a été téléchargé pour que vous puissiez l'ouvrir et l'imprimer."
   },
   "word_sounds": {
     "voice_pack_ai_make": "Créer {label} avec une voix IA",
@@ -14666,7 +14685,35 @@
     "take_home_player_word_families_di_rime_cue": "Concentre-toi sur la terminaison -{rime} — les mots de la même famille partagent ce son final.",
     "take_home_player_word_families_di_sound_cue": "Écoute le son final de chaque mot avant de choisir.",
     "take_home_player_word_scramble_slow": "Écouter lentement",
-    "take_home_player_word_scramble_di_retry": "Les cases vertes sont au bon endroit. Dis le mot lentement pour placer les lettres restantes."
+    "take_home_player_word_scramble_di_retry": "Les cases vertes sont au bon endroit. Dis le mot lentement pour placer les lettres restantes.",
+    "live_pace_region_aria": "Rythme des exercices de la séance en direct",
+    "live_pace_on": "Rythme enseignant : ACTIVÉ",
+    "live_pace_start": "Guider la classe au même rythme",
+    "live_pace_hint": "Garder tous les élèves connectés sur le même élément de Sons des mots.",
+    "live_pace_prev_aria": "Élément rythmé précédent",
+    "live_pace_select_aria": "Amener la classe à un élément de mot",
+    "live_pace_next_aria": "Élément rythmé suivant",
+    "live_pace_answered": "ont répondu",
+    "live_pace_synced": "Synchronisé avec la classe",
+    "live_pace_release": "Passer en rythme libre",
+    "live_pace_released": "La classe est passée en pratique autonome.",
+    "live_pace_announced": "Classe placée sur l'élément {n} sur {total}",
+    "live_pace_reveal": "Révéler ensemble",
+    "live_pace_revealed": "Révélé à la classe",
+    "live_pace_revealed_short": "Révélé",
+    "live_pace_revealed_announced": "Réponse révélée à la classe : {word}",
+    "live_pace_hidden_announced": "Réponse masquée sur les écrans des élèves.",
+    "present_pace_on": "Rythme classe : ACTIVÉ",
+    "present_pace_start": "Rythmer la classe au tableau",
+    "student_paced_waiting": "Bravo ! Attends que ton enseignant affiche l'élément suivant…",
+    "student_paced_following": "Tu suis ton enseignant · Élément {n} sur {total}",
+    "student_paced_following_short": "Tu suis ton enseignant",
+    "student_paced_moved": "Ton enseignant est passé à l'élément {n} sur {total} dans {activity}",
+    "student_paced_moved_short": "Ton enseignant est passé à l'élément suivant",
+    "student_paced_check_together": "Vérifier ensemble",
+    "student_paced_check_together_aria": "Vérifier la réponse ensemble avec ton enseignant",
+    "student_paced_revealed_sr": "Ton enseignant a révélé la réponse : {word}",
+    "student_paced_revealed_sr_short": "Ton enseignant a révélé la réponse pour vérifier ensemble."
   },
   "adventure": {
     "offline": {
@@ -25555,7 +25602,8 @@
     "student_online": "Connecté :",
     "moved_earlier": " déplacé plus tôt",
     "moved_later": " déplacé plus tard",
-    "resource_default": "Ressource"
+    "resource_default": "Ressource",
+    "group_fallback": "Groupe"
   },
   "lesson_plan": {
     "toast_drafting_plan": "Rédaction du plan de cours...",
@@ -26050,7 +26098,12 @@
     "zoom_in": "Zoom avant",
     "zoom_out": "Zoom arrière",
     "blank_empty_hint": "Ajoutez un titre de thème ci-dessus, puis choisissez Ajouter une section pour construire votre organisateur.",
-    "placeholder_main_title": "Titre du thème ou de l'organisateur..."
+    "placeholder_main_title": "Titre du thème ou de l'organisateur...",
+    "add_step": "Ajouter une étape",
+    "flow_empty_hint": "Commence à construire ton organigramme en ajoutant la première étape.",
+    "remove_step": "Retirer l'étape",
+    "remove_detail": "Retirer le détail",
+    "add_detail": "Ajouter un détail"
   },
   "immersive": {
     "title": "Lecteur immersif",
@@ -26406,7 +26459,8 @@
       "remove_text_tooltip": "Retirer le texte/étiquettes de cette image",
       "refine_placeholder": "ex. rendre plus mignon",
       "remove_image_aria": "Retirer l'image de",
-      "upload_image_title": "Importer une image depuis l'appareil"
+      "upload_image_title": "Importer une image depuis l'appareil",
+      "read_error": "Impossible de lire le fichier image."
     },
     "progression_label_default": "Ordre séquentiel",
     "order_by": "Trier par :",
@@ -35174,7 +35228,8 @@
     "offline_note_placeholder": "Écris ton idée principale et cite un détail de [¶1]...",
     "source_passage_aria": "Passage source de la leçon",
     "teachback_panel_aria": "Vérification de maîtrise par reformulation",
-    "teachback_placeholder": "Avec mes propres mots, cela fonctionne parce que..."
+    "teachback_placeholder": "Avec mes propres mots, cela fonctionne parce que...",
+    "teachback_input_label": "Explique l'idée principale avec tes propres mots"
   },
   "hints": {
     "title": "Astuces utiles et idées",
@@ -37504,6 +37559,9 @@
     },
     "narration": {
       "tool_voice_title": "Cet outil lit à haute voix par défaut — cliquez pour couper la narration"
+    },
+    "timeline": {
+      "blurb": "Collez une lecture — un document d'histoire, une biographie, le récit d'une découverte scientifique — et l'IA repère les événements datés et les présente sous forme de frise interactive que vous pouvez parcourir pas à pas. Idéal pour transformer un texte dense en une séquence claire."
     }
   },
   "a11y_lab": {
@@ -45526,7 +45584,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Avertissements, remise et mises à jour",
     "weight_in_final_evaluation_1uba7pk": "Pondération dans l'évaluation finale : ",
     "weight_in_final_evaluation_c37rky": "Pondération dans l'évaluation finale",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "Ce dont je suis fier cette année… le contexte que je souhaite joindre à mes évaluations…",
     "what_the_documentation_shows_5puljg": "Ce que montre la documentation",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "Qu'est-ce qui a fonctionné, quelles preuves l'étayent et que changeriez-vous ?",
@@ -47027,7 +47085,27 @@
     "clear_student_signal": "Effacer le signal de {name}",
     "session_count": "Élèves dans la séance : {count}",
     "synced_seconds": "Dernière synchronisation il y a {count} s",
-    "synced_minutes": "Dernière synchronisation il y a {count} min"
+    "synced_minutes": "Dernière synchronisation il y a {count} min",
+    "code_copied": "Code de séance copié :",
+    "copy_code_aria": "Copier le code de séance",
+    "copy_code_title": "Copier le code de séance sans fermer le tableau de bord en direct",
+    "connection_qr": "Connexion et QR",
+    "resume_screens_title": "Reprendre les écrans des élèves",
+    "eyes_up_title": "Mettre les écrans des élèves en pause avec un message Yeux au tableau",
+    "unlock_room_title": "Autoriser de nouveaux élèves à rejoindre",
+    "lock_room_title": "Verrouiller la salle pour empêcher de nouvelles entrées",
+    "room_locked": "Verrouillée",
+    "lock_room": "Verrouiller la salle",
+    "hand_chime_on_title": "Un doux carillon retentit lorsqu'un élève lève la main",
+    "hand_chime_off_title": "Activer un doux carillon lorsqu'un élève lève la main",
+    "hand_chime": "Carillon main levée",
+    "forget_student_title": "Oublier l'élève déconnecté de la liste de classe",
+    "remove_student_title": "Retirer l'élève de cette séance en direct",
+    "forget_student": "Oublier",
+    "remove_student": "Retirer",
+    "ws_paced_active": "Sons des mots rythmé",
+    "item_label": "Élément",
+    "open_word_sounds": "Ouvrir Sons des mots"
   },
   "live_lesson": {
     "activity_pulse": "Rythme de l'activité",
@@ -47180,7 +47258,16 @@
       "send_needs_time": "Envoyer aux élèves ayant besoin de temps ({count})",
       "groups_active_summary": "{count} groupes actifs",
       "saved_presets_count": "{count} préréglages enregistrés"
-    }
+    },
+    "debrief_saved_html": "Bilan de classe HTML respectueux de la vie privée enregistré.",
+    "debrief_save_failed": "Impossible d'enregistrer le bilan de classe HTML.",
+    "debrief_copied": "Résumé du bilan de classe respectueux de la vie privée copié.",
+    "debrief_copy_failed": "Impossible de copier le résumé du bilan de classe.",
+    "spoken_walkthrough": "Aperçu du guidage vocal (privé)",
+    "save_debrief_html_aria": "Enregistrer le bilan de classe HTML respectueux de la vie privée",
+    "save_debrief_html": "📄 Enregistrer le bilan HTML",
+    "copy_debrief_aria": "Copier le résumé du bilan de classe respectueux de la vie privée",
+    "copy_debrief": "📋 Copier le bilan"
   },
   "live_signals": {
     "button": "✋ Signal",
@@ -47323,7 +47410,9 @@
     "results": "Résultats",
     "run": "Lancer la vérification de la plateforme",
     "storage_probe": "Tester le stockage de l'appareil",
-    "storage_probe_hint": "Tester le stockage de l'appareil vérifie uniquement si ce navigateur peut conserver des données. Pour voir, restaurer ou effacer vos packs de ressources enregistrés, utilisez Stockage local et téléchargements ci-dessus."
+    "storage_probe_hint": "Tester le stockage de l'appareil vérifie uniquement si ce navigateur peut conserver des données. Pour voir, restaurer ou effacer vos packs de ressources enregistrés, utilisez Stockage local et téléchargements ci-dessus.",
+    "copied": "Copié",
+    "copy_failed": "Échec de la copie"
   },
   "ptour": {
     "altformats_text": "Le même contenu accessible en texte prêt pour le braille, ePub pour liseuses, texte brut et Markdown.\n**Pourquoi c'est important :** l'accessibilité ne se résume pas à un seul format — un élève malvoyant peut préférer le texte adaptable d'ePub, tandis que le transcripteur braille de votre district a besoin du fichier prêt pour le braille comme point de départ. C'est fini pour la visite — le bouton ? offre une aide par bouton partout.",
@@ -48756,7 +48845,11 @@
     "admin_autofill": "Jeton d’administrateur (renseigné lors de la copie du script ou du collage d’un jeton existant)",
     "update_setup_notice": "Passez à la version v{version} pour simplifier la configuration de l’administration et corriger des problèmes de sécurité et de confidentialité. Les jetons, fichiers Drive et données de classe existants sont conservés. Gardez la même URL de déploiement.",
     "live_retry": "La boîte de réception en direct n'a pas pu se charger. Nouvelle tentative automatique.",
-    "pack_shared": "Votre enseignant a partagé {count} ressources — explorez-les dans votre pack."
+    "pack_shared": "Votre enseignant a partagé {count} ressources — explorez-les dans votre pack.",
+    "forget_student_title": "Oublier de la liste de classe",
+    "remove_student_title": "Retirer de la séance en direct",
+    "forget_student": "Oublier",
+    "remove_student": "Retirer"
   },
   "standards_finder": {
     "ambiguous_framework": "Plusieurs correspondances exactes. Choisissez le cadre souhaité.",

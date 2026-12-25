@@ -94,6 +94,21 @@ const canonicalJson = value => Array.isArray(value) ? value.map(canonicalJson)
   : value && typeof value === 'object'
     ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonicalJson(value[key])])) : value;
 
+const MAX_ARTIFACT_FILE_BYTES = 128 * 1024 * 1024;
+
+function readRegularFileBounded(filePath, maxBytes, encoding) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile()) throw new Error('not a bounded regular file');
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || (maxBytes && st.size > maxBytes)) throw new Error('not a bounded regular file');
+    return encoding ? fs.readFileSync(fd, encoding) : fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function verifyPackagedEpubRuntime(extraction, options = {}) {
   const harness = path.resolve(__dirname, '../../dev-tools/security/test-mcp-runtime-dependencies.cjs');
   const browserPolicy = path.resolve(__dirname, '../../tests/mcp_ace_browser_security.test.cjs');
@@ -143,15 +158,15 @@ function assertSourceParity(manifest) {
   return { version: sourceManifest.version, tools: sourceNames };
 }
 
-function assertRuntimeManifest(extraction, expected = JSON.parse(fs.readFileSync(path.join(__dirname, 'runtime', 'package.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) {
+function assertRuntimeManifest(extraction, expected = JSON.parse(readRegularFileBounded(path.join(__dirname, 'runtime', 'package.json'), 256 * 1024, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })) {
   const file = path.join(fs.realpathSync(extraction), 'package.json');
+  let raw;
   try {
-    const stat = fs.lstatSync(file);
-    if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 256 * 1024) throw new Error('not a bounded regular file');
+    raw = readRegularFileBounded(file, 256 * 1024, 'utf8');
   } catch (error) {
     throw new Error('Artifact runtime manifest is missing or unsafe: ' + error.message);
   }
-  const actual = JSON.parse(fs.readFileSync(file, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  const actual = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   if (!actual || typeof actual !== 'object' || Array.isArray(actual)) throw new Error('Artifact runtime manifest must be an object');
   for (const field of ['dependencies', 'overrides', 'engines']) {
     if (JSON.stringify(canonicalJson(actual[field])) !== JSON.stringify(canonicalJson(expected[field]))) {
@@ -193,15 +208,23 @@ function assertSourceBytes(extraction, sourceFiles, { requirePlaywright = false,
     } catch (error) {
       throw new Error('Artifact source file is missing or unsafe: ' + relativePath + ' (' + error.message + ')');
     }
-    if (fs.statSync(artifactPath).size !== fs.statSync(sourcePath).size) {
+    let artifactBytes;
+    let sourceBytes;
+    try {
+      artifactBytes = readRegularFileBounded(artifactPath, MAX_ARTIFACT_FILE_BYTES);
+    } catch (error) {
+      throw new Error('Artifact source file is missing or unsafe: ' + relativePath + ' (' + error.message + ')');
+    }
+    sourceBytes = readRegularFileBounded(sourcePath, MAX_ARTIFACT_FILE_BYTES);
+    if (artifactBytes.length !== sourceBytes.length) {
       throw new Error('Artifact source bytes differ from current source: ' + relativePath);
     }
-    const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-    if (hash(artifactPath) !== hash(sourcePath)) throw new Error('Artifact source bytes differ from current source: ' + relativePath);
+    const hashBytes = buf => crypto.createHash('sha256').update(buf).digest('hex');
+    if (hashBytes(artifactBytes) !== hashBytes(sourceBytes)) throw new Error('Artifact source bytes differ from current source: ' + relativePath);
     checkedFiles++;
   }
   if (wasDefaultMap) {
-    const safeParse = (filePath) => JSON.parse(fs.readFileSync(filePath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const safeParse = (filePath) => JSON.parse(readRegularFileBounded(filePath, 4 * 1024 * 1024, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     const artifactManifestPath = path.join(root, 'server', 'vendor', 'manifest.json');
     if (!fs.existsSync(artifactManifestPath) || fs.lstatSync(artifactManifestPath).isSymbolicLink()) {
       throw new Error('Artifact vendor manifest is missing or a symbolic link');
@@ -217,10 +240,12 @@ function assertSourceBytes(extraction, sourceFiles, { requirePlaywright = false,
         throw new Error('Artifact vendor asset was not deduplicated: server/vendor/' + entry.path);
       }
       const aliasTarget = path.join(root, 'assets', ...entry.assetsAlias.split('/'));
-      if (!fs.existsSync(aliasTarget) || fs.lstatSync(aliasTarget).isSymbolicLink()) {
+      let buf;
+      try {
+        buf = readRegularFileBounded(aliasTarget, MAX_ARTIFACT_FILE_BYTES);
+      } catch (_) {
         throw new Error('Artifact vendor assetsAlias target is missing or unsafe: assets/' + entry.assetsAlias);
       }
-      const buf = fs.readFileSync(aliasTarget);
       const sha = crypto.createHash('sha256').update(buf).digest('hex');
       if (buf.length !== entry.bytes || sha !== entry.sha256) {
         throw new Error('Artifact vendor assetsAlias target hash mismatch: assets/' + entry.assetsAlias);
@@ -365,7 +390,7 @@ async function verifyArtifact(bundlePath = DEFAULT_BUNDLE, options = {}) {
   let proc;
   try {
     extractArchive(bundle, extraction);
-    const manifest = JSON.parse(fs.readFileSync(path.join(extraction, 'manifest.json'), 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const manifest = JSON.parse(readRegularFileBounded(path.join(extraction, 'manifest.json'), 2 * 1024 * 1024, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (manifest.manifest_version !== '0.4') throw new Error('Unexpected manifest version: ' + manifest.manifest_version);
     const manifestNames = validatedToolNames(manifest.tools, 'Artifact manifest');
     if (options.assertSourceParity !== false) {

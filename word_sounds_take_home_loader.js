@@ -19477,21 +19477,21 @@
     };
   }
 
-  // Localized spoken-math normalizer: distinguishes unary negative vs binary subtraction and localizes +, -, x, /, =, blank, squares, fractions.
+  // Localized spoken-math normalizer: distinguishes unary negative vs binary subtraction and localizes +, -, x, /, =, blank, squares, fractions, inequalities.
   // When verbal is true (TTS), always speaks '+' and '=' as words; otherwise (aria-label) replaces them only when localized labels are provided.
   function takeHomeMathSpeak(expr, L, verbal) {
     var l = L || {};
     var s = String(expr == null ? '' : expr).split(String.fromCharCode(0x202F)).join('').trim();
     if (!s) return '';
-    var wPlus = l.op_plus || (verbal ? 'plus' : '');
-    var wMinus = l.op_minus || l.missing_number_minus || 'minus';
-    var wNeg = l.op_negative || 'negative';
-    var wTimes = l.op_times || l.missing_number_times || 'times';
-    var wDiv = l.op_divided || l.missing_number_divided || 'divided by';
-    var wEq = l.op_equals || (verbal ? 'equals' : '');
+    var wPlus = l.op_plus || l.plus || (verbal ? 'plus' : '');
+    var wMinus = l.op_minus || l.minus || l.missing_number_minus || 'minus';
+    var wNeg = l.op_negative || l.negative || 'negative';
+    var wTimes = l.op_times || l.times || l.missing_number_times || 'times';
+    var wDiv = l.op_divided || l.op_divided_by || l.divided_by || l.missing_number_divided || 'divided by';
+    var wEq = l.op_equals || l.equals || (verbal ? 'equals' : '');
     var wBlank = l.op_blank || l.missing_number_blank || 'blank';
-    var wSq = l.op_squared || 'squared';
-    var wOver = l.op_over || 'over';
+    var wSq = l.op_squared || l.squared || 'squared';
+    var wOver = l.op_over || l.over || 'over';
     s = s
       .replace(/_{2,}/g, ' ' + wBlank + ' ')
       .replace(/(\d+)\u00B2/g, '$1 ' + wSq)
@@ -19506,9 +19506,188 @@
     return s.replace(/\s+/g, ' ').trim();
   }
 
+  // Opt-in extended-fact misconception diagnostics, copy cues, and pure-DOM teach cards (signed, fraction, decimal, 1-step equations).
+  // Embedded ONLY when a math_ccc / math_rehearsal packet includes extended facts so elementary whole-number packets stay lean (< 320 KB).
+  function takeHomeMathFactExt(fact, answer, item, ctx, tL, parseVal, strategyNote, isEquationFact) {
+    var L = ctx.L || {};
+    var gcd = function (x, y) { x = Math.abs(Math.round(x)); y = Math.abs(Math.round(y)); while (y) { var t = x % y; x = y; y = t; } return x || 1; };
+    var parseExtFact = function (expr, ansText) {
+      var clean = String(expr || '').replace(/\u2212/g, '-').replace(/\s+/g, ' ').trim();
+      var n = parseVal(ansText);
+      var eqAdd = /^([a-z]|__)\s*\+\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)$/i.exec(clean);
+      if (eqAdd) return { kind: 'equation', eqOp: '+', v: eqAdd[1], k: Number(eqAdd[2]), c: Number(eqAdd[3]), n: n };
+      var eqAddL = /^(-?\d+(?:\.\d+)?)\s*\+\s*([a-z]|__)\s*=\s*(-?\d+(?:\.\d+)?)$/i.exec(clean);
+      if (eqAddL) return { kind: 'equation', eqOp: '+', v: eqAddL[2], k: Number(eqAddL[1]), c: Number(eqAddL[3]), n: n };
+      var eqSub = /^([a-z]|__)\s*-\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)$/i.exec(clean);
+      if (eqSub) return { kind: 'equation', eqOp: '-', v: eqSub[1], k: Number(eqSub[2]), c: Number(eqSub[3]), n: n };
+      var eqMul = /^(-?\d+(?:\.\d+)?)\s*(?:[\u00D7*x]\s*)?([a-z])\s*=\s*(-?\d+(?:\.\d+)?)$/i.exec(clean);
+      if (eqMul) return { kind: 'equation', eqOp: '*', v: eqMul[2], k: Number(eqMul[1]), c: Number(eqMul[3]), n: n };
+      var eqDiv = /^([a-z]|__)\s*[\u00F7/]\s*(-?\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)$/i.exec(clean);
+      if (eqDiv) return { kind: 'equation', eqOp: '/', v: eqDiv[1], k: Number(eqDiv[2]), c: Number(eqDiv[3]), n: n };
+      var fr = /^\(?(-?\d+)\/(\d+)\)?\s*([+\-\u00D7*\u00F7/])\s*\(?(-?\d+)\/(\d+)\)?$/.exec(clean);
+      if (fr) {
+        var n1 = Number(fr[1]), d1 = Number(fr[2]), fop = fr[3], n2 = Number(fr[4]), d2 = Number(fr[5]);
+        if (d1 > 0 && d2 > 0) {
+          var lcd = Math.round((d1 * d2) / gcd(d1, d2));
+          return { kind: 'fraction', n1: n1, d1: d1, op: fop === '*' ? '\u00D7' : (fop === '/' ? '\u00F7' : fop), n2: n2, d2: d2, lcd: lcd, e1: n1 * (lcd / d1), e2: n2 * (lcd / d2), n: n };
+        }
+      }
+      var bin = /^\(?(-?\d+(?:\.\d+)?)\)?\s*([+\-\u00D7*\u00F7/])\s*\(?(-?\d+(?:\.\d+)?)\)?$/.exec(clean);
+      if (bin) {
+        var ba = Number(bin[1]), bop = bin[2], bb = Number(bin[3]);
+        var normOp = bop === '*' ? '\u00D7' : (bop === '/' ? '\u00F7' : bop);
+        if (/\./.test(bin[1]) || /\./.test(bin[3]) || /\./.test(String(ansText || ''))) {
+          return { kind: 'decimal', a: ba, aStr: bin[1], b: bb, bStr: bin[3], op: normOp, n: n };
+        }
+        if (ba < 0 || bb < 0 || n < 0) return { kind: 'signed', a: ba, b: bb, op: normOp, n: n };
+      }
+      return null;
+    };
+    var ext = parseExtFact(fact, answer);
+    return {
+      correction: function (v, rawTyped) {
+        if (!ext || !isFinite(ext.n)) return;
+        var en = ext.n;
+        var near = function (x, y) { return isFinite(x) && isFinite(y) && Math.abs(x - y) < 1e-6; };
+        if (ext.kind === 'equation') {
+          if (ext.eqOp === '+' && near(v, ext.c + ext.k)) return ['diag_eq_inverse', tL('mf_diag_eq_add', 'Undo + {k} by subtracting {k} from both sides: {c} \u2212 {k} = {n}.', { k: ext.k, c: ext.c, n: answer })];
+          if (ext.eqOp === '-' && (near(v, ext.c - ext.k) || near(v, ext.k - ext.c))) return ['diag_eq_inverse', tL('mf_diag_eq_sub', 'Undo \u2212 {k} by adding {k} to both sides: {c} + {k} = {n}.', { k: ext.k, c: ext.c, n: answer })];
+          if (ext.eqOp === '*' && (near(v, ext.c * ext.k) || near(v, ext.c - ext.k) || near(v, ext.c + ext.k))) return ['diag_eq_inverse', tL('mf_diag_eq_mul', 'Undo \u00d7 {k} by dividing both sides by {k}: {c} \u00f7 {k} = {n}.', { k: ext.k, c: ext.c, n: answer })];
+          if (ext.eqOp === '/' && ((ext.k && near(v, ext.c / ext.k)) || near(v, ext.c + ext.k) || near(v, ext.c - ext.k))) return ['diag_eq_inverse', tL('mf_diag_eq_div', 'Undo \u00f7 {k} by multiplying both sides by {k}: {c} \u00d7 {k} = {n}.', { k: ext.k, c: ext.c, n: answer })];
+          if (en !== 0 && near(v, -en)) return ['diag_sign_error', tL('mf_diag_sign_opp', 'Check the sign of {v}: the solution is {n}.', { v: ext.v, n: answer })];
+          return;
+        }
+        if (ext.kind === 'fraction') {
+          var tf = /^(-?\d+)\/(\d+)$/.exec(String(rawTyped || '').replace(/\u2212/g, '-').replace(/\s+/g, ''));
+          var td = tf ? Number(tf[2]) : NaN;
+          if (ext.op === '+' || ext.op === '-') {
+            var numComb = ext.op === '+' ? (ext.n1 + ext.n2) : (ext.n1 - ext.n2);
+            var denSum = ext.d1 + ext.d2, denDiff = Math.abs(ext.d1 - ext.d2);
+            var addedDens = (td === denSum) || (denSum > 0 && near(v, numComb / denSum))
+              || (ext.op === '-' && ((td === denDiff && denDiff > 0) || (denDiff > 0 && near(v, numComb / denDiff))))
+              || (ext.d1 !== ext.d2 && (near(v, numComb / ext.d1) || near(v, numComb / ext.d2)));
+            if (addedDens) return ['diag_frac_add_den', tL('mf_diag_frac_den', 'Use a common denominator ({lcd}) before combining numerators: {e1}/{lcd} {op} {e2}/{lcd}. Do not add or subtract denominators across.', { lcd: ext.lcd, e1: ext.e1, e2: ext.e2, op: ext.op === '-' ? '\u2212' : '+' })];
+          }
+          if (en !== 0 && near(v, -en)) return ['diag_sign_error', tL('mf_diag_sign_gen', 'Check the positive or negative sign of your answer.')];
+          return;
+        }
+        if (ext.kind === 'decimal') {
+          var decShift = en !== 0 && (near(v, en * 10) || near(v, en / 10) || near(v, en * 100) || near(v, en / 100));
+          var dA = (ext.aStr.split('.')[1] || '').length, dB = (ext.bStr.split('.')[1] || '').length;
+          var misalign = false;
+          if ((ext.op === '+' || ext.op === '-') && dA !== dB) {
+            var rawA = Number(ext.aStr.replace('.', '')), rawB = Number(ext.bStr.replace('.', ''));
+            var wrongComb = (ext.op === '+' ? rawA + rawB : rawA - rawB) / Math.pow(10, Math.max(dA, dB));
+            if (near(v, wrongComb)) misalign = true;
+          }
+          if (decShift || misalign) return ['diag_decimal_place', tL('mf_diag_dec_pv', 'Line up the decimal points by place value (ones, tenths, hundredths) and check where the decimal point belongs.')];
+          if (en !== 0 && near(v, -en)) return ['diag_sign_error', tL('mf_diag_sign_gen', 'Check the positive or negative sign of your answer.')];
+          return;
+        }
+        if (ext.kind === 'signed') {
+          if (en !== 0 && near(v, -en)) {
+            return ['diag_sign_error', (ext.op === '\u00D7' || ext.op === '\u00F7')
+              ? tL('mf_diag_sign_mul', 'Check the sign rule: same signs give a positive result; different signs give a negative result.')
+              : tL('mf_diag_sign_nl', 'Check the sign on a number line: start at {a} and move {dir} {steps} to land on {n}.', { a: ext.a, dir: (ext.op === '+' ? ext.b >= 0 : ext.b < 0) ? tL('mf_dir_right', 'right') : tL('mf_dir_left', 'left'), steps: Math.abs(ext.b), n: answer })];
+          }
+          if (ext.op === '+' || ext.op === '-') {
+            var absSum = Math.abs(ext.a) + Math.abs(ext.b), absDiff = Math.abs(Math.abs(ext.a) - Math.abs(ext.b));
+            if (near(Math.abs(v), absSum) || near(Math.abs(v), absDiff)) {
+              return ['diag_sign_error', tL('mf_diag_sign_nl', 'Check the sign on a number line: start at {a} and move {dir} {steps} to land on {n}.', { a: ext.a, dir: (ext.op === '+' ? ext.b >= 0 : ext.b < 0) ? tL('mf_dir_right', 'right') : tL('mf_dir_left', 'left'), steps: Math.abs(ext.b), n: answer })];
+            }
+          }
+        }
+      },
+      copyCue: function () {
+        if (!ext) return '';
+        if (ext.kind === 'equation') {
+          var invStep = ext.eqOp === '+' ? (ext.c + ' \u2212 ' + ext.k + ' = ' + answer)
+            : ext.eqOp === '-' ? (ext.c + ' + ' + ext.k + ' = ' + answer)
+            : ext.eqOp === '*' ? (ext.c + ' \u00f7 ' + ext.k + ' = ' + answer)
+            : (ext.c + ' \u00d7 ' + ext.k + ' = ' + answer);
+          return tL('mf_cue_eq', 'Inverse step: {step}', { step: invStep });
+        }
+        if (ext.kind === 'fraction') {
+          return (ext.op === '+' || ext.op === '-')
+            ? tL('mf_cue_frac_add', 'Common denominator ({lcd}): {e1}/{lcd} {op} {e2}/{lcd} = {ans}', { lcd: ext.lcd, e1: ext.e1, e2: ext.e2, op: ext.op === '-' ? '\u2212' : '+', ans: answer })
+            : ext.op === '\u00D7'
+              ? tL('mf_cue_frac_mul', 'Multiply numerators ({n1} \u00d7 {n2}) over denominators ({d1} \u00d7 {d2}) = {ans}', { n1: ext.n1, n2: ext.n2, d1: ext.d1, d2: ext.d2, ans: answer })
+              : tL('mf_cue_frac_div', 'Multiply by the reciprocal: {n1}/{d1} \u00d7 {d2}/{n2} = {ans}', { n1: ext.n1, d1: ext.d1, n2: ext.n2, d2: ext.d2, ans: answer });
+        }
+        if (ext.kind === 'decimal') {
+          return tL('mf_cue_dec', 'Line up decimal points: {a} {op} {b} = {ans}', { a: ext.aStr, op: ext.op === '-' ? '\u2212' : ext.op, b: ext.bStr, ans: answer });
+        }
+        if (ext.kind === 'signed') {
+          return (ext.op === '\u00D7' || ext.op === '\u00F7')
+            ? tL('mf_cue_sign_mul', 'Sign rule: {rule} \u2192 {ans}', { rule: (ext.a < 0) === (ext.b < 0) ? tL('mf_same_signs', 'same signs = positive') : tL('mf_diff_signs', 'different signs = negative'), ans: answer })
+            : tL('mf_cue_sign_nl', 'Number line: start at {a}, move {dir} {steps} \u2192 {ans}', { a: ext.a, dir: (ext.op === '+' ? ext.b >= 0 : ext.b < 0) ? tL('mf_dir_right', 'right') : tL('mf_dir_left', 'left'), steps: Math.abs(ext.b), ans: answer });
+        }
+        return '';
+      },
+      teachCard: function (t, displayFact) {
+        var extKind = (ext && ext.kind) || String((t && t.kind) || 'extended');
+        var extTitle = L.math_teach_title || "Let's look at this one";
+        var extSteps = [], extLine = '', extStrat = '';
+        if (ext && ext.kind === 'equation') {
+          var invOp = ext.eqOp === '+' ? ('\u2212 ' + ext.k) : ext.eqOp === '-' ? ('+ ' + ext.k) : ext.eqOp === '*' ? ('\u00f7 ' + ext.k) : ('\u00d7 ' + ext.k);
+          extSteps = [fact, tL('mf_st_eq_both', 'Do {inv} on both sides', { inv: invOp }), ext.v + ' = ' + answer];
+          extLine = tL('mf_teach_eq_line', 'Isolate {v} by using the inverse operation ({inv}) on both sides.', { v: ext.v, inv: invOp });
+          extStrat = tL('mf_st_eq_chk', 'Strategy (Inverse operation): Check your answer by substituting {v} = {ans} back into {fact}.', { v: ext.v, ans: answer, fact: fact });
+        } else if (ext && ext.kind === 'fraction') {
+          if (ext.op === '+' || ext.op === '-') {
+            var sop = ext.op === '-' ? '\u2212' : '+';
+            extSteps = [ext.n1 + '/' + ext.d1 + ' ' + sop + ' ' + ext.n2 + '/' + ext.d2, ext.e1 + '/' + ext.lcd + ' ' + sop + ' ' + ext.e2 + '/' + ext.lcd, answer];
+            extLine = tL('mf_teach_frac_line', 'Rewrite both fractions with common denominator {lcd}, then combine the numerators.', { lcd: ext.lcd });
+            extStrat = tL('mf_st_frac_den', 'Strategy (Common denominator): Keep the denominator {lcd} and compute {e1} {op} {e2}.', { lcd: ext.lcd, e1: ext.e1, e2: ext.e2, op: sop });
+          } else {
+            extSteps = [fact, answer];
+            extLine = ext.op === '\u00D7'
+              ? tL('mf_teach_frac_mul', 'Multiply numerators together and denominators together, then simplify.')
+              : tL('mf_teach_frac_div', 'Multiply the first fraction by the reciprocal of the second fraction.');
+            extStrat = tL('mf_st_frac_gen', 'Result: {fact} = {ans}.', { fact: fact, ans: answer });
+          }
+        } else if (ext && ext.kind === 'decimal') {
+          var dop = ext.op === '-' ? '\u2212' : ext.op;
+          extSteps = [ext.aStr, dop + ' ' + ext.bStr, '= ' + answer];
+          extLine = tL('mf_teach_dec_line', 'Align the decimal points by place value (ones, tenths, hundredths) before computing.');
+          extStrat = tL('mf_st_dec_chk', 'Strategy (Place value): Estimate first to confirm the decimal point in {ans}.', { ans: answer });
+        } else if (ext && ext.kind === 'signed') {
+          if (ext.op === '\u00D7' || ext.op === '\u00F7') {
+            var sameS = (ext.a < 0) === (ext.b < 0);
+            extSteps = [fact, sameS ? tL('mf_same_signs', 'same signs = positive') : tL('mf_diff_signs', 'different signs = negative'), '= ' + answer];
+            extLine = tL('mf_teach_sign_mul', 'Compute the magnitude first, then apply the sign rule.');
+            extStrat = tL('mf_st_sign_mul', 'Strategy (Sign rule): Same signs give a positive result; different signs give a negative result.');
+          } else {
+            var dirW = (ext.op === '+' ? ext.b >= 0 : ext.b < 0) ? tL('mf_dir_right', 'right') : tL('mf_dir_left', 'left');
+            extSteps = [tL('mf_nl_start', 'Start: {a}', { a: ext.a }), tL('mf_nl_move', 'Move {dir} {steps}', { dir: dirW, steps: Math.abs(ext.b) }), tL('mf_nl_land', 'Land: {ans}', { ans: answer })];
+            extLine = tL('mf_teach_sign_nl', 'Start at {a} on the number line and move {dir} {steps} units to reach {ans}.', { a: ext.a, dir: dirW, steps: Math.abs(ext.b), ans: answer });
+            extStrat = tL('mf_st_sign_nl', 'Strategy (Number line): Adding a positive or subtracting a negative moves right; moving left goes more negative.');
+          }
+        } else {
+          extSteps = [displayFact];
+          extLine = strategyNote(fact, item.workedExample) || tL('mf_teach_ext_gen', 'Work step by step to verify {fact} = {ans}.', { fact: fact, ans: answer });
+          extStrat = tL('mf_st_ext_chk', 'Check each sign, denominator, and place value carefully.');
+        }
+        var extModel = ctx.el('div', { 'data-math-teach-model': '', 'data-math-teach-ext': extKind, style: 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-variant-numeric:tabular-nums' },
+          extSteps.map(function (st, si) {
+            return ctx.el('span', { style: 'padding:4px 8px;border:1.5px solid ' + (si === extSteps.length - 1 ? 'var(--accent)' : 'var(--line)') + ';border-radius:8px;background:var(--bg);font-weight:' + (si === extSteps.length - 1 ? '700' : '600'), text: st });
+          }));
+        ctx.root.appendChild(ctx.el('div', { 'data-math-teach': '', 'data-math-teach-ext-card': extKind, role: 'group', 'aria-label': extTitle, style: 'margin:12px auto 0;max-width:34rem;padding:12px 14px;border:2px solid var(--accent);border-radius:12px;background:var(--soft);text-align:left' }, [
+          ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: extTitle }),
+          ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.5rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: displayFact }),
+          extModel,
+          extLine ? ctx.el('p', { 'data-math-teach-line': '', style: 'margin:4px 0;font-size:1.05rem;line-height:1.5', text: extLine }) : null,
+          extStrat ? ctx.el('p', { 'data-math-teach-strategy': '', style: 'margin:4px 0;font-size:1rem;line-height:1.45;font-weight:600', text: extStrat }) : null,
+        ]));
+        if (typeof ctx.support === 'function') ctx.support('taughtFact');
+        if (typeof ctx.announce === 'function') ctx.announce(extTitle + '. ' + displayFact + '. ' + extLine + (extStrat ? ' ' + extStrat : ''));
+      },
+    };
+  }
+
   // Shared core renderer for math_ccc and math_rehearsal (eliminates ~380L adapter duplication).
   // Embedded ONLY in files that use math_ccc or math_rehearsal. Self-contained: uses only its parameters.
-  function takeHomeMathFactCore(item, ctx, cfg, packetFacts) {
+  function takeHomeMathFactCore(item, ctx, cfg, packetFacts, extFactory) {
     var L = ctx.L || {};
     var tL = function (k, fb, p) { var s = L[k] || fb; return p ? ctx.fmt(s, p) : s; };
     var fact = String(item.word);
@@ -19722,79 +19901,91 @@
     var fix = ctx.el('p', { 'data-math-correction': '', id: tag + '-fix', hidden: true, role: 'status', style: 'max-width:32rem;margin:8px auto;line-height:1.5' });
     var copyCue = ctx.el('div', { 'data-math-copy-cue': '', hidden: true, style: 'max-width:32rem;margin:6px auto;padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--soft);text-align:center;font-size:.95rem;line-height:1.4' });
     var seen = {};
-    var correction = function (v) {
+    var extHelp = typeof extFactory === 'function' ? extFactory(fact, answer, item, ctx, tL, parseVal, strategyNote, isEquationFact) : null;
+    var correction = function (v, rawTyped) {
+      if (!ctx.teachFact || !isFinite(v)) return;
       var m = /^(\d{1,4}) ([+\u2212\u00d7\u00f7]) (\d{1,4})$/.exec(fact);
-      if (!m || !ctx.teachFact || !isFinite(v)) return;
-      var a = +m[1], op = m[2], b = +m[3], n = Number(answer), u = a % 10, t = b % 10;
-      if ((!a || !b) && v === (n ? 0 : a + b)) {
-        return ['diag_zero_rule', n ? tL('mf_diag_zero_id', 'Adding or taking away zero leaves the number unchanged.') : tL('mf_diag_zero_mul', 'There are no objects to count. Each group is empty or there are zero groups.')];
-      }
-      if (op === '\u00d7' && v === a + b) {
-        var rowW = a === 1 ? tL('mf_row_one', 'row') : tL('mf_row_many', 'equal rows');
-        var tail = a > 5
-          ? tL('mf_diag_mul_split', ' Count 5 rows ({p5}), then the rest ({pr}). Add the two counts.', { p5: 5 * b, pr: (a - 5) * b })
-          : tL('mf_diag_mul_each', ' Count each row once.');
-        return ['diag_add_not_mul', tL('mf_diag_add_not_mul', '{v} is the sum. Make {a} {rows} of {b}.{tail}', { v: v, a: a, rows: rowW, b: b, tail: tail }), a, b];
-      }
-      if (op === '\u00d7' && b > 1 && Math.abs(v - n) === b) {
-        return ['diag_group_count', tL('mf_diag_grp_b', 'Count {a} rows of {b}. {act} one row of {b}.', { a: a, b: b, act: v < n ? tL('mf_act_add', 'Add') : tL('mf_act_sub', 'Take away') })];
-      }
-      if (op === '\u00d7' && a > 1 && Math.abs(v - n) === a) {
-        return ['diag_group_count', tL('mf_diag_grp_a', 'Count {b} groups of {a}. {act} one group of {a}.', { a: a, b: b, act: v < n ? tL('mf_act_add', 'Add') : tL('mf_act_sub', 'Take away') })];
-      }
-      // Check wrong operation for subtraction BEFORE regrouping so a - 5 -> a + 5 (which equals n + 10!) is diagnosed as wrong operation.
-      if (op === '\u2212' && v === a + b) return ['diag_wrong_operation', tL('mf_diag_sub_add', 'Start with {a}. Move back {b} steps.', { a: a, b: b })];
-      if (op === '+' && u + t >= 10 && v === n - 10) {
-        return ['diag_regroup_trade', tL('mf_diag_add_carry', '{u} + {t} makes {s} ones. Trade 10 ones for 1 ten. Write {o} in the ones place and add the extra ten.', { u: u, t: t, s: u + t, o: n % 10 })];
-      }
-      if (op === '+' && a < 1000 && b < 1000) {
-        var at = Math.floor(a / 10) % 10, bt = Math.floor(b / 10) % 10, carry1 = (u + t >= 10) ? 1 : 0;
-        if (at + bt + carry1 >= 10 && v === n - 100) {
-          return ['diag_regroup_trade', tL('mf_diag_add_carry100', 'The tens add up to {s} tens. Trade 10 tens for 1 hundred and add the extra hundred.', { s: at + bt + carry1 })];
+      if (m && Number(answer) >= 0 && !/\./.test(answer) && !/\//.test(answer)) {
+        var a = +m[1], op = m[2], b = +m[3], n = Number(answer), u = a % 10, t = b % 10;
+        if ((!a || !b) && v === (n ? 0 : a + b)) {
+          return ['diag_zero_rule', n ? tL('mf_diag_zero_id', 'Adding or taking away zero leaves the number unchanged.') : tL('mf_diag_zero_mul', 'There are no objects to count. Each group is empty or there are zero groups.')];
         }
-      }
-      if (op === '\u2212' && a < 1000 && u < t && (v === n + 10 || (a < 100 && v === (a - u) - (b - t) + (t - u)))) {
-        return ['diag_regroup_trade', tL('mf_diag_sub_borrow', 'Trade one ten for 10 ones. Now take {t} from {u10} ones. Count the remaining tens.', { t: t, u10: u + 10 })];
-      }
-      if (op === '\u2212' && a >= 100 && a < 1000) {
-        var sat = Math.floor(a / 10) % 10 - (u < t ? 1 : 0), sbt = Math.floor(b / 10) % 10;
-        if (sat < sbt && v === n + 100) {
-          return ['diag_regroup_trade', tL('mf_diag_sub_borrow100', 'Trade one hundred for 10 tens before subtracting the tens place.')];
+        if (op === '\u00d7' && v === a + b) {
+          var rowW = a === 1 ? tL('mf_row_one', 'row') : tL('mf_row_many', 'equal rows');
+          var tail = a > 5
+            ? tL('mf_diag_mul_split', ' Count 5 rows ({p5}), then the rest ({pr}). Add the two counts.', { p5: 5 * b, pr: (a - 5) * b })
+            : tL('mf_diag_mul_each', ' Count each row once.');
+          return ['diag_add_not_mul', tL('mf_diag_add_not_mul', '{v} is the sum. Make {a} {rows} of {b}.{tail}', { v: v, a: a, rows: rowW, b: b, tail: tail }), a, b];
         }
+        if (op === '\u00d7' && b > 1 && Math.abs(v - n) === b) {
+          return ['diag_group_count', tL('mf_diag_grp_b', 'Count {a} rows of {b}. {act} one row of {b}.', { a: a, b: b, act: v < n ? tL('mf_act_add', 'Add') : tL('mf_act_sub', 'Take away') })];
+        }
+        if (op === '\u00d7' && a > 1 && Math.abs(v - n) === a) {
+          return ['diag_group_count', tL('mf_diag_grp_a', 'Count {b} groups of {a}. {act} one group of {a}.', { a: a, b: b, act: v < n ? tL('mf_act_add', 'Add') : tL('mf_act_sub', 'Take away') })];
+        }
+        // Check wrong operation for subtraction BEFORE regrouping so a - 5 -> a + 5 (which equals n + 10!) is diagnosed as wrong operation.
+        if (op === '\u2212' && v === a + b) return ['diag_wrong_operation', tL('mf_diag_sub_add', 'Start with {a}. Move back {b} steps.', { a: a, b: b })];
+        if (op === '+' && u + t >= 10 && v === n - 10) {
+          return ['diag_regroup_trade', tL('mf_diag_add_carry', '{u} + {t} makes {s} ones. Trade 10 ones for 1 ten. Write {o} in the ones place and add the extra ten.', { u: u, t: t, s: u + t, o: n % 10 })];
+        }
+        if (op === '+' && a < 1000 && b < 1000) {
+          var at = Math.floor(a / 10) % 10, bt = Math.floor(b / 10) % 10, carry1 = (u + t >= 10) ? 1 : 0;
+          if (at + bt + carry1 >= 10 && v === n - 100) {
+            return ['diag_regroup_trade', tL('mf_diag_add_carry100', 'The tens add up to {s} tens. Trade 10 tens for 1 hundred and add the extra hundred.', { s: at + bt + carry1 })];
+          }
+        }
+        if (op === '\u2212' && a < 1000 && u < t && (v === n + 10 || (a < 100 && v === (a - u) - (b - t) + (t - u)))) {
+          return ['diag_regroup_trade', tL('mf_diag_sub_borrow', 'Trade one ten for 10 ones. Now take {t} from {u10} ones. Count the remaining tens.', { t: t, u10: u + 10 })];
+        }
+        if (op === '\u2212' && a >= 100 && a < 1000) {
+          var sat = Math.floor(a / 10) % 10 - (u < t ? 1 : 0), sbt = Math.floor(b / 10) % 10;
+          if (sat < sbt && v === n + 100) {
+            return ['diag_regroup_trade', tL('mf_diag_sub_borrow100', 'Trade one hundred for 10 tens before subtracting the tens place.')];
+          }
+        }
+        if (op === '+' && (v === Math.abs(a - b) || v === a * b)) return ['diag_wrong_operation', tL('mf_diag_add_op', 'The plus sign joins both amounts. Count on from {m}.', { m: Math.max(a, b) })];
+        if (op === '\u00f7' && v === a * b) return ['diag_wrong_operation', tL('mf_diag_div_mul', 'How many groups of {b} make {a}? Multiply to see.', { a: a, b: b })];
+        if (op === '\u00f7' && v === a - b) return ['diag_wrong_operation', tL('mf_diag_div_sub', 'Division splits {a} into equal groups of {b}, not taking away {b} once.', { a: a, b: b })];
+        if (op === '\u00f7' && b > 1 && Math.abs(v - n) === 1 && v >= 0) {
+          return ['diag_group_count', tL('mf_diag_div_grp', 'Check {b} \u00d7 {v} = {p}. {act} one group of {b} to reach {a}.', { a: a, b: b, v: v, p: b * v, act: v < n ? tL('mf_act_add', 'Add') : tL('mf_act_sub', 'Take away') })];
+        }
+        return;
       }
-      if (op === '+' && (v === Math.abs(a - b) || v === a * b)) return ['diag_wrong_operation', tL('mf_diag_add_op', 'The plus sign joins both amounts. Count on from {m}.', { m: Math.max(a, b) })];
-      if (op === '\u00f7' && v === a * b) return ['diag_wrong_operation', tL('mf_diag_div_mul', 'How many groups of {b} make {a}? Multiply to see.', { a: a, b: b })];
-      if (op === '\u00f7' && v === a - b) return ['diag_wrong_operation', tL('mf_diag_div_sub', 'Division splits {a} into equal groups of {b}, not taking away {b} once.', { a: a, b: b })];
-      if (op === '\u00f7' && b > 1 && Math.abs(v - n) === 1 && v >= 0) {
-        return ['diag_group_count', tL('mf_diag_div_grp', 'Check {b} \u00d7 {v} = {p}. {act} one group of {b} to reach {a}.', { a: a, b: b, v: v, p: b * v, act: v < n ? tL('mf_act_add', 'Add') : tL('mf_act_sub', 'Take away') })];
-      }
+      if (extHelp) return extHelp.correction(v, rawTyped);
     };
     var buildCopyCue = function () {
       copyCue.textContent = '';
       copyCue.hidden = true;
       if (ctx.check || !ctx.teachFact || phase !== 'copy') return;
       var m = /^(\d{1,3}) ([+\u2212\u00d7\u00f7]) (\d{1,3})$/.exec(fact);
-      if (!m) return;
-      var a = +m[1], op = m[2], b = +m[3], n = Number(answer);
-      if (op === '+' && a < 10 && b < 10 && a + b > 10) {
-        var big = Math.max(a, b), sml = Math.min(a, b), to10 = 10 - big;
-        copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_b10', 'Make 10: {big} + {to10} = 10, then + {rem} = {n}', { big: big, to10: to10, rem: sml - to10, n: n }) }));
-        copyCue.hidden = false;
-      } else if (op === '+' && (a >= 10 || b >= 10)) {
-        var ta = Math.floor(a / 10) * 10, oa = a % 10, tb = Math.floor(b / 10) * 10, ob = b % 10;
-        copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_add_pv', 'Tens & ones: ({ta} + {tb} = {ts}) + ({oa} + {ob} = {os}) = {n}', { ta: ta, tb: tb, ts: ta + tb, oa: oa, ob: ob, os: oa + ob, n: n }) }));
-        copyCue.hidden = false;
-      } else if (op === '\u2212' && a > 10 && n < 10 && b > 1) {
-        var dn = a - 10;
-        copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_sb10', 'Back to 10: {a} \u2212 {dn} = 10, then \u2212 {rem} = {n}', { a: a, dn: dn, rem: b - dn, n: n }) }));
-        copyCue.hidden = false;
-      } else if (op === '\u00d7' && a >= 2 && a <= 10 && b >= 2 && b <= 10) {
-        copyCue.appendChild(ctx.el('span', { text: a > 5
-          ? tL('mf_cue_mul5', 'Split at 5: (5 \u00d7 {b} = {p5}) + ({r} \u00d7 {b} = {pr}) = {n}', { b: b, p5: 5 * b, r: a - 5, pr: (a - 5) * b, n: n })
-          : tL('mf_cue_mul', '{a} equal groups of {b} = {n}', { a: a, b: b, n: n }) }));
-        copyCue.hidden = false;
-      } else if (op === '\u00f7' && b > 0) {
-        copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_div', 'Think multiply: {b} \u00d7 {n} = {a}', { a: a, b: b, n: n }) }));
+      if (m && Number(answer) >= 0 && !/\./.test(answer) && !/\//.test(answer)) {
+        var a = +m[1], op = m[2], b = +m[3], n = Number(answer);
+        if (op === '+' && a < 10 && b < 10 && a + b > 10) {
+          var big = Math.max(a, b), sml = Math.min(a, b), to10 = 10 - big;
+          copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_b10', 'Make 10: {big} + {to10} = 10, then + {rem} = {n}', { big: big, to10: to10, rem: sml - to10, n: n }) }));
+          copyCue.hidden = false;
+        } else if (op === '+' && (a >= 10 || b >= 10)) {
+          var ta = Math.floor(a / 10) * 10, oa = a % 10, tb = Math.floor(b / 10) * 10, ob = b % 10;
+          copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_add_pv', 'Tens & ones: ({ta} + {tb} = {ts}) + ({oa} + {ob} = {os}) = {n}', { ta: ta, tb: tb, ts: ta + tb, oa: oa, ob: ob, os: oa + ob, n: n }) }));
+          copyCue.hidden = false;
+        } else if (op === '\u2212' && a > 10 && n < 10 && b > 1) {
+          var dn = a - 10;
+          copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_sb10', 'Back to 10: {a} \u2212 {dn} = 10, then \u2212 {rem} = {n}', { a: a, dn: dn, rem: b - dn, n: n }) }));
+          copyCue.hidden = false;
+        } else if (op === '\u00d7' && a >= 2 && a <= 10 && b >= 2 && b <= 10) {
+          copyCue.appendChild(ctx.el('span', { text: a > 5
+            ? tL('mf_cue_mul5', 'Split at 5: (5 \u00d7 {b} = {p5}) + ({r} \u00d7 {b} = {pr}) = {n}', { b: b, p5: 5 * b, r: a - 5, pr: (a - 5) * b, n: n })
+            : tL('mf_cue_mul', '{a} equal groups of {b} = {n}', { a: a, b: b, n: n }) }));
+          copyCue.hidden = false;
+        } else if (op === '\u00f7' && b > 0) {
+          copyCue.appendChild(ctx.el('span', { text: tL('mf_cue_div', 'Think multiply: {b} \u00d7 {n} = {a}', { a: a, b: b, n: n }) }));
+          copyCue.hidden = false;
+        }
+        return;
+      }
+      var cueTxt = extHelp ? extHelp.copyCue() : '';
+      if (cueTxt) {
+        copyCue.appendChild(ctx.el('span', { text: cueTxt }));
         copyCue.hidden = false;
       }
     };
@@ -19824,19 +20015,23 @@
     var teachCard = function () {
       var t = typeof ctx.teachFact === 'function' ? ctx.teachFact() : null;
       if (!t || ctx.root.querySelector('[data-math-teach]')) return;
-      var a = Number(t.a), b = Number(t.b), n = Number(answer), op = String(t.op || '');
-      var whole = function (v) { return Number.isSafeInteger(v) && v >= 0; };
-      if (!whole(a) || !whole(b) || !whole(n)) return;
+      var displayFact = isEquationFact ? (fact + '  \u2192  ' + answer) : (fact + ' = ' + answer);
       if (t.adultOnly) {
         var adultTitle = L.math_teach_adult_title || 'Practice this fact with an adult';
         var adultNote = ctx.fmt(L.math_teach_adult_note || 'This fact was missed again after teaching. Practice {fact} = {answer} together with a teacher or family helper.', { fact: fact, answer: answer });
         ctx.root.appendChild(ctx.el('div', { 'data-math-teach': '', 'data-math-teach-adult': '', role: 'group', 'aria-label': adultTitle, style: 'margin:12px auto 0;max-width:34rem;padding:12px 14px;border:2px solid var(--warn);border-radius:12px;background:var(--warn-bg);text-align:left' }, [
           ctx.el('p', { style: 'margin:0 0 6px;font-weight:700', text: adultTitle }),
-          ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.4rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: fact + ' = ' + answer }),
+          ctx.el('p', { 'data-math-teach-fact': '', style: 'font-size:1.4rem;font-weight:700;margin:6px 0;font-variant-numeric:tabular-nums', text: displayFact }),
           ctx.el('p', { style: 'margin:4px 0;font-size:1.05rem;line-height:1.5', text: adultNote }),
         ]));
         if (typeof ctx.support === 'function') ctx.support('adultMathFact');
-        if (typeof ctx.announce === 'function') ctx.announce(adultTitle + '. ' + fact + ' = ' + answer + '. ' + adultNote);
+        if (typeof ctx.announce === 'function') ctx.announce(adultTitle + '. ' + displayFact + '. ' + adultNote);
+        return;
+      }
+      var a = Number(t.a), b = Number(t.b), n = Number(answer), op = String(t.op || '');
+      var whole = function (v) { return Number.isSafeInteger(v) && v >= 0; };
+      if (t.ext || !whole(a) || !whole(b) || !whole(n)) {
+        if (extHelp) extHelp.teachCard(t, displayFact);
         return;
       }
       var title = L.math_teach_title || "Let's look at this one";
@@ -19993,7 +20188,7 @@
         set('');
         draw();
         buildCopyCue();
-        var cue = correction(parseVal(v));
+        var cue = correction(parseVal(v), v);
         if (cue) {
           fix.hidden = false;
           fix.textContent = cue[1];
@@ -20148,6 +20343,78 @@
       isRtl: function () { return rtlMode; },
       value: function () { return input.value; }, focus: focus,
       lock: function () { locked = true; input.setAttribute('readonly', ''); next.setAttribute('aria-disabled', 'true'); } };
+  }
+
+  // 2026-12-25 (Wave 4): opt-in local-only speech helper for Check Get Ready directions
+  // (non-English localized directions or 5-minute 300s duration); injected only when lesson.directionsText is present.
+  function takeHomeCheckDirVoice(doc, win, kit, lesson, api, L) {
+    var dirText = lesson && lesson.directionsText && typeof lesson.directionsText === 'object' && lesson.directionsText.byLang ? lesson.directionsText : null;
+    if (!dirText || !kit || typeof kit.deviceVoice !== 'function') return null;
+    var activeInst = null, playing = false, runId = 0, lastBtn = null;
+    var readLang = function () {
+      var bar = doc && doc.querySelector ? doc.querySelector('[data-bilingual-bar]') : null;
+      if (bar) {
+        var pressed = bar.querySelector('button[data-bilingual-lang][aria-pressed="true"]');
+        var bLang = pressed ? String(pressed.getAttribute('data-bilingual-lang') || '').split(/[-_]/)[0].toLowerCase() : '';
+        return bLang || 'en';
+      }
+      var docLang = String((doc && doc.documentElement && doc.documentElement.lang) || '').split(/[-_]/)[0].toLowerCase();
+      if (docLang && docLang !== 'en') return docLang;
+      return dirText.defaultLang || docLang || 'en';
+    };
+    var resetBtn = function (btn) {
+      if (!btn) return;
+      btn.textContent = L.check_ready_hear;
+      btn.setAttribute('aria-pressed', 'false');
+    };
+    var stop = function () {
+      runId++;
+      playing = false;
+      api.stop();
+      if (activeInst && typeof activeInst.stop === 'function') { try { activeInst.stop(); } catch (_) {} }
+      activeInst = null;
+      resetBtn(lastBtn);
+    };
+    return {
+      stop: stop,
+      toggle: function (btn, hasClips, said, noteHeard) {
+        lastBtn = btn;
+        if (playing) { stop(); return true; }
+        noteHeard();
+        var mine = ++runId;
+        playing = true;
+        btn.textContent = L.check_ready_stop || L.stop_audio || 'Stop audio';
+        btn.setAttribute('aria-pressed', 'true');
+        var done = function () {
+          if (mine !== runId) return;
+          playing = false;
+          activeInst = null;
+          resetBtn(btn);
+        };
+        var active = readLang();
+        var by = dirText.byLang || {};
+        var entry = (active && by[active] && by[active].text) ? by[active] : (by.en && by.en.text ? by.en : null);
+        var useLocal = !!(entry && (!hasClips || (active && active !== 'en') || lesson.directionsTimeOmitted));
+        if (useLocal) {
+          try {
+            var rateFn = function () { return api.speedRate ? api.speedRate() : 1; };
+            var dv = kit.deviceVoice(win, entry.voiceLang || 'en-US', rateFn);
+            var sayStr = entry.text;
+            if ((!dv || !dv.available()) && entry.lang !== 'en' && by.en && by.en.text) {
+              dv = kit.deviceVoice(win, 'en-US', rateFn);
+              sayStr = by.en.text;
+            }
+            if (dv && dv.available() && dv.speak(sayStr, done)) {
+              activeInst = dv;
+              return true;
+            }
+          } catch (_) {}
+          if (!hasClips) { done(); return true; }
+        }
+        Promise.resolve(api.playAll(said)).then(done);
+        return true;
+      },
+    };
   }
 
   // The clock (kept out of the function, so out of every file): deadline is wall-clock (Date.now) in saved state;
@@ -20364,6 +20631,7 @@
       current = { rec: rec, activity: entry.activity, at: api.now(), keys: null, pad: null, halts: [], handle: null };
       handle = show(entry, rec, ctxFor(entry, rec, area, true, answer));
     };
+    var activeDirStop = null;
     var readyScreen = function () {
       var first = items.filter(function (e) { return !e.item.practice; })[0];
       var how = first ? L[first.activity + '_directions'] : '';
@@ -20375,37 +20643,22 @@
       }
       // 2026-11-17: the recordings of this screen's own lines, when the file carries them all (lesson.directions,
       // put in by the check maker). Played only when the button is pressed; the clock still starts at Start.
+      // 2026-12-25 (Wave 4): when opt-in local-only deviceVoice is present alongside lesson.directionsText
+      // (non-English localized directions or 5-minute 300s duration), speak the localized full 3-line directions.
       var said = Array.isArray(lesson.directions) ? lesson.directions.filter(function (id) { return typeof id === 'string' && !!(lesson.audio && lesson.audio[id]); }) : [];
-      var playingDir = false;
-      var dirRun = 0;
-      var hear = said.length && said.length === lesson.directions.length ? el('button', { type: 'button', 'data-check-hear': '', 'aria-pressed': 'false', on: { click: function () {
-        if (playingDir) {
-          dirRun++;
-          playingDir = false;
-          api.stop();
-          hear.textContent = L.check_ready_hear;
-          hear.setAttribute('aria-pressed', 'false');
-          return;
-        }
-        var c = C();
-        c.heard = (Number(c.heard) || 0) + 1;
-        api.save();
-        var mine = ++dirRun;
-        playingDir = true;
-        hear.textContent = L.check_ready_stop || L.stop_audio || 'Stop audio';
-        hear.setAttribute('aria-pressed', 'true');
-        Promise.resolve(api.playAll(said)).then(function () {
-          if (mine !== dirRun) return;
-          playingDir = false;
-          hear.textContent = L.check_ready_hear;
-          hear.setAttribute('aria-pressed', 'false');
-        });
+      var hasClips = !!(said.length && said.length === lesson.directions.length);
+      var dirVoice = kit && kit.checkDirVoice && lesson.directionsText ? kit.checkDirVoice(doc, win, kit, lesson, api, L) : null;
+      activeDirStop = dirVoice ? dirVoice.stop : null;
+      var noteHeard = function () { var c = C(); c.heard = (Number(c.heard) || 0) + 1; api.save(); };
+      var hear = (hasClips || dirVoice) ? el('button', { type: 'button', 'data-check-hear': '', on: { click: function () {
+        if (dirVoice && dirVoice.toggle(hear, hasClips, said, noteHeard)) return;
+        noteHeard(); api.playAll(said);
       } }, text: L.check_ready_hear }) : null;
       api.screen(L.check_ready_title, [
         el('div', { class: 'card' }, [
           how ? el('p', { class: 'letters', text: how }) : null,
           el('p', { text: limitMs ? fmt(L.check_ready_timed, { time: timeWords(limitMs / 1000) }) : L.check_ready_untimed }),
-          lesson.directionsTimeOmitted && limitMs && hear ? el('p', { class: 'muted', 'data-check-time-note': '', text: L.check_ready_time_note || 'The recording reads the task and one-try rules. Check the time limit shown above.' }) : null,
+          lesson.directionsTimeOmitted && limitMs && hear && !dirVoice ? el('p', { class: 'muted', 'data-check-time-note': '', text: L.check_ready_time_note || 'The recording reads the task and one-try rules. Check the time limit shown above.' }) : null,
           el('p', { text: L.check_ready_one_try }),
           first && /^(quantity_discrimination|missing_number)$/.test(first.activity) ? el('p', { class: 'muted', 'data-check-adult': '', text: hear ? L.check_ready_adult_hear : L.check_ready_adult }) : null,
           el('div', { class: 'row' }, [hear, el('button', { class: 'primary', type: 'button', 'data-check-begin': '', on: { click: startRun }, text: L.check_begin })]),
@@ -20427,6 +20680,7 @@
       var s = S(), c = C();
       if (c.phase === 'run' || c.phase === 'done') return;
       // The directions stop when the check starts.
+      if (activeDirStop) { try { activeDirStop(); } catch (_) {} activeDirStop = null; }
       api.stop();
       var t = nowMs();
       c.phase = 'run'; c.t0 = t; c.deadline = limitMs ? t + limitMs : null; c.seen = t; c.hiddenMs = 0; c.hiddenFrom = null; c.pausedMs = 0; c.pausedFrom = null; c.pauses = 0;
@@ -21040,8 +21294,9 @@
     var hasMathSpeak = used.some(function (id) { return /^(math_computation|missing_number|quantity_discrimination|math_ccc|math_rehearsal)$/.test(id); });
     var hasMathFact = used.some(function (id) { return id === 'math_ccc' || id === 'math_rehearsal'; });
     var hasReadAloud = opts.readAloud === true || lesson.readAloud === true || (probe && !!(lesson.check && lesson.check.readAloudAccommodation === true));
+    var hasCheckDirVoice = probe && !!(lesson.directionsText && typeof lesson.directionsText === 'object' && lesson.directionsText.byLang);
     var hasStudentMic = !probe && lesson.studentMic === true && hasReadAlong;
-    var hasDeviceVoice = (!probe && lesson.deviceVoice === true && hasReadAlong) || hasReadAloud;
+    var hasDeviceVoice = (!probe && lesson.deviceVoice === true && hasReadAlong) || hasReadAloud || hasCheckDirVoice;
     var WS_WORKED_EXAMPLES = {
       isolation: 'Parallel example: For "sun" (first sound) -> stretch the word slowly ("sss-u-n") and pick the opening sound /s/.',
       blending: 'Parallel example: Hear /m/ - /a/ - /p/ -> glide the sounds smoothly together ("mmmaaap") to recognize "map."',
@@ -21074,14 +21329,25 @@
         }
       });
     }
+    var hasExtMathFact = hasMathFact && (
+      (lesson.teachFacts && Array.isArray(lesson.teachFacts.rows) && lesson.teachFacts.rows.some(function (r) { return !!(r && r.ext); }))
+      || lesson.blocks.some(function (b) { return (b.items || []).some(function (it) { return !!(it && (it.allowExtended === true || /[/.\-=\u2212]/.test(String(it.answer || '')) || /[=a-z_]|^\s*[-\u2212]|\d+\.\d+|\d+\/\d+/i.test(String(it.word || '')))); }); })
+    );
     var sharedParts = (hasVocab ? 'kit.vocabChoice=' + vocabChoiceSrc + ';\n' : '')
       + (wordWins ? 'kit.wordWins=' + stripSrc(takeHomeWordWins) + ';\n' : '')
       + (wsExSubset ? 'kit.wsWorkedExamples=' + safeJson(wsExSubset) + ';\n' : '')
-      + (hasMathSpeak ? 'kit.mathSpeak=' + stripSrc(takeHomeMathSpeak) + ';\n' : '')
-      + (hasMathFact ? 'kit.mathFact=' + stripSrc(takeHomeMathFactCore) + ';\n' : '')
+      + (hasMathSpeak ? (bilingualData
+        ? 'kit.mathSpeak=(function(fn){return function(expr,L,verbal){var bar=document.querySelector(\'[data-bilingual-bar]\');var btn=bar&&bar.querySelector(\'button[data-bilingual-lang][aria-pressed="true"]\');var code=btn?String(btn.getAttribute(\'data-bilingual-lang\')||\'\').split(/[-_]/)[0].toLowerCase():\'\';var pk=code&&lesson.bilingual&&lesson.bilingual.packs&&lesson.bilingual.packs[code];var merged=pk?Object.assign({},L||{},pk.spokenOps||{},pk.strings||{}):L;return fn(expr,merged,verbal);};})(' + stripSrc(takeHomeMathSpeak) + ');\n'
+        : 'kit.mathSpeak=' + stripSrc(takeHomeMathSpeak) + ';\n') : '')
+      + (hasMathFact ? (hasExtMathFact
+        ? 'kit.mathFact=(function(core,ext){return function(it,ctx,cfg,pf){return core(it,ctx,cfg,pf,ext);};})(' + stripSrc(takeHomeMathFactCore) + ',' + stripSrc(takeHomeMathFactExt) + ');\n'
+        : 'kit.mathFact=' + stripSrc(takeHomeMathFactCore) + ';\n') : '')
       + (hasKeypad ? 'kit.keypad=' + stripSrc(takeHomeKeypad) + ';\n' : '')
       + (hasStudentMic ? 'kit.studentMic=' + stripSrc(takeHomeStudentMic) + ';\n' : '')
-      + (hasDeviceVoice ? 'kit.deviceVoice=' + stripSrc(takeHomeDeviceVoice) + ';\n' : '')
+      + (hasDeviceVoice ? (bilingualData
+        ? 'kit.deviceVoice=(function(base){return function(win,lang,getRate){var exact=!!(lang&&String(lang).indexOf(\'-\')>=0);if(exact)return base(win,lang,getRate);var pickInst=function(){var bar=document.querySelector(\'[data-bilingual-bar]\');var btn=bar&&bar.querySelector(\'button[data-bilingual-lang][aria-pressed="true"]\');var code=btn?String(btn.getAttribute(\'data-bilingual-lang\')||\'\').split(/[-_]/)[0].toLowerCase():\'\';if(code&&code!==\'en\'){var alt=base(win,code,getRate);if(alt&&alt.available())return alt;}return base(win,lang||\'en\',getRate);};var cur=null;return{available:function(){var i=pickInst();return!!(i&&i.available());},why:function(){var i=pickInst();return i?i.why():\'none\';},watch:function(cb){var i=pickInst();if(i&&i.watch)i.watch(cb);},unwatch:function(){if(cur&&cur.unwatch)cur.unwatch();},stop:function(){if(cur&&cur.stop)cur.stop();},speak:function(txt,onEnd,onWord,onStart){if(cur&&cur.stop)cur.stop();cur=pickInst();return cur?cur.speak(txt,onEnd,onWord,onStart):false;}};};})(' + stripSrc(takeHomeDeviceVoice) + ');\n'
+        : 'kit.deviceVoice=' + stripSrc(takeHomeDeviceVoice) + ';\n') : '')
+      + (hasCheckDirVoice ? 'kit.checkDirVoice=' + stripSrc(takeHomeCheckDirVoice) + ';\n' : '')
       + (hasReadAloud ? 'kit.readAloud=' + stripSrc(takeHomeReadAloud) + ';\n' : '');
     // 2026-11-30: the recordings Read aloud plays (opts.readAloudClips, a maker's set of them: see pickReadAloudClips).
     var readClips = hasReadAloud && opts.readAloudClips ? pickReadAloudClips(lessonIn, labels, opts.readAloudClips, probe, renders) : null;
@@ -21178,6 +21444,12 @@
           plays: 'only when every piece Read aloud says for the screen has a recording; otherwise the voice of the device reads that whole screen' };
         manifest.attributions.push('Recordings of the Read aloud text: made ahead of time with ' + readClipsVoice + '. No person has listened to each one.');
       }
+    } else if (hasCheckDirVoice) {
+      manifest.speech = {
+        engine: 'speechSynthesis',
+        localOnly: true,
+        when: 'only when the student presses Hear the directions in a home language or unrecorded duration',
+      };
     }
     if (probe) {
       var all = lesson.blocks.reduce(function (list, b) { return list.concat(b.items); }, []);

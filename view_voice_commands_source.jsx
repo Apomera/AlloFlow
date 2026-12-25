@@ -71,6 +71,8 @@
       hint: 'Class Groups active. Say list groups, create group followed by a name, or close groups.' },
     'storybook-export': { chips: ['Export storybook', 'Export text only', 'Close'],
       hint: 'Adventure Storybook Export active. Say export storybook, export with pictures, export text only, or close.' },
+    'word-sounds': { chips: ['Next word', 'Previous word', 'Reveal answer', 'Pace class', 'Close'],
+      hint: 'Word Sounds active. Say next word, previous word, reveal answer, pace class, or close.' },
   };
 
   const listeningPhrases = ['Patient listening mode', 'Voice status', 'What did you hear', 'Use on-device Whisper', 'Use auto voice', 'Pause voice', 'Stop listening', 'Yes / Sí', 'Cancel / Cancelar'];
@@ -103,11 +105,57 @@
   ].map(phrase => [phrase.toLowerCase(), phrase]));
   const dockStyle = { maxHeight: '55vh', overflowY: 'auto', overflowWrap: 'anywhere' };
 
+  function _ensureVoiceCommandsA11yCss() {
+    if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;
+    if (document.getElementById('allo-voice-commands-a11y-css')) return;
+    const st = document.createElement('style');
+    st.id = 'allo-voice-commands-a11y-css';
+    st.textContent = [
+      '@media print { [data-voice-help-modal], [data-voice-review-strip], [data-voice-global-dock] { display: none !important; } }',
+      '@media (prefers-reduced-motion: reduce) { [data-voice-help-modal] *, [data-voice-review-strip] *, [data-voice-global-dock] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+      '@media (forced-colors: active) { [data-voice-help-modal] > div, [data-voice-review-strip], [data-voice-global-dock] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } [data-voice-help-modal] button, [data-voice-review-strip] button, [data-voice-global-dock] button { background: ButtonFace !important; color: ButtonText !important; border: 1px solid ButtonText !important; } [data-voice-help-modal] :focus-visible, [data-voice-review-strip] :focus-visible, [data-voice-global-dock] :focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+      ':is(html.theme-contrast, html[data-reading-theme="highContrast"], body.theme-contrast) :is([data-voice-help-modal] > div, [data-voice-review-strip], [data-voice-global-dock]) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      ':is(html.theme-contrast, html[data-reading-theme="highContrast"], body.theme-contrast) :is([data-voice-help-modal], [data-voice-review-strip], [data-voice-global-dock]) :where(h2, h3, p, span, bdi) { color: #ffff00 !important; }',
+      ':is(html.theme-contrast, html[data-reading-theme="highContrast"], body.theme-contrast) :is([data-voice-help-modal], [data-voice-review-strip], [data-voice-global-dock]) button { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      ':is(html.theme-contrast, html[data-reading-theme="highContrast"], body.theme-contrast) :is([data-voice-help-modal], [data-voice-review-strip], [data-voice-global-dock]) button[aria-pressed="true"] { background-color: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+      ':is(html.theme-contrast, html[data-reading-theme="highContrast"], body.theme-contrast) :is([data-voice-help-modal], [data-voice-review-strip], [data-voice-global-dock]) :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
   window.AlloModules.VoiceCommandsView = function VoiceCommandsView({
     showVoiceHelpModal, setShowVoiceHelpModal, screenActions, handleVoiceQuickCommand,
     reviewKind, showDock, voiceInterimText, alloVoiceSessionStatus, disableAnimations,
     lastVoiceNarration, hasSelectedMode, t, stopAudio, stopVoice
   }) {
+    const closeHelpBtnRef = React.useRef(null);
+    const prevFocusRef = React.useRef(null);
+    React.useEffect(() => { _ensureVoiceCommandsA11yCss(); }, []);
+    React.useEffect(() => {
+      if (!showVoiceHelpModal) return undefined;
+      prevFocusRef.current = typeof document !== 'undefined' ? document.activeElement : null;
+      const focusTimer = typeof window !== 'undefined' ? window.setTimeout(() => {
+        try { if (closeHelpBtnRef.current && closeHelpBtnRef.current.isConnected) closeHelpBtnRef.current.focus(); } catch (_) {}
+      }, 0) : null;
+      const onHelpKeyDown = (event) => {
+        if (!event || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return;
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          if (typeof setShowVoiceHelpModal === 'function') setShowVoiceHelpModal(false);
+        }
+      };
+      if (typeof document !== 'undefined') document.addEventListener('keydown', onHelpKeyDown);
+      return () => {
+        if (focusTimer !== null && typeof window !== 'undefined') window.clearTimeout(focusTimer);
+        if (typeof document !== 'undefined') document.removeEventListener('keydown', onHelpKeyDown);
+        const prev = prevFocusRef.current;
+        if (prev && prev.isConnected && typeof prev.focus === 'function') {
+          try { prev.focus(); } catch (_) {}
+        }
+      };
+    }, [showVoiceHelpModal, setShowVoiceHelpModal]);
     const tr = (key, fallback, params) => {
       const label = typeof t === 'function' ? t(key) : undefined;
       const text = typeof label === 'string' && label.trim() && label !== key ? label : fallback;
@@ -166,6 +214,7 @@
                     <p className="text-xs text-slate-300">{tr('voice.help_intro', "Choose an action or say a phrase in quotation marks. Press {toggle} to turn Voice Access on or off. Press {space} to stop spoken replies.", { toggle: '\u2066Alt+Shift+V\u2069', space: tr('voice.space_key', 'Space') })}</p>
                   </div>
                   <button
+                    ref={closeHelpBtnRef}
                     type="button"
                     data-voice-help-close="true"
                     onClick={() => setShowVoiceHelpModal(false)}

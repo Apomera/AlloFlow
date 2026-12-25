@@ -10481,7 +10481,35 @@
     "take_home_player_word_families_di_rime_cue": "Tập trung vào phần cuối -{rime} — các từ cùng họ có chung âm cuối đó.",
     "take_home_player_word_families_di_sound_cue": "Lắng nghe âm cuối của mỗi từ trước khi chọn.",
     "take_home_player_word_scramble_slow": "Nghe chậm",
-    "take_home_player_word_scramble_di_retry": "Các ô xanh lá đã ở đúng chỗ. Đọc chậm từ để đặt các chữ cái còn lại."
+    "take_home_player_word_scramble_di_retry": "Các ô xanh lá đã ở đúng chỗ. Đọc chậm từ để đặt các chữ cái còn lại.",
+    "live_pace_region_aria": "Điều chỉnh nhịp mục trong phiên trực tiếp",
+    "live_pace_on": "Theo nhịp giáo viên: BẬT",
+    "live_pace_start": "Đồng bộ nhịp cả lớp",
+    "live_pace_hint": "Giữ tất cả học sinh đang kết nối ở cùng một mục Âm vần từ.",
+    "live_pace_prev_aria": "Mục trước theo nhịp",
+    "live_pace_select_aria": "Chuyển cả lớp đến mục từ",
+    "live_pace_next_aria": "Mục tiếp theo theo nhịp",
+    "live_pace_answered": "đã trả lời",
+    "live_pace_synced": "Đã đồng bộ với lớp",
+    "live_pace_release": "Chuyển sang tự học theo nhịp riêng",
+    "live_pace_released": "Đã cho phép cả lớp tự luyện tập theo nhịp riêng.",
+    "live_pace_announced": "Đã chuyển lớp đến mục {n} trong tổng số {total}",
+    "live_pace_reveal": "Hiện cùng lúc",
+    "live_pace_revealed": "Đã hiện cho cả lớp",
+    "live_pace_revealed_short": "Đã hiện",
+    "live_pace_revealed_announced": "Đã hiện đáp án cho cả lớp: {word}",
+    "live_pace_hidden_announced": "Đã ẩn đáp án trên màn hình học sinh.",
+    "present_pace_on": "Đồng bộ nhịp lớp: BẬT",
+    "present_pace_start": "Đồng bộ lớp với bảng",
+    "student_paced_waiting": "Làm tốt lắm! Đang chờ giáo viên hiển thị mục tiếp theo…",
+    "student_paced_following": "Đang theo giáo viên · Mục {n} trên {total}",
+    "student_paced_following_short": "Đang theo giáo viên",
+    "student_paced_moved": "Giáo viên đã chuyển đến mục {n} trên {total} trong {activity}",
+    "student_paced_moved_short": "Giáo viên đã chuyển sang mục tiếp theo",
+    "student_paced_check_together": "Cùng kiểm tra",
+    "student_paced_check_together_aria": "Cùng kiểm tra đáp án với giáo viên",
+    "student_paced_revealed_sr": "Giáo viên đã hiện đáp án: {word}",
+    "student_paced_revealed_sr_short": "Giáo viên đã hiện đáp án để cùng kiểm tra."
   },
   "common": {
     "audio_device_voice_no_file": "Giọng của thiết bị đọc to được nhưng không thể lưu thành tệp. Để tải âm thanh xuống, hãy chọn giọng đám mây hoặc giọng cục bộ trong phần cài đặt người dẫn truyện.",
@@ -11267,7 +11295,9 @@
       "move_right": "Di chuyển sang phải"
     },
     "home": "Trang chủ",
-    "more": "Thêm"
+    "more": "Thêm",
+    "focus_mode": "Chế độ tập trung",
+    "focus": "Tập trung"
   },
   "meta": {
     "engagement_ideas": "Ý tưởng tạo gắn kết",
@@ -12579,7 +12609,8 @@
     "remediation_recent_cleared": "Đã xóa các kết quả gần đây. Bộ nhớ đệm kiểm tra, tiến độ lô và trang cùng các tệp đã xuất được lưu riêng.",
     "remediation_recent_clear_failed": "Không thể xóa một số kết quả gần đây. Hãy kiểm tra quyền truy cập bộ nhớ rồi thử lại.",
     "remediation_recent_deleted": "Đã xóa kết quả này khỏi Công việc gần đây.",
-    "remediation_no_recovery_download": "Chế độ «Chỉ thẻ này» đang bật. Không có tệp khôi phục nào được tải xuống. Hãy giữ nguyên thẻ này mở để thử lại."
+    "remediation_no_recovery_download": "Chế độ «Chỉ thẻ này» đang bật. Không có tệp khôi phục nào được tải xuống. Hãy giữ nguyên thẻ này mở để thử lại.",
+    "pop_up_blocked_downloaded": "Cửa sổ bật lên bị chặn — đã tải xuống batch-remediation-dashboard.html để bạn mở và in."
   },
   "large_file": {
     "modal_title": "Nhập tệp âm thanh lớn",
@@ -12923,7 +12954,23 @@
     "voice_fast_model_preparing": "Đang chuẩn bị giọng đọc nhanh trên thiết bị. Quá trình này chỉ mất một lát.",
     "voice_fast_model_saved": "Giọng đọc nhanh trên thiết bị đã được lưu trên thiết bị này. Giọng đọc sẽ khởi chạy khi bắt đầu đọc.",
     "voice_fast_model_missing": "Các giọng đọc nhanh trên thiết bị (~2.3–6.5 MB mỗi giọng) chạy cục bộ và tiết kiệm hạn mức Gemini cho các ngôn ngữ khác.",
-    "voice_fast_model_get": "Chuẩn bị giọng đọc nhanh"
+    "voice_fast_model_get": "Chuẩn bị giọng đọc nhanh",
+    "quick_jump": "Chuyển nhanh",
+    "audio_cache_cleared": "Đã xóa bộ nhớ đệm phát âm thanh tạm thời. Các đoạn bài học đã lưu và giọng đọc đã tải xuống vẫn được giữ lại.",
+    "audio_cache_already_clear": "Hiện không có bộ nhớ đệm phát âm thanh tạm thời nào đang hoạt động.",
+    "audio_cache_ready": "Sẵn sàng",
+    "audio_cache_saved": "Đã lưu trên thiết bị",
+    "audio_cache_not_downloaded": "Chưa tải xuống",
+    "audio_cache_title": "Giọng đọc ngoại tuyến & âm thanh đã lưu",
+    "audio_cache_lesson_clips": "Đoạn bài học đã lưu",
+    "audio_cache_none": "Chưa có",
+    "audio_cache_fast_voice": "Giọng nhanh",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Giọng đọc Piper",
+    "audio_cache_saved_short": "đã lưu",
+    "audio_cache_whisper": "Đầu vào Whisper",
+    "audio_cache_storage": "Bộ nhớ trình duyệt",
+    "audio_cache_clear_buffer": "Xóa bộ nhớ đệm phát tạm thời"
   },
   "translate": {
     "target_label": "Dịch sang",
@@ -19068,7 +19115,12 @@
     "zoom_in": "Phóng to",
     "zoom_out": "Thu nhỏ",
     "blank_empty_hint": "Thêm tiêu đề chủ đề ở trên, sau đó chọn Thêm mục để xây dựng sơ đồ của bạn.",
-    "placeholder_main_title": "Tiêu đề chủ đề hoặc sơ đồ..."
+    "placeholder_main_title": "Tiêu đề chủ đề hoặc sơ đồ...",
+    "add_step": "Thêm bước",
+    "flow_empty_hint": "Bắt đầu xây dựng lưu đồ của bạn bằng cách thêm bước đầu tiên.",
+    "remove_step": "Xóa bước",
+    "remove_detail": "Xóa chi tiết",
+    "add_detail": "Thêm chi tiết"
   },
   "visuals": {
     "title": "Hỗ trợ Trực quan",
@@ -20121,7 +20173,8 @@
       "remove_text_tooltip": "Xóa văn bản/nhãn khỏi hình ảnh này",
       "refine_placeholder": "ví dụ: làm cho dễ thương hơn",
       "remove_image_aria": "Xóa hình ảnh cho",
-      "upload_image_title": "Tải ảnh lên từ thiết bị"
+      "upload_image_title": "Tải ảnh lên từ thiết bị",
+      "read_error": "Không thể đọc tệp hình ảnh."
     },
     "progression_label_default": "Thứ tự tuần tự",
     "order_by": "Sắp xếp theo:",
@@ -26210,7 +26263,8 @@
     "student_online": "Đã kết nối:",
     "moved_earlier": " đã chuyển lên trước",
     "moved_later": " đã chuyển xuống sau",
-    "resource_default": "Tài nguyên"
+    "resource_default": "Tài nguyên",
+    "group_fallback": "Nhóm"
   },
   "roster": {
     "title": "Danh sách Lớp",
@@ -29746,7 +29800,8 @@
     "offline_note_placeholder": "Viết ý chính bạn rút ra và trích dẫn một chi tiết [¶1]...",
     "source_passage_aria": "Đoạn văn bản nguồn bài học",
     "teachback_panel_aria": "Kiểm tra mức độ nắm vững bằng cách giảng giải lại",
-    "teachback_placeholder": "Theo cách hiểu của tôi, điều này hoạt động như vậy là vì..."
+    "teachback_placeholder": "Theo cách hiểu của tôi, điều này hoạt động như vậy là vì...",
+    "teachback_input_label": "Giải thích ý chính bằng lời của bạn"
   },
   "hints": {
     "title": "Gợi ý & Ý tưởng Hữu ích",
@@ -33174,6 +33229,9 @@
     },
     "narration": {
       "tool_voice_title": "Công cụ này mặc định đọc to — nhấp để tắt lời thuyết minh"
+    },
+    "timeline": {
+      "blurb": "Dán một bài đọc — phiếu học lịch sử, một tiểu sử, câu chuyện về một khám phá khoa học — và AI sẽ tìm các sự kiện có ngày tháng rồi bày ra thành dòng thời gian tương tác mà bạn có thể cuộn và đi qua từng bước. Rất hợp để biến văn bản dày đặc thành một trình tự rõ ràng."
     }
   },
   "glossary_health": {
@@ -45433,7 +45491,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Cảnh báo, bàn giao và cập nhật",
     "weight_in_final_evaluation_1uba7pk": "Trọng số trong đánh giá cuối cùng: ",
     "weight_in_final_evaluation_c37rky": "Trọng số trong đánh giá cuối cùng",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "Điều tôi tự hào trong năm nay… bối cảnh tôi muốn đặt bên cạnh xếp loại của mình…",
     "what_the_documentation_shows_5puljg": "Tài liệu cho thấy điều gì",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "Điều gì hiệu quả, minh chứng nào hỗ trợ điều đó và bạn sẽ thay đổi gì?",
@@ -46934,7 +46992,27 @@
     "clear_student_signal": "Xóa tín hiệu của {name}",
     "session_count": "Số học sinh trong phiên: {count}",
     "synced_seconds": "Đồng bộ lần cuối cách đây {count} giây",
-    "synced_minutes": "Đồng bộ lần cuối cách đây {count} phút"
+    "synced_minutes": "Đồng bộ lần cuối cách đây {count} phút",
+    "code_copied": "Đã sao chép mã phiên:",
+    "copy_code_aria": "Sao chép mã phiên",
+    "copy_code_title": "Sao chép mã phiên mà không cần đóng Bảng điều khiển trực tiếp",
+    "connection_qr": "Kết nối & QR",
+    "resume_screens_title": "Tiếp tục màn hình học sinh",
+    "eyes_up_title": "Tạm dừng màn hình học sinh với thông báo Chú ý nhìn lên",
+    "unlock_room_title": "Cho phép học sinh mới tham gia",
+    "lock_room_title": "Khóa phòng để không cho học sinh mới tham gia",
+    "room_locked": "Đã khóa",
+    "lock_room": "Khóa phòng",
+    "hand_chime_on_title": "Phát tiếng chuông nhẹ khi học sinh giơ tay",
+    "hand_chime_off_title": "Bật tiếng chuông nhẹ khi học sinh giơ tay",
+    "hand_chime": "Chuông giơ tay",
+    "forget_student_title": "Quên học sinh đã ngắt kết nối khỏi danh sách lớp",
+    "remove_student_title": "Xóa học sinh khỏi phiên trực tiếp này",
+    "forget_student": "Quên",
+    "remove_student": "Xóa",
+    "ws_paced_active": "Âm vần từ theo nhịp giáo viên",
+    "item_label": "Mục",
+    "open_word_sounds": "Mở Âm vần từ"
   },
   "live_lesson": {
     "activity_pulse": "Nhịp độ hoạt động",
@@ -47087,7 +47165,16 @@
       "send_needs_time": "Gửi cho học sinh cần thêm thời gian ({count})",
       "groups_active_summary": "{count} nhóm đang hoạt động",
       "saved_presets_count": "{count} cấu hình nhóm đã lưu"
-    }
+    },
+    "debrief_saved_html": "Đã lưu báo cáo tổng kết lớp học HTML bảo vệ quyền riêng tư.",
+    "debrief_save_failed": "Không thể lưu báo cáo tổng kết lớp học HTML.",
+    "debrief_copied": "Đã sao chép tóm tắt tổng kết lớp học bảo vệ quyền riêng tư.",
+    "debrief_copy_failed": "Không thể sao chép tóm tắt tổng kết lớp học.",
+    "spoken_walkthrough": "Xem trước phần dẫn lời (Riêng tư)",
+    "save_debrief_html_aria": "Lưu báo cáo tổng kết lớp học HTML bảo vệ quyền riêng tư",
+    "save_debrief_html": "📄 Lưu tổng kết HTML",
+    "copy_debrief_aria": "Sao chép tóm tắt tổng kết lớp học bảo vệ quyền riêng tư",
+    "copy_debrief": "📋 Sao chép tổng kết"
   },
   "live_signals": {
     "button": "✋ Tín hiệu",
@@ -47230,7 +47317,9 @@
     "results": "Kết quả",
     "run": "Chạy kiểm tra nền tảng",
     "storage_probe": "Kiểm tra bộ nhớ thiết bị",
-    "storage_probe_hint": "Kiểm tra bộ nhớ thiết bị chỉ kiểm xem trình duyệt này có lưu được dữ liệu không. Để xem, khôi phục hoặc xóa các gói tài nguyên đã lưu, hãy dùng mục Lưu trữ cục bộ và tải xuống ở trên."
+    "storage_probe_hint": "Kiểm tra bộ nhớ thiết bị chỉ kiểm xem trình duyệt này có lưu được dữ liệu không. Để xem, khôi phục hoặc xóa các gói tài nguyên đã lưu, hãy dùng mục Lưu trữ cục bộ và tải xuống ở trên.",
+    "copied": "Đã sao chép",
+    "copy_failed": "Sao chép thất bại"
   },
   "ptour": {
     "altformats_text": "Cùng nội dung dễ tiếp cận ở dạng chữ sẵn sàng in chữ nổi Braille, ePub cho máy đọc sách, văn bản thuần và Markdown.\n**Vì sao điều này quan trọng:** khả năng tiếp cận không chỉ có một định dạng — học sinh thị lực kém có thể cần chữ tự dàn dòng của ePub, trong khi chuyên viên chuyển chữ nổi của học khu cần tệp sẵn sàng cho Braille làm điểm khởi đầu. Đó là toàn bộ chuyến tham quan — nút ? sẽ cung cấp hướng dẫn cho từng nút ở bất cứ đâu.",
@@ -48663,7 +48752,11 @@
     "admin_autofill": "Mã quản trị (tự điền khi bạn sao chép tập lệnh, hoặc bạn có thể dán mã hiện có)",
     "update_setup_notice": "Cập nhật lên v{version} để đơn giản hóa việc thiết lập quản trị và khắc phục vấn đề bảo mật và quyền riêng tư. Các mã, tệp Drive và dữ liệu lớp học hiện có vẫn được giữ lại. Giữ nguyên URL triển khai.",
     "live_retry": "Không thể tải Hộp thư trực tiếp. Đang tự động thử lại.",
-    "pack_shared": "Giáo viên của bạn đã chia sẻ {count} học liệu — hãy khám phá chúng trong gói bài học của bạn."
+    "pack_shared": "Giáo viên của bạn đã chia sẻ {count} học liệu — hãy khám phá chúng trong gói bài học của bạn.",
+    "forget_student_title": "Quên khỏi danh sách lớp",
+    "remove_student_title": "Xóa khỏi phiên trực tiếp",
+    "forget_student": "Quên",
+    "remove_student": "Xóa"
   },
   "standards_finder": {
     "ambiguous_framework": "Có nhiều kết quả khớp chính xác. Hãy chọn khung chuẩn mong muốn.",

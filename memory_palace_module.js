@@ -1420,6 +1420,7 @@
       '[data-memory-palace-viewport] button:focus-visible,[data-memory-palace-viewport] canvas:focus-visible{outline:3px solid #fef08a!important;outline-offset:3px!important}' +
       '[data-memory-palace-viewport] button:hover:not(:disabled){filter:brightness(1.18)}' +
       '@media(prefers-reduced-motion:reduce){[data-memory-palace-viewport] *{transition:none!important;animation:none!important}}' +
+      '@media print{[data-memory-palace-viewport]{display:none!important}}' +
       '@media(forced-colors:active){[data-memory-palace-viewport] [data-palace-overlay]{background:Canvas!important;color:CanvasText!important;border:2px solid CanvasText!important}[data-memory-palace-viewport] button{border:1px solid ButtonText!important}[data-memory-palace-viewport] :where(button,canvas,[tabindex]):focus-visible{outline:3px solid Highlight!important;outline-offset:3px!important}}';
     visualStyles.textContent +=
       '[data-memory-palace-viewport]{font-family:inherit}' +

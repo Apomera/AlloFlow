@@ -54,6 +54,7 @@ var tr = _alloF2T;
       '.cs-root button:focus-visible, .cs-root input:focus-visible, .cs-root select:focus-visible, .cs-root textarea:focus-visible, .cs-root [tabindex]:focus-visible { outline: 3px solid #818cf8 !important; outline-offset: 2px !important; border-radius: 6px; }',
       '.cs-root :focus:not(:focus-visible) { outline: none !important; }',
       '@media (forced-colors: active) { .cs-root, .cs-root [role="dialog"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } .cs-root button, .cs-root input, .cs-root select, .cs-root textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } .cs-root button:focus-visible, .cs-root input:focus-visible, .cs-root select:focus-visible, .cs-root textarea:focus-visible, .cs-root [tabindex]:focus-visible { outline: 3px solid Highlight !important; } }',
+      '@media print { .cs-root { display: none !important; } }',
       '@media screen {',
       csRt + ' .cs-root, ' + csRt + ' .cs-root :where(div, section, aside, header, footer, article):is([style*="background"], [class*="bg-"]):not([data-cs-stage]) { background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
       csRt + ' .cs-root :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white) { color: var(--allo-rt-fg, #1f2937) !important; }',
@@ -1651,7 +1652,7 @@ var tr = _alloF2T;
     var body = tab === 'build' ? buildTab : (tab === 'diagnose' ? diagnoseTab : (tab === 'captions' ? captionsTab : (tab === 'compose' ? composeTab : guideTab)));
 
     return h('div', {
-      className: 'cs-root fixed inset-0 z-[260] bg-black/50 flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-auto',
+      className: 'no-print print:hidden cs-root fixed inset-0 z-[260] bg-black/50 flex items-start sm:items-center justify-center p-2 sm:p-4 overflow-auto',
       role: 'presentation',
       onMouseDown: function (e) { if (e.target === e.currentTarget && onClose) onClose(); }
     }, h('div', {

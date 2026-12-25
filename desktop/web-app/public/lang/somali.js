@@ -7610,7 +7610,9 @@
       "move_right": "Midig u dhaqaaji"
     },
     "home": "Bogga hore",
-    "more": "Wax dheeraad ah"
+    "more": "Wax dheeraad ah",
+    "focus_mode": "Habka diiradda",
+    "focus": "Diiradda"
   },
   "header": {
     "accessible": "La heli karo",
@@ -7897,7 +7899,23 @@
     "voice_fast_model_preparing": "Codka aaladda ee degdegga ah ayaa la diyaarinayaa. Waxay qaadanaysaa daqiiqad keliya.",
     "voice_fast_model_saved": "Codka aaladda ee degdegga ah waxaa lagu keydiyay aaladdan. Wuxuu bilaabmayaa marka akhrisku bilaabmo.",
     "voice_fast_model_missing": "Codadka aaladda ee degdegga ah (~2.3–6.5 MB midkiiba) waxay ku shaqeeyaan gudaha waxayna u badbaadiyaan kootada Gemini luqadaha kale.",
-    "voice_fast_model_get": "Diyaari Codka Degdegga ah"
+    "voice_fast_model_get": "Diyaari Codka Degdegga ah",
+    "quick_jump": "Bood degdeg ah",
+    "audio_cache_cleared": "Waxaa la nadiifiyay kaydka ku meel gaarka ah ee maqalka. Muuqaallada casharka ee la kaydiyay iyo codadka la soo dejiyay waa la sii hayay.",
+    "audio_cache_already_clear": "Ma jiro kayd ku meel gaar ah oo maqal ah oo hadda shaqaynaya.",
+    "audio_cache_ready": "Diyaar",
+    "audio_cache_saved": "Lagu kaydiyay qalabka",
+    "audio_cache_not_downloaded": "Lama soo dejin",
+    "audio_cache_title": "Codadka aan khadka lahayn & maqalka la kaydiyay",
+    "audio_cache_lesson_clips": "Qaybaha casharka ee la kaydiyay",
+    "audio_cache_none": "Weli ma jiro",
+    "audio_cache_fast_voice": "Cod degdeg ah",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Codadka Piper",
+    "audio_cache_saved_short": "la kaydiyay",
+    "audio_cache_whisper": "Gelinta Whisper",
+    "audio_cache_storage": "Kaydka biraawsarka",
+    "audio_cache_clear_buffer": "Nadiifi kaydka ku meel gaarka ah ee maqalka"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "Salaan! Anigu waxaan ahay AlloBot. Waxaan kula wadaagi doonaa tilmaamo inta aad shaqaynayso.",
@@ -13324,7 +13342,8 @@
     "remediation_recent_cleared": "Natiijooyinkii dhowaa waa la tirtiray. Kaydka hubinta, horumarka kooxda iyo bogagga, iyo faylasha la dhoofiyey way kala madax-bannaan yihiin.",
     "remediation_recent_clear_failed": "Natiijooyinka dhowaa qaarkood lama saari karin. Hubi gelitaanka kaydka oo mar kale isku day.",
     "remediation_recent_deleted": "Natiijadan waxaa laga saaray Shaqadii dhoweyd.",
-    "remediation_no_recovery_download": "Habka «Tab-kan oo keliya» wuu shidan yahay. Fayl soo celin ah lama soo dejin. Tab-ka u daa inuu furnaado si aad mar kale isugu daydo."
+    "remediation_no_recovery_download": "Habka «Tab-kan oo keliya» wuu shidan yahay. Fayl soo celin ah lama soo dejin. Tab-ka u daa inuu furnaado si aad mar kale isugu daydo.",
+    "pop_up_blocked_downloaded": "Pop-up waa la xannibay — batch-remediation-dashboard.html waa la soo dejiyay si aad u furto oo u daabacdo."
   },
   "analysis": {
     "passage_versions_not_needed": "Looma baahna",
@@ -14463,7 +14482,12 @@
     "zoom_in": "Weynee",
     "zoom_out": "Yaree",
     "blank_empty_hint": "Xagga sare ku dar cinwaanka mawduuca, ka dibna dooro Ku dar qayb si aad u dhisto habeeyahaaga.",
-    "placeholder_main_title": "Cinwaanka mawduuca ama habeeyaha..."
+    "placeholder_main_title": "Cinwaanka mawduuca ama habeeyaha...",
+    "add_step": "Ku dar tallaabo",
+    "flow_empty_hint": "Ku bilow dhismaha shaxanka qulqulka adiga oo ku daraya tallaabada ugu horreysa.",
+    "remove_step": "Ka saar tallaabo",
+    "remove_detail": "Ka saar faahfaahin",
+    "add_detail": "Ku dar faahfaahin"
   },
   "scaffolds": {
     "title": "Taageerooyinka Qoraalka",
@@ -20765,7 +20789,8 @@
       "remove_text_tooltip": "Saar qoraalka/calaamadaha sawirkan",
       "refine_placeholder": "tusaale, ka dhig mid quruxbadan",
       "remove_image_aria": "Ka saar sawirka",
-      "upload_image_title": "Ka soo rar sawir qalabka"
+      "upload_image_title": "Ka soo rar sawir qalabka",
+      "read_error": "Lama akhrin karin faylka sawirka."
     },
     "progression_label_default": "Nidaam Taxan ah",
     "order_by": "U habee:",
@@ -21229,7 +21254,8 @@
     "student_online": "Ku xiran:",
     "moved_earlier": " horay loo raray",
     "moved_later": " dib loo dhigay",
-    "resource_default": "Il-waxbarasho"
+    "resource_default": "Il-waxbarasho",
+    "group_fallback": "Koox"
   },
   "roster": {
     "title": "Furaha Liiska Fasalka",
@@ -23910,7 +23936,35 @@
     "take_home_player_word_families_di_rime_cue": "Diiradda saar dhammaadka -{rime} — erayada qoyska isku midka ahi waxay wadaagaan codkaas dhammaadka.",
     "take_home_player_word_families_di_sound_cue": "Dhageyso codka dhammaadka eray kasta ka hor intaadan dooran.",
     "take_home_player_word_scramble_slow": "Si tartiib ah u dhageyso",
-    "take_home_player_word_scramble_di_retry": "Sanduuqyada cagaaran waxay ku jiraan meesha saxda ah. Erayga si tartiib ah u dheh si aad xarfaha hadhay u dhigto."
+    "take_home_player_word_scramble_di_retry": "Sanduuqyada cagaaran waxay ku jiraan meesha saxda ah. Erayga si tartiib ah u dheh si aad xarfaha hadhay u dhigto.",
+    "live_pace_region_aria": "Xawaaraha shayga kulanka tooska ah",
+    "live_pace_on": "Xawaaraha Macallinka: SHIDAN",
+    "live_pace_start": "La soco xawaaraha fasalka",
+    "live_pace_hint": "Ku hay arday kasta oo ku xiran isku hal shay oo Codadka Erayada ah.",
+    "live_pace_prev_aria": "Shaygii hore ee xawaaraha",
+    "live_pace_select_aria": "Fasalka u bood shayga erayga",
+    "live_pace_next_aria": "Shayga xiga ee xawaaraha",
+    "live_pace_answered": "la jawaabay",
+    "live_pace_synced": "La jaanqaaday fasalka",
+    "live_pace_release": "Ku sii daa xawaare u gaar ah",
+    "live_pace_released": "Fasalka waxaa lagu sii daayay tababar xawaare u gaar ah.",
+    "live_pace_announced": "Fasalka waxaa lagu jaangooyay shayga {n} ee {total}",
+    "live_pace_reveal": "Wada muuji",
+    "live_pace_revealed": "Loo muujiyay fasalka",
+    "live_pace_revealed_short": "La muujiyay",
+    "live_pace_revealed_announced": "Jawaabta ayaa loo muujiyay fasalka: {word}",
+    "live_pace_hidden_announced": "Jawaabta ayaa lagu qariyay shaashadaha ardayda.",
+    "present_pace_on": "Xawaaraha fasalka: SHIDAN",
+    "present_pace_start": "Ku jaangoo fasalka sabuuradda",
+    "student_paced_waiting": "Shaqo fiican! Waxaad sugaysaa in macallinkaagu ku tuso shayga xiga…",
+    "student_paced_following": "Waxaad raacaysaa macallinkaaga · Shayga {n} ee {total}",
+    "student_paced_following_short": "Waxaad raacaysaa macallinkaaga",
+    "student_paced_moved": "Macallinku wuxuu u guuray shayga {n} ee {total} gudaha {activity}",
+    "student_paced_moved_short": "Macallinku wuxuu u guuray shayga xiga",
+    "student_paced_check_together": "Wada hubiya",
+    "student_paced_check_together_aria": "La hubi jawaabta macallinkaaga",
+    "student_paced_revealed_sr": "Macallinku wuxuu muujiyay jawaabta: {word}",
+    "student_paced_revealed_sr_short": "Macallinku wuxuu muujiyay jawaabta si wadajir loogu hubiyo."
   },
   "escape_room": {
     "save_config": "Kaydi Habaynta",
@@ -25845,7 +25899,8 @@
     "offline_note_placeholder": "Qor qodobkaaga ugu muhiimsan ee aad baratay oo tixraac faahfaahin [¶1]...",
     "source_passage_aria": "Qaybta isha casharka",
     "teachback_panel_aria": "Hubinta aqoonta ee dib u sharxidda",
-    "teachback_placeholder": "Erayadayda, tani waxay u shaqaysaa sababtoo ah..."
+    "teachback_placeholder": "Erayadayda, tani waxay u shaqaysaa sababtoo ah...",
+    "teachback_input_label": "Ku sharax fikradda ugu muhiimsan erayadaada"
   },
   "blueprint": {
     "header": "Qorshe-qaab Cashar",
@@ -33462,6 +33517,9 @@
       "finish": "Waan fahmay!",
       "replay_aria": "Muuji casharka",
       "replay": "Talooyin"
+    },
+    "timeline": {
+      "blurb": "Ku dheji akhris — warqad taariikh, taariikh nololeed, ama sheeko daahfur cilmiyeed — AI-na waxay heli doontaa dhacdooyinka taariikhda leh oo u dhigi doontaa jaantus waqti oo la falgali karo, oo aad tallaabo tallaabo u dhex mari karto. Aad ugu wanaagsan in qoraal culus loo beddelo isku xigxig cad."
     }
   },
   "behavior_lens": {
@@ -45639,7 +45697,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Digniinaha, gaarsiinta, iyo cusboonaysiinta",
     "weight_in_final_evaluation_1uba7pk": "Miisaanka qiimaynta kama dambaysta ah: ",
     "weight_in_final_evaluation_c37rky": "Miisaanka qiimaynta kama dambaysta ah",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "Waxa aan ku faano sannadkan… macnaha guud ee aan rabo inuu la socdo qiimaynnadayda…",
     "what_the_documentation_shows_5puljg": "Waxa diiwaangelintu muujinayso",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "Maxaa shaqeeyay, caddayn noocee ah ayaa taageeraysa taas, maxaadse beddeli lahayd?",
@@ -47140,7 +47198,27 @@
     "clear_student_signal": "Tirtir calaamadda ka timid {name}",
     "session_count": "Ardayda ka qaybgalaysa: {count}",
     "synced_seconds": "Iswaafajintii ugu dambaysay: {count} ilbiriqsi ka hor",
-    "synced_minutes": "Iswaafajintii ugu dambaysay: {count} daqiiqo ka hor"
+    "synced_minutes": "Iswaafajintii ugu dambaysay: {count} daqiiqo ka hor",
+    "code_copied": "Koodhka kulanka waa la koobiyeeyay:",
+    "copy_code_aria": "Koobiyee koodhka kulanka",
+    "copy_code_title": "Koobiyee koodhka kulanka adiga oo aan xirin Guddi-hawleedka Tooska ah",
+    "connection_qr": "Xiriirka & QR",
+    "resume_screens_title": "Sii wad shaashadaha ardayda",
+    "eyes_up_title": "Haki shaashadaha ardayda adiga oo wata ogeysiis Indhaha Kor u Qaad",
+    "unlock_room_title": "U oggolow ardayda cusub inay ku soo biiraan",
+    "lock_room_title": "Quful qolka si aan arday cusub ugu soo biirin",
+    "room_locked": "La qufulay",
+    "lock_room": "Quful qolka",
+    "hand_chime_on_title": "Dhawaaq jilicsan ayaa yeeraya marka arday gacanta taago",
+    "hand_chime_off_title": "Shid dhawaaq jilicsan marka arday gacanta taago",
+    "hand_chime": "Dhawaaqa gacanta",
+    "forget_student_title": "Ka ilow ardayga go'ay liiska",
+    "remove_student_title": "Ka saar ardayga kulankan tooska ah",
+    "forget_student": "Ilow",
+    "remove_student": "Ka saar",
+    "ws_paced_active": "Codadka Erayada ee Xawaaraha Macallinka",
+    "item_label": "Shay",
+    "open_word_sounds": "Fur Codadka Erayada"
   },
   "live_lesson": {
     "activity_pulse": "Garaaca hawsha",
@@ -47293,7 +47371,16 @@
       "send_needs_time": "U dir ardayda waqtiga u baahan ({count})",
       "groups_active_summary": "{count} kooxood oo firfircoon",
       "saved_presets_count": "{count} qaab oo la kaydiyay"
-    }
+    },
+    "debrief_saved_html": "Waxaa la kaydiyay soo-koobidda fasalka HTML ee ammaan u ah sirta.",
+    "debrief_save_failed": "Lama kaydin karin soo-koobidda fasalka HTML ee ammaan u ah sirta.",
+    "debrief_copied": "Waxaa la koobiyeeyay soo-koobidda fasalka ee ammaan u ah sirta.",
+    "debrief_copy_failed": "Lama koobiyayn karin soo-koobidda fasalka ee ammaan u ah sirta.",
+    "spoken_walkthrough": "Horu-dhaca Hagidda la Hadlo (Gaar ah)",
+    "save_debrief_html_aria": "Kaydi soo-koobidda fasalka HTML ee ammaan u ah sirta",
+    "save_debrief_html": "📄 Kaydi Soo-koobidda HTML",
+    "copy_debrief_aria": "Koobiyee soo-koobidda fasalka ee ammaan u ah sirta",
+    "copy_debrief": "📋 Koobiyee Soo-koobidda"
   },
   "live_signals": {
     "button": "✋ Calaamad",
@@ -47436,7 +47523,9 @@
     "results": "Natiijooyinka",
     "run": "Socodsii hubinta madasha",
     "storage_probe": "Tijaabi kaydka qalabka",
-    "storage_probe_hint": "Tijaabi kaydka qalabku wuxuu hubiyaa oo keliya in biraawsarkani kaydin karo xog. Si aad u aragto, u soo celiso, ama u tirtirto xirmooyinkaaga kheyraadka ee la kaydiyay, isticmaal Kaydka gudaha iyo soo-dejinnada ee kor ku yaal."
+    "storage_probe_hint": "Tijaabi kaydka qalabku wuxuu hubiyaa oo keliya in biraawsarkani kaydin karo xog. Si aad u aragto, u soo celiso, ama u tirtirto xirmooyinkaaga kheyraadka ee la kaydiyay, isticmaal Kaydka gudaha iyo soo-dejinnada ee kor ku yaal.",
+    "copied": "La koobiyeeyay",
+    "copy_failed": "Koobiyeyntu way fashilantay"
   },
   "ptour": {
     "altformats_text": "Isla nuxurka la heli karo sidii qoraal diyaar u ah Braille, ePub akhriyayaasha elektarooniga ah, qoraal caadi ah, iyo Markdown.\n**Sababta ay muhiim u tahay:** helitaanku ma aha hal qaab — arday araggiisu hooseeyo wuxuu rabi karaa qoraalka dib-u-qulqula ee ePub, halka tarjumaanka Braille ee degmadaadu uu rabo faylka diyaarka u ah Braille sidii bilow. Taasi waa socdaalka — badhanka ? wuxuu bixiyaa caawimo badhan-kasta meel kasta.",
@@ -48869,7 +48958,11 @@
     "admin_autofill": "Summadda maamulka (way buuxsamaysaa markaad koobiyeeyso qoraalka barnaamijka ama ku dheji summad aad haysato)",
     "update_setup_notice": "Cusboonaysii oo u gudub v{version} si aad u fududayso habaynta maamulka una saxdo cilladaha amniga iyo asturnaanta. Summadaha jira, faylasha Drive iyo xogta fasalku way kuu kaydsanaanayaan. Hayso isla URL-ka daabacaadda.",
     "live_retry": "Sanduuqa Boostada Tooska ah lama soo rari karin. Si toos ah ayaa mar kale la isugu dayayaa.",
-    "pack_shared": "Macallinkaagu wuxuu wadaagay {count} kheyraad — ka baar xirmadaada."
+    "pack_shared": "Macallinkaagu wuxuu wadaagay {count} kheyraad — ka baar xirmadaada.",
+    "forget_student_title": "Ka ilow liiska",
+    "remove_student_title": "Ka saar kulanka tooska ah",
+    "forget_student": "Ilow",
+    "remove_student": "Ka saar"
   },
   "standards_finder": {
     "ambiguous_framework": "Dhawr is-waafaqid oo sax ah. Dooro qaab-dhismeedka loola jeedo.",

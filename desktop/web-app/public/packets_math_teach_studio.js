@@ -2330,30 +2330,48 @@
         return t ? [t] : [];
       };
     }
-    function pickLocalVoice() {
+    function activeSpeechLang() {
+      return (langSelect && langSelect.value) ? String(langSelect.value).trim().toLowerCase().split('-')[0] || 'en' : 'en';
+    }
+    function pickLocalVoice(langCode) {
       if (!win.speechSynthesis || typeof win.speechSynthesis.getVoices !== 'function') return { hasApi: false, voice: null };
       var voices = win.speechSynthesis.getVoices() || [];
       var local = voices.filter(function (v) { return v && v.localService === true; });
       if (!local.length) return { hasApi: true, voice: null };
+      var target = String(langCode || activeSpeechLang() || 'en').toLowerCase().split('-')[0] || 'en';
+      for (var ti = 0; ti < local.length; ti++) {
+        if (String(local[ti].lang || '').toLowerCase().indexOf(target) === 0) return { hasApi: true, voice: local[ti] };
+      }
       for (var vi = 0; vi < local.length; vi++) {
         if (/^en\b/i.test(String(local[vi].lang || ''))) return { hasApi: true, voice: local[vi] };
       }
       return { hasApi: true, voice: local[0] };
     }
-    function spokenMathText(item, ph, rev) {
+    function spokenMathText(item, ph, rev, langIn) {
       if (!item || !item.fact) return '';
       var f = item.fact;
+      var lang = String(langIn || activeSpeechLang() || 'en').toLowerCase().split('-')[0] || 'en';
+      var mr = (win && win.AlloPacketMathRender) || (root && root.AlloPacketMathRender) || null;
       var opWord = f.op === 'add' ? ' plus ' : (f.op === 'sub' ? ' minus ' : (f.op === 'mul' ? ' times ' : ' divided by '));
-      var exprSpoken = String(f.a) + opWord + String(f.b);
-      if (ph === 'together' || (ph === 'ask' && !rev)) return 'What is ' + exprSpoken + '?';
-      return exprSpoken + ' equals ' + String(item.answer) + '. ' + String(item.cue || '');
+      var exprRaw = factExpr(f);
+      var exprSpoken = (mr && typeof mr.toSpokenMath === 'function')
+        ? mr.toSpokenMath(exprRaw, lang, bi)
+        : (String(f.a) + opWord + String(f.b));
+      if (ph === 'together' || (ph === 'ask' && !rev)) {
+        return lang === 'en' ? ('What is ' + exprSpoken + '?') : (exprSpoken + '?');
+      }
+      var eqSpoken = (mr && typeof mr.toSpokenMath === 'function')
+        ? mr.toSpokenMath(exprRaw + ' = ' + String(item.answer), lang, bi)
+        : (exprSpoken + ' equals ' + String(item.answer));
+      return eqSpoken + (lang === 'en' && item.cue ? ('. ' + String(item.cue)) : '.');
     }
     function speakCurrentCard() {
       if (!canSpeakLocal || !session || session.isDone()) return;
       var item = session.current();
-      var txt = spokenMathText(item, session.phase(), session.revealed());
+      var lang = activeSpeechLang();
+      var txt = spokenMathText(item, session.phase(), session.revealed(), lang);
       if (!txt) return;
-      var picked = pickLocalVoice();
+      var picked = pickLocalVoice(lang);
       if (picked.hasApi && !picked.voice) return;
       try {
         if (typeof win.speechSynthesis.cancel === 'function') win.speechSynthesis.cancel();
@@ -2656,7 +2674,11 @@
 
       var eq = $('mt-equation');
       eq.replaceChildren();
-      eq.appendChild(doc.createTextNode(item.expr + ' = '));
+      var eqPrefix = (CORE && typeof CORE.renderStudioMath === 'function')
+        ? CORE.renderStudioMath(doc, item.expr + ' = ', { lang: activeSpeechLang(), stationBilingual: bi })
+        : null;
+      if (eqPrefix) eq.appendChild(eqPrefix);
+      else eq.appendChild(doc.createTextNode(item.expr + ' = '));
       if (ph === 'together' || (ph === 'ask' && !rev)) {
         var cov = doc.createElement('span');
         cov.className = 'mt-answer-cover';
@@ -3189,6 +3211,174 @@
         renderLive();
       });
     }
+
+    function resolveCurrentFactsList(factsToUse) {
+      var list = Array.isArray(factsToUse) && factsToUse.length ? factsToUse : [];
+      if (!list.length) {
+        try { list = MP.parseFacts(String($('mt-facts').value || '').trim()).slice(0, MAX_TEACH_FACTS); } catch (_) { list = []; }
+        if ($('mt-include-turnarounds') && $('mt-include-turnarounds').checked && list.length) list = expandWithTurnarounds(list);
+        if ($('mt-include-inverses') && $('mt-include-inverses').checked && list.length) list = expandWithInverses(list);
+      }
+      return list;
+    }
+
+    function downloadVisualPractice(factsToUse, statusEl) {
+      var list = resolveCurrentFactsList(factsToUse);
+      if (!list.length) { if (statusEl) statusEl.textContent = 'Enter at least one math fact first.'; return; }
+      function runExport(vp) {
+        if (!vp || typeof vp.downloadPracticeHtml !== 'function') {
+          if (statusEl) statusEl.textContent = 'Offline visual practice builder is unavailable on this page.';
+          return;
+        }
+        var selFam = findFamilyById(famSelect ? famSelect.value : '');
+        var setTitle = selFam ? (selFam.title + ' — Visual Practice') : 'Math Facts Visual Practice';
+        var langCode = langSelect ? String(langSelect.value || '') : '';
+        var vpItems = list.map(function (f, i) {
+          var ans = factAnswer(f);
+          var expr = factExpr(f);
+          var svgStr = buildPrintableFactSvg(f);
+          var diagHints = [];
+          if (f.op === 'mul' && f.a > 0 && f.b > 0 && (f.a + f.b) !== ans) {
+            diagHints.push({ match: String(f.a + f.b), code: 'diag_add_not_mul', feedback: 'Multiply equal groups instead of adding the two numbers.' });
+          } else if (f.op === 'mul' && (f.a === 0 || f.b === 0) && (f.a + f.b) !== 0) {
+            diagHints.push({ match: String(f.a + f.b), code: 'diag_zero_rule', feedback: 'Zero groups or zero in each group makes a product of 0.' });
+          } else if (f.op === 'sub' && (f.a + f.b) !== ans) {
+            diagHints.push({ match: String(f.a + f.b), code: 'diag_wrong_operation', feedback: 'Check the minus sign and subtract rather than add.' });
+          }
+          return {
+            id: 'mt-vp-' + String(i + 1).padStart(2, '0'),
+            prompt: expr + ' = ?',
+            word: expr,
+            target: String(ans),
+            acceptedAnswers: [String(ans)],
+            answerKind: 'number',
+            svgPrompt: svgStr,
+            svgHint: svgStr,
+            hintText: strategyHint(f),
+            solutionText: expr + ' = ' + ans + ' (' + strategyCue(f) + ')',
+            tag: (classifyFactStrategy(f) && classifyFactStrategy(f).label) || 'Math Fact',
+            diagHints: diagHints
+          };
+        });
+        var res = vp.downloadPracticeHtml(doc, win, {
+          prefix: 'mt',
+          fileName: 'Packets-mt-visual-practice-' + todayIso() + '.html',
+          studioTitle: 'Math Facts Step by Step',
+          title: setTitle,
+          learners: parseLearnerCodes($('mt-learner') ? $('mt-learner').value : ''),
+          homeLang: langCode,
+          stationBilingual: bi,
+          items: vpItems
+        });
+        if (statusEl) statusEl.textContent = res && res.ok ? ('Downloaded ' + res.fileName + ' (offline interactive visual math practice).') : 'Download unavailable in this browser.';
+      }
+      var vpApi = (win && win.AlloPacketMathVisualPractice) || (root && root.AlloPacketMathVisualPractice) || null;
+      if (vpApi) { runExport(vpApi); return; }
+      if (CORE && typeof CORE.loadStudioScript === 'function') {
+        CORE.loadStudioScript(doc, win, 'packets_math_visual_practice.js').then(function () {
+          runExport((win && win.AlloPacketMathVisualPractice) || (root && root.AlloPacketMathVisualPractice) || null);
+        });
+      }
+    }
+    if ($('mt-visual-practice')) $('mt-visual-practice').addEventListener('click', function () { downloadVisualPractice(null, $('mt-setup-status')); });
+    if ($('mt-done-visual-practice')) $('mt-done-visual-practice').addEventListener('click', function () {
+      var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
+        ? lastSummary.needFirmUp.map(function (o) { return o.fact; }).filter(Boolean) : null;
+      downloadVisualPractice(missed || (lastSummary && lastSummary.taughtFacts), $('mt-done-status'));
+    });
+
+    function downloadExitCheck(factsToUse, statusEl) {
+      var list = resolveCurrentFactsList(factsToUse);
+      if (!list.length) { if (statusEl) statusEl.textContent = 'Enter at least one math fact first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioQuickCheck !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline Exit Check builder is unavailable on this page.';
+        return;
+      }
+      var selFam = findFamilyById(famSelect ? famSelect.value : '');
+      var setTitle = selFam ? (selFam.title + ' — Exit Check') : 'Math Facts — Exit Check';
+      var langCode = langSelect ? String(langSelect.value || '') : '';
+      return CORE.downloadStudioQuickCheck({
+        doc: doc,
+        win: win,
+        prefix: 'mt',
+        studioTitle: 'Math Facts Step by Step',
+        title: setTitle,
+        learners: parseLearnerCodes($('mt-learner') ? $('mt-learner').value : ''),
+        homeLang: langCode,
+        stationBilingual: bi,
+        items: list.map(function (f, i) {
+          var ans = factAnswer(f);
+          var expr = factExpr(f);
+          return {
+            id: 'mt-chk-' + String(i + 1).padStart(2, '0'),
+            prompt: expr + ' = ?',
+            word: expr,
+            target: String(ans),
+            acceptedAnswers: [String(ans)],
+            answerKind: 'number',
+            svgPrompt: buildPrintableFactSvg(f),
+            tag: (classifyFactStrategy(f) && classifyFactStrategy(f).label) || 'Math Fact'
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('mt-exit-check')) $('mt-exit-check').addEventListener('click', function () { downloadExitCheck(null, $('mt-setup-status')); });
+    if ($('mt-done-exit-check')) $('mt-done-exit-check').addEventListener('click', function () {
+      var ordered = [];
+      var seen = Object.create(null);
+      var addFact = function (f) {
+        if (!f) return;
+        var k = factExpr(f);
+        if (seen[k]) return;
+        seen[k] = true;
+        ordered.push(f);
+      };
+      if (lastSummary && Array.isArray(lastSummary.needFirmUp)) lastSummary.needFirmUp.forEach(function (o) { addFact(o && o.fact); });
+      if (lastSummary && Array.isArray(lastSummary.taughtFacts)) lastSummary.taughtFacts.forEach(addFact);
+      downloadExitCheck(ordered.length ? ordered : null, $('mt-done-status'));
+    });
+
+    function downloadDocxWorksheet(factsToUse, statusEl) {
+      var list = resolveCurrentFactsList(factsToUse);
+      if (!list.length) { if (statusEl) statusEl.textContent = 'Enter at least one math fact first.'; return; }
+      var selFam = findFamilyById(famSelect ? famSelect.value : '');
+      var setTitle = selFam ? ('Math Facts Strategy Worksheet — ' + selFam.title) : 'Math Facts Strategy Worksheet';
+      var first = list[0];
+      CORE.downloadStudioVisualDocx({
+        doc: doc,
+        win: win,
+        studioKey: 'mt',
+        studioLabel: 'Math Facts Step by Step',
+        title: setTitle,
+        learners: parseLearnerCodes($('mt-learner') ? $('mt-learner').value : ''),
+        homeLang: langSelect ? String(langSelect.value || '') : '',
+        stationBilingual: bi,
+        workspaceType: 'box',
+        directions: 'Use the visual model and strategy cue to solve each fact, then check your work.',
+        strategyCue: strategyCue(first),
+        workedExamples: [{
+          label: 'Strategy Model',
+          prompt: factExpr(first) + ' = ' + factAnswer(first),
+          steps: [strategyCue(first)],
+          svg: buildPrintableFactSvg(first)
+        }],
+        items: list.map(function (f) {
+          return {
+            prompt: factExpr(f) + ' = ?',
+            expression: factExpr(f),
+            answer: String(factAnswer(f)),
+            note: strategyCue(f),
+            svg: buildPrintableFactSvg(f)
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('mt-docx')) $('mt-docx').addEventListener('click', function () { downloadDocxWorksheet(null, $('mt-setup-status')); });
+    if ($('mt-done-docx')) $('mt-done-docx').addEventListener('click', function () {
+      downloadDocxWorksheet(lastSummary && lastSummary.taughtFacts, $('mt-done-status'));
+    });
 
     function downloadDeskScript(factsToPrint, statusEl) {
       var list = factsToPrint;
@@ -3990,6 +4180,7 @@
     misconceptionFixHint: misconceptionFixHint,
     buildFactTriangleSvg: buildFactTriangleSvg,
     buildNumberLineJumpSvg: buildNumberLineJumpSvg,
+    buildPrintableFactSvg: buildPrintableFactSvg,
     buildFactTriangleCardsHtml: buildFactTriangleCardsHtml,
     buildMathTeachScriptHtml: buildMathTeachScriptHtml,
     buildFamilyTakeHomeHtml: buildFamilyTakeHomeHtml,

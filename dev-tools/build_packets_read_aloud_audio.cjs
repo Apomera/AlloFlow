@@ -32,7 +32,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
-const { execFileSync } = require('node:child_process');
+const { execFile, execFileSync } = require('node:child_process');
+const { promisify } = require('node:util');
+const execFileAsync = promisify(execFile);
 const ROOT = path.resolve(__dirname, '..');
 const MIRRORS = ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
 const VOICE = 'af_heart';
@@ -476,22 +478,37 @@ function measureWavMs(wavBuf) {
   return 1200;
 }
 
-function encodeVertexWavToMp3(wavBuf, tmpDir, tag) {
+async function encodeVertexWavToMp3(wavBuf, tmpDir, tag, opts) {
   const wavPath = path.join(tmpDir, tag + '.wav');
   const mp3Path = path.join(tmpDir, tag + '.mp3');
-  fs.writeFileSync(wavPath, wavBuf);
-  try {
-    execFileSync('ffmpeg', [
+  const trimSilence = !!(opts && opts.trimSilence);
+  const kbps = Number(opts && opts.kbps) || KBPS;
+  const runEncode = async (af) => {
+    await execFileAsync('ffmpeg', [
       '-y', '-loglevel', 'error',
       '-i', wavPath,
-      '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11',
+      '-af', af,
       '-ar', String(RATE),
       '-ac', '1',
       '-c:a', 'libmp3lame',
-      '-b:a', String(KBPS) + 'k',
+      '-b:a', String(kbps) + 'k',
       mp3Path,
-    ], { stdio: 'pipe' });
-    return { mp3: fs.readFileSync(mp3Path), ms: measureWavMs(wavBuf) };
+    ]);
+    return fs.readFileSync(mp3Path);
+  };
+  fs.writeFileSync(wavPath, wavBuf);
+  try {
+    const trimAf = 'silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.06:start_threshold=-45dB,areverse,apad=pad_dur=0.04,loudnorm=I=-16:TP=-1.5:LRA=11';
+    let mp3 = await runEncode(trimSilence ? trimAf : 'loudnorm=I=-16:TP=-1.5:LRA=11');
+    let usedTrim = trimSilence;
+    if (trimSilence && mp3.length < 600) {
+      mp3 = await runEncode('loudnorm=I=-16:TP=-1.5:LRA=11');
+      usedTrim = false;
+    }
+    const ms = usedTrim
+      ? Math.max(200, Math.round((mp3.length * 8) / kbps))
+      : measureWavMs(wavBuf);
+    return { mp3, ms };
   } finally {
     try { fs.unlinkSync(wavPath); } catch (_) {}
     try { fs.unlinkSync(mp3Path); } catch (_) {}
@@ -504,12 +521,26 @@ async function recordVertex(todo, opts) {
   const voice = String(o.voice || VERTEX_VOICE).trim();
   const concurrency = Math.max(1, Math.min(6, Math.floor(Number(o.concurrency) || 3)));
   const stateDir = String(o.cacheDir || DEFAULT_TTS_CACHE_DIR);
+  const trimSilence = !!o.trimSilence;
+  const kbps = Number(o.kbps) || KBPS;
   const pipeline = require(resolveVertexPipelinePath());
   if (!pipeline || typeof pipeline.ensureSentenceClip !== 'function') {
     throw new Error('run_gemini_tts_pipeline.cjs did not export ensureSentenceClip.');
   }
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alloflow-ra-vtts-'));
   const clips = {};
+  // Deduplicate synthesis & MP3 encoding by normalized spoken text so identical spoken strings share bytes.
+  const bySpoken = new Map();
+  const uniqueTodo = [];
+  todo.forEach((t) => {
+    const sp = String(t.spoken || t.key || '').trim();
+    if (!bySpoken.has(sp)) {
+      bySpoken.set(sp, [t]);
+      uniqueTodo.push({ spoken: sp, maker: t.maker, key: t.key });
+    } else {
+      bySpoken.get(sp).push(t);
+    }
+  });
   let cursor = 0;
   let done = 0;
   let cacheHits = 0;
@@ -532,7 +563,7 @@ async function recordVertex(todo, opts) {
       } catch (err) {
         lastErr = err;
         const msg = String((err && err.message) || err || '');
-        const retryable = /terminated|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket|fetch failed|429|500|502|503|504|aborted/i.test(msg);
+        const retryable = /terminated|ECONNRESET|ETIMEDOUT|EAI_AGAIN|timed\s*out|timeout|RESOURCE_EXHAUSTED|socket|fetch failed|429|500|502|503|504|aborted/i.test(msg);
         if (!retryable || attempt >= 5) throw err;
         const waitMs = Math.min(30000, Math.round(1500 * Math.pow(2, attempt - 1) + Math.random() * 800));
         console.warn('  [' + tag + '] transient error (attempt ' + attempt + '/5): ' + msg + ' — retrying in ' + waitMs + 'ms');
@@ -542,31 +573,39 @@ async function recordVertex(todo, opts) {
     throw lastErr;
   }
 
+  const keepAlive = setInterval(() => {}, 15000);
   try {
     console.log('Vertex AI Gemini TTS Read-Aloud Recording (Public non-FERPA curriculum prompts only)');
-    console.log('Model: ' + model + ' | Voice: ' + voice + ' | Concurrency: ' + concurrency + ' | Pieces: ' + todo.length);
-    async function worker() {
-      while (cursor < todo.length) {
+    console.log('Model: ' + model + ' | Voice: ' + voice + ' | Concurrency: ' + concurrency + ' | Pieces: ' + todo.length + ' (unique spoken: ' + uniqueTodo.length + ')');
+    async function worker(wId) {
+      while (cursor < uniqueTodo.length) {
         const idx = cursor++;
-        const t = todo[idx];
-        const tag = t.maker + '_' + idx;
-        const res = await synthRetry(t.spoken, tag);
-        if (res.cached) cacheHits++;
-        const enc = encodeVertexWavToMp3(res.buf, tmpDir, tag + '_' + Date.now());
-        const uri = 'data:audio/mpeg;base64,' + enc.mp3.toString('base64');
-        if (!isUri(uri)) throw new Error('No MP3 for ' + t.key);
-        clips[t.maker + '|' + t.key] = { uri, ms: enc.ms };
-        done++;
-        if (done === 1 || done % 20 === 0 || done === todo.length) {
-          console.log('  [' + done + '/' + todo.length + '] ' + t.maker + ' (' + Math.round(enc.mp3.length / 1024) + ' KB, cache hits: ' + cacheHits + ')');
+        const u = uniqueTodo[idx];
+        const tag = u.maker + '_' + idx;
+        try {
+          const res = await synthRetry(u.spoken, tag);
+          if (res.cached) cacheHits++;
+          const enc = await encodeVertexWavToMp3(res.buf, tmpDir, tag + '_' + Date.now(), { trimSilence, kbps });
+          const uri = 'data:audio/mpeg;base64,' + enc.mp3.toString('base64');
+          if (!isUri(uri)) throw new Error('No MP3 for ' + u.key);
+          const rec = { uri, ms: enc.ms };
+          bySpoken.get(u.spoken).forEach((t) => { clips[t.maker + '|' + t.key] = rec; });
+          done++;
+          if (done === 1 || done % 20 === 0 || done === uniqueTodo.length) {
+            console.log('  [' + done + '/' + uniqueTodo.length + '] ' + u.maker + ' (' + Math.round(enc.mp3.length / 1024) + ' KB, ' + (enc.ms / 1000).toFixed(2) + 's, cache hits: ' + cacheHits + ')');
+          }
+        } catch (err) {
+          console.error('  [worker ' + wId + ' failed on #' + idx + ' "' + u.key.slice(0, 60) + '"]: ' + String(err && err.stack || err));
+          throw err;
         }
       }
     }
     const workers = [];
-    for (let w = 0; w < Math.min(concurrency, Math.max(1, todo.length)); w++) workers.push(worker());
+    for (let w = 0; w < Math.min(concurrency, Math.max(1, uniqueTodo.length)); w++) workers.push(worker(w + 1));
     await Promise.all(workers);
     return clips;
   } finally {
+    clearInterval(keepAlive);
     try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
   }
 }
@@ -591,7 +630,7 @@ function write(id, entries, target, voiceLabel) {
   const name = MAKERS[id].file;
   const body = '// Generated by dev-tools/build_packets_read_aloud_audio.cjs. Do not edit.\n'
     + '// Recordings of the fixed text Read aloud says in the ' + id.replace(/_/g, ' ') + ' starter files: a machine voice\n'
-    + '// (Kokoro-82M), made ahead of time, keyed by the words on screen. No person has listened to each one. A file made\n'
+    + '// (' + vDesc.replace(/, a machine voice$/, '') + '), made ahead of time, keyed by the words on screen. No person has listened to each one. A file made\n'
     + '// on the maker page carries the recordings of its own words (pickReadAloudClips in the loader); nothing is recorded\n'
     + '// or downloaded when a file is made or opened.\n'
     + '(function (root) {\n  var data = ' + JSON.stringify(data, null, 1).replace(/\n/g, '\n  ') + ';\n'
@@ -609,7 +648,293 @@ function write(id, entries, target, voiceLabel) {
   return { written, kb: Math.round(Buffer.byteLength(body) / 1024) };
 }
 
+// 2026-12-25 (Wave 4): Offline spoken-math clip manifests for Visual Math Lessons (packets_read_aloud_math_routines.js)
+// and Secondary Math / Math Placement (packets_read_aloud_math_secondary.js), using AlloPacketMathRender.toSpokenMath().
+// Zero external/paid TTS network calls: ships exact schema parity with packets_read_aloud_manipulatives.js so
+// pickReadAloudClips + localService===true Web Speech fallback work cleanly now and drop-in MP3 clips can be added later.
+const MATH_MANIFEST_FILES = {
+  math_routines: 'packets_read_aloud_math_routines.js',
+  math_secondary: 'packets_read_aloud_math_secondary.js',
+};
+function loadMathRender() {
+  const p = path.join(ROOT, 'packets_math_render.js');
+  if (!fs.existsSync(p)) return null;
+  try { return require(p); } catch (_) { return null; }
+}
+function mathSpokenFor(key, mathRender) {
+  const pre = String(key == null ? '' : key).replace(/\s+\u00B7\s+/g, ', ');
+  if (mathRender && typeof mathRender.toSpokenMath === 'function') {
+    return mathRender.toSpokenMath(pre, 'en');
+  }
+  return spokenFor(pre);
+}
+function planMathManifests() {
+  const mathRender = loadMathRender();
+  const out = {};
+
+  // 1. Visual Math Lessons (20 routines in packets_math_routines.js)
+  const routinesPath = path.join(ROOT, 'packets_math_routines.js');
+  if (fs.existsSync(routinesPath)) {
+    const mr = require(routinesPath);
+    const map = new Map();
+    const add = (raw, mode) => {
+      if (typeof raw !== 'string') return;
+      const k = clipKey(raw);
+      if (!k) return;
+      const prev = map.get(k);
+      if (!prev) map.set(k, mode || 'pc');
+      else if (prev !== mode && prev !== 'pc') map.set(k, 'pc');
+    };
+    const walkItem = (it, mode) => {
+      if (!it || typeof it !== 'object') return;
+      add(it.prompt, mode);
+      add(it.finish, mode);
+      add(it.hint, 'p');
+      add(it.question, mode);
+      if (Array.isArray(it.work)) it.work.forEach((w) => { if (w && typeof w === 'object') add(w.question, 'p'); });
+      if (it.step && typeof it.step === 'object') add(it.step.question, 'p');
+    };
+    (mr.routines || []).forEach((r) => {
+      if (!r || typeof r !== 'object') return;
+      add(r.title, 'pc');
+      add(r.goal, 'p');
+      if (r.explain && typeof r.explain === 'object') add(r.explain.question, 'p');
+      if (r.warmup && typeof r.warmup === 'object') add(r.warmup.prompt, 'p');
+      if (r.completion && typeof r.completion === 'object') {
+        add(r.completion.prompt, 'p');
+        add(r.completion.blankPrompt, 'p');
+        add(r.completion.hint, 'p');
+      }
+      if (r.practice && typeof r.practice === 'object') {
+        add(r.practice.ask, 'p');
+        (r.practice.items || []).forEach((it) => walkItem(it, 'p'));
+      }
+      if (r.compare && typeof r.compare === 'object') {
+        add(r.compare.ask, 'p');
+        (r.compare.items || []).forEach((it) => walkItem(it, 'p'));
+      }
+      if (r.reason && typeof r.reason === 'object') {
+        add(r.reason.ask, 'p');
+        walkItem(r.reason.item, 'p');
+      }
+      (r.rounds || []).forEach((it) => walkItem(it, 'p'));
+      (r.items || []).forEach((it) => walkItem(it, 'pc'));
+      (r.review || []).forEach((it) => walkItem(it, 'pc'));
+      (r.extra || []).forEach((it) => walkItem(it, 'p'));
+    });
+    out.math_routines = [...map.keys()].sort().map((k) => ({ key: k, modes: map.get(k), spoken: mathSpokenFor(k, mathRender) }));
+  }
+
+  // 2. Grades 6-12 Secondary Math + 3-Strand Math Placement
+  const mapSec = new Map();
+  const addSec = (raw, mode) => {
+    if (typeof raw !== 'string') return;
+    const k = clipKey(raw);
+    if (!k) return;
+    const prev = mapSec.get(k);
+    if (!prev) mapSec.set(k, mode || 'pc');
+    else if (prev !== mode && prev !== 'pc') mapSec.set(k, 'pc');
+  };
+  const secPath = path.join(ROOT, 'packet_math_secondary_builder.js');
+  if (fs.existsSync(secPath)) {
+    const sec = require(secPath);
+    if (typeof sec.allBuiltInPrompts === 'function') {
+      sec.allBuiltInPrompts().forEach((p) => addSec(p, 'pc'));
+    }
+    (sec.UNITS || []).forEach((u) => {
+      if (!u || typeof u !== 'object') return;
+      addSec(u.title, 'pc');
+      addSec(u.focus, 'p');
+      if (u.workedModel && typeof u.workedModel === 'object') {
+        addSec(u.workedModel.heading, 'p');
+        addSec(u.workedModel.problem, 'p');
+        addSec(u.workedModel.tip, 'p');
+      }
+      if (u.microCheck && u.microCheck.prompt) addSec(u.microCheck.prompt, 'p');
+      (u.items || []).forEach((it) => {
+        if (!it || typeof it !== 'object') return;
+        addSec(it.prompt, 'pc');
+        addSec(it.hint, 'p');
+        if (Array.isArray(it.steps)) it.steps.forEach((st) => { if (st && st.prompt) addSec(st.prompt, 'p'); });
+      });
+    });
+  }
+  const plcPath = path.join(ROOT, 'packet_math_placement_builder.js');
+  if (fs.existsSync(plcPath)) {
+    const plc = require(plcPath);
+    (plc.PLACEMENT_ITEMS || []).forEach((it) => { if (it && it.prompt) addSec(it.prompt, 'c'); });
+    const practiceMods = Array.isArray(plc.PRACTICE_MODULES)
+      ? plc.PRACTICE_MODULES
+      : (plc.PRACTICE_MODULES && typeof plc.PRACTICE_MODULES === 'object' ? Object.values(plc.PRACTICE_MODULES) : []);
+    practiceMods.forEach((mod) => {
+      if (!mod || typeof mod !== 'object') return;
+      addSec(mod.title, 'p');
+      addSec(mod.subtitle || mod.focus, 'p');
+      (mod.items || []).forEach((it) => {
+        if (!it || typeof it !== 'object') return;
+        addSec(it.prompt, 'p');
+        addSec(it.hint, 'p');
+      });
+    });
+  }
+  if (mapSec.size) {
+    out.math_secondary = [...mapSec.keys()].sort().map((k) => ({ key: k, modes: mapSec.get(k), spoken: mathSpokenFor(k, mathRender) }));
+  }
+  return out;
+}
+function readMathManifest(id) {
+  const file = path.join(ROOT, MATH_MANIFEST_FILES[id]);
+  if (!fs.existsSync(file)) return null;
+  const g = {};
+  new Function('window', 'module', fs.readFileSync(file, 'utf8')).call(g, g, undefined);
+  return (g.AlloPacketReadAloudClips && g.AlloPacketReadAloudClips[id]) || null;
+}
+function writeMathManifest(id, entries, target, opts) {
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const existing = o.replaceAll ? null : readMathManifest(id);
+  const extraClips = o.clips && typeof o.clips === 'object' ? o.clips : null;
+  const day = new Date();
+  const made = day.getFullYear() + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
+  const data = {
+    voice: '',
+    made: made,
+    humanReviewed: false,
+    kbps: Number(o.kbps) || KBPS,
+    loudnessRms: Math.round((target || soundCheckLoudness()) * 1e5) / 1e5,
+    gaps: GAP_NOTE,
+    glue: ['Choice', 'of', 'Step', 'Solve', 'Check'],
+    modes: {},
+    spoken: {},
+    ms: {},
+    clips: {},
+  };
+  entries.forEach((e) => {
+    data.modes[e.key] = e.modes;
+    if (e.spoken !== e.key) data.spoken[e.key] = e.spoken;
+    const supplied = extraClips && extraClips[e.key];
+    if (supplied && isUri(supplied.uri) && supplied.ms > 0) {
+      data.ms[e.key] = Math.round(supplied.ms);
+      data.clips[e.key] = supplied.uri;
+    } else if (existing && existing.clips && isUri(existing.clips[e.key]) && existing.ms && existing.ms[e.key] > 0 && (existing.spoken[e.key] || e.key) === e.spoken) {
+      data.ms[e.key] = existing.ms[e.key];
+      data.clips[e.key] = existing.clips[e.key];
+    }
+  });
+  const clipCount = Object.keys(data.clips).length;
+  const vDesc = o.voiceLabel && clipCount > 0
+    ? o.voiceLabel
+    : (clipCount > 0 && existing && existing.voice
+      ? existing.voice
+      : 'On-device local voice fallback (localService === true); pre-recorded MP3 clips pending authorized build-time recording');
+  data.voice = vDesc;
+  const name = MATH_MANIFEST_FILES[id];
+  const body = '// Generated by dev-tools/build_packets_read_aloud_audio.cjs (--write-math-manifests). Do not edit.\n'
+    + '// Offline spoken-math Read Aloud ' + (clipCount > 0 ? 'recordings' : 'manifest') + ' for ' + id.replace(/_/g, ' ') + ', keyed by exact on-screen prompts\n'
+    + '// (readAloudClipKey) with semantic transcripts normalized by AlloPacketMathRender.toSpokenMath().\n'
+    + '// Voice: ' + vDesc + '. No person has listened to each one.\n'
+    + '// Zero network or runtime AI calls: plays embedded MP3 clips when recorded, or falls back cleanly to\n'
+    + '// on-device localService === true Web Speech.\n'
+    + '(function (root) {\n  var data = ' + JSON.stringify(data, null, 1).replace(/\n/g, '\n  ') + ';\n'
+    + '  root.AlloPacketReadAloudClips = root.AlloPacketReadAloudClips || {};\n  root.AlloPacketReadAloudClips.' + id + ' = data;\n'
+    + '  if (typeof module !== \'undefined\' && module && module.exports) module.exports = data;\n'
+    + '})(typeof window !== \'undefined\' ? window : globalThis);\n';
+  fs.writeFileSync(path.join(ROOT, name), body);
+  const written = [name];
+  for (const m of MIRRORS) {
+    const dir = path.join(ROOT, m);
+    if (!fs.existsSync(dir)) continue;
+    fs.writeFileSync(path.join(dir, name), body);
+    written.push(m + '/' + name);
+  }
+  return { file: name, written, kb: Math.round(Buffer.byteLength(body) / 1024), count: entries.length, spokenCount: Object.keys(data.spoken).length, clipCount };
+}
+
 if (require.main === module) (async () => {
+  if (process.argv.includes('--write-math-manifests')) {
+    const manifests = planMathManifests();
+    const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+    const onlyIds = onlyArg ? onlyArg.slice('--only='.length).split(',').map((s) => s.trim()).filter(Boolean) : null;
+    const targetIds = Object.keys(manifests).filter((id) => !onlyIds || onlyIds.includes(id));
+    if (!targetIds.length) throw new Error('No matching math manifest ids for --only=' + (onlyArg || ''));
+    const manipStore = readStore('manipulatives');
+    const target = (manipStore && manipStore.loudnessRms > 0) ? manipStore.loudnessRms : soundCheckLoudness();
+    const useVertex = process.argv.includes('--record-vertex');
+    const all = process.argv.includes('--all');
+    const concArg = process.argv.find((a) => a.startsWith('--concurrency='));
+    const voiceArg = process.argv.find((a) => a.startsWith('--voice='));
+    const kbpsArg = process.argv.find((a) => a.startsWith('--kbps='));
+    const vVoice = voiceArg ? voiceArg.slice('--voice='.length).trim() : VERTEX_VOICE;
+    const reqKbps = kbpsArg ? Math.max(16, Math.min(64, Math.floor(Number(kbpsArg.slice('--kbps='.length)) || KBPS))) : KBPS;
+    const voiceLabel = useVertex ? ('Vertex AI ' + VERTEX_MODEL + ' (voice ' + vVoice + '), a machine voice') : undefined;
+
+    for (const id of targetIds) {
+      const entries = manifests[id];
+      const existing = all ? null : readMathManifest(id);
+      const isAlreadyVertex = !!(existing && typeof existing.voice === 'string' && existing.voice.includes(VERTEX_MODEL) && existing.voice.includes(vVoice) && Number(existing.kbps) === reqKbps);
+      const kept = {};
+      const todo = [];
+      if (useVertex) {
+        entries.forEach((e) => {
+          const canKeep = existing && existing.clips && isUri(existing.clips[e.key])
+            && existing.ms && existing.ms[e.key] > 0
+            && (existing.spoken[e.key] || e.key) === e.spoken
+            && isAlreadyVertex;
+          if (canKeep) kept[e.key] = { uri: existing.clips[e.key], ms: existing.ms[e.key] };
+          else todo.push({ maker: id, key: e.key, spoken: e.spoken });
+        });
+        console.log('[' + id + '] Recording ' + todo.length + ' piece(s); keeping ' + Object.keys(kept).length + '. Loudness ' + target + ' RMS, ' + reqKbps + ' kbps.');
+        const made = todo.length
+          ? await recordVertex(todo, { concurrency: concArg ? Number(concArg.slice('--concurrency='.length)) : 3, voice: vVoice, trimSilence: true, kbps: reqKbps })
+          : {};
+        const merged = {};
+        entries.forEach((e) => {
+          const rec = kept[e.key] || made[id + '|' + e.key];
+          if (!rec || !isUri(rec.uri)) throw new Error(id + ': missing recorded clip for "' + e.key + '"');
+          merged[e.key] = rec;
+        });
+        const res = writeMathManifest(id, entries, target, { clips: merged, voiceLabel, replaceAll: all, kbps: reqKbps });
+        console.log('Wrote ' + res.written.join(', ') + ' (' + res.kb + ' KB / ' + (res.kb / 1024).toFixed(2) + ' MB, ' + res.count + ' prompts, ' + res.spokenCount + ' normalized spoken transcripts, ' + res.clipCount + '/' + res.count + ' recorded clips).');
+      } else {
+        const res = writeMathManifest(id, entries, target);
+        console.log('Wrote ' + res.written.join(', ') + ' (' + res.kb + ' KB, ' + res.count + ' prompts, ' + res.spokenCount + ' normalized spoken transcripts, ' + res.clipCount + ' recorded clips).');
+      }
+    }
+    return;
+  }
+  if (process.argv.includes('--check-math-manifests')) {
+    const manifests = planMathManifests();
+    const requireClips = process.argv.includes('--require-clips');
+    let bad = 0;
+    const summary = [];
+    Object.keys(manifests).forEach((id) => {
+      const have = readMathManifest(id);
+      const want = manifests[id];
+      if (!have) { console.error('No ' + MATH_MANIFEST_FILES[id] + ' yet.'); bad++; return; }
+      const clipKeys = Object.keys(have.clips || {});
+      const expectClips = requireClips || clipKeys.length > 0;
+      want.forEach((e) => {
+        if (have.modes[e.key] !== e.modes) { console.error(id + ': mode mismatch for "' + e.key + '"'); bad++; }
+        if ((have.spoken[e.key] || e.key) !== e.spoken) { console.error(id + ': spoken mismatch for "' + e.key + '"'); bad++; }
+        if (expectClips && (!isUri(have.clips[e.key]) || !(have.ms && have.ms[e.key] > 0))) {
+          console.error(id + ': missing or invalid clip for "' + e.key + '"'); bad++;
+        }
+      });
+      Object.keys(have.modes || {}).filter((k) => !want.some((e) => e.key === k)).forEach((k) => { console.error(id + ': extra key "' + k + '"'); bad++; });
+      clipKeys.filter((k) => !want.some((e) => e.key === k)).forEach((k) => { console.error(id + ': extra clip "' + k + '"'); bad++; });
+      const rootTxt = fs.readFileSync(path.join(ROOT, MATH_MANIFEST_FILES[id]), 'utf8');
+      MIRRORS.forEach((m) => {
+        const p = path.join(ROOT, m, MATH_MANIFEST_FILES[id]);
+        if (fs.existsSync(path.join(ROOT, m)) && (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== rootTxt)) {
+          console.error('Stale copy: ' + m + '/' + MATH_MANIFEST_FILES[id]);
+          bad++;
+        }
+      });
+      summary.push(want.length + ' ' + id.replace(/_/g, ' ') + ' (' + clipKeys.length + '/' + want.length + ' clips)');
+    });
+    if (bad) { process.exitCode = 1; return; }
+    console.log('math read-aloud manifests are current (' + summary.join(', ') + ')');
+    return;
+  }
   const planned = await plan();
   if (process.argv.includes('--plan')) {
     Object.keys(planned).forEach((id) => {
@@ -671,4 +996,4 @@ if (require.main === module) (async () => {
   });
 })().catch((e) => { console.error(String(e && e.stack || e)); process.exitCode = 1; });
 
-module.exports = { spokenFor, plan, screensOf, MAKERS };
+module.exports = { spokenFor, plan, screensOf, MAKERS, MATH_MANIFEST_FILES, planMathManifests, writeMathManifest };

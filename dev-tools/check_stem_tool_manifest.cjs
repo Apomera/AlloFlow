@@ -152,19 +152,13 @@ function readRegistrations(dir) {
  *   Submit button still needs the PLUGIN_SUBMISSIONS KV binding on the catalog
  *   worker — that is a server-side gap, not a reachability one.)
  *
- *   timelineStudio — 17 KB, actively maintained (last touched by the 90-tool
- *                    label pass 61fb91781), "rehomed to Learning Hub" per
- *                    check_stem_tile_catalog's own allowlist. But it is in NO
- *                    manifest, NOT in build.js, and referenced by no module, so
- *                    no Learning Hub route can reach it either. Never appeared
- *                    in the manifest in the last 12 commits to AlloFlowANTI.txt.
+ *   (timelineStudio was here until it got a manifest entry, build.js entry,
+ *   loader alias, and catalog tile. It is now live and guarded by this gate.)
  *
  * Removing an entry here should mean the tool went live (add it to the manifest
  * AND build.js) or was retired (drop its deep link and tile too).
  */
-const knownUnreachable = new Map([
-  ['timelineStudio', 'in no manifest and not in build.js; deep link resolves but cannot load']
-]);
+const knownUnreachable = new Map();
 
 function analyse(antiSrc, catalogSrc) {
   const manifest = readManifest(antiSrc);

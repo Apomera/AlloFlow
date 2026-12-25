@@ -108,6 +108,28 @@ const MathEvidence=(()=>{
    return {...validate(r,4),date:r.date};
   });
  }
+ function parseResp(raw){
+  if(typeof raw==='number')return Number.isFinite(raw)?{k:'num',v:raw}:null;
+  const s=String(raw??'').trim().replace(/,/g,'').replace(/−/g,'-');
+  if(!s||s.length>20)return null;
+  if(/^[<=>]$/.test(s))return {k:'rel',v:s};
+  const rem=s.match(/^(-?\d+)\s*[rR]\s*(\d+)$/);
+  if(rem)return {k:'rem',q:Number(rem[1]),r:Number(rem[2])};
+  const mix=s.match(/^(-?\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if(mix){const d=Number(mix[3]);if(!d)return null;const w=Number(mix[1]);return {k:'num',v:w+(w<0?-1:1)*(Number(mix[2])/d)}}
+  const frac=s.match(/^(-?\d+)\s*\/\s*(\d+)$/);
+  if(frac){const d=Number(frac[2]);if(!d)return null;return {k:'num',v:Number(frac[1])/d}}
+  if(/^-?(?:\d+\.?\d*|\.\d+)$/.test(s))return {k:'num',v:Number(s)};
+  return null;
+ }
+ function answersEqual(given,expected){
+  if(typeof expected==='number'&&typeof given==='number')return given===expected;
+  const g=parseResp(given),e=parseResp(expected);
+  if(!g||!e||g.k!==e.k)return false;
+  if(g.k==='rel')return g.v===e.v;
+  if(g.k==='rem')return g.q===e.q&&g.r===e.r;
+  return Math.abs(g.v-e.v)<1e-9;
+ }
  function decodeAttempt(l,raw){
   requireValue(Array.isArray(raw)&&raw.length===6);
   const [form,kind,date,sid,answers,mask]=raw;
@@ -116,11 +138,20 @@ const MathEvidence=(()=>{
   requireValue(typeof sid==='string'&&(kind==='paper'?sid==='':/^[0-9a-f]{64}$/.test(sid)));
   requireValue(Number.isInteger(mask)&&mask>=0&&mask<=31&&(!mask||kind==='paper'));
   requireValue(Array.isArray(answers)&&answers.length===5);
+  const allowSigned=Boolean(l.nonWhole||l.items.some(it=>typeof it.n==='number'&&it.n<0));
+  const allowText=Boolean(l.nonWhole||l.items.some(it=>typeof it.n==='string'));
   const rows=answers.map((number,i)=>{
-   requireValue(number===null||(Number.isSafeInteger(number)&&number>=0&&number<=99999999));
+   const expected=l.items[i+(form==='review'?5:0)].n;
+   if(number!==null){
+    if(typeof number==='string'){
+     requireValue(allowText&&number.trim().length>0&&number.length<=20&&parseResp(number)!==null);
+    }else{
+     requireValue(Number.isSafeInteger(number)&&number<=99999999&&(allowSigned?number>=-99999999:number>=0));
+    }
+   }
    const helped=Boolean(mask&(1<<i));
    requireValue(!helped||number!==null);
-   const correct=number===l.items[i+(form==='review'?5:0)].n;
+   const correct=number!==null&&answersEqual(number,expected);
    return {number,blank:number===null,correct,helped};
   });
   const skips=rows.filter(x=>x.blank).length;
@@ -272,6 +303,127 @@ const MathEvidence=(()=>{
   if(stories)profile.stories=readStories(record.stories);
   return {current,progress,profile};
  }
- return {day,validDay,plusDays,defaultReadyTarget,cleanReadyTarget,fresh,started,hasEvidence,changeSeries,series,lessonFor,patterns,startRound,advance,decodeAttempt,add,remove,canConfirm,plan,serialize,restore};
+ const RESULT_COLUMNS=['format','session_id','packet_id','packet_version','form','mode','learner','started_local','finished_local','duration_s',
+  'item_n','item_id','activity','activity_title','scored','word','target','responses','correct','first_try','tries','time_ms','supports','flag'];
+ const SKILL_DIAG={
+  signedOps:'diag_sign_error',
+  fractionOps:'diag_frac_add_den',makeWhole:'diag_frac_add_den',equivalent:'diag_frac_add_den',equivalentScale:'diag_frac_add_den',
+  mixedImproper:'diag_frac_add_den',compareHalf:'diag_frac_add_den',half:'diag_frac_add_den',quarters:'diag_frac_add_den',fraction:'diag_frac_add_den',
+  decimalAdd:'diag_decimal_place',decimalSubtract:'diag_decimal_place',tenths:'diag_decimal_place',
+  linearEq:'diag_eq_inverse',box:'diag_eq_inverse',factor:'diag_eq_inverse',
+  trade:'diag_regroup_carry',regroupAdd:'diag_regroup_carry',carryPlaces:'diag_regroup_carry',bridge:'diag_regroup_carry',columns:'diag_regroup_carry',wideAdd:'diag_regroup_carry',
+  unbundle:'diag_regroup_borrow',regroupSubtract:'diag_regroup_borrow',tradePlaces:'diag_regroup_borrow',crossZeros:'diag_regroup_borrow',back:'diag_regroup_borrow',columnSubtract:'diag_regroup_borrow',wideSubtract:'diag_regroup_borrow',
+  ratioRate:'diag_ratio_scale',
+  shareRemainders:'diag_remainder_drop',shareThreeDigit:'diag_remainder_drop',shareTens:'diag_remainder_drop',shareTrade:'diag_remainder_drop',share:'diag_remainder_drop',startDivide:'diag_remainder_drop',missingGroups:'diag_remainder_drop',
+  areaTwoDigit:'diag_area_partial',splitTimes:'diag_area_partial',fiveGroups:'diag_area_partial',groups:'diag_area_partial'
+ };
+ function csvCell(value){
+  let cell=value==null?'':String(value);
+  if(typeof value==='string'&&/^(?:[\t\r\n\v\f\u00A0\uFEFF ]*[=+\-@|]|[\t\r\n])/.test(cell))cell="'"+cell;
+  return '"'+cell.replace(/"/g,'""')+'"';
+ }
+ function masteryTier(l,p,lessons,today=day(),options=null){
+  const task=plan(l,p,lessons,today,options);
+  if(task.kind==='access')return 'access';
+  if(task.kind==='extend'||task.kind==='later')return 'ready';
+  if(task.kind==='support'||task.kind==='practice')return 'reteach';
+  return 'developing';
+ }
+ function itemDiagnostics(l,p,attempt,itemIdx){
+  const row=attempt.rows[itemIdx];
+  if(!row||row.blank||row.correct)return [];
+  const tokens=[];
+  const baseDiag=SKILL_DIAG[l.id];
+  if(baseDiag)tokens.push(baseDiag);
+  try{
+   const pat=patterns(l,p);
+   pat.hits.forEach((list,pathIdx)=>{
+    if(list.some(h=>h.form===attempt.form&&h.i===itemIdx)){
+     const tok='diag_studio_path_'+pathIdx;
+     if(!tokens.includes(tok))tokens.push(tok);
+    }
+   });
+  }catch{}
+  return tokens;
+ }
+ function resultsCsvPayload(lessons,progress,profile,opts={}){
+  const today=opts.today||day();
+  const seriesHex=String(profile?.series||'00000000').replace(/[^a-f0-9]/gi,'').slice(0,8)||'00000000';
+  const learner=String(opts.learner||profile?.studentCode||'').trim().replace(/[\r\n\t]+/g,' ').slice(0,40)||('Studio-'+seriesHex.slice(0,6));
+  const indices=Number.isInteger(opts.lessonIndex)&&!opts.allLessons?[opts.lessonIndex]:lessons.map((_,i)=>i);
+  const dataLines=[],summaries=[],sessions=[];
+  for(const idx of indices){
+   const baseLesson=lessons[idx],p=progress[idx];
+   if(!baseLesson||!p)continue;
+   const seriesList=[series(p,'A'),series(p,'B')];
+   for(const sp of seriesList){
+    if(!sp.check&&!sp.review)continue;
+    const l=sp.formSet==='B'?lessonFor(baseLesson,sp):baseLesson;
+    const tier=masteryTier(l,sp,lessons,today,profile);
+    for(const form of formats){
+     const attempt=sp[form];
+     if(!attempt)continue;
+     const attemptPos=sp.attempts.filter(a=>a.form===form).indexOf(attempt)+1;
+     const sid=('studio-'+seriesHex+'-'+l.id+'-'+attempt.formSet.toLowerCase()+'-'+form+'-'+Math.max(1,attemptPos)).slice(0,64);
+     const packetId='math-studio-'+l.id;
+     const formCode=attempt.formSet+'-'+form;
+     const stamp=(attempt.date||today)+'T00:00:00';
+     const offset=form==='review'?5:0;
+     const sessionRows=[];
+     for(let i=0;i<5;i++){
+      const item=l.items[offset+i],r=attempt.rows[i];
+      const ok=Boolean(r&&r.correct&&!r.helped);
+      const blank=Boolean(!r||r.blank);
+      const diags=itemDiagnostics(l,sp,attempt,i);
+      const supParts=['skill:'+l.id,'tier:'+tier,'series:'+attempt.formSet,'form:'+form];
+      if(r?.helped)supParts.push('prompted');
+      for(const d of diags)supParts.push(d);
+      const flag=blank?'skipped':r?.helped?'prompted':'';
+      const cells=[
+       'alloflow-packet-result/1',sid,packetId,'1',formCode,'check',learner,stamp,stamp,'0',
+       String(i+1),l.id+'_'+attempt.formSet.toLowerCase()+'_'+form+'_'+(i+1),
+       'math_studio_check',l.title,'1',String(item.q||''),String(item.n??''),
+       blank?'':String(r.number??''),ok?'1':'0',ok?'1':'0',blank?'0':'1','0',
+       supParts.join(';').slice(0,200),flag
+      ];
+      const line=cells.map(csvCell).join(',');
+      sessionRows.push(line);
+      dataLines.push(line);
+     }
+     summaries.push([
+      '#summary',sid,'title='+l.title,'skill_id='+l.id,'mastery_tier='+tier,'score='+attempt.right+'/5','strand='+(l.strand||'')
+     ].map(csvCell).join(','));
+     sessions.push({
+      sessionId:sid,packetId,form:formCode,skillId:l.id,skillTitle:l.title,masteryTier:tier,
+      score:attempt.right,possible:5,prefix:[packetId,'1',formCode,sid].join('|'),rows:sessionRows
+     });
+    }
+   }
+  }
+  const header=RESULT_COLUMNS.map(csvCell).join(',');
+  const lines=[header,...dataLines,...summaries];
+  const integrityBase=sessions.length===1?(sessions[0].prefix+'\n'+sessions[0].rows.join('\n')):'';
+  return {csv:lines.join('\n')+'\n',sessions,integrityBase};
+ }
+ async function defaultSha256(text){
+  if(typeof globalThis!=='undefined'&&globalThis.crypto&&globalThis.crypto.subtle&&typeof TextEncoder!=='undefined'){
+   const digest=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+   return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  if(typeof require==='function'){
+   try{return require('node:crypto').createHash('sha256').update(text).digest('hex')}catch{}
+  }
+  return '';
+ }
+ async function resultsCsv(lessons,progress,profile,opts={}){
+  const payload=resultsCsvPayload(lessons,progress,profile,opts);
+  if(payload.integrityBase){
+   const hashFn=typeof opts.sha256==='function'?opts.sha256:defaultSha256;
+   const hex=await hashFn(payload.integrityBase);
+   if(hex)payload.csv+=['#integrity','sha256',hex].map(csvCell).join(',')+'\n';
+  }
+  return payload;
+ }
+ return {day,validDay,plusDays,defaultReadyTarget,cleanReadyTarget,fresh,started,hasEvidence,changeSeries,series,lessonFor,patterns,startRound,advance,decodeAttempt,add,remove,canConfirm,plan,serialize,restore,RESULT_COLUMNS,SKILL_DIAG,csvCell,masteryTier,itemDiagnostics,resultsCsvPayload,resultsCsv};
 })();
 if(typeof module==='object'&&module.exports)module.exports=MathEvidence;

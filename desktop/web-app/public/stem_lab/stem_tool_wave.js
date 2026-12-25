@@ -72,7 +72,15 @@ window.StemLab = window.StemLab || {
         ".theme-dark [data-wave-mode-picker] button[aria-pressed=\"true\"]{background:#0c4a6e!important;border-color:#38bdf8!important;color:#ffffff!important}" +
         ".theme-dark [data-wave-mode-picker] ~ button:not(.bg-cyan-700):not(.bg-emerald-700){background:#1e293b!important;border-color:#334155!important;color:#e2e8f0!important}" +
         ".theme-dark [data-wave-tour]{background:rgba(14,116,144,0.24)!important;border-color:rgba(56,189,248,0.5)!important;color:#e0f2fe!important}" +
-        ".theme-dark [data-wave-tour] :is(p,span,button.text-cyan-700){color:#cffafe!important}" + ":is(.dark,.theme-dark) [data-wave-missions-badge]{background:#451a03!important;border-color:#f59e0b!important;color:#fef3c7!important}" + '}' + '@media (forced-colors: active) { [data-stem-tool-shell="wave"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="wave"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
+        ".theme-dark [data-wave-tour] :is(p,span,button.text-cyan-700){color:#cffafe!important}" +
+        ":is(.dark,.theme-dark) [data-stem-tool-shell=\"wave\"] :is([data-wave-ctrl-group],[data-wave-media-presets]){background-color:#1e293b!important;border-color:#334155!important;color:#f1f5f9!important}" +
+        ":is(.dark,.theme-dark) [data-stem-tool-shell=\"wave\"] [data-wave-ctrl-group=\"medium\"]{background-color:#1c1b3a!important;border-color:#4338ca!important;color:#e0e7ff!important}" +
+        ":is(.dark,.theme-dark) [data-stem-tool-shell=\"wave\"] :is([data-wave-ctrl-group],[data-wave-media-presets]) > summary{color:#f1f5f9!important}" +
+        ":is(.dark,.theme-dark) [data-stem-tool-shell=\"wave\"] :is([data-wave-ctrl-group],[data-wave-media-presets]) > summary .text-cyan-700{color:#67e8f9!important}" +
+        ":is(.dark,.theme-dark) [data-stem-tool-shell=\"wave\"] :is([data-wave-ctrl-group],[data-wave-media-presets]) > summary .text-indigo-700{color:#c7d2fe!important}" +
+        ".theme-contrast [data-stem-tool-shell=\"wave\"] :is([data-wave-ctrl-group],[data-wave-media-presets]){background-color:#000000!important;border-color:#ffff00!important;color:#ffffff!important}" +
+        ".theme-contrast [data-stem-tool-shell=\"wave\"] :is([data-wave-ctrl-group],[data-wave-media-presets]) > summary,.theme-contrast [data-stem-tool-shell=\"wave\"] :is([data-wave-ctrl-group],[data-wave-media-presets]) > summary span{color:#ffff00!important}" +
+        ":is(.dark,.theme-dark) [data-wave-missions-badge]{background:#451a03!important;border-color:#f59e0b!important;color:#fef3c7!important}" + '}' + '@media (forced-colors: active) { [data-stem-tool-shell="wave"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) { background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; outline: 2px solid Highlight !important; outline-offset: 2px !important; forced-color-adjust: auto; } [data-stem-tool-shell="wave"] :is(button,[role="tab"]):is([aria-pressed="true"],[aria-selected="true"],[aria-current]:not([aria-current="false"]),[data-active="true"]) * { color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; } }';
       document.head.appendChild(stDark);
     }
     if (!document.getElementById('allo-wave-polish-css')) {
@@ -8065,13 +8073,15 @@ window.StemLab = window.StemLab || {
                 : (Math.round(displayMediumSpeed) + ' m/s');
               return React.createElement("details", {
                 'data-wave-media-presets': 'true',
-                className: "mb-3 rounded-xl border border-slate-200 bg-white shadow-sm"
+                className: "mb-3 rounded-xl border border-slate-200 bg-white shadow-sm",
+                style: isContrast ? { backgroundColor: '#000000', borderColor: '#ffff00', color: '#ffffff' } : (isDark ? { backgroundColor: '#1e293b', borderColor: '#334155', color: '#f1f5f9' } : undefined)
               },
                 React.createElement("summary", {
-                  className: "cursor-pointer select-none px-3 py-2.5 text-xs font-black text-slate-700 uppercase tracking-wide flex flex-wrap items-center justify-between gap-2 list-none"
+                  className: "cursor-pointer select-none px-3 py-2.5 text-xs font-black text-slate-700 uppercase tracking-wide flex flex-wrap items-center justify-between gap-2 list-none",
+                  style: isContrast ? { color: '#ffff00' } : (isDark ? { color: '#f1f5f9' } : undefined)
                 },
                   React.createElement("span", null, '\uD83C\uDF0D ' + __alloT('stem.wave.medium_presets_label', 'Medium:') + ' ' + activeMediumLabel),
-                  React.createElement("span", { className: "text-[11px] font-bold normal-case text-cyan-700" }, __alloT('stem.wave.change_medium', 'Change medium \u25BE'))
+                  React.createElement("span", { className: "text-xs font-bold normal-case text-cyan-700", style: { color: isContrast ? '#ffff00' : (isDark ? '#67e8f9' : '#0e7490') } }, __alloT('stem.wave.change_medium', 'Change medium \u25BE'))
                 ),
                 React.createElement("div", {
                   className: "px-2.5 pb-2.5 pt-1 border-t border-slate-100 flex flex-wrap items-center gap-2"
@@ -8101,13 +8111,15 @@ window.StemLab = window.StemLab || {
             (d.showRuler || d.probeEnabled) && React.createElement("details", {
               open: true,
               'data-wave-ctrl-group': 'measurement',
-              className: "mb-3 rounded-xl border border-cyan-300 bg-white shadow-sm"
+              className: "mb-3 rounded-xl border border-cyan-300 bg-white shadow-sm",
+              style: isContrast ? { backgroundColor: '#000000', borderColor: '#ffff00', color: '#ffffff' } : (isDark ? { backgroundColor: '#1e293b', borderColor: '#0e7490', color: '#f1f5f9' } : undefined)
             },
               React.createElement("summary", {
-                className: "cursor-pointer select-none px-3 py-2 text-xs font-black uppercase tracking-wide text-cyan-900 flex items-center justify-between list-none"
+                className: "cursor-pointer select-none px-3 py-2 text-xs font-black uppercase tracking-wide text-cyan-900 flex items-center justify-between list-none",
+                style: isContrast ? { color: '#ffff00' } : (isDark ? { color: '#cffafe' } : undefined)
               },
                 React.createElement("span", null, '\uD83D\uDCCF Measurement Tools (Caliper & Probe)'),
-                React.createElement("span", { className: "text-[11px] font-bold normal-case text-cyan-700" }, 'Collapse \u25BE')
+                React.createElement("span", { className: "text-xs font-bold normal-case text-cyan-700", style: { color: isContrast ? '#ffff00' : (isDark ? '#67e8f9' : '#0e7490') } }, 'Collapse \u25BE')
               ),
               React.createElement("div", { className: "px-3 pb-1 pt-2 border-t border-cyan-100" },
 
@@ -8402,13 +8414,15 @@ window.StemLab = window.StemLab || {
             React.createElement("details", {
               open: true,
               'data-wave-ctrl-group': 'source',
-              className: "mb-3 rounded-xl border border-slate-300 bg-slate-50/70 shadow-sm"
+              className: "mb-3 rounded-xl border border-slate-300 bg-slate-50/70 shadow-sm",
+              style: isContrast ? { backgroundColor: '#000000', borderColor: '#ffff00', color: '#ffffff' } : (isDark ? { backgroundColor: '#1e293b', borderColor: '#334155', color: '#f1f5f9' } : undefined)
             },
               React.createElement("summary", {
-                className: "cursor-pointer select-none px-3 py-2 text-xs font-black uppercase tracking-wide text-slate-800 flex items-center justify-between list-none"
+                className: "cursor-pointer select-none px-3 py-2 text-xs font-black uppercase tracking-wide text-slate-800 flex items-center justify-between list-none",
+                style: isContrast ? { color: '#ffff00' } : (isDark ? { color: '#f1f5f9' } : undefined)
               },
                 React.createElement("span", null, '\uD83C\uDFB5 Source & Waveform Controls'),
-                React.createElement("span", { className: "text-[11px] font-bold normal-case text-cyan-700" }, 'Collapse \u25BE')
+                React.createElement("span", { className: "text-xs font-bold normal-case text-cyan-700", style: { color: isContrast ? '#ffff00' : (isDark ? '#67e8f9' : '#0e7490') } }, 'Collapse \u25BE')
               ),
               React.createElement("div", { className: "px-3 pb-1 pt-2 border-t border-slate-200" },
 
@@ -8486,7 +8500,7 @@ window.StemLab = window.StemLab || {
                   className: "cursor-pointer select-none text-xs font-black text-slate-900 flex flex-wrap items-center justify-between gap-2 list-none py-1"
                 },
                   React.createElement("span", null, '\uD83C\uDFB8 ' + __alloT('stem.wave.pluck_title', 'Young\u2013Helmholtz Pluck x\u209a/L: ') + Math.round((d.pluckPosition || 0.5) * 100) + '%'),
-                  React.createElement("span", { className: "text-[11px] font-bold text-cyan-800" }, __alloT('stem.wave.pluck_expand', 'Pluck presets & slider \u25BE'))
+                  React.createElement("span", { className: "text-xs font-bold text-cyan-800" }, __alloT('stem.wave.pluck_expand', 'Pluck presets & slider \u25BE'))
                 ),
                 React.createElement("div", { className: "pt-2 flex flex-col gap-2" },
                   React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" },
@@ -9404,13 +9418,15 @@ window.StemLab = window.StemLab || {
             React.createElement("details", {
               open: true,
               'data-wave-ctrl-group': 'medium',
-              className: "mb-3 rounded-xl border border-indigo-200 bg-indigo-50/40 shadow-sm"
+              className: "mb-3 rounded-xl border border-indigo-200 bg-indigo-50/40 shadow-sm",
+              style: isContrast ? { backgroundColor: '#000000', borderColor: '#ffff00', color: '#ffffff' } : (isDark ? { backgroundColor: '#1c1b3a', borderColor: '#4338ca', color: '#e0e7ff' } : undefined)
             },
               React.createElement("summary", {
-                className: "cursor-pointer select-none px-3 py-2 text-xs font-black uppercase tracking-wide text-indigo-900 flex items-center justify-between list-none"
+                className: "cursor-pointer select-none px-3 py-2 text-xs font-black uppercase tracking-wide text-indigo-900 flex items-center justify-between list-none",
+                style: isContrast ? { color: '#ffff00' } : (isDark ? { color: '#e0e7ff' } : undefined)
               },
                 React.createElement("span", null, '\uD83C\uDF0A Medium, Barriers & Boundary Controls'),
-                React.createElement("span", { className: "text-[11px] font-bold normal-case text-indigo-700" }, 'Collapse \u25BE')
+                React.createElement("span", { className: "text-xs font-bold normal-case text-indigo-700", style: { color: isContrast ? '#ffff00' : (isDark ? '#c7d2fe' : '#3730a3') } }, 'Collapse \u25BE')
               ),
               React.createElement("div", { className: "px-3 pb-1 pt-2 border-t border-indigo-100" },
 

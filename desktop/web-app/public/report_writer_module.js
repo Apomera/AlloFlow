@@ -52,9 +52,32 @@
             '.fixed.inset-0 button:focus-visible, .fixed.inset-0 input:focus-visible, .fixed.inset-0 select:focus-visible, .fixed.inset-0 textarea:focus-visible, .fixed.inset-0 [tabindex]:focus-visible { outline: 2px solid #6366f1 !important; outline-offset: 2px !important; border-radius: 4px; }',
             '.fixed.inset-0 .text-slate-600 { color: #64748b !important; }',
             '#rw-dialog-surface button, #rw-dialog-surface input:not([type="hidden"]), #rw-dialog-surface select, #rw-dialog-surface textarea, [aria-labelledby="rw-close-title"] button, [aria-labelledby="rw-protected-title"] button { touch-action: manipulation; }',
-            '#rw-dialog-surface button, #rw-dialog-surface input:not([type="hidden"]), #rw-dialog-surface select { min-height: 24px; }',
-            '#rw-dialog-surface button, #rw-dialog-surface input[type="checkbox"], #rw-dialog-surface input[type="radio"] { min-width: 24px; }',
-            '@media (forced-colors: active) { #rw-dialog-surface button:focus-visible, #rw-dialog-surface input:focus-visible, #rw-dialog-surface select:focus-visible, #rw-dialog-surface textarea:focus-visible, #rw-dialog-surface [tabindex]:focus-visible, [aria-labelledby="rw-close-title"] button:focus-visible, [aria-labelledby="rw-protected-title"] button:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+            ':where(#rw-dialog-surface button, #rw-dialog-surface input:not([type="hidden"]), #rw-dialog-surface select) { min-height: 24px; }',
+            ':where(#rw-dialog-surface button, #rw-dialog-surface input[type="checkbox"], #rw-dialog-surface input[type="radio"]) { min-width: 24px; }',
+            '@media (forced-colors: active) { #rw-dialog-surface, [aria-labelledby="rw-close-title"], [aria-labelledby="rw-protected-title"] { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } #rw-dialog-surface button, #rw-dialog-surface input, #rw-dialog-surface select, #rw-dialog-surface textarea { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } #rw-dialog-surface button:focus-visible, #rw-dialog-surface input:focus-visible, #rw-dialog-surface select:focus-visible, #rw-dialog-surface textarea:focus-visible, #rw-dialog-surface [tabindex]:focus-visible, [aria-labelledby="rw-close-title"] button:focus-visible, [aria-labelledby="rw-protected-title"] button:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+            '@media screen {',
+            '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) :is(#rw-dialog-surface, [aria-labelledby="rw-close-title"], [aria-labelledby="rw-protected-title"]) { background-color: var(--allo-rt-surface, #faf3e0) !important; color: var(--allo-rt-fg, #1f2937) !important; border: 1px solid var(--allo-rt-border, #d6cbb3) !important; }',
+            '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) #rw-dialog-surface :where(div, section, aside, nav, footer, details, summary, ul, ol, li, p, table, thead, tbody, tr, th, td)[class*="bg-"]:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-blue-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]) { background-color: var(--allo-rt-surface-raised, #f4ead1) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #d6cbb3) !important; }',
+            '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) #rw-dialog-surface :where(h1, h2, h3, h4, p, span, strong, li, label, summary, td, th, div):not(.text-white):not([class*="bg-indigo-6"] *):not([class*="bg-indigo-7"] *):not([class*="bg-violet-7"] *):not([class*="bg-blue-6"] *):not([class*="bg-emerald-7"] *):not([class*="bg-red-6"] *):not([class*="bg-red-7"] *) { color: var(--allo-rt-fg, #1f2937) !important; }',
+            '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) #rw-dialog-surface :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+            '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) :is(#rw-dialog-surface, [aria-labelledby="rw-close-title"], [aria-labelledby="rw-protected-title"]) { background-color: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; color-scheme: dark; }',
+            '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) #rw-dialog-surface :where(div, section, aside, nav, footer, details, summary, ul, ol, li, p, table, thead, tbody, tr, th, td)[class*="bg-"]:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-blue-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]) { background-color: #1e293b !important; background-image: none !important; color: #f1f5f9 !important; border-color: #334155 !important; }',
+            '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) #rw-dialog-surface :where([class*="text-slate-"], [class*="text-gray-"], [class*="text-indigo-"], [class*="text-violet-"], [class*="text-blue-"], [class*="text-emerald-"], [class*="text-amber-"], [class*="text-red-"]):not(.text-white) { color: #e2e8f0 !important; }',
+            '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) #rw-dialog-surface button:not(:disabled):not([aria-current="step"]):not([aria-pressed="true"]):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-blue-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]) { background-color: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important; }',
+            '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) #rw-dialog-surface button:disabled { background-color: #0f172a !important; color: #94a3b8 !important; border: 1px dashed #64748b !important; opacity: 1 !important; }',
+            '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) #rw-dialog-surface :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
+            '  :is(.theme-dark, html.dark, [data-reading-theme="dark"]) #rw-dialog-surface :focus-visible { outline: 3px solid #93c5fd !important; outline-offset: 2px !important; }',
+            '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(#rw-dialog-surface, [aria-labelledby="rw-close-title"], [aria-labelledby="rw-protected-title"]) { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; box-shadow: none !important; color-scheme: dark; }',
+            '  :is(.theme-contrast, [data-reading-theme="highContrast"]) #rw-dialog-surface :where(header, div, section, aside, nav, footer, details, summary, ul, ol, li, p, table, thead, tbody, tr, th, td)[class*="bg-"] { background-color: #000000 !important; background-image: none !important; color: #ffffff !important; border-color: #ffff00 !important; }',
+            '  :is(.theme-contrast, [data-reading-theme="highContrast"]) #rw-dialog-surface :where(h1, h2, h3, h4, p, span, strong, li, label, summary, td, th, div) { color: #ffffff !important; }',
+            '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(#rw-dialog-surface, [aria-labelledby="rw-close-title"], [aria-labelledby="rw-protected-title"]) button:not(:disabled) { background-color: #000000 !important; background-image: none !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+            '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(#rw-dialog-surface, [aria-labelledby="rw-close-title"], [aria-labelledby="rw-protected-title"]) button:not(:disabled) * { color: #ffff00 !important; }',
+            '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(#rw-dialog-surface, [aria-labelledby="rw-close-title"], [aria-labelledby="rw-protected-title"]) button:is([aria-current="step"], [aria-pressed="true"], :hover):not(:disabled) { background-color: #ffff00 !important; color: #000000 !important; border-color: #ffff00 !important; }',
+            '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(#rw-dialog-surface, [aria-labelledby="rw-close-title"], [aria-labelledby="rw-protected-title"]) button:is([aria-current="step"], [aria-pressed="true"], :hover):not(:disabled) * { color: #000000 !important; }',
+            '  :is(.theme-contrast, [data-reading-theme="highContrast"]) #rw-dialog-surface button:disabled { background-color: #000000 !important; color: #cbd5e1 !important; border: 2px dashed #94a3b8 !important; opacity: 1 !important; }',
+            '  :is(.theme-contrast, [data-reading-theme="highContrast"]) #rw-dialog-surface :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+            '  :is(.theme-contrast, [data-reading-theme="highContrast"]) :is(#rw-dialog-surface, [aria-labelledby="rw-close-title"], [aria-labelledby="rw-protected-title"]) :focus-visible { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+            '}',
         ].join('\n');
         document.head.appendChild(rwA11yStyle);
     }
@@ -7068,7 +7091,7 @@ Return ONLY valid JSON:
             ),
             confirmationRequest && h('div', {
                 ref: confirmationOverlayRef,
-                className: 'fixed inset-0 z-[10000] bg-black/60 flex items-center justify-center p-4',
+                className: 'no-print print:hidden fixed inset-0 z-[10000] bg-black/60 flex items-center justify-center p-4',
                 role: 'alertdialog',
                 'aria-modal': 'true',
                 'aria-labelledby': 'rw-confirm-title',
@@ -7658,7 +7681,7 @@ Return ONLY valid JSON:
                                         className: 'text-xs text-violet-800 underline hover:text-violet-900',
                                         onClick: () => setScoreDetailId(open ? null : s.id)
                                     }, hasReportValues ? __alloT('report_writer.edit_ile_ci_prior', 'Edit %ile / CI / prior') : ('+ ' + __alloT('report_writer.ile_ci_prior', '%ile / CI / prior'))),
-                                    h('button', { type: 'button', 'aria-label': rwFmt(__alloT('report_writer.aria_remove_score_entry_named', 'Remove score entry: {name}'), { name: s.assessment + ' — ' + s.subtest }), className: 'ms-2 text-red-600 hover:text-red-600', onClick: () => removeScoreEntry(s.id) }, '✕')
+                                    h('button', { type: 'button', 'aria-label': rwFmt(__alloT('report_writer.aria_remove_score_entry_named', 'Remove score entry: {name}'), { name: s.assessment + ' — ' + s.subtest }), className: 'ms-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600', onClick: () => removeScoreEntry(s.id) }, '✕')
                                 ),
                                 // Percentiles for T-scores and every confidence interval come from
                                 // the manual's tables, so the report states them only if they are
@@ -7878,7 +7901,7 @@ Return ONLY valid JSON:
                                     h('span', { className: 'font-medium text-slate-800 block truncate' }, ref.name),
                                     h('span', { className: 'text-slate-600 text-xs' }, ref.text.substring(0, 80) + '...')
                                 ),
-                                h('button', { type: 'button', 'aria-label': rwFmt(__alloT('report_writer.aria_remove_reference_named', 'Remove reference: {name}'), { name: ref.name }), className: 'ms-2 text-red-600 hover:text-red-600 text-xs', onClick: () => setReferenceLibrary(prev => prev.filter(r => r.id !== ref.id)) }, '\u2715')
+                                h('button', { type: 'button', 'aria-label': rwFmt(__alloT('report_writer.aria_remove_reference_named', 'Remove reference: {name}'), { name: ref.name }), className: 'ms-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600', onClick: () => setReferenceLibrary(prev => prev.filter(r => r.id !== ref.id)) }, '\u2715')
                             )
                         ),
                         h('div', { className: 'space-y-1 mt-2 bg-white rounded-lg p-2 border border-indigo-100' },
@@ -8022,14 +8045,14 @@ Return ONLY valid JSON:
                                 differentialResults[hyp] && h('span', { className: 'px-1.5 py-0.5 rounded-full text-xs font-bold ' + (differentialResults[hyp].strengthScore >= 7 ? 'bg-green-100 text-green-700' : differentialResults[hyp].strengthScore >= 4 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700')
                                 }, differentialResults[hyp].strengthScore + '/10')
                             ),
-                            hyp !== 'No Diagnosis / Does Not Qualify' && h('button', { type: 'button', 'aria-label': rwFmt(__alloT('report_writer.aria_remove_hypothesis_named', 'Remove hypothesis: {name}'), { name: hyp }), className: 'text-red-600 hover:text-red-600 ms-2', onClick: () => { setHypotheses(prev => prev.filter(h => h !== hyp)); setSelectedHypotheses(prev => prev.filter(h => h !== hyp)); } }, '\u2715')
+                            hyp !== 'No Diagnosis / Does Not Qualify' && h('button', { type: 'button', 'aria-label': rwFmt(__alloT('report_writer.aria_remove_hypothesis_named', 'Remove hypothesis: {name}'), { name: hyp }), className: 'ms-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600', onClick: () => { setHypotheses(prev => prev.filter(h => h !== hyp)); setSelectedHypotheses(prev => prev.filter(h => h !== hyp)); } }, '\u2715')
                         )
                     ),
                     h('p', { className: 'text-xs text-slate-600 mt-1' }, ('☑️ ' + __alloT('report_writer.check_hypotheses_to_include_in_report', 'Check hypotheses to include in report generation. "No Diagnosis" is always evaluated as baseline.')))
                 ),
                 // Run analysis button
                 factChunks.filter(c => c.verified).length > 0 && h('div', { className: 'pt-2' },
-                    h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_run_differential_analysis', 'Run differential analysis'), className: 'w-full px-4 py-2.5 text-xs font-medium rounded-lg transition-colors ' + (runningDifferential ? 'bg-slate-300 text-slate-600 cursor-not-allowed' : 'bg-gradient-to-r from-violet-700 to-indigo-700 text-white hover:from-violet-700 hover:to-indigo-700'),
+                    h('button', { type: 'button', 'aria-label': __alloT('report_writer.aria_run_differential_analysis', 'Run differential analysis'), className: 'w-full px-4 py-2.5 text-xs font-medium rounded-lg transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 ' + (runningDifferential ? 'bg-slate-300 text-slate-600 cursor-not-allowed' : 'bg-gradient-to-r from-violet-700 to-indigo-700 text-white hover:from-violet-800 hover:to-indigo-800'),
                         disabled: runningDifferential || hypotheses.length < 2,
                         onClick: runDifferentialAnalysis
                     }, runningDifferential ? ('⏳ ' + __alloT('report_writer.analyzing_evidence', 'Analyzing evidence...')) : ('🔬 ' + __alloT('report_writer.run_differential_analysis', 'Run Differential Analysis')))
@@ -8129,7 +8152,7 @@ Return ONLY valid JSON:
                                         }
                                     }
                                 }),
-                                h('button', { type: 'button', 'aria-label': rwFmt(__alloT('report_writer.aria_remove_report_section_named', 'Remove report section: {name}'), { name: section.name }), className: 'text-red-600 hover:text-red-600 text-xs', onClick: () => confirmThen(!!(String(section.notes || '').trim() || String(reportSections[section.name] || '').trim()), {
+                                h('button', { type: 'button', 'aria-label': rwFmt(__alloT('report_writer.aria_remove_report_section_named', 'Remove report section: {name}'), { name: section.name }), className: 'ms-2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600', onClick: () => confirmThen(!!(String(section.notes || '').trim() || String(reportSections[section.name] || '').trim()), {
                                     title: rwFmt(__alloT('report_writer.confirm_remove_section_title', 'Remove "{name}"?'), { name: section.name }),
                                     message: __alloT('report_writer.confirm_remove_section_message', 'The section and its notes are removed from the blueprint; text already written for it is no longer part of the report.'),
                                     confirmLabel: __alloT('report_writer.confirm_remove_section', 'Remove section') }, () => setBlueprint(prev => prev.filter(s => s.id !== section.id))) }, '\u2715')
@@ -9024,7 +9047,7 @@ Return ONLY valid JSON:
             closeAsk && h('div', {
                 ref: closeAskRef, role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'rw-close-title', 'aria-describedby': 'rw-close-description',
                 onKeyDown: handleCloseAskKeyDown, onClick: (e) => e.stopPropagation(),
-                className: 'fixed z-[10001] w-full max-w-md rounded-xl bg-white p-5 shadow-2xl border border-slate-300'
+                className: 'no-print print:hidden fixed z-[10001] w-full max-w-md rounded-xl bg-white p-5 shadow-2xl border border-slate-300'
             },
                 h('h2', { id: 'rw-close-title', className: 'text-base font-bold text-slate-900' }, __alloT('report_writer.close_confirm_title', 'Close the Report Writer?')),
                 h('p', { id: 'rw-close-description', className: 'mt-2 text-sm leading-relaxed text-slate-700' },
@@ -9033,8 +9056,8 @@ Return ONLY valid JSON:
                         : __alloT('report_writer.close_confirm_protected_session', 'Closing discards this session-only report. Save a copy in Export & Save, or enable encrypted autosave there, to keep its scores, notes and draft.')
                             + (closeAsk.caseDocuments ? ' ' + __alloT('report_writer.close_confirm_temporary_sources_too', 'Temporary source materials are not saved either.') : '')),
                 h('div', { className: 'mt-5 flex justify-end gap-2' },
-                    h('button', { ref: keepWorkingRef, type: 'button', className: 'rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100', onClick: () => setCloseAsk(null) }, __alloT('report_writer.close_keep_working', 'Keep working')),
-                    h('button', { type: 'button', className: 'rounded-lg bg-red-700 px-3 py-2 text-sm font-medium text-white hover:bg-red-800', onClick: () => { setCloseAsk(null); closeDialog(); } }, __alloT('report_writer.close_discard', 'Close and discard'))
+                    h('button', { ref: keepWorkingRef, type: 'button', className: 'min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600', onClick: () => setCloseAsk(null) }, __alloT('report_writer.close_keep_working', 'Keep working')),
+                    h('button', { type: 'button', className: 'min-h-11 rounded-lg bg-red-700 px-3 py-2 text-sm font-medium text-white hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1', onClick: () => { setCloseAsk(null); closeDialog(); } }, __alloT('report_writer.close_discard', 'Close and discard'))
                 )
             ),
             h('div', {
@@ -9049,7 +9072,7 @@ Return ONLY valid JSON:
             },
                 h('style', null, '.rw-readable .text-xs{font-size:0.875rem;line-height:1.35rem}'),
                 h('h1', { id: 'rw-dialog-title', className: 'sr-only' }, __alloT('report_writer.report_writer', 'Report Writer')),
-                h('button', { ref: closeButtonRef, type: 'button', 'aria-label': (typeof t === 'function' && t('toasts.close_report_writer')) || __alloT('report_writer.aria_close_report_writer', 'Close report writer'), className: 'absolute top-4 right-4 text-slate-600 hover:text-slate-600 text-xl', onClick: requestClose
+                h('button', { ref: closeButtonRef, type: 'button', 'aria-label': (typeof t === 'function' && t('toasts.close_report_writer')) || __alloT('report_writer.aria_close_report_writer', 'Close report writer'), className: 'no-print print:hidden absolute top-3 end-3 min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 text-xl', onClick: requestClose
                 }, '✕'),
                 h(ReportWriterPanel, {
                     studentName: studentNickname || '',
@@ -9137,7 +9160,7 @@ Return ONLY valid JSON:
             },
             children: session => h(ReportWriterInternal, { ...props, sensitiveWorkspace: session })
         });
-        return h('div', { className: 'fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-4' },
+        return h('div', { className: 'no-print print:hidden fixed inset-0 z-[9999] bg-black/50 flex items-center justify-center p-4' },
             h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rw-protected-title', className: 'bg-white rounded-xl max-w-lg p-6 space-y-3' },
                 h('h1', { id: 'rw-protected-title', className: 'text-lg font-bold' }, __alloT("report_writer.ui.protected_report_writer", "Protected Report Writer")),
                 h('p', { role: 'status' }, loadFailed ? __alloT("report_writer.ui.the_protected_workspace_could_not_load", "The protected workspace could not load. Clinical records remain closed.") : __alloT("report_writer.ui.loading_the_protected_clinical_workspace_cli", "Loading the protected clinical workspace. Clinical records remain closed.")),

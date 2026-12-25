@@ -15107,7 +15107,7 @@ const _downloadBRF = (brf) => {
                     </div>
                     <nav aria-label={t("export_preview.accessibility.document_heading_outline") || "Document heading outline"} className="max-h-24 overflow-y-auto rounded border border-slate-300 bg-white p-1">
                       {headingOutline.length ? headingOutline.map((heading) => (
-                        <button key={heading.index + '-' + heading.text} type="button" onClick={() => jumpToHeading(heading)} aria-current={activeHeadingIndex === heading.index ? 'location' : undefined} className={`block w-full truncate rounded px-2 py-1 text-start text-xs ${activeHeadingIndex === heading.index ? 'bg-indigo-100 font-bold text-indigo-800 ring-1 ring-indigo-200' : 'text-slate-700 hover:bg-indigo-50'}`} style={{ paddingLeft: Math.min(28, 4 + (heading.level - 1) * 6) }} title={heading.text}>H{heading.level} - {heading.text}</button>
+                        <button key={heading.index + '-' + heading.text} type="button" onClick={() => jumpToHeading(heading)} aria-current={activeHeadingIndex === heading.index ? 'location' : undefined} className={`block w-full truncate rounded px-2 py-1 text-start text-xs ${activeHeadingIndex === heading.index ? 'bg-indigo-100 font-bold text-indigo-800 ring-1 ring-indigo-200' : 'text-slate-700 hover:bg-indigo-50'}`} style={{ paddingInlineStart: Math.min(28, 4 + (heading.level - 1) * 6) }} title={heading.text}>H{heading.level} - {heading.text}</button>
                       )) : <span className="block px-2 py-1 text-xs text-slate-500">{builderText("export_preview.ui.no_headings_yet", "No headings yet.")}</span>}
                     </nav>
                   </div>
@@ -15953,7 +15953,7 @@ const _downloadBRF = (brf) => {
                                   title={heading.movable ? builderText("export_preview.ui.drag_to_reorder_this_heading_section", "Drag to reorder this heading section") : builderText("export_preview.ui.the_document_title_is_pinned", "The document title is pinned")}>
                                   <button type="button" onClick={() => jumpToHeading(heading)} aria-current={activeHeadingIndex === heading.index ? 'location' : undefined}
                                     className={`min-w-0 flex-1 truncate rounded px-1.5 py-1 text-start text-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 ${activeHeadingIndex === heading.index ? 'font-bold text-indigo-800' : 'text-slate-700 hover:text-indigo-700'}`}
-                                    style={{ paddingLeft: Math.min(30, 6 + (heading.level - 1) * 8) }}>
+                                    style={{ paddingInlineStart: Math.min(30, 6 + (heading.level - 1) * 8) }}>
                                     <span className="me-1 text-xs font-bold text-slate-600">H{heading.level}</span>{heading.text}
                                   </button>
                                   {heading.movable ? (
@@ -16206,7 +16206,7 @@ const _downloadBRF = (brf) => {
                               const quoteClass = tone === 'emerald' ? 'bg-emerald-50 text-emerald-900' : tone === 'red' ? 'bg-red-50 text-red-900 line-through' : tone === 'amber' ? 'bg-amber-50 text-amber-950' : tone === 'sky' ? 'bg-sky-50 text-sky-950' : 'bg-violet-50 text-violet-950';
                               const reviewerIdentity = _builderReviewerIdentity(change.author);
                               return (
-                                <article key={change.id} id={'builder-change-' + change.id} aria-labelledby={'builder-change-title-' + change.id} className={'rounded-lg border p-2 shadow-sm ' + borderClass} style={{ borderLeftColor: reviewerIdentity.accent, borderLeftWidth: 4 }}>
+                                <article key={change.id} id={'builder-change-' + change.id} aria-labelledby={'builder-change-title-' + change.id} className={'rounded-lg border p-2 shadow-sm ' + borderClass} style={{ borderInlineStartColor: reviewerIdentity.accent, borderInlineStartWidth: 4 }}>
                                   <div className="flex items-start gap-1">
                                     <input type="checkbox" checked={selected} onChange={(event) => setSelectedTrackedChangeIds((ids) => event.target.checked ? Array.from(new Set([...ids, change.id])) : ids.filter((id) => id !== change.id))} className="mt-2 accent-violet-700" aria-label={(builderText("export_preview.ui.select", "Select") + " ") + change.label} />
                                     <button type="button" onClick={() => jumpToTrackedChange(change.id)} aria-current={active ? 'location' : undefined} aria-label={(builderText("export_preview.ui.go_to", "Go to") + " ") + category.toLowerCase() + ': ' + change.text} className="min-w-0 flex-1 rounded px-1 py-1 text-start hover:bg-violet-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-600">
@@ -16267,7 +16267,7 @@ const _downloadBRF = (brf) => {
                                 const active = activeCommentId === comment.id;
                                 const topicIdentity = _builderReviewerIdentity(comment.thread[0]?.author);
                                 return (
-                                  <article key={comment.id} id={`builder-comment-${comment.id}`} aria-labelledby={`builder-comment-title-${comment.id}`} className={`rounded-lg border p-2 shadow-sm ${active ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-200' : comment.resolved ? 'border-slate-200 bg-slate-50' : 'border-amber-200 bg-white'}`} style={{ borderLeftColor: topicIdentity.accent, borderLeftWidth: 4 }}>
+                                  <article key={comment.id} id={`builder-comment-${comment.id}`} aria-labelledby={`builder-comment-title-${comment.id}`} className={`rounded-lg border p-2 shadow-sm ${active ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-200' : comment.resolved ? 'border-slate-200 bg-slate-50' : 'border-amber-200 bg-white'}`} style={{ borderInlineStartColor: topicIdentity.accent, borderInlineStartWidth: 4 }}>
                                     <div className="flex items-start gap-2">
                                       <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black" style={{ backgroundColor: topicIdentity.soft, color: topicIdentity.ink, border: '1px solid ' + topicIdentity.accent }} aria-hidden="true">{topicIdentity.initials}</span>
                                       <button type="button" onClick={() => jumpToReviewComment(comment.id)} aria-current={active ? 'location' : undefined} aria-label={t("export_preview.accessibility.go_to_commented_text_value1", { value1: (comment.quote) }) || `Go to commented text: ${comment.quote}`} className="min-w-0 flex-1 rounded px-1 py-1 text-start hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600">
@@ -16280,7 +16280,7 @@ const _downloadBRF = (brf) => {
                                       {comment.thread.map((message, messageIndex) => {
                                         const identity = _builderReviewerIdentity(message.author);
                                         return (
-                                          <li key={message.id + '-' + messageIndex} className="rounded border border-slate-200 bg-white px-2 py-1.5" style={{ borderLeftColor: identity.accent, borderLeftWidth: 3 }}>
+                                          <li key={message.id + '-' + messageIndex} className="rounded border border-slate-200 bg-white px-2 py-1.5" style={{ borderInlineStartColor: identity.accent, borderInlineStartWidth: 3 }}>
                                             <div className="flex items-center gap-1.5">
                                               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-black" style={{ backgroundColor: identity.soft, color: identity.ink, border: '1px solid ' + identity.accent }} aria-hidden="true">{identity.initials}</span>
                                               <strong className="min-w-0 flex-1 truncate text-xs" style={{ color: identity.ink }}>{identity.name}</strong>
@@ -16628,7 +16628,7 @@ const _downloadBRF = (brf) => {
                             {advancedReviewTree.truncated && <p className="mb-2 rounded bg-amber-50 p-2 text-xs text-amber-900">{builderText("export_preview.ui.the_outline_is_capped_for_responsiveness", "The outline is capped for responsiveness.")}</p>}
                             <div role="tree" aria-label={t("export_preview.accessibility.document_semantic_structure") || "Document semantic structure"} className="space-y-0.5">
                               {advancedReviewOutline.map(({ node, depth }) => (
-                                <button key={node.id} type="button" role="treeitem" aria-selected={advancedReviewSelectedId === node.id} aria-level={depth + 1} onClick={() => selectAdvancedReviewNode(node.id)} onDoubleClick={() => { selectAdvancedReviewNode(node.id); setAdvancedReviewTab('properties'); }} style={{ paddingLeft: Math.min(48, 6 + depth * 12) }} className={`flex min-h-11 w-full items-center gap-1.5 rounded pe-2 text-start text-xs ${advancedReviewSelectedId === node.id ? 'bg-sky-100 text-sky-950 ring-1 ring-sky-400' : 'text-slate-700 hover:bg-slate-100'}`}>
+                                <button key={node.id} type="button" role="treeitem" aria-selected={advancedReviewSelectedId === node.id} aria-level={depth + 1} onClick={() => selectAdvancedReviewNode(node.id)} onDoubleClick={() => { selectAdvancedReviewNode(node.id); setAdvancedReviewTab('properties'); }} style={{ paddingInlineStart: Math.min(48, 6 + depth * 12) }} className={`flex min-h-11 w-full items-center gap-1.5 rounded pe-2 text-start text-xs ${advancedReviewSelectedId === node.id ? 'bg-sky-100 text-sky-950 ring-1 ring-sky-400' : 'text-slate-700 hover:bg-slate-100'}`}>
                                   <span className="w-9 shrink-0 rounded bg-slate-200 px-1 py-0.5 text-center font-black text-slate-700">{node.role}</span>
                                   <span className="min-w-0 flex-1 truncate">{node.text || builderText("export_preview.ui.empty", "(empty)")}</span>
                                   {node.warnings?.length > 0 && <span role="img" className="h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-label={builderText("export_preview.ui.warning_2", "{v1} warning{v2}", { v1: node.warnings.length, v2: node.warnings.length === 1 ? '' : 's' })} title={node.warnings.join('; ')}></span>}

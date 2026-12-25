@@ -1064,8 +1064,30 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         var busy = speaking === key;
         return h('button', { type: 'button', onClick: function () { speak(key, text); }, disabled: busy,
           'aria-label': label || t('stem.zoomGallery.read_aloud', WIN.read_aloud), title: label || t('stem.zoomGallery.read_aloud', WIN.read_aloud),
-          style: Object.assign({}, btnBase, { padding: '4px 8px', fontSize: '0.6875rem' }, busy ? { opacity: 0.6, cursor: 'progress' } : null) },
+          style: Object.assign({}, btnBase, { padding: '4px 8px', fontSize: '0.75rem' }, busy ? { opacity: 0.6, cursor: 'progress' } : null) },
           busy ? '🔊 ' + W('read_aloud_busy') : '🔊');
+      }
+      function clampZoomDpr(raw) {
+        var n = Number(raw);
+        if (!Number.isFinite(n) || n <= 0) return 1;
+        return Math.max(1, Math.min(2.5, n));
+      }
+      function syncZoomCanvasHiDpi(canvas, cssW, cssH, dprOverride) {
+        var dpr = clampZoomDpr(dprOverride != null ? dprOverride : ((typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+        var w = Math.max(1, Math.round(Number(cssW) || (canvas && canvas.clientWidth) || 320));
+        var hgt = Math.max(1, Math.round(Number(cssH) || (canvas && canvas.clientHeight) || 240));
+        var bw = Math.round(w * dpr);
+        var bh = Math.round(hgt * dpr);
+        if (canvas) {
+          if (canvas.width !== bw) canvas.width = bw;
+          if (canvas.height !== bh) canvas.height = bh;
+          if (canvas.setAttribute) canvas.setAttribute('data-zg-dpr', String(dpr));
+          try {
+            var c2d = canvas.getContext && canvas.getContext('2d');
+            if (c2d && typeof c2d.setTransform === 'function') c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+          } catch (_) {}
+        }
+        return { dpr: dpr, cssWidth: w, cssHeight: hgt, backingWidth: bw, backingHeight: bh };
       }
       function snapshotForCoach() {
         try {
@@ -1073,8 +1095,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           if (!v || !it || it.cors === false) return null;
           var src = v.drawer && v.drawer.canvas; if (!src || !src.width) return null;
           var scale = Math.min(1, 768 / Math.max(src.width, src.height));
-          var c = document.createElement('canvas'); if (c.setAttribute) c.setAttribute('aria-hidden', 'true'); c.width = Math.round(src.width * scale); c.height = Math.round(src.height * scale);
-          c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+          var cssW = Math.max(1, Math.round(src.width * scale));
+          var cssH = Math.max(1, Math.round(src.height * scale));
+          var c = document.createElement('canvas'); if (c.setAttribute) c.setAttribute('aria-hidden', 'true');
+          syncZoomCanvasHiDpi(c, cssW, cssH);
+          c.getContext('2d').drawImage(src, 0, 0, cssW, cssH);
           return { data: c.toDataURL('image/jpeg', 0.72).split(',')[1], mime: 'image/jpeg' };
         } catch (_) { return null; }
       }
@@ -1261,6 +1286,27 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         speakTokenRef.current++;
         clearTimeout(speakTimerRef.current);
         setSpeaking('');
+      }, [currentId]);
+
+      // Observe stage container resizes to keep viewer canvas DPR, scale bar, and measure overlay crisp.
+      React.useEffect(function () {
+        var el = stageRef.current;
+        if (!currentId || !el || typeof ResizeObserver !== 'function') return undefined;
+        var ro = new ResizeObserver(function () {
+          var cw = el.clientWidth || 0;
+          var ch = el.clientHeight || 0;
+          var navOnNext = cw >= 480;
+          if (navOnRef.current !== navOnNext) { navOnRef.current = navOnNext; setNavOn(navOnNext); }
+          var v = viewerRef.current;
+          if (v && v.drawer && v.drawer.canvas && cw > 0 && ch > 0) {
+            syncZoomCanvasHiDpi(v.drawer.canvas, cw, ch);
+            try { if (v.viewport && typeof v.viewport.resize === 'function') v.viewport.resize(new window.OpenSeadragon.Point(cw, ch), true); } catch (_) {}
+          }
+          updateScaleBar();
+          paintMeasure();
+        });
+        ro.observe(el);
+        return function () { try { ro.disconnect(); } catch (_) {} };
       }, [currentId]);
 
       // Destroy the viewer & clean up async handles on unmount.
@@ -1638,10 +1684,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('div', { style: { fontSize: '0.71875rem', color: P.dim, lineHeight: 1.45, margin: '0 12px 10px' } }, imgText(s, 'meta') + ' · ' + s.source),
                 // Metadata pill footer (aligned cleanly to bottom of card)
                 h('div', { style: { marginTop: 'auto', padding: '0 12px', display: 'flex', flexWrap: 'wrap', gap: 5, alignItems: 'center' } },
-                  h('span', { style: { display: 'inline-block', fontSize: '0.625rem', fontWeight: 700, color: P.accent, border: '1px solid ' + P.accent, borderRadius: 999, padding: '1px 7px' } }, s.type === 'iiif' ? W('badge_deep') : W('badge_photo')),
-                  s.scale ? h('span', { style: { display: 'inline-block', fontSize: '0.625rem', fontWeight: 700, color: P.pin, border: '1px solid ' + P.pin, borderRadius: 999, padding: '1px 7px' } }, '📏 ' + t('stem.zoomGallery.badge_scale', 'scale')) : null,
-                  hasObs ? h('span', { style: { display: 'inline-block', fontSize: '0.625rem', fontWeight: 700, color: P.ok, border: '1px solid ' + P.ok, borderRadius: 999, padding: '1px 7px' } }, '✓ ' + (pinCnt ? pinCnt + '📍' : t('stem.zoomGallery.badge_noted', 'noted'))) : null,
-                  resLabel ? h('span', { style: { marginLeft: 'auto', fontSize: '0.625rem', color: P.dim, fontFamily: 'ui-monospace, SFMono-Regular, monospace' } }, resLabel) : null
+                  h('span', { style: { display: 'inline-block', fontSize: '0.75rem', fontWeight: 700, color: P.accent, border: '1px solid ' + P.accent, borderRadius: 999, padding: '1px 7px' } }, s.type === 'iiif' ? W('badge_deep') : W('badge_photo')),
+                  s.scale ? h('span', { style: { display: 'inline-block', fontSize: '0.75rem', fontWeight: 700, color: P.pin, border: '1px solid ' + P.pin, borderRadius: 999, padding: '1px 7px' } }, '📏 ' + t('stem.zoomGallery.badge_scale', 'scale')) : null,
+                  hasObs ? h('span', { style: { display: 'inline-block', fontSize: '0.75rem', fontWeight: 700, color: P.ok, border: '1px solid ' + P.ok, borderRadius: 999, padding: '1px 7px' } }, '✓ ' + (pinCnt ? pinCnt + '📍' : t('stem.zoomGallery.badge_noted', 'noted'))) : null,
+                  resLabel ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: P.dim, fontFamily: 'ui-monospace, SFMono-Regular, monospace' } }, resLabel) : null
                 )
               );
             })
@@ -1700,7 +1746,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('div', { style: { fontSize: '0.71875rem', fontWeight: 700, color: P.dim } }, '📍 ' + W('pins_heading') + ' (' + mem.pins.length + ')'),
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 5 } },
             mem.pins.map(function (p, i) {
-              return h('span', { key: i, style: { display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.6875rem', padding: '2px 7px', borderRadius: 999, background: P.bg, border: '1px solid ' + P.line, color: P.text } },
+              return h('span', { key: i, style: { display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', padding: '2px 7px', borderRadius: 999, background: P.bg, border: '1px solid ' + P.line, color: P.text } },
                 h('span', { style: { fontWeight: 800, color: P.pin } }, '#' + (i + 1)),
                 h('span', null, Math.round(p.x * 100) + '%, ' + Math.round(p.y * 100) + '% · ' + p.z + '×'),
                 h('button', { type: 'button', onClick: function () { removePinAt(i); }, 'aria-label': W('pin_remove', { n: i + 1 }), title: W('pin_remove', { n: i + 1 }),
@@ -1747,7 +1793,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('button', { type: 'button', style: btnBase, onClick: copyNotes }, W('copy_notes')),
               h('button', { type: 'button', style: btnBase, onClick: downloadNotes }, '⬇ ' + t('stem.zoomGallery.download_notes', 'Download .txt')),
               copied ? h('span', { role: 'status', style: { fontSize: '0.75rem', fontWeight: 700, color: P.ok } }, copied) : null,
-              h('span', { style: { fontSize: '0.6875rem', color: P.dim } }, I('notes_saved')))
+              h('span', { style: { fontSize: '0.75rem', color: P.dim } }, I('notes_saved')))
           ];
         }
         var doneCount = (doneNotice ? 1 : 0) + (doneWonder ? 1 : 0) + (doneCoach ? 1 : 0);
@@ -1783,7 +1829,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('div', { style: { flex: '1 1 200px', minWidth: 0 } },
               h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 } },
                 h('h2', { style: { margin: 0, fontSize: '1.125rem', fontWeight: 900, color: P.text, letterSpacing: '-0.01em' } }, I('title')),
-                h('span', { style: { fontSize: '0.6875rem', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: P.panel, color: P.accent, border: '1px solid ' + P.accent } },
+                h('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: P.panel, color: P.accent, border: '1px solid ' + P.accent } },
                   current ? (current.source || t('stem.zoomGallery.custom_badge', 'Custom Image')) : t('stem.zoomGallery.observatory_badge', 'Deep-Zoom Observatory'))
               )
             ),
@@ -1888,19 +1934,19 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                 h('button', { type: 'button', 'aria-label': t('stem.zoomGallery.zoom_in', WIN.zoom_in), title: t('stem.zoomGallery.zoom_in', WIN.zoom_in), onClick: function () { zoomBy(1.6); }, style: zoomBtn }, '＋'),
                 h('button', { type: 'button', 'aria-label': t('stem.zoomGallery.zoom_out', WIN.zoom_out), title: t('stem.zoomGallery.zoom_out', WIN.zoom_out), onClick: function () { zoomBy(1 / 1.6); }, style: zoomBtn }, '－'),
                 h('button', { type: 'button', 'aria-label': t('stem.zoomGallery.zoom_fit', WIN.zoom_fit), title: t('stem.zoomGallery.zoom_fit', WIN.zoom_fit), onClick: zoomHome, style: zoomBtn }, '⤢'))) : null,
-            current && imgState === 'open' ? h('div', { 'aria-hidden': 'true', style: Object.assign({}, chipBox, { position: 'absolute', top: 48, right: 8, zIndex: 6, fontSize: '0.6875rem', padding: '3px 9px', fontFamily: 'ui-monospace, SFMono-Regular, system-ui, sans-serif', fontWeight: 700, fontVariantNumeric: 'tabular-nums', letterSpacing: '0.02em', boxShadow: theme === 'contrast' ? 'none' : '0 2px 8px rgba(0,0,0,0.45)' }) }, W('zoom_readout', { z: zoomX })) : null,
+            current && imgState === 'open' ? h('div', { 'aria-hidden': 'true', style: Object.assign({}, chipBox, { position: 'absolute', top: 48, right: 8, zIndex: 6, fontSize: '0.75rem', padding: '3px 9px', fontFamily: 'ui-monospace, SFMono-Regular, system-ui, sans-serif', fontWeight: 700, fontVariantNumeric: 'tabular-nums', letterSpacing: '0.02em', boxShadow: theme === 'contrast' ? 'none' : '0 2px 8px rgba(0,0,0,0.45)' }) }, W('zoom_readout', { z: zoomX })) : null,
             // The scale bar. Hidden until the viewer reports a mapping; its text
             // is painted by updateScaleBar, never bound, and it is not live.
             current && current.scale && imgState === 'open' ? h('div', { ref: scaleBarRef, role: 'group', 'aria-label': t('stem.zoomGallery.scale_group', WIN.scale_group), title: t('stem.zoomGallery.scale_basis_title', INL.scale_basis_title) + ': ' + current.scale.basis,
-              style: Object.assign({}, chipBox, { position: 'absolute', top: 48, left: 8, zIndex: 6, fontSize: '0.6875rem', padding: '6px 10px', display: 'none', maxWidth: 260, boxShadow: theme === 'contrast' ? 'none' : '0 4px 14px rgba(0,0,0,0.48)' }) },
+              style: Object.assign({}, chipBox, { position: 'absolute', top: 48, left: 8, zIndex: 6, fontSize: '0.75rem', padding: '6px 10px', display: 'none', maxWidth: 260, boxShadow: theme === 'contrast' ? 'none' : '0 4px 14px rgba(0,0,0,0.48)' }) },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: 7 } },
                 h('span', { ref: scaleLineRef, 'aria-hidden': 'true', style: { display: 'inline-block', height: 0, borderTop: '3px solid ' + (theme === 'contrast' ? '#fbbf24' : '#38bdf8'), borderLeft: '2px solid ' + (theme === 'contrast' ? '#fbbf24' : '#38bdf8'), borderRight: '2px solid ' + (theme === 'contrast' ? '#fbbf24' : '#38bdf8'), boxSizing: 'border-box', width: 80, paddingTop: 5, boxShadow: theme === 'contrast' ? 'none' : '0 -1px 6px rgba(56,189,248,0.45)' } }),
                 h('span', { ref: scaleTextRef, style: { fontWeight: 800, fontVariantNumeric: 'tabular-nums' } }, '')),
               h('div', { ref: scaleViewRef, style: { marginTop: 3, opacity: 0.9 } }, ''),
               typeof setStemLabTool === 'function' ? h('button', { type: 'button', onClick: openInScaleExplorer, title: t('stem.zoomGallery.scale_open_sx_title', INL.scale_open_sx_title),
-                style: { marginTop: 4, padding: '2px 6px', fontSize: '0.65625rem', fontWeight: 700, borderRadius: 6, border: '1px solid currentColor', background: 'transparent', color: 'inherit', cursor: 'pointer' } }, I('scale_open_sx')) : null) : null,
+                style: { marginTop: 4, padding: '2px 6px', fontSize: '0.75rem', fontWeight: 700, borderRadius: 6, border: '1px solid currentColor', background: 'transparent', color: 'inherit', cursor: 'pointer' } }, I('scale_open_sx')) : null) : null,
             stageMsg ? h('div', { role: 'status', style: { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: P.chipFg, fontSize: '0.8125rem', zIndex: 3, textAlign: 'center', padding: 20, pointerEvents: 'none' } }, stageMsg) : null,
-            current && imgState === 'open' ? h('div', { style: Object.assign({}, chipBox, { position: 'absolute', bottom: 8, left: 8, right: navOn ? 218 : 8, zIndex: 6, fontSize: '0.65625rem', padding: '4px 9px', lineHeight: 1.35, pointerEvents: 'none' }) },
+            current && imgState === 'open' ? h('div', { style: Object.assign({}, chipBox, { position: 'absolute', bottom: 8, left: 8, right: navOn ? 218 : 8, zIndex: 6, fontSize: '0.75rem', padding: '4px 9px', lineHeight: 1.35, pointerEvents: 'none' }) },
               '📷 ' + current.credit + ' · ', h('a', { href: current.link, target: '_blank', rel: 'noopener noreferrer', style: { color: P.chipLink, textDecoration: 'underline', pointerEvents: 'auto', display: 'inline-block', padding: '5px 2px' } }, W('source_record'))) : null
           ),
           // Coach
@@ -1918,13 +1964,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               h('button', { type: 'button', onClick: function () { setShowDesc(!showDesc); }, 'aria-expanded': showDesc ? 'true' : 'false', 'aria-controls': descId, style: btnBase },
                 (showDesc ? '▾ ' : '▸ ') + (showDesc ? W('describe_hide') : W('describe_show'))),
               h('div', { id: descId, hidden: !showDesc, style: Object.assign({}, card, { marginTop: 6, fontSize: '0.78125rem' }) },
-                h('p', { style: { margin: '0 0 6px', fontSize: '0.6875rem', color: P.dim, lineHeight: 1.45 } }, W('describe_intro')),
+                h('p', { style: { margin: '0 0 6px', fontSize: '0.75rem', color: P.dim, lineHeight: 1.45 } }, W('describe_intro')),
                 h('p', { id: descTextId, style: { margin: 0 } }, imgText(current, 'describe')),
                 speakBtn('describe', imgText(current, 'describe')) ? h('div', { style: { marginTop: 8 } }, speakBtn('describe', imgText(current, 'describe'))) : null)) : null,
-            h('p', { style: { margin: '2px 0 0', fontSize: '0.65625rem', color: P.dim, lineHeight: 1.45 } }, I('inline_hint'))
+            h('p', { style: { margin: '2px 0 0', fontSize: '0.75rem', color: P.dim, lineHeight: 1.45 } }, I('inline_hint'))
           )
         ),
-        h('p', { style: { margin: 0, fontSize: '0.6875rem', color: P.dim, lineHeight: 1.5 } }, I('credit'))
+        h('p', { style: { margin: 0, fontSize: '0.75rem', color: P.dim, lineHeight: 1.5 } }, I('credit'))
       );
     }
   });

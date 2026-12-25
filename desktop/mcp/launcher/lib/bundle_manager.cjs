@@ -79,9 +79,15 @@ function parseSha256Sums(text, filename = BUNDLE_FILENAME) {
 }
 
 function sha256File(filePath) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile()) {
+    throw new Error('Expected a regular file to hash: ' + filePath);
+  }
   const hash = crypto.createHash('sha256');
-  const fd = fs.openSync(filePath, 'r');
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
   try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) throw new Error('Expected a regular file to hash: ' + filePath);
     const chunk = Buffer.allocUnsafe(1024 * 1024);
     let read = 0;
     while ((read = fs.readSync(fd, chunk, 0, chunk.length, null)) > 0) {
@@ -138,7 +144,7 @@ function downloadToFile(rawUrl, destPath, { maxBytes, timeoutMs = DOWNLOAD_TIMEO
         return;
       }
       const tmpPath = destPath + '.part-' + process.pid + '-' + Date.now();
-      const out = fs.createWriteStream(tmpPath, { flags: 'wx' });
+      const out = fs.createWriteStream(tmpPath, { flags: 'wx', mode: 0o600 });
       let received = 0;
       let settled = false;
       const fail = (err) => {
@@ -222,6 +228,30 @@ function validateZipEntryPath(rawName) {
   return { relativePath: segments.join('/'), segments, isDir };
 }
 
+function readBoundedBufferNoFollow(filePath, maxBytes) {
+  const ls = fs.lstatSync(filePath);
+  if (!ls.isFile() || ls.isSymbolicLink()) {
+    throw new Error('Input must be a regular file (not a symlink): ' + filePath);
+  }
+  if (ls.size > maxBytes) {
+    throw new Error(`File size out of bounds (${ls.size} bytes > ${maxBytes}): ` + filePath);
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error('File size or type rejected after open: ' + filePath);
+    }
+    return fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function readBoundedUtf8NoFollow(filePath, maxBytes = 4 * 1024 * 1024) {
+  return readBoundedBufferNoFollow(filePath, maxBytes).toString('utf8');
+}
+
 function extractZipSafe(zipPath, destDir, { maxEntries = MAX_ZIP_ENTRIES, maxUnpackedBytes = MAX_UNPACKED_BYTES } = {}) {
   const stat = fs.lstatSync(zipPath);
   if (!stat.isFile() || stat.isSymbolicLink()) {
@@ -230,7 +260,10 @@ function extractZipSafe(zipPath, destDir, { maxEntries = MAX_ZIP_ENTRIES, maxUnp
   if (stat.size < 22 || stat.size > MAX_BUNDLE_BYTES) {
     throw new Error(`ZIP size out of bounds (${stat.size} bytes): ${zipPath}`);
   }
-  const buf = fs.readFileSync(zipPath);
+  const buf = readBoundedBufferNoFollow(zipPath, MAX_BUNDLE_BYTES);
+  if (buf.length < 22) {
+    throw new Error(`ZIP size out of bounds (${buf.length} bytes): ${zipPath}`);
+  }
   const eocdOffset = findEocdOffset(buf);
   if (eocdOffset < 0) {
     throw new Error('Invalid ZIP archive: End-of-Central-Directory record not found.');
@@ -390,7 +423,7 @@ function validateExtractedBundle(bundleDir, expectedVersion = null) {
     }
   }
 
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  const manifest = JSON.parse(readBoundedUtf8NoFollow(manifestPath), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   if (!manifest || manifest.name !== 'alloflow-remediation' || !isValidVersion(manifest.version)) {
     throw new Error('Extracted MCPB manifest.json has unexpected name or version.');
   }
@@ -436,7 +469,7 @@ function readCachedBundleIfValid(targetDir, expectedVersion, expectedSha256 = nu
   const markerPath = path.join(targetDir, '.verified.json');
   if (!fs.existsSync(markerPath)) return null;
   try {
-    const marker = JSON.parse(fs.readFileSync(markerPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const marker = JSON.parse(readBoundedUtf8NoFollow(markerPath, 1024 * 1024), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (expectedSha256 && marker.sha256 !== expectedSha256.toLowerCase()) return null;
     if (expectedVersion && marker.version !== expectedVersion) return null;
     const validated = validateExtractedBundle(targetDir, expectedVersion);
@@ -495,7 +528,7 @@ async function withInstallLock(cacheRoot, lockKey, fn) {
         const st = fs.lstatSync(lockPath);
         if (!st.isFile() || st.isSymbolicLink()) stale = true;
         else {
-          const info = JSON.parse(fs.readFileSync(lockPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+          const info = JSON.parse(readBoundedUtf8NoFollow(lockPath, 64 * 1024), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
           const ageMs = Date.now() - (Number(info && info.startedAt) || st.mtimeMs);
           if (ageMs > 10 * 60 * 1000 || (info && info.pid && !isProcessAlive(info.pid))) stale = true;
         }
@@ -548,7 +581,7 @@ async function ensureBundle({
       const siblingSums = path.join(path.dirname(absBundle), SUMS_FILENAME);
       if (fs.existsSync(siblingSums)) {
         try {
-          expectedSha = parseSha256Sums(fs.readFileSync(siblingSums, 'utf8'), path.basename(absBundle));
+          expectedSha = parseSha256Sums(readBoundedUtf8NoFollow(siblingSums, MAX_SUMS_BYTES), path.basename(absBundle));
         } catch (err) {
           throw new Error(`Invalid sibling ${SUMS_FILENAME} beside ${absBundle}: ${(err && err.message) || err}`);
         }
@@ -623,7 +656,7 @@ async function ensureBundle({
         const sumsUrl = releaseAssetUrl(version, SUMS_FILENAME);
         log(`Fetching checksums from ${sumsUrl}…`);
         await downloadToFile(sumsUrl, sumsPath, { maxBytes: MAX_SUMS_BYTES });
-        expectedSha = parseSha256Sums(fs.readFileSync(sumsPath, 'utf8'), BUNDLE_FILENAME);
+        expectedSha = parseSha256Sums(readBoundedUtf8NoFollow(sumsPath, MAX_SUMS_BYTES), BUNDLE_FILENAME);
       }
       const bundleUrl = releaseAssetUrl(version, BUNDLE_FILENAME);
       log(`Downloading AlloFlow Remediation MCP v${version} (one-time release download)…`);
@@ -664,7 +697,7 @@ function verifyVendorManifestIfPresent(bundleDir) {
   const assetsRoot = path.join(absBundle, 'assets');
   const manifestPath = path.join(vendorRoot, 'manifest.json');
   if (!fs.existsSync(manifestPath)) return { checked: 0 };
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  const manifest = JSON.parse(readBoundedUtf8NoFollow(manifestPath), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   if (!manifest || manifest.schema !== 1 || !Array.isArray(manifest.files)) return { checked: 0 };
   let checked = 0;
   for (const entry of manifest.files) {
@@ -704,7 +737,7 @@ function isInstallLockActive(cacheRoot, lockKey) {
   try {
     const st = fs.lstatSync(lockPath);
     if (!st.isFile() || st.isSymbolicLink()) return false;
-    const info = JSON.parse(fs.readFileSync(lockPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const info = JSON.parse(readBoundedUtf8NoFollow(lockPath, 64 * 1024), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     const ageMs = Date.now() - (Number(info && info.startedAt) || st.mtimeMs);
     if (ageMs > 10 * 60 * 1000) return false;
     if (info && info.pid && !isProcessAlive(info.pid)) return false;

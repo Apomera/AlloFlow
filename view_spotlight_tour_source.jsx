@@ -30,6 +30,13 @@ const SPOTLIGHT_TOUR_ANIMATION_CSS = `
     scroll-behavior: auto !important;
   }
 }
+@media print {
+  #spotlight-message-panel,
+  [data-spotlight-glow-ring="true"],
+  div.fixed:has(> #spotlight-message-panel) {
+    display: none !important;
+  }
+}
 @media screen {
   :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) #spotlight-message-panel,
   #spotlight-message-panel[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) {
@@ -546,7 +553,7 @@ function SpotlightTourView(props) {
         <>
             <style id="allo-spotlight-tour-a11y-css">{SPOTLIGHT_TOUR_ANIMATION_CSS}</style>
             <div
-                data-help-ignore="true" className="fixed inset-0 z-[10998] pointer-events-none bg-black/5"
+                data-help-ignore="true" className="no-print print:hidden fixed inset-0 z-[10998] pointer-events-none bg-black/5"
                 role="presentation" aria-hidden="true"
                 onPointerDown={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
@@ -787,7 +794,7 @@ function SpotlightTourView(props) {
                 </div>
             </div>
             {_helpBeam && (
-                <svg data-spotlight-help-beam="true" className="fixed inset-0 pointer-events-none" style={{ overflow: 'visible', zIndex: 11050 }} aria-hidden="true">
+                <svg data-spotlight-help-beam="true" className="no-print print:hidden fixed inset-0 pointer-events-none" style={{ overflow: 'visible', zIndex: 11050 }} aria-hidden="true">
                     <defs>
                         <radialGradient id="helpBeamGradient" gradientUnits="userSpaceOnUse" cx={_helpBeam.ax} cy={_helpBeam.ay} r={_helpBeam.far * 1.05}>
                             <stop offset="0%" stopColor="rgba(254, 240, 138, 0.48)" />

@@ -84,7 +84,8 @@
             'html body :is(.theme-contrast,[data-reading-theme="highContrast"]) [data-behavior-lens-learning="true"] button:is([aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"],[class*="bg-emerald-6"],[class*="bg-emerald-7"],[class*="bg-blue-6"],[class*="bg-blue-7"],[class*="bg-purple-6"],[class*="bg-purple-7"]) *{color:#000000!important}' +
             '}' +
             '@media (forced-colors: active){[data-behavior-lens-learning="true"] :focus-visible{outline:2px solid Highlight!important;outline-offset:2px!important}}' +
-            '@media (prefers-reduced-motion: reduce){[data-behavior-lens-learning="true"],[data-behavior-lens-learning="true"] *{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}}';
+            '@media (prefers-reduced-motion: reduce){[data-behavior-lens-learning="true"],[data-behavior-lens-learning="true"] *{animation-duration:0.001ms!important;animation-iteration-count:1!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}}' +
+            '@media print{[data-behavior-lens-learning="true"],div.fixed:has(>[data-behavior-lens-learning="true"]){display:none!important}}';
         document.head.appendChild(st);
     };
     try { _ensureBehaviorLensLearningCss(); } catch (_) {}
@@ -2057,7 +2058,10 @@ Remember: Stay in character for STUDENT_RESPONSE. Be a realistic student — sho
         };
 
         useEffect(() => {
-            if (messagesEndRef.current) messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+            if (messagesEndRef.current) {
+                const _sb = typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function' ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+                messagesEndRef.current.scrollIntoView({ behavior: _sb });
+            }
         }, [messages]);
 
         // Sanitize teacher-authored text before splicing into a Gemini system
@@ -2538,7 +2542,7 @@ Respond only with the student's words:`;
                 h('div', { className: 'flex items-center justify-between mt-2' },
                     h('div', { className: 'text-xs text-slate-600' }, '💡 Tip: Try validation, active listening, and offering choices'),
                     h('button', { type: 'button', onClick: handleEndSession,
-                        className: 'text-xs text-red-600 hover:text-red-600 font-bold transition-all'
+                        className: 'min-h-11 px-2.5 rounded-lg text-xs text-red-700 hover:text-red-900 hover:bg-red-50 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600'
                     }, tt('behavior_lens.end_session', 'End Session →'))
                 )
             )

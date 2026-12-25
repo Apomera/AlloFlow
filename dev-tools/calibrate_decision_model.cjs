@@ -18,9 +18,34 @@
  *     [--enable-live] [--bins 10] [--json] [--markdown] [--help]
  */
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+
+const MAX_CALIBRATION_TEXT_BYTES = 32 * 1024 * 1024;
+
+function safeJsonReviver(key, value) {
+  if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+  return value;
+}
+
+function readBoundedUtf8NoFollow(filePath, maxBytes = MAX_CALIBRATION_TEXT_BYTES) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error(`Refusing symlink, non-regular, or oversized calibration file: ${path.basename(String(filePath))}`);
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error(`Refusing non-regular or oversized calibration file after open: ${path.basename(String(filePath))}`);
+    }
+    return fs.readFileSync(fd, 'utf8');
+  } finally {
+    fs.closeSync(fd);
+  }
+}
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const DEFAULT_BENCHMARK = path.join(REPO_ROOT, 'tests', 'fixtures', 'messy_pdf_benchmark', 'manifest.json');
@@ -533,7 +558,7 @@ function extractRawPdfTextsBatch(pdfPaths) {
         maxBuffer: 16 * 1024 * 1024,
         timeout: 60000,
       });
-      const parsed = JSON.parse(stdout);
+      const parsed = JSON.parse(stdout, safeJsonReviver);
       const map = new Map();
       for (const [k, v] of Object.entries(parsed || {})) {
         map.set(k, v);
@@ -549,9 +574,29 @@ function extractRawPdfTextsBatch(pdfPaths) {
 function writeFileAtomic(targetPath, content) {
   const abs = path.resolve(targetPath);
   fs.mkdirSync(path.dirname(abs), { recursive: true });
-  const tmp = `${abs}.tmp-${process.pid}`;
-  fs.writeFileSync(tmp, content, 'utf8');
-  fs.renameSync(tmp, abs);
+  const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content), 'utf8');
+  const tmp = `${abs}.${process.pid}.${Date.now()}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+  let renamed = false;
+  try {
+    const fd = fs.openSync(tmp, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    try {
+      let off = 0;
+      while (off < buf.length) {
+        const n = fs.writeSync(fd, buf, off, buf.length - off);
+        if (n <= 0) throw new Error(`Short write while saving ${path.basename(abs)}`);
+        off += n;
+      }
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(tmp, abs);
+    renamed = true;
+  } finally {
+    if (!renamed) {
+      try { fs.unlinkSync(tmp); } catch (_) {}
+    }
+  }
   return abs;
 }
 
@@ -570,7 +615,7 @@ async function runCalibrationBacktest(opts = {}) {
   if (!fs.existsSync(benchmarkPath)) {
     throw new Error(`Benchmark manifest not found: ${benchmarkPath}`);
   }
-  const manifest = JSON.parse(fs.readFileSync(benchmarkPath, 'utf8'));
+  const manifest = JSON.parse(readBoundedUtf8NoFollow(benchmarkPath), safeJsonReviver);
   const docs = Array.isArray(manifest.documents) ? manifest.documents : [];
 
   let rawPdfBatch = null;
@@ -597,7 +642,7 @@ async function runCalibrationBacktest(opts = {}) {
       const rawHtmlAbs = resolveDocPath(doc.rawHtml, repoRoot);
       const origPdfAbs = resolveDocPath(doc.originalPdf, repoRoot);
       if (rawHtmlAbs && fs.existsSync(rawHtmlAbs)) {
-        html = fs.readFileSync(rawHtmlAbs, 'utf8');
+        html = readBoundedUtf8NoFollow(rawHtmlAbs);
         inputMode = 'raw_html';
       } else if (origPdfAbs && rawPdfBatch && rawPdfBatch.available && rawPdfBatch.results.has(origPdfAbs)) {
         const entry = rawPdfBatch.results.get(origPdfAbs);
@@ -617,7 +662,7 @@ async function runCalibrationBacktest(opts = {}) {
     } else {
       const htmlAbs = resolveDocPath(doc.rebuiltHtml, repoRoot);
       if (htmlAbs && fs.existsSync(htmlAbs)) {
-        html = fs.readFileSync(htmlAbs, 'utf8');
+        html = readBoundedUtf8NoFollow(htmlAbs);
         inputMode = 'rebuilt_html';
       } else {
         missingHtmlCount++;

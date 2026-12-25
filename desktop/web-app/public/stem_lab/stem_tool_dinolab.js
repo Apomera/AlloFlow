@@ -18582,7 +18582,7 @@ var CLASSIFY_CASES = [
           try {
             if (!window.StemLab.makeVoxelBatch) throw new Error('Shared voxel renderer unavailable');
             renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
-            renderer.setPixelRatio(Math.min(1.75, window.devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.setPixelRatio(Math.max(1, Math.min(2.5, Math.min(1.75, window.devicePixelRatio || 1)))); renderer.outputEncoding = THREE.sRGBEncoding;
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .90; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             scene = new THREE.Scene(); scene.name = 'dino-voxel-excavation'; scene.background = new THREE.Color('#c6d1d0'); scene.fog = new THREE.Fog('#c6d1d0', 19, 36);
             camera = new THREE.PerspectiveCamera(42, 1, .1, 80); camera.name = 'dino-voxel-camera';
@@ -19501,8 +19501,435 @@ var CLASSIFY_CASES = [
     }
   });
 
+  // ── Wave 8: Paleobiomechanics Pure Engines & HiDPI Fossil Trackway Visualizer ──
+  function _dinoClamp(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  /**
+   * Alexander (1976) paleobiomechanics trackway speed equation:
+   *   v = 0.25 * g^0.5 * lambda^1.67 * h^-1.17
+   * Relative stride lambda/h classifies gait: walk (<2.0), trot (2.0-2.9), run (>2.9).
+   */
+  function computeAlexanderTrackwaySpeed(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var strideLengthM = _dinoClamp(p.strideLengthM, 0.1, 30, 3.2);
+    var hipHeightM = _dinoClamp(p.hipHeightM, 0.1, 15, 2.4);
+    var gravity = _dinoClamp(p.gravity, 0.5, 30, 9.81);
+    var relativeStride = strideLengthM / hipHeightM;
+    var speedMs = 0.25 * Math.pow(gravity, 0.5) * Math.pow(strideLengthM, 1.67) * Math.pow(hipHeightM, -1.17);
+    var speedKmh = speedMs * 3.6;
+    var speedMph = speedMs * 2.236936;
+    var froudeNumber = (speedMs * speedMs) / (gravity * hipHeightM);
+    var gait = relativeStride < 2.0 ? 'walk' : (relativeStride <= 2.9 ? 'trot' : 'run');
+    var cadenceHz = strideLengthM > 0 ? speedMs / strideLengthM : 0;
+    var stepsPerSec = cadenceHz * 2;
+    var footprintLengthEstimateM = hipHeightM / 4;
+    return {
+      strideLengthM: strideLengthM,
+      hipHeightM: hipHeightM,
+      gravity: gravity,
+      relativeStride: relativeStride,
+      speedMs: speedMs,
+      speedKmh: speedKmh,
+      speedMph: speedMph,
+      froudeNumber: froudeNumber,
+      gait: gait,
+      cadenceHz: cadenceHz,
+      stepsPerSec: stepsPerSec,
+      footprintLengthEstimateM: footprintLengthEstimateM,
+      uncertaintyNote: 'Alexander (1976) trackway estimates carry ~25-50% uncertainty; hip height is commonly inferred as ~4x pes footprint length.'
+    };
+  }
+
+  /**
+   * Campione & Evans (2012) allometric limb-bone scaling:
+   *   M proportional to C_f^2.73 (for bipedal and quadrupedal taxa),
+   *   plus limb-stress factor and Kleiber-scaled daily forage estimate.
+   */
+  function computeAllometricBiomechanics(params) {
+    var p = (params && typeof params === 'object') ? params : {};
+    var stance = String(p.stance || 'bipedal').toLowerCase() === 'quadrupedal' ? 'quadrupedal' : 'bipedal';
+    var lengthM = _dinoClamp(p.lengthM, 0.3, 45, 10);
+    var hasCf = p.femurCircumferenceMm != null && isFinite(Number(p.femurCircumferenceMm)) && Number(p.femurCircumferenceMm) > 0;
+    var femurCircumferenceMm = hasCf
+      ? _dinoClamp(p.femurCircumferenceMm, 10, 2000, 420)
+      : _dinoClamp(lengthM * 48, 25, 1400, 420);
+    var exponent = 2.73;
+    // Calibrated against Campione & Evans (2012) bipedal/quadrupedal stylopodial regressions:
+    // bipedal (~580 mm T. rex -> ~8,490 kg); quadrupedal adds forelimb support load (~500 mm Triceratops -> ~8,950 kg).
+    var coeffKg = stance === 'quadrupedal' ? 0.00038 : 0.000239;
+    var bodyMassKg = coeffKg * Math.pow(femurCircumferenceMm, exponent);
+    var bodyMassTonnes = bodyMassKg / 1000;
+    var massMinKg = bodyMassKg * 0.75;
+    var massMaxKg = bodyMassKg * 1.25;
+    // Cortical bone ring cross-sectional area proxy (cm^2), scales as C_f^2.
+    var crossSectionAreaCm2 = (femurCircumferenceMm * femurCircumferenceMm) / (4 * Math.PI) * 0.01 * 0.65;
+    var supportLimbs = stance === 'quadrupedal' ? 4 : 2;
+    // Static weight-to-area stress (MPa = N / mm^2); since M ~ C_f^2.73 and A ~ C_f^2, stress scales ~ C_f^0.73.
+    var areaMm2 = Math.max(1, crossSectionAreaCm2 * 100);
+    var peakStressMPa = (bodyMassKg * 9.81 * 2.2) / (supportLimbs * areaMm2);
+    var referenceBoneStrengthMPa = 150;
+    var limbStressFactor = peakStressMPa / referenceBoneStrengthMPa;
+    var safetyFactor = referenceBoneStrengthMPa / Math.max(0.25, peakStressMPa);
+    // Kleiber allometric daily intake proxy (M^0.75) in kg/day fresh forage/prey equivalent.
+    var dailyForageKg = 0.18 * Math.pow(Math.max(0.1, bodyMassKg), 0.75);
+    var dailyEnergyKcal = 105 * Math.pow(Math.max(0.1, bodyMassKg), 0.75);
+    return {
+      femurCircumferenceMm: femurCircumferenceMm,
+      lengthM: lengthM,
+      stance: stance,
+      scalingExponent: exponent,
+      bodyMassKg: bodyMassKg,
+      bodyMassTonnes: bodyMassTonnes,
+      massUncertaintyRangeKg: [massMinKg, massMaxKg],
+      crossSectionAreaCm2: crossSectionAreaCm2,
+      peakStressMPa: peakStressMPa,
+      limbStressFactor: limbStressFactor,
+      safetyFactor: safetyFactor,
+      dailyForageKg: dailyForageKg,
+      dailyEnergyKcal: dailyEnergyKcal,
+      summary: 'Estimated ' + Math.round(bodyMassKg).toLocaleString() + ' kg (' + bodyMassTonnes.toFixed(2) + ' t) ' + stance + ' mass from ' + Math.round(femurCircumferenceMm) + ' mm femur circumference; limb-stress factor ' + limbStressFactor.toFixed(3) + ' (safety ' + safetyFactor.toFixed(1) + 'x); ~' + dailyForageKg.toFixed(1) + ' kg/day forage.'
+    };
+  }
+
+  var DINO_TRACKWAY_PRESETS = Object.freeze([
+    Object.freeze({ id: 'velociraptor', label: 'Velociraptor (sprint)', strideLengthM: 2.1, hipHeightM: 0.65, femurCircumferenceMm: 62, lengthM: 1.8, stance: 'bipedal' }),
+    Object.freeze({ id: 'allosaurus', label: 'Allosaurus (trot)', strideLengthM: 5.4, hipHeightM: 2.2, femurCircumferenceMm: 350, lengthM: 9.5, stance: 'bipedal' }),
+    Object.freeze({ id: 'tyrannosaurus', label: 'T. rex (walk)', strideLengthM: 4.1, hipHeightM: 3.0, femurCircumferenceMm: 580, lengthM: 12.3, stance: 'bipedal' }),
+    Object.freeze({ id: 'triceratops', label: 'Triceratops (trot)', strideLengthM: 4.5, hipHeightM: 2.0, femurCircumferenceMm: 500, lengthM: 8.0, stance: 'quadrupedal' }),
+    Object.freeze({ id: 'brachiosaurus', label: 'Brachiosaurus (walk)', strideLengthM: 5.0, hipHeightM: 4.2, femurCircumferenceMm: 820, lengthM: 22.0, stance: 'quadrupedal' })
+  ]);
+
+  function DinoTrackwaySpeedCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var prefix = (props && props.idPrefix) ? String(props.idPrefix) : 'dino-trackway';
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && (props && props.isDark !== undefined ? !!props.isDark : true);
+
+    var stPreset = useState('tyrannosaurus');
+    var activePreset = stPreset[0], setActivePreset = stPreset[1];
+    var stStride = useState(props && props.initialStrideLengthM != null ? Number(props.initialStrideLengthM) : 4.1);
+    var strideLengthM = stStride[0], setStrideLengthM = stStride[1];
+    var stHip = useState(props && props.initialHipHeightM != null ? Number(props.initialHipHeightM) : 3.0);
+    var hipHeightM = stHip[0], setHipHeightM = stHip[1];
+    var stFemur = useState(props && props.initialFemurCircumferenceMm != null ? Number(props.initialFemurCircumferenceMm) : 580);
+    var femurMm = stFemur[0], setFemurMm = stFemur[1];
+    var stStance = useState(props && props.initialStance === 'quadrupedal' ? 'quadrupedal' : 'bipedal');
+    var stance = stStance[0], setStance = stStance[1];
+
+    var canvasRef = useRef(null);
+    var wrapRef = useRef(null);
+    var stWidth = useState(680);
+    var cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var trackway = computeAlexanderTrackwaySpeed({ strideLengthM: strideLengthM, hipHeightM: hipHeightM, gravity: 9.81 });
+    var allometry = computeAllometricBiomechanics({ femurCircumferenceMm: femurMm, lengthM: hipHeightM * 3.8, stance: stance });
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 680);
+        if (w >= 240) setCssWidth(Math.min(1000, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(280, cssWidth);
+      var cssH = 260;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2d = null;
+      try { ctx2d = canvas.getContext('2d'); } catch (_) { ctx2d = null; }
+      if (!ctx2d || typeof ctx2d.fillRect !== 'function') return;
+      if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0b1220') : ((astPal && astPal.canvas) || '#f8fafc'));
+      var bedFill = isContrast ? '#000000' : (isDark ? '#1e293b' : '#efe5d1');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+      var mutedInk = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+      var gaitColor = trackway.gait === 'walk'
+        ? (isContrast ? '#00ff00' : '#10b981')
+        : (trackway.gait === 'trot' ? (isContrast ? '#ffff00' : '#f59e0b') : (isContrast ? '#ff66ff' : '#ef4444'));
+
+      ctx2d.fillStyle = bg;
+      ctx2d.fillRect(0, 0, cssW, cssH);
+
+      // Section 1: Fossil Trackway Bedding Plane (top band)
+      var trackX = 16, trackY = 16, trackW = cssW - 32, trackH = 104;
+      ctx2d.fillStyle = bedFill;
+      ctx2d.fillRect(trackX, trackY, trackW, trackH);
+      ctx2d.strokeStyle = borderCol;
+      ctx2d.lineWidth = 1.5;
+      ctx2d.strokeRect(trackX, trackY, trackW, trackH);
+
+      // Distance scale: show 14 meters across track width
+      var metersShown = Math.max(8, Math.min(24, trackway.strideLengthM * 3.4));
+      var pxPerMeter = (trackW - 44) / metersShown;
+      var midY = trackY + trackH * 0.54;
+      var startX = trackX + 26;
+
+      // Centerline dashed
+      if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([5, 4]);
+      ctx2d.strokeStyle = mutedInk;
+      ctx2d.lineWidth = 1;
+      ctx2d.beginPath();
+      ctx2d.moveTo(startX, midY);
+      ctx2d.lineTo(trackX + trackW - 14, midY);
+      ctx2d.stroke();
+      if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+
+      // Draw alternating L/R tridactyl footprints spaced at stride/2
+      var halfStride = trackway.strideLengthM * 0.5;
+      var footPx = Math.max(8, Math.min(26, trackway.footprintLengthEstimateM * pxPerMeter * 0.72));
+      var stepCount = Math.min(18, Math.floor((metersShown - 0.5) / Math.max(0.2, halfStride)) + 1);
+      for (var si = 0; si < stepCount; si++) {
+        var fx = startX + si * halfStride * pxPerMeter;
+        if (fx > trackX + trackW - 18) break;
+        var isLeft = si % 2 === 0;
+        var fy = midY + (isLeft ? -16 : 16);
+        ctx2d.fillStyle = gaitColor;
+        ctx2d.beginPath();
+        if (typeof ctx2d.ellipse === 'function') {
+          ctx2d.ellipse(fx, fy, footPx * 0.45, footPx * 0.3, 0, 0, Math.PI * 2);
+        } else {
+          ctx2d.arc(fx, fy, footPx * 0.35, 0, Math.PI * 2);
+        }
+        ctx2d.fill();
+        // Three forward toe prints
+        ctx2d.strokeStyle = gaitColor;
+        ctx2d.lineWidth = Math.max(2, footPx * 0.14);
+        [-0.38, 0, 0.38].forEach(function (ang) {
+          ctx2d.beginPath();
+          ctx2d.moveTo(fx + footPx * 0.15, fy);
+          ctx2d.lineTo(fx + footPx * (ang === 0 ? 0.95 : 0.76), fy + Math.sin(ang) * footPx * 0.65);
+          ctx2d.stroke();
+        });
+      }
+
+      // Stride bracket between first two left footprints (one full stride lambda)
+      var strideEndX = Math.min(trackX + trackW - 18, startX + trackway.strideLengthM * pxPerMeter);
+      var brY = trackY + 20;
+      ctx2d.strokeStyle = ink;
+      ctx2d.lineWidth = 1.6;
+      ctx2d.beginPath();
+      ctx2d.moveTo(startX, brY + 6);
+      ctx2d.lineTo(startX, brY);
+      ctx2d.lineTo(strideEndX, brY);
+      ctx2d.lineTo(strideEndX, brY + 6);
+      ctx2d.stroke();
+      ctx2d.fillStyle = ink;
+      ctx2d.font = 'bold 11px sans-serif';
+      ctx2d.fillText('Stride \u03BB = ' + trackway.strideLengthM.toFixed(2) + ' m', startX + 6, brY - 4);
+
+      // Section 2: Hip-height silhouette ratio bar (bottom-left)
+      var leftX = 16, botY = 136, leftW = Math.floor((cssW - 44) * 0.46), botH = 108;
+      ctx2d.fillStyle = isContrast ? '#000000' : (isDark ? '#111827' : '#ffffff');
+      ctx2d.fillRect(leftX, botY, leftW, botH);
+      ctx2d.strokeStyle = borderCol;
+      ctx2d.strokeRect(leftX, botY, leftW, botH);
+
+      ctx2d.fillStyle = ink;
+      ctx2d.font = 'bold 11px sans-serif';
+      ctx2d.fillText('Hip Height (h) vs Stride (\u03BB)', leftX + 10, botY + 18);
+
+      var maxBarM = Math.max(trackway.strideLengthM, trackway.hipHeightM, 1);
+      var barMaxW = Math.max(60, leftW - 92);
+      var hipBarW = Math.max(6, (trackway.hipHeightM / maxBarM) * barMaxW);
+      var strideBarW = Math.max(6, (trackway.strideLengthM / maxBarM) * barMaxW);
+      ctx2d.fillStyle = isContrast ? '#00ffff' : '#38bdf8';
+      ctx2d.fillRect(leftX + 10, botY + 30, hipBarW, 18);
+      ctx2d.fillStyle = ink;
+      ctx2d.font = '11px sans-serif';
+      ctx2d.fillText('h = ' + trackway.hipHeightM.toFixed(2) + ' m', leftX + 16 + hipBarW, botY + 43);
+
+      ctx2d.fillStyle = gaitColor;
+      ctx2d.fillRect(leftX + 10, botY + 56, strideBarW, 18);
+      ctx2d.fillStyle = ink;
+      ctx2d.fillText('\u03BB = ' + trackway.strideLengthM.toFixed(2) + ' m', leftX + 16 + strideBarW, botY + 69);
+
+      ctx2d.fillStyle = mutedInk;
+      ctx2d.font = 'bold 11px sans-serif';
+      ctx2d.fillText('Ratio \u03BB/h = ' + trackway.relativeStride.toFixed(2) + '  |  Fr = ' + trackway.froudeNumber.toFixed(2), leftX + 10, botY + 95);
+
+      // Section 3: Alexander Gait Gauge (bottom-right)
+      var rightX = leftX + leftW + 12, rightW = cssW - rightX - 16;
+      ctx2d.fillStyle = isContrast ? '#000000' : (isDark ? '#111827' : '#ffffff');
+      ctx2d.fillRect(rightX, botY, rightW, botH);
+      ctx2d.strokeStyle = borderCol;
+      ctx2d.strokeRect(rightX, botY, rightW, botH);
+
+      ctx2d.fillStyle = ink;
+      ctx2d.font = 'bold 11px sans-serif';
+      ctx2d.fillText('Alexander Gait Gauge (\u03BB/h)', rightX + 10, botY + 18);
+
+      var gX = rightX + 12, gY = botY + 34, gW = Math.max(80, rightW - 24), gH = 22;
+      var maxRel = 4.2;
+      var walkW = (2.0 / maxRel) * gW;
+      var trotW = (0.9 / maxRel) * gW;
+      var runW = gW - walkW - trotW;
+      ctx2d.fillStyle = isContrast ? '#003300' : '#065f46';
+      ctx2d.fillRect(gX, gY, walkW, gH);
+      ctx2d.fillStyle = isContrast ? '#333300' : '#92400e';
+      ctx2d.fillRect(gX + walkW, gY, trotW, gH);
+      ctx2d.fillStyle = isContrast ? '#330033' : '#991b1b';
+      ctx2d.fillRect(gX + walkW + trotW, gY, runW, gH);
+      ctx2d.strokeStyle = borderCol;
+      ctx2d.strokeRect(gX, gY, gW, gH);
+
+      var markerRatio = Math.max(0, Math.min(1, trackway.relativeStride / maxRel));
+      var markerX = gX + markerRatio * gW;
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#ffffff';
+      ctx2d.fillRect(markerX - 2.5, gY - 4, 5, gH + 8);
+
+      ctx2d.fillStyle = mutedInk;
+      ctx2d.font = '10px sans-serif';
+      ctx2d.fillText('Walk <2.0', gX + 2, gY + gH + 14);
+      ctx2d.fillText('Trot 2.0-2.9', gX + walkW + 2, gY + gH + 14);
+      ctx2d.fillText('Run >2.9', gX + walkW + trotW + 2, gY + gH + 14);
+
+      ctx2d.fillStyle = gaitColor;
+      ctx2d.font = 'bold 12px sans-serif';
+      ctx2d.fillText(
+        trackway.gait.toUpperCase() + '  \u2022  ' + trackway.speedMs.toFixed(2) + ' m/s (' + trackway.speedKmh.toFixed(1) + ' km/h)',
+        gX,
+        botY + 95
+      );
+    }, [cssWidth, strideLengthM, hipHeightM, femurMm, stance, isDark, isContrast, trackway.relativeStride, trackway.gait, trackway.speedMs]);
+
+    var panelBg = isContrast ? '#000000' : (isDark ? 'var(--allo-stem-panel, #1e293b)' : '#ffffff');
+    var panelBorder = isContrast ? '#ffff00' : (isDark ? 'var(--allo-stem-border, #334155)' : '#cbd5e1');
+    var panelInk = isContrast ? '#ffffff' : (isDark ? 'var(--allo-stem-text, #f1f5f9)' : '#0f172a');
+    var panelSoft = isContrast ? '#ffff00' : (isDark ? 'var(--allo-stem-text-soft, #94a3b8)' : '#475569');
+    var btnBase = {
+      minHeight: 44, padding: '8px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+      border: '1px solid ' + panelBorder, background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#f1f5f9'), color: panelInk
+    };
+    var btnActive = Object.assign({}, btnBase, {
+      background: isContrast ? '#ffff00' : '#0f766e', color: isContrast ? '#000000' : '#ffffff', border: '2px solid ' + (isContrast ? '#ffff00' : '#14b8a6')
+    });
+
+    var headingId = prefix + '-heading';
+    var summaryId = prefix + '-summary';
+    var strideInputId = prefix + '-stride';
+    var hipInputId = prefix + '-hip';
+    var femurInputId = prefix + '-femur';
+
+    function applyPreset(pr) {
+      setActivePreset(pr.id);
+      setStrideLengthM(pr.strideLengthM);
+      setHipHeightM(pr.hipHeightM);
+      setFemurMm(pr.femurCircumferenceMm);
+      setStance(pr.stance);
+    }
+
+    return h('section', {
+      'data-dino-trackway-visualizer': 'true',
+      'aria-labelledby': headingId,
+      style: { marginTop: 18, padding: 16, borderRadius: 14, background: panelBg, border: '1px solid ' + panelBorder, color: panelInk }
+    },
+      h('h3', { id: headingId, style: { margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: panelInk } }, 'Fossil Trackway Speed & Limb-Bone Allometry Lab'),
+      h('p', { id: summaryId, style: { margin: '0 0 12px', fontSize: 12.5, lineHeight: 1.5, color: panelSoft } },
+        'Alexander (1976): v = 0.25 g^0.5 \u03BB^1.67 h^-1.17 = ' + trackway.speedMs.toFixed(2) + ' m/s (' + trackway.speedKmh.toFixed(1) + ' km/h), \u03BB/h = ' + trackway.relativeStride.toFixed(2) + ' (' + trackway.gait + '). ' + allometry.summary
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 } },
+        DINO_TRACKWAY_PRESETS.map(function (pr) {
+          var on = activePreset === pr.id;
+          return h('button', {
+            key: pr.id, type: 'button', 'aria-pressed': on ? 'true' : 'false',
+            'data-dino-trackway-preset': pr.id,
+            onClick: function () { applyPreset(pr); },
+            style: on ? btnActive : btnBase
+          }, pr.label);
+        }),
+        h('button', {
+          type: 'button', 'aria-pressed': stance === 'bipedal' ? 'true' : 'false',
+          'data-dino-stance-toggle': 'true',
+          onClick: function () { setStance(stance === 'bipedal' ? 'quadrupedal' : 'bipedal'); },
+          style: btnBase
+        }, 'Stance: ' + (stance === 'bipedal' ? 'Bipedal (2 limbs)' : 'Quadrupedal (4 limbs)'))
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10 } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-dino-trackway-canvas': 'true',
+          style: { display: 'block', width: '100%', maxWidth: '100%', borderRadius: 10 }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginTop: 12 } },
+        h('div', null,
+          h('label', { htmlFor: strideInputId, style: { display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4, color: panelInk } }, 'Stride length \u03BB: ' + strideLengthM.toFixed(2) + ' m'),
+          h('input', { id: strideInputId, type: 'range', min: 0.5, max: 12, step: 0.1, value: strideLengthM, onChange: function (e) { setActivePreset('custom'); setStrideLengthM(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: hipInputId, style: { display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4, color: panelInk } }, 'Hip height h: ' + hipHeightM.toFixed(2) + ' m'),
+          h('input', { id: hipInputId, type: 'range', min: 0.4, max: 5.5, step: 0.05, value: hipHeightM, onChange: function (e) { setActivePreset('custom'); setHipHeightM(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: femurInputId, style: { display: 'block', fontSize: 12, fontWeight: 700, marginBottom: 4, color: panelInk } }, 'Femur circumference Cf: ' + Math.round(femurMm) + ' mm'),
+          h('input', { id: femurInputId, type: 'range', min: 40, max: 950, step: 10, value: femurMm, onChange: function (e) { setActivePreset('custom'); setFemurMm(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, marginTop: 12, fontSize: 12 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + panelBorder } },
+          h('div', { style: { color: panelSoft, fontSize: 11 } }, 'Trackway Speed'),
+          h('strong', null, trackway.speedMs.toFixed(2) + ' m/s (' + trackway.speedKmh.toFixed(1) + ' km/h)')
+        ),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + panelBorder } },
+          h('div', { style: { color: panelSoft, fontSize: 11 } }, 'Gait & Relative Stride'),
+          h('strong', null, trackway.gait.toUpperCase() + ' (\u03BB/h = ' + trackway.relativeStride.toFixed(2) + ')')
+        ),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + panelBorder } },
+          h('div', { style: { color: panelSoft, fontSize: 11 } }, 'Campione-Evans Mass'),
+          h('strong', null, Math.round(allometry.bodyMassKg).toLocaleString() + ' kg (' + allometry.bodyMassTonnes.toFixed(2) + ' t)')
+        ),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + panelBorder } },
+          h('div', { style: { color: panelSoft, fontSize: 11 } }, 'Stress & Daily Forage'),
+          h('strong', null, allometry.limbStressFactor.toFixed(3) + ' SF ' + allometry.safetyFactor.toFixed(1) + 'x \u2022 ' + allometry.dailyForageKg.toFixed(1) + ' kg/d')
+        )
+      )
+    );
+  }
+
+  var __alloDinoLabPureApi = Object.freeze({
+    computeAlexanderTrackwaySpeed: computeAlexanderTrackwaySpeed,
+    computeAllometricBiomechanics: computeAllometricBiomechanics,
+    DinoTrackwaySpeedCanvas: DinoTrackwaySpeedCanvas,
+    TRACKWAY_PRESETS: DINO_TRACKWAY_PRESETS
+  });
+
   if (typeof window !== 'undefined') {
     try { window.DinoLabPure = DinoLabPure; } catch (_) {}
+    try { window.__alloDinoLabPure = __alloDinoLabPureApi; } catch (_) {}
   }
 
   // WCAG 1.4.3 high contrast (generated by gen_hc.cjs)
@@ -20233,13 +20660,16 @@ var CLASSIFY_CASES = [
               el('li', null, __alloT('stem.dinolab.guide_record', 'Write what you know and what you still wonder.'))),
             el('button', { key: 'start', type: 'button', style: actionStyle, onClick: function () { choose(byId('tyrannosaurus')); } }, __alloT('stem.dinolab.meet_trex', 'Meet T. rex'))
           ]);
-        return el('div', { className: 'dinolab-explore-layout', style: { display: 'grid', gridTemplateColumns: 'minmax(0,1.25fr) minmax(0,1fr)', gap: 18, alignItems: 'start' } },
-          el('div', { style: { minWidth: 0 } }, controls, el('div', { id: 'dino-catalog-results', tabIndex: -1 }, resultSummary, list.length ? grid : panel([
-            el('h3', { key: 'h', style: { margin: '0 0 6px' } }, __alloT('stem.dinolab.no_matches', 'No specimens match yet')),
-            el('p', { key: 'p', style: { color: T.soft, fontSize: 13 } }, collection === 'saved' && !Object.keys(savedSpecimens).length ? __alloT('stem.dinolab.save_first_hint', 'Open a species file and choose Save specimen to begin your collection.') : __alloT('stem.dinolab.change_filters_hint', 'Try a broader search or reset the filters to see the full collection.')),
-            el('button', { key: 'b', type: 'button', style: actionStyle, onClick: reset }, __alloT('stem.dinolab.show_all_specimens', 'Show all specimens'))
-          ]), pagination)),
-          el('div', { className: 'dinolab-specimen-file' + (dn ? ' is-open' : ''), tabIndex: 0, style: { minWidth: 0, position: 'sticky', top: 12, maxHeight: 'calc(100vh - 36px)', overflowY: 'auto', padding: 3 } }, detail));
+        return el('div', null,
+          el('div', { className: 'dinolab-explore-layout', style: { display: 'grid', gridTemplateColumns: 'minmax(0,1.25fr) minmax(0,1fr)', gap: 18, alignItems: 'start' } },
+            el('div', { style: { minWidth: 0 } }, controls, el('div', { id: 'dino-catalog-results', tabIndex: -1 }, resultSummary, list.length ? grid : panel([
+              el('h3', { key: 'h', style: { margin: '0 0 6px' } }, __alloT('stem.dinolab.no_matches', 'No specimens match yet')),
+              el('p', { key: 'p', style: { color: T.soft, fontSize: 13 } }, collection === 'saved' && !Object.keys(savedSpecimens).length ? __alloT('stem.dinolab.save_first_hint', 'Open a species file and choose Save specimen to begin your collection.') : __alloT('stem.dinolab.change_filters_hint', 'Try a broader search or reset the filters to see the full collection.')),
+              el('button', { key: 'b', type: 'button', style: actionStyle, onClick: reset }, __alloT('stem.dinolab.show_all_specimens', 'Show all specimens'))
+            ]), pagination)),
+            el('div', { className: 'dinolab-specimen-file' + (dn ? ' is-open' : ''), tabIndex: 0, style: { minWidth: 0, position: 'sticky', top: 12, maxHeight: 'calc(100vh - 36px)', overflowY: 'auto', padding: 3 } }, detail)),
+          el(DinoTrackwaySpeedCanvas, { React: React, idPrefix: 'dino-trackway-explore', isDark: isDarkDino, isContrast: isContrastDino })
+        );
       }
 
       function renderTimeline() {
@@ -21132,7 +21562,7 @@ var CLASSIFY_CASES = [
               renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
               rendererRef.current = renderer;
             }
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setPixelRatio(Math.max(1, Math.min(2.5, Math.min(window.devicePixelRatio || 1, 2))));
             if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
             if (THREE.SRGBColorSpace !== undefined) renderer.outputColorSpace = THREE.SRGBColorSpace;
             if (THREE.ACESFilmicToneMapping !== undefined) {
@@ -28362,7 +28792,8 @@ var evidenceRoute = [
             pill(d.compareMassScale !== 'linear', __alloT('stem.dinolab.logarithmic', 'Logarithmic'), function () { upd('compareMassScale', 'log'); }, 'log'),
             pill(d.compareMassScale === 'linear', __alloT('stem.dinolab.linear', 'Linear'), function () { upd('compareMassScale', 'linear'); }, 'linear')),
           aId && aId === bId ? el('p', { role: 'status', style: { fontSize: 13, color: T.soft } }, __alloT('stem.dinolab.same_specimen', 'You have selected the same species twice. Choose a different species to investigate a contrast.')) : null,
-          content);
+          content,
+          el(DinoTrackwaySpeedCanvas, { React: React, idPrefix: 'dino-trackway-compare', isDark: isDarkDino, isContrast: isContrastDino }));
       }
       function renderDig() {
         function dt(key, fallback) { return t('stem.dinolab.dig_' + key, fallback); }

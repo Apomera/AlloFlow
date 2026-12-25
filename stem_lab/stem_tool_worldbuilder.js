@@ -2565,8 +2565,615 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
     });
   })();
 
+  function _wbFinite(v, fb) {
+    var n = Number(v);
+    return (typeof n === 'number' && isFinite(n)) ? n : fb;
+  }
+
+  function classifyWhittakerKoppen(tempC, precipMmYr) {
+    var T = _wbFinite(tempC, 15);
+    var P = Math.max(0, _wbFinite(precipMmYr, 800));
+    if (T < -5) {
+      return { id: 'polar_ice', whittaker: 'Ice Cap / Polar Desert', koppen: 'EF', koppenName: 'Ice Cap', color: '#e2e8f0' };
+    }
+    if (T < 2) {
+      return { id: 'tundra', whittaker: 'Alpine / Arctic Tundra', koppen: 'ET', koppenName: 'Tundra', color: '#94a3b8' };
+    }
+    if (P < 260) {
+      return {
+        id: T >= 18 ? 'subtropical_desert' : 'cold_desert',
+        whittaker: T >= 18 ? 'Subtropical Desert' : 'Mid-Latitude Cold Desert',
+        koppen: T >= 18 ? 'BWh' : 'BWk',
+        koppenName: T >= 18 ? 'Hot Desert' : 'Cold Desert',
+        color: '#f59e0b'
+      };
+    }
+    if (T < 8) {
+      return { id: 'boreal_taiga', whittaker: 'Boreal Forest (Taiga)', koppen: 'Dfc', koppenName: 'Subarctic', color: '#0f766e' };
+    }
+    if (P < 600) {
+      return {
+        id: 'temperate_grassland',
+        whittaker: 'Temperate Grassland / Steppe',
+        koppen: T >= 18 ? 'BSh' : 'BSk',
+        koppenName: T >= 18 ? 'Hot Semi-Arid Steppe' : 'Cold Semi-Arid Steppe',
+        color: '#eab308'
+      };
+    }
+    if (T >= 20) {
+      if (P >= 2000) {
+        return { id: 'tropical_rainforest', whittaker: 'Tropical Rainforest', koppen: 'Af', koppenName: 'Tropical Rainforest', color: '#15803d' };
+      }
+      if (P >= 1150) {
+        return { id: 'tropical_seasonal', whittaker: 'Tropical Seasonal Forest / Savanna', koppen: 'Aw', koppenName: 'Tropical Savanna', color: '#65a30d' };
+      }
+      return { id: 'woodland_shrubland', whittaker: 'Woodland / Savanna Shrubland', koppen: 'Csa', koppenName: 'Hot-Summer Mediterranean / Savanna', color: '#ca8a04' };
+    }
+    if (P >= 1900) {
+      return { id: 'temperate_rainforest', whittaker: 'Temperate Rainforest', koppen: 'Cfb', koppenName: 'Marine West Coast', color: '#047857' };
+    }
+    if (P >= 1000) {
+      return { id: 'temperate_forest', whittaker: 'Temperate Seasonal Forest', koppen: T >= 12 ? 'Cfb' : 'Dfb', koppenName: T >= 12 ? 'Oceanic Temperate' : 'Warm-Summer Humid Continental', color: '#16a34a' };
+    }
+    return { id: 'woodland_shrubland', whittaker: 'Woodland / Shrubland', koppen: 'Csb', koppenName: 'Warm-Summer Mediterranean', color: '#84cc16' };
+  }
+
+  function simulateWorldClimateBiome(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var latitudeDeg = Math.max(-90, Math.min(90, _wbFinite(cfg.latitudeDeg, 30)));
+    var elevationM = Math.max(0, Math.min(6500, _wbFinite(cfg.elevationM, 400)));
+    var mountainBarrierM = Math.max(0, Math.min(6000, _wbFinite(cfg.mountainBarrierM, 2500)));
+    var oceanDistKm = Math.max(0, Math.min(3500, _wbFinite(cfg.oceanDistKm, 250)));
+    var axialTiltDeg = Math.max(0, Math.min(45, _wbFinite(cfg.axialTiltDeg, 23.44)));
+
+    var absLat = Math.abs(latitudeDeg);
+    var latRad = absLat * Math.PI / 180;
+    var LAPSE_RATE_C_PER_KM = -6.5;
+
+    // Hadley / Ferrel / Polar three-cell atmospheric circulation
+    var circulationCell, prevailingWind, pressureBelt;
+    if (absLat < 30) {
+      circulationCell = 'Hadley';
+      prevailingWind = latitudeDeg >= 0 ? 'NE Trade Winds' : 'SE Trade Winds';
+      pressureBelt = absLat < 12 ? 'ITCZ Equatorial Low (Uplift)' : 'Subtropical High (Subsidence)';
+    } else if (absLat < 60) {
+      circulationCell = 'Ferrel';
+      prevailingWind = 'Prevailing Westerlies';
+      pressureBelt = absLat > 45 ? 'Subpolar Low (Storm Track)' : 'Mid-Latitude Transition';
+    } else {
+      circulationCell = 'Polar';
+      prevailingWind = 'Polar Easterlies';
+      pressureBelt = 'Polar High (Cold Subsidence)';
+    }
+
+    // Annual mean insolation & sea-level temperature
+    var insolationFactor = Math.max(0.08, Math.cos(latRad));
+    var obliquityMod = 1 - 0.08 * ((axialTiltDeg - 23.44) / 23.44);
+    var seaLevelTempC = 27.5 - 47.0 * (1 - Math.cos(latRad)) * obliquityMod;
+    var lapseCoolingC = LAPSE_RATE_C_PER_KM * (elevationM / 1000);
+    var meanTempC = seaLevelTempC + lapseCoolingC;
+    var continentality = Math.min(1, oceanDistKm / 1500);
+    var seasonalSwingC = 1.15 * axialTiltDeg * Math.sin(latRad) * (1 + 0.45 * continentality);
+
+    // Three-cell zonal precipitation baseline (mm/yr): ITCZ peak, subtropical dry belt, mid-latitude storm track
+    var itczPeak = 2400 * Math.exp(-Math.pow(absLat / 13, 2));
+    var subtropDry = 420 * Math.exp(-Math.pow((absLat - 28) / 10, 2));
+    var ferrelPeak = 1150 * Math.exp(-Math.pow((absLat - 52) / 14, 2));
+    var baseBeltPrecipMm = Math.max(140, 120 + 280 * Math.cos(latRad) + itczPeak - subtropDry + ferrelPeak);
+
+    // Distance from ocean moisture decay
+    var oceanMoistureFactor = 0.35 + 0.65 * Math.exp(-oceanDistKm / 1200);
+    var baselinePrecipMm = baseBeltPrecipMm * oceanMoistureFactor;
+
+    // Windward orographic uplift vs. leeward rain-shadow depletion
+    var barrierKm = mountainBarrierM / 1000;
+    var windwardEnhancement = 1 + 0.38 * Math.min(barrierKm, 5);
+    var rainShadowTransmittance = Math.exp(-0.55 * barrierKm);
+    var rainShadowDepletionPct = (1 - rainShadowTransmittance) * 100;
+
+    var windwardPrecipMm = baselinePrecipMm * windwardEnhancement;
+    var leewardPrecipMm = baselinePrecipMm * rainShadowTransmittance;
+    var rainShadowRatio = windwardPrecipMm > 0 ? (leewardPrecipMm / windwardPrecipMm) : 1;
+
+    // Foehn adiabatic warming on leeward descent (~3.8 C per km of moist condensation ascent)
+    var condensationHeightKm = Math.max(0, barrierKm - 0.8);
+    var foehnWarmingC = 3.8 * condensationHeightKm * 0.45;
+    var windwardTempC = meanTempC;
+    var leewardTempC = meanTempC + foehnWarmingC;
+
+    var windwardBiome = classifyWhittakerKoppen(windwardTempC, windwardPrecipMm);
+    var leewardBiome = classifyWhittakerKoppen(leewardTempC, leewardPrecipMm);
+    var activeBiome = mountainBarrierM >= 300 ? leewardBiome : classifyWhittakerKoppen(meanTempC, baselinePrecipMm);
+
+    // 25-point ocean -> windward -> crest -> leeward rain-shadow transect
+    var transect = [];
+    for (var i = 0; i <= 24; i++) {
+      var xFrac = i / 24;
+      var ridgeShape = Math.exp(-Math.pow((xFrac - 0.48) / 0.16, 2));
+      var localElevM = elevationM + mountainBarrierM * ridgeShape;
+      var localTempC = seaLevelTempC + LAPSE_RATE_C_PER_KM * (localElevM / 1000) + (xFrac > 0.56 ? foehnWarmingC * ((xFrac - 0.56) / 0.44) : 0);
+      var localPrecipMm;
+      var zone;
+      if (xFrac < 0.15) {
+        localPrecipMm = baselinePrecipMm;
+        zone = 'coastal';
+      } else if (xFrac <= 0.48) {
+        var climb = (xFrac - 0.15) / 0.33;
+        localPrecipMm = baselinePrecipMm * (1 + (windwardEnhancement - 1) * climb);
+        zone = 'windward';
+      } else if (xFrac <= 0.54) {
+        localPrecipMm = windwardPrecipMm * 0.72;
+        zone = 'crest';
+      } else {
+        var desc = (xFrac - 0.54) / 0.46;
+        localPrecipMm = baselinePrecipMm * (0.72 * (1 - desc) + rainShadowTransmittance * desc);
+        zone = 'leeward';
+      }
+      var relHumidityPct = Math.max(12, Math.min(98, 22 + 68 * Math.min(1, localPrecipMm / 1800)));
+      transect.push({
+        xFrac: xFrac,
+        elevationM: localElevM,
+        tempC: localTempC,
+        precipMmYr: localPrecipMm,
+        relativeHumidityPct: relHumidityPct,
+        zone: zone
+      });
+    }
+
+    return {
+      latitudeDeg: latitudeDeg,
+      absLatitudeDeg: absLat,
+      elevationM: elevationM,
+      mountainBarrierM: mountainBarrierM,
+      oceanDistKm: oceanDistKm,
+      axialTiltDeg: axialTiltDeg,
+      circulationCell: circulationCell,
+      prevailingWind: prevailingWind,
+      pressureBelt: pressureBelt,
+      insolationFactor: insolationFactor,
+      lapseRateCPerKm: LAPSE_RATE_C_PER_KM,
+      seaLevelTempC: seaLevelTempC,
+      lapseCoolingC: lapseCoolingC,
+      meanTempC: meanTempC,
+      seasonalSwingC: seasonalSwingC,
+      foehnWarmingC: foehnWarmingC,
+      baseBeltPrecipMm: baseBeltPrecipMm,
+      oceanMoistureFactor: oceanMoistureFactor,
+      baselinePrecipMm: baselinePrecipMm,
+      windwardPrecipMm: windwardPrecipMm,
+      leewardPrecipMm: leewardPrecipMm,
+      rainShadowRatio: rainShadowRatio,
+      rainShadowDepletionPct: rainShadowDepletionPct,
+      windwardTempC: windwardTempC,
+      leewardTempC: leewardTempC,
+      windwardBiome: windwardBiome,
+      leewardBiome: leewardBiome,
+      biome: activeBiome,
+      whittakerBiome: activeBiome.whittaker,
+      koppenCode: activeBiome.koppen,
+      transect: transect
+    };
+  }
+
+  function _wbClampedDpr() {
+    var raw = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio))
+      ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _wbStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000',
+        canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff',
+        muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00',
+        buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#00ff00',
+        ocean: '#00ffff',
+        windward: '#00ff00',
+        leeward: '#ffff00',
+        mountain: '#64748b',
+        activeBg: '#002b00'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#0f172a',
+        canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc',
+        muted: (p && p.muted) || '#94a3b8',
+        border: (p && p.border) || '#334155',
+        buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        ocean: '#0ea5e9',
+        windward: '#34d399',
+        leeward: '#f59e0b',
+        mountain: '#475569',
+        activeBg: '#1e3a5f'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#f8fafc',
+      canvas: (p && p.canvas) || '#ffffff',
+      ink: (p && p.ink) || '#0f172a',
+      muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1',
+      buttonBg: (p && p.buttonBg) || '#f1f5f9',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      ocean: '#0284c7',
+      windward: '#059669',
+      leeward: '#d97706',
+      mountain: '#64748b',
+      activeBg: '#e0f2fe'
+    };
+  }
+
+  var WB_CLIMATE_PRESETS = [
+    { id: 'rainforest', label: 'Equatorial 0\u00B0', lat: 0, elev: 150, barrier: 400, dist: 120, tilt: 23.44 },
+    { id: 'cascades', label: 'Cascade Shadow 47\u00B0', lat: 47, elev: 300, barrier: 3200, dist: 150, tilt: 23.44 },
+    { id: 'sahara', label: 'Hadley Desert 26\u00B0', lat: 26, elev: 450, barrier: 1200, dist: 1400, tilt: 23.44 },
+    { id: 'tibet', label: 'High Plateau 32\u00B0', lat: 32, elev: 4200, barrier: 4800, dist: 1200, tilt: 23.44 },
+    { id: 'tundra', label: 'Arctic Polar 70\u00B0', lat: 70, elev: 200, barrier: 800, dist: 300, tilt: 23.44 }
+  ];
+
+  function WorldBuilderClimateCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var pal = _wbStemPalette(isDark, isContrast);
+
+    var stLat = React.useState(47), lat = stLat[0], setLat = stLat[1];
+    var stElev = React.useState(300), elev = stElev[0], setElev = stElev[1];
+    var stBar = React.useState(3200), barrier = stBar[0], setBarrier = stBar[1];
+    var stDist = React.useState(150), oceanDist = stDist[0], setOceanDist = stDist[1];
+    var stTilt = React.useState(23.44), tilt = stTilt[0], setTilt = stTilt[1];
+    var stView = React.useState('cross-section'), view = stView[0], setView = stView[1];
+    var stPreset = React.useState('cascades'), activePreset = stPreset[0], setActivePreset = stPreset[1];
+    var stW = React.useState(560), boxW = stW[0], setBoxW = stW[1];
+    var stDesc = React.useState(''), gaDesc = stDesc[0], setGaDesc = stDesc[1];
+    var stStep = React.useState(0), stepIdx = stStep[0], setStepIdx = stStep[1];
+    var stPlay = React.useState(false), isSonifying = stPlay[0], setIsSonifying = stPlay[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var climate = simulateWorldClimateBiome({
+      latitudeDeg: lat, elevationM: elev, mountainBarrierM: barrier, oceanDistKm: oceanDist, axialTiltDeg: tilt
+    });
+
+    var gaSamples = climate.transect.map(function(pt, idx) {
+      return { x: Math.round(pt.xFrac * 100), y: Math.round(pt.precipMmYr), label: pt.zone + ' #' + idx };
+    });
+
+    React.useEffect(function() {
+      var el = wrapRef.current;
+      if (!el) return;
+      var measure = function() {
+        var w = el.clientWidth || 560;
+        setBoxW(Math.max(260, Math.min(860, Math.round(w))));
+      };
+      measure();
+      var ro = (typeof ResizeObserver === 'function')
+        ? new ResizeObserver(measure)
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? new window.ResizeObserver(measure) : null);
+      if (ro) {
+        ro.observe(el);
+        return function() { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function() { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, boxW);
+      var cssH = 260;
+      var dpr = _wbClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      canvas.setAttribute('data-wb-climate-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var padL = 44, padR = 20, padT = 24, padB = 34;
+      var plotW = cssW - padL - padR;
+      var plotH = cssH - padT - padB;
+
+      if (view === 'cross-section') {
+        // Ocean strip on far left
+        ctx2.fillStyle = pal.ocean;
+        ctx2.fillRect(padL, padT + plotH * 0.84, plotW * 0.14, plotH * 0.16);
+
+        // Terrain mountain ridge profile
+        ctx2.beginPath();
+        ctx2.moveTo(padL, padT + plotH);
+        climate.transect.forEach(function(pt) {
+          var px = padL + pt.xFrac * plotW;
+          var py = padT + plotH - Math.min(1, pt.elevationM / 6500) * plotH * 0.78;
+          ctx2.lineTo(px, py);
+        });
+        ctx2.lineTo(padL + plotW, padT + plotH);
+        ctx2.closePath();
+        ctx2.fillStyle = pal.mountain;
+        ctx2.fill();
+
+        // Precipitation curve overlay
+        var maxP = Math.max(2400, climate.windwardPrecipMm * 1.15);
+        ctx2.strokeStyle = pal.windward;
+        ctx2.lineWidth = 2.5;
+        ctx2.beginPath();
+        climate.transect.forEach(function(pt, i) {
+          var px = padL + pt.xFrac * plotW;
+          var py = padT + plotH - (pt.precipMmYr / maxP) * plotH * 0.92;
+          if (i === 0) ctx2.moveTo(px, py);
+          else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+
+        // Active stepped transect sample marker
+        var stPt = climate.transect[stepIdx % climate.transect.length];
+        if (stPt) {
+          var spx = padL + stPt.xFrac * plotW;
+          var spy = padT + plotH - (stPt.precipMmYr / maxP) * plotH * 0.92;
+          ctx2.fillStyle = pal.leeward;
+          ctx2.beginPath(); ctx2.arc(spx, spy, 5.5, 0, Math.PI * 2); ctx2.fill();
+        }
+
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = pal.ink;
+          ctx2.font = 'bold 11px system-ui, sans-serif';
+          ctx2.fillText('Ocean \u2192 Windward Uplift (' + Math.round(climate.windwardPrecipMm) + ' mm)', padL + 4, padT + 12);
+          ctx2.fillStyle = pal.leeward;
+          ctx2.fillText('Leeward Rain Shadow (' + Math.round(climate.leewardPrecipMm) + ' mm)', padL + plotW * 0.52, padT + 28);
+        }
+      } else {
+        // Whittaker Biome Diagram (x: Temp -15..32 C, y: Precip 0..4000 mm)
+        var xForT = function(tc) { return padL + Math.max(0, Math.min(1, (tc + 15) / 47)) * plotW; };
+        var yForP = function(pm) { return padT + plotH - Math.max(0, Math.min(1, pm / 4000)) * plotH; };
+
+        var bands = [
+          { t0: -15, t1: 2, p0: 0, p1: 1200, col: 'rgba(148,163,184,0.22)', lbl: 'Tundra' },
+          { t0: 2, t1: 8, p0: 260, p1: 2000, col: 'rgba(15,118,110,0.20)', lbl: 'Taiga' },
+          { t0: 2, t1: 32, p0: 0, p1: 260, col: 'rgba(245,158,11,0.24)', lbl: 'Desert' },
+          { t0: 8, t1: 20, p0: 600, p1: 2600, col: 'rgba(22,163,74,0.20)', lbl: 'Temp Forest' },
+          { t0: 20, t1: 32, p0: 2000, p1: 4000, col: 'rgba(21,128,61,0.26)', lbl: 'Rainforest' }
+        ];
+        bands.forEach(function(b) {
+          var bx0 = xForT(b.t0), bx1 = xForT(b.t1), by0 = yForP(b.p1), by1 = yForP(b.p0);
+          ctx2.fillStyle = b.col;
+          ctx2.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+          if (typeof ctx2.fillText === 'function') {
+            ctx2.fillStyle = pal.muted;
+            ctx2.font = '10px system-ui, sans-serif';
+            ctx2.fillText(b.lbl, bx0 + 4, by0 + 13);
+          }
+        });
+
+        // Vector from Windward (W) -> Leeward (L)
+        var wx = xForT(climate.windwardTempC), wy = yForP(climate.windwardPrecipMm);
+        var lx = xForT(climate.leewardTempC), ly = yForP(climate.leewardPrecipMm);
+        ctx2.strokeStyle = pal.ink;
+        ctx2.lineWidth = 2;
+        ctx2.beginPath(); ctx2.moveTo(wx, wy); ctx2.lineTo(lx, ly); ctx2.stroke();
+
+        ctx2.fillStyle = pal.windward;
+        ctx2.beginPath(); ctx2.arc(wx, wy, 6, 0, Math.PI * 2); ctx2.fill();
+        ctx2.fillStyle = pal.leeward;
+        ctx2.beginPath(); ctx2.arc(lx, ly, 6, 0, Math.PI * 2); ctx2.fill();
+
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = pal.ink;
+          ctx2.font = 'bold 11px system-ui, sans-serif';
+          ctx2.fillText('W: ' + climate.windwardBiome.koppen, wx + 8, wy + 4);
+          ctx2.fillText('L: ' + climate.leewardBiome.koppen, lx + 8, ly + 4);
+        }
+      }
+
+      // Axes frame
+      ctx2.strokeStyle = pal.border;
+      ctx2.lineWidth = 1.2;
+      ctx2.beginPath();
+      ctx2.moveTo(padL, padT); ctx2.lineTo(padL, padT + plotH); ctx2.lineTo(padL + plotW, padT + plotH);
+      ctx2.stroke();
+    }, [boxW, lat, elev, barrier, oceanDist, tilt, view, stepIdx, isDark, isContrast]);
+
+    var getGA = function() {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    };
+
+    var handleDescribe = function() {
+      var ga = getGA();
+      var summary = climate.circulationCell + ' cell at ' + lat.toFixed(0) + '\u00B0, elevation ' + Math.round(elev) + ' m (' + climate.meanTempC.toFixed(1) + '\u00B0C). Windward ' + Math.round(climate.windwardPrecipMm) + ' mm (' + climate.windwardBiome.whittaker + ') \u2192 Leeward ' + Math.round(climate.leewardPrecipMm) + ' mm (' + climate.leewardBiome.whittaker + ', ' + climate.leewardBiome.koppen + ').';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var dRes = ga.describeGraph(gaSamples, { name: 'Orographic rain-shadow precipitation transect', xLabel: 'Distance %', yLabel: 'Precipitation (mm/yr)' });
+        if (dRes && dRes.text) summary = dRes.text + ' ' + summary;
+      }
+      setGaDesc(summary);
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
+      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
+    };
+
+    var handleSonify = function() {
+      var ga = getGA();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaDesc('Audio sonification helper unavailable in this environment.');
+        return;
+      }
+      if (isSonifying && typeof ga.stop === 'function') {
+        ga.stop();
+        setIsSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaSamples, { name: 'Rain-shadow transect' });
+      ga.playPlan(plan, { key: 'wb-climate-transect' });
+      setIsSonifying(true);
+    };
+
+    var handleStepKeyDown = function(e) {
+      var ga = getGA();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaSamples,
+          index: stepIdx,
+          onMove: function(nextIdx) {
+            setStepIdx(nextIdx);
+            var pt = climate.transect[nextIdx];
+            var msg = pt ? (pt.zone + ': ' + Math.round(pt.elevationM) + ' m, ' + pt.tempC.toFixed(1) + '\u00B0C, ' + Math.round(pt.precipMmYr) + ' mm/yr') : '';
+            setGaDesc(msg);
+            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
+          }
+        });
+      }
+    };
+
+    var btnStyle = function(active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        border: '1px solid ' + (active ? pal.windward : pal.border),
+        background: active ? pal.activeBg : pal.buttonBg,
+        color: pal.buttonText,
+        fontWeight: 700,
+        fontSize: 12,
+        cursor: 'pointer'
+      };
+    };
+
+    var applyPreset = function(p) {
+      setLat(p.lat); setElev(p.elev); setBarrier(p.barrier); setOceanDist(p.dist); setTilt(p.tilt);
+      setActivePreset(p.id);
+    };
+
+    return h('section', {
+      'data-wb-climate-lab': 'true',
+      'aria-labelledby': 'wb-climate-lab-heading',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 14,
+        padding: 14,
+        marginTop: 12
+      }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+        h('div', null,
+          h('h3', { id: 'wb-climate-lab-heading', style: { margin: 0, fontSize: 15, fontWeight: 800, color: pal.ink } },
+            'World Climate, Rain-Shadow & Whittaker Biome Simulator'),
+          h('p', { id: 'wb-climate-lab-caption', style: { margin: '2px 0 0', fontSize: 12, color: pal.muted } },
+            climate.circulationCell + ' Cell (' + climate.prevailingWind + ') \u00B7 Windward ' + climate.windwardBiome.whittaker + ' \u2192 Leeward ' + climate.leewardBiome.whittaker + ' (' + climate.leewardBiome.koppen + ')')
+        ),
+        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+          h('button', { type: 'button', 'data-wb-climate-view': 'cross-section', 'aria-pressed': view === 'cross-section' ? 'true' : 'false', style: btnStyle(view === 'cross-section'), onClick: function() { setView('cross-section'); } }, 'Rain-Shadow Profile'),
+          h('button', { type: 'button', 'data-wb-climate-view': 'whittaker', 'aria-pressed': view === 'whittaker' ? 'true' : 'false', style: btnStyle(view === 'whittaker'), onClick: function() { setView('whittaker'); } }, 'Whittaker Diagram')
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': 'wb-climate-lab-heading',
+          'aria-describedby': 'wb-climate-lab-caption',
+          'data-wb-climate-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 260 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        WB_CLIMATE_PRESETS.map(function(p) {
+          return h('button', {
+            key: p.id,
+            type: 'button',
+            'data-wb-climate-preset': p.id,
+            'aria-pressed': activePreset === p.id ? 'true' : 'false',
+            style: btnStyle(activePreset === p.id),
+            onClick: function() { applyPreset(p); }
+          }, p.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: 'wb-clim-lat', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Latitude ' + lat.toFixed(0) + '\u00B0 (' + climate.circulationCell + ')'),
+          h('input', { id: 'wb-clim-lat', type: 'range', min: -90, max: 90, step: 1, value: lat, style: { width: '100%' }, onChange: function(e) { setLat(Number(e.target.value)); setActivePreset('custom'); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'wb-clim-elev', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Elevation ' + Math.round(elev) + ' m (' + climate.lapseCoolingC.toFixed(1) + '\u00B0C)'),
+          h('input', { id: 'wb-clim-elev', type: 'range', min: 0, max: 5000, step: 100, value: elev, style: { width: '100%' }, onChange: function(e) { setElev(Number(e.target.value)); setActivePreset('custom'); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'wb-clim-barrier', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Mountain Barrier ' + Math.round(barrier) + ' m'),
+          h('input', { id: 'wb-clim-barrier', type: 'range', min: 0, max: 5500, step: 100, value: barrier, style: { width: '100%' }, onChange: function(e) { setBarrier(Number(e.target.value)); setActivePreset('custom'); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'wb-clim-dist', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Ocean Distance ' + Math.round(oceanDist) + ' km'),
+          h('input', { id: 'wb-clim-dist', type: 'range', min: 0, max: 3000, step: 50, value: oceanDist, style: { width: '100%' }, onChange: function(e) { setOceanDist(Number(e.target.value)); setActivePreset('custom'); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'wb-clim-tilt', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } }, 'Axial Tilt ' + tilt.toFixed(1) + '\u00B0'),
+          h('input', { id: 'wb-clim-tilt', type: 'range', min: 0, max: 45, step: 0.5, value: tilt, style: { width: '100%' }, onChange: function(e) { setTilt(Number(e.target.value)); setActivePreset('custom'); } })
+        )
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, marginTop: 10, fontSize: 12 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + pal.border } },
+          h('strong', null, 'Temp: ' + climate.meanTempC.toFixed(1) + '\u00B0C'),
+          h('div', { style: { color: pal.muted } }, 'Sea ' + climate.seaLevelTempC.toFixed(1) + '\u00B0C \u00B7 \u22126.5\u00B0C/km')
+        ),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + pal.border } },
+          h('strong', null, 'Rain Shadow: \u2212' + climate.rainShadowDepletionPct.toFixed(0) + '%'),
+          h('div', { style: { color: pal.muted } }, Math.round(climate.windwardPrecipMm) + ' \u2192 ' + Math.round(climate.leewardPrecipMm) + ' mm/yr')
+        ),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + pal.border } },
+          h('strong', null, 'K\u00F6ppen: ' + climate.leewardBiome.koppen),
+          h('div', { style: { color: pal.muted } }, climate.leewardBiome.whittaker)
+        )
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-wb-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Transect'),
+        h('button', { type: 'button', 'data-wb-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Moisture'),
+        h('button', {
+          type: 'button',
+          'data-wb-ga-step': 'true',
+          style: btnStyle(false),
+          onKeyDown: handleStepKeyDown,
+          onClick: function() {
+            var next = (stepIdx + 1) % climate.transect.length;
+            setStepIdx(next);
+            var pt = climate.transect[next];
+            setGaDesc(pt.zone + ': ' + Math.round(pt.elevationM) + ' m, ' + pt.tempC.toFixed(1) + '\u00B0C, ' + Math.round(pt.precipMmYr) + ' mm/yr');
+          }
+        }, 'Step Transect (Arrows)')
+      ),
+      gaDesc ? h('p', { 'data-wb-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
+    );
+  }
+
   if (typeof window !== 'undefined') {
     window.WriteCraftPure = WRITECRAFT_ENGINE;
+    window.__alloWorldBuilderPure = Object.freeze({
+      simulateWorldClimateBiome: simulateWorldClimateBiome,
+      classifyWhittakerKoppen: classifyWhittakerKoppen,
+      WorldBuilderClimateCanvas: WorldBuilderClimateCanvas,
+      WRITECRAFT_ENGINE: WRITECRAFT_ENGINE
+    });
   }
 
   // ── Module-Scope Pure UI Render Helpers (Zero hooks — safe outside render) ──
@@ -4035,6 +4642,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
   };
 
   window.StemLab.registerTool('worldBuilder', {
+    themeMode: 'native',
     icon: '\u270D\uFE0F',
     label: 'WriteCraft',
     desc: 'Literary RPG \u2014 explore worlds, craft items, build structures, and battle through the strength of your prose.',
@@ -6792,7 +7400,16 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('worldBuilder')
           ),
 
           h('button', { type: 'button', 'aria-label': __alloT('stem.worldbuilder.start_a_new_world', 'Start a New World'), onClick: function() { updMulti({ selectedWorld: null, currentRoom: null, writingPower: 0, totalXP: 0, actionLog: [], actionResult: null, sceneImage: null, roomsVisited: [], battlesWon: 0, legendaryActions: 0, vocabTermsUsed: [], gmCharacters: [], activeNPC: null, npcHistory: [], conflictsResolved: 0, selSkillsUsed: [], activeBattle: null, battleLog: [], playerBase: null, characterPortrait: null, characterPortraitLoading: false, characterAppearance: '', inventory: [], craftedThisTurn: false, activeItem: null, npcRapport: {}, npcQuests: {}, harmonyScore: 0, completedQuests: 0, battleImage: null, structures: [], structureCooldown: 0, craftSubMode: 'item', playerGradeLevel: null, hwResult: null, hwLoading: false }); }, className: 'wb-new-world font-bold' }, __alloT('stem.worldbuilder.start_a_new_world_2', '🔄 Start a New World'))
-        )
+        ),
+
+        // ═══ WORLD CLIMATE, OROGRAPHIC RAIN-SHADOW & WHITTAKER BIOME LAB ═══
+        h(WorldBuilderClimateCanvas, {
+          React: React,
+          isDark: isDark,
+          isContrast: isContrast,
+          reduceMotion: reduceMotion,
+          announceToSR: announceToSR
+        })
       );
     }
   });

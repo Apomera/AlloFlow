@@ -129,9 +129,17 @@ function resolveAcroFormDependencies(opts) {
     for (const fp of fontCandidates) {
       try {
         if (!fs.existsSync(fp)) continue;
-        const st = fs.statSync(fp);
-        if (!st.isFile() || st.size < 1000 || st.size > 32 * 1024 * 1024) continue;
-        const buf = fs.readFileSync(fp);
+        const ls = fs.lstatSync(fp);
+        if (ls.isSymbolicLink() || !ls.isFile() || ls.size < 1000 || ls.size > 32 * 1024 * 1024) continue;
+        const fd = fs.openSync(fp, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+        let buf;
+        try {
+          const st = fs.fstatSync(fd);
+          if (!st.isFile() || st.size < 1000 || st.size > 32 * 1024 * 1024) continue;
+          buf = fs.readFileSync(fd);
+        } finally {
+          fs.closeSync(fd);
+        }
         if (isValidEmbeddableFontBuffer(buf)) {
           fontBytes = buf;
           break;
@@ -194,6 +202,15 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       return leg ? norm(leg.textContent) : '';
     }
 
+    function getDescribedByText(el) {
+      const dby = el.getAttribute('aria-describedby');
+      if (!dby) return '';
+      return dby.trim().split(/\s+/).map((id) => {
+        const t = document.getElementById(id);
+        return t ? norm(t.textContent) : '';
+      }).filter(Boolean).join(' ').slice(0, 140);
+    }
+
     const controls = Array.from(document.querySelectorAll('input, textarea, select'));
     const fields = [];
     let skippedCount = 0;
@@ -250,9 +267,16 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
       const baseTooltip = (legend && !baseLabel.toLowerCase().includes(legend.toLowerCase()))
         ? (legend + ': ' + baseLabel)
         : baseLabel;
-      const tooltip = formatHint && !baseTooltip.toLowerCase().includes(formatHint.toLowerCase())
-        ? (baseTooltip + ' (' + formatHint + ')')
+      const describedByText = getDescribedByText(el);
+      const withDesc = (describedByText && !baseTooltip.toLowerCase().includes(describedByText.toLowerCase()))
+        ? (baseTooltip + ' — ' + describedByText)
         : baseTooltip;
+      const tooltip = formatHint && !withDesc.toLowerCase().includes(formatHint.toLowerCase())
+        ? (withDesc + ' (' + formatHint + ')')
+        : withDesc;
+      const isRtl = cs.direction === 'rtl'
+        || Boolean(el.closest && el.closest('[dir="rtl"]'))
+        || String((document.documentElement && document.documentElement.getAttribute('dir')) || '').toLowerCase() === 'rtl';
 
       fields.push({
         index: idx,
@@ -262,6 +286,8 @@ async function instrumentFormControlsInPage(page, nonce, opts) {
         name: el.getAttribute('name') || el.id || ('field_' + idx),
         label: baseLabel,
         legend,
+        describedByText,
+        isRtl,
         tooltip: tooltip.slice(0, 300),
         signaturePlaceholder: isSignaturePlaceholder,
         formatHint,
@@ -378,31 +404,51 @@ function encodeEmbeddedTextHex(embeddedFont, text) {
   }
 }
 
-function buildTextAppearance(PDFLib, context, w, h, value, embeddedFont, fontRef, fontSizePt, multiline) {
+function buildTextAppearance(PDFLib, context, w, h, value, embeddedFont, fontRef, fontSizePt, multiline, isRtl = false) {
   const fs = Math.max(7, Math.min(12, fontSizePt || 10));
   const rawVal = String(value || '');
   const lines = multiline
     ? rawVal.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, Math.max(1, Math.floor((h - 6) / (fs * 1.25))))
     : (rawVal.trim() ? [rawVal.replace(/[\r\n]+/g, ' ').trim()] : []);
-  const encodedLines = lines.map((l) => encodeEmbeddedTextHex(embeddedFont, l)).filter(Boolean);
+  const encodedPairs = lines
+    .map((l) => ({ text: l, hex: encodeEmbeddedTextHex(embeddedFont, l) }))
+    .filter((p) => Boolean(p.hex));
+  const lineStartX = (lineText) => {
+    if (!isRtl) return 4;
+    try {
+      if (embeddedFont && typeof embeddedFont.widthOfTextAtSize === 'function') {
+        const tw = embeddedFont.widthOfTextAtSize(lineText, fs);
+        if (Number.isFinite(tw)) return Math.max(4, w - tw - 4);
+      }
+    } catch (_) {}
+    return 4;
+  };
   let body = '/Tx BMC\n';
-  if (encodedLines.length) {
+  if (encodedPairs.length) {
     body += `q\n2 2 ${pdfNum(Math.max(1, w - 4))} ${pdfNum(Math.max(1, h - 4))} re W n\nBT\n/F1 ${pdfNum(fs)} Tf\n0.06 0.09 0.16 rg\n`;
     if (multiline) {
       const leading = fs * 1.25;
       const startY = Math.max(4, h - fs - 4);
-      body += `${pdfNum(leading)} TL\n4 ${pdfNum(startY)} Td\n`;
-      encodedLines.forEach((hex, idx) => {
-        body += idx === 0 ? `${hex} Tj\n` : `T* ${hex} Tj\n`;
-      });
+      body += `${pdfNum(leading)} TL\n`;
+      if (isRtl) {
+        encodedPairs.forEach((p, idx) => {
+          const y = Math.max(4, startY - idx * leading);
+          body += `1 0 0 1 ${pdfNum(lineStartX(p.text))} ${pdfNum(y)} Tm\n${p.hex} Tj\n`;
+        });
+      } else {
+        body += `4 ${pdfNum(startY)} Td\n`;
+        encodedPairs.forEach((p, idx) => {
+          body += idx === 0 ? `${p.hex} Tj\n` : `T* ${p.hex} Tj\n`;
+        });
+      }
     } else {
       const y = Math.max(3, (h - fs) / 2 + 1.5);
-      body += `4 ${pdfNum(y)} Td\n${encodedLines[0]} Tj\n`;
+      body += `${pdfNum(lineStartX(encodedPairs[0].text))} ${pdfNum(y)} Td\n${encodedPairs[0].hex} Tj\n`;
     }
     body += 'ET\nQ\n';
   }
   body += 'EMC\n';
-  return makeAppearanceStream(PDFLib, context, w, h, body, encodedLines.length ? fontRef : null, encodedLines.length ? 'F1' : null);
+  return makeAppearanceStream(PDFLib, context, w, h, body, encodedPairs.length ? fontRef : null, encodedPairs.length ? 'F1' : null);
 }
 
 function buildCheckboxAppearances(PDFLib, context, w, h) {
@@ -676,6 +722,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       ff |= field.multiple ? (1 << 21) : (1 << 17);
       annotDict.set(PDFName.of('FT'), PDFName.of('Ch'));
       annotDict.set(PDFName.of('Ff'), PDFNumber.of(ff));
+      if (field.isRtl) annotDict.set(PDFName.of('Q'), PDFNumber.of(2));
       annotDict.set(PDFName.of('DA'), PDFString.of(`/F1 ${pdfNum(fontSizePt)} Tf 0.06 0.09 0.16 rg`));
       const optArr = context.obj(
         (Array.isArray(field.options) ? field.options : []).map((opt) => PDFHexString.fromText(opt.text || opt.value || '')),
@@ -683,7 +730,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       annotDict.set(PDFName.of('Opt'), optArr);
       const selText = field.value || (field.options && field.options[0] ? field.options[0].text : '');
       if (selText) annotDict.set(PDFName.of('V'), PDFHexString.fromText(selText));
-      const apRef = buildTextAppearance(PDFLib, context, w, h, selText, embeddedFont, fontRef, fontSizePt, false);
+      const apRef = buildTextAppearance(PDFLib, context, w, h, selText, embeddedFont, fontRef, fontSizePt, false, Boolean(field.isRtl));
       annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
     } else {
       const isPassword = field.type === 'password';
@@ -692,6 +739,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       if (isMultiline) ff |= (1 << 12);
       annotDict.set(PDFName.of('FT'), PDFName.of('Tx'));
       if (ff) annotDict.set(PDFName.of('Ff'), PDFNumber.of(ff));
+      if (field.isRtl) annotDict.set(PDFName.of('Q'), PDFNumber.of(2));
       const effectiveVal = isPassword ? '' : field.value;
       if (Number.isInteger(field.maxLength) && field.maxLength > 0 && field.maxLength <= 10000) {
         const effMaxLen = effectiveVal ? Math.max(field.maxLength, effectiveVal.length) : field.maxLength;
@@ -699,7 +747,7 @@ async function overlayAcroFormWidgets(rawPdfBytes, fields, nonce, deps) {
       }
       annotDict.set(PDFName.of('DA'), PDFString.of(`/F1 ${pdfNum(fontSizePt)} Tf 0.06 0.09 0.16 rg`));
       if (effectiveVal) annotDict.set(PDFName.of('V'), PDFHexString.fromText(effectiveVal));
-      const apRef = buildTextAppearance(PDFLib, context, w, h, effectiveVal, embeddedFont, fontRef, fontSizePt, isMultiline);
+      const apRef = buildTextAppearance(PDFLib, context, w, h, effectiveVal, embeddedFont, fontRef, fontSizePt, isMultiline, Boolean(field.isRtl));
       annotDict.set(PDFName.of('AP'), context.obj({ N: apRef }));
     }
 

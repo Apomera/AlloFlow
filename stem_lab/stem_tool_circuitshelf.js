@@ -422,6 +422,18 @@
         if (announceToSR) announceToSR(returnTool ? __alloT('stem.circuitShelf.returned_sr', 'Returned to Circuit Builder.') : __alloT('stem.circuitShelf.returned_catalog_sr', 'Returned to the STEAM Lab tools.'));
       }
 
+      function openNativeCircuitBuilder() {
+        if (typeof ctx.openStemTool === 'function') {
+          ctx.openStemTool('circuit');
+        } else if (typeof setStemLabTool === 'function') {
+          if (typeof ctx.setStemLabTab === 'function') ctx.setStemLabTab('explore');
+          setStemLabTool('circuit');
+        } else if (typeof ctx.addToast === 'function') {
+          ctx.addToast('Open Circuit Builder from the STEAM Lab tools grid.', 'info');
+        }
+        if (announceToSR) announceToSR(__alloT('stem.circuitShelf.returned_sr', 'Returned to Circuit Builder.'));
+      }
+
       var pal = isContrast ? {
         shellBg: '#000000', shellBorder: '#ffff00',
         heroBg: '#000000', heroBorder: '#ffff00',
@@ -684,6 +696,49 @@
 
         // ── Body Workbench Content ──
         h('div', { className: 'px-4 pb-5 sm:px-5 flex flex-col gap-4', style: { minWidth: 0 } },
+
+          // Built-in AlloFlow Native Circuit Builder Banner
+          h('section', {
+            'data-circuitshelf-native-banner': 'true',
+            'aria-labelledby': 'circuitshelf-native-banner-title',
+            className: 'rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3',
+            style: {
+              backgroundColor: isContrast ? '#000000' : (isLight ? '#f0f9ff' : '#102438'),
+              border: (isContrast ? '2px' : '1px') + ' solid ' + (isContrast ? '#ffff00' : (isLight ? '#0284c7' : '#38bdf8'))
+            }
+          },
+            h('div', { className: 'flex-1', style: { minWidth: 210 } },
+              h('span', {
+                className: 'inline-block rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider',
+                style: {
+                  backgroundColor: isContrast ? '#000000' : (isLight ? '#e0f2fe' : 'rgba(56,189,248,0.18)'),
+                  color: isContrast ? '#ffff00' : (isLight ? '#0369a1' : '#7dd3fc'),
+                  border: '1px solid ' + (isContrast ? '#ffff00' : (isLight ? '#7dd3fc' : 'rgba(125,211,252,0.4)'))
+                }
+              }, 'Built into AlloFlow · Offline Ready'),
+              h('h3', {
+                id: 'circuitshelf-native-banner-title',
+                className: 'mt-1.5 text-sm font-extrabold',
+                style: { color: isContrast ? '#ffff00' : pal.ink }
+              }, 'Native ' + __alloT('stem.tools_menu.circuit_builder', 'Circuit Builder') + ' — Connected Circuits & Free MNA'),
+              h('p', {
+                className: 'mt-1 text-xs leading-relaxed',
+                style: { color: isContrast ? '#ffffff' : pal.muted }
+              }, 'Prefer to build directly inside AlloFlow with no pop-up or internet required? Open the built-in Circuit Builder for Connected circuits / Free MNA solving, Transient C/L charging, BJT & Op-Amp circuits, and a live Scope.')
+            ),
+            h('button', {
+              type: 'button',
+              'data-circuitshelf-open-native': 'true',
+              onClick: openNativeCircuitBuilder,
+              className: 'min-h-11 inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 active:scale-[0.98]',
+              style: {
+                minHeight: 44,
+                backgroundColor: isContrast ? '#000000' : '#0369a1',
+                color: isContrast ? '#ffff00' : '#ffffff',
+                border: (isContrast ? '2px' : '1px') + ' solid ' + (isContrast ? '#ffff00' : '#38bdf8')
+              }
+            }, '\u26A1 Open ' + __alloT('stem.tools_menu.circuit_builder', 'Circuit Builder'))
+          ),
 
           // Visual Stage: Interactive Schematic & Scope Preview SVG
           h('div', {

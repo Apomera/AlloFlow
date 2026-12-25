@@ -3316,15 +3316,18 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                 )
               ),
               _solarSrTable(h, 'Exoplanet transit photometry and habitable zone model metrics', ['Metric', 'Value'], tableRows),
-              h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs' },
-                [
+              (function() {
+                var exoPrimary = [
                   { id: pfx + '-teff', key: 'w29ExoTeff', lbl: 'Stellar Temp T_*', aria: t('stem.solarSystem.a11y_stellar_temperature_kelvin', 'Stellar effective temperature in Kelvin'), min: 2500, max: 7500, step: 50, val: model.starTempK, fmt: Math.round(model.starTempK) + ' K' },
+                  { id: pfx + '-au', key: 'w29ExoAu', lbl: 'Semi-Major Axis a', aria: t('stem.solarSystem.a11y_exoplanet_semi_major_axis_au', 'Planet orbital semi-major axis in AU'), min: 0.02, max: 4.0, step: 0.01, val: model.semiMajorAU, fmt: model.semiMajorAU.toFixed(2) + ' AU' }
+                ];
+                var exoAdvanced = [
                   { id: pfx + '-rstar', key: 'w29ExoRstar', lbl: 'Stellar Radius R_*', aria: t('stem.solarSystem.a11y_stellar_radius_solar', 'Stellar radius in solar radii'), min: 0.10, max: 2.20, step: 0.02, val: model.starRadSolar, fmt: model.starRadSolar.toFixed(2) + ' R☉' },
                   { id: pfx + '-rp', key: 'w29ExoRp', lbl: 'Planet Radius R_p', aria: t('stem.solarSystem.a11y_exoplanet_radius_earth', 'Planet radius in Earth radii'), min: 0.35, max: 14.0, step: 0.05, val: model.planetRadEarth, fmt: model.planetRadEarth.toFixed(2) + ' R⊕' },
-                  { id: pfx + '-au', key: 'w29ExoAu', lbl: 'Semi-Major Axis a', aria: t('stem.solarSystem.a11y_exoplanet_semi_major_axis_au', 'Planet orbital semi-major axis in AU'), min: 0.02, max: 4.0, step: 0.01, val: model.semiMajorAU, fmt: model.semiMajorAU.toFixed(2) + ' AU' },
                   { id: pfx + '-alb', key: 'w29ExoAlbedo', lbl: 'Bond Albedo A', aria: t('stem.solarSystem.a11y_exoplanet_bond_albedo', 'Planet Bond albedo from 0 to 0.85'), min: 0.0, max: 0.85, step: 0.01, val: model.albedo, fmt: model.albedo.toFixed(2) },
                   { id: pfx + '-gh', key: 'w29ExoGh', lbl: 'Greenhouse ΔT', aria: t('stem.solarSystem.a11y_exoplanet_greenhouse_warming_kelvin', 'Greenhouse warming delta T in Kelvin'), min: 0, max: 520, step: 5, val: model.greenhouseK, fmt: '+' + Math.round(model.greenhouseK) + ' K' }
-                ].map(function(sl) {
+                ];
+                function renderExoSlider(sl) {
                   return h('div', { key: sl.key, className: 'rounded-lg border p-2 ' + subCardCls },
                     h('div', { className: 'flex justify-between items-center gap-1 mb-1' },
                       h('label', { htmlFor: sl.id, className: 'font-bold text-[0.6875rem]' }, sl.lbl),
@@ -3332,8 +3335,15 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                     ),
                     h('input', { id: sl.id, type: 'range', min: sl.min, max: sl.max, step: sl.step, value: sl.val, 'aria-label': sl.aria, 'aria-valuetext': sl.fmt, onChange: function(e) { upd(sl.key, parseFloat(e.target.value)); }, className: 'w-full' })
                   );
-                })
-              ),
+                }
+                return h('div', { className: 'space-y-2 text-xs' },
+                  h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2.5' }, exoPrimary.map(renderExoSlider)),
+                  h('details', { className: 'ss-inspector-drawer rounded-lg border p-2 ' + subCardCls, 'data-ss-inspector-drawer': 'exoplanet-params' },
+                    h('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, 'Advanced stellar & atmosphere parameters (R_*, R_p, Albedo, Greenhouse)'),
+                    h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2' }, exoAdvanced.map(renderExoSlider))
+                  )
+                );
+              })(),
               h('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs' },
                 [
                   { k: 'Transit ΔF/F', v: model.transitPpm.toFixed(1) + ' ppm', attr: 'ppm' },
@@ -7074,17 +7084,17 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                       return h('div',{className:'solar-rp-science-card',style:{marginTop:'10px',padding:'10px',borderRadius:'10px',border:'1px solid var(--rp-border)',background:'var(--rp-panel)',color:'var(--rp-fg)'}},
                         h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'8px',flexWrap:'wrap'}},
                           h('h5',{style:{margin:0,fontSize:'12px',fontWeight:900,color:'var(--rp-accent)'}},'Route efficiency & real Mars AutoNav'),
-                          h('button',{type:'button','aria-label':t('stem.solarSystem.a11y_read_mars_rover_pathfinder_summary_aloud', 'Read Mars rover pathfinder summary aloud'),onClick:function(){speakText('Rover at '+coordinate(pos)+', '+cellLabel+'. '+fuel+' of 30 energy remaining. Minimum energy to reach J6 is '+best.cost+'. Route efficiency: '+effText+'. Manhattan distance to relay: '+pathCompareText+'. Real Mars rovers like Perseverance use AutoNav to steer around boulders and steep slopes to conserve wheel health and nuclear battery power.');},style:{border:'1px solid var(--rp-border)',background:'var(--rp-bg)',color:'var(--rp-fg)',borderRadius:'8px',padding:'4px 9px',fontSize:'11px',fontWeight:800,cursor:'pointer'}},'🔊 Listen')),
+                          h('button',{type:'button','aria-label':t('stem.solarSystem.a11y_read_mars_rover_pathfinder_summary_aloud', 'Read Mars rover pathfinder summary aloud'),onClick:function(){speakText('Rover at '+coordinate(pos)+', '+cellLabel+'. '+fuel+' of 30 energy remaining. Minimum energy to reach J6 is '+best.cost+'. Route efficiency: '+effText+'. Manhattan distance to relay: '+pathCompareText+'. Real Mars rovers like Perseverance use AutoNav to steer around boulders and steep slopes to conserve wheel health and nuclear battery power.');},style:{border:'1px solid var(--rp-border)',background:'var(--rp-bg)',color:'var(--rp-fg)',borderRadius:'8px',padding:'4px 9px',fontSize: '0.75rem',fontWeight:800,cursor:'pointer'}},'🔊 Listen')),
                         h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(125px,1fr))',gap:'6px',marginTop:'8px'}},
                           h('div',{style:{padding:'6px 8px',borderRadius:'8px',border:'1px solid var(--rp-border)',background:'var(--rp-bg)'}},
-                            h('div',{style:{fontSize:'9px',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--rp-muted)'}},'Dijkstra efficiency'),
-                            h('div',{'data-rp-efficiency':effText,style:{fontSize:'11px',fontWeight:900,color:'var(--rp-accent)',marginTop:'2px'}},effText)),
+                            h('div',{style:{fontSize: '0.75rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--rp-muted)'}},'Dijkstra efficiency'),
+                            h('div',{'data-rp-efficiency':effText,style:{fontSize: '0.75rem',fontWeight:900,color:'var(--rp-accent)',marginTop:'2px'}},effText)),
                           h('div',{style:{padding:'6px 8px',borderRadius:'8px',border:'1px solid var(--rp-border)',background:'var(--rp-bg)'}},
-                            h('div',{style:{fontSize:'9px',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--rp-muted)'}},'Steps vs. guide'),
-                            h('div',{'data-rp-manhattan':pathCompareText,style:{fontSize:'11px',fontWeight:900,color:'var(--rp-fg)',marginTop:'2px'}},pathCompareText)),
+                            h('div',{style:{fontSize: '0.75rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--rp-muted)'}},'Steps vs. guide'),
+                            h('div',{'data-rp-manhattan':pathCompareText,style:{fontSize: '0.75rem',fontWeight:900,color:'var(--rp-fg)',marginTop:'2px'}},pathCompareText)),
                           h('div',{style:{padding:'6px 8px',borderRadius:'8px',border:'1px solid var(--rp-border)',background:'var(--rp-bg)'}},
-                            h('div',{style:{fontSize:'9px',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--rp-muted)'}},'Current terrain'),
-                            h('div',{'data-rp-tile-context':tileText,style:{fontSize:'11px',fontWeight:900,color:'var(--rp-fg)',marginTop:'2px'}},tileText))),
+                            h('div',{style:{fontSize: '0.75rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--rp-muted)'}},'Current terrain'),
+                            h('div',{'data-rp-tile-context':tileText,style:{fontSize: '0.75rem',fontWeight:900,color:'var(--rp-fg)',marginTop:'2px'}},tileText))),
                         h('p',{className:'solar-rp-note',style:{marginTop:'8px'}},'Real Mars ops: because Earth–Mars radio delay is 4–22 min each way, Perseverance runs AutoNav onboard (~40–120 m/sol at ~0.04 m/s top speed on a ~110 W MMRTG), detouring around boulders and steep slopes rather than driving straight through hazards.'));
                     })()
                   )
@@ -7629,22 +7639,22 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                       return h('div',{className:'solar-io-card solar-io-mission-card'},
                         h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'8px',flexWrap:'wrap'}},
                           h('h5',{style:{margin:0}},'Orbital sunrises, beta margin & mission context'),
-                          h('button',{type:'button','aria-label':t('stem.solarSystem.a11y_read_iss_orbit_and_sunlight_summary_aloud', 'Read ISS orbit and sunlight summary aloud'),onClick:function(){speakText('At '+altitude+' kilometers altitude, the spacecraft completes '+orbitsPerDay.toFixed(2)+' orbits per 24 hours, spending '+sunlitPct.toFixed(1)+' percent of each orbit in sunlight. Beta angle '+beta+' degrees compared to critical angle '+critical.toFixed(1)+' degrees: '+betaMargin+'. Horizon view: '+horizonText+'. Local Earth gravity is '+localGText+'.');},style:{border:'1px solid var(--io-border)',background:'var(--io-bg)',color:'var(--io-fg)',borderRadius:'8px',padding:'4px 9px',fontSize:'11px',fontWeight:800,cursor:'pointer'}},'🔊 Listen')),
+                          h('button',{type:'button','aria-label':t('stem.solarSystem.a11y_read_iss_orbit_and_sunlight_summary_aloud', 'Read ISS orbit and sunlight summary aloud'),onClick:function(){speakText('At '+altitude+' kilometers altitude, the spacecraft completes '+orbitsPerDay.toFixed(2)+' orbits per 24 hours, spending '+sunlitPct.toFixed(1)+' percent of each orbit in sunlight. Beta angle '+beta+' degrees compared to critical angle '+critical.toFixed(1)+' degrees: '+betaMargin+'. Horizon view: '+horizonText+'. Local Earth gravity is '+localGText+'.');},style:{border:'1px solid var(--io-border)',background:'var(--io-bg)',color:'var(--io-fg)',borderRadius:'8px',padding:'4px 9px',fontSize: '0.75rem',fontWeight:800,cursor:'pointer'}},'🔊 Listen')),
                         h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:'8px',marginTop:'8px'}},
                           h('div',{style:{padding:'6px 8px',borderRadius:'8px',border:'1px solid var(--io-border)',background:'var(--io-bg)'}},
-                            h('div',{style:{fontSize:'10px',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--io-muted)'}},'Daily cadence'),
+                            h('div',{style:{fontSize: '0.75rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--io-muted)'}},'Daily cadence'),
                             h('div',{'data-io-orbits-day':orbitsPerDay.toFixed(2),style:{fontSize:'12px',fontWeight:900,color:'var(--io-accent)',marginTop:'2px'}},sunriseText)),
                           h('div',{style:{padding:'6px 8px',borderRadius:'8px',border:'1px solid var(--io-border)',background:'var(--io-bg)'}},
-                            h('div',{style:{fontSize:'10px',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--io-muted)'}},'Sunlit orbit fraction'),
+                            h('div',{style:{fontSize: '0.75rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--io-muted)'}},'Sunlit orbit fraction'),
                             h('div',{'data-io-sunlight-pct':sunlitPct.toFixed(1)+'%',style:{fontSize:'12px',fontWeight:900,color:'var(--io-fg)',marginTop:'2px'}},sunlitPct.toFixed(1)+'% sunlit')),
                           h('div',{style:{padding:'6px 8px',borderRadius:'8px',border:'1px solid var(--io-border)',background:'var(--io-bg)'}},
-                            h('div',{style:{fontSize:'10px',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--io-muted)'}},'Beta-angle margin'),
+                            h('div',{style:{fontSize: '0.75rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--io-muted)'}},'Beta-angle margin'),
                             h('div',{'data-io-beta-margin':betaMargin,style:{fontSize:'12px',fontWeight:900,color:'var(--io-fg)',marginTop:'2px'}},betaMargin)),
                           h('div',{style:{padding:'6px 8px',borderRadius:'8px',border:'1px solid var(--io-border)',background:'var(--io-bg)'}},
-                            h('div',{style:{fontSize:'10px',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--io-muted)'}},'Horizon & Earth view'),
+                            h('div',{style:{fontSize: '0.75rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--io-muted)'}},'Horizon & Earth view'),
                             h('div',{'data-io-horizon':horizonText,style:{fontSize:'12px',fontWeight:900,color:'var(--io-fg)',marginTop:'2px'}},horizonText)),
                           h('div',{style:{padding:'6px 8px',borderRadius:'8px',border:'1px solid var(--io-border)',background:'var(--io-bg)'}},
-                            h('div',{style:{fontSize:'10px',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--io-muted)'}},'Local gravity g(h)/g₀'),
+                            h('div',{style:{fontSize: '0.75rem',fontWeight:800,textTransform:'uppercase',letterSpacing:'0.04em',color:'var(--io-muted)'}},'Local gravity g(h)/g₀'),
                             h('div',{'data-io-local-g':localGText,style:{fontSize:'12px',fontWeight:900,color:'var(--io-fg)',marginTop:'2px'}},localGText))),
                         h('p',{className:'solar-io-note',style:{marginTop:'8px'}},'Real LEO benchmarks: ISS (~400 km, ~92.6 min, ~15.6 sunrises/day) and Hubble (~535 km, ~95 min) cycle rapidly between ~+121 °C sunlit and ~−157 °C shadow thermal loads, charging batteries during sunlit arcs; GPS orbits far higher (~20,200 km, ~12 h).'));
                     })())),
@@ -8662,28 +8672,28 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                       return React.createElement('div', { className: 'solar-lg-context', style: { marginTop: '10px', padding: '10px', borderRadius: '10px', border: '1px solid var(--lg-border)', background: 'var(--lg-panel)', color: 'var(--lg-fg)' } },
                         React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
                           React.createElement('h5', { style: { margin: 0, fontSize: '12px', fontWeight: 900, color: 'var(--lg-accent)' } }, 'Hill sphere, light delay & station-keeping · ' + selected.id),
-                          React.createElement('button', { type: 'button', 'aria-label': t('stem.solarSystem.a11y_read_lagrange_point_summary_aloud', 'Read Lagrange point summary aloud'), onClick: function() { speakText(pair.name + ' ' + selected.id + '. ' + (selectedStable ? 'Linearly stable in the ideal circular model.' : 'Unstable in the ideal circular model.') + ' Hill sphere radius is ' + hillText + '. ' + lightText + '. ' + stationText + '. Routh stability check: ' + routhMargin + '. Co-rotating period: ' + synodicPeriod + '.'); }, style: { border: '1px solid var(--lg-border)', background: 'var(--lg-bg)', color: 'var(--lg-fg)', borderRadius: '8px', padding: '4px 9px', fontSize: '11px', fontWeight: 800, cursor: 'pointer' } }, '🔊 Listen')
+                          React.createElement('button', { type: 'button', 'aria-label': t('stem.solarSystem.a11y_read_lagrange_point_summary_aloud', 'Read Lagrange point summary aloud'), onClick: function() { speakText(pair.name + ' ' + selected.id + '. ' + (selectedStable ? 'Linearly stable in the ideal circular model.' : 'Unstable in the ideal circular model.') + ' Hill sphere radius is ' + hillText + '. ' + lightText + '. ' + stationText + '. Routh stability check: ' + routhMargin + '. Co-rotating period: ' + synodicPeriod + '.'); }, style: { border: '1px solid var(--lg-border)', background: 'var(--lg-bg)', color: 'var(--lg-fg)', borderRadius: '8px', padding: '4px 9px', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' } }, '🔊 Listen')
                         ),
                         React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: '6px', marginTop: '8px' } },
                           React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--lg-border)', background: 'var(--lg-bg)' } },
-                            React.createElement('div', { style: { fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--lg-muted)' } }, 'Hill sphere r_H ≈ a(μ/3)^⅓'),
-                            React.createElement('div', { 'data-lg-hill-radius': hillText, style: { fontSize: '11px', fontWeight: 900, color: 'var(--lg-accent)', marginTop: '2px' } }, hillText)
+                            React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--lg-muted)' } }, 'Hill sphere r_H ≈ a(μ/3)^⅓'),
+                            React.createElement('div', { 'data-lg-hill-radius': hillText, style: { fontSize: '0.75rem', fontWeight: 900, color: 'var(--lg-accent)', marginTop: '2px' } }, hillText)
                           ),
                           React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--lg-border)', background: 'var(--lg-bg)' } },
-                            React.createElement('div', { style: { fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--lg-muted)' } }, pair.separation ? 'Light time from ' + pair.secondary : 'Routh ratio'),
-                            React.createElement('div', { 'data-lg-light-delay': lightText, style: { fontSize: '11px', fontWeight: 900, color: 'var(--lg-fg)', marginTop: '2px' } }, lightText)
+                            React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--lg-muted)' } }, pair.separation ? 'Light time from ' + pair.secondary : 'Routh ratio'),
+                            React.createElement('div', { 'data-lg-light-delay': lightText, style: { fontSize: '0.75rem', fontWeight: 900, color: 'var(--lg-fg)', marginTop: '2px' } }, lightText)
                           ),
                           React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--lg-border)', background: 'var(--lg-bg)' } },
-                            React.createElement('div', { style: { fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--lg-muted)' } }, 'Orbit dynamics'),
-                            React.createElement('div', { 'data-lg-station-keeping': stationText, style: { fontSize: '11px', fontWeight: 900, color: 'var(--lg-fg)', marginTop: '2px' } }, stationText)
+                            React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--lg-muted)' } }, 'Orbit dynamics'),
+                            React.createElement('div', { 'data-lg-station-keeping': stationText, style: { fontSize: '0.75rem', fontWeight: 900, color: 'var(--lg-fg)', marginTop: '2px' } }, stationText)
                           ),
                           React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--lg-border)', background: 'var(--lg-bg)' } },
-                            React.createElement('div', { style: { fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--lg-muted)' } }, 'Routh stability margin'),
-                            React.createElement('div', { 'data-lg-routh-margin': routhMargin, style: { fontSize: '11px', fontWeight: 900, color: 'var(--lg-fg)', marginTop: '2px' } }, routhMargin)
+                            React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--lg-muted)' } }, 'Routh stability margin'),
+                            React.createElement('div', { 'data-lg-routh-margin': routhMargin, style: { fontSize: '0.75rem', fontWeight: 900, color: 'var(--lg-fg)', marginTop: '2px' } }, routhMargin)
                           ),
                           React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--lg-border)', background: 'var(--lg-bg)' } },
-                            React.createElement('div', { style: { fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--lg-muted)' } }, 'Co-rotating orbit & r_COM'),
-                            React.createElement('div', { 'data-lg-synodic-period': synodicPeriod, style: { fontSize: '11px', fontWeight: 900, color: 'var(--lg-fg)', marginTop: '2px' } }, synodicPeriod)
+                            React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--lg-muted)' } }, 'Co-rotating orbit & r_COM'),
+                            React.createElement('div', { 'data-lg-synodic-period': synodicPeriod, style: { fontSize: '0.75rem', fontWeight: 900, color: 'var(--lg-fg)', marginTop: '2px' } }, synodicPeriod)
                           )
                         ),
                         React.createElement('p', { className: 'solar-lg-note', style: { marginTop: '8px' } }, 'For small mass ratios, L1 and L2 sit almost exactly one Hill-sphere radius from ' + pair.secondary + ', marking the boundary where ' + pair.secondary + '’s gravity dominates over ' + pair.primary + '’s tidal pull. At L4/L5, Coriolis force deflects small drifts into gentle kidney-shaped orbits when μ < 0.03852.')
@@ -10022,19 +10032,19 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                   return React.createElement('div', { className: 'solar-escape-context', style: { marginTop: '12px', padding: '12px', borderRadius: '10px', border: '1px solid var(--es-border)', background: 'var(--es-panel)', color: 'var(--es-fg)' } },
                     React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
                       React.createElement('h5', { style: { margin: 0, fontSize: '13px', fontWeight: 900 } }, 'Energy, circular orbit & rocket intuition · ' + focusWorld.name),
-                      React.createElement('button', { type: 'button', 'aria-label': t('stem.solarSystem.a11y_read_escape_velocity_summary_aloud', 'Read escape velocity summary aloud'), onClick: function() { speakText(focusWorld.name + ' escape speed is ' + focusSpeed.toFixed(1) + ' kilometers per second, requiring ' + energyMJ.toFixed(1) + ' megajoules per kilogram, or ' + relEnergy.toFixed(2) + ' times Earth escape energy. Low circular orbit speed is ' + circSpeed.toFixed(2) + ' kilometers per second. ' + rocketNote); }, style: { border: '1px solid var(--es-border)', background: 'var(--es-bg)', color: 'var(--es-fg)', borderRadius: '8px', padding: '4px 9px', fontSize: '11px', fontWeight: 800, cursor: 'pointer' } }, '🔊 Listen')
+                      React.createElement('button', { type: 'button', 'aria-label': t('stem.solarSystem.a11y_read_escape_velocity_summary_aloud', 'Read escape velocity summary aloud'), onClick: function() { speakText(focusWorld.name + ' escape speed is ' + focusSpeed.toFixed(1) + ' kilometers per second, requiring ' + energyMJ.toFixed(1) + ' megajoules per kilogram, or ' + relEnergy.toFixed(2) + ' times Earth escape energy. Low circular orbit speed is ' + circSpeed.toFixed(2) + ' kilometers per second. ' + rocketNote); }, style: { border: '1px solid var(--es-border)', background: 'var(--es-bg)', color: 'var(--es-fg)', borderRadius: '8px', padding: '4px 9px', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' } }, '🔊 Listen')
                     ),
                     React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(135px,1fr))', gap: '8px', marginTop: '8px' } },
                       React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--es-border)', background: 'var(--es-bg)' } },
-                        React.createElement('div', { style: { fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--es-muted)' } }, 'Specific escape energy (½v²)'),
+                        React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--es-muted)' } }, 'Specific escape energy (½v²)'),
                         React.createElement('div', { 'data-escape-energy': energyMJ.toFixed(1) + ' MJ/kg', style: { fontSize: '12px', fontWeight: 900, color: 'var(--es-accent)', marginTop: '2px' } }, energyMJ.toFixed(1) + ' MJ/kg')
                       ),
                       React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--es-border)', background: 'var(--es-bg)' } },
-                        React.createElement('div', { style: { fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--es-muted)' } }, 'Low circular orbit (v/√2)'),
+                        React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--es-muted)' } }, 'Low circular orbit (v/√2)'),
                         React.createElement('div', { 'data-escape-circ': circSpeed.toFixed(2) + ' km/s', style: { fontSize: '12px', fontWeight: 900, color: 'var(--es-fg)', marginTop: '2px' } }, circSpeed.toFixed(2) + ' km/s')
                       ),
                       React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--es-border)', background: 'var(--es-bg)' } },
-                        React.createElement('div', { style: { fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--es-muted)' } }, 'Escape energy vs. Earth'),
+                        React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--es-muted)' } }, 'Escape energy vs. Earth'),
                         React.createElement('div', { 'data-escape-rel-energy': relEnergy.toFixed(2) + '× Earth', style: { fontSize: '12px', fontWeight: 900, color: 'var(--es-fg)', marginTop: '2px' } }, relEnergy.toFixed(2) + '× Earth')
                       )
                     ),
@@ -10135,19 +10145,19 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                   return React.createElement('div', { className: 'solar-mission-preview-context', style: { marginTop: '12px', padding: '12px', borderRadius: '10px', border: '1px solid var(--hm-border)', background: 'var(--hm-panel)', color: 'var(--hm-fg)' } },
                     React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
                       React.createElement('h5', { style: { margin: 0, fontSize: '13px', fontWeight: 900 } }, 'Transfer ellipse geometry & launch-window alignment · ' + world.name),
-                      React.createElement('button', { type: 'button', 'aria-label': t('stem.solarSystem.a11y_read_hohmann_mission_preview_summary_aloud', 'Read Hohmann mission preview summary aloud'), onClick: function() { speakText('Earth to ' + world.name + ' Hohmann transfer. Semi-major axis ' + transferA.toFixed(3) + ' astronomical units, eccentricity ' + transferE.toFixed(3) + '. Listed total delta-v is ' + totalDv.toFixed(1) + ' kilometers per second over ' + estimates.travelDays + ' days. At launch, ' + world.name + ' must be ' + phaseText + '; launch windows repeat every ' + synodicDays + ' days.'); }, style: { border: '1px solid var(--hm-border)', background: 'var(--hm-bg)', color: 'var(--hm-fg)', borderRadius: '8px', padding: '4px 9px', fontSize: '11px', fontWeight: 800, cursor: 'pointer' } }, '🔊 Listen')
+                      React.createElement('button', { type: 'button', 'aria-label': t('stem.solarSystem.a11y_read_hohmann_mission_preview_summary_aloud', 'Read Hohmann mission preview summary aloud'), onClick: function() { speakText('Earth to ' + world.name + ' Hohmann transfer. Semi-major axis ' + transferA.toFixed(3) + ' astronomical units, eccentricity ' + transferE.toFixed(3) + '. Listed total delta-v is ' + totalDv.toFixed(1) + ' kilometers per second over ' + estimates.travelDays + ' days. At launch, ' + world.name + ' must be ' + phaseText + '; launch windows repeat every ' + synodicDays + ' days.'); }, style: { border: '1px solid var(--hm-border)', background: 'var(--hm-bg)', color: 'var(--hm-fg)', borderRadius: '8px', padding: '4px 9px', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' } }, '🔊 Listen')
                     ),
                     React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(145px,1fr))', gap: '8px', marginTop: '8px' } },
                       React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--hm-border)', background: 'var(--hm-bg)' } },
-                        React.createElement('div', { style: { fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--hm-muted)' } }, 'Transfer ellipse'),
+                        React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--hm-muted)' } }, 'Transfer ellipse'),
                         React.createElement('div', { 'data-mission-transfer-a': transferText, style: { fontSize: '12px', fontWeight: 900, color: 'var(--hm-route)', marginTop: '2px' } }, transferText)
                       ),
                       React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--hm-border)', background: 'var(--hm-bg)' } },
-                        React.createElement('div', { style: { fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--hm-muted)' } }, 'Launch phase lead'),
+                        React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--hm-muted)' } }, 'Launch phase lead'),
                         React.createElement('div', { 'data-mission-phase-angle': phaseText, style: { fontSize: '12px', fontWeight: 900, color: 'var(--hm-earth)', marginTop: '2px' } }, phaseText)
                       ),
                       React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--hm-border)', background: 'var(--hm-bg)' } },
-                        React.createElement('div', { style: { fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--hm-muted)' } }, 'Synodic cadence'),
+                        React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--hm-muted)' } }, 'Synodic cadence'),
                         React.createElement('div', { 'data-mission-synodic-days': synodicText, style: { fontSize: '12px', fontWeight: 900, color: 'var(--hm-fg)', marginTop: '2px' } }, synodicText)
                       )
                     ),
@@ -10369,19 +10379,19 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                   ),
                   React.createElement("div", { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: '8px', marginTop: '10px' } },
                     React.createElement("div", { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--sc-border)', background: 'var(--sc-bg)' } },
-                      React.createElement("div", { style: { fontSize: '11px', fontWeight: 700, color: 'var(--sc-muted)' } }, "Volume ratio (r³)"),
+                      React.createElement("div", { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--sc-muted)' } }, "Volume ratio (r³)"),
                       React.createElement("div", { "data-compare-volume-ratio": volText, style: { fontSize: '13px', fontWeight: 800, color: 'var(--sc-ink)', marginTop: '2px' } }, volText)
                     ),
                     React.createElement("div", { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--sc-border)', background: 'var(--sc-bg)' } },
-                      React.createElement("div", { style: { fontSize: '11px', fontWeight: 700, color: 'var(--sc-muted)' } }, "Sunlight (1/a²)"),
+                      React.createElement("div", { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--sc-muted)' } }, "Sunlight (1/a²)"),
                       React.createElement("div", { "data-compare-sunlight": sunText, style: { fontSize: '13px', fontWeight: 800, color: 'var(--sc-fg)', marginTop: '2px' } }, sunText)
                     ),
                     React.createElement("div", { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--sc-border)', background: 'var(--sc-bg)' } },
-                      React.createElement("div", { style: { fontSize: '11px', fontWeight: 700, color: 'var(--sc-muted)' } }, "Escape speed"),
+                      React.createElement("div", { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--sc-muted)' } }, "Escape speed"),
                       React.createElement("div", { "data-compare-escape": escText, style: { fontSize: '13px', fontWeight: 800, color: 'var(--sc-fg)', marginTop: '2px' } }, escText)
                     ),
                     React.createElement("div", { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--sc-border)', background: 'var(--sc-bg)' } },
-                      React.createElement("div", { style: { fontSize: '11px', fontWeight: 700, color: 'var(--sc-muted)' } }, "Implied bulk density"),
+                      React.createElement("div", { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--sc-muted)' } }, "Implied bulk density"),
                       React.createElement("div", { "data-compare-density": densityText, style: { fontSize: '13px', fontWeight: 800, color: 'var(--sc-fg)', marginTop: '2px' } }, densityText)
                     )
                   ),
@@ -11842,8 +11852,8 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                             React.createElement('circle', { cx: 24, cy: 24, r: 20, fill: 'none', stroke: '#64748b', strokeWidth: 1.5 })
                           )
                         ),
-                        React.createElement('span', { style: { display: 'block', fontSize: '11px', lineHeight: 1.4, fontWeight: 800 } }, label),
-                        React.createElement('span', { style: { display: 'block', marginTop: '3px', fontSize: '11px' } }, percent + '%')
+                        React.createElement('span', { style: { display: 'block', fontSize: '0.75rem', lineHeight: 1.4, fontWeight: 800 } }, label),
+                        React.createElement('span', { style: { display: 'block', marginTop: '3px', fontSize: '0.75rem' } }, percent + '%')
                       );
                     })),
                     React.createElement('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' } }, [
@@ -11855,7 +11865,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                     React.createElement('div', { role: 'group', 'aria-label': __alloT('stem.solarsystem.moon_view_orientation', 'Moon viewing orientation'), style: { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' } }, [false, true].map(function(south) {
                       return React.createElement('button', { key: south ? 'south' : 'north', type: 'button', 'data-moon-view': south ? 'south' : 'north', 'aria-pressed': southernView === south, onClick: function() { upd('moonSouthernView', south); }, style: { flex: '1 1 100px', minHeight: '44px', padding: '8px', borderRadius: '8px', border: '2px solid ' + (southernView === south ? (isDark ? '#67e8f9' : '#0e7490') : (isDark ? '#475569' : '#cbd5e1')), background: isDark ? '#0f172a' : '#ffffff', color: isDark ? '#f1f5f9' : '#0f172a', fontSize: '12px', fontWeight: 700 } }, south ? __alloT('stem.solarsystem.moon_southern_view', 'Southern view') : __alloT('stem.solarsystem.moon_northern_view', 'Northern view'));
                     })),
-                    React.createElement('p', { style: { marginTop: '8px', fontSize: '11px', lineHeight: 1.5 } }, __alloT('stem.solarsystem.moon_orientation_note', 'These schematic views rotate the disk, not the phase or illuminated fraction. Its actual angle in the sky depends on your location and the time. The disk shows ordinary phase illumination, not eclipse darkening.'))
+                    React.createElement('p', { style: { marginTop: '8px', fontSize: '0.75rem', lineHeight: 1.5 } }, __alloT('stem.solarsystem.moon_orientation_note', 'These schematic views rotate the disk, not the phase or illuminated fraction. Its actual angle in the sky depends on your location and the time. The disk shows ordinary phase illumination, not eclipse darkening.'))
                   ),
                   React.createElement('div', { className: 'rounded-xl border p-3 ' + (isDark ? 'border-cyan-300/20 bg-cyan-400/5' : 'border-cyan-200 bg-cyan-50') },
                     React.createElement('div', { className: 'flex items-center justify-between gap-3' }, React.createElement('label', { htmlFor: 'solar-moon-node-offset', className: 'text-xs font-black' }, __alloT('stem.solarsystem.orbital_node_offset', 'Node offset from new-Moon direction')), React.createElement('output', { htmlFor: 'solar-moon-node-offset', className: 'rounded-full px-2 py-1 text-[0.625rem] font-black ' + (isDark ? 'bg-cyan-400/10 text-cyan-200' : 'bg-white text-cyan-900') }, nodeOffsetDeg + '°')),
@@ -11911,23 +11921,23 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                     return React.createElement('div', { className: 'solar-moon-context rounded-xl border p-3', style: { borderColor: 'var(--sm-border)', background: 'var(--sm-surface)', color: 'var(--sm-fg)' } },
                       React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
                         React.createElement('div', { style: { fontSize: '12px', fontWeight: 900, color: 'var(--sm-ink)' } }, 'Lunar cycle, sky window & Saros context'),
-                        React.createElement('button', { type: 'button', 'aria-label': t('stem.solarSystem.a11y_read_lunar_cycle_and_sky_window_summary_alou', 'Read lunar cycle and sky-window summary aloud'), onClick: function() { speakText(phaseName + ', ' + Math.round(illuminatedFraction * 100) + ' percent illuminated, cycle day ' + lunarAgeDays.toFixed(1) + ' of 29.53 days. Typical sky window: ' + skyWindow + '. A synodic phase month is 29.53 days, 2.21 days longer than the 27.32-day sidereal orbit because Earth also moves around the Sun. Eclipse seasons recur roughly every 173.3 days and repeat closely after one 18-year 11-day Saros cycle.'); }, style: { border: '1px solid var(--sm-border)', background: 'var(--sm-bg)', color: 'var(--sm-fg)', borderRadius: '8px', padding: '4px 9px', fontSize: '11px', fontWeight: 800, cursor: 'pointer' } }, '🔊 Listen')
+                        React.createElement('button', { type: 'button', 'aria-label': t('stem.solarSystem.a11y_read_lunar_cycle_and_sky_window_summary_alou', 'Read lunar cycle and sky-window summary aloud'), onClick: function() { speakText(phaseName + ', ' + Math.round(illuminatedFraction * 100) + ' percent illuminated, cycle day ' + lunarAgeDays.toFixed(1) + ' of 29.53 days. Typical sky window: ' + skyWindow + '. A synodic phase month is 29.53 days, 2.21 days longer than the 27.32-day sidereal orbit because Earth also moves around the Sun. Eclipse seasons recur roughly every 173.3 days and repeat closely after one 18-year 11-day Saros cycle.'); }, style: { border: '1px solid var(--sm-border)', background: 'var(--sm-bg)', color: 'var(--sm-fg)', borderRadius: '8px', padding: '4px 9px', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' } }, '🔊 Listen')
                       ),
                       React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: '6px', marginTop: '8px' } },
                         React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--sm-border)', background: 'var(--sm-bg)' } },
-                          React.createElement('div', { style: { fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--sm-muted)' } }, 'Synodic vs. sidereal'),
-                          React.createElement('div', { 'data-moon-month-gap': monthGapText, style: { fontSize: '11px', fontWeight: 900, color: 'var(--sm-ink)', marginTop: '2px' } }, monthGapText)
+                          React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--sm-muted)' } }, 'Synodic vs. sidereal'),
+                          React.createElement('div', { 'data-moon-month-gap': monthGapText, style: { fontSize: '0.75rem', fontWeight: 900, color: 'var(--sm-ink)', marginTop: '2px' } }, monthGapText)
                         ),
                         React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--sm-border)', background: 'var(--sm-bg)' } },
-                          React.createElement('div', { style: { fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--sm-muted)' } }, 'Typical sky window'),
-                          React.createElement('div', { 'data-moon-sky-window': skyWindow, style: { fontSize: '11px', fontWeight: 900, color: 'var(--sm-fg)', marginTop: '2px' } }, skyWindow)
+                          React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--sm-muted)' } }, 'Typical sky window'),
+                          React.createElement('div', { 'data-moon-sky-window': skyWindow, style: { fontSize: '0.75rem', fontWeight: 900, color: 'var(--sm-fg)', marginTop: '2px' } }, skyWindow)
                         ),
                         React.createElement('div', { style: { padding: '6px 8px', borderRadius: '8px', border: '1px solid var(--sm-border)', background: 'var(--sm-bg)' } },
-                          React.createElement('div', { style: { fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--sm-muted)' } }, 'Node & Saros cadence'),
-                          React.createElement('div', { 'data-moon-saros': sarosText, style: { fontSize: '11px', fontWeight: 900, color: 'var(--sm-fg)', marginTop: '2px' } }, sarosText)
+                          React.createElement('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--sm-muted)' } }, 'Node & Saros cadence'),
+                          React.createElement('div', { 'data-moon-saros': sarosText, style: { fontSize: '0.75rem', fontWeight: 900, color: 'var(--sm-fg)', marginTop: '2px' } }, sarosText)
                         )
                       ),
-                      React.createElement('p', { style: { margin: '8px 0 0', fontSize: '10px', lineHeight: 1.5, color: 'var(--sm-muted)' } }, 'Because Earth advances along its orbit while the Moon completes a 27.32-day star-referenced (sidereal) orbit, the Moon needs ~2.21 extra days to reach the same Sun-facing phase (29.53-day synodic month). Earth’s orbit carries the Sun past the Moon’s 5.145°-tilted nodes roughly every 173.3 days (~2 eclipse seasons/year), and similar geometry repeats every 223 synodic months (18 yr 11 d 8 h Saros cycle).')
+                      React.createElement('p', { style: { margin: '8px 0 0', fontSize: '0.75rem', lineHeight: 1.5, color: 'var(--sm-muted)' } }, 'Because Earth advances along its orbit while the Moon completes a 27.32-day star-referenced (sidereal) orbit, the Moon needs ~2.21 extra days to reach the same Sun-facing phase (29.53-day synodic month). Earth’s orbit carries the Sun past the Moon’s 5.145°-tilted nodes roughly every 173.3 days (~2 eclipse seasons/year), and similar geometry repeats every 223 synodic months (18 yr 11 d 8 h Saros cycle).')
                     );
                   })(),
                   React.createElement('p', { role: 'note', className: 'rounded-xl border border-dashed p-3 text-[0.625rem] leading-relaxed ' + (isDark ? 'border-slate-600 text-slate-400' : 'border-slate-300 text-slate-600') },
@@ -12143,9 +12153,9 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                   h('p', { style: { margin: 0, fontSize: '12px', fontWeight: 700, textAlign: 'center' } }, row.gap.toFixed(3) + ' AU recorded gap')
                 );
               })),
-              h('p', { style: { fontSize: '11px', color: muted, lineHeight: 1.6, margin: '10px 0 6px' } }, 'A · spacecraft (diamond). B · Mars (circle). Solid colored line · straight-line gap. Dashed circle · Mars orbit.'),
+              h('p', { style: { fontSize: '0.75rem', color: muted, lineHeight: 1.6, margin: '10px 0 6px' } }, 'A · spacecraft (diamond). B · Mars (circle). Solid colored line · straight-line gap. Dashed circle · Mars orbit.'),
               h('p', { style: { fontSize: '12px', lineHeight: 1.6, margin: '8px 0' } }, geometry.insight),
-              h('p', { style: { fontSize: '11px', color: muted, lineHeight: 1.6, margin: 0 } }, 'Schematic of circular, coplanar orbits, rotated to place the arriving craft at the right. Both diagrams use the same normalized orbit size; read the recorded measurements for distances in AU.')
+              h('p', { style: { fontSize: '0.75rem', color: muted, lineHeight: 1.6, margin: 0 } }, 'Schematic of circular, coplanar orbits, rotated to place the arriving craft at the right. Both diagrams use the same normalized orbit size; read the recorded measurements for distances in AU.')
             );
           }
           function buildMarsAngleExplorer(reference, shot, buttonStyle) {
@@ -12192,7 +12202,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '7px' } },
                   h('button', { type: 'button', disabled: preview.angle === 0, onClick: function() { changeAngle(-preview.angle); }, style: Object.assign({}, buttonStyle, { minHeight: '44px' }) }, 'Mirror preview angle'),
                   h('button', { type: 'button', disabled: preview.angle === shot.offset, onClick: function() { changeAngle(shot.offset); }, style: Object.assign({}, buttonStyle, { minHeight: '44px' }) }, 'Reset to saved angle')),
-                h('p', { style: { fontSize: '11px', color: muted, lineHeight: 1.6, marginBottom: 0 } }, 'One orbit radius is the Sun-to-Mars distance in this circular model. Gap = 2 × orbit radius × sin(|angle| ÷ 2), with the angle in degrees. The curve previews geometry; use the transfer activity to capture evidence for your next investigation.')
+                h('p', { style: { fontSize: '0.75rem', color: muted, lineHeight: 1.6, marginBottom: 0 } }, 'One orbit radius is the Sun-to-Mars distance in this circular model. Gap = 2 × orbit radius × sin(|angle| ÷ 2), with the angle in degrees. The curve previews geometry; use the transfer activity to capture evidence for your next investigation.')
               )
             );
           }
@@ -12214,7 +12224,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                   h('option', { value: 'current' }, 'Current investigation · ' + (currentLaunch.offset > 0 ? '+' : '') + currentLaunch.offset + '°'),
                   earlier.map(function(entry, index) { var link = entry.transferComparison.followUp; return h('option', { key: entry.transferComparisonId, value: entry.transferComparisonId }, 'Earlier ' + (index + 1) + ' · ' + (link.offset > 0 ? '+' : '') + link.offset + '° · ' + entry.transferComparison.testGap.toFixed(3) + ' AU'); })
                 ),
-                h('p', { style: { fontSize: '11px', lineHeight: 1.5, color: muted, margin: '6px 0 0' } }, history.length + ' saved launches in this mission. Each entry keeps its prediction, latest saved comparison, and explanation together.')
+                h('p', { style: { fontSize: '0.75rem', lineHeight: 1.5, color: muted, margin: '6px 0 0' } }, history.length + ' saved launches in this mission. Each entry keeps its prediction, latest saved comparison, and explanation together.')
               ) : null,
               h('h4', { id: 'mars-follow-up-result-title', tabIndex: -1, style: { fontSize: '16px', fontWeight: 800, margin: '0 0 10px' } }, reviewed ? 'Earlier investigation · saved outcome' : result ? 'Prediction → result → explanation' : 'Your last launched experiment'),
               h('p', { style: { fontSize: '12px', lineHeight: 1.5 } }, 'Launched offset: ' + (launched.offset > 0 ? '+' : '') + launched.offset + (reviewed ? '°. You are reviewing a saved investigation. Your current plan and launch stay unchanged.' : '°. This panel follows that launch, even if you edit the next prediction above.')),
@@ -12223,14 +12233,14 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
               !result ? h('p', { role: 'status', style: { fontSize: '12px', lineHeight: 1.6 } }, 'No saved comparison is linked to this launch yet. In the transfer activity, inspect Arrival, capture the comparison, and save your explanation. Older captures do not complete this investigation.') : h(React.Fragment, null,
                 h('strong', { style: { fontSize: '12px' } }, 'What you recorded'),
                 [{ label: 'Original +30°', gap: reference ? reference.separation : null, color: '#69a9df' }, { label: 'Follow-up ' + (shot.offset > 0 ? '+' : '') + shot.offset + '°', gap: shot.testGap, color: '#e57c34' }].map(function(row) { return h('div', { key: row.label, style: { margin: '10px 0', fontSize: '12px' } }, h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '5px' } }, h('span', null, row.label), h('strong', null, row.gap === null ? 'Unavailable' : row.gap.toFixed(3) + ' AU')), row.gap === null ? null : h('div', { 'aria-hidden': true, style: { height: '8px', borderRadius: '5px', background: isDark ? '#42566d' : '#d3dfeb', marginTop: '5px' } }, h('div', { style: { height: '100%', width: row.gap / ruler * 100 + '%', borderRadius: '5px', background: row.color } }))); }),
-                h('p', { style: { fontSize: '11px', color: muted, lineHeight: 1.5 } }, 'Shared 0–' + ruler + ' AU ruler. Follow-up arrival time: ' + shot.days.toFixed(1) + ' days. Compare these recorded gaps with your prediction.'),
+                h('p', { style: { fontSize: '0.75rem', color: muted, lineHeight: 1.5 } }, 'Shared 0–' + ruler + ' AU ruler. Follow-up arrival time: ' + shot.days.toFixed(1) + ' days. Compare these recorded gaps with your prediction.'),
                 buildMarsArrivalGeometry(reference, shot),
                 buildMarsAngleExplorer(reference, shot, buttonStyle),
                 h('strong', { style: { fontSize: '12px' } }, 'How you explained the evidence'),
                 h('p', { 'data-mars-outcome-explanation': true, style: { fontSize: '12px', lineHeight: 1.6, whiteSpace: 'pre-wrap', margin: '5px 0 12px' } }, result.reasoning || result.surprise || 'No explanation recorded.'),
                 h('strong', { style: { fontSize: '12px' } }, 'Your next question'),
                 h('p', { style: { fontSize: '12px', lineHeight: 1.6, whiteSpace: 'pre-wrap' } }, result.question || 'What would you test next?'),
-                h('p', { role: 'status', style: { fontSize: '11px', color: muted, lineHeight: 1.5 } }, 'This outcome is linked to the saved experiment. Your explanation is preserved as written, not automatically graded.'),
+                h('p', { role: 'status', style: { fontSize: '0.75rem', color: muted, lineHeight: 1.5 } }, 'This outcome is linked to the saved experiment. Your explanation is preserved as written, not automatically graded.'),
                 reviewed ? h('button', { type: 'button', style: buttonStyle, onClick: function() { marsMissionFocusRef.current = '#mars-follow-up-result-title'; upd('marsFollowUpReviewId', null); } }, 'Return to current investigation') : null
               )
             );
@@ -12265,7 +12275,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                 h('label', { htmlFor: 'mars-follow-up-prediction', style: { display: 'block', marginBottom: '6px', fontSize: '12px', fontWeight: 700 } }, 'Predict the new gap and explain your reasoning'),
                 h('textarea', { id: 'mars-follow-up-prediction', rows: 3, maxLength: 1500, value: plan.prediction, onChange: function(ev) { patchPlan({ prediction: ev.target.value }); }, placeholder: t('stem.solarSystem.a11y_compared_with_my_30_result_i_expect_because', 'Compared with my +30° result, I expect… because…'), style: { width: '100%', boxSizing: 'border-box', minHeight: '80px', padding: '10px', borderRadius: '8px', border: '1px solid ' + line, background: isDark ? '#102237' : '#fff', color: isDark ? '#e2e8f0' : '#18334c', fontSize: '12px' } }),
                 _renderSolarCrisisNotice(plan.prediction, 'solar_mars_followup'),
-                h('p', { style: { fontSize: '11px', lineHeight: 1.5, color: muted } }, 'Your draft is saved with this mission. Write at least 20 characters. Changing the angle keeps your writing; check that the prediction still matches your plan.'),
+                h('p', { style: { fontSize: '0.75rem', lineHeight: 1.5, color: muted } }, 'Your draft is saved with this mission. Write at least 20 characters. Changing the angle keeps your writing; check that the prediction still matches your plan.'),
                 h('button', { type: 'button', disabled: !plan.ready, style: buttonStyle, onClick: launchPlan }, plan.launched ? 'Relaunch planned experiment' : 'Launch planned experiment'),
                 h('p', { role: 'status', style: { fontSize: '12px', lineHeight: 1.5, margin: '10px 0 0' } }, plan.launched ? 'Setup launched. Use Arrival, capture the comparison, and explain what you found. Then compare your saved result with +30° on the experiment shelf.' : 'The experiment opens paused at departure with your chosen angle. Capture its result in the transfer explanation activity; the original expedition report stays unchanged.'),
                 buildMarsFollowUpOutcome(buttonStyle)
@@ -12295,19 +12305,19 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                     h('strong', null, trial.label), h('p', { style: { margin: '4px 0' } }, trial.separation.toFixed(3) + ' AU gap · ' + trial.days.toFixed(1) + ' days'),
                     h('div', { 'aria-hidden': true, style: { height: '8px', background: isDark ? '#42566d' : '#d3dfeb', borderRadius: '5px' } }, h('div', { style: { width: trial.separation / ruler * 100 + '%', height: '100%', borderRadius: '5px', background: i ? '#e57c34' : '#36a98b' } }))
                   ) : h('p', { key: i, style: { fontSize: '12px' } }, (i ? 'Offset' : 'Aligned') + ' result unavailable in this report.'); }),
-                  h('p', { style: { margin: '8px 0 0', fontSize: '11px', lineHeight: 1.5, color: muted } }, 'Shared 0–' + ruler + ' AU ruler. Positional arrival in an ideal orbit model; landing is not simulated.')
+                  h('p', { style: { margin: '8px 0 0', fontSize: '0.75rem', lineHeight: 1.5, color: muted } }, 'Shared 0–' + ruler + ' AU ruler. Positional arrival in an ideal orbit model; landing is not simulated.')
                 ),
                 [{ title: '02 · Environment scan', entry: report.scan, note: 'A scan describes the simulated environment at collection.' }, { title: '03 · Collected specimen', entry: report.sample, note: 'Preset sample data supports investigation; appearance alone cannot establish real composition.' }].map(function(item) {
                   return h('article', { key: item.title, style: cardStyle }, h('h4', { style: { margin: '0 0 10px', fontSize: '14px', fontWeight: 800 } }, item.title),
                     item.entry && item.entry.title ? h('strong', { style: { fontSize: '12px' } }, item.entry.title) : null,
                     h('p', { style: { fontSize: '12px', lineHeight: 1.6, whiteSpace: 'pre-wrap' } }, item.entry ? item.entry.observation : 'This evidence is unavailable in the saved report.'),
-                    h('p', { style: { fontSize: '11px', lineHeight: 1.5, color: muted } }, item.note));
+                    h('p', { style: { fontSize: '0.75rem', lineHeight: 1.5, color: muted } }, item.note));
                 })
               ),
               h('article', { style: Object.assign({}, cardStyle, { marginTop: '12px', borderLeft: '4px solid ' + (isDark ? '#93c5fd' : '#3476a8') }) },
                 h('h4', { style: { margin: '0 0 8px', fontSize: '15px', fontWeight: 800 } }, '04 · Your explanation'),
                 h('p', { 'data-mars-debrief-reflection': true, style: { fontSize: '13px', lineHeight: 1.7, whiteSpace: 'pre-wrap' } }, report.reflection || 'No explanation is available in this report.'),
-                h('p', { style: { fontSize: '11px', color: muted } }, 'Your reasoning is preserved as written and is not automatically graded.'),
+                h('p', { style: { fontSize: '0.75rem', color: muted } }, 'Your reasoning is preserved as written and is not automatically graded.'),
                 report.prediction ? h('details', null, h('summary', { style: { minHeight: '44px', paddingTop: '12px', boxSizing: 'border-box', cursor: 'pointer', fontSize: '12px', fontWeight: 700 } }, 'Revisit your original predictions'), h('p', { style: { fontSize: '12px', lineHeight: 1.6, whiteSpace: 'pre-wrap' } }, report.prediction)) : null
               ),
               h('div', { style: { marginTop: '12px', padding: '12px', borderRadius: '12px', background: isDark ? '#183c3e' : '#e3f5ed' } },
@@ -12343,12 +12353,12 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                 !marsProgress.complete && marsMission.trials && Object.keys(marsMission.trials).length ? h('div', { 'aria-label': __alloT('stem.solarsystem.recorded_transfer_trials','Recorded transfer trials'), style: { display: 'flex', flexWrap: 'wrap', gap: '8px', margin: '12px 0' } }, ['aligned','offset'].map(function(key) { var trial = marsMission.trials[key]; return h('article', { key: key, style: { flex: '1 1 180px', padding: '10px', borderRadius: '9px', background: isDark ? '#132139' : '#fff' } }, h('strong', { style: { fontSize: '12px' } }, key === 'aligned' ? 'Aligned launch · 0°' : 'Misaligned launch · +30°'), h('p', { style: { fontSize: '12px', margin: '5px 0' } }, trial ? trial.separation.toFixed(3) + ' AU separation after ' + trial.days.toFixed(1) + ' days' : 'Not recorded yet'), trial ? h('div', { role: 'img', 'aria-label': __alloFill(__alloT('stem.solarsystem.a11y_arrival_separation_au_common_1_au_ruler', 'Arrival separation {value1} AU; common 1 AU ruler'), { value1: trial.separation.toFixed(3) }), style: { height: '8px', borderRadius: '4px', background: isDark ? '#334155' : '#dce6ef' } }, h('div', { style: { width: Math.min(100, trial.separation * 100) + '%', height: '100%', borderRadius: '4px', background: key === 'aligned' ? '#059669' : '#e97723' } })) : null); })) : null,
                 !marsProgress.complete && marsProgress.transferDone ? h(React.Fragment, null,
                   h('button', { type: 'button', style: Object.assign({}, missionButton, { marginBottom: '8px' }), onClick: function() { marsMissionFocusRef.current = '[data-transfer-flight] canvas'; updMulti({ orreryMode: true, modelLens: 'orbit', orr_tab: 5, orr_trf: 'earth', orr_trt: 'mars', orr_paused: true, orr_marsReplay: (Number(d.orr_marsReplay) || 0) + 1, orr_marsReplayOffset: 30 }); } }, 'Compare recorded flights'),
-                  h('p', { style: { fontSize: '11px', margin: '0 0 10px' } }, 'Replay reconstructs your 0° and +30° experiments using the same ideal transfer model. Your saved results stay unchanged.'),
+                  h('p', { style: { fontSize: '0.75rem', margin: '0 0 10px' } }, 'Replay reconstructs your 0° and +30° experiments using the same ideal transfer model. Your saved results stay unchanged.'),
                   h('p', { role: 'status', style: { fontSize: '12px' } }, marsMission.prediction === 'miss' ? 'Your launch prediction was supported: changing the starting angle caused a miss.' : 'Revise your launch prediction: the +30° trial missed even though it used the same flight path.'),
                   h('label', { htmlFor: 'mars-surface-prediction', style: { fontSize: '12px', fontWeight: 700 } }, 'Before surface work: what do you expect a scan or sample to tell you about Mars?'),
                   h('textarea', { id: 'mars-surface-prediction', rows: 2, maxLength: 1000, disabled: marsProgress.complete, value: marsMission.surfacePrediction || '', style: missionInput, onChange: function(ev) { patchMarsMission({ surfacePrediction: ev.target.value }); } }),
                   _renderSolarCrisisNotice(marsMission.surfacePrediction, 'solar_mars_surface_pred'),
-                  h('p', { style: { fontSize: '11px', lineHeight: 1.5 } }, 'Continue the lesson in the Mars rover scene; entry and landing are not simulated. Use Scan (or press G) for an environment scan, then Find samples and collect one specimen. Appearance alone cannot establish composition or past water.'),
+                  h('p', { style: { fontSize: '0.75rem', lineHeight: 1.5 } }, 'Continue the lesson in the Mars rover scene; entry and landing are not simulated. Use Scan (or press G) for an environment scan, then Find samples and collect one specimen. Appearance alone cannot establish composition or past water.'),
                   h('button', { type: 'button', disabled: !(marsMission.surfacePrediction || '').trim(), style: missionButton, onClick: deployMarsMissionRover }, 'Deploy Mars rover'),
                   h('ul', { 'aria-label': __alloT('stem.solarsystem.mars_field_evidence','Mars field evidence'), style: { fontSize: '12px', lineHeight: 1.6, paddingLeft: '20px' } }, h('li', null, marsProgress.scan ? '✓ Scan: ' + marsProgress.scan.observation : 'Environment scan not yet recorded'), h('li', null, marsProgress.sample ? '✓ Sample: ' + marsProgress.sample.title + ' — ' + marsProgress.sample.observation : 'Sample not yet collected'))
                 ) : null,
@@ -12357,7 +12367,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                   h('textarea', { id: 'mars-mission-reflection', rows: 3, maxLength: 2500, disabled: marsProgress.complete, style: missionInput, value: marsMission.reflection || '', onChange: function(ev) { patchMarsMission({ reflection: ev.target.value }); } }),
                   _renderSolarCrisisNotice(marsMission.reflection, 'solar_mars_reflection'),
                   h('button', { type: 'button', style: Object.assign({}, missionButton, { marginTop: '8px' }), disabled: marsProgress.complete || (marsMission.reflection || '').trim().length < 20, onClick: finishMarsMission }, marsProgress.complete ? 'Mission report saved' : 'Save Mars mission report'),
-                  h('span', { style: { fontSize: '11px', marginLeft: '8px' } }, 'Write at least 20 characters; your explanation is not automatically graded.')
+                  h('span', { style: { fontSize: '0.75rem', marginLeft: '8px' } }, 'Write at least 20 characters; your explanation is not automatically graded.')
                 ) : null,
                 marsProgress.complete ? h('button', { type: 'button', style: Object.assign({}, missionButton, { marginTop: '8px' }), onClick: function() { marsMissionFocusRef.current = '[data-mars-mission-report]'; updMulti({ orreryMode: false, selectedPlanet: marsWorld.name, viewTab: 'overview', showJournal: true, journalInvestigationFilter: 'all', journalVisibleCount: Math.max(5, journalEntries.length) }); } }, 'Open mission journal') : null
               )
@@ -12466,7 +12476,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                 h('div', { role: 'group', 'aria-label': __alloT('stem.solarsystem.choose_a_science_journey','Choose a science journey'), style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: '7px' } }, solarDashboard.journeys.map(function(item) {
                   return h('button', { key: item.id, type: 'button', 'data-solar-journey': item.id, 'aria-pressed': item.id === journey.id, onClick: function() { upd('solarMissionFocus', item.id); }, style: Object.assign({}, button, { textAlign: 'left', padding: '10px', border: (item.id === journey.id ? '2px solid ' : '1px solid ') + (item.id === journey.id ? (isDark ? item.accent : '#315d88') : line), background: item.id === journey.id ? (isDark ? '#29425e' : '#fff') : (isDark ? '#14283d' : '#f4f8fc') }) },
                     h('span', { 'aria-hidden': true, style: { color: isDark ? item.accent : '#315d88', marginRight: '6px' } }, item.icon), item.title,
-                    h('span', { style: { display: 'block', marginTop: '5px', fontWeight: 400, fontSize: '11px', color: muted } }, item.complete ? '✓ Complete' : item.done + '/' + item.steps.length + ' checkpoints')
+                    h('span', { style: { display: 'block', marginTop: '5px', fontWeight: 400, fontSize: '0.75rem', color: muted } }, item.complete ? '✓ Complete' : item.done + '/' + item.steps.length + ' checkpoints')
                   );
                 })),
                 h('div', { 'data-selected-solar-journey': journey.id, style: { marginTop: '12px', padding: '14px', borderRadius: '12px', border: '1px solid ' + line, background: isDark ? '#0b192c' : '#fff' } },
@@ -12474,7 +12484,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                     h('div', { 'aria-hidden': true, style: { width: '48px', height: '48px', flexShrink: 0, display: 'grid', placeItems: 'center', borderRadius: '50%', background: 'radial-gradient(circle at 28% 23%,' + journey.accent + ',#254768 65%,#0a1327)', boxShadow: '0 0 20px ' + journey.accent + '22', color: '#fff', fontSize: '23px' } }, journey.icon),
                     h('div', { style: { minWidth: 0 } }, h('h3', { style: { margin: 0, fontSize: '16px', fontWeight: 800 } }, journey.title), h('p', { style: { margin: '4px 0 0', fontSize: '12px', color: muted } }, journey.description))
                   ),
-                  h('ol', { 'aria-label': __alloT('stem.solarsystem.journey_checkpoints','Journey checkpoints'), style: { display: 'flex', flexWrap: 'wrap', gap: '6px', listStyle: 'none', padding: 0, margin: '13px 0' } }, journey.steps.map(function(st, i) { return h('li', { key: st.label, 'data-complete': String(st.done), style: { fontSize: '11px', border: '1px solid ' + line, padding: '6px 8px', borderRadius: '7px', background: st.done ? (isDark ? '#164539' : '#dcfce7') : 'transparent' } }, (st.done ? '✓ ' : (i + 1) + '. ') + st.label); })),
+                  h('ol', { 'aria-label': __alloT('stem.solarsystem.journey_checkpoints','Journey checkpoints'), style: { display: 'flex', flexWrap: 'wrap', gap: '6px', listStyle: 'none', padding: 0, margin: '13px 0' } }, journey.steps.map(function(st, i) { return h('li', { key: st.label, 'data-complete': String(st.done), style: { fontSize: '0.75rem', border: '1px solid ' + line, padding: '6px 8px', borderRadius: '7px', background: st.done ? (isDark ? '#164539' : '#dcfce7') : 'transparent' } }, (st.done ? '✓ ' : (i + 1) + '. ') + st.label); })),
                   journey.summary ? h('p', { style: { fontSize: '12px', color: muted } }, journey.summary) : null,
                   h('p', { 'data-journey-next': true, style: { fontSize: '13px', fontWeight: 700, margin: '10px 0' } }, 'Next: ' + journey.next),
                   h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px' } },
@@ -12484,7 +12494,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                   journey.followUp ? h('section', { 'data-dashboard-follow-up': true, 'aria-label': __alloT('stem.solarsystem.mars_follow_up_shortcut','Mars follow-up shortcut'), style: { marginTop: '14px', padding: '12px', borderRadius: '11px', border: '1px solid ' + line, background: isDark ? 'linear-gradient(120deg,#163442,#183c35)' : 'linear-gradient(120deg,#eaf5ff,#e7f7ef)' } },
                     h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px' } },
                       h('strong', { style: { fontSize: '14px' } }, 'Keep investigating'),
-                      h('span', { style: { fontSize: '11px', border: '1px solid ' + line, borderRadius: '20px', padding: '5px 8px' } }, journey.followUp.count + ' saved follow-up' + (journey.followUp.count === 1 ? '' : 's'))
+                      h('span', { style: { fontSize: '0.75rem', border: '1px solid ' + line, borderRadius: '20px', padding: '5px 8px' } }, journey.followUp.count + ' saved follow-up' + (journey.followUp.count === 1 ? '' : 's'))
                     ),
                     h('p', { 'data-dashboard-follow-up-state': journey.followUp.mode, style: { fontSize: '13px', fontWeight: 700, margin: '10px 0 5px' } }, journey.followUp.title),
                     h('p', { style: { fontSize: '12px', lineHeight: 1.6, margin: '5px 0 10px', color: muted } }, journey.followUp.next),
@@ -12492,7 +12502,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                       h('button', { type: 'button', style: button, onClick: function() { navigateDashboardFollowUp(false); } }, journey.followUp.action),
                       journey.followUp.latestId ? h('button', { type: 'button', style: button, onClick: function() { navigateDashboardFollowUp(true); } }, 'Review saved investigations') : null
                     ),
-                    h('p', { style: { fontSize: '11px', lineHeight: 1.5, margin: '10px 0 0', color: muted } }, 'Your expedition stays complete. Reopening a test preserves its original launch prediction and saved report.')
+                    h('p', { style: { fontSize: '0.75rem', lineHeight: 1.5, margin: '10px 0 0', color: muted } }, 'Your expedition stays complete. Reopening a test preserves its original launch prediction and saved report.')
                   ) : null,
                   h('details', { key: journey.id, style: { marginTop: '12px', fontSize: '12px', color: muted } },
                     h('summary', { style: { cursor: 'pointer', minHeight: '44px', display: 'list-item', paddingTop: '12px', boxSizing: 'border-box' } }, 'Evidence preview · ' + journey.evidence.length + ' records'),
@@ -12513,7 +12523,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                     h('button', { type: 'button', 'aria-label': t('stem.solarSystem.a11y_read_mission_dashboard_briefing_aloud', 'Read mission dashboard briefing aloud'), onClick: function() { speakText(briefingSpeech); }, style: Object.assign({}, button, { minHeight: '36px', padding: '6px 10px' }) }, '🔊 Listen')
                   );
                 })(),
-                h('p', { style: { fontSize: '11px', color: muted, margin: '10px 0 0' } }, 'Checkpoints reflect activity records and saved work. Written explanations are not automatically graded.')
+                h('p', { style: { fontSize: '0.75rem', color: muted, margin: '10px 0 0' } }, 'Checkpoints reflect activity records and saved work. Written explanations are not automatically graded.')
               )
             );
           }
@@ -13140,7 +13150,7 @@ const isSolarLocked = !!(ctx.locked || ctx.teacherLocked || (typeof ctx.isLocked
                   setTimeout(function () { upd('webglError', true); }, 0);
                 });
               }
-              renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+              renderer.setPixelRatio(Math.min(Math.max(1, Number(window.devicePixelRatio) || 1), 2.5));
 
               // updateStyle=false. The canvas is laid out `w-full` with a fixed 520px
               // height and W came from `canvas.clientWidth`, so letting Three write inline
@@ -16481,32 +16491,37 @@ var i = 0;
               // completed with undelivered notifications".
               let solarResizePending = false;
 
-              resizeObserver = new ResizeObserver(function () {
+              if (typeof ResizeObserver === 'function') {
+                resizeObserver = new ResizeObserver(function () {
 
-                if (solarResizePending) return;
-                solarResizePending = true;
-                requestAnimationFrame(function () {
-                  solarResizePending = false;
-                  if (!solarAlive || !canvas.isConnected) return;
-                  const w = canvas.clientWidth; const h = canvas.clientHeight;
-                  if (w && h) {
-                    // Keep DOM label projection on the same live logical size as
-                    // the resized WebGL buffer; stale mount dimensions pushed phone
-                    // labels hundreds of pixels beyond the visible stage.
-                    W = w; H = h;
-                    camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
-                    lastStillFrame = '';
-                    const previousDistance = SOLAR_OVERVIEW_DISTANCE;
-                    SOLAR_OVERVIEW_DISTANCE = W / H < 1.05 ? 158 : 98;
-                    if (focusedPlanetIdx < 0 && !focusedDwarfMesh && targetDist === previousDistance) targetDist = SOLAR_OVERVIEW_DISTANCE;
-                    fitSolarView();
-                    if (composer) { try { composer.setSize(w, h); } catch (e) {} }
-                  }
+                  if (solarResizePending) return;
+                  solarResizePending = true;
+                  requestAnimationFrame(function () {
+                    solarResizePending = false;
+                    if (!solarAlive || !canvas.isConnected) return;
+                    const w = canvas.clientWidth; const h = canvas.clientHeight;
+                    if (w && h) {
+                      // Keep DOM label projection on the same live logical size as
+                      // the resized WebGL buffer; stale mount dimensions pushed phone
+                      // labels hundreds of pixels beyond the visible stage.
+                      W = w; H = h;
+                      if (renderer && typeof renderer.setPixelRatio === 'function') {
+                        renderer.setPixelRatio(Math.min(Math.max(1, Number(window.devicePixelRatio) || 1), 2.5));
+                      }
+                      camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+                      lastStillFrame = '';
+                      const previousDistance = SOLAR_OVERVIEW_DISTANCE;
+                      SOLAR_OVERVIEW_DISTANCE = W / H < 1.05 ? 158 : 98;
+                      if (focusedPlanetIdx < 0 && !focusedDwarfMesh && targetDist === previousDistance) targetDist = SOLAR_OVERVIEW_DISTANCE;
+                      fitSolarView();
+                      if (composer) { try { composer.setSize(w, h); } catch (e) {} }
+                    }
+                  });
+
                 });
 
-              });
-
-              resizeObserver.observe(canvas);
+                resizeObserver.observe(canvas);
+              }
 
               // IntersectionObserver clips against ancestor overflow, so this is also
               // correct when the tool scrolls inside the STEM modal rather than the page.
@@ -18071,6 +18086,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
       ".solar-cosmos .orr-detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}.solar-cosmos .orr-detail-grid[data-current-reading]{grid-template-columns:repeat(3,minmax(0,1fr))}.solar-cosmos .orr-detail-stat{min-width:0;padding:11px;border:1px solid " + (isDark ? "#334155" : "#dbe3ef") + ";border-radius:9px;background:" + (isDark ? "#0f172a" : "#ffffff") + "}.solar-cosmos .orr-detail-stat dt{font-size:11px;font-weight:650;line-height:1.45;color:" + (isDark ? "#cbd5e1" : "#475569") + ";overflow-wrap:anywhere}.solar-cosmos .orr-detail-stat dd{margin:7px 0 0;font-size:18px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.35;overflow-wrap:anywhere}.solar-cosmos .orr-detail-stat dd#orrery-live-phase{font-size:16px}",
       ".solar-cosmos .orr-detail-science{margin-top:14px;padding:12px;border:1px solid " + (isDark ? "#334155" : "#cbd5e1") + ";border-radius:10px;background:" + (isDark ? "#0f172a" : "#ffffff") + ";font-size:12px;line-height:1.55}.solar-cosmos .orr-detail-science div{font-size:12px!important;line-height:1.55!important}.solar-cosmos .orr-detail-table th{font-size:12px!important;line-height:1.5;overflow-wrap:anywhere}.solar-cosmos .orr-detail-table td{font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.solar-cosmos .orr-world-detail>[role=region]{font-size:12px;line-height:1.55}.solar-cosmos .orr-world-detail>[role=region] p,.solar-cosmos .orr-world-detail>[role=region] label,.solar-cosmos .orr-world-detail>[role=region] caption,.solar-cosmos .orr-world-detail>[role=region] span,.solar-cosmos .orr-world-detail>[role=region] div{font-size:12px!important;line-height:1.55!important}",
       ".solar-cosmos .orr-display-options{padding:10px 12px;border-radius:12px;border:1px solid " + (isDark ? "#334155" : "#cbd5e1") + ";background:" + (isDark ? "#0f172a" : "#f8faff") + ";color:" + (isDark ? "#f1f5f9" : "#1e293b") + "}.solar-cosmos .orr-display-options>summary{min-height:44px;cursor:pointer;font-size:13px;font-weight:750;line-height:1.6}.solar-cosmos .orr-display-options[open]>summary{margin-bottom:8px}.solar-cosmos .orr-display-options .orr-filter-deck{margin-top:8px!important}.solar-cosmos .orr-display-options .orr-btn{min-height:40px}.solar-cosmos .orr-display-options>summary:focus-visible{outline:2px solid " + (isDark ? "#67e8f9" : "#155e75") + ";outline-offset:3px}",
+      ".solar-cosmos details.ss-inspector-drawer{padding:8px 12px;border-radius:12px;border:1px solid " + (isDark ? "#334155" : "#cbd5e1") + ";background:" + (isDark ? "#0f172a" : "#f8faff") + ";color:" + (isDark ? "#f1f5f9" : "#1e293b") + "}.solar-cosmos details.ss-inspector-drawer>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-size:13px;font-weight:750;line-height:1.45}.solar-cosmos details.ss-inspector-drawer[open]>summary{margin-bottom:8px}.solar-cosmos details.ss-inspector-drawer>summary:focus-visible{outline:2px solid " + (isDark ? "#67e8f9" : "#155e75") + ";outline-offset:3px}",
       "@media(max-width:800px){.solar-cosmos .orr-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.solar-cosmos .orr-navigator-actions{grid-template-columns:minmax(0,1fr)}.solar-cosmos .orr-world-detail{padding:12px}.solar-cosmos .orr-detail-heading h3{font-size:20px}.solar-cosmos .orr-detail-grid[data-current-reading]{grid-template-columns:repeat(2,minmax(0,1fr))}.solar-cosmos .orr-detail-grid[data-current-reading]>.orr-detail-stat:last-child{grid-column:1/-1}.solar-cosmos .orr-detail-stat{padding:9px}.solar-cosmos .orr-detail-stat dd{font-size:17px}}",
       "@media(max-width:640px){.solar-cosmos .orr-body-navigator{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px}.solar-cosmos .orr-navigator-world,.solar-cosmos .orr-navigator-control{grid-column:1/-1}.solar-cosmos .orr-navigator-period{grid-column:1/-1;border-left:0;padding-left:0;display:flex;flex-wrap:wrap;gap:3px 9px;align-items:center}.solar-cosmos .orr-navigator-period-label{margin-bottom:0}.solar-cosmos .orr-stage-metric-value{font-size:18px}}",
       ".solar-cosmos .orr-evidence{min-width:0;padding:16px;border:1px solid " + (isDark ? "#334155" : "#dbe3ef") + ";border-radius:12px;background:" + (isDark ? "#0f172a" : "#ffffff") + "}.solar-cosmos .orr-evidence-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.solar-cosmos .orr-evidence-title{margin:0;font-size:16px;font-weight:750;line-height:1.4}.solar-cosmos .orr-evidence-status{padding:6px 9px;border:1px solid " + (isDark ? "#475569" : "#cbd5e1") + ";border-radius:8px;background:" + (isDark ? "#17263c" : "#f1f5f9") + ";font-weight:700}.solar-cosmos .orr-evidence-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.solar-cosmos .orr-evidence button{min-height:44px;box-sizing:border-box}.solar-cosmos .orr-evidence select{min-height:44px;font-size:13px!important}.solar-cosmos .orr-evidence button:focus-visible,.solar-cosmos .orr-evidence select:focus-visible{outline:2px solid " + (isDark ? "#67e8f9" : "#155e75") + ";outline-offset:3px}",
@@ -19119,7 +19135,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
             btn("Clear orbital snapshots", false, clearSnapshots, { "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_clear_orbital_snapshots_for', 'Clear orbital snapshots for {value1}'), { value1: sb.name }), disabled: !snapshotA && !snapshotB }),
             btn("Export orbital evidence", false, exportEvidence, { "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_export_orbital_evidence_for', 'Export orbital evidence for {value1}'), { value1: sb.name }), disabled: !snapshotA || !snapshotB }),
             btn("Show orbit controls", false, showOrbitControls, { "aria-label": "Show orbit controls", "aria-describedby": "orrery-evidence-inspection-help" }),
-            h("span", { style: { color: mutedFg, fontSize: "10px", marginLeft: "2px" } }, "Saving pauses the clock")
+            h("span", { style: { color: mutedFg, fontSize: "0.75rem", marginLeft: "2px" } }, "Saving pauses the clock")
           ),
           h("p", { id: "orrery-evidence-inspection-help", className: "orr-evidence-help" }, "Use Orbit phase or a landmark to inspect a different point before saving B. Show orbit controls pauses the clock and takes you to the phase slider."),
           snapshotA || snapshotB ? h("p", { className: "orr-evidence-help" }, "Saving A again replaces A, clears B and resets your prediction. Recorded mission-log entries stay saved.") : null,
@@ -19129,35 +19145,35 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
             evidenceSnapshotCard("b", snapshotB)
           ),
           snapshotAComplete && !snapshotBComplete ? h("div", { className: "orr-evidence-prediction" },
-            h("label", { htmlFor: "orrery-prediction-speed", style: { display: "block", fontSize: "10px", fontWeight: 700, color: fg, marginBottom: "5px" } }, "Predict B: will orbital speed be faster, slower, or about the same as A?"),
-            h("select", { id: "orrery-prediction-speed", value: predictionChoice, onChange: function(ev) { setPrediction(ev.target.value); }, style: { width: "100%", boxSizing: "border-box", padding: "6px 8px", borderRadius: "7px", border: "1px solid " + (isDark ? "#475569" : "#cbd5e1"), background: isDark ? "#111827" : "#ffffff", color: fg, fontSize: "11px" } }, [
+            h("label", { htmlFor: "orrery-prediction-speed", style: { display: "block", fontSize: "0.75rem", fontWeight: 700, color: fg, marginBottom: "5px" } }, "Predict B: will orbital speed be faster, slower, or about the same as A?"),
+            h("select", { id: "orrery-prediction-speed", value: predictionChoice, onChange: function(ev) { setPrediction(ev.target.value); }, style: { width: "100%", boxSizing: "border-box", padding: "6px 8px", borderRadius: "7px", border: "1px solid " + (isDark ? "#475569" : "#cbd5e1"), background: isDark ? "#111827" : "#ffffff", color: fg, fontSize: "0.75rem" } }, [
               h("option", { key: "choose", value: "" }, "Choose faster, slower, or about the same..."),
               h("option", { key: "faster", value: "faster" }, "Faster than A"),
               h("option", { key: "slower", value: "slower" }, "Slower than A"),
               h("option", { key: "same", value: "about the same" }, "About the same as A")
             ]),
-            h("p", { style: { margin: "5px 0 0", color: mutedFg, fontSize: "10px", lineHeight: "1.35" } }, "Use distance as evidence: closer to the Sun usually means faster; farther means slower; nearly the same distance can mean about the same speed.")
+            h("p", { style: { margin: "5px 0 0", color: mutedFg, fontSize: "0.75rem", lineHeight: "1.35" } }, "Use distance as evidence: closer to the Sun usually means faster; farther means slower; nearly the same distance can mean about the same speed.")
           ) : null,
           snapshotA && snapshotB ? h("table", { className: "orr-detail-table orr-evidence-table", style: { width: "100%", tableLayout: "fixed", borderCollapse: "collapse", marginTop: "8px" }, "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_orbital_evidence_change_from_snapshot_a_to_b_fo', 'Orbital evidence change from snapshot A to B for {value1}'), { value1: sb.name })},
-            h("caption", { style: { textAlign: "left", color: mutedFg, fontSize: "10px", paddingBottom: "3px" } }, "B minus A"),
+            h("caption", { style: { textAlign: "left", color: mutedFg, fontSize: "0.75rem", paddingBottom: "3px" } }, "B minus A"),
             h("thead", null, h("tr", null,
-              h("th", { scope: "col", style: { width: "36%", textAlign: "left", color: mutedFg, fontSize: "10px", fontWeight: 600 } }, "Measure"),
-              h("th", { scope: "col", style: { width: "21%", textAlign: "right", color: fg, borderBottom: "2px solid " + sb.color, fontSize: "10px", fontWeight: 700 } }, "A"),
-              h("th", { scope: "col", style: { width: "21%", textAlign: "right", color: fg, borderBottom: "2px solid #f97316", fontSize: "10px", fontWeight: 700 } }, "B"),
-              h("th", { scope: "col", style: { width: "22%", textAlign: "right", color: mutedFg, fontSize: "10px", fontWeight: 600 } }, "Delta")
+              h("th", { scope: "col", style: { width: "36%", textAlign: "left", color: mutedFg, fontSize: "0.75rem", fontWeight: 600 } }, "Measure"),
+              h("th", { scope: "col", style: { width: "21%", textAlign: "right", color: fg, borderBottom: "2px solid " + sb.color, fontSize: "0.75rem", fontWeight: 700 } }, "A"),
+              h("th", { scope: "col", style: { width: "21%", textAlign: "right", color: fg, borderBottom: "2px solid #f97316", fontSize: "0.75rem", fontWeight: 700 } }, "B"),
+              h("th", { scope: "col", style: { width: "22%", textAlign: "right", color: mutedFg, fontSize: "0.75rem", fontWeight: 600 } }, "Delta")
             )),
             h("tbody", null, [
               evidenceMetric("Elapsed time", snapshotMetric(snapshotA, "time", 2, "yr"), snapshotMetric(snapshotB, "time", 2, "yr"), snapshotDelta("time", 2, "yr")),
               evidenceMetric("Distance", snapshotMetric(snapshotA, "distance", 3, "AU"), snapshotMetric(snapshotB, "distance", 3, "AU"), snapshotDelta("distance", 3, "AU")),
               evidenceMetric("Orbital speed", snapshotMetric(snapshotA, "speed", 1, "km/s"), snapshotMetric(snapshotB, "speed", 1, "km/s"), snapshotDelta("speed", 1, "km/s"))
             ])
-          ) : h("p", { style: { margin: "7px 0 0", color: mutedFg, fontSize: "10px", lineHeight: "1.4" } }, "Save A, choose a prediction, move the body along its orbit, then save B to compare evidence."),
+          ) : h("p", { style: { margin: "7px 0 0", color: mutedFg, fontSize: "0.75rem", lineHeight: "1.4" } }, "Save A, choose a prediction, move the body along its orbit, then save B to compare evidence."),
           snapshotA && snapshotB && predictionResult ? h("div", { className: "orr-evidence-result", "data-supported": predictionResult.correct, role: "status", "aria-live": "polite" },
-            h("div", { style: { fontSize: "11px", fontWeight: 700, color: fg } }, predictionResult.correct ? "Prediction supported" : "Prediction revised"),
-            h("div", { style: { marginTop: "4px", color: mutedFg, fontSize: "10px", lineHeight: "1.45" } }, evidenceExplanation(predictionResult)),
+            h("div", { style: { fontSize: "0.75rem", fontWeight: 700, color: fg } }, predictionResult.correct ? "Prediction supported" : "Prediction revised"),
+            h("div", { style: { marginTop: "4px", color: mutedFg, fontSize: "0.75rem", lineHeight: "1.45" } }, evidenceExplanation(predictionResult)),
             h("div", { style: { display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center", marginTop: "7px" } },
-              h("span", { style: { color: mutedFg, fontSize: "10px" } }, "Prediction: " + predictionResult.choice + " · Result: " + predictionResult.actual),
-              btn(observationLogged ? "Observation already recorded" : "Record orbital speed observation", false, recordPredictionObservation, { "aria-label": observationLogged ? "Observation already recorded for " + sb.name : "Record orbital speed observation for " + sb.name, disabled: observationLogged, style: { padding: "5px 9px", fontSize: "10px", opacity: observationLogged ? 0.7 : 1 } })
+              h("span", { style: { color: mutedFg, fontSize: "0.75rem" } }, "Prediction: " + predictionResult.choice + " · Result: " + predictionResult.actual),
+              btn(observationLogged ? "Observation already recorded" : "Record orbital speed observation", false, recordPredictionObservation, { "aria-label": observationLogged ? "Observation already recorded for " + sb.name : "Record orbital speed observation for " + sb.name, disabled: observationLogged, style: { padding: "5px 9px", fontSize: "0.75rem", opacity: observationLogged ? 0.7 : 1 } })
             )
           ) : null
         );
@@ -19179,7 +19195,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
           var isSpeedMetric = label === "Current speed";
           var isDistanceMetric = label === "Current distance";
           return h("tr", { key: label, style: { borderTop: "1px solid " + (isDark ? "#334155" : "#e2e8f0") } },
-            h("th", { scope: "row", style: { textAlign: "left", padding: "6px 4px 6px 0", fontSize: "10px", fontWeight: 600, color: mutedFg } }, label),
+            h("th", { scope: "row", style: { textAlign: "left", padding: "6px 4px 6px 0", fontSize: "0.75rem", fontWeight: 600, color: mutedFg } }, label),
             h("td", { id: isSpeedMetric ? "orrery-live-compare-primary-speed" : isDistanceMetric ? "orrery-live-compare-primary-distance" : undefined, style: { textAlign: "right", padding: "6px 4px", fontFamily: "monospace", fontWeight: 700, color: fg } }, left),
             h("td", { style: { textAlign: "center", padding: "6px 2px", color: mutedFg } }, "vs"),
             h("td", { id: isSpeedMetric ? "orrery-live-compare-secondary-speed" : isDistanceMetric ? "orrery-live-compare-secondary-distance" : undefined, style: { textAlign: "right", padding: "6px 0 6px 4px", fontFamily: "monospace", fontWeight: 700, color: fg } }, right)
@@ -19227,12 +19243,12 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
         var comparisonBlock = h("div", { key: "compare", role: "region", "aria-label": (compareBody ? __alloFill(__alloT('stem.solarsystem.a11y_orbital_comparison_for_with', 'Orbital comparison for {name} with {name2}'), { name: sb.name, name2: compareBody.name }) : __alloFill(__alloT('stem.solarsystem.a11y_orbital_comparison_for', 'Orbital comparison for {name}'), { name: sb.name })), style: { marginTop: "12px", paddingTop: "10px", borderTop: "1px solid " + (isDark ? "#334155" : "#e2e8f0") } },
           h("div", { style: { fontSize: "13px", fontWeight: 700, color: fg, marginBottom: "7px" } }, "Compare orbits"),
           compareBody ? h("table", { className: "orr-detail-table", style: { width: "100%", tableLayout: "fixed", borderCollapse: "collapse", marginTop: "8px" }, "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_orbital_comparison_between_and', 'Orbital comparison between {value1} and {value2}'), { value1: sb.name, value2: compareBody.name })},
-            h("caption", { style: { textAlign: "left", color: mutedFg, fontSize: "10px", paddingBottom: "3px" } }, "Values update with the simulation"),
+            h("caption", { style: { textAlign: "left", color: mutedFg, fontSize: "0.75rem", paddingBottom: "3px" } }, "Values update with the simulation"),
             h("thead", null, h("tr", null,
-              h("th", { scope: "col", style: { width: "31%", textAlign: "left", color: mutedFg, fontSize: "10px", fontWeight: 600 } }, "Measure"),
-              h("th", { scope: "col", style: { width: "29%", textAlign: "right", color: fg, borderBottom: "2px solid " + sb.color, fontSize: "10px", fontWeight: 700, wordBreak: "break-word" } }, sb.emoji + " " + sb.name),
-              h("th", { scope: "col", style: { width: "10%", textAlign: "center", color: mutedFg, fontSize: "10px", fontWeight: 600 } }, ""),
-              h("th", { scope: "col", style: { width: "30%", textAlign: "right", color: fg, borderBottom: "2px solid " + compareBody.color, fontSize: "10px", fontWeight: 700, wordBreak: "break-word" } }, compareBody.emoji + " " + compareBody.name)
+              h("th", { scope: "col", style: { width: "31%", textAlign: "left", color: mutedFg, fontSize: "0.75rem", fontWeight: 600 } }, "Measure"),
+              h("th", { scope: "col", style: { width: "29%", textAlign: "right", color: fg, borderBottom: "2px solid " + sb.color, fontSize: "0.75rem", fontWeight: 700, wordBreak: "break-word" } }, sb.emoji + " " + sb.name),
+              h("th", { scope: "col", style: { width: "10%", textAlign: "center", color: mutedFg, fontSize: "0.75rem", fontWeight: 600 } }, ""),
+              h("th", { scope: "col", style: { width: "30%", textAlign: "right", color: fg, borderBottom: "2px solid " + compareBody.color, fontSize: "0.75rem", fontWeight: 700, wordBreak: "break-word" } }, compareBody.emoji + " " + compareBody.name)
             )),
             h("tbody", null, [
               compareMetric("Orbit size (a)", fmt(sb.a, 2) + " AU", fmt(compareBody.a, 2) + " AU"),
@@ -19241,8 +19257,8 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
               compareMetric("Current distance", fmt(pos.r, 3) + " AU", fmt(comparePos.r, 3) + " AU"),
               compareMetric("Current speed", fmt(spd, 1) + " km/s", fmt(compareSpeed, 1) + " km/s")
             ])
-          ) : h("p", { style: { margin: "8px 0 0", color: mutedFg, fontSize: "11px", lineHeight: "1.4" } }, "Choose a world to compare orbital size, timing, distance, and speed."),
-          compareBody ? h("p", { id: "orrery-compare-interpretation", role: "note", "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_plain_language_orbital_comparison_between_and', 'Plain-language orbital comparison between {value1} and {value2}'), { value1: sb.name, value2: compareBody.name }), style: { margin: "8px 0 0", padding: "7px 8px", borderLeft: "3px solid " + compareBody.color, color: fg, fontSize: "11px", lineHeight: "1.4" } }, comparisonInterpretation) : null,
+          ) : h("p", { style: { margin: "8px 0 0", color: mutedFg, fontSize: "0.75rem", lineHeight: "1.4" } }, "Choose a world to compare orbital size, timing, distance, and speed."),
+          compareBody ? h("p", { id: "orrery-compare-interpretation", role: "note", "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_plain_language_orbital_comparison_between_and', 'Plain-language orbital comparison between {value1} and {value2}'), { value1: sb.name, value2: compareBody.name }), style: { margin: "8px 0 0", padding: "7px 8px", borderLeft: "3px solid " + compareBody.color, color: fg, fontSize: "0.75rem", lineHeight: "1.4" } }, comparisonInterpretation) : null,
         );
         var detailPlanet = PLANETS.filter(function(planet) { return planet.key.toLowerCase() === sb.id; })[0];
         var detailKind = detailPlanet ? PLANET_KINDS[detailPlanet.key] : sb.type === "comet" ? __alloT('stem.solarsystem.comet', 'Comet') : __alloT('stem.solarsystem.dwarf_planet', 'Dwarf planet');
@@ -19287,13 +19303,13 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
           h("p", { key: "property-help", className: "orr-detail-description", style: { marginTop: "10px", fontSize: "12px" } }, __alloT('stem.solarsystem.orbit_properties_help', 'Shape (e): 0 is circular; higher values mean a more stretched orbit. Tilt (i) is measured from the model\u2019s reference plane.')),
           h("span", { key: "selected-summary", id: "orrery-live-selected-summary", role: "status", "aria-live": paused ? "polite" : "off", "aria-atomic": "true", className: "sr-only" }, sb.name + ": distance " + fmt(pos.r, 3) + " AU; speed " + fmt(spd, 2) + " km/s; phase " + selectedPhaseStatus),
           h("div", { key: "kepler-ii-cue", className: "orr-detail-science", role: "note", "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_kepler_ii_speed_cue_for', 'Kepler II speed cue for {value1}'), { value1: sb.name }) },
-            h("div", { style: { fontSize: "11px", fontWeight: 700, color: fg, marginBottom: "3px" } }, "Kepler II cue"),
-            h("div", { style: { fontSize: "10px", lineHeight: "1.4", color: mutedFg } }, "Equal areas in equal times mean closer to the Sun \u2192 faster; farther away \u2192 slower."),
-            h("div", { id: "orrery-live-kepler-cue", style: { marginTop: "4px", fontSize: "10px", lineHeight: "1.4", color: fg } }, sb.name + " is " + axisRelation + " its semi-major axis a (" + fmt(sb.a, 3) + " AU). " + keplerIICue),
-            h("div", { id: "orrery-live-kepler-reference", style: { marginTop: "4px", fontSize: "10px", color: mutedFg, fontFamily: "monospace" } }, "Reference at a: " + fmt(axisReferenceSpeed, 2) + " km/s \u00b7 Current: " + fmt(spd, 2) + " km/s"),
-            h("div", { id: "orrery-live-kepler-iii", role: "note", "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_kepler_iii_period_cue_for', 'Kepler III period cue for {value1}'), { value1: sb.name }), style: { marginTop: "4px", fontSize: "10px", lineHeight: "1.4", color: fg } }, "Kepler III check: T\u00b2 / a\u00b3 = " + fmt(keplerIIIPeriodRatio, 3) + " yr\u00b2/AU\u00b3 \u2248 1 for a Sun-centered orbit."),
+            h("div", { style: { fontSize: "0.75rem", fontWeight: 700, color: fg, marginBottom: "3px" } }, "Kepler II cue"),
+            h("div", { style: { fontSize: "0.75rem", lineHeight: "1.4", color: mutedFg } }, "Equal areas in equal times mean closer to the Sun \u2192 faster; farther away \u2192 slower."),
+            h("div", { id: "orrery-live-kepler-cue", style: { marginTop: "4px", fontSize: "0.75rem", lineHeight: "1.4", color: fg } }, sb.name + " is " + axisRelation + " its semi-major axis a (" + fmt(sb.a, 3) + " AU). " + keplerIICue),
+            h("div", { id: "orrery-live-kepler-reference", style: { marginTop: "4px", fontSize: "0.75rem", color: mutedFg, fontFamily: "monospace" } }, "Reference at a: " + fmt(axisReferenceSpeed, 2) + " km/s \u00b7 Current: " + fmt(spd, 2) + " km/s"),
+            h("div", { id: "orrery-live-kepler-iii", role: "note", "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_kepler_iii_period_cue_for', 'Kepler III period cue for {value1}'), { value1: sb.name }), style: { marginTop: "4px", fontSize: "0.75rem", lineHeight: "1.4", color: fg } }, "Kepler III check: T\u00b2 / a\u00b3 = " + fmt(keplerIIIPeriodRatio, 3) + " yr\u00b2/AU\u00b3 \u2248 1 for a Sun-centered orbit."),
             h("div", { style: { marginTop: "8px", paddingTop: "7px", borderTop: "1px solid " + (isDark ? "rgba(148,163,184,0.22)" : "rgba(100,116,139,0.18)") } },
-              h("div", { style: { display: "flex", justifyContent: "space-between", gap: "8px", fontSize: "9px", color: mutedFg, fontWeight: 700 } },
+              h("div", { style: { display: "flex", justifyContent: "space-between", gap: "8px", fontSize: "0.75rem", color: mutedFg, fontWeight: 700 } },
                 h("span", null, "Perihelion \u00b7 closest"),
                 h("span", null, "Aphelion \u00b7 farthest")
               ),
@@ -19301,8 +19317,8 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
                 h("span", { style: { position: "absolute", left: "50%", top: "-2px", bottom: "-2px", width: "1px", background: isDark ? "rgba(226,232,240,0.72)" : "rgba(71,85,105,0.62)" }, "aria-hidden": "true" }),
                 h("span", { id: "orrery-live-orbit-position-marker", style: { position: "absolute", left: (radialPositionRatio * 100) + "%", top: "50%", width: "12px", height: "12px", transform: "translate(-50%, -50%)", borderRadius: "50%", background: sb.color, border: "2px solid " + (isDark ? "#f8fafc" : "#ffffff"), boxShadow: "0 1px 5px rgba(15,23,42,0.45)", boxSizing: "border-box" }, "aria-hidden": "true" })
               ),
-              h("div", { id: "orrery-live-orbit-position", role: "status", "aria-live": paused ? "polite" : "off", "aria-atomic": "true", style: { fontSize: "10px", lineHeight: "1.4", color: fg } }, sb.name + " is " + radialPositionLabel + " at " + fmt(pos.r, 3) + " AU; speed " + fmt(spd, 2) + " km/s."),
-              h("div", { style: { display: "flex", justifyContent: "space-between", gap: "8px", marginTop: "3px", fontSize: "9px", color: mutedFg } },
+              h("div", { id: "orrery-live-orbit-position", role: "status", "aria-live": paused ? "polite" : "off", "aria-atomic": "true", style: { fontSize: "0.75rem", lineHeight: "1.4", color: fg } }, sb.name + " is " + radialPositionLabel + " at " + fmt(pos.r, 3) + " AU; speed " + fmt(spd, 2) + " km/s."),
+              h("div", { style: { display: "flex", justifyContent: "space-between", gap: "8px", marginTop: "3px", fontSize: "0.75rem", color: mutedFg } },
                 h("span", null, "a = " + fmt(sb.a, 3) + " AU"),
                 h("span", null, "marker = current distance")
               )
@@ -21498,7 +21514,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
             btn("Forward 1/12 →", false, function() { setScrubPhase(orbitRhythmStep(timeRef.current, scrubPeriod, 1)); }, { "aria-label": "Step forward one twelfth of " + scrubBody.name + "'s orbit", style: rhythmStepStyle }),
             btn("Preview next step", showRhythmSweep, function() { upd("orr_rhythm_sweep", !showRhythmSweep); }, { "aria-label": "Preview next equal-time step", "aria-pressed": showRhythmSweep, "aria-describedby": "orrery-speed-inspect-help", style: rhythmStepStyle })
           ),
-        h("p", { id: "orrery-speed-inspect-help", style: { margin: "8px 0", fontSize: "11px", lineHeight: 1.5, color: fg } }, (showRhythmSweep ? "Blue wedge: next " + fmt(scrubPeriod * 365.25 / 12, 1) + " Earth days (1/12 orbit). Diamond: next position. " : "") + "Solid ring: now. Dotted ring: same distance, same speed. Arrows show direction only."),
+        h("p", { id: "orrery-speed-inspect-help", style: { margin: "8px 0", fontSize: "0.75rem", lineHeight: 1.5, color: fg } }, (showRhythmSweep ? "Blue wedge: next " + fmt(scrubPeriod * 365.25 / 12, 1) + " Earth days (1/12 orbit). Diamond: next position. " : "") + "Solid ring: now. Dotted ring: same distance, same speed. Arrows show direction only."),
         h("details", { "data-orbit-rhythm-details": true, style: { borderTop: "1px solid " + border, paddingTop: "8px", color: fg } },
           h("summary", { style: { minHeight: "44px", fontSize: "13px", fontWeight: 700 } }, "How to read these views"),
           h("p", { style: { fontSize: "12px", lineHeight: 1.6, color: fg, margin: "0 0 10px" } }, "Each gap between dots represents " + fmt(scrubPeriod * 365.25 / 12, 1) + " Earth days: 1/12 of " + scrubBody.name + "’s orbit. Wider spacing means faster travel. With preview off, both shaded regions sweep out equal areas. Turn on Preview next step to follow one equal-time wedge: its shape changes around the orbit, but its area stays the same. Forward 1/12 moves the planet to the diamond."),
@@ -21507,9 +21523,9 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
             h("strong", { style: { color: rhythmCool } }, "Farthest: " + fmt(rhythmApoSpeed, 2) + " km/s")
           ),
           h("p", { style: { fontSize: "12px", lineHeight: 1.5, color: fg } }, "At matching distances on the two legs, speed is equal but velocity points in different directions. At the closest and farthest points, the two positions meet."),
-          h("p", { style: { fontSize: "11px", lineHeight: 1.5, color: mutedFg } }, "0% and 100%: closest · 50%: farthest. Inspecting pauses the shared clock. The speed axis starts at zero; its upper limit depends on the selected world."),
-          h("p", { style: { fontSize: "11px", lineHeight: 1.5, color: mutedFg, margin: "10px 0 0" } }, (scrubBody.e < 0.03 ? "This orbit is nearly circular, so the spacing is nearly even. Try Mercury to see a stronger change. " : "Compare the spacing near the closest and farthest points. ") + "Steps pause the shared clock and wrap around one orbit. Shape is preserved; markers are enlarged. This is an orbit-plane model, not a dated sky map."),
-          h("a", { href: "https://science.nasa.gov/solar-system/orbits-and-keplers-laws/", target: "_blank", rel: "noopener noreferrer", style: { display: "inline-block", marginTop: "8px", fontSize: "11px", color: accent, textDecoration: "underline" } }, "Explore Kepler’s laws · NASA")
+          h("p", { style: { fontSize: "0.75rem", lineHeight: 1.5, color: mutedFg } }, "0% and 100%: closest · 50%: farthest. Inspecting pauses the shared clock. The speed axis starts at zero; its upper limit depends on the selected world."),
+          h("p", { style: { fontSize: "0.75rem", lineHeight: 1.5, color: mutedFg, margin: "10px 0 0" } }, (scrubBody.e < 0.03 ? "This orbit is nearly circular, so the spacing is nearly even. Try Mercury to see a stronger change. " : "Compare the spacing near the closest and farthest points. ") + "Steps pause the shared clock and wrap around one orbit. Shape is preserved; markers are enlarged. This is an orbit-plane model, not a dated sky map."),
+          h("a", { href: "https://science.nasa.gov/solar-system/orbits-and-keplers-laws/", target: "_blank", rel: "noopener noreferrer", style: { display: "inline-block", marginTop: "8px", fontSize: "0.75rem", color: accent, textDecoration: "underline" } }, "Explore Kepler’s laws · NASA")
         )
       );
     }
@@ -21677,9 +21693,9 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
       btn("Aa Labels", showLabels, function() { upd("orr_showLabels", !showLabels); }, { "aria-pressed": showLabels, "aria-label": __alloT('stem.solarsystem.a11y_show_orbit_labels', 'Show orbit labels'), style: controlButtonStyle(showLabels) })
     );
 
-    var displayOptions = h("details", { id: "orrery-display-options", className: "orr-display-options", open: d.orr_displayOptionsOpen !== false,
+    var displayOptions = h("details", { id: "orrery-display-options", className: "orr-display-options ss-inspector-drawer", "data-ss-inspector-drawer": "orrery-display", open: d.orr_displayOptionsOpen !== false,
       onToggle: function(ev) { if (d.orr_displayOptionsOpen !== ev.currentTarget.open) upd("orr_displayOptionsOpen", ev.currentTarget.open); }
-    }, h("summary", null, __alloT('stem.solarsystem.map_display_options', 'Map display options')), viewControls, filterRow);
+    }, h("summary", { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' } }, __alloT('stem.solarsystem.map_display_options', 'Map display options')), viewControls, filterRow);
     var stageBody = selBody ? OB.filter(function(b) { return b.id === selBody; })[0] : null;
     var stageReadoutPos = stageBody ? orbitalPos(stageBody.a, stageBody.e, (TAU * timeRef.current / stageBody.T) % TAU) : null;
     var stageReadoutSpeed = stageBody ? visViva(stageReadoutPos.r, stageBody.a) : null;
@@ -21915,10 +21931,10 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
         h("strong", { style: { fontSize: "14px" } }, "Travel direction and gravity are different"),
         h("p", { style: { fontSize: "12px", lineHeight: 1.5, margin: "6px 0" } }, "Solid cyan arrow: velocity, tangent to the orbit. Dashed purple arrow: gravity toward the Sun. Gravity changes velocity; it does not have to point along the path."),
         h("p", { id: "orrery-motion-explanation", role: "status", "aria-live": paused ? "polite" : "off", style: { fontSize: "12px", fontWeight: 700, lineHeight: 1.5, margin: "6px 0" } }, stageBody ? orbitalMotionExplanation(stageBody, timeRef.current) : "Select a world to inspect its motion."),
-        h("p", { style: { fontSize: "11px", color: mutedFg, margin: "6px 0 0" } }, "Try Mercury at quarter orbit and three-quarter orbit. Arrow lengths are teaching cues; the gravity arrow shows direction only. This view uses the same simplified orbit plane as the map."),
-        h("a", { href: "https://imagine.gsfc.nasa.gov/features/yba/CygX1_mass/gravity/circular_motion.html", target: "_blank", rel: "noopener noreferrer", style: { display: "inline-block", marginTop: "7px", fontSize: "11px", color: accent, textDecoration: "underline" } }, "Explore orbital motion · NASA")
+        h("p", { style: { fontSize: "0.75rem", color: mutedFg, margin: "6px 0 0" } }, "Try Mercury at quarter orbit and three-quarter orbit. Arrow lengths are teaching cues; the gravity arrow shows direction only. This view uses the same simplified orbit plane as the map."),
+        h("a", { href: "https://imagine.gsfc.nasa.gov/features/yba/CygX1_mass/gravity/circular_motion.html", target: "_blank", rel: "noopener noreferrer", style: { display: "inline-block", marginTop: "7px", fontSize: "0.75rem", color: accent, textDecoration: "underline" } }, "Explore orbital motion · NASA")
       ),
-      h("p", { id: "orrery-model-scale-note", role: "note", style: { margin: "-4px 0 0", padding: "8px 10px", borderRadius: "9px", background: isDark ? "#0f172a" : "#f8faff", border: "1px solid " + (isDark ? "#334155" : "#cbd5e1"), color: isDark ? "#cbd5e1" : "#475569", fontSize: "11px", lineHeight: "1.5", overflowWrap: "anywhere" } }, modelScaleNote),
+      h("p", { id: "orrery-model-scale-note", role: "note", style: { margin: "-4px 0 0", padding: "8px 10px", borderRadius: "9px", background: isDark ? "#0f172a" : "#f8faff", border: "1px solid " + (isDark ? "#334155" : "#cbd5e1"), color: isDark ? "#cbd5e1" : "#475569", fontSize: "0.75rem", lineHeight: "1.5", overflowWrap: "anywhere" } }, modelScaleNote),
       h("span", { id: "orrery-hover-summary", className: "sr-only", role: "status", "aria-live": "polite", "aria-atomic": "true" }, ""),
       bodyInfoCard,
       rhythmPanel,
@@ -21941,15 +21957,15 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
           ),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(175px,1fr))', gap: '8px', marginTop: '8px' } },
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Orbital radius span'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Orbital radius span'),
               h('div', { 'data-orrery-span': spanText, style: { fontSize: '12px', fontWeight: 800, color: controlInk, marginTop: '2px' } }, spanText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Orbital period spread'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Orbital period spread'),
               h('div', { 'data-orrery-period-ratio': periodText, style: { fontSize: '12px', fontWeight: 800, marginTop: '2px' } }, periodText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Active focus telemetry'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Active focus telemetry'),
               h('div', { 'data-orrery-focus-telemetry': focusTelemetry, style: { fontSize: '12px', fontWeight: 800, marginTop: '2px' } }, focusTelemetry)
             )
           )
@@ -22128,15 +22144,15 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
           ),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: '8px', marginTop: '8px' } },
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Flattening (1 − b/a)'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Flattening (1 − b/a)'),
               h('div', { 'data-k1-flattening': flatPct, style: { fontSize: '13px', fontWeight: 800, color: controlInk, marginTop: '2px' } }, flatPct)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Perihelion flux swing'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Perihelion flux swing'),
               h('div', { 'data-k1-flux-swing': swingText, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, swingText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Focus separation & class'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Focus separation & class'),
               h('div', { 'data-k1-focal-span': focalSpanText, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, focalSpanText)
             )
           ),
@@ -22342,15 +22358,15 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
           ),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(165px,1fr))', gap: '8px', marginTop: '8px' } },
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Areal rate (dA/dt = h/2)'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Areal rate (dA/dt = h/2)'),
               h('div', { 'data-k2-areal-rate': arealRateText, style: { fontSize: '13px', fontWeight: 800, color: controlInk, marginTop: '2px' } }, arealRateText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Perihelion vs. aphelion'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Perihelion vs. aphelion'),
               h('div', { 'data-k2-speed-ke-ratio': speedKeText, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, speedKeText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Equal-time angle sweep'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Equal-time angle sweep'),
               h('div', { 'data-k2-angle-spread': angleSpreadText, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, angleSpreadText)
             )
           ),
@@ -22512,15 +22528,15 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
           ),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(175px,1fr))', gap: '8px', marginTop: '8px' } },
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, k3HoverBody ? k3HoverBody.name + ' mean speed' : 'Keplerian speed law'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, k3HoverBody ? k3HoverBody.name + ' mean speed' : 'Keplerian speed law'),
               h('div', { 'data-k3-mean-speed': meanSpeedText, style: { fontSize: '13px', fontWeight: 800, color: controlInk, marginTop: '2px' } }, meanSpeedText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Log-log power law'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Log-log power law'),
               h('div', { 'data-k3-log-slope': slopeText, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, slopeText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Newton’s cosmic scale'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Newton’s cosmic scale'),
               h('div', { 'data-k3-exoplanet-scale': exoplanetText, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, exoplanetText)
             )
           ),
@@ -22692,13 +22708,16 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
       })),
       h('p', { className: 'orr-ws-help' }, 'Selected reference: ' + body.name + '. Catalogue values: a = ' + fmt(body.a, 3) + ' AU, e = ' + fmt(body.e, 5) + ', T ≈ ' + fmt(body.T, 3) + ' yr. Presets change the custom orbit and retain this reference.'),
       h('p', { id: 'orrery-workshop-controls-help', role: 'note', className: 'orr-ws-help' }, 'Adjust eccentricity and semi-major axis to see orbit shape, speed, period, and energy respond. Values use AU, years, and km/s. This is an idealized two-body model around a point-mass Sun; a > 0 and e < 1 keep every orbit bound.'),
-      h('div', { className: 'orr-ws-controls' },
-        h('div', { className: 'orrery-workshop-control-row', style: { display: 'flex', flexWrap: 'wrap' } }, h('label', { htmlFor: 'orrery-workshop-eccentricity' }, 'Eccentricity'),
-          h('input', { id: 'orrery-workshop-eccentricity', type: 'range', min: 0, max: 0.99, step: 0.00001, value: ecc, 'aria-describedby': 'orrery-workshop-controls-help', onChange: function(ev) { setNumber('orr_wse', parseFloat(ev.target.value), 0, 0.99); } }), h('span', null, 'e = ' + fmt(ecc, 5))),
-        h('div', { className: 'orrery-workshop-control-row', style: { display: 'flex', flexWrap: 'wrap' } }, h('label', { htmlFor: 'orrery-workshop-semi-major' }, __alloT('stem.solarsystem.semi_major_au', 'Semi-major (AU)')),
-          h('input', { id: 'orrery-workshop-semi-major', type: 'range', min: 0.05, max: 80, step: 0.001, value: sma, 'aria-describedby': 'orrery-workshop-controls-help', onChange: function(ev) { setNumber('orr_wsa', parseFloat(ev.target.value), 0.05, 80); } }), h('span', null, 'a = ' + fmt(sma, 3) + ' AU')),
-        h('div', { className: 'orr-ws-phase' }, h('label', { htmlFor: 'orrery-workshop-phase' }, 'Orbit time (% of period)'),
-          h('input', { id: 'orrery-workshop-phase', type: 'range', min: 0, max: 100, step: 0.1, value: phase * 100, 'aria-describedby': 'orrery-workshop-phase-help', onChange: function(ev) { setNumber('orr_wsphase', parseFloat(ev.target.value) / 100, 0, 1); } }), h('span', null, fmt(phase * 100, 1) + '% of the period'))
+      h('details', { className: 'ss-inspector-drawer', 'data-ss-inspector-drawer': 'orbital-workshop', open: true },
+        h('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700 } }, 'Orbital mechanics controls (eccentricity, semi-major axis & phase)'),
+        h('div', { className: 'orr-ws-controls' },
+          h('div', { className: 'orrery-workshop-control-row', style: { display: 'flex', flexWrap: 'wrap' } }, h('label', { htmlFor: 'orrery-workshop-eccentricity' }, 'Eccentricity'),
+            h('input', { id: 'orrery-workshop-eccentricity', type: 'range', min: 0, max: 0.99, step: 0.00001, value: ecc, 'aria-describedby': 'orrery-workshop-controls-help', onChange: function(ev) { setNumber('orr_wse', parseFloat(ev.target.value), 0, 0.99); } }), h('span', null, 'e = ' + fmt(ecc, 5))),
+          h('div', { className: 'orrery-workshop-control-row', style: { display: 'flex', flexWrap: 'wrap' } }, h('label', { htmlFor: 'orrery-workshop-semi-major' }, __alloT('stem.solarsystem.semi_major_au', 'Semi-major (AU)')),
+            h('input', { id: 'orrery-workshop-semi-major', type: 'range', min: 0.05, max: 80, step: 0.001, value: sma, 'aria-describedby': 'orrery-workshop-controls-help', onChange: function(ev) { setNumber('orr_wsa', parseFloat(ev.target.value), 0.05, 80); } }), h('span', null, 'a = ' + fmt(sma, 3) + ' AU')),
+          h('div', { className: 'orr-ws-phase' }, h('label', { htmlFor: 'orrery-workshop-phase' }, 'Orbit time (% of period)'),
+            h('input', { id: 'orrery-workshop-phase', type: 'range', min: 0, max: 100, step: 0.1, value: phase * 100, 'aria-describedby': 'orrery-workshop-phase-help', onChange: function(ev) { setNumber('orr_wsphase', parseFloat(ev.target.value) / 100, 0, 1); } }), h('span', null, fmt(phase * 100, 1) + '% of the period'))
+        )
       ),
       h('p', { id: 'orrery-workshop-phase-help', className: 'orr-ws-help' }, 'Time controls the inspected position; the energy chart uses angular position. A quarter period is usually beyond 90° on an ellipse. At 0% and 100% the body has the same position. In a circle, perihelion/aphelion controls are 0%/50% reference positions.'),
       h('div', { className: 'orr-ws-presets', role: 'group', 'aria-label': __alloT('stem.solarsystem.a11y_orbit_workshop_what_if_presets', 'Orbit Workshop what-if presets') }, presets.map(function(p) {
@@ -22755,15 +22774,15 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
           ),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(175px,1fr))', gap: '8px', marginTop: '8px' } },
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: helperInk } }, 'Perihelion escape margin'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: helperInk } }, 'Perihelion escape margin'),
               h('div', { 'data-ws-escape-margin': escMarginText, style: { fontSize: '13px', fontWeight: 800, color: controlInk, marginTop: '2px' } }, escMarginText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: helperInk } }, 'Perihelion / aphelion flux'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: helperInk } }, 'Perihelion / aphelion flux'),
               h('div', { 'data-ws-flux-swing': fluxSwingText, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, fluxSwingText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: helperInk } }, 'Orbit-averaged flux (1/a²√(1−e²))'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: helperInk } }, 'Orbit-averaged flux (1/a²√(1−e²))'),
               h('div', { 'data-ws-mean-flux': meanFluxText, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, meanFluxText)
             )
           ),
@@ -22846,9 +22865,9 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
         else { changeFlight({ compare: true, playing: false }); updMulti({ orr_tab: 5 }); }
       }
       return h('section', { 'aria-label': __alloT('stem.solarsystem.follow_up_flight_guide','Follow-up flight guide'), 'data-follow-up-flight-guide': guide.stage, style: { margin: '12px 0', padding: '12px', borderRadius: '12px', border: '1px solid ' + (isDark ? '#36766e' : '#91c8b8'), background: isDark ? 'linear-gradient(135deg, #13323a, #202e48)' : 'linear-gradient(135deg, #e7f7ef, #edf3ff)', color: fg, overflowWrap: 'anywhere' } },
-        h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '6px', alignItems: 'center' } }, h('strong', { style: { fontSize: '13px' } }, 'Your follow-up in flight'), h('span', { style: { fontSize: '11px', fontWeight: 800, padding: '5px 8px', borderRadius: '20px', background: isDark ? '#234d50' : '#d0ecdf' } }, (guide.offset > 0 ? '+' : '') + guide.offset + '° launched test')),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '6px', alignItems: 'center' } }, h('strong', { style: { fontSize: '13px' } }, 'Your follow-up in flight'), h('span', { style: { fontSize: '0.75rem', fontWeight: 800, padding: '5px 8px', borderRadius: '20px', background: isDark ? '#234d50' : '#d0ecdf' } }, (guide.offset > 0 ? '+' : '') + guide.offset + '° launched test')),
         h('ol', { 'aria-label': __alloT('stem.solarsystem.follow_up_investigation_steps','Follow-up investigation steps'), style: { display: 'flex', flexWrap: 'wrap', gap: '6px', padding: 0, margin: '12px 0', listStyle: 'none' } }, ['Inspect', 'Capture', 'Explain', 'Review'].map(function(label, index) {
-          return h('li', { key: label, 'aria-current': index === guide.step ? 'step' : undefined, style: { flex: '1 1 90px', fontSize: '11px', padding: '7px', borderRadius: '7px', border: '1px solid ' + (index === guide.step ? (isDark ? '#9be7cd' : '#327a65') : border), background: index === guide.step ? (isDark ? '#28504e' : '#d0ecdf') : 'transparent', fontWeight: index === guide.step ? 800 : 500 } }, (index + 1) + ' · ' + label);
+          return h('li', { key: label, 'aria-current': index === guide.step ? 'step' : undefined, style: { flex: '1 1 90px', fontSize: '0.75rem', padding: '7px', borderRadius: '7px', border: '1px solid ' + (index === guide.step ? (isDark ? '#9be7cd' : '#327a65') : border), background: index === guide.step ? (isDark ? '#28504e' : '#d0ecdf') : 'transparent', fontWeight: index === guide.step ? 800 : 500 } }, (index + 1) + ' · ' + label);
         })),
         h('details', null, h('summary', { style: { minHeight: '44px', display: 'list-item', cursor: 'pointer', fontSize: '12px', fontWeight: 700, paddingTop: '10px', boxSizing: 'border-box' } }, 'Prediction at launch'), h('p', { 'data-flight-launch-prediction': true, style: { fontSize: '12px', lineHeight: 1.6, whiteSpace: 'pre-wrap', margin: '4px 0 10px' } }, guide.prediction)),
         h('p', { role: 'status', style: { fontSize: '12px', lineHeight: 1.6, margin: '6px 0 10px' } }, descriptions[guide.stage]),
@@ -22865,16 +22884,16 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
           h('p', { style: { fontSize: '12px', lineHeight: 1.5 } }, '1. Pause at Arrival with a nonzero test offset, then capture the two results. Your capture stays fixed when the live controls change.'),
           btn(snapshot ? 'Capture current arrival' : 'Capture this arrival', false, captureComparison, { disabled: flight.playing || flight.progress < 1 || current.same || Math.abs(flight.offset) < 0.001, style: buttonStyle }),
           snapshot ? h(React.Fragment, null,
-            snapshot.followUp ? h('aside', { 'aria-label': __alloT('stem.solarsystem.prediction_at_launch','Prediction at launch'), style: { padding: '10px', marginTop: '10px', borderRadius: '9px', background: isDark ? '#273448' : '#eef3ff', fontSize: '12px', lineHeight: 1.6 } }, h('strong', null, 'Your prediction at launch'), h('p', { style: { margin: '5px 0', whiteSpace: 'pre-wrap' } }, snapshot.followUp.prediction), h('p', { style: { margin: 0, fontSize: '11px' } }, 'Use the captured gaps below to explain whether you would keep or revise this prediction.')) : null,
+            snapshot.followUp ? h('aside', { 'aria-label': __alloT('stem.solarsystem.prediction_at_launch','Prediction at launch'), style: { padding: '10px', marginTop: '10px', borderRadius: '9px', background: isDark ? '#273448' : '#eef3ff', fontSize: '12px', lineHeight: 1.6 } }, h('strong', null, 'Your prediction at launch'), h('p', { style: { margin: '5px 0', whiteSpace: 'pre-wrap' } }, snapshot.followUp.prediction), h('p', { style: { margin: 0, fontSize: '0.75rem' } }, 'Use the captured gaps below to explain whether you would keep or revise this prediction.')) : null,
             h('div', { 'data-transfer-capture': true, style: { margin: '12px 0', padding: '10px', borderRadius: '9px', background: isDark ? '#10283b' : '#edf5ff', border: '1px solid ' + border } },
               h('strong', { style: { fontSize: '12px' } }, 'Captured arrival · ' + snapshot.from + ' → ' + snapshot.to),
-              h('p', { style: { margin: '5px 0 10px', fontSize: '11px', lineHeight: 1.5 } }, 'Same route · same ' + snapshot.days.toFixed(1) + ' days · starting angle changed'),
+              h('p', { style: { margin: '5px 0 10px', fontSize: '0.75rem', lineHeight: 1.5 } }, 'Same route · same ' + snapshot.days.toFixed(1) + ' days · starting angle changed'),
               [{ label: 'Aligned · 0°', value: snapshot.referenceGap, color: '#15966e' }, { label: 'Test · ' + (snapshot.offset > 0 ? '+' : '') + snapshot.offset + '°', value: snapshot.testGap, color: '#e77a24' }].map(function(row) {
                 var ruler = Math.max(1, Math.ceil(Math.max(snapshot.referenceGap, snapshot.testGap)));
                 return h('div', { key: row.label, style: { margin: '9px 0', fontSize: '12px' } }, h('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '5px' } }, h('span', null, row.label), h('strong', null, row.value.toFixed(3) + ' AU')),
                   h('div', { 'aria-hidden': true, style: { marginTop: '5px', height: '8px', borderRadius: '5px', background: isDark ? '#3e526a' : '#ccdbea' } }, h('div', { style: { width: (100 * row.value / ruler) + '%', height: '100%', borderRadius: '5px', background: row.color } })));
               }),
-              h('p', { style: { fontSize: '11px', margin: '8px 0 0' } }, 'Both bars use 0–' + Math.max(1, Math.ceil(Math.max(snapshot.referenceGap, snapshot.testGap))) + ' AU. A zero gap means positions meet in this ideal model.')
+              h('p', { style: { fontSize: '0.75rem', margin: '8px 0 0' } }, 'Both bars use 0–' + Math.max(1, Math.ceil(Math.max(snapshot.referenceGap, snapshot.testGap))) + ' AU. A zero gap means positions meet in this ideal model.')
             ),
             h('label', { htmlFor: 'transfer-explanation-variable', style: { display: 'block', fontSize: '12px', fontWeight: 700, margin: '10px 0 5px' } }, '2. What changed between these experiments?'),
             h('select', { id: 'transfer-explanation-variable', value: debrief.changed || '', style: inputStyle, onChange: function(ev) { patchDebrief({ changed: ev.target.value }); } }, h('option', { value: '' }, 'Choose the changed variable'), h('option', { value: 'destination' }, 'Destination starting position'), h('option', { value: 'path' }, 'Spacecraft path'), h('option', { value: 'time' }, 'Flight duration')),
@@ -22885,12 +22904,12 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
             h('label', { htmlFor: 'transfer-explanation-question', style: { display: 'block', fontSize: '12px', fontWeight: 700, margin: '10px 0 5px' } }, '4. What would you test next?'),
             h('textarea', { id: 'transfer-explanation-question', rows: 2, maxLength: 1000, value: debrief.question || '', style: inputStyle, placeholder: __alloT('stem.solarsystem.try_another_angle_reverse_the_route_or_name','Try another angle, reverse the route, or name a model limitation.'), onChange: function(ev) { patchDebrief({ question: ev.target.value }); } }),
             _renderSolarCrisisNotice(debrief.question, 'solar_transfer_question'),
-            h('p', { style: { fontSize: '11px', lineHeight: 1.5 } }, 'Use at least 20 characters for your explanation and 10 for your question. Your writing is not automatically graded. This model uses circular, coplanar orbits; a position match does not simulate capture into orbit.'),
+            h('p', { style: { fontSize: '0.75rem', lineHeight: 1.5 } }, 'Use at least 20 characters for your explanation and 10 for your question. Your writing is not automatically graded. This model uses circular, coplanar orbits; a position match does not simulate capture into orbit.'),
             btn(saved ? 'Explanation saved' : 'Save transfer explanation', false, function() { setLabToolData(function(prev) { var data = prev.solarSystem || {}, next = saveTransferDebrief(data, debriefRoute, Date.now()); return next === data ? prev : Object.assign({}, prev, { solarSystem: next }); }); }, { disabled: !ready || saved, style: buttonStyle }),
             h('p', { role: 'status', style: { fontSize: '12px', margin: '8px 0 0' } }, saved ? 'Saved to the evidence journal. Revising this explanation updates the same record.' : 'Draft saved in this tool. A new capture keeps your writing; check its numbers before saving.'),
             saved ? btn('Read saved explanation', false, function() { openLearningJournal('unlinked'); }, { style: Object.assign({}, buttonStyle, { marginTop: '8px' }) }) : null,
             saved && snapshot.followUp && snapshot.missionStartedAt === marsMission.startedAt ? btn('Review follow-up outcome', false, function() { marsMissionFocusRef.current = { selector: '#mars-follow-up-result-title', reveal: '[data-mars-follow-up]' }; updMulti({ marsMission: Object.assign({}, marsMission, { active: true }), marsFollowUpReviewId: null }); }, { style: Object.assign({}, buttonStyle, { margin: '8px 0 0 8px' }) }) : null
-          ) : h('p', { style: { fontSize: '11px' } }, 'No captured comparison yet. Use Arrival in the playback controls above.')
+          ) : h('p', { style: { fontSize: '0.75rem' } }, 'No captured comparison yet. Use Arrival in the playback controls above.')
         )
       );
     }
@@ -22920,7 +22939,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
             h('dt', { style: { fontWeight: 700 } }, 'Aligned gap'), h('dd', { style: { margin: 0 } }, fmt(pair.a.referenceGap, 3) + ' → ' + fmt(pair.b.referenceGap, 3) + ' AU · ' + (pair.sameReference ? 'held constant' : 'different'))
           ),
           h('p', { 'data-transfer-pair-prompt': true, style: { fontSize: '12px', lineHeight: 1.6, margin: '8px 0' } }, interpretation),
-          h('p', { style: { fontSize: '11px', lineHeight: 1.5, margin: '8px 0 0' } }, 'Compare recorded values before generalizing. This view does not grade your explanation or change either experiment.')
+          h('p', { style: { fontSize: '0.75rem', lineHeight: 1.5, margin: '8px 0 0' } }, 'Compare recorded values before generalizing. This view does not grade your explanation or change either experiment.')
         );
       }
       var ruler = Math.max(1, Math.ceil(Math.max.apply(null, recent.map(function(entry) { return entry.transferComparison.testGap; }))));
@@ -22940,7 +22959,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
               h('span', { style: { display: 'block', fontSize: '12px' } }, 'Experiment ' + (history.length - i) + ' · ' + offsetLabel(shot.offset)),
               h('span', { style: { display: 'block', margin: '6px 0', fontSize: '13px', fontWeight: 800 } }, fmt(shot.testGap, 3) + ' AU gap'),
               h('span', { 'aria-hidden': true, style: { display: 'block', height: '7px', borderRadius: '5px', background: isDark ? '#435a73' : '#cad9ea' } }, h('span', { style: { display: 'block', height: '100%', width: (shot.testGap / ruler * 100) + '%', borderRadius: '5px', background: shot.offset < 0 ? '#7c83ee' : '#e77a24' } })),
-              h('span', { style: { display: 'block', marginTop: '7px', fontSize: '11px', fontWeight: 400 } }, fmt(shot.days, 1) + ' days · aligned gap ' + fmt(shot.referenceGap, 3) + ' AU')
+              h('span', { style: { display: 'block', marginTop: '7px', fontSize: '0.75rem', fontWeight: 400 } }, fmt(shot.days, 1) + ' days · aligned gap ' + fmt(shot.referenceGap, 3) + ' AU')
             );
           })),
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' } },
@@ -22959,9 +22978,9 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
               btn('Replay selected experiment', false, function() { replayOffset(snapshot.offset); }, { style: buttonStyle }),
               btn('Try opposite offset', false, function() { replayOffset(-snapshot.offset); }, { style: buttonStyle })
             ),
-            h('p', { style: { fontSize: '11px', lineHeight: 1.5, margin: '10px 0 0' } }, 'Replay reconstructs the ideal model at departure. It leaves your captured evidence and writing draft unchanged. Predict the opposite-offset result before inspecting Arrival.')
+            h('p', { style: { fontSize: '0.75rem', lineHeight: 1.5, margin: '10px 0 0' } }, 'Replay reconstructs the ideal model at departure. It leaves your captured evidence and writing draft unchanged. Predict the opposite-offset result before inspecting Arrival.')
           ),
-          history.length > 6 ? h('p', { style: { fontSize: '11px' } }, 'Showing the six most recent captures. Earlier records remain in the evidence journal.') : null,
+          history.length > 6 ? h('p', { style: { fontSize: '0.75rem' } }, 'Showing the six most recent captures. Earlier records remain in the evidence journal.') : null,
           btn('Open experiment journal', false, function() { openLearningJournal('unlinked'); }, { style: Object.assign({}, buttonStyle, { marginTop: '10px' }) })
         )
       );
@@ -23021,17 +23040,17 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
         h('section', { 'aria-label': __alloT('stem.solarsystem.closest_plotted_approach_and_arrival','Closest plotted approach and arrival'), 'data-gap-landmarks': true, 'data-smallest-progress': smallest.progress, 'data-smallest-gap': smallest.test, 'data-arrival-gap': arrival.test, style: { margin: '12px 0' } },
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: '8px' } }, (minimumAtArrival ? [{ title: 'Smallest plotted gap · arrival', point: arrival, action: 'Inspect smallest gap at arrival' }] : [{ title: 'Triangle · smallest plotted gap', point: smallest, action: 'Inspect smallest plotted gap' }, { title: 'At arrival', point: arrival, action: 'Inspect arrival gap' }]).map(function(item) {
             return h('button', { key: item.title, type: 'button', 'aria-label': item.action, onClick: function() { changeFlight({ progress: item.point.progress, playing: false }); }, style: Object.assign({}, buttonStyle, { minWidth: 0, textAlign: 'left', padding: '11px', borderColor: orange, background: isDark ? '#1c3346' : '#fff' }) },
-              h('span', { style: { display: 'block', fontSize: '11px', lineHeight: 1.5 } }, item.title),
+              h('span', { style: { display: 'block', fontSize: '0.75rem', lineHeight: 1.5 } }, item.title),
               h('strong', { style: { display: 'block', fontSize: '21px', color: orange, margin: '5px 0' } }, fmt(item.point.test, 3) + ' AU'),
-              h('span', { style: { display: 'block', fontSize: '11px', lineHeight: 1.5, fontWeight: 500 } }, 'Day ' + fmt(item.point.days, 1) + ' · ' + fmt(item.point.progress * 100, 1) + '% of flight'),
-              h('span', { style: { display: 'block', fontSize: '11px', marginTop: '7px' } }, 'Inspect this moment →'));
+              h('span', { style: { display: 'block', fontSize: '0.75rem', lineHeight: 1.5, fontWeight: 500 } }, 'Day ' + fmt(item.point.days, 1) + ' · ' + fmt(item.point.progress * 100, 1) + '% of flight'),
+              h('span', { style: { display: 'block', fontSize: '0.75rem', marginTop: '7px' } }, 'Inspect this moment →'));
           })),
           h('p', { 'data-gap-landmark-insight': true, style: { fontSize: '12px', lineHeight: 1.6, margin: '9px 0 6px' } }, minimumAtArrival ? 'For this test, the smallest plotted gap occurs at arrival. Compare its size with the aligned result before deciding whether the positions meet.' : 'The test is closer earlier in the flight than at arrival. Why does the gap grow again? Inspect both moments and watch the destination move.'),
-          h('p', { style: { fontSize: '11px', lineHeight: 1.5, color: axis, margin: 0 } }, 'Minimum among ' + gapSeries.samples.length + ' evenly spaced plotted times. Exact closest approach may fall between samples. These shortcuts inspect the model; use Arrival to capture your comparison.')
+          h('p', { style: { fontSize: '0.75rem', lineHeight: 1.5, color: axis, margin: 0 } }, 'Minimum among ' + gapSeries.samples.length + ' evenly spaced plotted times. Exact closest approach may fall between samples. These shortcuts inspect the model; use Arrival to capture your comparison.')
         ),
         h('label', { htmlFor: 'orrery-gap-chart-progress', style: { display: 'block', fontSize: '12px', fontWeight: 700 } }, 'Inspect journey progress'),
         h('input', { id: 'orrery-gap-chart-progress', type: 'range', min: 0, max: 100, step: .1, value: flight.progress * 100, 'aria-valuetext': __alloFill(__alloT('stem.solarsystem.a11y_of_flight_day', '{value1}% of flight; day {value2}'), { value1: fmt(flight.progress * 100, 0), value2: fmt(current.elapsedDays, 1) }), onChange: function(ev) { changeFlight({ progress: Number(ev.target.value) / 100, playing: false }); }, style: { width: '100%', minHeight: '44px', accentColor: orange } }),
-        h('p', { style: { fontSize: '11px', lineHeight: 1.6, margin: '6px 0 0' } }, 'Both curves share the same clock and distance scale. Arrival is at 100%. A small gap during coasting does not guarantee alignment at arrival. Move the cursor to compare the two gaps at the same moment.')
+        h('p', { style: { fontSize: '0.75rem', lineHeight: 1.6, margin: '6px 0 0' } }, 'Both curves share the same clock and distance scale. Arrival is at 100%. A small gap during coasting does not guarantee alignment at arrival. Move the cursor to compare the two gaps at the same moment.')
       );
     }
     function comparisonReading(model) {
@@ -23043,11 +23062,11 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
       if (!arrival) return null;
       var tone = arrival.matched ? isDark ? '#92e5c6' : '#17674e' : isDark ? '#ffc087' : '#994610';
       return h('section', { 'aria-label': __alloT('stem.solarsystem.arrival_inspection','Arrival inspection'), 'data-transfer-arrival-inspection': arrival.matched ? 'matched' : 'missed', style: { marginTop: '10px', padding: '12px', borderRadius: '12px', border: '1px solid ' + tone, color: fg, background: isDark ? '#142b3b' : '#f2f9ff' } },
-        h('p', { style: { fontSize: '11px', fontWeight: 800, letterSpacing: '.06em', color: tone, margin: '0 0 5px' } }, 'ARRIVAL INSPECTION'),
+        h('p', { style: { fontSize: '0.75rem', fontWeight: 800, letterSpacing: '.06em', color: tone, margin: '0 0 5px' } }, 'ARRIVAL INSPECTION'),
         h('h3', { style: { fontSize: '18px', margin: '0 0 10px', color: tone } }, arrival.matched ? 'Positions meet' : 'Arrival gap remains'),
         h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(130px,1fr))', gap: '9px' } }, [
           { label: 'Spacecraft–destination gap', value: fmt(arrival.gap, 3) + ' AU' }, { label: 'Elapsed flight time', value: fmt(arrival.days, 1) + ' days' }
-        ].map(function(item) { return h('div', { key: item.label, style: { minWidth: 0, padding: '9px', borderRadius: '8px', background: isDark ? '#20394d' : '#fff' } }, h('span', { style: { display: 'block', fontSize: '11px', lineHeight: 1.5 } }, item.label), h('strong', { style: { display: 'block', fontSize: '20px', marginTop: '4px', color: tone } }, item.value)); })),
+        ].map(function(item) { return h('div', { key: item.label, style: { minWidth: 0, padding: '9px', borderRadius: '8px', background: isDark ? '#20394d' : '#fff' } }, h('span', { style: { display: 'block', fontSize: '0.75rem', lineHeight: 1.5 } }, item.label), h('strong', { style: { display: 'block', fontSize: '20px', marginTop: '4px', color: tone } }, item.value)); })),
         h('p', { style: { fontSize: '12px', lineHeight: 1.6, margin: '10px 0' } }, arrival.matched ? 'The spacecraft and destination reach the same position in this ideal model. Matching their motion is a separate step.' : 'The spacecraft reached the transfer endpoint, but the destination is elsewhere. Compare the starting angle and the destination position at arrival.'),
         arrival.matched ? h('div', { 'data-arrival-speed-comparison': true, 'data-arrival-burn-preview': previewArrivalBurn ? 'after' : 'before', style: { borderTop: '1px solid ' + border, paddingTop: '10px' } },
           h('strong', { style: { display: 'block', fontSize: '12px', marginBottom: '8px' } }, 'Preview the arrival impulse · speeds relative to the Sun'),
@@ -23062,10 +23081,10 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
                 row.id === 'craft' ? h('span', { 'data-arrival-original-speed': true, style: { position: 'absolute', left: 'calc(' + arrival.craftSpeed / ceiling * 100 + '% - 1px)', top: '-3px', height: '14px', borderLeft: '2px dotted ' + (isDark ? '#e2e8f0' : '#18334c') } }) : null));
           }),
           h('p', { 'data-arrival-speed-difference': true, role: 'status', style: { fontSize: '13px', fontWeight: 700, lineHeight: 1.6, color: tone, margin: '10px 0' } }, (previewArrivalBurn ? 'After ideal impulse (preview)' : 'Before impulse') + ' · speed difference: ' + fmt(previewArrivalBurn ? 0 : arrival.speedChange, 3) + ' km/s'),
-          h('p', { style: { fontSize: '11px', lineHeight: 1.6, margin: '6px 0' } }, 'Dotted marker: original spacecraft speed. The scale stays fixed as you switch views. This illustration leaves your flight and saved evidence unchanged.'),
+          h('p', { style: { fontSize: '0.75rem', lineHeight: 1.6, margin: '6px 0' } }, 'Dotted marker: original spacecraft speed. The scale stays fixed as you switch views. This illustration leaves your flight and saved evidence unchanged.'),
           h('p', { 'data-arrival-burn-guidance': true, style: { padding: '10px', borderRadius: '8px', background: isDark ? '#20423f' : '#e1f3e9', fontSize: '13px', lineHeight: 1.6, margin: '10px 0', fontWeight: 700 } }, 'To match the destination’s circular motion: ' + arrival.action + ' by ' + fmt(arrival.speedChange, 3) + ' km/s.'),
-          h('p', { style: { fontSize: '11px', lineHeight: 1.6, margin: 0 } }, 'Both speed bars start at zero and share one scale. This is the ideal Sun-centered arrival impulse. Capture into an orbit around the destination planet is not simulated.')
-        ) : h('p', { style: { fontSize: '11px', lineHeight: 1.6, margin: 0 } }, flight.compare ? 'The aligned reference reaches the craft at this same arrival time. The test changed only the destination’s starting angle.' : 'Try the aligned launch and inspect arrival again to compare the outcome.')
+          h('p', { style: { fontSize: '0.75rem', lineHeight: 1.6, margin: 0 } }, 'Both speed bars start at zero and share one scale. This is the ideal Sun-centered arrival impulse. Capture into an orbit around the destination planet is not simulated.')
+        ) : h('p', { style: { fontSize: '0.75rem', lineHeight: 1.6, margin: 0 } }, flight.compare ? 'The aligned reference reaches the craft at this same arrival time. The test changed only the destination’s starting angle.' : 'Try the aligned launch and inspect arrival again to compare the outcome.')
       );
     }
     function flightReading(model) {
@@ -23232,7 +23251,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
       flight.compare && !current.same ? h('nav', { 'aria-label': __alloT('stem.solarsystem.transfer_view_navigation','Transfer view navigation'), style: { padding: '10px', marginTop: '9px', borderRadius: '9px', background: isDark ? '#102638' : '#eef7ff', border: '1px solid ' + border, color: fg } },
         h('strong', { style: { fontSize: '12px' } }, 'One moment, two views'),
         h('p', { id: 'orrery-transfer-orbit-gap-reading', role: 'status', 'aria-live': flight.playing ? 'off' : 'polite', style: { fontSize: '12px', lineHeight: 1.6, margin: '6px 0' } }, gapCursorReading(current)),
-        h('p', { style: { fontSize: '11px', lineHeight: 1.6, margin: '6px 0 9px' } }, 'Dashed green measures craft-to-R separation; solid amber measures craft-to-B separation. These rulers measure gaps, not travel paths.'),
+        h('p', { style: { fontSize: '0.75rem', lineHeight: 1.6, margin: '6px 0 9px' } }, 'Dashed green measures craft-to-R separation; solid amber measures craft-to-B separation. These rulers measure gaps, not travel paths.'),
         btn('Return to journey chart', false, function() { inspectTransferView('chart'); }, { style: buttonStyle })
       ) : null,
       buildFollowUpFlightGuide(),
@@ -23241,7 +23260,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
         h('p', { style: { fontSize: '12px', margin: '6px 0' } }, !marsProgress.predicted ? 'Choose your launch prediction in the mission card first.' : 'Inspect arrival at each launch offset, then record the result. The two trials remain available in your mission card.'),
         h('button', { type: 'button', disabled: !marsProgress.predicted || flight.playing || flight.progress < 1 || (Math.abs(flight.offset) > 0.001 && Math.abs(flight.offset - 30) > 0.001) || marsProgress.complete,
           style: buttonStyle, onClick: function() { var result = transferRendezvous(from.a, to.a, flight.progress, flight.offset); saveMarsArrival({ from: from.id, to: to.id, progress: flight.progress, offset: flight.offset, separation: result.separation, days: result.transitDays, timestamp: Date.now() }); } }, 'Record arrival for Mars mission'),
-        h('span', { role: 'status', style: { display: 'block', fontSize: '11px', marginTop: '6px' } }, ((marsMission.trials && marsMission.trials.aligned ? 1 : 0) + (marsMission.trials && marsMission.trials.offset ? 1 : 0)) + '/2 mission trials recorded')
+        h('span', { role: 'status', style: { display: 'block', fontSize: '0.75rem', marginTop: '6px' } }, ((marsMission.trials && marsMission.trials.aligned ? 1 : 0) + (marsMission.trials && marsMission.trials.offset ? 1 : 0)) + '/2 mission trials recorded')
       ) : null,
       h("div", { style: { display: "flex", flexWrap: "wrap", gap: "10px", margin: "9px 0", fontSize: "12px", color: fg } },
         h("span", null, "A · " + from.name), h("span", null, "B · " + to.name + (flight.compare ? ' · test / filled orange' : '')), flight.compare ? h('span', { style: { color: isDark ? '#a7f3d0' : '#126348' } }, 'R · ' + to.name + ' · aligned / hollow ring') : null, h("span", null, "C · spacecraft · amber trail"), h("span", null, "1 · departure burn; 2 · arrival burn")),
@@ -23256,7 +23275,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
         btn(flight.compare ? 'Hide alignment comparison' : 'Compare launch alignments', flight.compare, function() { changeFlight({ compare: !flight.compare, offset: !flight.compare && Math.abs(flight.offset) < 0.001 ? 30 : flight.offset, playing: false }); }, { 'aria-pressed': flight.compare, disabled: current.same, style: buttonStyle }),
         flight.compare ? h(React.Fragment, null,
           h('p', { id: 'orrery-transfer-comparison-reading', role: 'status', 'aria-live': flight.playing ? 'off' : 'polite', style: { fontSize: '12px', fontWeight: 700, lineHeight: 1.6, margin: '8px 0' } }, comparisonReading(current)),
-          h('p', { style: { fontSize: '11px', lineHeight: 1.5, margin: '6px 0 0' } }, 'Before arrival, a gap is expected. Compare both gaps at Arrival. Why does changing the destination’s starting position change the outcome when the craft follows the same route?'),
+          h('p', { style: { fontSize: '0.75rem', lineHeight: 1.5, margin: '6px 0 0' } }, 'Before arrival, a gap is expected. Compare both gaps at Arrival. Why does changing the destination’s starting position change the outcome when the craft follows the same route?'),
           buildTransferGapChart(),
           buildTransferDebrief()
         ) : null
@@ -23264,15 +23283,15 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
       buildTransferHistory(),
       h("label", { htmlFor: "orrery-transfer-progress", style: { display: "block", fontSize: "12px", color: fg } }, "Flight progress"),
       h("input", { id: "orrery-transfer-progress", type: "range", min: 0, max: 100, step: 0.1, value: flight.progress * 100, disabled: current.same, "aria-valuetext": __alloFill(__alloT('stem.solarsystem.a11y_of_flight_day', '{value1}% of flight; day {value2}'), { value1: fmt(flight.progress * 100, 0), value2: fmt(current.elapsedDays, 1) }), onChange: function(ev) { changeFlight({ progress: Number(ev.target.value) / 100, playing: false }); }, style: { width: "100%", minHeight: "32px", accentColor: accent } }),
-      h("div", { style: { padding: "10px", marginTop: "9px", borderRadius: "9px", background: isDark ? "#111c30" : "#edf4ff", color: fg } },
-        h("strong", { style: { fontSize: "13px" } }, "Aim where the destination will be"),
+      h("details", { className: "ss-inspector-drawer", "data-ss-inspector-drawer": "transfer-alignment", open: true, style: { marginTop: "9px", padding: "8px 10px", borderRadius: "9px", background: isDark ? "#111c30" : "#edf4ff", color: fg } },
+        h("summary", { style: { minHeight: 44, display: "flex", alignItems: "center", cursor: "pointer", fontSize: "13px", fontWeight: 700 } }, "Aim where the destination will be"),
         h("p", { style: { fontSize: "12px", lineHeight: 1.5, margin: "6px 0" } }, current.same ? "The same planet is selected twice; there is no transfer to simulate." : "At departure, B should be " + fmt(Math.abs(current.idealPhase * 180 / PI), 1) + "° " + (current.idealPhase >= 0 ? "ahead of" : "behind") + " A along the direction of travel. Try changing its starting angle, then inspect Arrival."),
         h("label", { htmlFor: "orrery-transfer-offset", style: { fontSize: "12px", display: "block" } }, "Launch alignment offset: " + (flight.offset > 0 ? "+" : "") + flight.offset + "°"),
         h("input", { id: "orrery-transfer-offset", type: "range", min: -90, max: 90, step: 5, value: flight.offset, disabled: current.same, "aria-valuetext": __alloFillExact(__alloT('stem.solarsystem.a11y_degrees_from_the_rendezvous_alignment', '{offset} degrees from the rendezvous alignment'), { offset: flight.offset }), onChange: function(ev) { changeFlight({ offset: Number(ev.target.value), playing: false }); }, style: { width: "100%", minHeight: "32px", accentColor: accent } }),
         btn("Align for rendezvous", false, function() { changeFlight({ offset: 0, playing: false }); }, { disabled: current.same, style: buttonStyle })
       ),
-      h("p", { style: { color: mutedFg, fontSize: "11px", lineHeight: 1.5, margin: "10px 0 0" } }, (reduceMotion ? "Reduced motion: use the slider or stage buttons. " : "Playback compresses the trip into 12 seconds and pauses offscreen. ") + "Circular, coplanar orbits; markers enlarged. No launch dates, planetary gravity, or capture orbit are modeled. A positional rendezvous still requires the arrival velocity change shown in the budget."),
-      h("a", { href: "https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/", target: "_blank", rel: "noopener noreferrer", style: { fontSize: "11px", display: "inline-block", marginTop: "8px", color: accent, textDecoration: "underline" } }, "How transfer trajectories work · NASA")
+      h("p", { style: { color: mutedFg, fontSize: "0.75rem", lineHeight: 1.5, margin: "10px 0 0" } }, (reduceMotion ? "Reduced motion: use the slider or stage buttons. " : "Playback compresses the trip into 12 seconds and pauses offscreen. ") + "Circular, coplanar orbits; markers enlarged. No launch dates, planetary gravity, or capture orbit are modeled. A positional rendezvous still requires the arrival velocity change shown in the budget."),
+      h("a", { href: "https://science.nasa.gov/learn/basics-of-space-flight/chapter4-1/", target: "_blank", rel: "noopener noreferrer", style: { fontSize: "0.75rem", display: "inline-block", marginTop: "8px", color: accent, textDecoration: "underline" } }, "How transfer trajectories work · NASA")
     );
   }
 
@@ -23394,7 +23413,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
         h("p", { className: "orr-transfer-help" }, "Each bar adds the departure and arrival burns on one shared scale. Select a destination to explore its flight."),
         h("div", { className: "orr-transfer-budgetlegend" }, h("span", null, h("i", { className: "is-before", "aria-hidden": "true" }), "Departure Δv"), h("span", null, h("i", { className: "is-after", "aria-hidden": "true" }), "Arrival Δv"), h("span", null, "Scale: 0–" + fmt(maxBudget, 0) + " km/s")),
         h("div", { className: "orr-transfer-budgetroutes" }, budgetButtons),
-        h("details", { className: "orr-transfer-exact" }, h("summary", null, "Exact transfer values"),
+        h("details", { className: "orr-transfer-exact ss-inspector-drawer", "data-ss-inspector-drawer": "transfer-exact" }, h("summary", { style: { minHeight: 44, display: "flex", alignItems: "center", cursor: "pointer" } }, "Exact transfer values"),
           h("p", { id: "orrery-transfer-table-help", className: "orr-transfer-help" }, "Scroll to compare exact numbers; the destination column stays in view."),
           h("div", { className: "orr-transfer-table-wrap", role: "region", "aria-label": __alloT('stem.solarsystem.a11y_earth_transfer_values', 'Earth transfer values'), "aria-describedby": "orrery-transfer-table-help", tabIndex: 0 },
             h("table", null,
@@ -23432,15 +23451,15 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
           ),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(175px,1fr))', gap: '8px', marginTop: '8px' } },
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Transfer ellipse shape'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Transfer ellipse shape'),
               h('div', { 'data-transfer-eccentricity': eccText, style: { fontSize: '13px', fontWeight: 800, color: controlInk, marginTop: '2px' } }, eccText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Departure vs. arrival split'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Departure vs. arrival split'),
               h('div', { 'data-transfer-burn-split': splitText, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, splitText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Real mission context'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Real mission context'),
               h('div', { 'data-transfer-real-benchmark': realBench, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, realBench)
             )
           ),
@@ -23704,13 +23723,13 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
       ),
       h("p", { key: "lq", style: { fontSize: "13px", color: fg, marginBottom: "8px" } }, liveCh.q),
       h("div", { key: "lguide", style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px", marginBottom: "8px", padding: "8px 9px", borderRadius: "8px", background: isDark ? "rgba(99,102,241,0.12)" : "rgba(99,102,241,0.07)", border: "1px solid " + (isDark ? "rgba(129,140,248,0.25)" : "rgba(99,102,241,0.16)") } },
-        h("div", { id: "orrery-live-challenge-status", role: "status", "aria-live": "polite", "aria-atomic": "true", style: { flex: "1 1 250px", color: fg, fontSize: "11px", lineHeight: "1.4" } }, liveClockStatus),
+        h("div", { id: "orrery-live-challenge-status", role: "status", "aria-live": "polite", "aria-atomic": "true", style: { flex: "1 1 250px", color: fg, fontSize: "0.75rem", lineHeight: "1.4" } }, liveClockStatus),
         h("div", { style: { display: "flex", flexWrap: "wrap", gap: "5px" } },
-          h("button", { type: "button", className: "orr-btn", onClick: toggleLiveClock, "aria-pressed": paused, "aria-label": paused ? __alloT('stem.solarsystem.a11y_resume_simulation_clock', 'Resume simulation clock') : __alloT('stem.solarsystem.a11y_pause_simulation_clock', 'Pause simulation clock'), style: { padding: "5px 9px", fontSize: "11px" } }, paused ? "Resume clock" : "Pause clock"),
-          h("button", { type: "button", className: "orr-btn", onClick: openLiveOrrery, "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_open_full_orrery_focused_on', 'Open Full Orrery focused on {value1}'), { value1: liveFocusBody.name }), style: { padding: "5px 9px", fontSize: "11px" } }, "Open Full Orrery")
+          h("button", { type: "button", className: "orr-btn", onClick: toggleLiveClock, "aria-pressed": paused, "aria-label": paused ? __alloT('stem.solarsystem.a11y_resume_simulation_clock', 'Resume simulation clock') : __alloT('stem.solarsystem.a11y_pause_simulation_clock', 'Pause simulation clock'), style: { padding: "5px 9px", fontSize: "0.75rem" } }, paused ? "Resume clock" : "Pause clock"),
+          h("button", { type: "button", className: "orr-btn", onClick: openLiveOrrery, "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_open_full_orrery_focused_on', 'Open Full Orrery focused on {value1}'), { value1: liveFocusBody.name }), style: { padding: "5px 9px", fontSize: "0.75rem" } }, "Open Full Orrery")
         )
       ),
-      liveFeedback[liveIdx] && !liveCorrect[liveIdx] ? h("div", { id: "orrery-live-challenge-feedback", role: "status", "aria-live": "polite", "aria-atomic": "true", style: { marginBottom: "8px", padding: "7px 9px", borderRadius: "7px", borderLeft: "3px solid #f59e0b", background: isDark ? "rgba(245,158,11,0.12)" : "rgba(245,158,11,0.09)", color: isDark ? "#fcd34d" : "#92400e", fontSize: "11px", lineHeight: "1.4" } }, liveFeedback[liveIdx]) : null,
+      liveFeedback[liveIdx] && !liveCorrect[liveIdx] ? h("div", { id: "orrery-live-challenge-feedback", role: "status", "aria-live": "polite", "aria-atomic": "true", style: { marginBottom: "8px", padding: "7px 9px", borderRadius: "7px", borderLeft: "3px solid #f59e0b", background: isDark ? "rgba(245,158,11,0.12)" : "rgba(245,158,11,0.09)", color: isDark ? "#fcd34d" : "#92400e", fontSize: "0.75rem", lineHeight: "1.4" } }, liveFeedback[liveIdx]) : null,
       !liveCorrect[liveIdx] ? h("div", { key: "linput", style: { display: "flex", gap: "8px", alignItems: "center" } },
         h("input", {
           type: "number",
@@ -23760,7 +23779,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
     // Equation reference card
     var eqBadge = function(label, eq) {
       return h("div", { style: { display: "flex", gap: "8px", alignItems: "baseline", padding: "3px 0" } },
-        h("span", { style: { color: mutedFg, fontSize: "11px", fontWeight: 600, minWidth: "85px" } }, label),
+        h("span", { style: { color: mutedFg, fontSize: "0.75rem", fontWeight: 600, minWidth: "85px" } }, label),
         h("span", { style: { fontFamily: "monospace", fontSize: "12px", background: isDark ? "rgba(74,144,217,0.1)" : "rgba(74,144,217,0.08)", padding: "2px 8px", borderRadius: "4px", fontWeight: 600, color: fg } }, eq)
       );
     };
@@ -23775,7 +23794,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
         eqBadge("Hohmann a_t", "a_t = (r\u2081 + r\u2082)/2"),
         eqBadge("Transit", "t = \u03c0\u221a(a_t\u00b3/GM)"),
         eqBadge("Angular L", "v_p \u00b7 r_p = v_a \u00b7 r_a"),
-        h("div", { style: { marginTop: "6px", padding: "4px 8px", borderRadius: "6px", background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)", fontSize: "11px", fontFamily: "monospace", color: mutedFg } }, __alloT('stem.solarsystem.gm_1_327_10_m_s_1_au_1_496_10_km', "GM\u2299 = 1.327\u00d710\u00b2\u2070 m\u00b3/s\u00b2   |   1 AU = 1.496\u00d710\u2078 km"))
+        h("div", { style: { marginTop: "6px", padding: "4px 8px", borderRadius: "6px", background: isDark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)", fontSize: "0.75rem", fontFamily: "monospace", color: mutedFg } }, __alloT('stem.solarsystem.gm_1_327_10_m_s_1_au_1_496_10_km', "GM\u2299 = 1.327\u00d710\u00b2\u2070 m\u00b3/s\u00b2   |   1 AU = 1.496\u00d710\u2078 km"))
       )
     ], { marginTop: "10px", background: isDark ? "#1a2a1a" : "#f0fff0", borderLeft: "4px solid #22c55e" });
 
@@ -24203,15 +24222,15 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
           ),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', gap: '8px', marginTop: '8px' } },
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Specific energy (−GM / 2a)'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Specific energy (−GM / 2a)'),
               h('div', { 'data-kepler-energy': relEnergy, style: { fontSize: '13px', fontWeight: 800, color: controlInk, marginTop: '2px' } }, relEnergy)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Semi-minor b & focus offset c'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Semi-minor b & focus offset c'),
               h('div', { 'data-kepler-geometry': geomText, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, geomText)
             ),
             h('div', { style: { padding: '8px 10px', borderRadius: '8px', border: '1px solid ' + border, background: bg } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: subtleInk } }, 'Kepler III & orbit analog'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: subtleInk } }, 'Kepler III & orbit analog'),
               h('div', { 'data-kepler-harmonic': harmonicText, style: { fontSize: '13px', fontWeight: 800, marginTop: '2px' } }, harmonicText)
             )
           ),
@@ -24318,14 +24337,14 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
         marginBottom: "6px"
       }
     },
-      h("span", { style: { fontSize: "11px", fontWeight: 700, color: isDark ? "#e2e8f0" : "#334155", letterSpacing: "0.02em" } },
+      h("span", { style: { fontSize: "0.75rem", fontWeight: 700, color: isDark ? "#e2e8f0" : "#334155", letterSpacing: "0.02em" } },
         "Section " + (stab + 1) + " of " + TAB_NAMES.length
       ),
-      h("span", { id: "orrery-section-progress", style: { fontSize: "10px", color: isDark ? "#cbd5e1" : "#334155" } }, seenOrrerySections + " / " + TAB_NAMES.length + " sections sampled"),
-      h("span", { id: "orrery-kepler-progress", style: { fontSize: "10px", color: isDark ? "#cbd5e1" : "#334155" } },
+      h("span", { id: "orrery-section-progress", style: { fontSize: "0.75rem", color: isDark ? "#cbd5e1" : "#334155" } }, seenOrrerySections + " / " + TAB_NAMES.length + " sections sampled"),
+      h("span", { id: "orrery-kepler-progress", style: { fontSize: "0.75rem", color: isDark ? "#cbd5e1" : "#334155" } },
         seenKeplerLaws + " / 3 Kepler laws explored"
       ),
-      h("span", { id: "orrery-guided-progress", style: { fontSize: "10px", color: isDark ? "#cbd5e1" : "#334155" } }, guidedMissionProgressLabel
+      h("span", { id: "orrery-guided-progress", style: { fontSize: "0.75rem", color: isDark ? "#cbd5e1" : "#334155" } }, guidedMissionProgressLabel
       )
     ),
     h("div", { "aria-hidden": "true", style: { display: "flex", gap: "3px", width: "100%" } },
@@ -24351,14 +24370,14 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
     h("div", {
       style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px", flexWrap: "wrap", marginTop: "7px" }
     },
-      h("span", { id: "orrery-next-section-label", style: { fontSize: "10px", color: isDark ? "#cbd5e1" : "#334155" } }, nextOrreryLabel),
+      h("span", { id: "orrery-next-section-label", style: { fontSize: "0.75rem", color: isDark ? "#cbd5e1" : "#334155" } }, nextOrreryLabel),
       nextOrreryTabIndex === -1
-        ? h("span", { style: { fontSize: "10px", fontWeight: 700, color: isDark ? "#86efac" : "#15803d" } }, "\u2713 Complete")
+        ? h("span", { style: { fontSize: "0.75rem", fontWeight: 700, color: isDark ? "#86efac" : "#15803d" } }, "\u2713 Complete")
         : h("button", {
           id: "orrery-next-section", type: "button",
           "aria-label": __alloFill(__alloT('stem.solarsystem.a11y_go_to_next_orrery_section', 'Go to next Orrery section: {value1}'), { value1: TAB_ARIA_LABELS[nextOrreryTabIndex] }),
           onClick: function() { focusTab(nextOrreryTabIndex); },
-          style: { border: "1px solid " + meta.accent + "66", borderRadius: "7px", padding: "4px 8px", background: "transparent", color: isDark ? "#e2e8f0" : "#334155", cursor: "pointer", fontSize: "10px", fontWeight: 700 }
+          style: { border: "1px solid " + meta.accent + "66", borderRadius: "7px", padding: "4px 8px", background: "transparent", color: isDark ? "#e2e8f0" : "#334155", cursor: "pointer", fontSize: "0.75rem", fontWeight: 700 }
         }, "Go to " + TAB_NAMES[nextOrreryTabIndex] + " \u2192")
     )
   );
@@ -27816,7 +27835,7 @@ React.createElement('div', { className: 'solar-phase solar-ray-status', hidden: 
                         // and W/H were read from that same canvas — so it froze at its first
                         // measurement and the resize handler, reading clientWidth back off it,
                         // saw no change and returned early on every call.
-                        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer.setSize(W, H, false);
+                        renderer.setPixelRatio(Math.min(Math.max(1, Number(window.devicePixelRatio) || 1), 2.5)); renderer.setSize(W, H, false);
 
                         // Three r128 still exposes the pre-colorSpace API. Keep the drone
                         // scene on the same display transform as the orrery so metallic rover
@@ -31380,16 +31399,19 @@ var i = 0;
                         // delivery re-triggers the observer and logs "ResizeObserver loop
                         // completed with undelivered notifications".
                         var droneResizePending = false;
-                        var droneRO = new ResizeObserver(function() {
-                          if (droneResizePending) return;
-                          droneResizePending = true;
-                          requestAnimationFrame(function() {
-                            droneResizePending = false;
-                            if (!canvasEl.isConnected) return;
-                            resizeDroneCanvas();
+                        var droneRO = null;
+                        if (typeof ResizeObserver === 'function') {
+                          droneRO = new ResizeObserver(function() {
+                            if (droneResizePending) return;
+                            droneResizePending = true;
+                            requestAnimationFrame(function() {
+                              droneResizePending = false;
+                              if (!canvasEl.isConnected) return;
+                              resizeDroneCanvas();
+                            });
                           });
-                        });
-                        droneRO.observe(canvasEl);
+                          droneRO.observe(canvasEl);
+                        }
                         // Initial size fix after 1 frame (in case clientWidth was 0)
                         requestAnimationFrame(function() { resizeDroneCanvas(true); });
 
@@ -38327,35 +38349,40 @@ var i = 0;
                     }),
                     // ── Interactive Controls (eccentricity + semi-major axis sliders) ──
                     React.createElement("div", { className: "p-3 space-y-2 " + (isDark ? 'bg-slate-900' : 'bg-indigo-100/50') },
-                      React.createElement("div", { className: "flex items-center gap-2" },
-                        React.createElement("span", { className: "text-[0.6875rem] font-bold w-24 " + (isDark ? 'text-slate-200' : 'text-indigo-700') }, __alloT('stem.solarsystem.eccentricity_e_2', "Eccentricity (e):")),
-                        React.createElement("input", {
-                          type: "range", min: 0.01, max: 0.95, step: 0.01, value: d._keplerEcc || 0.5,
-                          'aria-label': __alloT('stem.solarsystem.orbital_eccentricity', 'Orbital eccentricity'),
-                          onChange: function(e) {
-                            var val = parseFloat(e.target.value);
-                            updMulti({ _keplerEcc: val, _keplerBody: 'custom' });
-                            var cv2 = document.querySelector('[data-kepler-canvas]');
-                            if (cv2) { cv2._keplerEcc = val; cv2._keplerBody = 'custom'; cv2._keplerTrail = []; }
-                          },
-                          className: "flex-1 h-1.5 accent-purple-500"
-                        }),
-                        React.createElement("span", { className: "text-[0.6875rem] font-mono w-12 text-right " + (isDark ? 'text-purple-300' : 'text-purple-700') }, (d._keplerEcc || 0.5).toFixed(2))
-                      ),
-                      React.createElement("div", { className: "flex items-center gap-2" },
-                        React.createElement("span", { className: "text-[0.6875rem] font-bold w-24 " + (isDark ? 'text-slate-200' : 'text-indigo-700') }, __alloT('stem.solarsystem.semi_major_a_2', "Semi-major (a):")),
-                        React.createElement("input", {
-                          type: "range", min: 40, max: 140, step: 5, value: d._keplerSemiA || 100,
-                          'aria-label': __alloT('stem.solarsystem.semi_major_axis_length', 'Semi-major axis length'),
-                          onChange: function(e) {
-                            var val = parseInt(e.target.value, 10);
-                            updMulti({ _keplerSemiA: val, _keplerBody: 'custom' });
-                            var cv2 = document.querySelector('[data-kepler-canvas]');
-                            if (cv2) { cv2._keplerSemiA = val; cv2._keplerBody = 'custom'; cv2._keplerTrail = []; }
-                          },
-                          className: "flex-1 h-1.5 accent-amber-500"
-                        }),
-                        React.createElement("span", { "data-kepler-a-au": ((d._keplerSemiA || 100) / 50).toFixed(2), className: "text-[0.6875rem] font-mono w-14 text-right " + (isDark ? 'text-amber-300' : 'text-amber-800') }, ((d._keplerSemiA || 100) / 50).toFixed(2) + ' AU')
+                      React.createElement("details", { className: "ss-inspector-drawer rounded-lg border p-2 " + (isDark ? 'bg-slate-950/60 border-slate-700' : 'bg-white/80 border-indigo-200'), "data-ss-inspector-drawer": "kepler-mechanics", open: true },
+                        React.createElement("summary", { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, "Orbital mechanics sliders (eccentricity & semi-major axis)"),
+                        React.createElement("div", { className: "space-y-2 mt-1.5" },
+                          React.createElement("div", { className: "flex items-center gap-2" },
+                            React.createElement("span", { className: "text-[0.6875rem] font-bold w-24 " + (isDark ? 'text-slate-200' : 'text-indigo-700') }, __alloT('stem.solarsystem.eccentricity_e_2', "Eccentricity (e):")),
+                            React.createElement("input", {
+                              type: "range", min: 0.01, max: 0.95, step: 0.01, value: d._keplerEcc || 0.5,
+                              'aria-label': __alloT('stem.solarsystem.orbital_eccentricity', 'Orbital eccentricity'),
+                              onChange: function(e) {
+                                var val = parseFloat(e.target.value);
+                                updMulti({ _keplerEcc: val, _keplerBody: 'custom' });
+                                var cv2 = document.querySelector('[data-kepler-canvas]');
+                                if (cv2) { cv2._keplerEcc = val; cv2._keplerBody = 'custom'; cv2._keplerTrail = []; }
+                              },
+                              className: "flex-1 h-1.5 accent-purple-500"
+                            }),
+                            React.createElement("span", { className: "text-[0.6875rem] font-mono w-12 text-right " + (isDark ? 'text-purple-300' : 'text-purple-700') }, (d._keplerEcc || 0.5).toFixed(2))
+                          ),
+                          React.createElement("div", { className: "flex items-center gap-2" },
+                            React.createElement("span", { className: "text-[0.6875rem] font-bold w-24 " + (isDark ? 'text-slate-200' : 'text-indigo-700') }, __alloT('stem.solarsystem.semi_major_a_2', "Semi-major (a):")),
+                            React.createElement("input", {
+                              type: "range", min: 40, max: 140, step: 5, value: d._keplerSemiA || 100,
+                              'aria-label': __alloT('stem.solarsystem.semi_major_axis_length', 'Semi-major axis length'),
+                              onChange: function(e) {
+                                var val = parseInt(e.target.value, 10);
+                                updMulti({ _keplerSemiA: val, _keplerBody: 'custom' });
+                                var cv2 = document.querySelector('[data-kepler-canvas]');
+                                if (cv2) { cv2._keplerSemiA = val; cv2._keplerBody = 'custom'; cv2._keplerTrail = []; }
+                              },
+                              className: "flex-1 h-1.5 accent-amber-500"
+                            }),
+                            React.createElement("span", { "data-kepler-a-au": ((d._keplerSemiA || 100) / 50).toFixed(2), className: "text-[0.6875rem] font-mono w-14 text-right " + (isDark ? 'text-amber-300' : 'text-amber-800') }, ((d._keplerSemiA || 100) / 50).toFixed(2) + ' AU')
+                          )
+                        )
                       ),
                       (function() {
                         var kBodyId = d._keplerBody || 'custom';
@@ -38438,15 +38465,19 @@ var i = 0;
                       return React.createElement("button", { key: pr.label, type: "button", onClick: function() { updMulti({ buildMass: pr.m, buildDist: pr.au, buildAtmo: pr.atmo, buildWater: pr.water, buildMag: pr.mag }); }, className: "px-2 py-0.5 rounded text-[0.625rem] font-bold " + (isDark ? 'bg-slate-700 text-pink-200 hover:bg-slate-600' : 'bg-white border border-pink-200 text-pink-800 hover:bg-pink-100') }, pr.label);
                     })
                   ),
-                  // Mass slider
-                  React.createElement("div", null,
-                    React.createElement("label", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-200' : 'text-slate-700') }, "\u2696 Mass (Earth masses): " + (d.buildMass || 1)),
-                    React.createElement("input", { type: "range", min: "0.1", max: "300", step: "0.1", value: d.buildMass || 1, 'aria-label': __alloT('stem.solarsystem.planet_mass_in_earth_masses', 'Planet mass in Earth masses'), onChange: function(e) { upd('buildMass', parseFloat(e.target.value)); }, className: "w-full h-1.5 bg-pink-200 rounded-lg appearance-none" })
-                  ),
-                  // Distance slider
-                  React.createElement("div", null,
-                    React.createElement("label", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-200' : 'text-slate-700') }, "\uD83D\uDCCF Distance from star (AU): " + (d.buildDist || 1)),
-                    React.createElement("input", { type: "range", min: "0.1", max: "50", step: "0.1", value: d.buildDist || 1, 'aria-label': __alloT('stem.solarsystem.distance_from_star_in_au', 'Distance from star in AU'), onChange: function(e) { upd('buildDist', parseFloat(e.target.value)); }, className: "w-full h-1.5 bg-pink-200 rounded-lg appearance-none" })
+                  // Fine-tune mass & distance drawer (collapsed secondary sliders; presets remain directly above)
+                  React.createElement("details", { className: "ss-inspector-drawer rounded-lg border p-2 " + (isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-white/80 border-pink-200'), "data-ss-inspector-drawer": "planet-builder" },
+                    React.createElement("summary", { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, "Fine-tune planet mass & orbital distance"),
+                    React.createElement("div", { className: "space-y-2 mt-1.5" },
+                      React.createElement("div", null,
+                        React.createElement("label", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-200' : 'text-slate-700') }, "\u2696 Mass (Earth masses): " + (d.buildMass || 1)),
+                        React.createElement("input", { type: "range", min: "0.1", max: "300", step: "0.1", value: d.buildMass || 1, 'aria-label': __alloT('stem.solarsystem.planet_mass_in_earth_masses', 'Planet mass in Earth masses'), onChange: function(e) { upd('buildMass', parseFloat(e.target.value)); }, className: "w-full h-1.5 bg-pink-200 rounded-lg appearance-none" })
+                      ),
+                      React.createElement("div", null,
+                        React.createElement("label", { className: "text-[0.6875rem] " + (isDark ? 'text-slate-200' : 'text-slate-700') }, "\uD83D\uDCCF Distance from star (AU): " + (d.buildDist || 1)),
+                        React.createElement("input", { type: "range", min: "0.1", max: "50", step: "0.1", value: d.buildDist || 1, 'aria-label': __alloT('stem.solarsystem.distance_from_star_in_au', 'Distance from star in AU'), onChange: function(e) { upd('buildDist', parseFloat(e.target.value)); }, className: "w-full h-1.5 bg-pink-200 rounded-lg appearance-none" })
+                      )
+                    )
                   ),
                   // Atmosphere toggle
                   React.createElement("div", { className: "flex items-center gap-3 flex-wrap" },
@@ -39312,7 +39343,7 @@ var i = 0;
                 React.createElement("div", { className: "space-y-1.5" },
                   (EXTRA_FACTS[sel.key] || []).map(function(fact, fi) {
                     return React.createElement("div", { key: fi, className: "text-[0.6875rem] " + (isDark ? 'text-slate-300' : 'text-slate-700') + " flex items-start gap-2" },
-                      React.createElement("span", { style: { fontWeight: 700, color: isDark ? '#fbbf24' : '#92400e', minWidth: '16px', fontSize: '10px' } }, (fi + 1) + "."),
+                      React.createElement("span", { style: { fontWeight: 700, color: isDark ? '#fbbf24' : '#92400e', minWidth: '16px', fontSize: '0.75rem' } }, (fi + 1) + "."),
                       fact
                     );
                   })
@@ -40723,24 +40754,27 @@ var i = 0;
                                             );
                                           })
                                         ),
-                                        React.createElement('div', { className: 'mt-2 space-y-1 text-[0.625rem]' },
-                                          [
-                                            { label: __alloT('stem.solarsystem.star_luminosity_l', 'Star luminosity (L☉)'), val: Lstar, key: 'hzLum', min: 0.0004, max: 10, unit: 'L☉' },
-                                            { label: __alloT('stem.solarsystem.planet_distance_au', 'Planet distance (AU)'), val: planetDist, key: 'hzDist', min: 0.005, max: 5, unit: 'AU' }
-                                          ].map(function(s) {
-                                            // Logarithmic: a linear 0.05 minimum could not reach a
-                                            // red dwarf at all, and the presets set values below it,
-                                            // so the thumb pinned left and the next drag silently
-                                            // discarded the preset. aria-valuetext carries the real
-                                            // number, since the slider now reports its logarithm.
-                                            var lo = Math.log10(s.min), hi = Math.log10(s.max);
-                                            var pos = Math.log10(Math.max(s.min, Math.min(s.max, s.val)));
-                                            return React.createElement('div', { key: s.key, className: 'flex items-center gap-2' },
-                                              React.createElement('span', { className: 'font-bold w-32 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, s.label),
-                                              React.createElement('input', { 'aria-label': s.label, 'aria-valuetext': hzFmt(s.val) + ' ' + s.unit, type: 'range', min: lo, max: hi, step: (hi - lo) / 400, value: pos, onChange: function(e) { upd(s.key, Math.pow(10, parseFloat(e.target.value))); }, className: 'flex-1' }),
-                                              React.createElement('span', { className: 'font-mono w-14 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, hzFmt(s.val))
-                                            );
-                                          })
+                                        React.createElement('details', { className: 'ss-inspector-drawer mt-2 rounded-lg border p-2 ' + (isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-50 border-slate-200'), 'data-ss-inspector-drawer': 'exoplanet-hz', open: true },
+                                          React.createElement('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, 'Habitable zone stellar & orbital sliders'),
+                                          React.createElement('div', { className: 'mt-1.5 space-y-1 text-[0.625rem]' },
+                                            [
+                                              { label: __alloT('stem.solarsystem.star_luminosity_l', 'Star luminosity (L☉)'), val: Lstar, key: 'hzLum', min: 0.0004, max: 10, unit: 'L☉' },
+                                              { label: __alloT('stem.solarsystem.planet_distance_au', 'Planet distance (AU)'), val: planetDist, key: 'hzDist', min: 0.005, max: 5, unit: 'AU' }
+                                            ].map(function(s) {
+                                              // Logarithmic: a linear 0.05 minimum could not reach a
+                                              // red dwarf at all, and the presets set values below it,
+                                              // so the thumb pinned left and the next drag silently
+                                              // discarded the preset. aria-valuetext carries the real
+                                              // number, since the slider now reports its logarithm.
+                                              var lo = Math.log10(s.min), hi = Math.log10(s.max);
+                                              var pos = Math.log10(Math.max(s.min, Math.min(s.max, s.val)));
+                                              return React.createElement('div', { key: s.key, className: 'flex items-center gap-2' },
+                                                React.createElement('span', { className: 'font-bold w-32 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, s.label),
+                                                React.createElement('input', { 'aria-label': s.label, 'aria-valuetext': hzFmt(s.val) + ' ' + s.unit, type: 'range', min: lo, max: hi, step: (hi - lo) / 400, value: pos, onChange: function(e) { upd(s.key, Math.pow(10, parseFloat(e.target.value))); }, className: 'flex-1' }),
+                                                React.createElement('span', { className: 'font-mono w-14 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, hzFmt(s.val))
+                                              );
+                                            })
+                                          )
                                         ),
                                         React.createElement('div', { className: 'mt-2 grid grid-cols-3 gap-1' },
                                           [['Sun + Earth', 1.0, 1.0], ['Sun + Mars', 1.0, 1.52], ['Proxima + b', 0.0017, 0.05], ['Kepler-186 + f', 0.05, 0.43], ['HD 40307 + g', 0.23, 0.6], ['TRAPPIST-1 + e', 0.0005, 0.029]].map(function(preset) {
@@ -43876,18 +43910,21 @@ var i = 0;
                                             );
                                           })
                                         ),
-                                        React.createElement('div', { className: 'mt-2 space-y-1 text-[0.625rem]' },
-                                          [
-                                            { label: __alloT('stem.solarsystem.time_days', 'Time (days)'), val: pvDay, key: 'pvT', min: 0, max: 30, step: 0.1, unit: ' d' },
-                                            { label: __alloT('stem.solarsystem.period_2', 'Period (days)'), val: period, key: 'pvPer', min: 1, max: 50, step: 0.1, unit: ' d' },
-                                            { label: 'Apparent Mag mᵥ', val: appMag, key: 'pvAppMag', min: 2, max: 26, step: 0.1, unit: ' m' }
-                                          ].map(function(s) {
-                                            return React.createElement('div', { key: s.key, className: 'flex items-center gap-2' },
-                                              React.createElement('span', { className: 'font-bold w-24 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, s.label),
-                                              React.createElement('input', { 'aria-label': s.label, type: 'range', min: s.min, max: s.max, step: s.step, value: s.val, onChange: function(e) { upd(s.key, parseFloat(e.target.value)); }, className: 'flex-1' }),
-                                              React.createElement('span', { className: 'font-mono w-14 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, s.val.toFixed(1) + s.unit)
-                                            );
-                                          })
+                                        React.createElement('details', { className: 'ss-inspector-drawer mt-2 rounded-lg border p-2 ' + (isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-50 border-slate-200'), 'data-ss-inspector-drawer': 'observatory-cepheid' },
+                                          React.createElement('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, 'Cepheid pulsation & magnitude sliders (3 controls)'),
+                                          React.createElement('div', { className: 'mt-1.5 space-y-1 text-[0.625rem]' },
+                                            [
+                                              { label: __alloT('stem.solarsystem.time_days', 'Time (days)'), val: pvDay, key: 'pvT', min: 0, max: 30, step: 0.1, unit: ' d' },
+                                              { label: __alloT('stem.solarsystem.period_2', 'Period (days)'), val: period, key: 'pvPer', min: 1, max: 50, step: 0.1, unit: ' d' },
+                                              { label: 'Apparent Mag mᵥ', val: appMag, key: 'pvAppMag', min: 2, max: 26, step: 0.1, unit: ' m' }
+                                            ].map(function(s) {
+                                              return React.createElement('div', { key: s.key, className: 'flex items-center gap-2' },
+                                                React.createElement('span', { className: 'font-bold w-24 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, s.label),
+                                                React.createElement('input', { 'aria-label': s.label, type: 'range', min: s.min, max: s.max, step: s.step, value: s.val, onChange: function(e) { upd(s.key, parseFloat(e.target.value)); }, className: 'flex-1' }),
+                                                React.createElement('span', { className: 'font-mono w-14 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, s.val.toFixed(1) + s.unit)
+                                              );
+                                            })
+                                          )
                                         ),
                                         React.createElement('div', { className: 'mt-1.5 flex flex-wrap gap-1' },
                                           [
@@ -45131,23 +45168,37 @@ var i = 0;
                                           [
                                             { label: __alloT('stem.solarsystem.r_star_formation_rate', 'R*: Star formation/yr'), val: R, key: 'drR', min: 0.1, max: 10, step: 0.1, known: true },
                                             { label: __alloT('stem.solarsystem.fp_fraction_w_planets', 'fₚ: Fraction w/ planets'), val: fp, key: 'drFp', min: 0, max: 1, step: 0.05, known: true },
-                                            { label: __alloT('stem.solarsystem.ne_habitable_per_system', 'nₑ: Habitable/system'), val: ne, key: 'drNe', min: 0, max: 5, step: 0.1, known: true },
-                                            { label: __alloT('stem.solarsystem.fl_fraction_with_life', 'fₗ: Fraction with life'), val: fl, key: 'drFl', min: 0, max: 1, step: 0.05, known: false },
-                                            { label: __alloT('stem.solarsystem.fi_intelligent_life', 'fᵢ: Intelligent life'), val: fi, key: 'drFi', min: 0, max: 1, step: 0.01, known: false },
-                                            { label: __alloT('stem.solarsystem.fc_communicating', 'f_c: Communicating'), val: fc, key: 'drFc', min: 0, max: 1, step: 0.05, known: false }
+                                            { label: __alloT('stem.solarsystem.ne_habitable_per_system', 'nₑ: Habitable/system'), val: ne, key: 'drNe', min: 0, max: 5, step: 0.1, known: true }
                                           ].map(function(s) {
                                             return React.createElement('div', { key: s.key, className: 'flex items-center gap-1.5' },
-                                              React.createElement('span', { className: 'text-[0.5rem] px-1 py-0.5 rounded font-bold shrink-0 ' + (s.known ? (isDark ? 'bg-cyan-900/70 text-cyan-200' : 'bg-cyan-100 text-cyan-800') : (isDark ? 'bg-amber-900/60 text-amber-200' : 'bg-amber-100 text-amber-800')) }, s.known ? 'Data' : 'Open'),
+                                              React.createElement('span', { className: 'text-[0.5rem] px-1 py-0.5 rounded font-bold shrink-0 ' + (isDark ? 'bg-cyan-900/70 text-cyan-200' : 'bg-cyan-100 text-cyan-800') }, 'Data'),
                                               React.createElement('span', { className: 'font-bold w-28 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, s.label),
                                               React.createElement('input', { 'aria-label': s.label, type: 'range', min: s.min, max: s.max, step: s.step, value: s.val, onChange: function(e) { upd(s.key, parseFloat(e.target.value)); }, className: 'flex-1' }),
                                               React.createElement('span', { className: 'font-mono w-14 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, s.val)
                                             );
                                           }),
-                                          React.createElement('div', { className: 'flex items-center gap-1.5' },
-                                            React.createElement('span', { className: 'text-[0.5rem] px-1 py-0.5 rounded font-bold shrink-0 ' + (isDark ? 'bg-amber-900/60 text-amber-200' : 'bg-amber-100 text-amber-800') }, 'Open'),
-                                            React.createElement('span', { className: 'font-bold w-28 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, __alloT('stem.solarsystem.l_lifespan_years', 'L: Lifespan (log yr)')),
-                                            React.createElement('input', { 'aria-label': __alloT('stem.solarsystem.l_lifespan_years', 'L: Lifespan (years)'), 'aria-valuetext': Math.round(L).toLocaleString() + t('stem.solarSystem.a11y_years', ' years'), type: 'range', min: lLo, max: lHi, step: (lHi - lLo) / 300, value: lPos, onChange: function(e) { upd('drL', Math.round(Math.pow(10, parseFloat(e.target.value)))); }, className: 'flex-1' }),
-                                            React.createElement('span', { className: 'font-mono w-14 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, L >= 1e6 ? (L / 1e6).toFixed(1) + 'M yr' : L >= 1000 ? (L / 1000).toFixed(1) + 'k yr' : Math.round(L) + ' yr')
+                                          React.createElement('details', { className: 'ss-inspector-drawer mt-1.5 rounded-lg border p-2 ' + (isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-amber-50/60 border-amber-200'), 'data-ss-inspector-drawer': 'observatory-drake' },
+                                            React.createElement('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, 'Open astrobiology factors (fₗ, fᵢ, f_c, L — 4 sliders)'),
+                                            React.createElement('div', { className: 'mt-1.5 space-y-1' },
+                                              [
+                                                { label: __alloT('stem.solarsystem.fl_fraction_with_life', 'fₗ: Fraction with life'), val: fl, key: 'drFl', min: 0, max: 1, step: 0.05, known: false },
+                                                { label: __alloT('stem.solarsystem.fi_intelligent_life', 'fᵢ: Intelligent life'), val: fi, key: 'drFi', min: 0, max: 1, step: 0.01, known: false },
+                                                { label: __alloT('stem.solarsystem.fc_communicating', 'f_c: Communicating'), val: fc, key: 'drFc', min: 0, max: 1, step: 0.05, known: false }
+                                              ].map(function(s) {
+                                                return React.createElement('div', { key: s.key, className: 'flex items-center gap-1.5' },
+                                                  React.createElement('span', { className: 'text-[0.5rem] px-1 py-0.5 rounded font-bold shrink-0 ' + (isDark ? 'bg-amber-900/60 text-amber-200' : 'bg-amber-100 text-amber-800') }, 'Open'),
+                                                  React.createElement('span', { className: 'font-bold w-28 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, s.label),
+                                                  React.createElement('input', { 'aria-label': s.label, type: 'range', min: s.min, max: s.max, step: s.step, value: s.val, onChange: function(e) { upd(s.key, parseFloat(e.target.value)); }, className: 'flex-1' }),
+                                                  React.createElement('span', { className: 'font-mono w-14 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, s.val)
+                                                );
+                                              }),
+                                              React.createElement('div', { className: 'flex items-center gap-1.5' },
+                                                React.createElement('span', { className: 'text-[0.5rem] px-1 py-0.5 rounded font-bold shrink-0 ' + (isDark ? 'bg-amber-900/60 text-amber-200' : 'bg-amber-100 text-amber-800') }, 'Open'),
+                                                React.createElement('span', { className: 'font-bold w-28 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, __alloT('stem.solarsystem.l_lifespan_years', 'L: Lifespan (log yr)')),
+                                                React.createElement('input', { 'aria-label': __alloT('stem.solarsystem.l_lifespan_years', 'L: Lifespan (years)'), 'aria-valuetext': Math.round(L).toLocaleString() + t('stem.solarSystem.a11y_years', ' years'), type: 'range', min: lLo, max: lHi, step: (lHi - lLo) / 300, value: lPos, onChange: function(e) { upd('drL', Math.round(Math.pow(10, parseFloat(e.target.value)))); }, className: 'flex-1' }),
+                                                React.createElement('span', { className: 'font-mono w-14 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, L >= 1e6 ? (L / 1e6).toFixed(1) + 'M yr' : L >= 1000 ? (L / 1000).toFixed(1) + 'k yr' : Math.round(L) + ' yr')
+                                              )
+                                            )
                                           )
                                         ),
                                         (function() {
@@ -46663,10 +46714,13 @@ var i = 0;
                                               return React.createElement('button', { key: tk, type: 'button', 'aria-pressed': coordTarget === tk, onClick: function() { upd('coordTarget', tk); }, className: 'px-1.5 py-0.5 rounded text-[0.5625rem] font-bold ' + (coordTarget === tk ? 'bg-blue-600 text-white' : (isDark ? 'bg-slate-800 text-slate-300' : 'bg-white border border-blue-200 text-blue-900')) }, COORD_TARGETS[tk].name.split(' (')[0]);
                                             })
                                           ),
-                                          React.createElement('div', { className: 'flex items-center gap-2 text-[0.5625rem]' },
-                                            React.createElement('span', { className: 'font-bold w-24' }, 'Your Latitude:'),
-                                            React.createElement('input', { 'aria-label': t('stem.solarSystem.a11y_observer_latitude_degrees', 'Observer latitude (degrees)'), type: 'range', min: -90, max: 90, step: 1, value: coordLat, onChange: function(e) { upd('coordLat', parseInt(e.target.value, 10)); }, className: 'flex-1' }),
-                                            React.createElement('span', { className: 'font-mono font-bold w-12 text-right' }, (coordLat >= 0 ? coordLat + '°N' : Math.abs(coordLat) + '°S'))
+                                          React.createElement('details', { className: 'ss-inspector-drawer rounded-lg border p-2 ' + (isDark ? 'bg-slate-800/70 border-slate-700' : 'bg-white border-blue-200'), 'data-ss-inspector-drawer': 'observatory-coords' },
+                                            React.createElement('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, 'Observer latitude control (' + (coordLat >= 0 ? coordLat + '°N' : Math.abs(coordLat) + '°S') + ')'),
+                                            React.createElement('div', { className: 'flex items-center gap-2 text-[0.5625rem] mt-1.5' },
+                                              React.createElement('span', { className: 'font-bold w-24' }, 'Your Latitude:'),
+                                              React.createElement('input', { 'aria-label': t('stem.solarSystem.a11y_observer_latitude_degrees', 'Observer latitude (degrees)'), type: 'range', min: -90, max: 90, step: 1, value: coordLat, onChange: function(e) { upd('coordLat', parseInt(e.target.value, 10)); }, className: 'flex-1' }),
+                                              React.createElement('span', { className: 'font-mono font-bold w-12 text-right' }, (coordLat >= 0 ? coordLat + '°N' : Math.abs(coordLat) + '°S'))
+                                            )
                                           ),
                                           React.createElement('div', { className: 'grid grid-cols-2 gap-1 text-[0.5625rem]' },
                                             [
@@ -47273,10 +47327,13 @@ var i = 0;
                                             React.createElement('text', { x: 200, y: 18, textAnchor: 'middle', fill: '#fff', fontSize: 11, fontWeight: 'bold' }, sel.name + ' • ' + sel.count + ' confirmed')
                                           )
                                         ),
-                                        React.createElement('div', { className: 'flex items-center gap-2 mb-2' },
-                                          React.createElement('span', { className: 'text-[0.625rem] font-bold w-20 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, 'Orbit Phase'),
-                                          React.createElement('input', { 'aria-label': t('stem.solarSystem.a11y_exoplanet_orbit_phase', 'Exoplanet orbit phase'), type: 'range', min: 0, max: 100, step: 1, value: phasePct, onChange: function(e) { upd('exPhase', parseFloat(e.target.value)); }, className: 'flex-1' }),
-                                          React.createElement('span', { className: 'text-[0.625rem] font-mono w-10 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, Math.round(phasePct) + '%')
+                                        React.createElement('details', { className: 'ss-inspector-drawer mb-2 rounded-lg border p-2 ' + (isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-50 border-slate-200'), 'data-ss-inspector-drawer': 'exoplanet-phase' },
+                                          React.createElement('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, 'Orbit phase scrubber (' + Math.round(phasePct) + '%)'),
+                                          React.createElement('div', { className: 'flex items-center gap-2 mt-1.5' },
+                                            React.createElement('span', { className: 'text-[0.625rem] font-bold w-20 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, 'Orbit Phase'),
+                                            React.createElement('input', { 'aria-label': t('stem.solarSystem.a11y_exoplanet_orbit_phase', 'Exoplanet orbit phase'), type: 'range', min: 0, max: 100, step: 1, value: phasePct, onChange: function(e) { upd('exPhase', parseFloat(e.target.value)); }, className: 'flex-1' }),
+                                            React.createElement('span', { className: 'text-[0.625rem] font-mono w-10 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, Math.round(phasePct) + '%')
+                                          )
                                         ),
                                         React.createElement('div', { className: 'mb-2 grid grid-cols-3 gap-1 text-center text-[0.625rem]' },
                                           [
@@ -48855,10 +48912,13 @@ var i = 0;
                                             React.createElement('text', { x: 200, y: 113, textAnchor: 'middle', fill: '#cbd5e1', fontSize: 8.5 }, 'Visible naked-eye stars: ' + bCur.stars + ' • Faintest star: ' + bCur.nelm)
                                           )
                                         ),
-                                        React.createElement('div', { className: 'flex items-center gap-2 mb-1.5' },
-                                          React.createElement('span', { className: 'text-[0.625rem] font-bold w-16 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, 'Sky Darkness'),
-                                          React.createElement('input', { 'aria-label': t('stem.solarSystem.a11y_bortle_light_pollution_class_1_to_9', 'Bortle light-pollution class (1 to 9)'), type: 'range', min: 1, max: 9, step: 1, value: bortle, onChange: function(e) { upd('bortle', parseInt(e.target.value, 10)); }, className: 'flex-1' }),
-                                          React.createElement('span', { className: 'text-[0.625rem] font-mono w-14 text-right ' + (isDark ? 'text-amber-300' : 'text-green-800') }, 'Bortle ' + bortle)
+                                        React.createElement('details', { className: 'ss-inspector-drawer mb-1.5 rounded-lg border p-2 ' + (isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-50 border-slate-200'), 'data-ss-inspector-drawer': 'observatory-bortle' },
+                                          React.createElement('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, 'Fine-tune Bortle sky darkness (Bortle ' + bortle + ')'),
+                                          React.createElement('div', { className: 'flex items-center gap-2 mt-1.5' },
+                                            React.createElement('span', { className: 'text-[0.625rem] font-bold w-16 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, 'Sky Darkness'),
+                                            React.createElement('input', { 'aria-label': t('stem.solarSystem.a11y_bortle_light_pollution_class_1_to_9', 'Bortle light-pollution class (1 to 9)'), type: 'range', min: 1, max: 9, step: 1, value: bortle, onChange: function(e) { upd('bortle', parseInt(e.target.value, 10)); }, className: 'flex-1' }),
+                                            React.createElement('span', { className: 'text-[0.625rem] font-mono w-14 text-right ' + (isDark ? 'text-amber-300' : 'text-green-800') }, 'Bortle ' + bortle)
+                                          )
                                         ),
                                         React.createElement('div', { className: 'flex flex-wrap gap-1 mb-2' },
                                           [['Dark Park (B1)', 1], ['Rural (B3)', 3], ['Suburbs (B6)', 6], ['City (B9)', 9]].map(function(pr) {
@@ -49017,10 +49077,13 @@ var i = 0;
                                             })
                                           )
                                         ),
-                                        React.createElement('div', { className: 'flex items-center gap-2 mb-2' },
-                                          React.createElement('span', { className: 'text-[0.625rem] font-bold w-16 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, 'Star Mass'),
-                                          React.createElement('input', { 'aria-label': t('stem.solarSystem.a11y_initial_star_mass_in_solar_masses', 'Initial star mass in solar masses'), 'aria-valuetext': massLabel, type: 'range', min: dmLo, max: dmHi, step: (dmHi - dmLo) / 300, value: dmPos, onChange: function(e) { var v = Math.pow(10, parseFloat(e.target.value)); upd('deathMass', v < 1 ? Number(v.toFixed(2)) : v < 10 ? Number(v.toFixed(1)) : Math.round(v)); }, className: 'flex-1' }),
-                                          React.createElement('span', { className: 'text-[0.625rem] font-mono w-14 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, massLabel)
+                                        React.createElement('details', { className: 'ss-inspector-drawer mb-2 rounded-lg border p-2 ' + (isDark ? 'bg-slate-900/70 border-slate-700' : 'bg-slate-50 border-slate-200'), 'data-ss-inspector-drawer': 'observatory-stellar-mass' },
+                                          React.createElement('summary', { style: { minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 700, fontSize: '0.75rem' } }, 'Fine-tune initial star mass (' + massLabel + ')'),
+                                          React.createElement('div', { className: 'flex items-center gap-2 mt-1.5' },
+                                            React.createElement('span', { className: 'text-[0.625rem] font-bold w-16 ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, 'Star Mass'),
+                                            React.createElement('input', { 'aria-label': t('stem.solarSystem.a11y_initial_star_mass_in_solar_masses', 'Initial star mass in solar masses'), 'aria-valuetext': massLabel, type: 'range', min: dmLo, max: dmHi, step: (dmHi - dmLo) / 300, value: dmPos, onChange: function(e) { var v = Math.pow(10, parseFloat(e.target.value)); upd('deathMass', v < 1 ? Number(v.toFixed(2)) : v < 10 ? Number(v.toFixed(1)) : Math.round(v)); }, className: 'flex-1' }),
+                                            React.createElement('span', { className: 'text-[0.625rem] font-mono w-14 text-right ' + (isDark ? 'text-slate-300' : 'text-slate-700') }, massLabel)
+                                          )
                                         ),
                                         React.createElement('div', { className: 'mb-2 grid grid-cols-3 gap-1 text-center text-[0.5625rem]' },
                                           [

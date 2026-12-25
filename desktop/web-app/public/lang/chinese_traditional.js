@@ -4321,7 +4321,7 @@
       "ni_proud_but_uncomfortable_s4_prompt": "試著說這句話：「我為自己完成了 X 感到驕傲。」留意內心的抗拒。",
       "ni_proud_but_uncomfortable_s5_prompt": "如果花 5 分鐘完完整整接納這份自豪，你會失去什麼嗎？",
       "ni_proud_but_uncomfortable_trigger": "當你達成一項成就，卻對為此感到驕傲覺得怪怪的時候",
-      "ni_shame_spiral_check_closingInsight": "布芮尼・布朗（Brene Brown）指出：羞愧在充滿同理心的傾聽者面前無法存活。說出它，就是走出漩渦的開始。",
+      "ni_shame_spiral_check_closingInsight": "布芮尼·布朗（Brene Brown）指出：羞愧在充滿同理心的傾聽者面前無法存活。說出它，就是走出漩渦的開始。",
       "ni_shame_spiral_check_followUp": "告訴一位你信任的人你正陷在羞愧裡。不要孤立自己，對自己說一句自我關懷的話。",
       "ni_shame_spiral_check_s0_prompt": "停下來。把手放在心口。深呼吸。",
       "ni_shame_spiral_check_s1_opt0": "具體做過的事（內疚）",
@@ -7610,7 +7610,9 @@
       "move_right": "向右移動"
     },
     "home": "首頁",
-    "more": "更多"
+    "more": "更多",
+    "focus_mode": "專注模式",
+    "focus": "專注"
   },
   "header": {
     "accessible": "無障礙",
@@ -7897,7 +7899,23 @@
     "voice_fast_model_preparing": "快速本機語音正在準備中，只需稍候片刻。",
     "voice_fast_model_saved": "快速本機語音已儲存在本裝置上。開始朗讀時將自動啟動。",
     "voice_fast_model_missing": "快速本機語音（各約 2.3–6.5 MB）在本機執行，可為其他語言保留 Gemini 額度。",
-    "voice_fast_model_get": "準備快速語音"
+    "voice_fast_model_get": "準備快速語音",
+    "quick_jump": "快速跳轉",
+    "audio_cache_cleared": "已清除暫存音訊播放快取。已儲存的課程片段與已下載的語音均已保留。",
+    "audio_cache_already_clear": "目前沒有作用中的暫存音訊播放快取。",
+    "audio_cache_ready": "就緒",
+    "audio_cache_saved": "已儲存在裝置上",
+    "audio_cache_not_downloaded": "尚未下載",
+    "audio_cache_title": "離線語音與已儲存音訊",
+    "audio_cache_lesson_clips": "已儲存的課程片段",
+    "audio_cache_none": "目前沒有",
+    "audio_cache_fast_voice": "快速語音",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper 語音",
+    "audio_cache_saved_short": "已儲存",
+    "audio_cache_whisper": "Whisper 輸入",
+    "audio_cache_storage": "瀏覽器儲存空間",
+    "audio_cache_clear_buffer": "清除暫存播放快取"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "你好！我是 AlloBot。你學習時，我會分享一些小提示。",
@@ -12784,7 +12802,8 @@
     "remediation_recent_cleared": "已清除最近結果。稽核快取、批次與頁面進度以及匯出的檔案各自獨立。",
     "remediation_recent_clear_failed": "無法移除部分最近結果。請檢查儲存空間存取權限並再試一次。",
     "remediation_recent_deleted": "已從「最近工作」中移除此結果。",
-    "remediation_no_recovery_download": "「僅限此分頁」已開啟，未下載復原檔案。請保持此分頁開啟以重試。"
+    "remediation_no_recovery_download": "「僅限此分頁」已開啟，未下載復原檔案。請保持此分頁開啟以重試。",
+    "pop_up_blocked_downloaded": "彈出視窗被封鎖 — 已下載 batch-remediation-dashboard.html，方便開啟並列印。"
   },
   "wizard": {
     "title": "快速開始",
@@ -14874,7 +14893,12 @@
     "zoom_in": "放大",
     "zoom_out": "縮小",
     "blank_empty_hint": "請先在上方新增主題標題，再選擇「新增區塊」來建構您的視覺組織圖。",
-    "placeholder_main_title": "主題或組織圖標題..."
+    "placeholder_main_title": "主題或組織圖標題...",
+    "add_step": "新增步驟",
+    "flow_empty_hint": "從新增第一個步驟開始建立你的流程圖。",
+    "remove_step": "移除步驟",
+    "remove_detail": "移除細節",
+    "add_detail": "新增細節"
   },
   "glossary": {
     "title": "詞彙表",
@@ -17541,7 +17565,8 @@
       "remove_text_tooltip": "從此圖片移除文字 / 標簽",
       "refine_placeholder": "例如：讓它更可愛",
       "remove_image_aria": "移除圖片：",
-      "upload_image_title": "從裝置上傳圖片"
+      "upload_image_title": "從裝置上傳圖片",
+      "read_error": "無法讀取圖片檔案。"
     },
     "progression_label_default": "順序排列",
     "order_by": "排序方式：",
@@ -21459,7 +21484,8 @@
     "resource_default": "資源",
     "assign_student_group_aria": "指派分組對象：",
     "student_offline": "已離線：",
-    "student_online": "已連線："
+    "student_online": "已連線：",
+    "group_fallback": "小組"
   },
   "roster": {
     "title": "班級花名冊密鑰",
@@ -23382,7 +23408,8 @@
     "offline_note_placeholder": "寫下你的重點心得，並引用一個 [¶1] 的細節...",
     "source_passage_aria": "課程原文段落",
     "teachback_panel_aria": "費曼回授精熟度檢核",
-    "teachback_placeholder": "用我自己的話來說，它的運作方式是因為..."
+    "teachback_placeholder": "用我自己的話來說，它的運作方式是因為...",
+    "teachback_input_label": "用你自己的話解釋主要概念"
   },
   "learning_hub": {
     "title": "學習工具",
@@ -33151,7 +33178,35 @@
     "take_home_player_word_families_di_rime_cue": "關注結尾部分 -{rime}——同族詞有相同的結尾音。",
     "take_home_player_word_families_di_sound_cue": "選擇前先聽每個單字的結尾音。",
     "take_home_player_word_scramble_slow": "慢速聽",
-    "take_home_player_word_scramble_di_retry": "綠色方框位置正確。慢慢讀出單字，放好剩下的字母。"
+    "take_home_player_word_scramble_di_retry": "綠色方框位置正確。慢慢讀出單字，放好剩下的字母。",
+    "live_pace_region_aria": "即時課堂題目節奏控制",
+    "live_pace_on": "教師帶節奏：開啟",
+    "live_pace_start": "帶領全班同步",
+    "live_pace_hint": "讓所有已連線的學生停留在同一道單字語音題目上。",
+    "live_pace_prev_aria": "上一道同步題目",
+    "live_pace_select_aria": "將全班跳轉至指定單字題目",
+    "live_pace_next_aria": "下一道同步題目",
+    "live_pace_answered": "人已作答",
+    "live_pace_synced": "已與全班同步",
+    "live_pace_release": "切換為自主節奏",
+    "live_pace_released": "已將全班切換為自主練習節奏。",
+    "live_pace_announced": "全班已切換至第 {n} / {total} 題",
+    "live_pace_reveal": "一起揭曉",
+    "live_pace_revealed": "已向全班揭曉",
+    "live_pace_revealed_short": "已揭曉",
+    "live_pace_revealed_announced": "已向全班揭曉答案：{word}",
+    "live_pace_hidden_announced": "已在學生螢幕上隱藏答案。",
+    "present_pace_on": "班級同步：開啟",
+    "present_pace_start": "配合黑板帶領全班",
+    "student_paced_waiting": "做得很好！請等老師顯示下一題…",
+    "student_paced_following": "正在跟隨老師 · 第 {n} / {total} 題",
+    "student_paced_following_short": "正在跟隨老師",
+    "student_paced_moved": "老師已切換至 {activity} 的第 {n} / {total} 題",
+    "student_paced_moved_short": "老師已切換至下一題",
+    "student_paced_check_together": "一起核對",
+    "student_paced_check_together_aria": "與老師一起核對答案",
+    "student_paced_revealed_sr": "老師揭曉了答案：{word}",
+    "student_paced_revealed_sr_short": "老師已揭曉答案，供大家一起核對。"
   },
   "escape_room": {
     "save_config": "儲存配置",
@@ -34930,7 +34985,7 @@
       "title": "AlphaFold 瀏覽器"
     },
     "astronomy": {
-      "night_sky_astronomy": "Night Sky & Astronomy"
+      "night_sky_astronomy": "夜空與天文學"
     },
     "autorepair": {
       "auto_repair_shop": "Auto Repair Shop"
@@ -34939,7 +34994,7 @@
       "bridge_engineering_lab": "Bridge Engineering Lab"
     },
     "cephalopodlab": {
-      "cephalopod_lab": "Cephalopod Lab"
+      "cephalopod_lab": "頭足類動物實驗室"
     },
     "companionplanting": {
       "companion_planting_lab_2": "Companion Planting Lab"
@@ -34963,22 +35018,22 @@
       "kitchen_lab": "Kitchen Lab"
     },
     "microbiology": {
-      "microbiology_lab": "Microbiology Lab"
+      "microbiology_lab": "微生物學實驗室"
     },
     "platetectonics": {
-      "plate_tectonics": "Plate Tectonics"
+      "plate_tectonics": "板塊構造"
     },
     "playlab": {
       "play_catalog": "Play Catalog"
     },
     "raptorhunt": {
-      "raptor_hunt_predator_physics_biology": "Raptor Hunt: Predator Physics + Biology"
+      "raptor_hunt_predator_physics_biology": "猛禽狩獵：掠食者物理與生物學"
     },
     "renewables": {
       "energy_mastery": "Energy Mastery"
     },
     "roadready": {
-      "permit_mastery": "Permit Mastery"
+      "permit_mastery": "學習駕照精通"
     },
     "schoolbehaviortoolkit": {
       "school_behavior_toolkit": "School Behavior Toolkit"
@@ -35005,7 +35060,7 @@
       "title": "Science of Parenting Lab"
     },
     "treelab": {
-      "title": "Tree Life Lab"
+      "title": "樹木生命實驗室"
     },
     "gisstudio": {
       "title": "GIS Studio"
@@ -35029,6 +35084,9 @@
       "hint": "收聽：在工具中點擊或輕按文字即可聆聽。Alt+R 可讀取所選內容或聚焦項目。再次按下 Alt+R 或 Esc 可停止。",
       "no_voice": "此裝置沒有此語言的語音",
       "sr_note": "使用螢幕助讀程式？請保持「收聽」關閉。"
+    },
+    "timeline": {
+      "blurb": "貼上一段閱讀材料——歷史講義、人物傳記、科學發現的故事——AI 會找出其中有日期的事件，並排成一條可捲動、可逐步瀏覽的互動時間軸。很適合把密集的文字變成清楚的順序。"
     }
   },
   "behavior_lens": {
@@ -45430,7 +45488,7 @@
     "warnings_delivery_and_updates_1tlwvof": "警告、交付與更新",
     "weight_in_final_evaluation_1uba7pk": "在最終評鑑中的權重： ",
     "weight_in_final_evaluation_c37rky": "在最終評鑑中的權重",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "本學年我引以為傲的成果…我希望與評等一併呈現的背景說明…",
     "what_the_documentation_shows_5puljg": "文件紀錄所呈現的情況",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "哪些做法有效？有何佐證支持？您會作何調整？",
@@ -46931,7 +46989,27 @@
     "clear_student_signal": "清除 {name} 發出的訊號",
     "session_count": "課堂學生人數：{count}",
     "synced_seconds": "上次同步：{count} 秒前",
-    "synced_minutes": "上次同步：{count} 分鐘前"
+    "synced_minutes": "上次同步：{count} 分鐘前",
+    "code_copied": "已複製課堂代碼：",
+    "copy_code_aria": "複製課堂代碼",
+    "copy_code_title": "在不關閉即時儀表板的情況下複製課堂代碼",
+    "connection_qr": "連線與 QR",
+    "resume_screens_title": "恢復學生螢幕",
+    "eyes_up_title": "暫停學生螢幕並顯示「請看前面」提示",
+    "unlock_room_title": "允許新學生加入",
+    "lock_room_title": "鎖定教室以防止新學生加入",
+    "room_locked": "已鎖定",
+    "lock_room": "鎖定教室",
+    "hand_chime_on_title": "學生舉手時播放輕柔提示音",
+    "hand_chime_off_title": "開啟學生舉手時的輕柔提示音",
+    "hand_chime": "舉手提示音",
+    "forget_student_title": "從名單中遺忘已離線的學生",
+    "remove_student_title": "將學生移出這次即時課堂",
+    "forget_student": "遺忘",
+    "remove_student": "移除",
+    "ws_paced_active": "單字語音教師帶節奏",
+    "item_label": "題目",
+    "open_word_sounds": "開啟單字語音"
   },
   "live_lesson": {
     "activity_pulse": "活動動態",
@@ -47084,7 +47162,16 @@
       "send_needs_time": "傳送給需要時間的學生（{count}）",
       "groups_active_summary": "{count} 個分組進行中",
       "saved_presets_count": "{count} 個已儲存預設組合"
-    }
+    },
+    "debrief_saved_html": "已儲存兼顧隱私的課堂回顧 HTML。",
+    "debrief_save_failed": "無法儲存課堂回顧 HTML。",
+    "debrief_copied": "已複製兼顧隱私的課堂回顧摘要。",
+    "debrief_copy_failed": "無法複製課堂回顧摘要。",
+    "spoken_walkthrough": "語音導覽預覽（私人）",
+    "save_debrief_html_aria": "儲存兼顧隱私的課堂回顧 HTML",
+    "save_debrief_html": "📄 儲存回顧 HTML",
+    "copy_debrief_aria": "複製兼顧隱私的課堂回顧摘要",
+    "copy_debrief": "📋 複製回顧"
   },
   "live_signals": {
     "button": "✋ 發送訊號",
@@ -47227,7 +47314,9 @@
     "results": "結果",
     "run": "執行平台檢查",
     "storage_probe": "測試裝置儲存空間",
-    "storage_probe_hint": "「測試裝置儲存空間」僅檢查此瀏覽器能否保存資料。若要檢視、還原或清除已儲存的資源包，請使用上方的「本機儲存空間與下載」。"
+    "storage_probe_hint": "「測試裝置儲存空間」僅檢查此瀏覽器能否保存資料。若要檢視、還原或清除已儲存的資源包，請使用上方的「本機儲存空間與下載」。",
+    "copied": "已複製",
+    "copy_failed": "複製失敗"
   },
   "ptour": {
     "altformats_text": "同一份無障礙內容，提供點字就緒文字、電子書閱讀器適用的 ePub、純文字與 Markdown。\n**為什麼重要：** 無障礙並非單一格式——低視力學生可能需要 ePub 可自動重排的文字，而學區的點字轉譯人員則需要點字就緒檔案作為起點。導覽到此結束——隨時可透過 ? 按鈕取得每個按鈕的說明。",
@@ -48660,7 +48749,11 @@
     "admin_autofill": "管理員權杖（複製指令碼時自動填入，也可貼上現有權杖）",
     "update_setup_notice": "請更新至 v{version}，以簡化管理員設定並修正安全性及隱私權問題。現有權杖、Drive 檔案與課堂資料都會保留。請沿用原來的部署 URL。",
     "live_retry": "無法載入即時收件匣。正在自動重試。",
-    "pack_shared": "老師分享了 {count} 項資源 — 到你的學習包中探索看看吧。"
+    "pack_shared": "老師分享了 {count} 項資源 — 到你的學習包中探索看看吧。",
+    "forget_student_title": "從名單中遺忘",
+    "remove_student_title": "從即時課堂中移除",
+    "forget_student": "遺忘",
+    "remove_student": "移除"
   },
   "standards_finder": {
     "ambiguous_framework": "有多項精確相符。請選擇目標架構。",

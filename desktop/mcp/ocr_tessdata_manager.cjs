@@ -162,7 +162,14 @@ function inspectCandidateFile(dirPath, code) {
     if (st.size <= 0 || st.size > MAX_PACK_BYTES) continue;
     let buf;
     try {
-      buf = fs.readFileSync(full);
+      const fd = fs.openSync(full, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+      try {
+        const fst = fs.fstatSync(fd);
+        if (!fst.isFile() || fst.size <= 0 || fst.size > MAX_PACK_BYTES) continue;
+        buf = fs.readFileSync(fd);
+      } finally {
+        fs.closeSync(fd);
+      }
     } catch (_err) {
       continue;
     }
@@ -282,18 +289,32 @@ function assertAllowedDownloadUrl(rawUrl) {
 function writeFileAtomically(cacheDir, fileName, buf) {
   fs.mkdirSync(cacheDir, { recursive: true });
   const finalPath = path.join(cacheDir, fileName);
-  const tmpName = `${fileName}.${process.pid}.${Date.now()}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-  const tmpPath = path.join(cacheDir, tmpName);
   try {
-    const fd = fs.openSync(tmpPath, 'wx', 0o644);
-    try {
-      fs.writeFileSync(fd, buf);
-    } finally {
-      fs.closeSync(fd);
+    const existing = fs.lstatSync(finalPath);
+    if (existing.isSymbolicLink() || existing.isDirectory()) {
+      const err = new Error('Refusing to overwrite symlink or directory: ' + finalPath);
+      err.code = 'UNSAFE_CACHE_TARGET';
+      throw err;
     }
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') throw err;
+  }
+  const tmpName = `${fileName}.${process.pid}.${Date.now()}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+  const tmpPath = path.join(cacheDir, tmpName);
+  let fd;
+  try {
+    fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    let written = 0;
+    while (written < buf.length) {
+      written += fs.writeSync(fd, buf, written, buf.length - written);
+    }
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = null;
     fs.renameSync(tmpPath, finalPath);
     return finalPath;
   } catch (err) {
+    if (fd !== null && fd !== undefined) { try { fs.closeSync(fd); } catch (_e) {} }
     try { fs.unlinkSync(tmpPath); } catch (_e) {}
     throw err;
   }
@@ -406,15 +427,44 @@ async function resolveOcrTessdataPack(langInput, options = {}) {
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  if (typeof timer.unref === 'function') timer.unref();
   let response;
   try {
-    response = await fetchImpl(targetUrl, {
-      method: 'GET',
-      redirect: 'follow',
-      signal: controller.signal,
-    });
-    if (response && response.url) {
-      assertAllowedDownloadUrl(response.url);
+    let currentUrl = targetUrl;
+    const MAX_REDIRECTS = 5;
+    for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+      assertAllowedDownloadUrl(currentUrl);
+      response = await fetchImpl(currentUrl, {
+        method: 'GET',
+        redirect: 'manual',
+        credentials: 'omit',
+        signal: controller.signal,
+      });
+      if (response && response.url) {
+        assertAllowedDownloadUrl(response.url);
+      }
+      if (response && [301, 302, 303, 307, 308].includes(response.status)) {
+        const loc = response.headers && typeof response.headers.get === 'function'
+          ? response.headers.get('location')
+          : (response.headers && (response.headers.location || response.headers.Location));
+        if (!loc) break;
+        if (hop >= MAX_REDIRECTS) {
+          const err = new Error('TOO_MANY_REDIRECTS');
+          err.code = 'TOO_MANY_REDIRECTS';
+          throw err;
+        }
+        let nextUrl;
+        try {
+          nextUrl = new URL(String(loc), currentUrl).toString();
+        } catch (_e) {
+          const err = new Error('DISALLOWED_DOWNLOAD_URL');
+          err.code = 'DISALLOWED_DOWNLOAD_URL';
+          throw err;
+        }
+        currentUrl = assertAllowedDownloadUrl(nextUrl);
+        continue;
+      }
+      break;
     }
     if (!response || !response.ok) {
       return {

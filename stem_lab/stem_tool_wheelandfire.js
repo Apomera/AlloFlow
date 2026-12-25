@@ -39,7 +39,10 @@
     var style = document.createElement('style');
     style.id = 'allo-wheel-fire-css';
     style.textContent = [
-      '.wheel-fire-shell{container-type:inline-size}',
+      '.wheel-fire-shell{container-type:inline-size;--wf-surface:var(--allo-stem-surface,#fffbeb);--wf-panel:var(--allo-stem-panel,#ffffff);--wf-card:var(--allo-stem-card,#ffffff);--wf-border:var(--allo-stem-border,#d97706);--wf-ink:var(--allo-stem-ink,#1c1917);--wf-muted:var(--allo-stem-muted,#57534e);color:var(--wf-ink)}',
+      '.wf-fs-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid var(--wf-border);background:var(--wf-panel);color:var(--wf-ink);transition:background-color .15s,border-color .15s}',
+      '.wf-wall-visualizer-card{border-radius:14px;padding:12px;border:1px solid var(--wf-border);background:var(--wf-card);color:var(--wf-ink)}',
+      '.wf-wall-canvas-wrap{position:relative;width:100%;height:220px;border-radius:10px;overflow:hidden;border:1px solid var(--wf-border);background:var(--allo-stem-canvas,#0f172a)}',
       '.wheel-fire-shell button,.wheel-fire-shell input,.wheel-fire-shell select,.wheel-fire-shell textarea,.wheel-fire-shell summary{touch-action:manipulation}',
       '.wheel-fire-shell button:focus-visible,.wheel-fire-shell input:focus-visible,.wheel-fire-shell select:focus-visible,.wheel-fire-shell textarea:focus-visible,.wheel-fire-shell svg:focus-visible,.wheel-fire-shell summary:focus-visible{outline:3px solid #0f766e;outline-offset:3px}',
       '.wheel-fire-main{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(min(100%,280px),.8fr);gap:14px}',
@@ -98,9 +101,9 @@
       '.wf-panel-help>summary+*{margin-top:6px}.wf-panel-help>summary h2{display:inline;font-size:14px}.wf-panel-help>summary span{margin-left:10px}.wf-section-readout{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;width:100%;justify-content:center;font-weight:650}.wf-section-readout input{flex:1 1 150px;min-width:0;height:38px;accent-color:#51f3ff}.wheel-fire-shell .wf-nav-bar button{flex:1 1 auto;min-height:44px}.wf-depth button{min-height:44px}',
       '@container(max-width:760px){.wf-hero-deck.wf-compact{padding:9px 12px 3px}.wf-compact .wf-mini-profile{gap:6px}.wf-title h1{font-size:18px}.wf-title svg{max-width:35px;height:auto}.wf-title .wf-hero-badge{font-size:12px}.wf-title>div:first-child{flex:1 1 112px}.wf-title>div:first-child svg{width:28px}.wf-title .wf-mini-profile svg{width:31px}.wheel-fire-shell .wf-nav-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px}.wheel-fire-shell .wf-nav-bar button{padding:5px 3px;overflow-wrap:anywhere;line-height:1.3}.wheel-fire-shell .wf-depth{padding:4px}.wf-depth h2{flex:1}.wf-depth button{padding:6px 8px}.wheel-fire-shell .wf-depth p{flex:1 0 100%;min-width:0;line-height:1.4}.wheel-fire-shell .wf-depth{gap:5px}.wf-stage-card.wf-model{padding:2px}.wf-compact .wf-presets{margin-top:6px}}',
       '.wf-stage-card{border-radius:16px;padding:8px;background:linear-gradient(180deg,rgba(41,37,36,.06),rgba(120,53,15,.04));border:1px solid rgba(180,83,9,.22);box-shadow:0 10px 26px rgba(42,22,15,.08)}',
-      '.wheel-fire-shell[data-wf-theme="dark"],.dark .wheel-fire-shell{background:linear-gradient(135deg,#141110 0%,#1c1614 55%,#181412 100%)!important;color:#f5f5f4!important;border:1px solid #44403c}',
-      '.wheel-fire-shell[data-wf-theme="dark"] .wf-hero-deck,.dark .wheel-fire-shell .wf-hero-deck{background:linear-gradient(135deg,#1c100b 0%,#36190f 55%,#4c2314 100%)!important;border-color:rgba(251,191,36,.42)!important}',
-      '.wheel-fire-shell[data-wf-theme="dark"] .bg-white,.dark .wheel-fire-shell .bg-white{background-color:#1c1917!important;color:#f5f5f4!important;border-color:#44403c!important}',
+      '.wheel-fire-shell[data-wf-theme="dark"],[data-stem-theme="dark"] .wheel-fire-shell,.theme-dark .wheel-fire-shell,.dark .wheel-fire-shell{--wf-surface:var(--allo-stem-surface,#0f172a);--wf-panel:var(--allo-stem-panel,#1e293b);--wf-card:var(--allo-stem-card,#1c1917);--wf-border:var(--allo-stem-border,#44403c);--wf-ink:var(--allo-stem-ink,#f5f5f4);--wf-muted:var(--allo-stem-muted,#d6d3d1);background:linear-gradient(135deg,var(--allo-stem-surface,#141110) 0%,#1c1614 55%,#181412 100%)!important;color:var(--allo-stem-ink,#f5f5f4)!important;border:1px solid var(--allo-stem-border,#44403c);color-scheme:dark}',
+      '.wheel-fire-shell[data-wf-theme="dark"] .wf-hero-deck,[data-stem-theme="dark"] .wheel-fire-shell .wf-hero-deck,.theme-dark .wheel-fire-shell .wf-hero-deck,.dark .wheel-fire-shell .wf-hero-deck{background:linear-gradient(135deg,#1c100b 0%,#36190f 55%,#4c2314 100%)!important;border-color:rgba(251,191,36,.42)!important}',
+      '.wheel-fire-shell[data-wf-theme="dark"] .bg-white,[data-stem-theme="dark"] .wheel-fire-shell .bg-white,.theme-dark .wheel-fire-shell .bg-white,.dark .wheel-fire-shell .bg-white{background-color:var(--allo-stem-card,#1c1917)!important;color:var(--allo-stem-ink,#f5f5f4)!important;border-color:var(--allo-stem-border,#44403c)!important}',
       '.wheel-fire-shell[data-wf-theme="dark"] .bg-slate-50,.dark .wheel-fire-shell .bg-slate-50,.wheel-fire-shell[data-wf-theme="dark"] .bg-slate-100,.dark .wheel-fire-shell .bg-slate-100,.wheel-fire-shell[data-wf-theme="dark"] .bg-stone-50,.dark .wheel-fire-shell .bg-stone-50,.wheel-fire-shell[data-wf-theme="dark"] .bg-stone-100,.dark .wheel-fire-shell .bg-stone-100{background-color:#292524!important;color:#e7e5e4!important;border-color:#44403c!important}',
       '.wheel-fire-shell[data-wf-theme="dark"] .bg-amber-50,.dark .wheel-fire-shell .bg-amber-50,.wheel-fire-shell[data-wf-theme="dark"] .bg-amber-100,.dark .wheel-fire-shell .bg-amber-100,.wheel-fire-shell[data-wf-theme="dark"] .bg-orange-50,.dark .wheel-fire-shell .bg-orange-50,.wheel-fire-shell[data-wf-theme="dark"] .bg-orange-100,.dark .wheel-fire-shell .bg-orange-100,.wheel-fire-shell[data-wf-theme="dark"] .bg-yellow-50,.dark .wheel-fire-shell .bg-yellow-50{background-color:#2c1d12!important;color:#fef3c7!important;border-color:#92400e!important}',
       '.wheel-fire-shell[data-wf-theme="dark"] .bg-green-50,.dark .wheel-fire-shell .bg-green-50,.wheel-fire-shell[data-wf-theme="dark"] .bg-lime-50,.dark .wheel-fire-shell .bg-lime-50{background-color:#0f291e!important;color:#d1fae5!important;border-color:#166534!important}',
@@ -3532,8 +3535,324 @@
     evaluateVesselUse: evaluateVesselUse,
     compareCycleProtocols: compareCycleProtocols,
     compareCycleSensitivity: compareCycleSensitivity,
-    profileGeometry: profileGeometry
+    profileGeometry: profileGeometry,
+    computeClayWallStability: computeClayWallStability
   };
+  window.__alloWheelAndFirePure = {
+    computeClayWallStability: computeClayWallStability,
+    WheelWallCrossSectionCanvas: WheelWallCrossSectionCanvas,
+    CLAY_BODIES: CLAY_BODIES
+  };
+  }
+
+  // ── Pure Clay Wall Cross-Section & Slump Profile Physics Model ──
+  function computeClayWallStability(input) {
+    var src = (input && typeof input === 'object') ? input : {};
+    var wallThicknessCm = clamp(finite(src.wallThicknessCm, 0.9), 0.15, 4.0);
+    var heightCm = clamp(finite(src.heightCm, 14), 2.0, 48.0);
+    var rawMoisture = finite(src.moisture, 0.72);
+    var moisture = clamp(rawMoisture > 1 ? rawMoisture / 100 : rawMoisture, 0.05, 1.0);
+    var plasticity = clamp(finite(src.plasticity, 0.72), 0.15, 1.0);
+    var rpm = clamp(finite(src.rpm, 58), 0, 180);
+    var radiusCm = clamp(finite(src.radiusCm, 5.5), 1.5, 24.0);
+
+    var slendernessRatio = heightCm / Math.max(0.15, wallThicknessCm);
+    // Thin tall walls under self-weight lose Euler buckling margin; lower plasticity & excess water worsen it.
+    var softnessPenalty = 1 + Math.max(0, moisture - 0.64) * 2.1;
+    var plasticityResist = 0.72 + plasticity * 0.52;
+    var bucklingRaw = Math.pow(Math.max(0, slendernessRatio - 6) / 14, 1.48) * 44 * softnessPenalty / plasticityResist;
+    var bucklingRisk = clamp(Math.round(bucklingRaw), 0, 100);
+
+    // Slump risk increases strongly when clay is over-wet (>72% moisture) or tall/thin; very dry clay risks cracking.
+    var wetExcess = Math.max(0, moisture - 0.56);
+    var dryCrack = moisture < 0.34 ? (0.34 - moisture) * 95 : 0;
+    var slumpRaw = (wetExcess * wetExcess * 320 * (heightCm / 13) * (0.95 / Math.max(0.28, wallThicknessCm)) / plasticityResist) + dryCrack;
+    var slumpRisk = clamp(Math.round(slumpRaw), 0, 100);
+
+    // Centrifugal hoop stress scales with omega^2 * r, aggravated by thin walls and low plasticity.
+    var centrifugalStress = Math.pow(rpm / 60, 2) * (radiusCm / 5.5) * (0.85 / Math.max(0.25, wallThicknessCm));
+    var centrifugalRisk = clamp(Math.round(centrifugalStress * 26 * (1.28 - plasticity * 0.42) * (0.8 + moisture * 0.5)), 0, 100);
+
+    var overallRisk = clamp(Math.round(bucklingRisk * 0.44 + slumpRisk * 0.36 + centrifugalRisk * 0.28), 0, 100);
+    var stabilityScore = clamp(100 - overallRisk, 0, 100);
+    var riskBand = overallRisk >= 65 ? 'high-risk' : (overallRisk >= 35 ? 'watch' : 'stable');
+    var dominantFactor = 'balanced';
+    var maxFactor = Math.max(bucklingRisk, slumpRisk, centrifugalRisk);
+    if (maxFactor >= 25) {
+      if (bucklingRisk === maxFactor) dominantFactor = 'buckling';
+      else if (slumpRisk === maxFactor) dominantFactor = 'slump';
+      else dominantFactor = 'centrifugal';
+    }
+
+    var slices = 19;
+    var profilePoints = [];
+    var radiiArr = Array.isArray(src.radii) && src.radii.length >= 2 ? src.radii : null;
+    var thickArr = Array.isArray(src.thickness) && src.thickness.length >= 2 ? src.thickness : null;
+    for (var i = 0; i < slices; i++) {
+      var yNorm = i / (slices - 1);
+      var baseR = radiusCm * (0.72 + 0.28 * Math.sin(yNorm * Math.PI * 0.85 + 0.25));
+      var localWall = wallThicknessCm * (1.16 - 0.28 * yNorm);
+      if (radiiArr) {
+        var rIdx = Math.min(radiiArr.length - 1, Math.round(yNorm * (radiiArr.length - 1)));
+        baseR = clamp(finite(radiiArr[rIdx], baseR), 1.0, 24.0);
+      }
+      if (thickArr) {
+        var tIdx = Math.min(thickArr.length - 1, Math.round(yNorm * (thickArr.length - 1)));
+        localWall = clamp(finite(thickArr[tIdx], localWall), 0.15, 4.0);
+      }
+      // Lower-mid belly sag (slump) + upper-wall lateral wave (buckling/centrifugal flare)
+      var slumpBulgeCm = (slumpRisk / 100) * 1.35 * Math.sin(yNorm * Math.PI) * (1.15 - 0.45 * yNorm);
+      var buckleShiftCm = (bucklingRisk / 100) * 0.95 * Math.sin(yNorm * Math.PI * 1.5) * yNorm;
+      var flareCm = (centrifugalRisk / 100) * 1.15 * Math.pow(yNorm, 1.5);
+      var actualOuterCm = Math.max(1.0, baseR + slumpBulgeCm + buckleShiftCm + flareCm);
+      var actualInnerCm = Math.max(0.25, actualOuterCm - localWall);
+      var stress = clamp((slumpRisk * Math.sin(yNorm * Math.PI) + bucklingRisk * yNorm + centrifugalRisk * yNorm * yNorm) / 145, 0, 1);
+      profilePoints.push({
+        yNorm: Number(yNorm.toFixed(4)),
+        idealOuterCm: Number(baseR.toFixed(3)),
+        idealInnerCm: Number(Math.max(0.25, baseR - localWall).toFixed(3)),
+        actualOuterCm: Number(actualOuterCm.toFixed(3)),
+        actualInnerCm: Number(actualInnerCm.toFixed(3)),
+        wallCm: Number(localWall.toFixed(3)),
+        slumpBulgeCm: Number(slumpBulgeCm.toFixed(3)),
+        buckleShiftCm: Number(buckleShiftCm.toFixed(3)),
+        stress: Number(stress.toFixed(3))
+      });
+    }
+
+    var summary = riskBand === 'stable'
+      ? 'Stable wall profile (' + stabilityScore + '% stability) — wall thickness and clay stiffness support this height.'
+      : (riskBand === 'watch'
+        ? 'Watch zone (' + stabilityScore + '% stability) — elevated ' + dominantFactor + ' load; steady speed or thicker lower wall helps.'
+        : 'High collapse risk (' + stabilityScore + '% stability) — ' + dominantFactor + ' stress exceeds clay yield margin.');
+
+    return {
+      wallThicknessCm: Number(wallThicknessCm.toFixed(2)),
+      heightCm: Number(heightCm.toFixed(2)),
+      moisture: Number(moisture.toFixed(3)),
+      plasticity: Number(plasticity.toFixed(2)),
+      rpm: Math.round(rpm),
+      radiusCm: Number(radiusCm.toFixed(2)),
+      slendernessRatio: Number(slendernessRatio.toFixed(2)),
+      bucklingRisk: bucklingRisk,
+      slumpRisk: slumpRisk,
+      centrifugalRisk: centrifugalRisk,
+      overallRisk: overallRisk,
+      stabilityScore: stabilityScore,
+      riskBand: riskBand,
+      dominantFactor: dominantFactor,
+      profilePoints: profilePoints,
+      summary: summary
+    };
+  }
+
+  // ── HiDPI Canvas2D + ResizeObserver Clay Wall Cross-Section & Slump Profile Visualizer ──
+  function WheelWallCrossSectionCanvas(props) {
+    var R = props.React;
+    var h = R.createElement;
+    var canvasRef = R.useRef(null);
+    var wrapRef = R.useRef(null);
+    var model = computeClayWallStability({
+      wallThicknessCm: props.wallThicknessCm,
+      heightCm: props.heightCm,
+      moisture: props.moisture,
+      plasticity: props.plasticity,
+      rpm: props.rpm,
+      radiusCm: props.radiusCm,
+      radii: props.radii,
+      thickness: props.thickness
+    });
+    var theme = props.theme || 'light';
+    var clayColor = props.clayColor || '#9b765c';
+
+    R.useEffect(function () {
+      var canvas = canvasRef.current;
+      var wrap = wrapRef.current || canvas;
+      if (!canvas) return undefined;
+      var c2 = canvas.getContext ? canvas.getContext('2d') : null;
+      if (!c2) return undefined;
+
+      function drawCrossSection() {
+        var W = Math.max(240, Math.round((wrap && wrap.clientWidth) || canvas.offsetWidth || 440));
+        var H = Math.max(180, Math.round((wrap && wrap.clientHeight) || canvas.offsetHeight || 220));
+        var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+        if (canvas.width !== Math.round(W * dpr)) canvas.width = Math.round(W * dpr);
+        if (canvas.height !== Math.round(H * dpr)) canvas.height = Math.round(H * dpr);
+        if (canvas.setAttribute) canvas.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        else if (typeof c2.scale === 'function') c2.scale(dpr, dpr);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(theme)
+          : null;
+        var isHC = theme === 'contrast';
+        var isDarkMode = theme === 'dark';
+        var bgCol = isHC ? '#000000' : (isDarkMode ? ((ast && ast.canvas) || '#0f172a') : '#faf7f2');
+        var gridCol = isHC ? 'rgba(255,255,0,0.22)' : (isDarkMode ? 'rgba(148,163,184,0.16)' : 'rgba(120,53,15,0.12)');
+        var inkCol = isHC ? '#ffffff' : (isDarkMode ? ((ast && ast.ink) || '#e2e8f0') : '#1c1917');
+        var mutedCol = isHC ? '#ffff00' : (isDarkMode ? ((ast && ast.muted) || '#94a3b8') : '#57534e');
+        var riskCol = isHC
+          ? (model.riskBand === 'high-risk' ? '#ff8080' : (model.riskBand === 'watch' ? '#ffff00' : '#00ff00'))
+          : (model.riskBand === 'high-risk' ? '#f43f5e' : (model.riskBand === 'watch' ? '#f59e0b' : '#10b981'));
+
+        c2.clearRect(0, 0, W, H);
+        c2.fillStyle = bgCol;
+        c2.fillRect(0, 0, W, H);
+
+        // Engineering grid
+        c2.strokeStyle = gridCol;
+        c2.lineWidth = 1;
+        for (var gx = 24; gx < W; gx += 28) {
+          c2.beginPath(); c2.moveTo(gx, 0); c2.lineTo(gx, H); c2.stroke();
+        }
+        for (var gy = 24; gy < H; gy += 28) {
+          c2.beginPath(); c2.moveTo(0, gy); c2.lineTo(W, gy); c2.stroke();
+        }
+
+        // Coordinate mapping for vessel cross-section centered on left 60% of canvas
+        var cx = W * 0.36;
+        var baseY = H - 28;
+        var maxH = H - 62;
+        var pts = model.profilePoints;
+        var maxR = 4.5;
+        for (var pi = 0; pi < pts.length; pi++) {
+          if (pts[pi].actualOuterCm > maxR) maxR = pts[pi].actualOuterCm;
+          if (pts[pi].idealOuterCm > maxR) maxR = pts[pi].idealOuterCm;
+        }
+        var scaleY = maxH / Math.max(8, model.heightCm * 1.12);
+        var scaleX = Math.min(scaleY, (W * 0.25) / Math.max(3, maxR));
+
+        // Wheelhead base line + center axis
+        c2.strokeStyle = isHC ? '#ffff00' : (isDarkMode ? '#64748b' : '#78716c');
+        c2.lineWidth = 2.5;
+        c2.beginPath(); c2.moveTo(cx - maxR * scaleX - 24, baseY); c2.lineTo(cx + maxR * scaleX + 24, baseY); c2.stroke();
+        c2.save();
+        if (typeof c2.setLineDash === 'function') c2.setLineDash([4, 4]);
+        c2.strokeStyle = mutedCol;
+        c2.lineWidth = 1;
+        c2.beginPath(); c2.moveTo(cx, baseY + 6); c2.lineTo(cx, baseY - model.heightCm * scaleY - 12); c2.stroke();
+        c2.restore();
+
+        // Ideal dashed reference silhouette (both sides)
+        c2.save();
+        if (typeof c2.setLineDash === 'function') c2.setLineDash([5, 4]);
+        c2.strokeStyle = isHC ? '#00ffff' : (isDarkMode ? 'rgba(148,163,184,0.72)' : 'rgba(71,85,105,0.65)');
+        c2.lineWidth = 1.4;
+        [-1, 1].forEach(function (side) {
+          c2.beginPath();
+          for (var i = 0; i < pts.length; i++) {
+            var px = cx + side * pts[i].idealOuterCm * scaleX;
+            var py = baseY - pts[i].yNorm * model.heightCm * scaleY;
+            if (i === 0) c2.moveTo(px, py); else c2.lineTo(px, py);
+          }
+          c2.stroke();
+        });
+        c2.restore();
+
+        // Live clay wall cutaway cross-section (left & right walls + floor slab)
+        var floorPx = Math.max(5, Math.min(14, model.wallThicknessCm * scaleY * 1.15));
+        var footOuter = pts[0].actualOuterCm * scaleX;
+        c2.fillStyle = isHC ? '#1f2937' : clayColor;
+        c2.strokeStyle = riskCol;
+        c2.lineWidth = 2;
+        // Floor slab
+        c2.fillRect(cx - footOuter, baseY - floorPx, footOuter * 2, floorPx);
+        c2.strokeRect(cx - footOuter, baseY - floorPx, footOuter * 2, floorPx);
+        // Left & right walls
+        [-1, 1].forEach(function (side) {
+          c2.beginPath();
+          for (var i = 0; i < pts.length; i++) {
+            var ox = cx + side * pts[i].actualOuterCm * scaleX;
+            var oy = baseY - pts[i].yNorm * model.heightCm * scaleY;
+            if (i === 0) c2.moveTo(ox, oy); else c2.lineTo(ox, oy);
+          }
+          for (var j = pts.length - 1; j >= 0; j--) {
+            var ix = cx + side * pts[j].actualInnerCm * scaleX;
+            var iy = baseY - Math.max(floorPx / scaleY, pts[j].yNorm * model.heightCm) * scaleY;
+            c2.lineTo(ix, iy);
+          }
+          c2.closePath();
+          c2.fill();
+          c2.stroke();
+        });
+
+        // Right-side telemetry panel inside canvas
+        var infoX = W * 0.66;
+        c2.textAlign = 'left';
+        c2.fillStyle = riskCol;
+        c2.font = 'bold 12px system-ui, sans-serif';
+        var bandLabel = model.riskBand === 'high-risk' ? 'SLUMP / BUCKLE RISK' : (model.riskBand === 'watch' ? 'WATCH WALL MARGIN' : 'STABLE PROFILE');
+        c2.fillText(bandLabel, infoX, 30);
+
+        c2.fillStyle = inkCol;
+        c2.font = 'bold 18px system-ui, sans-serif';
+        c2.fillText(model.stabilityScore + '% stability', infoX, 54);
+
+        c2.fillStyle = mutedCol;
+        c2.font = '11px system-ui, sans-serif';
+        c2.fillText('Wall: ' + model.wallThicknessCm.toFixed(2) + ' cm · H: ' + model.heightCm.toFixed(1) + ' cm', infoX, 76);
+        c2.fillText('H/t ratio: ' + model.slendernessRatio.toFixed(1) + ' · ' + model.rpm + ' RPM', infoX, 94);
+        c2.fillText('Moisture: ' + Math.round(model.moisture * 100) + '% · Plast: ' + Math.round(model.plasticity * 100) + '%', infoX, 112);
+
+        // Mini risk bars: Buckling, Slump, Centrifugal
+        var bars = [
+          { label: 'Buckling', val: model.bucklingRisk },
+          { label: 'Slump', val: model.slumpRisk },
+          { label: 'Centrifugal', val: model.centrifugalRisk }
+        ];
+        var barW = Math.max(60, W - infoX - 18);
+        for (var bi = 0; bi < bars.length; bi++) {
+          var by = 132 + bi * 26;
+          c2.fillStyle = inkCol;
+          c2.font = 'bold 10px system-ui, sans-serif';
+          c2.fillText(bars[bi].label + ' ' + bars[bi].val + '%', infoX, by);
+          c2.fillStyle = isHC ? '#111111' : (isDarkMode ? '#1e293b' : '#e7e5e4');
+          c2.fillRect(infoX, by + 4, barW, 7);
+          c2.fillStyle = bars[bi].val >= 65 ? (isHC ? '#ff8080' : '#f43f5e') : (bars[bi].val >= 35 ? (isHC ? '#ffff00' : '#f59e0b') : (isHC ? '#00ff00' : '#10b981'));
+          c2.fillRect(infoX, by + 4, Math.round(barW * bars[bi].val / 100), 7);
+        }
+
+        // Caption legend bottom-left
+        c2.fillStyle = mutedCol;
+        c2.font = '10px system-ui, sans-serif';
+        c2.fillText('Dashed: ideal form · Solid: live wall slump/buckle profile', 12, H - 8);
+      }
+
+      drawCrossSection();
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && wrap) {
+        ro = new ResizeObserver(function () {
+          if (!canvas.isConnected) { try { ro.disconnect(); } catch (_) {} return; }
+          drawCrossSection();
+        });
+        ro.observe(wrap);
+      }
+      return function () {
+        if (ro) { try { ro.disconnect(); } catch (_) {} }
+      };
+    }, [model.wallThicknessCm, model.heightCm, model.moisture, model.plasticity, model.rpm, model.radiusCm, model.overallRisk, theme, clayColor]);
+
+    return h('section', {
+      className: 'wf-wall-visualizer-card space-y-2',
+      'data-wf-wall-visualizer': 'true',
+      'data-wf-risk-band': model.riskBand,
+      'aria-labelledby': 'wf-wall-viz-heading'
+    },
+      h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+        h('div', { id: 'wf-wall-viz-heading', className: 'text-xs font-black tracking-wide uppercase' }, 'Clay Wall Cross-Section & Slump Profile'),
+        h('span', { className: 'text-xs font-bold' }, model.stabilityScore + '% stability · ' + model.riskBand)
+      ),
+      h('div', { ref: wrapRef, className: 'wf-wall-canvas-wrap' },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'data-wf-wall-canvas': 'true',
+          'aria-labelledby': 'wf-wall-viz-heading wf-wall-viz-summary',
+          style: { width: '100%', height: '100%', display: 'block' }
+        })
+      ),
+      h('p', { id: 'wf-wall-viz-summary', className: 'text-xs', style: { color: 'var(--wf-muted)' } }, model.summary)
+    );
   }
 
   // Revolve the same measured rings as the editor, including the solid
@@ -3670,6 +3989,7 @@
     color: 'amber',
     category: 'creative',
     gradeRange: '4-12',
+    themeMode: 'native',
     questHooks: [
       { id: 'center_clay', label: 'Center the clay to 80% or better', icon: '🌀', check: function (d) { var v = d && d.vessel; return !!(v && v.centered >= 80); }, progress: function (d) { var v = d && d.vessel; return Math.round(v && v.centered || 0) + '%'; } },
       { id: 'stable_form', label: 'Create a vessel with a wall under 1 cm', icon: '🏺', check: function (d) { var v = d && d.vessel; return !!(v && analyzeVessel(v, d).minWallCm < 1 && analyzeVessel(v, d).stability >= 55); }, progress: function (d) { var v = d && d.vessel; return v ? analyzeVessel(v, d).status : 'Begin shaping'; } },
@@ -3683,9 +4003,11 @@
       var h = React.createElement;
       var rawData = ctx && ctx.toolData && ctx.toolData.wheelAndFire;
       var data = (rawData && typeof rawData === 'object' && !Array.isArray(rawData)) ? rawData : {};
-      var isContrast = !!(ctx && ctx.isContrast) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('theme-contrast'));
-      var isDark = !!(ctx && (ctx.isDark || ctx.theme === 'dark')) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('dark'));
+      var _wfThemeApi = (typeof window !== 'undefined' && window.AlloStemTheme) ? window.AlloStemTheme : null;
+      var isContrast = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast')) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('theme-contrast'));
+      var isDark = !isContrast && (!!(ctx && (ctx.isDark || ctx.theme === 'dark')) || (!(ctx && ctx.theme) && _wfThemeApi && typeof _wfThemeApi.currentTheme === 'function' && _wfThemeApi.currentTheme() === 'dark') || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('dark')));
       var wfTheme = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+      var _wfPal = (_wfThemeApi && typeof _wfThemeApi.palette === 'function') ? _wfThemeApi.palette(wfTheme) : null;
       var experienceMode = ['guided', 'studio', 'research'].indexOf(data.experienceMode) >= 0 ? data.experienceMode : 'studio';
       var vessel = normalizeVessel(data.vessel, data.clayBody || 'stoneware');
       var view = data.view || 'shape';
@@ -4487,8 +4809,37 @@
         }
         return h('section', { id: 'wheel-fire-panel-shape', role: 'tabpanel', 'aria-labelledby': 'wheel-fire-tab-shape', className: 'space-y-3' },
           h('div', { className: 'wheel-fire-main' },
-            h('div', { className: 'space-y-2 min-w-0' },
+            h('div', { className: 'space-y-2 min-w-0', 'data-wf-stage-container': 'true' },
+              h('div', { className: 'flex items-center justify-end gap-2' },
+                h('button', {
+                  type: 'button',
+                  className: 'wf-fs-toggle',
+                  'data-wf-fullscreen-toggle': 'true',
+                  style: { minHeight: 44 },
+                  onClick: function (ev) {
+                    var target = (ev && ev.currentTarget && ev.currentTarget.closest) ? ev.currentTarget.closest('[data-wf-stage-container]') : null;
+                    if (target && typeof window !== 'undefined' && typeof window.__alloStemFS === 'function') {
+                      window.__alloStemFS(target);
+                    } else if (target && typeof target.requestFullscreen === 'function') {
+                      try { Promise.resolve(target.requestFullscreen()).catch(function () {}); } catch (_) {}
+                    }
+                  }
+                }, '⛶ Fullscreen stage')
+              ),
               h('div', { className: 'wf-stage-card wf-model' }, vesselSurface()),
+              h(WheelWallCrossSectionCanvas, {
+                React: React,
+                wallThicknessCm: stats.minWallCm,
+                heightCm: vessel.heightCm,
+                moisture: vessel.moisture,
+                plasticity: materialProfile(vessel).plasticity,
+                rpm: rpm,
+                radiusCm: Math.max.apply(null, vessel.radii),
+                radii: vessel.radii,
+                thickness: vessel.thickness,
+                clayColor: vessel.surfaceColor || materialProfile(vessel).color,
+                theme: wfTheme
+              }),
               h('details', { className: 'wf-panel-help', open: experienceMode === 'guided' || undefined },
                 h('summary', null, __alloT('stem.wheelandfire.study_tools', 'How to shape and read the clay')),
               h('p', { id: 'wheel-fire-vessel-help', className: 'text-xs text-slate-600 text-center' },
@@ -6732,7 +7083,15 @@
         }}
       ];
 
-      return h('div', { className: 'wheel-fire-shell space-y-3 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-stone-100 p-3 sm:p-4', 'data-wheel-fire-lab': 'true', 'data-experience-mode': experienceMode, 'data-wf-theme': wfTheme },
+      return h('div', {
+        className: 'wheel-fire-shell space-y-3 rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-stone-100 p-3 sm:p-4',
+        'data-wheel-fire-lab': 'true',
+        'data-experience-mode': experienceMode,
+        'data-wf-theme': wfTheme,
+        style: isDark
+          ? { background: 'var(--allo-stem-surface, ' + ((_wfPal && _wfPal.surface) || '#0f172a') + ')', color: 'var(--allo-stem-ink, ' + ((_wfPal && _wfPal.ink) || '#f5f5f4') + ')' }
+          : (isContrast ? { background: '#000000', color: '#ffffff' } : undefined)
+      },
         h('header', { className: 'wf-hero-deck wf-compact' },
           h('div', { className: 'wf-title' },
             h('div', { className: 'flex items-center gap-2 min-w-0' },

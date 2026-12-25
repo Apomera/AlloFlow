@@ -51,6 +51,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     document.head.appendChild(st);
   })();
 
+  // ── Native Light / Dark / High-Contrast Theme Integration (AlloStemTheme + --allo-stem-*) ──
+  (function() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('allo-spacecolony-theme-css')) return;
+    var st = document.createElement('style');
+    st.id = 'allo-spacecolony-theme-css';
+    st.textContent = [
+      '[data-spacecolony-root]{--sc-surface:var(--allo-stem-surface,#0f172a);--sc-card:var(--allo-stem-card,#1e293b);--sc-border:var(--allo-stem-border,#334155);--sc-ink:var(--allo-stem-ink,#e2e8f0);--sc-muted:var(--allo-stem-muted,#94a3b8);}',
+      '[data-spacecolony-root][data-spacecolony-theme="dark"],[data-stem-theme="dark"] [data-spacecolony-root]{background:linear-gradient(180deg,var(--allo-stem-surface,#0f172a) 0%,#161c3d 100%)!important;border-color:var(--allo-stem-border,#334155)!important;color:var(--allo-stem-ink,#e2e8f0);color-scheme:dark;}',
+      '[data-spacecolony-root][data-spacecolony-theme="light"],[data-stem-theme="light"] [data-spacecolony-root]{border-color:var(--allo-stem-border,#475569);box-shadow:0 12px 32px rgba(15,23,42,0.16);}',
+      '[data-spacecolony-root][data-spacecolony-theme="contrast"],[data-stem-theme="contrast"] [data-spacecolony-root],.theme-contrast [data-spacecolony-root]{background:#000000!important;background-image:none!important;border:2px solid #fbbf24!important;color:#ffffff!important;color-scheme:dark;}',
+      '[data-spacecolony-root][data-spacecolony-theme="contrast"] :is(section,aside,article,details,fieldset),.theme-contrast [data-spacecolony-root] :is(section,aside,article,details,fieldset){background-color:#000000!important;background-image:none!important;border-color:#fbbf24!important;color:#ffffff!important;}'
+    ].join('');
+    document.head.appendChild(st);
+  })();
+
   // ── Accessibility live region (WCAG 4.1.3) ──
   (function() {
     if (typeof document === 'undefined' || !document.body || document.getElementById('allo-live-spacecolony')) return;
@@ -1535,6 +1550,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     desc: 'Lead the Centauri habitat mission: scout, model resource loops, and build an evidence-based colony.',
     color: 'indigo',
     category: 'strategy',
+    themeMode: 'native',
     questHooks: [
       { id: 'establish_colony', label: 'Establish a habitat colony', icon: '\uD83D\uDE80', check: function(d) { return !!d.colony; }, progress: function(d) { return d.colony ? 'Established!' : 'Not yet'; } },
       { id: 'survive_10_turns', label: 'Survive 10 turns', icon: '\uD83C\uDF1F', check: function(d) { return (d.colonyTurn || 0) >= 10; }, progress: function(d) { return (d.colonyTurn || 0) + '/10 turns'; } },
@@ -1572,6 +1588,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       var ArrowLeft = ctx.icons.ArrowLeft;
       // honor the 2nd-arg English fallback (ctx.t is single-arg & ignores it; see dev-tools/check_i18n_fallback.cjs)
       var t = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+      var _scThemeApi = (typeof window !== 'undefined' && window.AlloStemTheme) ? window.AlloStemTheme : null;
+      var _scIsContrast = !!(ctx && (ctx.isContrast || ctx.theme === 'contrast'));
+      var _scIsDark = !_scIsContrast && !!(ctx && (ctx.isDark || ctx.theme === 'dark') || (!(ctx && ctx.theme) && _scThemeApi && typeof _scThemeApi.currentTheme === 'function' && _scThemeApi.currentTheme() === 'dark'));
+      var _scThemeMode = _scIsContrast ? 'contrast' : (_scIsDark ? 'dark' : 'light');
+      var _scPalette = (_scThemeApi && typeof _scThemeApi.palette === 'function') ? _scThemeApi.palette(_scThemeMode) : null;
 
           var d = (labToolData && typeof labToolData === 'object' && !Array.isArray(labToolData)) ? labToolData : {};
           var upd = function (k, v) { setLabToolData(function (n) { var o = Object.assign({}, (n && typeof n === 'object' && !Array.isArray(n)) ? n : {}); o[k] = v; return o; }); };
@@ -2187,23 +2208,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Canvas Map Rendering (non-hook: using global ref to avoid conditional hook)
           if (!window._spaceColonyCanvasRef) window._spaceColonyCanvasRef = { current: null };
           var canvasRef = window._spaceColonyCanvasRef;
-          setTimeout(function () {
+          var _drawSpaceColonyMap = function () {
             if (!canvasRef.current || !mapData) return;
             var canvas = canvasRef.current;
-            // PL7 batch 3: HiDPI — multiply the dynamic offsetWidth by dpr
-            // for the internal pixel buffer; keep CSS dims at logical so
-            // layout doesn't shift. Then setTransform so existing draw
-            // code operates in CSS px without math changes.
-            var _scDpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
-            var w = canvas.offsetWidth || 600;
+            // HiDPI: clamped [1, 2.5] pixel ratio + setTransform + ResizeObserver
+            var _scDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+            var w = Math.max(1, canvas.offsetWidth || 600);
             var h = Math.min(560, w * 0.85);
             canvas.width = Math.round(w * _scDpr);
             canvas.height = Math.round(h * _scDpr);
+            if (canvas.setAttribute) canvas.setAttribute('data-hidpi-dpr', String(_scDpr));
             canvas.style.width = w + 'px';
             canvas.style.height = h + 'px';
             var ctx = canvas.getContext('2d');
             if (!ctx) return;
             if (typeof ctx.setTransform === 'function') ctx.setTransform(_scDpr, 0, 0, _scDpr, 0, 0);
+            else if (typeof ctx.scale === 'function') ctx.scale(_scDpr, _scDpr);
             var scReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
             var animPhase = scReduced ? 0 : (Date.now() / 1000) % (Math.PI * 2);
 
@@ -2621,6 +2641,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ctx.fillText('\uD83C\uDF0D ' + terraform + '%', 4, rbY + 28);
             ctx.fillText('\u2696\uFE0F ' + equity + '%', 54, rbY + 28);
             ctx.fillText('\uD83D\uDE42 ' + colonyHappiness + '%', 104, rbY + 28);
+          };
+          setTimeout(function () {
+            _drawSpaceColonyMap();
+            var cv = canvasRef.current;
+            if (cv) {
+              cv._scDrawLatest = _drawSpaceColonyMap;
+              if (!cv._scMapRO && typeof ResizeObserver === 'function') {
+                var mapRo = new ResizeObserver(function () {
+                  if (!cv.isConnected) { try { mapRo.disconnect(); } catch (_) {} cv._scMapRO = null; return; }
+                  if (typeof cv._scDrawLatest === 'function') cv._scDrawLatest();
+                });
+                cv._scMapRO = mapRo;
+                try { mapRo.observe(cv.parentElement || cv); } catch (_) {}
+              }
+            }
           }, 0);
 
           function handleMapClick(e) {
@@ -3242,7 +3277,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             React.createElement('circle', { cx: 31, cy: 11, r: 2.8, fill: '#fde68a' }),
             React.createElement('circle', { cx: 11, cy: 12, r: 1.3, fill: '#e0f2fe' })
           );
-          return React.createElement('div', { className: 'bg-gradient-to-b from-slate-900 to-indigo-950 rounded-2xl p-4 md:p-6 border border-slate-700 overflow-hidden', 'data-spacecolony-root': 'true', tabIndex: -1, style: {width:'100%',minWidth:0,boxSizing:'border-box',alignSelf:'flex-start',flex:'0 0 auto'} },
+          return React.createElement('div', { className: 'bg-gradient-to-b from-slate-900 to-indigo-950 rounded-2xl p-4 md:p-6 border border-slate-700 overflow-hidden', 'data-spacecolony-root': 'true', 'data-spacecolony-theme': _scThemeMode, tabIndex: -1, style: { width: '100%', minWidth: 0, boxSizing: 'border-box', alignSelf: 'flex-start', flex: '0 0 auto', borderColor: _scIsContrast ? '#fbbf24' : ('var(--allo-stem-border, ' + ((_scPalette && _scPalette.border) || '#334155') + ')'), color: _scIsContrast ? '#ffffff' : 'var(--allo-stem-ink, #e2e8f0)' } },
             React.createElement('div', { className: 'sc-workbench-hero flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5 p-3.5 rounded-2xl border border-cyan-500/30', style: { background: 'linear-gradient(135deg, rgba(15,23,42,0.92), rgba(14,42,68,0.88))', boxShadow: '0 8px 24px rgba(2,6,23,0.35)' } },
               React.createElement('div', { className: 'flex items-center gap-3 min-w-0 flex-wrap' },
                 React.createElement('button', { type: 'button', onClick: function () { upd('selectedTool', null); }, 'aria-label': t('stem.spacecolony.back_to_colony_overview', 'Back to colony overview'), title: t('stem.spacecolony.back', 'Back'), className: 'transition-colors motion-reduce:transition-none grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-600 bg-slate-800 text-slate-200 hover:border-indigo-400 hover:text-white text-lg' }, '\u2190'),

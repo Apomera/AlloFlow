@@ -9353,7 +9353,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
           [data-sf-footer-action="next"]{flex:1!important}
         }
 
-        .sf-modal-root button{min-width:24px;min-height:24px}
+        :where(.sf-modal-root button){min-width:24px;min-height:24px}
         .sf-modal-root .sf-panel-sequence-card{position:relative}
         .sf-modal-root .sf-panel-dragging{opacity:.55}
         .sf-modal-root .sf-panel-drop-target{outline:3px solid #c026d3;outline-offset:2px}
@@ -9453,7 +9453,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
           data-sf-recovery-title={recoverySummary.title}
           data-sf-recovery-artifact={recoverySummary.artifactType}
           data-sf-recovery-resume-phase={recoverySummary.resumePhase}
-          className="fixed inset-0 z-[210] bg-black/60 flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+          className="no-print print:hidden fixed inset-0 z-[210] bg-black/60 flex items-center justify-center p-4 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
           role="dialog"
           aria-modal="true"
           aria-labelledby="sf-restore-title"
@@ -9481,7 +9481,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
 
       {/* ── Confirm destructive recovery deletion ── */}
       {showDiscardDraftConfirm && (
-        <div role="presentation" className="fixed inset-0 z-[220] flex items-center justify-center bg-black/70 p-4">
+        <div role="presentation" className="no-print print:hidden fixed inset-0 z-[220] flex items-center justify-center bg-black/70 p-4">
           <div
             ref={discardDraftConfirmDialogRef}
             tabIndex={-1}
@@ -9504,7 +9504,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
 
       {/* ── Unsaved changes confirmation ── */}
       {showCloseConfirm && (
-        <div ref={closeConfirmDialogRef} tabIndex={-1} className="fixed inset-0 z-[210] bg-black/60 flex items-center justify-center motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200" role="dialog" aria-modal="true" aria-labelledby="sf-close-confirm-title" aria-describedby="sf-close-confirm-description">
+        <div ref={closeConfirmDialogRef} tabIndex={-1} className="no-print print:hidden fixed inset-0 z-[210] bg-black/60 flex items-center justify-center motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200" role="dialog" aria-modal="true" aria-labelledby="sf-close-confirm-title" aria-describedby="sf-close-confirm-description">
           <div className="sf-dialog-card bg-white rounded-2xl p-6 max-w-sm mx-4 shadow-2xl text-center">
             <div className="text-3xl mb-3">{'\u270F\uFE0F'}</div>
             <h3 id="sf-close-confirm-title" className="text-lg font-black text-slate-800 mb-2">{t("ui_common.unsaved_changes")}</h3>
@@ -9521,7 +9521,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
 
       {/* Accessible export consent */}
       {exportConsent && (
-        <div role="presentation" className="fixed inset-0 z-[230] bg-black/70 flex items-center justify-center p-4">
+        <div role="presentation" className="no-print print:hidden fixed inset-0 z-[230] bg-black/70 flex items-center justify-center p-4">
           <div ref={exportConsentDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="sf-export-consent-title" aria-describedby="sf-export-consent-message" tabIndex={-1} className="sf-dialog-card w-full max-w-lg rounded-2xl border-2 border-cyan-300 bg-white p-6 shadow-2xl">
             <h3 id="sf-export-consent-title" className="text-lg font-black text-slate-900">{exportConsent.title}</h3>
             <p id="sf-export-consent-message" className="mt-2 text-sm leading-relaxed text-slate-700">{exportConsent.message}</p>
@@ -9534,7 +9534,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
       )}
       {/* ── Header ── */}
       {importConfirmation && (
-        <div role="presentation" className="fixed inset-0 z-[230] bg-black/70 flex items-center justify-center p-4">
+        <div role="presentation" className="no-print print:hidden fixed inset-0 z-[230] bg-black/70 flex items-center justify-center p-4">
           <div ref={importConfirmationDialogRef} role="alertdialog" aria-modal="true" aria-labelledby="sf-import-confirm-title" aria-describedby="sf-import-confirm-message" tabIndex={-1} className="sf-dialog-card w-full max-w-lg rounded-2xl border-2 border-amber-300 bg-white p-6 shadow-2xl">
             <div className="flex items-start gap-3">
               <div className="rounded-full bg-amber-100 p-2 text-amber-700" aria-hidden="true"><RefreshCw size={18} /></div>
@@ -10288,7 +10288,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                   {timerActive ? (
                     <div className="flex items-center gap-2 bg-rose-100 border border-rose-300 rounded-full px-3 py-1">
                       <span className={`text-xs font-black tabular-nums ${timerDuration - timerSeconds <= 30 ? 'text-red-600 animate-pulse motion-reduce:animate-none' : 'text-rose-700'}`}>{formatTime(timerSeconds)}</span>
-                      <button type="button" onClick={() => { setTimerActive(false); clearTimeout(timerRef.current); }} className="text-xs font-bold text-rose-700 hover:text-rose-700">{t("ui_common.stop")}</button>
+                      <button type="button" onClick={() => { setTimerActive(false); clearTimeout(timerRef.current); }} className="min-h-11 px-2 rounded text-xs font-bold text-rose-700 hover:text-rose-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600">{t("ui_common.stop")}</button>
                     </div>
                   ) : (
                     <div className="flex bg-slate-100 rounded-full p-0.5">
@@ -10652,7 +10652,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                       <button type="button"
                         onClick={() => helpMeWrite(idx)}
                         disabled={isProcessing}
-                        className="min-h-11 text-amber-700 hover:text-amber-700 text-xs font-bold flex items-center gap-1 px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200/50 transition-colors motion-reduce:transition-none disabled:opacity-40"
+                        className="min-h-11 text-amber-800 hover:text-amber-950 text-xs font-bold flex items-center gap-1 px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200/50 transition-colors motion-reduce:transition-none disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
                         aria-label={t("a11y.get_writing_suggestions")}
                       >
                         <Sparkles size={10} /> {_alloE2T("story_forge.ui.help_me", "Help Me")}</button>
@@ -10993,7 +10993,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                       {pm.strengths && <p className="text-xs text-green-700 font-medium mb-1">💪 {bt(pm.strengths)}</p>}
                       {pm.tips && <p className={`text-xs font-medium ${layoutMode === 'dark' ? 'text-cyan-400' : 'text-violet-600'}`}>💡 {bt(pm.tips)}</p>}
                       <p className="text-xs text-slate-600 italic mt-1">{ta('a11y.storyforge_ui_formative_ai_feedback_to_guide_practice')}</p>
-                      <button type="button" onClick={() => setHwResult(null)} className="text-xs text-slate-600 hover:text-slate-600 font-bold mt-1" aria-label={t("a11y.dismiss_penmanship_feedback")}>{t("ui_common.dismiss")}</button>
+                      <button type="button" onClick={() => setHwResult(null)} className="min-h-11 inline-flex items-center px-2 rounded text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 font-bold mt-1" aria-label={t("a11y.dismiss_penmanship_feedback")}>{t("ui_common.dismiss")}</button>
                     </div>
                     );
                   })()}
@@ -12079,7 +12079,7 @@ const comicAltCoverageLabel = layoutMode === 'comic'
                         {fluencyResult.feedback && (
                           <div className="mt-2 text-xs text-teal-800 bg-white rounded-lg p-2 border border-teal-200">{fluencyResult.feedback}</div>
                         )}
-                        <button type="button" onClick={() => setFluencyResult(null)} className="mt-2 text-xs text-slate-600 hover:text-slate-600 font-bold">{t("ui_common.dismiss")}</button>
+                        <button type="button" onClick={() => setFluencyResult(null)} className="mt-2 min-h-11 inline-flex items-center px-2 rounded text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 font-bold">{t("ui_common.dismiss")}</button>
                       </div>
                     )}
                   </div>

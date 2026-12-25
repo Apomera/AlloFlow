@@ -3053,6 +3053,630 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   }
   try { window.__alloAnatomyStudyPure = { packet:anatomyStudyPacket,parse:parseAnatomyStudyPacket,merge:mergeAnatomyStudyPacket }; } catch(e) {}
 
+  // ═══════════════════════════════════════════════════════════════════
+  // Wave 7 — Continuous Physiological Homeostasis Simulators + Strip Charts
+  // 1. Baroreceptor Cardiovascular Reflex ODE (simulateBaroreceptorReflex)
+  // 2. Nephron Filtration & Countercurrent Osmolarity (simulateNephronFiltration)
+  // ═══════════════════════════════════════════════════════════════════
+  function _anatClamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+  function _anatNum(v, fallback) {
+    var n = typeof v === 'number' ? v : Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function simulateBaroreceptorReflex(params) {
+    var p = params && typeof params === 'object' ? params : {};
+    var validChallenges = ['orthostatic', 'exercise', 'fluidLoss', 'baseline'];
+    var challenge = validChallenges.indexOf(p.challenge) >= 0 ? p.challenge : 'orthostatic';
+    var gain = _anatClamp(_anatNum(p.baroreceptorGain, 1.0), 0.0, 2.0);
+    var intensity = _anatClamp(_anatNum(p.intensity, 1.0), 0.2, 1.5);
+    var durationSec = Math.round(_anatClamp(_anatNum(p.durationSec, 60), 20, 120));
+    var onsetSec = _anatClamp(_anatNum(p.onsetSec, 5), 2, 15);
+    var setpointMmHg = 93;
+
+    // Resting cardiovascular baseline: MAP = 93 mmHg, HR = 70 bpm, SV = 72 mL -> CO = 5.04 L/min, TPR = 18.45 PRU
+    var baseHr = 70;
+    var baseSv = 72;
+    var baseCo = (baseHr * baseSv) / 1000;
+    var baseTpr = setpointMmHg / baseCo;
+
+    var map = setpointMmHg;
+    var hr = baseHr;
+    var sv = baseSv;
+    var tpr = baseTpr;
+    var symp = 0.35;
+    var vagal = 0.65;
+    var venotone = 0;
+
+    var dt = 0.25;
+    var steps = Math.round(durationSec / dt);
+    var series = [];
+    var nadirMap = map;
+    var peakHr = hr;
+    var peakTpr = tpr;
+    var minBaroHz = 40;
+
+    for (var si = 0; si <= steps; si++) {
+      var tSec = si * dt;
+      var active = tSec >= onsetSec;
+      var sinceOnset = Math.max(0, tSec - onsetSec);
+      var ramp = active ? (1 - Math.exp(-sinceOnset / 1.8)) : 0;
+
+      // Exercise resets the baroreceptor operating point upward (central command resetting)
+      var activeSetpoint = (challenge === 'exercise' && active) ? (setpointMmHg + 15 * intensity * ramp) : setpointMmHg;
+      // Carotid/aortic baroreceptor firing curve (sigmoidal around activeSetpoint, 40 Hz resting)
+      var baroHz = 80 / (1 + Math.exp(-(map - activeSetpoint) / 13.5));
+      var err = (40 - baroHz) / 40; // >0 when MAP drops
+
+      // Challenge perturbations
+      var svDropFactor = 1.0;
+      var vasodilationFactor = 1.0;
+      var centralSympDrive = 0;
+      var centralVagalWithdraw = 0;
+
+      if (active) {
+        if (challenge === 'orthostatic') {
+          // Gravity pools ~500 mL blood in lower limbs -> transient venous return & SV drop; sympathetic venoconstriction recovers part of it
+          svDropFactor = 1 - (0.30 * intensity * ramp) + (0.14 * venotone);
+        } else if (challenge === 'fluidLoss') {
+          // Mild hypovolemia (~10-15% volume loss) lowers preload persistently; baroreceptor reflex elevates HR + TPR to defend MAP
+          svDropFactor = 1 - (0.26 * intensity * ramp) + (0.08 * venotone);
+        } else if (challenge === 'exercise') {
+          // Skeletal muscle metabolic vasodilation lowers peripheral resistance while central command elevates HR & contractility
+          vasodilationFactor = 1 - 0.42 * intensity * ramp;
+          svDropFactor = 1 + 0.16 * intensity * ramp;
+          centralSympDrive = 0.48 * intensity * ramp;
+          centralVagalWithdraw = 0.52 * intensity * ramp;
+        }
+      }
+
+      var sympTarget = _anatClamp(0.35 + gain * 1.15 * err + centralSympDrive, 0.04, 1.0);
+      var vagalTarget = _anatClamp(0.65 - gain * 1.05 * err - centralVagalWithdraw, 0.02, 1.0);
+      symp += ((sympTarget - symp) / 2.8) * dt;
+      vagal += ((vagalTarget - vagal) / 1.1) * dt;
+      venotone += ((_anatClamp((symp - 0.35) * 1.6, 0, 1) - venotone) / 5.5) * dt;
+
+      var hrTarget = _anatClamp(baseHr + 78 * (symp - 0.35) - 24 * (vagal - 0.65), 45, 185);
+      hr += ((hrTarget - hr) / 1.8) * dt;
+
+      var tprTarget = _anatClamp(baseTpr * (1 + 0.78 * (symp - 0.35)) * vasodilationFactor, 7.5, 36);
+      tpr += ((tprTarget - tpr) / 4.2) * dt;
+
+      var svTarget = _anatClamp(baseSv * svDropFactor, 32, 115);
+      sv += ((svTarget - sv) / 1.4) * dt;
+
+      var co = (hr * sv) / 1000;
+      var mapTarget = _anatClamp(co * tpr, 35, 185);
+      map += ((mapTarget - map) / 1.2) * dt;
+
+      if (active) {
+        if (map < nadirMap) nadirMap = map;
+        if (hr > peakHr) peakHr = hr;
+        if (tpr > peakTpr) peakTpr = tpr;
+        if (baroHz < minBaroHz) minBaroHz = baroHz;
+      }
+
+      if (si % 4 === 0) {
+        series.push({
+          t: Math.round(tSec),
+          mapMmHg: Math.round(map * 10) / 10,
+          hrBpm: Math.round(hr * 10) / 10,
+          tprPru: Math.round(tpr * 100) / 100,
+          coLMin: Math.round(co * 100) / 100,
+          svMl: Math.round(sv * 10) / 10,
+          baroFiringHz: Math.round(baroHz * 10) / 10,
+          sympatheticPct: Math.round(symp * 100),
+          vagalPct: Math.round(vagal * 100)
+        });
+      }
+    }
+
+    var finalPt = series[series.length - 1];
+    var maxDrop = Math.max(0.01, setpointMmHg - nadirMap);
+    var mapRecoveryPct = challenge === 'baseline'
+      ? 100
+      : Math.round(_anatClamp(((finalPt.mapMmHg - nadirMap) / maxDrop) * 100, 0, 100));
+
+    return {
+      challenge: challenge,
+      durationSec: durationSec,
+      onsetSec: onsetSec,
+      setpointMmHg: setpointMmHg,
+      baroreceptorGain: gain,
+      intensity: intensity,
+      baseline: { mapMmHg: setpointMmHg, hrBpm: baseHr, tprPru: Math.round(baseTpr * 100) / 100, coLMin: Math.round(baseCo * 100) / 100, baroFiringHz: 40 },
+      nadirMapMmHg: Math.round(nadirMap * 10) / 10,
+      minBaroFiringHz: Math.round(minBaroHz * 10) / 10,
+      peakHrBpm: Math.round(peakHr * 10) / 10,
+      peakTprPru: Math.round(peakTpr * 100) / 100,
+      finalMapMmHg: finalPt.mapMmHg,
+      finalHrBpm: finalPt.hrBpm,
+      finalTprPru: finalPt.tprPru,
+      mapRecoveryPct: mapRecoveryPct,
+      series: series,
+      summary: 'MAP dipped to ' + (Math.round(nadirMap * 10) / 10) + ' mmHg, reflex lifted HR to ' + (Math.round(peakHr)) + ' bpm & TPR to ' + (Math.round(peakTpr * 10) / 10) + ' PRU, restoring MAP to ' + finalPt.mapMmHg + ' mmHg.'
+    };
+  }
+
+  function simulateNephronFiltration(params) {
+    var p = params && typeof params === 'object' ? params : {};
+    var mapMmHg = _anatClamp(_anatNum(p.mapMmHg, 93), 55, 165);
+    var afferentResistance = _anatClamp(_anatNum(p.afferentResistance, 1.0), 0.4, 2.5);
+    var efferentResistance = _anatClamp(_anatNum(p.efferentResistance, 1.0), 0.4, 2.5);
+    var adhLevel = _anatClamp(_anatNum(p.adhLevel, 50), 0, 100);
+    var bowmanPressureMmHg = _anatClamp(_anatNum(p.bowmanPressureMmHg, 15), 8, 30);
+    var baseOncotic = _anatClamp(_anatNum(p.plasmaOncoticMmHg, 30), 18, 40);
+
+    // Voltage-divider glomerular capillary pressure: baseline MAP=93, Ra=1, Re=1 -> P_GC = 55.0 mmHg
+    var peritubularP = 17.0;
+    var pgcMmHg = peritubularP + Math.max(0, mapMmHg - peritubularP) * (efferentResistance / (afferentResistance + efferentResistance));
+    // Extreme efferent constriction raises filtration fraction and mean glomerular oncotic pressure
+    var plasmaOncoticMmHg = baseOncotic + Math.max(0, efferentResistance - 1.0) * 4.2;
+    var netFiltrationPressureMmHg = Math.max(0, pgcMmHg - bowmanPressureMmHg - plasmaOncoticMmHg);
+    var kf = 12.5; // mL / (min * mmHg) -> baseline 10 * 12.5 = 125 mL/min
+    var gfrMlMin = _anatClamp(kf * netFiltrationPressureMmHg, 0, 240);
+
+    var renalBloodFlowMlMin = _anatClamp(1100 * (mapMmHg / 93) * (2.0 / (afferentResistance + efferentResistance)), 120, 2200);
+    var renalPlasmaFlowMlMin = renalBloodFlowMlMin * 0.55;
+    var filtrationFractionPct = renalPlasmaFlowMlMin > 0 ? _anatClamp((gfrMlMin / renalPlasmaFlowMlMin) * 100, 0, 55) : 0;
+
+    // Countercurrent multiplier + ADH-controlled collecting-duct aquaporin-2 permeability (50 to 1200 mOsm/L)
+    var adhFrac = adhLevel / 100;
+    var urineOsmolarityMosm = Math.round(_anatClamp(50 + 1150 * Math.pow(adhFrac, 1.12), 50, 1200));
+    var waterReabsorptionPct = _anatClamp(86.0 + 13.6 * Math.pow(adhFrac, 0.72), 86.0, 99.6);
+    var urineFlowMlMin = gfrMlMin * (1 - waterReabsorptionPct / 100);
+
+    var segmentProfile = [
+      { id: 'bowman', label: 'Bowman', osmMosm: 300, fluidPct: 100 },
+      { id: 'pct', label: 'PCT', osmMosm: 300, fluidPct: 35 },
+      { id: 'descHenle', label: 'Desc. Loop', osmMosm: 750, fluidPct: 24 },
+      { id: 'tipHenle', label: 'Medulla Tip', osmMosm: 1200, fluidPct: 20 },
+      { id: 'tal', label: 'Thick Asc.', osmMosm: 120, fluidPct: 20 },
+      { id: 'dct', label: 'DCT', osmMosm: 90, fluidPct: 15 },
+      { id: 'collecting', label: 'Collecting', osmMosm: urineOsmolarityMosm, fluidPct: Math.round((100 - waterReabsorptionPct) * 10) / 10 }
+    ];
+
+    var statusBand = gfrMlMin < 60 ? 'low-gfr' : gfrMlMin > 155 ? 'hyperfiltration' : 'normal-gfr';
+
+    return {
+      mapMmHg: Math.round(mapMmHg * 10) / 10,
+      afferentResistance: Math.round(afferentResistance * 100) / 100,
+      efferentResistance: Math.round(efferentResistance * 100) / 100,
+      adhLevel: Math.round(adhLevel),
+      pgcMmHg: Math.round(pgcMmHg * 10) / 10,
+      bowmanPressureMmHg: Math.round(bowmanPressureMmHg * 10) / 10,
+      plasmaOncoticMmHg: Math.round(plasmaOncoticMmHg * 10) / 10,
+      netFiltrationPressureMmHg: Math.round(netFiltrationPressureMmHg * 10) / 10,
+      gfrMlMin: Math.round(gfrMlMin * 10) / 10,
+      renalBloodFlowMlMin: Math.round(renalBloodFlowMlMin),
+      filtrationFractionPct: Math.round(filtrationFractionPct * 10) / 10,
+      waterReabsorptionPct: Math.round(waterReabsorptionPct * 10) / 10,
+      urineOsmolarityMosm: urineOsmolarityMosm,
+      urineFlowMlMin: Math.round(urineFlowMlMin * 100) / 100,
+      segmentProfile: segmentProfile,
+      statusBand: statusBand,
+      summary: 'P_GC ' + (Math.round(pgcMmHg * 10) / 10) + ' mmHg -> NFP ' + (Math.round(netFiltrationPressureMmHg * 10) / 10) + ' mmHg -> GFR ' + (Math.round(gfrMlMin)) + ' mL/min · ADH ' + Math.round(adhLevel) + '% -> Urine ' + urineOsmolarityMosm + ' mOsm/L (' + (Math.round(urineFlowMlMin * 100) / 100) + ' mL/min)'
+    };
+  }
+
+  function _anatPhysPalette(themeName) {
+    var tName = themeName === 'contrast' ? 'contrast' : (themeName === 'dark' ? 'dark' : 'light');
+    var base = null;
+    try {
+      if (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function') {
+        base = window.AlloStemTheme.palette(tName);
+      }
+    } catch (_) {}
+    if (tName === 'contrast') {
+      return {
+        theme: 'contrast', bg: '#000000', panel: '#000000', grid: 'rgba(255,255,0,0.28)', border: '#ffff00',
+        text: '#ffffff', muted: '#ffff00', mapCol: '#ffff00', hrCol: '#00ffff', tprCol: '#ff66ff',
+        setpoint: '#ffffff', osmCol: '#ffff00', barA: '#ffff00', barB: '#00ffff'
+      };
+    }
+    if (tName === 'dark') {
+      return {
+        theme: 'dark', bg: (base && base.canvasBg) || '#0b1324', panel: (base && base.panelBg) || '#111c33', grid: 'rgba(148,163,184,0.16)', border: (base && base.border) || '#334155',
+        text: (base && base.text) || '#f1f5f9', muted: (base && base.textMuted) || '#94a3b8', mapCol: '#38bdf8', hrCol: '#fb7185', tprCol: '#fbbf24',
+        setpoint: '#34d399', osmCol: '#a78bfa', barA: '#38bdf8', barB: '#f59e0b'
+      };
+    }
+    return {
+      theme: 'light', bg: '#f8fafc', panel: '#ffffff', grid: 'rgba(100,116,139,0.16)', border: '#cbd5e1',
+      text: '#0f172a', muted: '#475569', mapCol: '#0284c7', hrCol: '#e11d48', tprCol: '#b45309',
+      setpoint: '#059669', osmCol: '#6d28d9', barA: '#0284c7', barB: '#d97706'
+    };
+  }
+
+  function drawBaroreceptorStripChart(canvas, sim, opts) {
+    if (!canvas || typeof canvas.getContext !== 'function') return null;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var data = sim && Array.isArray(sim.series) ? sim : simulateBaroreceptorReflex(sim);
+    var pal = _anatPhysPalette(o.theme || 'light');
+
+    var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    var cssW = Math.max(280, Math.round(o.width || (rect && rect.width) || canvas.clientWidth || 580));
+    var cssH = Math.max(220, Math.round(o.height || (rect && rect.height) || canvas.clientHeight || 260));
+    var rawDpr = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    var dpr = _anatClamp(rawDpr, 1, 2.5);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var W = cssW, H = cssH;
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    var padL = 48, padR = 16, padT = 14, gap = 14;
+    var lanes = [
+      { title: 'MAP (mmHg)', min: 55, max: 120, key: 'mapMmHg', color: pal.mapCol, ref: data.setpointMmHg, refLbl: '93' },
+      { title: 'HR (bpm)', min: 50, max: 155, key: 'hrBpm', color: pal.hrCol, ref: 70, refLbl: '70' },
+      { title: 'TPR (PRU)', min: 8, max: 30, key: 'tprPru', color: pal.tprCol, ref: data.baseline.tprPru, refLbl: '18.5' }
+    ];
+    var laneH = (H - padT - 24 - gap * 2) / 3;
+    var plotW = W - padL - padR;
+
+    for (var li = 0; li < lanes.length; li++) {
+      var ln = lanes[li];
+      var y0 = padT + li * (laneH + gap);
+      ctx.fillStyle = pal.panel;
+      ctx.strokeStyle = pal.border;
+      ctx.lineWidth = 1;
+      ctx.fillRect(padL, y0, plotW, laneH);
+      ctx.strokeRect(padL, y0, plotW, laneH);
+
+      // Onset vertical marker
+      var onsetX = padL + (data.onsetSec / Math.max(1, data.durationSec)) * plotW;
+      ctx.save();
+      ctx.strokeStyle = pal.muted;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(onsetX, y0); ctx.lineTo(onsetX, y0 + laneH); ctx.stroke();
+      // Reference horizontal line
+      var refY = y0 + laneH - _anatClamp((ln.ref - ln.min) / (ln.max - ln.min), 0, 1) * laneH;
+      ctx.strokeStyle = pal.setpoint;
+      ctx.beginPath(); ctx.moveTo(padL, refY); ctx.lineTo(padL + plotW, refY); ctx.stroke();
+      ctx.restore();
+
+      // Series polyline
+      ctx.save();
+      ctx.strokeStyle = ln.color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (var si = 0; si < data.series.length; si++) {
+        var pt = data.series[si];
+        var sx = padL + (pt.t / Math.max(1, data.durationSec)) * plotW;
+        var sy = y0 + laneH - _anatClamp((pt[ln.key] - ln.min) / (ln.max - ln.min), 0, 1) * laneH;
+        if (si === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Lane labels
+      ctx.fillStyle = ln.color;
+      ctx.font = '800 10px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(ln.title, padL + 6, y0 + 12);
+      ctx.fillStyle = pal.muted;
+      ctx.font = '700 9.5px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(ln.max), padL - 5, y0 + 10);
+      ctx.fillText(String(ln.min), padL - 5, y0 + laneH - 2);
+    }
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = '700 10px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('0s', padL, H - 6);
+    ctx.textAlign = 'center';
+    ctx.fillText('Event @ ' + data.onsetSec + 's', padL + (data.onsetSec / Math.max(1, data.durationSec)) * plotW, H - 6);
+    ctx.textAlign = 'right';
+    ctx.fillText(data.durationSec + 's', padL + plotW, H - 6);
+
+    return { width: canvas.width, height: canvas.height, dpr: dpr };
+  }
+
+  function drawNephronChart(canvas, sim, opts) {
+    if (!canvas || typeof canvas.getContext !== 'function') return null;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var data = sim && Array.isArray(sim.segmentProfile) ? sim : simulateNephronFiltration(sim);
+    var pal = _anatPhysPalette(o.theme || 'light');
+
+    var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    var cssW = Math.max(280, Math.round(o.width || (rect && rect.width) || canvas.clientWidth || 580));
+    var cssH = Math.max(220, Math.round(o.height || (rect && rect.height) || canvas.clientHeight || 260));
+    var rawDpr = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    var dpr = _anatClamp(rawDpr, 1, 2.5);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var W = cssW, H = cssH;
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Left panel: Starling Glomerular Pressures (P_GC, P_BS, pi_GC, NFP)
+    var splitX = Math.round(W * 0.40);
+    var pad = 14;
+    ctx.fillStyle = pal.panel;
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1;
+    ctx.fillRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+    ctx.strokeRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '800 11px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('Glomerular Pressures (mmHg)', pad + 10, pad + 18);
+
+    var bars = [
+      { lbl: 'P_GC (out)', val: data.pgcMmHg, col: pal.barA },
+      { lbl: 'P_BS (in)', val: data.bowmanPressureMmHg, col: pal.barB },
+      { lbl: 'Oncotic (in)', val: data.plasmaOncoticMmHg, col: pal.hrCol },
+      { lbl: 'Net NFP', val: data.netFiltrationPressureMmHg, col: pal.setpoint }
+    ];
+    var bwMax = splitX - pad * 1.5 - 24;
+    for (var bi = 0; bi < bars.length; bi++) {
+      var by = pad + 38 + bi * 40;
+      ctx.fillStyle = pal.muted;
+      ctx.font = '700 10px system-ui, -apple-system, sans-serif';
+      ctx.fillText(bars[bi].lbl + ': ' + bars[bi].val.toFixed(1), pad + 10, by);
+      ctx.fillStyle = pal.grid;
+      ctx.fillRect(pad + 10, by + 6, bwMax, 13);
+      ctx.fillStyle = bars[bi].col;
+      ctx.fillRect(pad + 10, by + 6, Math.max(2, _anatClamp(bars[bi].val / 95, 0, 1) * bwMax), 13);
+    }
+    ctx.fillStyle = pal.text;
+    ctx.font = '800 12px ui-monospace, Menlo, monospace';
+    ctx.fillText('GFR: ' + data.gfrMlMin.toFixed(1) + ' mL/min', pad + 10, H - pad - 10);
+
+    // Right panel: Tubular Countercurrent Osmolarity Profile (50-1200 mOsm/L)
+    var rx = splitX + 6;
+    var rw = W - rx - pad;
+    ctx.fillStyle = pal.panel;
+    ctx.strokeStyle = pal.border;
+    ctx.fillRect(rx, pad, rw, H - pad * 2);
+    ctx.strokeRect(rx, pad, rw, H - pad * 2);
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '800 11px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Nephron Osmolarity (mOsm/L) · ADH ' + data.adhLevel + '%', rx + 10, pad + 18);
+
+    var gx = rx + 42, gy = pad + 30, gw = rw - 54, gh = H - pad * 2 - 64;
+    // Isotonic 300 mOsm/L reference line
+    var isoY = gy + gh - (300 / 1250) * gh;
+    ctx.save();
+    ctx.strokeStyle = pal.setpoint;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(gx, isoY); ctx.lineTo(gx + gw, isoY); ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = '700 9px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('1200', gx - 5, gy + 8);
+    ctx.fillText('300', gx - 5, isoY + 3);
+    ctx.fillText('50', gx - 5, gy + gh);
+
+    // Osmolarity curve
+    var segs = data.segmentProfile;
+    ctx.save();
+    ctx.strokeStyle = pal.osmCol;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (var si = 0; si < segs.length; si++) {
+      var sx = gx + (si / Math.max(1, segs.length - 1)) * gw;
+      var sy = gy + gh - _anatClamp(segs[si].osmMosm / 1250, 0, 1) * gh;
+      if (si === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    for (var di = 0; di < segs.length; di++) {
+      var dx = gx + (di / Math.max(1, segs.length - 1)) * gw;
+      var dy = gy + gh - _anatClamp(segs[di].osmMosm / 1250, 0, 1) * gh;
+      ctx.fillStyle = di === segs.length - 1 ? pal.barB : pal.osmCol;
+      ctx.beginPath(); ctx.arc(dx, dy, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.muted;
+      ctx.font = '700 8.5px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(segs[di].label, dx, gy + gh + 14);
+    }
+    ctx.restore();
+
+    ctx.fillStyle = pal.text;
+    ctx.font = '800 11px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('Final Urine: ' + data.urineOsmolarityMosm + ' mOsm/L · ' + data.urineFlowMlMin.toFixed(2) + ' mL/min', rx + rw - 10, H - pad - 10);
+
+    return { width: canvas.width, height: canvas.height, dpr: dpr };
+  }
+
+  function AnatomyHomeostasisLab(props) {
+    var p = props || {};
+    var ReactLib = p.React || (typeof window !== 'undefined' && window.React) || null;
+    if (!ReactLib || typeof ReactLib.createElement !== 'function') return null;
+    var h = ReactLib.createElement;
+    var useState = ReactLib.useState;
+    var useRef = ReactLib.useRef;
+    var useEffect = ReactLib.useEffect;
+
+    var modeState = useState(p.initialMode || 'baro');
+    var mode = modeState[0], setMode = modeState[1];
+
+    // Baroreceptor controls
+    var chalState = useState('orthostatic');
+    var challenge = chalState[0], setChallenge = chalState[1];
+    var gainState = useState(1.0);
+    var gain = gainState[0], setGain = gainState[1];
+    var intenState = useState(1.0);
+    var intensity = intenState[0], setIntensity = intenState[1];
+
+    // Nephron controls
+    var affState = useState(1.0);
+    var affR = affState[0], setAffR = affState[1];
+    var effState = useState(1.0);
+    var effR = effState[0], setEffR = effState[1];
+    var mapState = useState(93);
+    var renalMap = mapState[0], setRenalMap = mapState[1];
+    var adhState = useState(50);
+    var adh = adhState[0], setAdh = adhState[1];
+
+    var baroSim = simulateBaroreceptorReflex({ challenge: challenge, baroreceptorGain: gain, intensity: intensity, durationSec: 60 });
+    var nephronSim = simulateNephronFiltration({ mapMmHg: renalMap, afferentResistance: affR, efferentResistance: effR, adhLevel: adh });
+
+    var themeName = p.theme || 'light';
+    var pal = _anatPhysPalette(themeName);
+    var wrapRef = useRef(null);
+    var homeoCanvasRef = useRef(null);
+    var headingId = p.headingId || 'anatomy-phys-lab-heading';
+    var summaryId = headingId + '-summary';
+
+    useEffect(function() {
+      var cvs = homeoCanvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cvs) return undefined;
+      var redraw = function() {
+        var w = wrap ? Math.max(280, Math.round(wrap.clientWidth || 580)) : 580;
+        if (mode === 'baro') drawBaroreceptorStripChart(cvs, baroSim, { width: w, height: 260, theme: themeName });
+        else drawNephronChart(cvs, nephronSim, { width: w, height: 260, theme: themeName });
+      };
+      redraw();
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && wrap) {
+        ro = new ResizeObserver(function() { redraw(); });
+        ro.observe(wrap);
+      }
+      return function() { if (ro) ro.disconnect(); };
+    }, [mode, challenge, gain, intensity, affR, effR, renalMap, adh, themeName]);
+
+    var btnStyle = function(active) {
+      return {
+        minHeight: 44,
+        padding: '8px 14px',
+        borderRadius: 10,
+        fontSize: 13,
+        fontWeight: 800,
+        cursor: 'pointer',
+        border: '1px solid ' + (active ? pal.mapCol : pal.border),
+        background: active ? (pal.theme === 'contrast' ? '#ffff00' : pal.mapCol) : pal.panel,
+        color: active ? (pal.theme === 'contrast' ? '#000000' : '#ffffff') : pal.text
+      };
+    };
+
+    return h('section', {
+      'data-anatomy-physiology-lab': 'true',
+      'aria-labelledby': headingId,
+      style: {
+        marginTop: 14,
+        padding: 16,
+        borderRadius: 14,
+        border: '1px solid ' + pal.border,
+        background: pal.bg,
+        color: pal.text
+      }
+    },
+      h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 10 } },
+        h('h5', { id: headingId, style: { margin: 0, fontSize: 16, fontWeight: 900, color: pal.text } },
+          'Continuous Physiology Feedback-Loop Lab'
+        ),
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
+          h('button', { type: 'button', 'data-anatomy-phys-mode': 'baro', 'aria-pressed': mode === 'baro' ? 'true' : 'false', onClick: function() { setMode('baro'); }, style: btnStyle(mode === 'baro') }, 'Baroreceptor Reflex ODE'),
+          h('button', { type: 'button', 'data-anatomy-phys-mode': 'nephron', 'aria-pressed': mode === 'nephron' ? 'true' : 'false', onClick: function() { setMode('nephron'); }, style: btnStyle(mode === 'nephron') }, 'Nephron Filtration & ADH')
+        )
+      ),
+      mode === 'baro' ? h('div', { style: { marginBottom: 12 } },
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 } },
+          [
+            { id: 'orthostatic', label: 'Orthostatic Stand-Up' },
+            { id: 'exercise', label: 'Aerobic Exercise' },
+            { id: 'fluidLoss', label: 'Mild Fluid Loss' },
+            { id: 'baseline', label: 'Resting Baseline' }
+          ].map(function(ch) {
+            return h('button', {
+              key: ch.id,
+              type: 'button',
+              'data-anatomy-baro-challenge': ch.id,
+              'aria-pressed': challenge === ch.id ? 'true' : 'false',
+              onClick: function() { setChallenge(ch.id); },
+              style: btnStyle(challenge === ch.id)
+            }, ch.label);
+          })
+        ),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 } },
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'Baroreceptor Reflex Gain: ' + gain.toFixed(1) + 'x',
+            h('input', { type: 'range', min: 0, max: 2, step: 0.1, value: gain, onChange: function(e) { setGain(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'Challenge Intensity: ' + Math.round(intensity * 100) + '%',
+            h('input', { type: 'range', min: 0.3, max: 1.5, step: 0.1, value: intensity, onChange: function(e) { setIntensity(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          )
+        )
+      ) : h('div', { style: { marginBottom: 12 } },
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 } },
+          [
+            { label: 'Normal Baseline', v: { aff: 1.0, eff: 1.0, map: 93, adh: 50 } },
+            { label: 'Dehydrated (Max ADH)', v: { aff: 1.15, eff: 1.35, map: 85, adh: 100 } },
+            { label: 'Water Diuresis (0% ADH)', v: { aff: 0.9, eff: 1.0, map: 95, adh: 0 } },
+            { label: 'Afferent Constriction', v: { aff: 1.65, eff: 1.0, map: 93, adh: 50 } }
+          ].map(function(pr) {
+            return h('button', {
+              key: pr.label,
+              type: 'button',
+              onClick: function() { setAffR(pr.v.aff); setEffR(pr.v.eff); setRenalMap(pr.v.map); setAdh(pr.v.adh); },
+              style: btnStyle(false)
+            }, pr.label);
+          })
+        ),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 } },
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'Afferent Resistance: ' + affR.toFixed(2) + 'x',
+            h('input', { type: 'range', min: 0.5, max: 2.0, step: 0.05, value: affR, onChange: function(e) { setAffR(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'Efferent Resistance: ' + effR.toFixed(2) + 'x',
+            h('input', { type: 'range', min: 0.5, max: 2.0, step: 0.05, value: effR, onChange: function(e) { setEffR(parseFloat(e.target.value)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'Systemic MAP: ' + renalMap + ' mmHg',
+            h('input', { type: 'range', min: 65, max: 145, step: 1, value: renalMap, onChange: function(e) { setRenalMap(parseInt(e.target.value, 10)); }, style: { width: '100%', minHeight: 44 } })
+          ),
+          h('label', { style: { display: 'block', fontSize: 13, fontWeight: 700, color: pal.text } },
+            'ADH / Vasopressin: ' + adh + '%',
+            h('input', { type: 'range', min: 0, max: 100, step: 5, value: adh, onChange: function(e) { setAdh(parseInt(e.target.value, 10)); }, style: { width: '100%', minHeight: 44 } })
+          )
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', borderRadius: 10, overflow: 'hidden', border: '1px solid ' + pal.border } },
+        h('canvas', {
+          ref: homeoCanvasRef,
+          'data-anatomy-physiology-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          style: { display: 'block', width: '100%', height: '260px' }
+        })
+      ),
+      h('p', { id: summaryId, style: { margin: '10px 0 0', fontSize: 13, color: pal.muted, lineHeight: 1.5 } },
+        mode === 'baro' ? baroSim.summary : nephronSim.summary
+      )
+    );
+  }
+
+  try {
+    window.__alloAnatomyPhysiology = {
+      simulateBaroreceptorReflex: simulateBaroreceptorReflex,
+      simulateNephronFiltration: simulateNephronFiltration,
+      drawBaroreceptorStripChart: drawBaroreceptorStripChart,
+      drawNephronChart: drawNephronChart,
+      AnatomyHomeostasisLab: AnatomyHomeostasisLab
+    };
+  } catch (e) {}
+
   // Each mounted conversation reads its latest profile when a retained action runs.
   var anatomyTutorProfiles = new WeakMap();
   var anatomyProgressTrackingPending = new WeakMap();
@@ -19051,7 +19675,11 @@ liverRoute(0, 'M389 154 C420 155 449 170 469 183 M430 99 C447 124 467 155 480 17
                       );
                     })():null,
                     h('p',{className:'anatomy-homeo-model-limit'},t('stem.anatomy.homeostasis_model_limit','Teaching model only, not a clinical score or diagnosis. Real interpretation depends on age, context, symptoms, measurement method, trends, and rate of change.'))
-                  )
+                  ),
+                  h(AnatomyHomeostasisLab, {
+                    React: React,
+                    theme: (ctx && ctx.isContrast) ? 'contrast' : ((ctx && ctx.isDark) ? 'dark' : 'light')
+                  })
                 );
               })() : null
             ),

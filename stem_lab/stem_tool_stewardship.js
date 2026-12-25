@@ -1482,7 +1482,614 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
     }
   };
 
+  // ═══════════════════════════════════════════════════════════════════
+  // Wave 7 — Maine & Global Bioregional Stewardship Relief Map + Index
+  // ═══════════════════════════════════════════════════════════════════
+  var STEWARDSHIP_FAMILY_VISUALS = {
+    fire:         { id: 'fire',         label: 'Fire',          mechanic: 'Fire-return intervals',       color: '#f97316', glow: 'rgba(249,115,22,0.45)' },
+    conservation: { id: 'conservation', label: 'Conservation',  mechanic: 'Trophic cascades',            color: '#22c55e', glow: 'rgba(34,197,94,0.45)' },
+    outbreak:     { id: 'outbreak',     label: 'Public Health', mechanic: 'Trust feedback loops',        color: '#38bdf8', glow: 'rgba(56,189,248,0.45)' },
+    watershed:    { id: 'watershed',    label: 'Watershed',     mechanic: 'Hydrological cascades',       color: '#06b6d4', glow: 'rgba(6,182,212,0.45)' },
+    climate:      { id: 'climate',      label: 'Climate',       mechanic: 'Inter-sector policy feedback', color: '#a855f7', glow: 'rgba(168,85,247,0.48)' }
+  };
+
+  var STEWARDSHIP_BIOREGIONS = [
+    // 5 Maine Anchor Campaigns
+    { id: 'mosaic',        kind: 'maine',  family: 'fire',         label: 'Cultural Mosaic',             shortLabel: 'ME Fire',       region: 'Wabanaki Territory · Downeast Maine',     flag: '🇺🇸', biome: 'Boreal-Acadian Mosaic',   lat: 44.7,  lon: -67.8, anchorId: 'mosaic',   mechanic: 'Fire-return intervals' },
+    { id: 'conserve',      kind: 'maine',  family: 'conservation', label: 'Conservation Manager',        shortLabel: 'ME Wildlife',   region: 'North Woods · Northern Maine',            flag: '🇺🇸', biome: 'Northern Hardwood Forest', lat: 46.1,  lon: -69.0, anchorId: 'conserve', mechanic: 'Trophic cascades' },
+    { id: 'outbreak',      kind: 'maine',  family: 'outbreak',     label: 'Outbreak Response',           shortLabel: 'ME Health',     region: 'County Health District · Central Maine',  flag: '🇺🇸', biome: 'Rural Watershed Counties', lat: 44.5,  lon: -69.6, anchorId: 'outbreak', mechanic: 'Trust feedback loops' },
+    { id: 'steward',       kind: 'maine',  family: 'watershed',    label: 'Watershed Steward',           shortLabel: 'ME Rivers',     region: 'Penobscot & Kennebec · Central Maine',    flag: '🇺🇸', biome: 'Cold-Water River Basin',   lat: 44.9,  lon: -68.7, anchorId: 'steward',  mechanic: 'Hydrological cascades' },
+    { id: 'pathway',       kind: 'maine',  family: 'climate',      label: 'Climate Policy Pathways',     shortLabel: 'ME Climate',    region: 'Gulf of Maine & Working Lands · Maine',   flag: '🇺🇸', biome: 'Coastal Working Lands',    lat: 43.8,  lon: -70.1, anchorId: 'pathway',  mechanic: 'Inter-sector policy feedback' },
+    // 10 Global Cross-Region Scenarios (2 per mechanic family)
+    { id: 'yarralin',      kind: 'global', family: 'fire',         label: 'Yarralin Mosaic Burns',       shortLabel: 'Yarralin',      region: 'Victoria River District · Australia',     flag: '🇦🇺', biome: 'Tropical Savanna',        lat: -16.4, lon: 131.5, anchorId: 'mosaic',   mechanic: 'Fire-return intervals' },
+    { id: 'karuk',         kind: 'global', family: 'fire',         label: 'Karuk Cultural Fire',         shortLabel: 'Karuk',         region: 'Klamath-Six Rivers · N. California',      flag: '🇺🇸', biome: 'Mixed Conifer & Oak',     lat: 41.5,  lon: -123.5, anchorId: 'mosaic',  mechanic: 'Fire-return intervals' },
+    { id: 'yellowstone',   kind: 'global', family: 'conservation', label: 'Yellowstone Wolves',          shortLabel: 'Yellowstone',   region: 'Greater Yellowstone · WY/MT/ID',          flag: '🇺🇸', biome: 'Subalpine Steppe',        lat: 44.6,  lon: -110.5, anchorId: 'conserve', mechanic: 'Trophic cascades' },
+    { id: 'akagera',       kind: 'global', family: 'conservation', label: 'Akagera Lions',               shortLabel: 'Akagera',       region: 'Eastern Rwanda · Akagera Basin',          flag: '🇷🇼', biome: 'East African Savanna',    lat: -1.9,  lon: 30.7,  anchorId: 'conserve', mechanic: 'Trophic cascades' },
+    { id: 'mumbai',        kind: 'global', family: 'outbreak',     label: 'Monsoon Dengue Response',     shortLabel: 'Mumbai',        region: 'Greater Mumbai · Maharashtra, India',     flag: '🇮🇳', biome: 'Coastal Megacity',        lat: 19.1,  lon: 72.9,  anchorId: 'outbreak', mechanic: 'Trust feedback loops' },
+    { id: 'liberia',       kind: 'global', family: 'outbreak',     label: 'Lofa County Ebola',           shortLabel: 'Liberia',       region: 'Lofa County · Liberia',                   flag: '🇱🇷', biome: 'Upper Guinean Forest',    lat: 8.2,   lon: -9.8,  anchorId: 'outbreak', mechanic: 'Trust feedback loops' },
+    { id: 'klamath',       kind: 'global', family: 'watershed',    label: 'Klamath River Restoration',   shortLabel: 'Klamath',       region: 'Klamath Basin · Oregon/California',       flag: '🇺🇸', biome: 'Pacific Salmon Basin',    lat: 42.0,  lon: -122.4, anchorId: 'steward', mechanic: 'Hydrological cascades' },
+    { id: 'murraydarling', kind: 'global', family: 'watershed',    label: 'Murray-Darling Basin',        shortLabel: 'Murray-Darling',region: 'SE Australia · Murray-Darling',           flag: '🇦🇺', biome: 'Semi-Arid Floodplain',    lat: -34.0, lon: 142.0, anchorId: 'steward',  mechanic: 'Hydrological cascades' },
+    { id: 'atoll',         kind: 'global', family: 'climate',      label: 'Marshall Islands Atolls',     shortLabel: 'Marshalls',     region: 'Republic of the Marshall Islands',        flag: '🇲🇭', biome: 'Coral Atoll Archipelago', lat: 7.1,   lon: 171.2, anchorId: 'pathway',  mechanic: 'Inter-sector policy feedback' },
+    { id: 'bangladesh',    kind: 'global', family: 'climate',      label: 'Bangladesh Delta',            shortLabel: 'Bangladesh',    region: 'Ganges-Brahmaputra Delta · Bangladesh',   flag: '🇧🇩', biome: 'Tidal Estuarine Delta',   lat: 22.8,  lon: 90.3,  anchorId: 'pathway',  mechanic: 'Inter-sector policy feedback' }
+  ];
+
+  function _stewProjectLonLat(lon, lat) {
+    var x = Math.max(0.03, Math.min(0.97, (lon + 180) / 360));
+    var y = Math.max(0.06, Math.min(0.94, (90 - lat) / 180));
+    return { xNorm: x, yNorm: y };
+  }
+
+  function computeStewardshipSystemIndex(campaignsState) {
+    var input = (campaignsState && typeof campaignsState === 'object' && !Array.isArray(campaignsState)) ? campaignsState : {};
+    var activeFamily = typeof input.activeFamily === 'string' && (input.activeFamily === 'all' || STEWARDSHIP_FAMILY_VISUALS[input.activeFamily]) ? input.activeFamily : 'all';
+
+    var statusById = {};
+    var topTierById = {};
+    var progressById = {};
+
+    // Support direct snapshots/scenarioSnaps (hub render), labToolData/hub, or explicit id arrays (unit tests)
+    if (Array.isArray(input.snapshots)) {
+      input.snapshots.forEach(function(sn) {
+        if (!sn || !sn.campaign || !sn.state) return;
+        statusById[sn.campaign.id] = sn.state.status || 'notStarted';
+        topTierById[sn.campaign.id] = sn.state.status === 'complete' && isTopTier(sn.state.outcome);
+        progressById[sn.campaign.id] = sn.state.status === 'complete' ? 100 : (sn.state.year && sn.state.maxYears ? Math.round((sn.state.year / sn.state.maxYears) * 100) : 0);
+      });
+    }
+    if (Array.isArray(input.scenarioSnaps)) {
+      input.scenarioSnaps.forEach(function(sn) {
+        if (!sn || !sn.scenario || !sn.state) return;
+        statusById[sn.scenario.id] = sn.state.status || 'notStarted';
+        topTierById[sn.scenario.id] = sn.state.status === 'complete' && isScenarioTopTier(sn.state.outcome);
+        progressById[sn.scenario.id] = sn.state.status === 'complete' ? 100 : (sn.state.step && sn.scenario.decisions ? Math.round((sn.state.step / sn.scenario.decisions.length) * 100) : 0);
+      });
+    }
+    if (input.labToolData && typeof input.labToolData === 'object') {
+      CAMPAIGNS.forEach(function(c) {
+        if (statusById[c.id]) return;
+        var st = readCampaignState(input.labToolData, c);
+        statusById[c.id] = st.status;
+        topTierById[c.id] = st.status === 'complete' && isTopTier(st.outcome);
+        progressById[c.id] = st.status === 'complete' ? 100 : (st.year && st.maxYears ? Math.round((st.year / st.maxYears) * 100) : 0);
+      });
+      var hObj = input.hub || input.labToolData.stewardshipHub || {};
+      SCENARIOS_LIBRARY.forEach(function(sc) {
+        if (statusById[sc.id]) return;
+        var st = readScenarioState(hObj, sc);
+        statusById[sc.id] = st.status;
+        topTierById[sc.id] = st.status === 'complete' && isScenarioTopTier(st.outcome);
+        progressById[sc.id] = st.status === 'complete' ? 100 : (st.step && sc.decisions ? Math.round((st.step / sc.decisions.length) * 100) : 0);
+      });
+    }
+    if (Array.isArray(input.completedIds)) {
+      input.completedIds.forEach(function(id) {
+        if (typeof id === 'string') { statusById[id] = 'complete'; progressById[id] = 100; }
+      });
+    }
+    if (Array.isArray(input.inProgressIds)) {
+      input.inProgressIds.forEach(function(id) {
+        if (typeof id === 'string' && statusById[id] !== 'complete') { statusById[id] = 'inProgress'; progressById[id] = 50; }
+      });
+    }
+    if (Array.isArray(input.topTierIds)) {
+      input.topTierIds.forEach(function(id) {
+        if (typeof id === 'string') { topTierById[id] = true; if (statusById[id] !== 'complete') { statusById[id] = 'complete'; progressById[id] = 100; } }
+      });
+    }
+
+    var familiesOrder = ['fire', 'conservation', 'outbreak', 'watershed', 'climate'];
+    var maineCompleted = 0, globalCompleted = 0, inProgressCount = 0, topTierCount = 0;
+    var pairedFamilies = [];
+    var familyBreakdown = familiesOrder.map(function(famId) {
+      var vis = STEWARDSHIP_FAMILY_VISUALS[famId];
+      var maineNode = STEWARDSHIP_BIOREGIONS.find(function(b) { return b.kind === 'maine' && b.family === famId; });
+      var globalNodes = STEWARDSHIP_BIOREGIONS.filter(function(b) { return b.kind === 'global' && b.family === famId; });
+      var maineStatus = (maineNode && statusById[maineNode.id]) || 'notStarted';
+      var gDone = globalNodes.filter(function(g) { return statusById[g.id] === 'complete'; }).length;
+      var gProg = globalNodes.filter(function(g) { return statusById[g.id] === 'inProgress'; }).length;
+      var paired = maineStatus === 'complete' && gDone >= 1;
+      if (paired) pairedFamilies.push(famId);
+      var famScore = Math.min(100, Math.round((maineStatus === 'complete' ? 38 : maineStatus === 'inProgress' ? 16 : 0) + gDone * 24 + gProg * 8 + (paired ? 14 : 0)));
+      return {
+        family: famId,
+        label: vis.label,
+        mechanic: vis.mechanic,
+        color: vis.color,
+        glow: vis.glow,
+        maineId: maineNode ? maineNode.id : null,
+        maineStatus: maineStatus,
+        globalIds: globalNodes.map(function(g) { return g.id; }),
+        globalCompleted: gDone,
+        globalTotal: globalNodes.length,
+        paired: paired,
+        resilienceIndex: famScore
+      };
+    });
+
+    var nodes = STEWARDSHIP_BIOREGIONS.map(function(b) {
+      var st = statusById[b.id] || 'notStarted';
+      if (st === 'complete') {
+        if (b.kind === 'maine') maineCompleted++;
+        else globalCompleted++;
+      } else if (st === 'inProgress') {
+        inProgressCount++;
+      }
+      if (topTierById[b.id]) topTierCount++;
+      var proj = _stewProjectLonLat(b.lon, b.lat);
+      var vis = STEWARDSHIP_FAMILY_VISUALS[b.family] || STEWARDSHIP_FAMILY_VISUALS.fire;
+      return Object.assign({}, b, {
+        status: st,
+        topTier: !!topTierById[b.id],
+        progressPct: typeof progressById[b.id] === 'number' ? progressById[b.id] : (st === 'complete' ? 100 : 0),
+        isPaired: pairedFamilies.indexOf(b.family) >= 0,
+        color: vis.color,
+        glow: vis.glow,
+        xNorm: proj.xNorm,
+        yNorm: proj.yNorm
+      });
+    });
+
+    var arcs = nodes.filter(function(n) { return n.kind === 'global'; }).map(function(gNode) {
+      var mNode = nodes.find(function(m) { return m.id === gNode.anchorId; }) || nodes[0];
+      var mDone = mNode && mNode.status === 'complete';
+      var gDone = gNode.status === 'complete';
+      var arcStatus = (mDone && gDone) ? 'paired' : (mDone || gDone || mNode.status === 'inProgress' || gNode.status === 'inProgress') ? 'partial' : 'unstarted';
+      return {
+        id: mNode.id + '->' + gNode.id,
+        family: gNode.family,
+        fromId: mNode.id,
+        toId: gNode.id,
+        color: gNode.color,
+        glow: gNode.glow,
+        status: arcStatus,
+        highlighted: activeFamily === 'all' || activeFamily === gNode.family
+      };
+    });
+
+    var totalCompleted = maineCompleted + globalCompleted;
+    var breadthFamilies = familyBreakdown.filter(function(f) { return f.maineStatus === 'complete' || f.globalCompleted > 0; }).length;
+    var systemIndex = Math.max(0, Math.min(100, Math.round(
+      (totalCompleted / 15) * 52 +
+      (pairedFamilies.length / 5) * 28 +
+      (breadthFamilies / 5) * 12 +
+      (topTierCount / 15) * 8 +
+      Math.min(6, inProgressCount * 2)
+    )));
+    var tier = totalCompleted >= 15 && topTierCount >= 15 ? 'grandmaster'
+      : totalCompleted >= 12 ? 'multiregion'
+      : totalCompleted >= 8 ? 'global'
+      : totalCompleted >= 5 ? 'regional'
+      : totalCompleted >= 3 ? 'practitioner'
+      : totalCompleted >= 1 ? 'apprentice'
+      : 'none';
+
+    return {
+      totalCampaigns: STEWARDSHIP_BIOREGIONS.length,
+      maineCount: 5,
+      globalCount: 10,
+      maineCompleted: maineCompleted,
+      globalCompleted: globalCompleted,
+      totalCompleted: totalCompleted,
+      inProgressCount: inProgressCount,
+      topTierCount: topTierCount,
+      pairedFamilies: pairedFamilies,
+      familyBreakdown: familyBreakdown,
+      nodes: nodes,
+      arcs: arcs,
+      activeFamily: activeFamily,
+      systemIndex: systemIndex,
+      tier: tier,
+      summary: 'System Index ' + systemIndex + '/100 · ' + totalCompleted + '/15 bioregions complete · ' + pairedFamilies.length + '/5 mechanic families paired'
+    };
+  }
+
+  function _stewMapPalette(themeName) {
+    var tName = themeName === 'contrast' ? 'contrast' : (themeName === 'light' ? 'light' : 'dark');
+    var base = null;
+    try {
+      if (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function') {
+        base = window.AlloStemTheme.palette(tName);
+      }
+    } catch (_) {}
+    if (tName === 'contrast') {
+      return {
+        theme: 'contrast', oceanTop: '#000000', oceanBot: '#000000', grid: 'rgba(255,255,0,0.28)',
+        land: '#000000', landStroke: '#ffff00', insetBg: '#000000', insetBorder: '#ffff00',
+        text: '#ffffff', muted: '#ffff00', nodeIdle: '#000000', nodeStroke: '#ffff00'
+      };
+    }
+    if (tName === 'light') {
+      return {
+        theme: 'light', oceanTop: '#dbeafe', oceanBot: '#eff6ff', grid: 'rgba(30,64,175,0.12)',
+        land: '#cbd8c4', landStroke: '#64748b', insetBg: 'rgba(255,255,255,0.92)', insetBorder: '#0f766e',
+        text: (base && base.text) || '#0f172a', muted: (base && base.textMuted) || '#334155', nodeIdle: '#ffffff', nodeStroke: '#475569'
+      };
+    }
+    return {
+      theme: 'dark', oceanTop: '#061322', oceanBot: '#0b1e33', grid: 'rgba(148,163,184,0.13)',
+      land: '#17313a', landStroke: '#355c63', insetBg: 'rgba(6,16,30,0.92)', insetBorder: '#4ade80',
+      text: (base && base.text) || '#f1f5f9', muted: (base && base.textMuted) || '#94a3b8', nodeIdle: '#0f172a', nodeStroke: '#64748b'
+    };
+  }
+
+  // Simplified continental landmass polygons (normalized equirectangular [lon, lat] rings)
+  var STEW_WORLD_POLYS = [
+    // North America
+    [[-166,65],[-140,70],[-95,70],[-60,52],[-66,44],[-80,25],[-96,19],[-106,20],[-124,42],[-136,58]],
+    // South America
+    [[-80,10],[-60,8],[-35,-6],[-42,-24],[-58,-38],[-68,-54],[-75,-42],[-81,-5]],
+    // Europe + Eurasia West
+    [[-10,36],[0,49],[14,58],[30,68],[60,68],[60,46],[42,42],[28,40],[12,42]],
+    // Africa
+    [[-17,15],[10,36],[33,31],[43,12],[51,11],[40,-15],[28,-33],[18,-34],[11,-5],[-8,5]],
+    // Asia + India + SE Asia
+    [[60,68],[135,70],[168,64],[142,44],[122,30],[108,16],[98,8],[88,22],[77,8],[66,24],[48,30],[60,46]],
+    // Australia
+    [[114,-22],[130,-12],[144,-14],[153,-26],[148,-38],[136,-35],[116,-34]]
+  ];
+
+  function drawStewardshipBioregionMap(canvas, systemData, opts) {
+    if (!canvas || typeof canvas.getContext !== 'function') return null;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var data = systemData && Array.isArray(systemData.nodes) ? systemData : computeStewardshipSystemIndex(systemData);
+    var pal = _stewMapPalette(o.theme || 'dark');
+    var activeFamily = o.activeFamily || data.activeFamily || 'all';
+    var selectedId = o.selectedRegionId || null;
+
+    var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+    var cssW = Math.max(300, Math.round(o.width || (rect && rect.width) || canvas.clientWidth || 680));
+    var cssH = Math.max(220, Math.round(o.height || (rect && rect.height) || canvas.clientHeight || 295));
+    var rawDpr = (typeof window !== 'undefined' && typeof window.devicePixelRatio === 'number' && isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    var dpr = Math.max(1, Math.min(2.5, rawDpr));
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var W = cssW, H = cssH;
+    var mapX = 10, mapY = 10, mapW = W - 20, mapH = H - 20;
+    function toXY(lon, lat) {
+      var p = _stewProjectLonLat(lon, lat);
+      return { x: mapX + p.xNorm * mapW, y: mapY + p.yNorm * mapH };
+    }
+
+    // 1. Ocean relief gradient + graticule
+    if (pal.theme === 'contrast') {
+      ctx.fillStyle = '#000000';
+    } else {
+      var og = ctx.createLinearGradient(0, 0, 0, H);
+      og.addColorStop(0, pal.oceanTop);
+      og.addColorStop(1, pal.oceanBot);
+      ctx.fillStyle = og;
+    }
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.strokeStyle = pal.grid;
+    ctx.lineWidth = 1;
+    for (var lon = -150; lon <= 150; lon += 30) {
+      var px = toXY(lon, 0).x;
+      ctx.beginPath(); ctx.moveTo(px, mapY); ctx.lineTo(px, mapY + mapH); ctx.stroke();
+    }
+    for (var lat = -60; lat <= 60; lat += 30) {
+      var py = toXY(0, lat).y;
+      ctx.beginPath(); ctx.moveTo(mapX, py); ctx.lineTo(mapX + mapW, py); ctx.stroke();
+    }
+
+    // 2. Continental relief silhouettes
+    ctx.fillStyle = pal.land;
+    ctx.strokeStyle = pal.landStroke;
+    ctx.lineWidth = 1.1;
+    for (var pi = 0; pi < STEW_WORLD_POLYS.length; pi++) {
+      var ring = STEW_WORLD_POLYS[pi];
+      ctx.beginPath();
+      for (var ri = 0; ri < ring.length; ri++) {
+        var pt = toXY(ring[ri][0], ring[ri][1]);
+        if (ri === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Magnified Maine Anchor Inset (bottom-left corner over South Pacific ocean)
+    var insetW = Math.min(186, W * 0.30);
+    var insetH = 104;
+    var insetX = 16;
+    var insetY = H - insetH - 14;
+    var maineHubPt = toXY(-69.0, 44.8);
+
+    ctx.save();
+    ctx.fillStyle = pal.insetBg;
+    ctx.strokeStyle = pal.insetBorder;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(insetX, insetY, insetW, insetH);
+    ctx.strokeRect(insetX, insetY, insetW, insetH);
+    // Leader line linking inset to real Maine coast
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = pal.insetBorder;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(insetX + insetW * 0.72, insetY);
+    ctx.lineTo(maineHubPt.x, maineHubPt.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = pal.insetBorder;
+    ctx.font = '800 9.5px system-ui, -apple-system, sans-serif';
+    ctx.fillText('MAINE ANCHORS (5)', insetX + 8, insetY + 15);
+    ctx.restore();
+
+    // Compute exact rendered screen positions for all 15 nodes (hit-testable)
+    var maineSlots = {
+      conserve: { rx: 0.42, ry: 0.34 },
+      mosaic:   { rx: 0.78, ry: 0.46 },
+      steward:  { rx: 0.56, ry: 0.56 },
+      outbreak: { rx: 0.25, ry: 0.68 },
+      pathway:  { rx: 0.46, ry: 0.84 }
+    };
+    var hitNodes = [];
+    var posById = {};
+    for (var ni = 0; ni < data.nodes.length; ni++) {
+      var nd = data.nodes[ni];
+      var pos;
+      if (nd.kind === 'maine') {
+        var sl = maineSlots[nd.id] || { rx: 0.5, ry: 0.5 };
+        pos = { x: insetX + sl.rx * insetW, y: insetY + 12 + sl.ry * (insetH - 18) };
+      } else {
+        pos = toXY(nd.lon, nd.lat);
+      }
+      posById[nd.id] = pos;
+      hitNodes.push({ id: nd.id, x: pos.x, y: pos.y, r: nd.kind === 'maine' ? 11 : 10, node: nd });
+    }
+
+    // 4. Glowing Mechanic-Family Pairing Arcs (Maine -> 10 Global Bioregions)
+    for (var ai = 0; ai < data.arcs.length; ai++) {
+      var arc = data.arcs[ai];
+      var fromPt = maineHubPt;
+      var toPt = posById[arc.toId];
+      if (!fromPt || !toPt) continue;
+      var isLit = activeFamily === 'all' || activeFamily === arc.family;
+      var arcColor = pal.theme === 'contrast' ? '#ffff00' : arc.color;
+      var mx = (fromPt.x + toPt.x) / 2;
+      var my = Math.min(fromPt.y, toPt.y) - Math.min(72, Math.abs(toPt.x - fromPt.x) * 0.22 + 18);
+
+      ctx.save();
+      ctx.globalAlpha = isLit ? (arc.status === 'paired' ? 0.95 : 0.68) : 0.14;
+      if (isLit && pal.theme !== 'contrast') {
+        ctx.strokeStyle = arc.glow;
+        ctx.lineWidth = arc.status === 'paired' ? 6.5 : 4.2;
+        ctx.beginPath(); ctx.moveTo(fromPt.x, fromPt.y); ctx.quadraticCurveTo(mx, my, toPt.x, toPt.y); ctx.stroke();
+      }
+      ctx.strokeStyle = arcColor;
+      ctx.lineWidth = arc.status === 'paired' ? 2.4 : 1.5;
+      if (arc.status !== 'paired') ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(fromPt.x, fromPt.y); ctx.quadraticCurveTo(mx, my, toPt.x, toPt.y); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Maine coastal beacon marker on world map
+    ctx.save();
+    ctx.fillStyle = pal.insetBorder;
+    ctx.beginPath(); ctx.arc(maineHubPt.x, maineHubPt.y, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 5. Render all 15 Bioregion Nodes + Labels
+    for (var hi = 0; hi < hitNodes.length; hi++) {
+      var hn = hitNodes[hi];
+      var node = hn.node;
+      var matchFam = activeFamily === 'all' || activeFamily === node.family;
+      var isSel = selectedId === node.id;
+      var cStroke = pal.theme === 'contrast' ? '#ffff00' : node.color;
+      var radius = node.kind === 'maine' ? 6.2 : 6.6;
+
+      ctx.save();
+      ctx.globalAlpha = matchFam ? 1 : 0.25;
+      if (isSel || node.status === 'complete') {
+        ctx.beginPath();
+        ctx.arc(hn.x, hn.y, radius + 4.5, 0, Math.PI * 2);
+        ctx.strokeStyle = isSel ? '#ffffff' : cStroke;
+        ctx.lineWidth = isSel ? 2.2 : 1.5;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(hn.x, hn.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = node.status === 'complete' ? cStroke : (node.status === 'inProgress' ? '#fbbf24' : pal.nodeIdle);
+      ctx.fill();
+      ctx.strokeStyle = cStroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Label
+      if (matchFam) {
+        ctx.fillStyle = pal.text;
+        ctx.font = (isSel ? '800 ' : '700 ') + (node.kind === 'maine' ? '9px' : '9.5px') + ' system-ui, -apple-system, sans-serif';
+        ctx.textAlign = hn.x > W * 0.84 ? 'right' : 'left';
+        var lx = hn.x > W * 0.84 ? hn.x - radius - 4 : hn.x + radius + 4;
+        ctx.fillText(node.shortLabel, lx, hn.y + 3);
+      }
+      ctx.restore();
+    }
+
+    return { width: canvas.width, height: canvas.height, dpr: dpr, hitNodes: hitNodes };
+  }
+
+  function StewardshipBioregionMapCanvas(props) {
+    var p = props || {};
+    var ReactLib = p.React || (typeof window !== 'undefined' && window.React) || null;
+    if (!ReactLib || typeof ReactLib.createElement !== 'function') return null;
+    var h = ReactLib.createElement;
+    var useRef = ReactLib.useRef;
+    var useEffect = ReactLib.useEffect;
+    var useState = ReactLib.useState;
+
+    var localFamState = useState(p.activeFamily || 'all');
+    var activeFamily = p.activeFamily !== undefined ? p.activeFamily : localFamState[0];
+    var setFamily = function(fid) {
+      if (typeof p.onSelectFamily === 'function') p.onSelectFamily(fid);
+      else localFamState[1](fid);
+    };
+
+    var localSelState = useState(p.selectedRegionId || 'steward');
+    var selectedRegionId = p.selectedRegionId !== undefined ? (p.selectedRegionId || 'steward') : localSelState[0];
+    var setSelectedRegion = function(rid) {
+      if (typeof p.onSelectRegion === 'function') p.onSelectRegion(rid);
+      else localSelState[1](rid);
+    };
+
+    var systemData = p.systemData && Array.isArray(p.systemData.nodes)
+      ? p.systemData
+      : computeStewardshipSystemIndex(Object.assign({}, p.campaignsState || {}, { activeFamily: activeFamily }));
+    var themeName = p.theme || (p.isContrast ? 'contrast' : (p.isDark === false ? 'light' : 'dark'));
+    var pal = _stewMapPalette(themeName);
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+    var hitNodesRef = useRef([]);
+    var headingId = p.headingId || 'stewardship-bioregion-map-heading';
+    var summaryId = headingId + '-summary';
+
+    useEffect(function() {
+      var cvs = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cvs) return undefined;
+      var redraw = function() {
+        var w = wrap ? Math.max(300, Math.round(wrap.clientWidth || 680)) : 680;
+        var res = drawStewardshipBioregionMap(cvs, systemData, {
+          width: w,
+          height: p.height || 290,
+          theme: themeName,
+          activeFamily: activeFamily,
+          selectedRegionId: selectedRegionId
+        });
+        if (res && Array.isArray(res.hitNodes)) hitNodesRef.current = res.hitNodes;
+      };
+      redraw();
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && wrap) {
+        ro = new ResizeObserver(function() { redraw(); });
+        ro.observe(wrap);
+      }
+      return function() { if (ro) ro.disconnect(); };
+    }, [systemData.systemIndex, systemData.totalCompleted, systemData.pairedFamilies.length, activeFamily, selectedRegionId, themeName, p.height]);
+
+    function handleCanvasClick(ev) {
+      var cvs = canvasRef.current;
+      if (!cvs || !cvs.getBoundingClientRect) return;
+      var rect = cvs.getBoundingClientRect();
+      var x = ev.clientX - rect.left;
+      var y = ev.clientY - rect.top;
+      var hits = hitNodesRef.current || [];
+      var best = null, bestD = 22;
+      for (var i = 0; i < hits.length; i++) {
+        var dx = hits[i].x - x, dy = hits[i].y - y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < bestD) { bestD = dist; best = hits[i]; }
+      }
+      if (best && best.id) setSelectedRegion(best.id);
+    }
+
+    var filterDefs = [
+      { id: 'all', label: 'All (15)', color: '#86efac' },
+      { id: 'fire', label: 'Fire', color: STEWARDSHIP_FAMILY_VISUALS.fire.color },
+      { id: 'conservation', label: 'Conservation', color: STEWARDSHIP_FAMILY_VISUALS.conservation.color },
+      { id: 'outbreak', label: 'Public Health', color: STEWARDSHIP_FAMILY_VISUALS.outbreak.color },
+      { id: 'watershed', label: 'Watershed', color: STEWARDSHIP_FAMILY_VISUALS.watershed.color },
+      { id: 'climate', label: 'Climate', color: STEWARDSHIP_FAMILY_VISUALS.climate.color }
+    ];
+    var selectedNode = systemData.nodes.find(function(n) { return n.id === selectedRegionId; }) || systemData.nodes[0];
+
+    return h('div', {
+      'data-stewardship-bioregion-map': 'true',
+      style: { marginBottom: 12 }
+    },
+      h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 8 } },
+        h('div', { style: { minWidth: 0 } },
+          h('h3', { id: headingId, style: { margin: 0, fontSize: 14, fontWeight: 900, color: pal.theme === 'contrast' ? '#ffff00' : (pal.theme === 'light' ? '#0f766e' : '#86efac') } },
+            'Maine & Global Bioregional Stewardship Map'
+          ),
+          h('p', { id: summaryId, style: { margin: '2px 0 0', fontSize: 12, color: pal.muted } },
+            systemData.summary
+          )
+        ),
+        h('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } },
+          filterDefs.map(function(fd) {
+            var on = activeFamily === fd.id;
+            return h('button', {
+              key: fd.id,
+              type: 'button',
+              'data-stewardship-map-filter': fd.id,
+              'aria-pressed': on ? 'true' : 'false',
+              onClick: function() { setFamily(fd.id); },
+              style: {
+                minHeight: 44,
+                padding: '6px 12px',
+                borderRadius: 999,
+                fontSize: 12,
+                fontWeight: 800,
+                cursor: 'pointer',
+                border: '1px solid ' + (pal.theme === 'contrast' ? '#ffff00' : (on ? fd.color : 'rgba(148,163,184,0.35)')),
+                background: on ? (pal.theme === 'contrast' ? '#ffff00' : fd.color + '29') : (pal.theme === 'light' ? '#ffffff' : 'rgba(15,23,42,0.75)'),
+                color: on ? (pal.theme === 'contrast' ? '#000000' : (pal.theme === 'light' ? '#0f172a' : '#ffffff')) : pal.text
+              }
+            }, fd.label);
+          })
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', borderRadius: 12, overflow: 'hidden', border: '1px solid ' + (pal.theme === 'contrast' ? '#ffff00' : 'rgba(134,239,172,0.28)') } },
+        h('canvas', {
+          ref: canvasRef,
+          'data-stewardship-bioregion-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          onClick: handleCanvasClick,
+          style: { display: 'block', width: '100%', height: (p.height || 290) + 'px', cursor: 'pointer' }
+        })
+      ),
+      selectedNode ? h('div', {
+        'data-stewardship-selected-bioregion': selectedNode.id,
+        style: {
+          marginTop: 8,
+          padding: '8px 12px',
+          borderRadius: 10,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 10,
+          flexWrap: 'wrap',
+          background: pal.theme === 'contrast' ? '#000000' : (pal.theme === 'light' ? '#f8fafc' : 'rgba(15,23,42,0.72)'),
+          border: '1px solid ' + (pal.theme === 'contrast' ? '#ffff00' : selectedNode.color + '66'),
+          fontSize: 12,
+          color: pal.text
+        }
+      },
+        h('span', null,
+          selectedNode.flag + ' ' + selectedNode.label + ' — ' + selectedNode.region + ' (' + selectedNode.biome + ')'
+        ),
+        h('span', { style: { fontWeight: 700, color: pal.theme === 'contrast' ? '#ffff00' : selectedNode.color } },
+          selectedNode.mechanic + ' · ' + statusLabel(selectedNode.status)
+        )
+      ) : null
+    );
+  }
+
+  try {
+    if (typeof window !== 'undefined') {
+      window.__alloStewardshipPure = {
+        STEWARDSHIP_BIOREGIONS: STEWARDSHIP_BIOREGIONS,
+        STEWARDSHIP_FAMILY_VISUALS: STEWARDSHIP_FAMILY_VISUALS,
+        computeStewardshipSystemIndex: computeStewardshipSystemIndex,
+        drawStewardshipBioregionMap: drawStewardshipBioregionMap,
+        StewardshipBioregionMapCanvas: StewardshipBioregionMapCanvas
+      };
+    }
+  } catch (_) {}
+
   window.StemLab.registerTool('stewardshipHub', {
+    themeMode: 'native',
     icon: '\u267B\uFE0F',
     label: 'Environmental Stewardship Campaigns',
     desc: 'Cross-campaign launcher across multiple regions and biomes. 5 deep Maine campaigns plus 10 cross-region scenarios across all five mechanic families: fire (Yarralin Australia, Karuk Northern California), conservation (Yellowstone wolves, Akagera Rwanda lions), public health (Mumbai dengue, Liberia 2014 Ebola), watershed (Klamath River, Murray–Darling Basin), climate (Marshall Islands atolls, Bangladesh delta). Same universal mechanics taught through grounded regional case studies. Family Pairing Insights unlock as you complete Maine + cross-region scenarios in the same mechanic family.',
@@ -1511,6 +2118,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
       var ArrowLeft = ctx.icons && ctx.icons.ArrowLeft;
       var isContrast = !!(ctx.isContrast || ctx.theme === 'contrast' || _stewIsHC());
       var isDark = !isContrast && !!(ctx.isDark || ctx.theme === 'dark');
+      var stewardshipThemeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+      var stewardshipStemPalette = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(stewardshipThemeName)
+        : null;
       var isReducedMotion = !!ctx.reduceMotion;
       var canSpeak = typeof ctx.callTTS === 'function';
       function speakStewardship(text) {
@@ -3070,6 +3681,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
       var pairedFamilies = getPairedFamilies(snapshots, scenarioSnaps);
       var FAMILY_ORDER = ['fire', 'conservation', 'outbreak', 'watershed', 'climate'];
       var validFamilyFilter = (hub.familyFilter === 'all' || FAMILY_ORDER.indexOf(hub.familyFilter) >= 0) ? hub.familyFilter : 'all';
+      var bioregionSystemData = computeStewardshipSystemIndex({
+        snapshots: snapshots,
+        scenarioSnaps: scenarioSnaps,
+        activeFamily: validFamilyFilter
+      });
 
       function renderFamilyConstellationSvg() {
         var W = 680, H = 166;
@@ -3169,9 +3785,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
         );
       }
 
-      return h('main', { ref: stewardshipRootRef, 'data-stewardship-view': stewardshipView, className: 'stewardship-menu-shell', 'data-stewardship-mission': 'true',
+      return h('main', { ref: stewardshipRootRef, 'data-stewardship-view': stewardshipView, 'data-stewardship-theme': stewardshipThemeName, className: 'stewardship-menu-shell', 'data-stewardship-mission': 'true',
         'data-stewardship-contrast': isContrast ? 'true' : undefined,
         'data-stewardship-reduce-motion': isReducedMotion ? 'true' : undefined,
+        style: stewardshipStemPalette ? {
+          '--allo-stem-surface': stewardshipStemPalette.canvasBg || '#0f172a',
+          '--allo-stem-card': stewardshipStemPalette.panelBg || '#1e293b',
+          '--allo-stem-accent': stewardshipStemPalette.accent || '#86efac'
+        } : undefined,
         // Dark self-contained shell: this tool's color palette assumes a dark
         // navy background (greens like #86efac, slates like #94a3b8 / #cbd5e1
         // fail WCAG AA on white). Wrapping the panel in #0f172a guarantees the
@@ -3201,8 +3822,19 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('stewardshipHub
             h('span', { className: 'stewardship-action-note' }, recommendedCampaign.icon + ' ' + recommendedCampaign.label + ' - ' + recommendedCampaign.mechanic))
         ),
 
-        // ── Visual Centerpiece: 5-Family Ecological Constellation Matrix ──
+        // ── Visual Centerpiece: Bioregional Relief Map + 5-Family Constellation Matrix ──
         h('section', { className: 'stewardship-constellation', 'aria-label': __alloT('stem.stewardship.constellation_section', 'Mechanic family pairing map') },
+          h(StewardshipBioregionMapCanvas, {
+            React: React,
+            systemData: bioregionSystemData,
+            activeFamily: validFamilyFilter,
+            onSelectFamily: function(famId) { setHub({ familyFilter: famId }); },
+            selectedRegionId: hub.selectedBioregion || 'steward',
+            onSelectRegion: function(rid) { setHub({ selectedBioregion: rid }); },
+            theme: isContrast ? 'contrast' : 'dark',
+            isContrast: isContrast,
+            isDark: true
+          }),
           h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', marginBottom: 8 } },
             h('div', { style: { minWidth: 0 } },
               h('div', { style: { fontSize: 12, fontWeight: 900, color: '#86efac', textTransform: 'uppercase', letterSpacing: '0.06em' } }, __alloT('stem.stewardship.constellation_title', '🌐 Cross-Region Mechanic Family Map')),

@@ -1126,6 +1126,845 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('swimLab'))) {
     window.__swimLabPure = _swimLabEngine;
   }
 
+  // ═══════════════════════════════════════════════════════════════════════
+  // Wave 7 Deep Physics: 2D Rip-Current Flow Field, Escape Simulator &
+  // Cold-Water 1-1-10 Newton/Wissler Core-Temperature ODE
+  // (Pure functions + module-scope HiDPI Canvas2D visualizers)
+  // ═══════════════════════════════════════════════════════════════════════
+  function _swClampNum(v, lo, hi, fb) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) return fb;
+    return n < lo ? lo : (n > hi ? hi : n);
+  }
+
+  function _swClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  // 2D feeder -> neck -> head rip-current velocity field.
+  // Coordinates: x = alongshore meters (0 = rip neck centerline, [-35, 35]);
+  // y = offshore distance from beach shoreline in meters (0 = shore, +y = seaward out to 85 m).
+  // strength = peak offshore neck speed in m/s (typical NOAA range 0.5 - 2.5 m/s).
+  function computeRipCurrentField(x, y, strength) {
+    var px = _swClampNum(x, -60, 60, 0);
+    var py = _swClampNum(y, 0, 100, 18);
+    var peak = _swClampNum(strength, 0.3, 3.5, 1.5);
+
+    var neckHalfW = 6.5; // half-width of narrow rip channel (~13 m / ~42 ft total span)
+    var latGauss = Math.exp(-Math.pow(px / neckHalfW, 2));
+
+    // Axial profile along y: ramps up across feeder (0..12 m), peaks in neck (12..46 m),
+    // then decays into the dispersing mushroom head beyond the sandbar (46..80 m).
+    var feederRamp = 1 - Math.exp(-Math.pow(py / 7.5, 2));
+    var headDecay = py <= 44 ? 1 : Math.exp(-Math.pow((py - 44) / 16.5, 2));
+    var neckJet = peak * latGauss * feederRamp * headDecay;
+
+    // Nearshore feeder current pulls water laterally inward toward x = 0 for y < 14 m.
+    var feederBand = Math.exp(-Math.pow((py - 5.5) / 6.5, 2));
+    var signX = px === 0 ? 0 : (px > 0 ? 1 : -1);
+    var feederInflow = -signX * peak * 0.46 * feederBand * (1 - Math.exp(-Math.abs(px) / 5.5)) * Math.exp(-Math.pow(px / 28, 2));
+
+    // Dispersing mushroom head fans outward laterally past the breakers (y > 42 m).
+    var headBand = Math.exp(-Math.pow((py - 54) / 14, 2));
+    var headOutflow = signX * peak * 0.42 * headBand * (1 - Math.exp(-Math.abs(px) / 7.0)) * Math.exp(-Math.pow(px / 24, 2));
+
+    // Gentle shoreward Stokes / breaking-wave return drift outside the rip channel (|x| > 10 m).
+    var outsideChannel = 1 - Math.exp(-Math.pow(Math.max(0, Math.abs(px) - 8.5) / 5.5, 2));
+    var surfBand = Math.exp(-Math.pow((py - 18) / 26, 2));
+    var shoreReturn = -peak * 0.24 * outsideChannel * surfBand;
+
+    var vx = feederInflow + headOutflow;
+    var vy = neckJet + shoreReturn;
+    var speed = Math.hypot(vx, vy);
+    var inNeck = Math.abs(px) <= 8.0 && py >= 6 && py <= 50 && vy > peak * 0.28;
+    var zone = py < 12 ? 'feeder' : (py > 48 ? 'head' : (Math.abs(px) <= 9.5 ? 'neck' : 'surf'));
+
+    return {
+      vx: Math.round(vx * 1000) / 1000,
+      vy: Math.round(vy * 1000) / 1000,
+      speed: Math.round(speed * 1000) / 1000,
+      zone: zone,
+      inNeck: inNeck
+    };
+  }
+
+  // Integrates swimmer trajectory & energy reserve in the 2D rip-current field.
+  // Demonstrates why swimming straight shoreward against the neck stalls/exhausts
+  // swimmers when ripStrength >= swimSpeed, while swimming parallel to shore escapes.
+  function simulateRipEscape(strategy, swimSpeed, ripStrength) {
+    var stratRaw = String(strategy || 'parallel').toLowerCase();
+    var strat = (stratRaw === 'straight' || stratRaw === 'against' || stratRaw === 'shoreward')
+      ? 'straight'
+      : (stratRaw === 'float' || stratRaw === 'float_then_parallel' ? 'float' : 'parallel');
+    var vSwim = _swClampNum(swimSpeed, 0.3, 2.2, 0.95);
+    var vRip = _swClampNum(ripStrength, 0.3, 3.5, 1.5);
+
+    var x = 0;
+    var y = 18; // caught 18 m offshore inside the rip neck
+    var energy = 100;
+    var dt = 0.5;
+    var maxSec = 240;
+    var t = 0;
+    var maxOffshore = y;
+    var fightSec = 0;
+    var escaped = false;
+    var outcome = 'drifting';
+    var floatPhaseDone = false;
+    var path = [{ t: 0, x: x, y: y, energy: energy, vx: 0, vy: 0 }];
+
+    for (var step = 0; step < maxSec / dt; step++) {
+      var fld = computeRipCurrentField(x, y, vRip);
+      var sx = 0, sy = 0, burn = 0.45;
+
+      if (strat === 'straight') {
+        // Swimmer fights directly shoreward (-y) even inside the neck
+        sx = 0;
+        sy = -vSwim;
+        if (fld.inNeck || fld.vy > 0.25 * vRip) {
+          burn = 2.45;
+          fightSec += dt;
+        } else {
+          burn = 0.75;
+        }
+      } else if (strat === 'parallel') {
+        // Swim parallel to shore (+x) until well clear of the narrow rip channel, then angle in
+        if (Math.abs(x) < 14.5 && y > 4) {
+          sx = vSwim;
+          sy = 0;
+          burn = 0.52;
+        } else {
+          // Clear of the neck: angle smoothly toward shore in the wave-assisted surf zone
+          var ang = Math.abs(x) < 18 ? 0.38 : 0.08;
+          sx = vSwim * Math.sin(ang);
+          sy = -vSwim * Math.cos(ang);
+          burn = 0.58;
+        }
+      } else {
+        // Float calmly until carried into the dispersing head, then swim parallel and shoreward
+        if (!floatPhaseDone) {
+          sx = 0;
+          sy = 0;
+          burn = 0.08; // floating conserves nearly all energy
+          if (y >= 52 || fld.vy < 0.24 * vRip || t >= 55) floatPhaseDone = true;
+        } else if (Math.abs(x) < 16.5) {
+          sx = vSwim * 0.92;
+          sy = 0;
+          burn = 0.48;
+        } else {
+          sx = 0;
+          sy = -vSwim * 0.92;
+          burn = 0.52;
+        }
+      }
+
+      var vx = fld.vx + sx;
+      var vy = fld.vy + sy;
+      x = Math.max(-34, Math.min(34, x + vx * dt));
+      y = Math.max(0, Math.min(82, y + vy * dt));
+      t += dt;
+      energy = Math.max(0, energy - burn * dt);
+      if (y > maxOffshore) maxOffshore = y;
+
+      if (step % 2 === 0 || y <= 1.5 || energy <= 0) {
+        path.push({
+          t: Math.round(t * 10) / 10,
+          x: Math.round(x * 100) / 100,
+          y: Math.round(y * 100) / 100,
+          energy: Math.round(energy * 10) / 10,
+          vx: Math.round(vx * 100) / 100,
+          vy: Math.round(vy * 100) / 100
+        });
+      }
+
+      if (y <= 1.5) {
+        escaped = true;
+        outcome = 'escaped';
+        break;
+      }
+      if (energy <= 0) {
+        escaped = false;
+        outcome = 'exhausted';
+        break;
+      }
+    }
+
+    return {
+      strategy: strat,
+      swimSpeed: vSwim,
+      ripStrength: vRip,
+      escaped: escaped,
+      outcome: outcome,
+      durationSec: Math.round(t * 10) / 10,
+      energyRemaining: Math.round(energy * 10) / 10,
+      fightSec: Math.round(fightSec * 10) / 10,
+      maxOffshoreM: Math.round(maxOffshore * 10) / 10,
+      finalX: Math.round(x * 100) / 100,
+      finalY: Math.round(y * 100) / 100,
+      path: path
+    };
+  }
+
+  // Newton / Wissler educational cold-water core-temperature ODE (1-1-10 water safety framing).
+  // Compares water temperature, HELP/Huddle vs still/treading/swimming heat loss, and PFD support.
+  function simulateColdWaterCoreTemp(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var waterTempC = _swClampNum(cfg.waterTempC, 0, 30, 10);
+    var durationMin = Math.round(_swClampNum(cfg.durationMin, 5, 240, 90));
+    var hasPfd = cfg.hasPfd !== false;
+    var postureRaw = String(cfg.posture || 'help').toLowerCase();
+    var posture = ['huddle', 'help', 'still', 'tread', 'swim'].indexOf(postureRaw) >= 0 ? postureRaw : 'help';
+
+    // Effective convective cooling conductance (W/K) and net retained metabolic heat (W)
+    // calibrated against USCG / Hayward / Wissler cold-water survival curves (70 kg adult reference):
+    // In 10 °C water: HELP + PFD ~ 3.5-4 h survival; treading/swimming loses heat ~2-3x faster.
+    var postureTable = {
+      huddle: { kBase: 4.1, metabW: 95,  noPfdPenalty: 1.52 },
+      help:   { kBase: 4.9, metabW: 100, noPfdPenalty: 1.48 },
+      still:  { kBase: 6.4, metabW: 105, noPfdPenalty: 1.28 },
+      tread:  { kBase: 11.4, metabW: 165, noPfdPenalty: 1.15 },
+      swim:   { kBase: 14.2, metabW: 215, noPfdPenalty: 1.12 }
+    };
+    var p = postureTable[posture];
+    var kEff = p.kBase * (hasPfd ? 1.0 : p.noPfdPenalty);
+    var cBody = 242900; // 70 kg * 3470 J/(kg*K)
+    var coreT = 37.0;
+
+    // 1-1-10 guideline markers (educational teaching estimates)
+    var coldShockMin = waterTempC <= 15 ? 1.0 : (waterTempC <= 20 ? 0.5 : 0);
+    var swimFailureMin = waterTempC <= 15
+      ? Math.round(Math.max(4, Math.min(22, 10 * (0.45 + 0.55 * (waterTempC / 10)))) * 10) / 10
+      : Math.round((22 + (waterTempC - 15) * 3.5) * 10) / 10;
+
+    function dTdt(tempC, minElapsed) {
+      // Shivering thermogenesis peaks around 35-36 C and declines sharply below 33 C
+      var shiverFactor = tempC < 36.8
+        ? (tempC >= 33.5 ? Math.min(1, (36.8 - tempC) / 1.8) : Math.max(0.15, (tempC - 30.0) / 3.5))
+        : 0;
+      var shiverW = waterTempC < 26 ? 115 * shiverFactor : 0;
+      // Brief initial peripheral vasoconstriction lag during the first 2 minutes (1-min cold shock phase)
+      var skinLag = Math.min(1, (minElapsed + 0.5) / 2.5);
+      var qLoss = kEff * skinLag * Math.max(0, tempC - waterTempC);
+      var qNet = (p.metabW + shiverW) - qLoss;
+      // Convert W / (J/K) = K/s to K/min
+      return (qNet / cBody) * 60;
+    }
+
+    function stageOf(tC, m) {
+      if (m <= 1 && waterTempC <= 15) return 'cold-shock';
+      if (tC >= 35.0) return 'normothermic';
+      if (tC >= 32.0) return 'mild-hypothermia';
+      if (tC >= 30.0) return 'moderate-hypothermia';
+      return 'severe-hypothermia';
+    }
+
+    var series = [{ min: 0, coreTempC: 37.0, stage: stageOf(37.0, 0) }];
+    var mildHypothermiaMin = null;
+    var moderateHypothermiaMin = null;
+    var unconsciousMin = null;
+    var dt = 1; // 1 minute RK4 step
+
+    for (var m = 0; m < durationMin; m++) {
+      var prevT = coreT;
+      var k1 = dTdt(coreT, m);
+      var k2 = dTdt(coreT + 0.5 * dt * k1, m + 0.5 * dt);
+      var k3 = dTdt(coreT + 0.5 * dt * k2, m + 0.5 * dt);
+      var k4 = dTdt(coreT + dt * k3, m + dt);
+      coreT = coreT + (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+      coreT = Math.max(waterTempC, Math.min(37.5, coreT));
+      var nextM = m + 1;
+
+      if (mildHypothermiaMin === null && prevT > 35.0 && coreT <= 35.0) {
+        mildHypothermiaMin = Math.round((m + (prevT - 35.0) / Math.max(1e-6, prevT - coreT)) * 10) / 10;
+      }
+      if (moderateHypothermiaMin === null && prevT > 32.0 && coreT <= 32.0) {
+        moderateHypothermiaMin = Math.round((m + (prevT - 32.0) / Math.max(1e-6, prevT - coreT)) * 10) / 10;
+      }
+      if (unconsciousMin === null && prevT > 30.0 && coreT <= 30.0) {
+        unconsciousMin = Math.round((m + (prevT - 30.0) / Math.max(1e-6, prevT - coreT)) * 10) / 10;
+      }
+
+      series.push({
+        min: nextM,
+        coreTempC: Math.round(coreT * 100) / 100,
+        stage: stageOf(coreT, nextM)
+      });
+    }
+
+    return {
+      waterTempC: waterTempC,
+      posture: posture,
+      hasPfd: hasPfd,
+      durationMin: durationMin,
+      initialCoreTempC: 37.0,
+      finalCoreTempC: Math.round(coreT * 100) / 100,
+      tempDropC: Math.round((37.0 - coreT) * 100) / 100,
+      effectiveConductanceWK: Math.round(kEff * 100) / 100,
+      coldShockMin: coldShockMin,
+      swimFailureMin: swimFailureMin,
+      mildHypothermiaMin: mildHypothermiaMin,
+      moderateHypothermiaMin: moderateHypothermiaMin,
+      unconsciousMin: unconsciousMin,
+      series: series,
+      educationalOnly: true,
+      educationalNote: 'Educational water-safety model only (1-1-10 guideline & Newton/Wissler cooling curve). Not medical advice. Real emergencies: call 911.'
+    };
+  }
+
+  // HiDPI Canvas2D + ResizeObserver animated Rip-Current Flow-Field & Escape Visualizer
+  function SwimRipFlowCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var theme = (props && props.theme) || 'light';
+    var isContrast = theme === 'contrast';
+    var isDark = theme === 'dark';
+
+    var stratState = React.useState((props && props.initialStrategy) || 'parallel');
+    var strategy = stratState[0], setStrategy = stratState[1];
+    var ripState = React.useState((props && props.initialRipStrength) || 1.5);
+    var ripStrength = ripState[0], setRipStrength = ripState[1];
+    var swimState = React.useState((props && props.initialSwimSpeed) || 0.95);
+    var swimSpeed = swimState[0], setSwimSpeed = swimState[1];
+    var playState = React.useState(true);
+    var playing = playState[0], setPlaying = playState[1];
+
+    var canvasRef = React.useRef(null);
+    var wrapRef = React.useRef(null);
+    var sim = React.useMemo(function () {
+      return simulateRipEscape(strategy, swimSpeed, ripStrength);
+    }, [strategy, swimSpeed, ripStrength]);
+    var cmpStraight = React.useMemo(function () {
+      return simulateRipEscape('straight', swimSpeed, ripStrength);
+    }, [swimSpeed, ripStrength]);
+    var cmpParallel = React.useMemo(function () {
+      return simulateRipEscape('parallel', swimSpeed, ripStrength);
+    }, [swimSpeed, ripStrength]);
+
+    var headingId = 'sw-rip-flow-canvas-heading';
+
+    React.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return;
+      var rafId = null;
+      var disposed = false;
+      var phase = 0;
+      var lastTs = null;
+      var reducedMotion = false;
+      try {
+        reducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      } catch (_) {}
+
+      function drawFrame(animPhase) {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 560);
+        var W = Math.max(280, Math.min(820, Math.round(rectW)));
+        var H = Math.round(Math.max(250, Math.min(340, W * 0.52)));
+        var dpr = _swClampedDpr();
+        var targetW = Math.round(W * dpr);
+        var targetH = Math.round(H * dpr);
+        if (cv.width !== targetW || cv.height !== targetH) {
+          cv.width = targetW;
+          cv.height = targetH;
+        }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(theme) : null;
+        var waterBg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#061a2e') : '#0c4a6e');
+        var beachBg = isContrast ? '#222200' : (isDark ? '#785c34' : '#e5c994');
+        var inkCol = isContrast ? '#ffffff' : '#f0f9ff';
+        var mutedCol = isContrast ? '#ffff00' : '#bae6fd';
+        var neckCol = isContrast ? '#ff66ff' : '#fb7185';
+        var surfCol = isContrast ? '#00ff66' : '#34d399';
+        var headCol = isContrast ? '#00ffff' : '#38bdf8';
+
+        var padL = 36, padR = 16, padT = 24, padB = 34;
+        var plotW = W - padL - padR;
+        var plotH = H - padT - padB;
+        var mapX = function (xm) { return padL + ((xm + 34) / 68) * plotW; };
+        var mapY = function (ym) { return padT + (1 - Math.min(82, Math.max(0, ym)) / 82) * plotH; };
+
+        ctx2.clearRect(0, 0, W, H);
+        // Ocean background
+        ctx2.fillStyle = waterBg;
+        ctx2.fillRect(0, 0, W, H);
+
+        // Beach shoreline strip at bottom (y = 0)
+        var shoreY = mapY(0);
+        ctx2.fillStyle = beachBg;
+        ctx2.fillRect(0, shoreY, W, H - shoreY);
+        ctx2.strokeStyle = isContrast ? '#ffff00' : '#fde68a';
+        ctx2.lineWidth = 2;
+        ctx2.beginPath();
+        ctx2.moveTo(0, shoreY);
+        ctx2.lineTo(W, shoreY);
+        ctx2.stroke();
+
+        // Highlight rip neck trough & dispersing head
+        ctx2.fillStyle = isContrast ? 'rgba(255,102,255,0.16)' : 'rgba(244,63,94,0.18)';
+        ctx2.fillRect(mapX(-7.5), mapY(48), mapX(7.5) - mapX(-7.5), mapY(6) - mapY(48));
+        ctx2.beginPath();
+        ctx2.ellipse(mapX(0), mapY(58), (18 / 68) * plotW, (14 / 82) * plotH, 0, 0, Math.PI * 2);
+        ctx2.fillStyle = isContrast ? 'rgba(0,255,255,0.12)' : 'rgba(56,189,248,0.16)';
+        ctx2.fill();
+
+        // Sandbars / breaking surf zones on left and right of channel
+        ctx2.strokeStyle = isContrast ? 'rgba(255,255,255,0.45)' : 'rgba(240,249,255,0.34)';
+        ctx2.lineWidth = 2;
+        [14, 24, 34].forEach(function (wy) {
+          var yPx = mapY(wy) + (reducedMotion ? 0 : Math.sin(animPhase * 2.2 + wy) * 2);
+          ctx2.beginPath();
+          ctx2.moveTo(mapX(-33), yPx); ctx2.lineTo(mapX(-10), yPx);
+          ctx2.moveTo(mapX(10), yPx); ctx2.lineTo(mapX(33), yPx);
+          ctx2.stroke();
+        });
+
+        // 2D flow-field velocity vectors (Feeder -> Neck -> Head)
+        for (var gx = -30; gx <= 30; gx += 6) {
+          for (var gy = 6; gy <= 74; gy += 8.5) {
+            var fv = computeRipCurrentField(gx, gy, ripStrength);
+            if (fv.speed < 0.04) continue;
+            var drift = reducedMotion ? 0 : ((animPhase * fv.speed * 5.5) % 4.5);
+            var ax = mapX(gx + (fv.vx / Math.max(0.1, fv.speed)) * drift * 0.45);
+            var ay = mapY(gy + (fv.vy / Math.max(0.1, fv.speed)) * drift * 0.45);
+            var len = Math.min(18, 5 + fv.speed * 7.5);
+            var ang = Math.atan2(-fv.vy, fv.vx); // canvas y is inverted relative to offshore +y
+            var ex = ax + Math.cos(ang) * len;
+            var ey = ay + Math.sin(ang) * len;
+            ctx2.strokeStyle = fv.inNeck ? neckCol : (fv.zone === 'head' ? headCol : (fv.vy < 0 ? surfCol : mutedCol));
+            ctx2.lineWidth = fv.inNeck ? 2.1 : 1.3;
+            ctx2.beginPath();
+            ctx2.moveTo(ax, ay);
+            ctx2.lineTo(ex, ey);
+            ctx2.stroke();
+            // Arrowhead
+            ctx2.beginPath();
+            ctx2.moveTo(ex, ey);
+            ctx2.lineTo(ex - Math.cos(ang - 0.5) * 4.5, ey - Math.sin(ang - 0.5) * 4.5);
+            ctx2.moveTo(ex, ey);
+            ctx2.lineTo(ex - Math.cos(ang + 0.5) * 4.5, ey - Math.sin(ang + 0.5) * 4.5);
+            ctx2.stroke();
+          }
+        }
+
+        // Draw swimmer escape path
+        var pts = sim.path || [];
+        if (pts.length > 1) {
+          ctx2.save();
+          ctx2.lineWidth = 3;
+          ctx2.strokeStyle = sim.escaped ? (isContrast ? '#00ff66' : '#4ade80') : (isContrast ? '#ffff00' : '#fb923c');
+          ctx2.beginPath();
+          for (var i = 0; i < pts.length; i++) {
+            var px0 = mapX(pts[i].x), py0 = mapY(pts[i].y);
+            if (i === 0) ctx2.moveTo(px0, py0); else ctx2.lineTo(px0, py0);
+          }
+          ctx2.stroke();
+          ctx2.restore();
+
+          // Animated swimmer marker along path
+          var idx = reducedMotion ? (pts.length - 1) : Math.floor(((animPhase * 0.32) % 1) * pts.length);
+          var cur = pts[Math.min(pts.length - 1, Math.max(0, idx))];
+          ctx2.beginPath();
+          ctx2.arc(mapX(cur.x), mapY(cur.y), 6.5, 0, Math.PI * 2);
+          ctx2.fillStyle = isContrast ? '#ffff00' : '#fef08a';
+          ctx2.fill();
+          ctx2.lineWidth = 2;
+          ctx2.strokeStyle = '#0f172a';
+          ctx2.stroke();
+        }
+
+        // Zone annotations
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillStyle = headCol;
+        ctx2.fillText('Rip Head (disperses)', mapX(-10), mapY(71));
+        ctx2.fillStyle = neckCol;
+        ctx2.fillText('Neck (' + ripStrength.toFixed(1) + ' m/s out)', mapX(-6.5), mapY(29));
+        ctx2.fillStyle = surfCol;
+        ctx2.fillText('Breaking surf', mapX(13), mapY(20));
+        ctx2.fillStyle = isContrast ? '#ffff00' : '#1e293b';
+        ctx2.fillText('BEACH / SHORELINE (Feeder Zone along shore)', mapX(-26), H - 11);
+        ctx2.fillStyle = inkCol;
+        ctx2.fillText('80 m', 4, mapY(78) + 4);
+        ctx2.fillText('40 m', 4, mapY(40) + 4);
+        ctx2.fillText('0 m', 8, shoreY - 4);
+      }
+
+      drawFrame(0);
+
+      function tick(ts) {
+        if (disposed || !cv.isConnected || !playing || reducedMotion) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = null;
+          rafId = window.requestAnimationFrame(tick);
+          return;
+        }
+        if (lastTs == null) lastTs = ts;
+        var dtSec = Math.min(0.1, Math.max(0, (ts - lastTs) / 1000));
+        lastTs = ts;
+        phase = (phase + dtSec) % 1000;
+        drawFrame(phase);
+        rafId = window.requestAnimationFrame(tick);
+      }
+      if (playing && !reducedMotion && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && (wrap || cv)) {
+        ro = new ResizeObserver(function () { drawFrame(phase); });
+        ro.observe(wrap || cv);
+      }
+      function onVis() {
+        if (typeof document !== 'undefined' && !document.hidden) lastTs = null;
+      }
+      if (typeof document !== 'undefined' && document.addEventListener) {
+        document.addEventListener('visibilitychange', onVis);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+        if (ro) { try { ro.disconnect(); } catch (_) {} }
+        if (typeof document !== 'undefined' && document.removeEventListener) {
+          document.removeEventListener('visibilitychange', onVis);
+        }
+      };
+    }, [sim, strategy, ripStrength, swimSpeed, playing, theme, isContrast, isDark]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? 'var(--allo-stem-card, #163a52)' : 'var(--allo-stem-card, #ffffff)');
+    var borderCol = isContrast ? '#fbbf24' : (isDark ? 'var(--allo-stem-border, #234d6e)' : 'var(--allo-stem-border, #cbd5e1)');
+    var inkCol = isContrast ? '#ffffff' : (isDark ? 'var(--allo-stem-ink, #f0f9ff)' : 'var(--allo-stem-ink, #082f49)');
+    var mutedCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+    var accentCol = isContrast ? '#ffff00' : (isDark ? '#38bdf8' : '#0369a1');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 700,
+        border: active ? ('2px solid ' + accentCol) : ('1px solid ' + borderCol),
+        background: active ? (isContrast ? '#000000' : (isDark ? '#0c4a6e' : '#e0f2fe')) : cardBg,
+        color: active ? (isContrast ? '#ffff00' : inkCol) : inkCol
+      };
+    };
+
+    return h('section', {
+      'data-swim-rip-flow-widget': 'true',
+      'aria-labelledby': headingId,
+      style: {
+        marginTop: 14, padding: 14, borderRadius: 12, background: cardBg,
+        border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: inkCol
+      }
+    },
+      h('h3', { id: headingId, style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: accentCol } },
+        '2D Rip-Current Flow-Field & Escape Simulator'),
+      h('p', { style: { margin: '0 0 10px', fontSize: 13, color: mutedCol, lineHeight: 1.5 } },
+        'Feeder currents funnel into a narrow offshore neck and disperse in the head. Compare swimming straight against the neck versus swimming parallel to shore.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        [
+          { id: 'parallel', label: 'Swim parallel to shore' },
+          { id: 'float', label: 'Float past head, then parallel' },
+          { id: 'straight', label: 'Swim straight shoreward' }
+        ].map(function (opt) {
+          return h('button', {
+            key: opt.id, type: 'button', 'aria-pressed': strategy === opt.id ? 'true' : 'false',
+            'data-swim-rip-strategy': opt.id,
+            onClick: function () { setStrategy(opt.id); },
+            style: btnStyle(strategy === opt.id)
+          }, opt.label);
+        }),
+        h('button', {
+          type: 'button', 'aria-pressed': playing ? 'true' : 'false',
+          onClick: function () { setPlaying(function (p) { return !p; }); },
+          style: btnStyle(false)
+        }, playing ? 'Pause flow' : 'Animate flow')
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10, marginBottom: 10 } },
+        h('label', { style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12.5, fontWeight: 700, color: inkCol } },
+          'Rip neck speed: ' + ripStrength.toFixed(2) + ' m/s',
+          h('input', {
+            type: 'range', min: 0.5, max: 2.5, step: 0.1, value: ripStrength,
+            onChange: function (e) { setRipStrength(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 36 }
+          })
+        ),
+        h('label', { style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12.5, fontWeight: 700, color: inkCol } },
+          'Swimmer speed: ' + swimSpeed.toFixed(2) + ' m/s',
+          h('input', {
+            type: 'range', min: 0.4, max: 1.6, step: 0.05, value: swimSpeed,
+            onChange: function (e) { setSwimSpeed(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 36 }
+          })
+        )
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', borderRadius: 10, overflow: 'hidden', border: '1px solid ' + borderCol } },
+        h('canvas', {
+          ref: canvasRef, role: 'img', 'aria-labelledby': headingId,
+          'data-swim-rip-flow-canvas': 'true',
+          style: { width: '100%', display: 'block' }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 10, fontSize: 12.5 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Selected outcome: '),
+          sim.escaped ? ('Escaped in ' + sim.durationSec + ' s (' + Math.round(sim.energyRemaining) + '% energy left)') : ('Exhausted at ' + sim.finalY.toFixed(1) + ' m offshore after ' + sim.durationSec + ' s')
+        ),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Parallel escape: '),
+          cmpParallel.escaped ? (cmpParallel.durationSec + ' s · ' + Math.round(cmpParallel.energyRemaining) + '% energy') : 'Needs float-first'
+        ),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Straight shoreward: '),
+          cmpStraight.escaped ? (cmpStraight.durationSec + ' s · ' + Math.round(cmpStraight.energyRemaining) + '% energy') : ('Stalls & exhausts (' + cmpStraight.durationSec + ' s)')
+        )
+      )
+    );
+  }
+
+  // HiDPI Canvas2D + ResizeObserver Cold-Water 1-1-10 Hypothermia Core-Temperature Curve
+  function SwimHypothermiaCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var theme = (props && props.theme) || 'light';
+    var isContrast = theme === 'contrast';
+    var isDark = theme === 'dark';
+
+    var tempState = React.useState((props && props.initialWaterTempC != null) ? props.initialWaterTempC : 10);
+    var waterTempC = tempState[0], setWaterTempC = tempState[1];
+    var postState = React.useState((props && props.initialPosture) || 'help');
+    var posture = postState[0], setPosture = postState[1];
+    var pfdState = React.useState((props && props.initialHasPfd != null) ? !!props.initialHasPfd : true);
+    var hasPfd = pfdState[0], setHasPfd = pfdState[1];
+
+    var canvasRef = React.useRef(null);
+    var wrapRef = React.useRef(null);
+    var headingId = 'sw-hypo-canvas-heading';
+
+    var activeSim = React.useMemo(function () {
+      return simulateColdWaterCoreTemp({ waterTempC: waterTempC, posture: posture, hasPfd: hasPfd, durationMin: 120 });
+    }, [waterTempC, posture, hasPfd]);
+    var helpRef = React.useMemo(function () {
+      return simulateColdWaterCoreTemp({ waterTempC: waterTempC, posture: 'help', hasPfd: true, durationMin: 120 });
+    }, [waterTempC]);
+    var huddleRef = React.useMemo(function () {
+      return simulateColdWaterCoreTemp({ waterTempC: waterTempC, posture: 'huddle', hasPfd: true, durationMin: 120 });
+    }, [waterTempC]);
+    var swimRef = React.useMemo(function () {
+      return simulateColdWaterCoreTemp({ waterTempC: waterTempC, posture: 'swim', hasPfd: hasPfd, durationMin: 120 });
+    }, [waterTempC, hasPfd]);
+
+    React.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return;
+
+      function renderChart() {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 560);
+        var W = Math.max(280, Math.min(820, Math.round(rectW)));
+        var H = Math.round(Math.max(220, Math.min(300, W * 0.45)));
+        var dpr = _swClampedDpr();
+        var targetW = Math.round(W * dpr);
+        var targetH = Math.round(H * dpr);
+        if (cv.width !== targetW || cv.height !== targetH) {
+          cv.width = targetW;
+          cv.height = targetH;
+        }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(theme) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#0a1929') : '#f8fafc');
+        var gridCol = isContrast ? 'rgba(255,255,0,0.28)' : (isDark ? 'rgba(148,163,184,0.2)' : 'rgba(100,116,139,0.2)');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#e2e8f0' : '#0f172a');
+
+        var padL = 48, padR = 18, padT = 22, padB = 34;
+        var pW = W - padL - padR;
+        var pH = H - padT - padB;
+        var minT = 28, maxT = 37.5;
+        var xOf = function (m) { return padL + (m / 120) * pW; };
+        var yOf = function (tc) { return padT + (1 - (Math.max(minT, Math.min(maxT, tc)) - minT) / (maxT - minT)) * pH; };
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        // 1-1-10 vertical band markers (1 min cold shock, 10 min arm strength)
+        ctx2.fillStyle = isContrast ? 'rgba(255,255,0,0.12)' : 'rgba(56,189,248,0.12)';
+        ctx2.fillRect(xOf(0), padT, xOf(10) - xOf(0), pH);
+        ctx2.strokeStyle = isContrast ? '#ffff00' : '#38bdf8';
+        ctx2.setLineDash([4, 3]);
+        ctx2.beginPath();
+        ctx2.moveTo(xOf(10), padT); ctx2.lineTo(xOf(10), padT + pH);
+        ctx2.stroke();
+        ctx2.setLineDash([]);
+
+        // Clinical hypothermia thresholds (35 C mild, 32 C moderate, 30 C severe)
+        var zones = [
+          { t: 35, label: '35 °C Mild', col: isContrast ? '#ffff00' : '#f59e0b' },
+          { t: 32, label: '32 °C Mod.', col: isContrast ? '#ff8080' : '#f97316' },
+          { t: 30, label: '30 °C Severe', col: isContrast ? '#ff66ff' : '#ef4444' }
+        ];
+        ctx2.font = 'bold 10px system-ui, sans-serif';
+        zones.forEach(function (z) {
+          var yy = yOf(z.t);
+          ctx2.strokeStyle = z.col;
+          ctx2.lineWidth = 1;
+          ctx2.setLineDash([5, 4]);
+          ctx2.beginPath(); ctx2.moveTo(padL, yy); ctx2.lineTo(padL + pW, yy); ctx2.stroke();
+          ctx2.setLineDash([]);
+          ctx2.fillStyle = z.col;
+          ctx2.fillText(z.label, padL + pW - 64, yy - 4);
+        });
+
+        // Axes & grid
+        ctx2.strokeStyle = gridCol;
+        ctx2.lineWidth = 1;
+        [0, 30, 60, 90, 120].forEach(function (m) {
+          var xx = xOf(m);
+          ctx2.beginPath(); ctx2.moveTo(xx, padT); ctx2.lineTo(xx, padT + pH); ctx2.stroke();
+          ctx2.fillStyle = ink;
+          ctx2.fillText(m + 'm', xx - 8, H - 10);
+        });
+        [28, 31, 34, 37].forEach(function (tc) {
+          var yy = yOf(tc);
+          ctx2.fillStyle = ink;
+          ctx2.fillText(tc + '°C', 6, yy + 4);
+        });
+
+        function plotLine(simObj, strokeCol, width, dashed) {
+          var s = simObj.series || [];
+          if (s.length < 2) return;
+          ctx2.save();
+          ctx2.strokeStyle = strokeCol;
+          ctx2.lineWidth = width;
+          if (dashed) ctx2.setLineDash([5, 4]);
+          ctx2.beginPath();
+          for (var i = 0; i < s.length; i++) {
+            var px = xOf(s[i].min), py = yOf(s[i].coreTempC);
+            if (i === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+          }
+          ctx2.stroke();
+          ctx2.restore();
+        }
+
+        // Reference comparison curves + active posture curve
+        plotLine(huddleRef, isContrast ? '#00ff66' : '#10b981', 1.7, true);
+        plotLine(helpRef, isContrast ? '#00ffff' : '#38bdf8', 1.7, true);
+        plotLine(swimRef, isContrast ? '#ff66ff' : '#f43f5e', 1.7, true);
+        plotLine(activeSim, isContrast ? '#ffff00' : (isDark ? '#fde047' : '#0369a1'), 3.2, false);
+
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('1-10 min window', xOf(10) + 4, padT + 12);
+        ctx2.fillText('Water: ' + waterTempC + ' °C (' + Math.round(waterTempC * 9 / 5 + 32) + ' °F)', padL + 6, padT + pH - 8);
+      }
+
+      renderChart();
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && (wrap || cv)) {
+        ro = new ResizeObserver(renderChart);
+        ro.observe(wrap || cv);
+      }
+      return function () {
+        if (ro) { try { ro.disconnect(); } catch (_) {} }
+      };
+    }, [activeSim, helpRef, huddleRef, swimRef, waterTempC, theme, isContrast, isDark]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? 'var(--allo-stem-card, #163a52)' : 'var(--allo-stem-card, #ffffff)');
+    var borderCol = isContrast ? '#fbbf24' : (isDark ? 'var(--allo-stem-border, #234d6e)' : 'var(--allo-stem-border, #cbd5e1)');
+    var inkCol = isContrast ? '#ffffff' : (isDark ? 'var(--allo-stem-ink, #f0f9ff)' : 'var(--allo-stem-ink, #082f49)');
+    var mutedCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+    var accentCol = isContrast ? '#ffff00' : (isDark ? '#38bdf8' : '#0369a1');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer', fontSize: 13, fontWeight: 700,
+        border: active ? ('2px solid ' + accentCol) : ('1px solid ' + borderCol),
+        background: active ? (isContrast ? '#000000' : (isDark ? '#0c4a6e' : '#e0f2fe')) : cardBg,
+        color: active ? (isContrast ? '#ffff00' : inkCol) : inkCol
+      };
+    };
+
+    return h('section', {
+      'data-swim-hypothermia-widget': 'true',
+      'aria-labelledby': headingId,
+      style: {
+        marginTop: 14, padding: 14, borderRadius: 12, background: cardBg,
+        border: (isContrast ? '2px solid ' : '1px solid ') + borderCol, color: inkCol
+      }
+    },
+      h('h3', { id: headingId, style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: accentCol } },
+        'Cold-Water 1-1-10 Core-Temperature Cooling Model'),
+      h('p', { style: { margin: '0 0 10px', fontSize: 13, color: mutedCol, lineHeight: 1.5 } },
+        'Newton/Wissler cooling curve comparing water temperature and survival postures. Staying still in HELP or Huddle with a PFD slows core heat loss far better than treading or swimming.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        [
+          { id: 'huddle', label: 'Huddle posture' },
+          { id: 'help', label: 'HELP posture' },
+          { id: 'tread', label: 'Treading water' },
+          { id: 'swim', label: 'Active swimming' }
+        ].map(function (opt) {
+          return h('button', {
+            key: opt.id, type: 'button', 'aria-pressed': posture === opt.id ? 'true' : 'false',
+            'data-swim-hypo-posture': opt.id,
+            onClick: function () { setPosture(opt.id); },
+            style: btnStyle(posture === opt.id)
+          }, opt.label);
+        }),
+        h('button', {
+          type: 'button', 'aria-pressed': hasPfd ? 'true' : 'false',
+          onClick: function () { setHasPfd(function (p) { return !p; }); },
+          style: btnStyle(hasPfd)
+        }, hasPfd ? 'PFD / Life Jacket: ON' : 'PFD / Life Jacket: OFF')
+      ),
+      h('label', { style: { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12.5, fontWeight: 700, color: inkCol, marginBottom: 10 } },
+        'Water temperature: ' + waterTempC + ' °C (' + Math.round(waterTempC * 9 / 5 + 32) + ' °F)',
+        h('input', {
+          type: 'range', min: 0, max: 25, step: 1, value: waterTempC,
+          onChange: function (e) { setWaterTempC(Number(e.target.value)); },
+          style: { width: '100%', minHeight: 36 }
+        })
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', borderRadius: 10, overflow: 'hidden', border: '1px solid ' + borderCol } },
+        h('canvas', {
+          ref: canvasRef, role: 'img', 'aria-labelledby': headingId,
+          'data-swim-hypothermia-canvas': 'true',
+          style: { width: '100%', display: 'block' }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 10, fontSize: 12.5 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, 'Core temp at 120 min: '), activeSim.finalCoreTempC.toFixed(1) + ' °C'
+        ),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, '35 °C mild hypothermia: '),
+          activeSim.mildHypothermiaMin != null ? (activeSim.mildHypothermiaMin + ' min') : '> 120 min'
+        ),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + borderCol } },
+          h('strong', null, '1-1-10 swim window: '), '~' + activeSim.swimFailureMin + ' min'
+        )
+      ),
+      h('p', { style: { margin: '8px 0 0', fontSize: 11.5, color: mutedCol } }, activeSim.educationalNote)
+    );
+  }
+
+  var __alloSwimLabPure = Object.freeze({
+    computeRipCurrentField: computeRipCurrentField,
+    simulateRipEscape: simulateRipEscape,
+    simulateColdWaterCoreTemp: simulateColdWaterCoreTemp,
+    SwimRipFlowCanvas: SwimRipFlowCanvas,
+    SwimHypothermiaCanvas: SwimHypothermiaCanvas
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloSwimLabPure = __alloSwimLabPure;
+  }
+
   var SW_STUDY_CFG = {
   attr: 'data-swimlab-3d', rot: { x: 28, y: -16 }, fov: 32, fitSlack: 1.2,
   lights: function(T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
@@ -1189,6 +2028,7 @@ window.StemLab.registerTool('swimLab', {
     name: 'SwimLab',
     label: 'SwimLab',
     icon: '🏊',
+    themeMode: 'native',
     desc: 'How swimming works (stroke physics + survival skills) plus what every swimmer should know about cold water, rip currents, ice, life jackets, and rescue. Visual stroke breakdowns, the science of buoyancy and propulsion, and the survival skills (back float, eggbeater, HELP, huddle) that actually save lives. Sources: CDC, USCG, AAP, NAA, NOAA, USA Swimming. Educational only — find a Water Safety Instructor for actual swim training.',
     color: 'cyan',
     category: 'life-skills',
@@ -1658,9 +2498,12 @@ window.StemLab.registerTool('swimLab', {
         upd('modulesVisited', nextVisited);
       }
 
-      // ── Theme (deep-water palette) ──
-      var isContrast = !!ctx.isContrast;
-      var isDark = !!ctx.isDark;
+      // ── Theme (deep-water palette harmonized with AlloStemTheme tokens) ──
+      var isContrast = !!ctx.isContrast || ctx.theme === 'contrast';
+      var isDark = !isContrast && (!!ctx.isDark || ctx.theme === 'dark');
+      var swThemeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+      var swAst = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(swThemeName) : null;
       var T = isContrast ? {
         bg: '#000000', card: '#000000', cardAlt: '#0a0a0a', border: '#fbbf24',
         text: '#ffffff', muted: '#ffffff', dim: '#ffffff',
@@ -1668,14 +2511,14 @@ window.StemLab.registerTool('swimLab', {
         warn: '#ffff00', danger: '#ff6b6b', link: '#00ffff',
         water: '#00ffff', ice: '#ffffff', sand: '#ffff00'
       } : isDark ? {
-        bg: '#0c2233', card: '#163a52', cardAlt: '#0a1d2e', border: '#234d6e',
-        text: '#f0f9ff', muted: '#cbd5e1', dim: '#94a3b8',
+        bg: (swAst && swAst.surface) || '#0c2233', card: (swAst && swAst.card) || '#163a52', cardAlt: (swAst && swAst.panel) || '#0a1d2e', border: (swAst && swAst.border) || '#234d6e',
+        text: (swAst && swAst.ink) || '#f0f9ff', muted: (swAst && swAst.muted) || '#cbd5e1', dim: '#94a3b8',
         accent: '#0ea5e9', accentHi: '#7dd3fc', ok: '#22c55e',
         warn: '#f59e0b', danger: '#ef4444', link: '#bae6fd',
         water: '#0284c7', ice: '#cffafe', sand: '#fde68a'
       } : {
-        bg: '#f0f9ff', card: '#ffffff', cardAlt: '#e0f2fe', border: '#52748c',
-        text: '#082f49', muted: '#334155', dim: '#475569',
+        bg: (swAst && swAst.surface) || '#f0f9ff', card: (swAst && swAst.card) || '#ffffff', cardAlt: (swAst && swAst.panel) || '#e0f2fe', border: (swAst && swAst.border) || '#52748c',
+        text: (swAst && swAst.ink) || '#082f49', muted: (swAst && swAst.muted) || '#334155', dim: '#475569',
         accent: '#0369a1', accentHi: '#075985', ok: '#047857',
         warn: '#b45309', danger: '#b91c1c', link: '#075985',
         water: '#0369a1', ice: '#cffafe', sand: '#a16207'
@@ -3242,6 +4085,8 @@ window.StemLab.registerTool('swimLab', {
           calloutBox('info', 'In Maine specifically',
             'Maine beaches with notable rip current history include Old Orchard Beach, Wells Beach, Higgins Beach, Reid State Park, and Popham Beach. The National Weather Service Caribou and Gray offices issue rip current risk forecasts. Check the surf forecast before going to the beach.'),
 
+          h(SwimRipFlowCanvas, { React: React, theme: swThemeName }),
+
           sectionHeader('🎭', 'Scenarios'),
           scenarioCard('ripCurrents', 0, {
             prompt: 'You are at a Maine beach. You notice a strip of water about 20 feet wide that looks calmer than the water around it, with foam moving steadily away from shore. A friend says "let\'s swim out there, the waves look smaller." What do you say?',
@@ -3721,6 +4566,8 @@ window.StemLab.registerTool('swimLab', {
               h('li', null, h('strong', null, 'Do NOT assume they are dead because they are cold and unresponsive. '), __alloT('stem.swimlab.the_maxim_is_not_dead_until_warm_and_d', 'The maxim is "not dead until warm and dead." Continue CPR through transport. There are documented full recoveries from core temperatures below 60°F.'))
             )
           ),
+
+          h(SwimHypothermiaCanvas, { React: React, theme: swThemeName }),
 
           sectionHeader('🎭', 'Scenarios'),
           scenarioCard('hypothermia', 0, {
@@ -4908,6 +5755,7 @@ window.StemLab.registerTool('swimLab', {
               h('li', null, __alloT('stem.swimlab.rip_model_1', 'From the Rip Currents module, which cites NOAA and USLA: rips are usually 10 to 30 ft wide and can flow up to 8 ft each second. Most end 50 to 100 yards out, just past the breaking waves.')),
               h('li', null, swFill(__alloT('stem.swimlab.rip_model_2', 'Model settings, not real-world statistics: the swimmer moves {v} ft each second, starts {y} ft out with 100 energy, and uses energy {k} times faster when swimming hard against the current.'), { v: SW_RIP.swimFt, y: SW_RIP.startFt, k: SW_RIP.costFight / SW_RIP.costSteady })),
               h('li', null, __alloT('stem.swimlab.rip_model_3', 'The model channel is straight. Real rips bend and change. The rule stays the same: do not swim against it. Float, swim along the beach, then head in.')))),
+          h(SwimRipFlowCanvas, { React: React, theme: swThemeName }),
           (function () {
             var rv = swEvaluateRipEscapeVector({
               channelWidthFt: benchUi.ripWidthFt,
@@ -5309,6 +6157,7 @@ window.StemLab.registerTool('swimLab', {
             h('ul', { style: { margin: '8px 0 0', paddingLeft: 18, fontSize: 13, color: T.muted, lineHeight: 1.6 } },
               body.map(function(b, i) { return h('li', { key: i }, b); }))),
           panel,
+          h(SwimHypothermiaCanvas, { React: React, theme: swThemeName }),
           (function () {
             var ci = swEvaluateColdImmersion({
               waterTempF: benchUi.coldTempF,
@@ -6042,7 +6891,20 @@ window.StemLab.registerTool('swimLab', {
       else if (view === 'strokeHunt') content = renderStrokeLab();
       else content = renderMenu();
 
-      return h('div', { style: { background: T.bg, minHeight: '100%', color: T.text, fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif' } },
+      return h('div', {
+        className: 'swimlab-tool-shell',
+        'data-swimlab-theme': swThemeName,
+        style: {
+          '--allo-stem-surface': T.bg,
+          '--allo-stem-card': T.card,
+          '--allo-stem-panel': T.cardAlt,
+          '--allo-stem-border': T.border,
+          '--allo-stem-ink': T.text,
+          '--allo-stem-muted': T.muted,
+          '--allo-stem-accent': T.accent,
+          background: T.bg, minHeight: '100%', color: T.text, fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif'
+        }
+      },
         // SR live region (visually hidden)
         h('div', { ref: _wsLiveRef, 'aria-live': 'polite', 'aria-atomic': 'true',
           style: { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 } }),

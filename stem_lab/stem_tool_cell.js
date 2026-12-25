@@ -37047,7 +37047,7 @@ var d = (labToolData && labToolData.cell && typeof labToolData.cell === 'object'
                       drawCellStructureDetail(context, 320, 170, ctype, sel, contrastMode);
                       cv._cellDetailKey = detailKey;
                     } }),
-                    h('figcaption', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', padding: '8px 12px', borderTop: '1px solid #31505a', color: '#b9dedf', fontSize: '11px', lineHeight: '1.5' } }, h('span', null, 'Structure detail'), h('span', null, 'Still schematic'))
+                    h('figcaption', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', padding: '8px 12px', borderTop: '1px solid #31505a', color: '#b9dedf', fontSize: '0.75rem', lineHeight: '1.5' } }, h('span', null, 'Structure detail'), h('span', null, 'Still schematic'))
                   ),
                   h('div', { 'data-cell-inspector-navigation': true },
                     h('button', { type: 'button', onClick: focusCellDiagram }, 'Back to diagram'),
@@ -38723,7 +38723,7 @@ h('div', { className: 'mt-2 grid gap-2 md:grid-cols-2' },
 
                         gap: '6px',
 
-                        fontSize: '11px',
+                        fontSize: '0.75rem',
 
                         width: '100%',
 

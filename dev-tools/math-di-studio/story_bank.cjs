@@ -195,7 +195,9 @@ function prepare(id,s,seed){
 }
 function storyBank(lessons){
  const packs={},seen=new Set();
- for(const [i,{id}] of lessons.entries()){
+ for(const [i,l] of lessons.entries()){
+  const {id}=l;
+  if(!sets[id]){packs[id]=require('./skill_adapter.cjs').adaptedStoryPack(l);continue}
   const [title,contrast,...raw]=sets[id];
   assert.equal(raw.length,4);
   const cards=raw.map((r,j)=>prepare(id,r,[8,3,5,1][j]+i*7));
@@ -212,7 +214,7 @@ function storyBank(lessons){
   }
   packs[id]={id,title,contrast,cards};
  }
- assert.equal(lessons.length,Object.keys(sets).length);
+ assert.equal(lessons.length,Object.keys(packs).length);
  return {key:createHash('sha256').update(JSON.stringify(packs)).digest('hex'),packs};
 }
 module.exports=storyBank;

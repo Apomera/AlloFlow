@@ -399,7 +399,20 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
   const step = safeSteps[stepIndex];
   const spokenLangTag = _ltsResolveLangTag(audioLanguage || version?.inputSnapshot?.settings?.language);
   const spokenIsRtl = _ltsIsRtl(spokenLangTag, [_ltsText(version?.title), _ltsText(step?.teacherSays)].join(' '));
-  const move = next => { if (!Number.isInteger(next) || next < 0 || next >= safeSteps.length) return; stop(); setStatus(''); setStepIndex(next); onStepChange?.(next); refresh(); };
+  const move = next => {
+    if (!Number.isInteger(next) || next < 0 || next >= safeSteps.length) return;
+    stop();
+    setStatus('');
+    setStepIndex(next);
+    onStepChange?.(next);
+    refresh();
+    const targetStep = safeSteps[next];
+    const msg = tr('step_jumped_sr', 'Step {n} of {total}: {title}', { n: next + 1, total: safeSteps.length, title: _ltsText(targetStep?.title) || ('Step ' + (next + 1)) });
+    try {
+      if (typeof window !== 'undefined' && typeof window.alloAnnounce === 'function') window.alloAnnounce(msg, 'polite');
+      else if (typeof window !== 'undefined' && typeof window.announceToScreenReader === 'function') window.announceToScreenReader(msg);
+    } catch (_) {}
+  };
   const handleTeleprompterKeyDown = event => {
     if (event.nativeEvent?.isComposing || event.isComposing || event.keyCode === 229) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -408,19 +421,25 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
     if (isTextControl) return;
     const nextKey = spokenIsRtl ? 'ArrowLeft' : 'ArrowRight';
     const prevKey = spokenIsRtl ? 'ArrowRight' : 'ArrowLeft';
-    if (event.key === nextKey) {
+    if (event.key === nextKey || event.key === 'PageDown') {
       event.preventDefault();
       move(stepIndex + 1);
-    } else if (event.key === prevKey) {
+    } else if (event.key === prevKey || event.key === 'PageUp') {
       event.preventDefault();
       move(stepIndex - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      move(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      move(safeSteps.length - 1);
     } else if ((event.key === ' ' || event.key === 'Spacebar') && tag !== 'button' && tag !== 'a' && tag !== 'summary') {
       event.preventDefault();
       move(stepIndex + 1);
     }
   };
-  return <dialog ref={surface} data-spoken-directions data-spoken-shortcuts="ArrowLeft ArrowRight Space" aria-modal="true" onCancel={event => { event.preventDefault(); onBack(); }} onKeyDown={handleTeleprompterKeyDown} style={{ position: 'fixed', inset: 0, margin: 0, width: '100vw', maxWidth: 'none', height: '100dvh', maxHeight: 'none', overflowY: 'auto' }} className="min-w-0 space-y-4 border-0 bg-white p-4 text-slate-900 sm:p-6" aria-label={tr('spoken_view', 'Spoken directions')}>
-    <div className="flex flex-wrap gap-2">
+  return <dialog ref={surface} data-spoken-directions data-spoken-shortcuts="ArrowLeft ArrowRight PageDown PageUp Home End Space" aria-modal="true" onCancel={event => { event.preventDefault(); onBack(); }} onKeyDown={handleTeleprompterKeyDown} style={{ position: 'fixed', inset: 0, margin: 0, width: '100vw', maxWidth: 'none', height: '100dvh', maxHeight: 'none', overflowY: 'auto' }} className="min-w-0 space-y-4 border-0 bg-white p-4 text-slate-900 sm:p-6" aria-label={tr('spoken_view', 'Spoken directions')}>
+    <div className="no-print print:hidden flex flex-wrap gap-2">
       <button ref={back} type="button" className={button} onClick={onBack}>{tr('full_script', 'Full script')}</button>
       <button type="button" className={button} aria-pressed={large} onClick={() => setLarge(value => !value)}>{tr('larger_text', 'Larger text')}</button>
       <button type="button" className={button} aria-pressed={fullscreen} onClick={async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else if (document.documentElement.requestFullscreen) { await document.documentElement.requestFullscreen(); if (!alive.current) { await document.exitFullscreen(); return; } ownsFullscreen.current = true; } else throw new Error(tr('fullscreen_unavailable', 'Full screen is unavailable in this browser.')); } catch (error) { if (alive.current) setStatus(_ltsText(error?.message || error) || tr('fullscreen_unavailable', 'Full screen is unavailable in this browser.')); } }}>{fullscreen ? tr('exit_fullscreen', 'Exit full screen') : tr('fullscreen', 'Full screen')}</button>
@@ -436,7 +455,7 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
       <span>{tr('voice_summary', 'Voice:')} {audioVoice || tr('voice_default', 'App default')} · {tr('language', 'Script language:')} {audioLanguage || tr('default_language_english', 'English')} · {audioSpeed || 1}×</span>
       {typeof onOpenVoiceSettings === 'function' && <button type="button" className={button} onClick={() => { stop(); onBack(); onOpenVoiceSettings(); }}>{tr('voice_settings', 'Voice settings')}</button>}
     </div>
-    <details className="space-y-2">
+    <details className="no-print print:hidden space-y-2">
       <summary className={button + ' cursor-pointer'}>{tr('spoken_export_menu', 'Export directions')}</summary>
       <div className="flex flex-wrap items-end gap-2">
       <label className="min-w-0 text-sm font-bold">{tr('spoken_export_scope', 'Directions to export')}
@@ -450,14 +469,14 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
       </div>
     </details>
     {draft && <p role="status" className="rounded-lg bg-amber-50 p-3 text-amber-950">{tr('audio_save_edits', 'Save script edits before preparing audio.')}</p>}
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="no-print print:hidden flex flex-wrap items-center gap-3">
       <button type="button" className={button} disabled={!!draft || !!working || !segments.length} aria-busy={working === 'save' ? 'true' : undefined} onClick={saveAudio}>{tr('save_tts', 'Save TTS')}</button>
       {working && <button type="button" className={button} onClick={() => { stop(); refresh(); setStatus(tr('audio_stopped', 'Stopped. Saved clips are kept; Save TTS resumes missing clips.')); }}>{tr('stop_audio', 'Stop audio')}</button>}
       {summary && <span className="text-sm">{summary.ready}/{summary.total} {tr('audio_clips_saved', 'spoken clips saved')}</span>}
       {working === 'save' && progress && <span role="status">{progress.completed}/{progress.total}</span>}
     </div>
-    <p role="status" className="text-sm text-indigo-950">{status}</p>
-    <nav className="flex flex-wrap items-center justify-between gap-2" aria-label={tr('spoken_steps', 'Spoken step navigation')}>
+    <p role="status" className="no-print print:hidden text-sm text-indigo-950">{status}</p>
+    <nav className="no-print print:hidden flex flex-wrap items-center justify-between gap-2" aria-label={tr('spoken_steps', 'Spoken step navigation')}>
       <button type="button" className={button} disabled={stepIndex === 0} onClick={() => move(stepIndex - 1)}>{tr('previous_step', 'Previous step')}</button>
       <span className="font-bold">{safeSteps.length ? (stepIndex + 1) : 0} / {safeSteps.length}</span>
       <button type="button" className={button} disabled={stepIndex >= safeSteps.length - 1} onClick={() => move(stepIndex + 1)}>{tr('next_step', 'Next step')}</button>
@@ -479,8 +498,8 @@ function LessonSpokenDirections({ planId, version, draft, onBack, createAudio, t
         </div>
       );
     })()}
-    <p className="text-xs text-slate-700">{tr('spoken_keyboard_hint', 'Tip: Press Left/Right arrow keys or Space to move between steps.')}</p>
-    <label className="block text-sm font-bold">{tr('jump_step', 'Go to step')}
+    <p className="no-print print:hidden text-xs text-slate-700">{tr('spoken_keyboard_hint', 'Tip: Press Left/Right arrows, PageDown/PageUp, Home/End, or Space to move between steps.')}</p>
+    <label className="no-print print:hidden block text-sm font-bold">{tr('jump_step', 'Go to step')}
       <select aria-label={tr('jump_step', 'Go to step')} className="mt-1 block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-slate-400 bg-white p-2 text-slate-900 focus-visible:ring-2 focus-visible:ring-indigo-600" value={stepIndex} onChange={event => move(Number(event.target.value))}>
         {safeSteps.map((item, index) => <option key={item?.id || index} value={index}>{index + 1}. {_ltsText(item?.title)}</option>)}
       </select>
@@ -1447,7 +1466,7 @@ function LessonTeachingScriptPanel(props) {
     const onScriptStepNavKeyDown = event => {
       if (!event || event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.nativeEvent?.keyCode === 229) return;
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'PageDown' && event.key !== 'PageUp' && event.key !== 'Home' && event.key !== 'End') return;
       const isEditableOrDialog = node => {
         if (!node || typeof node !== 'object') return false;
         const tag = String(node.tagName || '').toUpperCase();
@@ -1480,9 +1499,13 @@ function LessonTeachingScriptPanel(props) {
         }
       }
       event.preventDefault();
-      const nextIdx = event.key === 'ArrowRight'
-        ? (currentIdx < 0 ? 0 : Math.min(st.count - 1, currentIdx + 1))
-        : (currentIdx <= 0 ? 0 : currentIdx - 1);
+      const nextIdx = event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? st.count - 1
+          : (event.key === 'ArrowRight' || event.key === 'PageDown')
+            ? (currentIdx < 0 ? 0 : Math.min(st.count - 1, currentIdx + 1))
+            : (currentIdx <= 0 ? 0 : currentIdx - 1);
       st.jump(nextIdx);
     };
     window.addEventListener('keydown', onScriptStepNavKeyDown);
@@ -1537,7 +1560,7 @@ function LessonTeachingScriptPanel(props) {
   const progressLabel = (stageKey && Object.prototype.hasOwnProperty.call(stageMap, stageKey) ? stageMap[stageKey] : '') || _ltsText(hostRun.stage) || tr('generating', 'Preparing the teaching script…');
   if (spokenOnly && version) return <LessonSpokenDirections key={JSON.stringify([version.id, runtime?.spokenSegments?.({ ...version, steps }), !!draft, props.audioProfile, version.inputSnapshot?.settings?.language, plan.config?.language])} initialStepIndex={spokenPosition?.versionId === String(version.id) ? spokenPosition.index : 0} onStepChange={index => setSpokenPosition({ versionId: String(version.id), index })} planId={planId} version={{ ...version, steps }} draft={!!draft} createAudio={props.createTeachingScriptAudio} t={props.t} audioVoice={props.audioVoice} audioSpeed={props.audioSpeed} audioLanguage={version.inputSnapshot?.settings?.language || plan.config?.language || defaultSettings.language} onOpenVoiceSettings={props.onOpenVoiceSettings} onBack={() => { setSpokenOnly(false); scheduleFocus(() => { if (spokenToggle.current?.isConnected) spokenToggle.current.focus(); }); }} />;
   return (
-    <section ref={panelRef} className="rounded-xl border border-indigo-200 bg-white shadow-sm" aria-labelledby={id + '-title'} data-teaching-script-plan={planId} data-teaching-script-shortcuts="Alt+ArrowLeft Alt+ArrowRight" data-help-key="teaching_script_panel">
+    <section ref={panelRef} className="rounded-xl border border-indigo-200 bg-white shadow-sm" aria-labelledby={id + '-title'} data-teaching-script-plan={planId} data-teaching-script-shortcuts="Alt+ArrowLeft Alt+ArrowRight Alt+PageDown Alt+PageUp Alt+Home Alt+End" data-help-key="teaching_script_panel">
       <span aria-live="polite" aria-atomic="true" className="sr-only" data-teaching-script-step-announce="true">{stepNavNotice}</span>
       <div className="p-4 sm:p-5">
         <h3 id={id + '-title'} className="text-lg font-black text-indigo-950">

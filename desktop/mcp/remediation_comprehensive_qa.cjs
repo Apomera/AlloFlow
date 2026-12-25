@@ -40,6 +40,175 @@ const LEFTOVER_PAGE_NUM_RE = /^(?:page\s+\d+(?:\s+of\s+\d+)?|\d+\s*\/\s*\d+|-\s*
 const HYPHEN_SPLIT_RE = /\b[A-Za-zÀ-ÖØ-öø-ÿ]{3,}-\s+[a-zà-öø-ÿ]{3,}\b/;
 const PHONE_RE = /(?:\(\d{3}\)\s*|\b\d{3}[-.])\d{3}[-.]\d{4}\b/g;
 const DISTRICT_ACRONYMS = ['IEP', 'FAPE', 'LRE', 'ESSA', 'FERPA', 'IDEA', 'ELL', 'MLL', 'PBIS', 'MTSS', 'SBHC', 'CIP', 'CBA', 'MOU'];
+const RAW_LATEX_PROSE_RE = /\$\$[^$]{2,160}\$\$|\\(?:frac|sqrt|sum|int|alpha|beta|theta|leq|geq|neq|times|cdot)\b/;
+
+const NON_LATIN_LANG_SCRIPTS = Object.freeze({
+  ar: { label: 'Arabic', re: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g },
+  fa: { label: 'Persian/Arabic', re: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g },
+  ur: { label: 'Urdu/Arabic', re: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/g },
+  he: { label: 'Hebrew', re: /[\u0590-\u05FF]/g },
+  km: { label: 'Khmer', re: /[\u1780-\u17FF]/g },
+  zh: { label: 'CJK', re: /[\u4E00-\u9FFF]/g },
+  ja: { label: 'Japanese', re: /[\u3040-\u30FF\u4E00-\u9FFF]/g },
+  ko: { label: 'Korean', re: /[\uAC00-\uD7AF\u1100-\u11FF]/g },
+  ru: { label: 'Cyrillic', re: /[\u0400-\u04FF]/g },
+  uk: { label: 'Cyrillic', re: /[\u0400-\u04FF]/g },
+  el: { label: 'Greek', re: /[\u0370-\u03FF]/g },
+  hi: { label: 'Devanagari', re: /[\u0900-\u097F]/g },
+  th: { label: 'Thai', re: /[\u0E00-\u0E7F]/g },
+});
+const LATIN_ONLY_LANGS = new Set(['en', 'es', 'fr', 'pt', 'de', 'it', 'nl', 'id', 'ms', 'so', 'vi', 'tl', 'sw', 'ln', 'rw', 'ach', 'tr', 'pl']);
+const ENGLISH_STOPWORDS = new Set(['the', 'and', 'of', 'to', 'in', 'for', 'with', 'that', 'this', 'from', 'your', 'will', 'are', 'have', 'not', 'you', 'our', 'all', 'can', 'their', 'about', 'which', 'more', 'please', 'school', 'students']);
+const NON_EN_LATIN_STOPWORDS = Object.freeze({
+  id: new Set(['yang', 'dan', 'di', 'dengan', 'untuk', 'dari', 'pada', 'ini', 'tidak', 'adalah', 'dalam', 'akan', 'atau', 'oleh', 'sebagai', 'dapat', 'juga', 'kepada']),
+  es: new Set(['el', 'la', 'los', 'las', 'de', 'del', 'en', 'con', 'para', 'por', 'que', 'una', 'unos', 'este', 'esta', 'como', 'sobre', 'pero', 'puede', 'su', 'sus']),
+  fr: new Set(['le', 'la', 'les', 'des', 'du', 'de', 'et', 'dans', 'pour', 'avec', 'sur', 'par', 'que', 'qui', 'une', 'est', 'sont', 'vous', 'votre', 'nous', 'pas']),
+  pt: new Set(['o', 'os', 'as', 'do', 'da', 'dos', 'das', 'em', 'com', 'para', 'por', 'que', 'uma', 'como', 'mais', 'seu', 'sua', 'pode', 'sobre', 'entre', 'pelo']),
+  de: new Set(['der', 'die', 'das', 'und', 'den', 'dem', 'des', 'ein', 'eine', 'mit', 'für', 'von', 'auf', 'ist', 'sind', 'nicht', 'auch', 'wird', 'oder', 'nach']),
+  so: new Set(['iyo', 'ka', 'ku', 'la', 'waxaa', 'oo', 'in', 'ah', 'ee', 'si', 'u', 'loo', 'ama', 'waa', 'ayaa', 'kale', 'haddii', 'dhammaan']),
+  vi: new Set(['của', 'và', 'các', 'cho', 'trong', 'được', 'không', 'với', 'một', 'những', 'người', 'này', 'theo', 'khi', 'từ', 'để', 'về']),
+});
+
+function parseCssColorRgb(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  const hex3 = /^#([0-9a-f]{3})$/.exec(s);
+  if (hex3) {
+    const h = hex3[1];
+    return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)];
+  }
+  const hex6 = /^#([0-9a-f]{6})$/.exec(s);
+  if (hex6) {
+    const h = hex6[1];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  const rgbM = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(s);
+  if (rgbM) {
+    const vals = [Number(rgbM[1]), Number(rgbM[2]), Number(rgbM[3])];
+    if (vals.every((v) => v >= 0 && v <= 255)) return vals;
+  }
+  return null;
+}
+
+function relativeLuminance(rgb) {
+  const lin = rgb.map((c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+}
+
+function contrastRatioRgb(fg, bg) {
+  const l1 = relativeLuminance(fg);
+  const l2 = relativeLuminance(bg);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function auditInlineContrastFindings(html) {
+  const findings = [];
+  const elRe = /<([a-z][a-z0-9-]*)\b([^>]*\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*)>/gi;
+  let lowCount = 0;
+  let failCount = 0;
+  let worstSample = null;
+  let m;
+  while ((m = elRe.exec(html)) !== null) {
+    const tag = m[1].toLowerCase();
+    const style = String(m[3] !== undefined ? m[3] : m[4] || '');
+    const fgM = /(?:^|;)\s*color\s*:\s*([^;!]+)/i.exec(style);
+    const bgM = /(?:^|;)\s*background(?:-color)?\s*:\s*([^;!]+)/i.exec(style);
+    if (!fgM || !bgM) continue;
+    const fgRgb = parseCssColorRgb(fgM[1].trim());
+    // Extract first solid color token from background shorthand if needed
+    const bgTokens = bgM[1].trim().split(/\s+/);
+    let bgRgb = parseCssColorRgb(bgM[1].trim());
+    if (!bgRgb) {
+      for (const tok of bgTokens) {
+        bgRgb = parseCssColorRgb(tok);
+        if (bgRgb) break;
+      }
+    }
+    if (!fgRgb || !bgRgb) continue;
+    const ratio = contrastRatioRgb(fgRgb, bgRgb);
+    const isLarge = /^h[1-3]$/.test(tag) || /font-size\s*:\s*(?:2[4-9]|[3-9]\d)px|font-size\s*:\s*(?:1[89]|[2-9]\d)pt/i.test(style);
+    const threshold = isLarge ? 3.0 : 4.5;
+    if (ratio < threshold) {
+      lowCount += 1;
+      if (ratio < 3.0) failCount += 1;
+      if (!worstSample || ratio < worstSample.ratio) {
+        worstSample = { tag, fg: fgM[1].trim(), bg: bgM[1].trim(), ratio: +ratio.toFixed(2), threshold };
+      }
+    }
+  }
+  if (lowCount > 0 && worstSample) {
+    findings.push({
+      severity: failCount > 0 ? 'fail' : 'warn',
+      code: 'low-inline-color-contrast',
+      detail: `${lowCount} element(s) declare inline color/background pairs below WCAG 2.2 AA contrast (worst: <${worstSample.tag}> ${worstSample.fg} on ${worstSample.bg} = ${worstSample.ratio}:1, required >= ${worstSample.threshold}:1).`,
+    });
+  }
+  return { lowCount, failCount, findings };
+}
+
+function detectDeclaredLangMismatch(plainText, langCode) {
+  const text = String(plainText || '');
+  const latinChars = (text.match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g) || []).length;
+  const nonLatinCounts = {};
+  let totalNonLatin = 0;
+  for (const [code, spec] of Object.entries(NON_LATIN_LANG_SCRIPTS)) {
+    const n = (text.match(spec.re) || []).length;
+    nonLatinCounts[code] = n;
+    if (code === 'ar' || code === 'he' || code === 'km' || code === 'zh' || code === 'ru' || code === 'el' || code === 'hi' || code === 'th') {
+      totalNonLatin += n;
+    }
+  }
+  const totalLetters = latinChars + totalNonLatin;
+  if (totalLetters >= 40) {
+    if (Object.prototype.hasOwnProperty.call(NON_LATIN_LANG_SCRIPTS, langCode)) {
+      const expected = nonLatinCounts[langCode] || 0;
+      const expectedRatio = expected / totalLetters;
+      const latinRatio = latinChars / totalLetters;
+      if (expectedRatio < 0.1 && latinRatio >= 0.75) {
+        return {
+          severity: 'fail',
+          code: 'declared-lang-script-mismatch',
+          detail: `Declared lang="${langCode}" (${NON_LATIN_LANG_SCRIPTS[langCode].label} script) contradicts body text (${Math.round(latinRatio * 100)}% Latin, ${Math.round(expectedRatio * 100)}% expected script). Correct <html lang> and PDF /Lang before distribution (WCAG 3.1.1).`,
+        };
+      }
+    } else if (LATIN_ONLY_LANGS.has(langCode)) {
+      const latinRatio = latinChars / totalLetters;
+      const nonLatinRatio = totalNonLatin / totalLetters;
+      if (latinRatio < 0.2 && nonLatinRatio >= 0.6) {
+        return {
+          severity: 'fail',
+          code: 'declared-lang-script-mismatch',
+          detail: `Declared Latin-script lang="${langCode}" contradicts body text (${Math.round(nonLatinRatio * 100)}% non-Latin script, ${Math.round(latinRatio * 100)}% Latin). Correct <html lang>, dir, and PDF /Lang before distribution (WCAG 3.1.1).`,
+        };
+      }
+    }
+  }
+  // Conservative Latin-language prose mismatch check (e.g., English roadmap mis-tagged lang="id-ID" or lang="es")
+  if (langCode !== 'en' && LATIN_ONLY_LANGS.has(langCode)) {
+    const words = (text.toLowerCase().match(/\b[a-zà-öø-ÿ]{2,}\b/g) || []);
+    if (words.length >= 30) {
+      let enHits = 0;
+      const targetSet = NON_EN_LATIN_STOPWORDS[langCode] || null;
+      let targetHits = 0;
+      for (const w of words) {
+        if (ENGLISH_STOPWORDS.has(w)) enHits += 1;
+        if (targetSet && targetSet.has(w)) targetHits += 1;
+      }
+      const enRatio = enHits / words.length;
+      const targetRatio = targetHits / words.length;
+      if (enHits >= 8 && enRatio >= 0.18 && (!targetSet || targetRatio < 0.03)) {
+        return {
+          severity: 'warn',
+          code: 'declared-lang-prose-mismatch',
+          detail: `Declared lang="${langCode}" appears to mismatch English body prose (${enHits}/${words.length} = ${Math.round(enRatio * 100)}% English function words${targetSet ? `, ${targetHits} "${langCode}" matches` : ''}). Verify <html lang> and PDF /Lang (WCAG 3.1.1).`,
+        };
+      }
+    }
+  }
+  return null;
+}
 
 function scrubInertHtml(html) {
   return String(html || '')
@@ -118,10 +287,18 @@ function auditAltTextPillar(html) {
       detail: `${emptyAltCaptionedFigures} <figure> with a non-empty <figcaption> contains an <img alt="">; verify whether the image is truly decorative or needs descriptive alt text.`,
     });
   }
+  const inlineContrast = auditInlineContrastFindings(html);
+  for (const cf of inlineContrast.findings) findings.push(cf);
   return {
     pillar: 'visual_and_alt_text',
     status: findings.some((f) => f.severity === 'fail') ? 'needs_fix' : (findings.length ? 'review' : 'pass'),
-    metrics: { totalImages, decorativeImages, informativeImages: totalImages - decorativeImages, emptyAltCaptionedFigures },
+    metrics: {
+      totalImages,
+      decorativeImages,
+      informativeImages: totalImages - decorativeImages,
+      emptyAltCaptionedFigures,
+      lowInlineContrastCount: inlineContrast.lowCount,
+    },
     findings,
     visionQaRecommended: totalImages > 0,
   };
@@ -475,6 +652,111 @@ function auditScreenReaderAndTablesPillar(html) {
     findings.push({ severity: 'info', code: 'unexplained-district-acronyms', detail: `Acronyms used without parenthetical expansion: ${unexplainedAcronyms.slice(0, 6).join(', ')}. Consider expanding on first use for families.` });
   }
 
+  // Landmark & ARIA structural hygiene (WCAG 1.3.1 / 2.4.1 / 4.1.2)
+  const hasBodyTag = /<body\b/i.test(html);
+  const hasMainLandmark = /<main\b/i.test(html) || /\brole\s*=\s*(?:"main"|'main')/i.test(html);
+  if (hasBodyTag && !hasMainLandmark) {
+    findings.push({
+      severity: 'warn',
+      code: 'missing-main-landmark',
+      detail: 'Full HTML document lacks a <main> landmark (or role="main") for screen-reader landmark navigation (WCAG 1.3.1 / 2.4.1).',
+    });
+  }
+  const navOpens = html.match(/<nav\b[^>]*>/gi) || [];
+  let unlabelledNavs = 0;
+  if (navOpens.length >= 2) {
+    for (const navTag of navOpens) {
+      if (!/\b(?:aria-label|aria-labelledby)\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(navTag)) {
+        unlabelledNavs += 1;
+      }
+    }
+    if (unlabelledNavs >= 2) {
+      findings.push({
+        severity: 'warn',
+        code: 'unlabelled-duplicate-nav-landmark',
+        detail: `${unlabelledNavs} of ${navOpens.length} <nav> landmarks lack aria-label or aria-labelledby; distinguish multiple navigation regions for screen readers.`,
+      });
+    }
+  }
+  const danglingAriaIds = [];
+  const ariaRefRe = /\baria-(?:labelledby|describedby)\s*=\s*(?:"([^"]+)"|'([^']+)')/gi;
+  let arM;
+  while ((arM = ariaRefRe.exec(html)) !== null) {
+    const tokens = String(arM[1] || arM[2] || '').trim().split(/\s+/).filter(Boolean);
+    for (const tok of tokens) {
+      if (!idCounts.has(tok) && !danglingAriaIds.includes(tok)) danglingAriaIds.push(tok);
+    }
+  }
+  if (danglingAriaIds.length > 0) {
+    findings.push({
+      severity: 'fail',
+      code: 'dangling-aria-idref',
+      detail: `${danglingAriaIds.length} aria-labelledby/aria-describedby reference(s) point to missing id target(s): ${danglingAriaIds.slice(0, 5).join(', ')} (WCAG 1.3.1 / 4.1.2).`,
+    });
+  }
+  let nestedInteractiveControls = 0;
+  const aInnerRe = /<a\b[^>]*>([\s\S]*?)<\/a>/gi;
+  let aiM;
+  while ((aiM = aInnerRe.exec(html)) !== null) {
+    if (/<(?:button|select|textarea|input\b(?![^>]*type\s*=\s*["']?hidden))/i.test(aiM[1])) {
+      nestedInteractiveControls += 1;
+    }
+  }
+  const btnInnerRe = /<button\b[^>]*>([\s\S]*?)<\/button>/gi;
+  let biM;
+  while ((biM = btnInnerRe.exec(html)) !== null) {
+    if (/<(?:a\b[^>]*\bhref\s*=|button\b|select\b|textarea\b|input\b(?![^>]*type\s*=\s*["']?hidden))/i.test(biM[1])) {
+      nestedInteractiveControls += 1;
+    }
+  }
+  if (nestedInteractiveControls > 0) {
+    findings.push({
+      severity: 'fail',
+      code: 'nested-interactive-control',
+      detail: `${nestedInteractiveControls} interactive control(s) are nested inside another <a> or <button>, which breaks keyboard and screen-reader activation (WCAG 4.1.2).`,
+    });
+  }
+
+  // MathML accessibility & raw unrendered LaTeX leak check
+  const mathRe = /<math\b([^>]*)>([\s\S]*?)<\/math>/gi;
+  let mathElements = 0;
+  let emptyMathCount = 0;
+  let missingMathAltCount = 0;
+  let mm;
+  while ((mm = mathRe.exec(html)) !== null) {
+    mathElements += 1;
+    const mAttrs = mm[1] || '';
+    const mInner = mm[2] || '';
+    const mPlain = stripTags(mInner);
+    if (!mPlain) {
+      emptyMathCount += 1;
+      continue;
+    }
+    const hasAccessibleAttr = /\b(?:alttext|aria-label|aria-labelledby)\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(mAttrs)
+      || /<annotation\b/i.test(mInner);
+    if (!hasAccessibleAttr) missingMathAltCount += 1;
+  }
+  if (emptyMathCount > 0 || missingMathAltCount > 0) {
+    findings.push({
+      severity: emptyMathCount > 0 ? 'fail' : 'warn',
+      code: 'mathml-missing-accessible-fallback',
+      detail: emptyMathCount > 0
+        ? `${emptyMathCount} empty <math> element(s) found; provide valid MathML with alttext/aria-label.`
+        : `${missingMathAltCount} of ${mathElements} <math> element(s) lack alttext, aria-label, or <annotation> spoken fallback.`,
+    });
+  }
+  const proseWithoutCodeOrMath = String(html || '')
+    .replace(/<(?:math|code|pre|script|style)\b[\s\S]*?<\/(?:math|code|pre|script|style)\s*>/gi, ' ');
+  const plainForLatex = stripTags(proseWithoutCodeOrMath);
+  const hasRawLatexInProse = RAW_LATEX_PROSE_RE.test(plainForLatex);
+  if (hasRawLatexInProse) {
+    findings.push({
+      severity: 'warn',
+      code: 'raw-latex-in-prose',
+      detail: 'Unrendered raw LaTeX syntax (e.g., $$...$$ or \\frac{) appears in visible prose; convert to accessible MathML with spoken fallback.',
+    });
+  }
+
   return {
     pillar: 'screen_reader_and_tables',
     status: findings.some((f) => f.severity === 'fail') ? 'needs_fix' : (findings.some((f) => f.severity === 'warn') ? 'review' : 'pass'),
@@ -495,6 +777,12 @@ function auditScreenReaderAndTablesPillar(html) {
       unlabeledFormControls,
       unlinkedPhoneCount: unlinkedPhones.length,
       unexplainedAcronymCount: unexplainedAcronyms.length,
+      hasMainLandmark: !hasBodyTag || hasMainLandmark,
+      unlabelledNavCount: unlabelledNavs,
+      danglingAriaIdCount: danglingAriaIds.length,
+      nestedInteractiveControls,
+      mathElements,
+      hasRawLatexInProse,
     },
     findings,
   };
@@ -507,13 +795,16 @@ function auditMultilingualPillar(html, opts) {
   const declaredLang = langMatch ? String(langMatch[1] !== undefined ? langMatch[1] : langMatch[2] || '').trim() : '';
   const missingHtmlLang = hasHtmlTag && !o.lang && !/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(declaredLang);
   const lang = (o.lang || declaredLang || 'en').toLowerCase().split('-')[0];
+  const plainBody = stripTags(html);
+  const langMismatch = !missingHtmlLang ? detectDeclaredLangMismatch(plainBody, lang) : null;
   if (lang === 'en') {
     const baseFindings = missingHtmlLang
       ? [{ severity: 'fail', code: 'missing-html-lang', detail: 'Full HTML document <html> element is missing a valid BCP-47 lang attribute (WCAG 3.1.1).' }]
       : [];
+    if (langMismatch) baseFindings.push(langMismatch);
     // Even in English-root multilingual flyers (e.g., 8-language K-12 notices), catch substantial
     // inline Arabic/Hebrew blocks that lack dir="rtl" so RTL reading order is not silently corrupted.
-    const plain = stripTags(html);
+    const plain = plainBody;
     const rtlMatches = plain.match(/[\u0600-\u06FF\u0590-\u05FF]/g) || [];
     const hasRtlDir = /\bdir\s*=\s*(?:"rtl"|'rtl')/i.test(String(html || ''));
     if (rtlMatches.length >= 12 && !hasRtlDir) {
@@ -525,19 +816,20 @@ function auditMultilingualPillar(html, opts) {
       return {
         pillar: 'multilingual_and_cultural',
         status: baseFindings.some((f) => f.severity === 'fail') ? 'needs_fix' : 'review',
-        metrics: { lang: 'en', inlineRtlChars: rtlMatches.length, hasRtlDir: false, missingHtmlLang },
+        metrics: { lang: 'en', inlineRtlChars: rtlMatches.length, hasRtlDir: false, missingHtmlLang, langMismatch: Boolean(langMismatch) },
         findings: baseFindings,
         humanBilingualSignOffRequired: true,
       };
     }
     return {
       pillar: 'multilingual_and_cultural',
-      status: baseFindings.length ? 'needs_fix' : 'not_applicable',
-      metrics: { lang: 'en', inlineRtlChars: rtlMatches.length, hasRtlDir, missingHtmlLang },
+      status: baseFindings.some((f) => f.severity === 'fail') ? 'needs_fix' : (baseFindings.length ? 'review' : 'not_applicable'),
+      metrics: { lang: 'en', inlineRtlChars: rtlMatches.length, hasRtlDir, missingHtmlLang, langMismatch: Boolean(langMismatch) },
       findings: baseFindings,
     };
   }
   const findings = [];
+  if (langMismatch) findings.push(langMismatch);
   let fidelity = null;
   if (typeof o.sourceEnglishHtml === 'string' && o.sourceEnglishHtml.trim()) {
     fidelity = TranslationKit.checkTranslationAccuracy(o.sourceEnglishHtml, html, lang);
@@ -550,7 +842,7 @@ function auditMultilingualPillar(html, opts) {
   return {
     pillar: 'multilingual_and_cultural',
     status: findings.some((f) => f.severity === 'fail') ? 'needs_fix' : 'review',
-    metrics: { lang, reviewTier: info ? info.reviewTier : 'standard', fidelityStatus: fidelity ? fidelity.status : 'unchecked_no_source' },
+    metrics: { lang, reviewTier: info ? info.reviewTier : 'standard', fidelityStatus: fidelity ? fidelity.status : 'unchecked_no_source', langMismatch: Boolean(langMismatch) },
     findings,
     humanBilingualSignOffRequired: true,
   };
@@ -638,6 +930,7 @@ async function runFullThreeStageQa(opts) {
               axSummary: dry.axSummary,
               formSummary: dry.formSummary,
               mathSummary: dry.mathSummary,
+              ...(dry.layoutSummary ? { layoutSummary: dry.layoutSummary } : {}),
               ...(dry.pdfStructSummary ? { pdfStructSummary: dry.pdfStructSummary } : {}),
             } : undefined),
       };
@@ -745,4 +1038,6 @@ module.exports = {
   auditReadingOrderPillar,
   auditScreenReaderAndTablesPillar,
   auditMultilingualPillar,
+  detectDeclaredLangMismatch,
+  auditInlineContrastFindings,
 };

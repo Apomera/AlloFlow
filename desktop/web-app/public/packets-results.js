@@ -2435,10 +2435,14 @@
         manip_balance: ['math', 'equations-balance'],
         manip_clock: ['math', 'clocks-elapsed-time'],
         math_studio_worksheet: ['math', 'word-problems-schemas'],
+        math_studio_check: ['math', 'regrouping-place-value'],
         math_visual_routine: ['math', 'fractions-compare'],
         math_visual_practice: ['math', 'regrouping-place-value'],
         math_placement_item: ['math', 'equations-balance'],
         math_placement_summary: ['math', 'equations-balance'],
+        math_sec_rational: ['math', 'number-line-integers'],
+        math_sec_algebra: ['math', 'equations-balance'],
+        math_sec_geometry: ['math', 'multi-digit-multiply'],
         word_problem: ['math', 'word-problems-schemas']
       };
       var topSt = huddleRepArg && huddleRepArg.stations && huddleRepArg.stations.length ? huddleRepArg.stations[0] : null;
@@ -3066,6 +3070,7 @@
     var groupLitSkill = typeof reader.groupLiteracySkillMasteryReport === 'function' ? reader.groupLiteracySkillMasteryReport(shown) : null;
     var groupSecLit = typeof reader.groupSecondaryLiteracyReport === 'function' ? reader.groupSecondaryLiteracyReport(shown) : null;
     var groupMathPlace = typeof reader.groupMathPlacementReport === 'function' ? reader.groupMathPlacementReport(shown) : null;
+    var groupSecMath = typeof reader.groupSecondaryMathReport === 'function' ? reader.groupSecondaryMathReport(shown) : null;
     var allGroupSessions = [];
     shown.forEach(function (lrn) {
       if (lrn && Array.isArray(lrn.sessions)) allGroupSessions = allGroupSessions.concat(lrn.sessions);
@@ -3087,8 +3092,78 @@
     var hasGroupLitSkill = !!(groupLitSkill && groupLitSkill.hasData);
     var hasGroupSecLit = !!(groupSecLit && groupSecLit.hasData);
     var hasGroupMathPlace = !!(groupMathPlace && groupMathPlace.hasData);
-    if (!hasGroupHelp && !hasGroupScaf && !hasGroupVocab && !hasGroupQn && !hasGroupComp && !hasGroupCompDi && !hasGroupMathDi && !hasGroupMathFam && !hasGroupLitSkill && !hasGroupSecLit && !hasGroupMathPlace) { host.hidden = true; return; }
+    var hasGroupSecMath = !!(groupSecMath && groupSecMath.hasData);
+    if (!hasGroupHelp && !hasGroupScaf && !hasGroupVocab && !hasGroupQn && !hasGroupComp && !hasGroupCompDi && !hasGroupMathDi && !hasGroupMathFam && !hasGroupLitSkill && !hasGroupSecLit && !hasGroupMathPlace && !hasGroupSecMath) { host.hidden = true; return; }
     host.hidden = false;
+    if (hasGroupSecMath) {
+      var gSm = el('section', 'help-needed-section');
+      gSm.setAttribute('data-group-secondary-math', '1');
+      add(gSm, el('h4', 'learner-sub', 'Grades 6\u201312 Interactive Math Progress & Flexible Groups'));
+      add(gSm, el('p', 'hint', groupSecMath.disclaimer));
+      if (groupSecMath.summaryLine) add(gSm, el('p', 'hint', groupSecMath.summaryLine));
+      var gSmSignalBits = [];
+      if (groupSecMath.formGrowth && groupSecMath.formGrowth.summary) gSmSignalBits.push(groupSecMath.formGrowth.summary);
+      if (groupSecMath.errorAnalysisPassed > 0) gSmSignalBits.push('Worked-example error analysis passed: ' + groupSecMath.errorAnalysisPassed);
+      var gSmHl = groupSecMath.hintLadderCounts || { step1: 0, step2: 0, step3: 0 };
+      if ((gSmHl.step1 + gSmHl.step2 + gSmHl.step3) > 0) {
+        gSmSignalBits.push('Hint Ladder uses: Step 1 (' + gSmHl.step1 + '), Step 2 (' + gSmHl.step2 + '), Step 3 (' + gSmHl.step3 + ')');
+      }
+      if (gSmSignalBits.length) {
+        var gSmSigP = el('p', 'note', gSmSignalBits.join(' \u00b7 ') + '.');
+        gSmSigP.setAttribute('data-group-sec-math-signals', '1');
+        add(gSm, gSmSigP);
+      }
+      if (groupSecMath.groups.length) {
+        var gSmGrpRows = groupSecMath.groups.map(function (g) {
+          return [g.label, String(g.studentCount), g.students.join(', '), g.actionLabel];
+        });
+        add(gSm, plainTable('Grades 6 to 12 interactive math groups', ['Group', 'Students', 'Code names', 'Suggested live or practice step'], gSmGrpRows, 'wide'));
+      }
+      if (groupSecMath.studentRows.length) {
+        var gSmStuRows = groupSecMath.studentRows.map(function (r) {
+          return [r.learner, r.rationalOps, r.proportionsAlgebra, r.geometryData, r.rescueTransfer, r.topMisconceptions, r.nextMove];
+        });
+        add(gSm, plainTable('Grades 6 to 12 interactive math student matrix', ['Student', 'Rational Ops', 'Proportions & Algebra', 'Geometry & Data', 'Rescue & transfer', 'Misconceptions', 'Next move'], gSmStuRows, 'wide'));
+      }
+      if (groupSecMath.topMisconceptions.length) {
+        var gSmDiagUl = el('ul', 'math-misc-list');
+        gSmDiagUl.setAttribute('data-group-sec-math-diags', '1');
+        groupSecMath.topMisconceptions.slice(0, 6).forEach(function (m) {
+          gSmDiagUl.appendChild(el('li', '', m.label + ' \u2014 ' + m.students.join(', ') + ' (' + m.count + ')'));
+        });
+        add(gSm, el('p', 'hint', 'Shared Grades 6\u201312 misconception patterns:'), gSmDiagUl);
+        var gSmCraBox = buildCraCoachingCards(groupSecMath.topMisconceptions, 'data-group-sec-cra');
+        if (gSmCraBox) add(gSm, gSmCraBox);
+      }
+      var gSmActions = el('div', 'next-practice-links no-print');
+      if (!hasGroupMathDi) {
+        gSmActions.appendChild(makeMathSmallGroupBriefDocxButton(groupMathDi, groupSecMath, groupMathPlace, shown));
+      }
+      if (typeof reader.groupSecondaryMathCsv === 'function') {
+        var gSmCsvBtn = button('btn btn-small', 'Download 6\u201312 Interactive Math CSV');
+        gSmCsvBtn.setAttribute('data-group-sec-math-csv', '1');
+        gSmCsvBtn.addEventListener('click', function () {
+          saveFile('grades-6-12-interactive-math-class__' + today() + '.csv', reader.groupSecondaryMathCsv(shown), 'text/csv;charset=utf-8');
+          say('Downloaded Grades 6 to 12 interactive math class CSV.');
+        });
+        gSmActions.appendChild(gSmCsvBtn);
+      }
+      var seenSmHref = Object.create(null);
+      groupSecMath.groups.forEach(function (g) {
+        var batches = Array.isArray(g.groupBatches) && g.groupBatches.length ? g.groupBatches : [{ label: 'Group', href: g.href }];
+        batches.forEach(function (bt) {
+          if (!bt.href || seenSmHref[bt.href]) return;
+          seenSmHref[bt.href] = true;
+          gSmActions.appendChild(navButton(batches.length > 1 ? (g.actionLabel + ' \u2014 ' + bt.label) : g.actionLabel, bt.href));
+        });
+        if (g.practiceHref && !seenSmHref[g.practiceHref]) {
+          seenSmHref[g.practiceHref] = true;
+          gSmActions.appendChild(navButton('Assign practice: ' + g.label.split(' \u2014 ')[0], g.practiceHref));
+        }
+      });
+      add(gSm, gSmActions);
+      host.appendChild(gSm);
+    }
     if (hasGroupMathPlace) {
       var gMp = el('section', 'help-needed-section');
       gMp.setAttribute('data-group-math-placement', '1');
@@ -3108,6 +3183,9 @@
         add(gMp, plainTable('Grades 6 to 12 math placement matrix', ['Student', 'Rational Ops', 'Proportions & Algebra', 'Geometry & Data', 'Foundational bridge', 'Next move'], gMpStuRows, 'wide'));
       }
       var gMpActions = el('div', 'next-practice-links no-print');
+      if (!hasGroupMathDi && !hasGroupSecMath) {
+        gMpActions.appendChild(makeMathSmallGroupBriefDocxButton(groupMathDi, groupSecMath, groupMathPlace, shown));
+      }
       if (typeof reader.groupMathPlacementCsv === 'function') {
         var gMpCsvBtn = button('btn btn-small', 'Download 6\u201312 Math Placement CSV');
         gMpCsvBtn.setAttribute('data-group-math-placement-csv', '1');
@@ -3601,7 +3679,13 @@
         gPers.setAttribute('data-group-math-persistent', '1');
         add(gmdSec, gPers);
       }
+      var gmdCraBox = buildCraCoachingCards(
+        (groupMathDi.misconceptionRows || []).concat(groupMathDi.checkPatternRows || []),
+        'data-group-math-cra'
+      );
+      if (gmdCraBox) add(gmdSec, gmdCraBox);
       var gmdActions = el('div', 'next-practice-links no-print');
+      gmdActions.appendChild(makeMathSmallGroupBriefDocxButton(groupMathDi, groupSecMath, groupMathPlace, shown));
       if (typeof reader.groupMathTeachingCsv === 'function') {
         var gmdCsvBtn = button('btn btn-small', 'Download group math DI CSV');
         gmdCsvBtn.setAttribute('data-group-math-di-csv', '1');
@@ -3649,17 +3733,17 @@
       var bsStudents = [];
       var nlStudents = [];
       groupMathDi.misconceptionRows.forEach(function (r) {
-        if (r.activity === 'manip_fraction_bars' && Array.isArray(r.students)) {
+        if ((r.activity === 'manip_fraction_bars' || r.code === 'diag_frac_add_den') && Array.isArray(r.students)) {
           r.students.forEach(function (code) {
             if (code && fracStudents.indexOf(code) < 0 && fracStudents.length < 6) fracStudents.push(code);
           });
         }
-        if (r.activity === 'manip_base_ten' && Array.isArray(r.students)) {
+        if ((r.activity === 'manip_base_ten' || r.code === 'diag_decimal_place' || r.code === 'diag_regroup_carry' || r.code === 'diag_regroup_borrow') && Array.isArray(r.students)) {
           r.students.forEach(function (code) {
             if (code && pvStudents.indexOf(code) < 0 && pvStudents.length < 6) pvStudents.push(code);
           });
         }
-        if (r.activity === 'manip_area_model' && Array.isArray(r.students)) {
+        if ((r.activity === 'manip_area_model' || r.code === 'diag_area_partial' || r.code === 'diag_remainder_drop') && Array.isArray(r.students)) {
           r.students.forEach(function (code) {
             if (code && amStudents.indexOf(code) < 0 && amStudents.length < 6) amStudents.push(code);
           });
@@ -3669,17 +3753,17 @@
             if (code && tmStudents.indexOf(code) < 0 && tmStudents.length < 6) tmStudents.push(code);
           });
         }
-        if (r.activity === 'manip_balance_scale' && Array.isArray(r.students)) {
+        if ((r.activity === 'manip_balance_scale' || r.code === 'diag_eq_inverse') && Array.isArray(r.students)) {
           r.students.forEach(function (code) {
             if (code && bsStudents.indexOf(code) < 0 && bsStudents.length < 6) bsStudents.push(code);
           });
         }
-        if (r.activity === 'manip_number_line' && Array.isArray(r.students)) {
+        if ((r.activity === 'manip_number_line' || r.code === 'diag_sign_error') && Array.isArray(r.students)) {
           r.students.forEach(function (code) {
             if (code && nlStudents.indexOf(code) < 0 && nlStudents.length < 6) nlStudents.push(code);
           });
         }
-        if (!r.href || seenGmdHref[r.href] || gmdActions.children.length >= 5) return;
+        if (!r.href || seenGmdHref[r.href] || gmdActions.children.length >= 6) return;
         seenGmdHref[r.href] = true;
         gmdActions.appendChild(navButton('Open ' + r.activityName + ' DI script', r.href));
       });
@@ -6264,6 +6348,22 @@
     if (k === 'diag_group_count') return 'Check the number and size of equal groups';
     if (k === 'diag_zero_rule') return 'Check what zero does in this operation';
     if (k === 'diag_area_perimeter_swap') return 'Misconception cue: area vs. perimeter';
+    if (k === 'diag_sign_error') return 'Misconception cue: sign error on negative integers';
+    if (k === 'diag_frac_add_den') return 'Misconception cue: added fraction denominators instead of common denominator';
+    if (k === 'diag_decimal_place') return 'Misconception cue: decimal place-value alignment';
+    if (k === 'diag_eq_inverse') return 'Misconception cue: used same operation instead of inverse in equation';
+    if (k === 'diag_regroup_carry') return 'Misconception cue: missed carrying 10 ones into tens column';
+    if (k === 'diag_regroup_borrow') return 'Misconception cue: missed borrowing 1 ten into 10 ones';
+    if (k === 'diag_ratio_scale') return 'Misconception cue: added instead of scaling multiplicatively in ratio';
+    if (k === 'diag_remainder_drop') return 'Misconception cue: dropped or misread remainder in equal-groups division';
+    if (k === 'diag_area_partial') return 'Misconception cue: missed partial-product box in area model';
+    if (k === 'diag_studio_path_0') return 'Math Intervention Studio: guided strategy-model step needed';
+    if (k === 'diag_studio_path_1') return 'Math Intervention Studio: alternative concrete model needed';
+    if (k === 'error_analysis_pass') return 'Spotted the mistake in worked-example error analysis';
+    if (k === 'hint_step_1') return 'Hint Ladder Step 1 (conceptual cue)';
+    if (k === 'hint_step_2') return 'Hint Ladder Step 2 (visual model focus)';
+    if (k === 'hint_step_3') return 'Hint Ladder Step 3 (parallel worked example)';
+    if (k === 'visual_check') return 'Visual Math Exit Check (no hints)';
     if (k === 'diag_change_countup') return 'Count-up making-change guide';
     if (k === 'diag_circuit_loop') return 'Circuit loop / Ohm\u2019s Law cue';
     if (k === 'diag_data_measure') return 'Mean / median / range & scale cue';
@@ -7542,6 +7642,70 @@
         }
         add(mpBox, mpActions);
         add(body, mpBox);
+      }
+    }
+    // Section 4.76: Grades 6–12 Interactive 3-Strand Math Progress, Rescue/Transfer Rates & Misconceptions.
+    if (typeof reader.secondaryMathReport === 'function') {
+      var secMath = reader.secondaryMathReport(learner.sessions, learner.label);
+      if (secMath && secMath.hasData) {
+        var smBox = el('section', 'help-needed-section');
+        smBox.setAttribute('data-secondary-math-card', '1');
+        add(smBox, el('h4', 'learner-sub', 'Grades 6\u201312 Interactive Math Progress & Next Steps'));
+        add(smBox, el('p', 'hint', secMath.disclaimer));
+        if (secMath.summaryLine) add(smBox, el('p', 'hint', secMath.summaryLine));
+        var smSigBits = [];
+        if (secMath.formGrowth && secMath.formGrowth.overall) smSigBits.push('Parallel growth: ' + secMath.formGrowth.overall.summary);
+        if (secMath.errorAnalysisPassed > 0) smSigBits.push('Error analysis spotted: ' + secMath.errorAnalysisPassed);
+        var smHl = secMath.hintLadderCounts || { step1: 0, step2: 0, step3: 0 };
+        if ((smHl.step1 + smHl.step2 + smHl.step3) > 0) {
+          smSigBits.push('Hint Ladder uses: Step 1 (' + smHl.step1 + '), Step 2 (' + smHl.step2 + '), Step 3 (' + smHl.step3 + ')');
+        }
+        if (smSigBits.length) {
+          var smSigP = el('p', 'note', smSigBits.join(' \u00b7 ') + '.');
+          smSigP.setAttribute('data-secondary-math-signals', '1');
+          add(smBox, smSigP);
+        }
+        var smRows = secMath.strands.map(function (st) {
+          var accStr = st.pctFirstTry != null ? (st.pctFirstTry + '% (' + st.firstTryRight + '/' + st.items + ')') : (st.sessions + ' session(s)');
+          if (st.formGrowth && st.formGrowth.summary) accStr += ' \u00b7 ' + st.formGrowth.summary;
+          var rescStr = st.rescues > 0
+            ? (st.rescues + ' rescue \u00b7 ' + st.guidedRescuePasses + ' guided \u00b7 ' + st.rescueTransferPasses + ' transfer' + (st.rescueRecoveryPct != null ? (' (' + st.rescueRecoveryPct + '%)') : ''))
+            : 'None needed';
+          var diagStr = st.misconceptions.length
+            ? st.misconceptions.slice(0, 3).map(function (m) { return m.label + ' (' + m.count + ')'; }).join('; ')
+            : 'None logged';
+          return [st.label, accStr, rescStr, diagStr, st.nextStep];
+        });
+        add(smBox, plainTable('Grades 6 to 12 interactive math strands for ' + learner.label, ['Strand', 'First-try accuracy', 'Rescue & transfer', 'Misconceptions', 'Suggested next step'], smRows, 'wide'));
+        var smActions = el('div', 'next-practice-links no-print');
+        var smPrintBtn = button('btn btn-small', 'Print student math summary (.html)');
+        smPrintBtn.setAttribute('data-secondary-math-print', '1');
+        smPrintBtn.addEventListener('click', function () {
+          var html = buildStudentMathSummaryHtml(secMath, learner.label);
+          if (html) {
+            saveFile('student-math-summary__' + fileSafeName(learner.label, 'student') + '__' + today() + '.html', html, 'text/html;charset=utf-8');
+            say('Downloaded printable student math summary.');
+          }
+        });
+        smActions.appendChild(smPrintBtn);
+        if (typeof reader.secondaryMathCsv === 'function') {
+          var smCsvBtn = button('btn btn-small', 'Download 6\u201312 Interactive Math CSV');
+          smCsvBtn.setAttribute('data-secondary-math-csv', '1');
+          smCsvBtn.addEventListener('click', function () {
+            saveFile('secondary-math-progress__' + fileSafeName(learner.label, 'student') + '__' + today() + '.csv', reader.secondaryMathCsv(secMath, learner.label), 'text/csv;charset=utf-8');
+            say('Downloaded Grades 6 to 12 interactive math CSV.');
+          });
+          smActions.appendChild(smCsvBtn);
+        }
+        var smStudentTail = learner.label && learner.label !== reader.NO_NAME ? ('&learners=' + encodeURIComponent(learner.label)) : '';
+        secMath.strands.forEach(function (st) {
+          if (st.band === 'reteach') {
+            smActions.appendChild(navButton(st.studioLabel, st.studioHref + smStudentTail));
+          }
+          smActions.appendChild(navButton('Practice ' + st.label.split(' ')[0] + ' (' + st.recommendedTrack + ')', st.practiceHref + smStudentTail));
+        });
+        add(smBox, smActions);
+        add(body, smBox);
       }
     }
     // 2026-12-22: Guided Reading Pathway closed teacher check-in loop (needs_teacher alerts -> 1-click Live DI + 1-page Skill Builder).
@@ -9771,6 +9935,590 @@
       });
     });
   }
+  function splitCodeBatches(students, batchSize) {
+    var clean = [];
+    var seen = Object.create(null);
+    (Array.isArray(students) ? students : []).forEach(function (c) {
+      var s = String(c || '').trim();
+      if (!s || seen[s]) return;
+      seen[s] = true;
+      clean.push(s);
+    });
+    var size = batchSize && batchSize > 0 ? batchSize : 6;
+    if (!clean.length) return [];
+    var out = [];
+    for (var i = 0; i < clean.length; i += size) {
+      var chunk = clean.slice(i, i + size);
+      out.push({
+        index: out.length + 1,
+        rangeLabel: clean.length > size ? ('Group ' + (out.length + 1) + ' (' + (i + 1) + '\u2013' + (i + chunk.length) + ')') : 'Group 1',
+        students: chunk,
+      });
+    }
+    return out;
+  }
+  var DIAG_CODE_ALIASES = {
+    negative_sign_flip: 'diag_sign_error',
+    diag_neg_sign: 'diag_sign_error',
+    diag_added_denoms: 'diag_frac_add_den',
+    fraction_decimal_error: 'diag_frac_add_den',
+    diag_inverse_sign: 'diag_eq_inverse',
+    relational_equals: 'diag_eq_inverse',
+    subtraction_missing_inversion: 'diag_eq_inverse',
+    diag_slope_invert: 'diag_slope_inverted_run_rise',
+  };
+  var DIAG_COACHING_FALLBACK = {
+    diag_order_ops_ltr: {
+      code: 'diag_order_ops_ltr',
+      label: 'Left-to-right order of operations',
+      concrete: 'Build equal groups with counters for the multiplication or division chunk first, then combine remaining single counters.',
+      representational: 'Draw a box around grouping symbols or the multiplication/division chunk before computing addition or subtraction.',
+      abstract: 'Rewrite the expression line by line replacing one boxed chunk at a time, then compare with the left-to-right attempt.',
+      studioHref: 'packets-math-secondary.html#strand=rational_ops',
+      studioLabel: 'Secondary Math \u00b7 Rational Operations',
+      altStudioHref: 'packets-math-studio.html#from=results',
+      altStudioLabel: 'Math Intervention Studio',
+    },
+    diag_one_side_only: {
+      code: 'diag_one_side_only',
+      label: 'Changed one side only',
+      concrete: 'Place equal counter sets on both pans of a balance model and remove or add the same amount on both pans to keep them level.',
+      representational: 'Draw a vertical line through the equals sign and write the matching inverse step directly underneath both sides.',
+      abstract: 'Complete both sides before simplifying, then substitute the solution back into the original equation to verify equality.',
+      studioHref: 'packets-balance-teach.html#from=results',
+      studioLabel: 'Teach Balance-Scale Equations',
+      altStudioHref: 'packets-math-secondary.html#strand=proportions_algebra',
+      altStudioLabel: 'Secondary Math \u00b7 Proportions & Algebra',
+    },
+    diag_wrong_inverse: {
+      code: 'diag_wrong_inverse',
+      label: 'Used same operation instead of inverse',
+      concrete: 'Model the equation with algebra tiles or cups and counters; show that adding more counters grows the side instead of creating zero pairs.',
+      representational: 'Label the operation attached to the variable and draw an arrow to its opposite pair (add/subtract or multiply/divide) before solving.',
+      abstract: 'Apply the inverse operation to both sides, confirm the constant cancels to zero or one, and substitute to check.',
+      studioHref: 'packets-balance-teach.html#from=results',
+      studioLabel: 'Teach Balance-Scale Equations',
+      altStudioHref: 'packets-math-secondary.html#strand=proportions_algebra',
+      altStudioLabel: 'Secondary Math \u00b7 Proportions & Algebra',
+    },
+    diag_distribute_second_term: {
+      code: 'diag_distribute_second_term',
+      label: 'Forgot to distribute to second term',
+      concrete: 'Build repeated groups of the entire binomial (such as 3 groups of x and 4) with tiles so both parts scale together.',
+      representational: 'Sketch a 1-by-2 area-model rectangle with the outside factor on the left and both inside terms across the top, filling both boxes.',
+      abstract: 'Draw distribution arcs from the outside factor to every term inside parentheses, record both partial products, and simplify.',
+      studioHref: 'packets-math-secondary.html#strand=proportions_algebra',
+      studioLabel: 'Secondary Math \u00b7 Proportions & Algebra',
+      altStudioHref: 'packets-area-model-teach.html#from=results',
+      altStudioLabel: 'Teach Multiplication Area Models',
+    },
+    diag_inequality_flip_sign: {
+      code: 'diag_inequality_flip_sign',
+      label: 'Did not reverse inequality sign',
+      concrete: 'Mark two numbers such as 2 and 5 on a number line (2 < 5), then reflect both across zero to -2 and -5 to see the order reverse.',
+      representational: 'Highlight the negative coefficient before dividing, circle the inequality symbol as a reversal reminder, and shade the solution ray.',
+      abstract: 'Solve the inequality, reverse the symbol when multiplying or dividing by a negative, and test a shaded value in the original statement.',
+      studioHref: 'packets-math-secondary.html#strand=proportions_algebra',
+      studioLabel: 'Secondary Math \u00b7 Proportions & Algebra',
+      altStudioHref: 'packets-number-line-teach.html#from=results',
+      altStudioLabel: 'Teach Open Number Lines & Integers',
+    },
+    diag_slope_inverted_run_rise: {
+      code: 'diag_slope_inverted_run_rise',
+      label: 'Inverted slope as run over rise',
+      concrete: 'Walk up and over on a stair or pegboard grid, naming vertical height first and horizontal step second.',
+      representational: 'Draw a right-angled rise/run triangle between two plotted points, labeling the vertical leg "rise (change in y)" first.',
+      abstract: 'Write m = (y2 - y1) / (x2 - x1) before substituting coordinates, keeping y-values in the numerator and x-values in the denominator.',
+      studioHref: 'packets-math-secondary.html#strand=geometry_data',
+      studioLabel: 'Secondary Math \u00b7 Geometry & Data',
+      altStudioHref: 'packets-math-studio.html#from=results',
+      altStudioLabel: 'Math Intervention Studio',
+    },
+    diag_area_perimeter_swap: {
+      code: 'diag_area_perimeter_swap',
+      label: 'Swapped area and perimeter',
+      concrete: 'Cover the inside of a rectangle with square tiles for area, then trace the outer border with string or unit strips for perimeter.',
+      representational: 'Label the grid with square units inside ("cover = area") and linear edge lengths around the outside ("fence = perimeter").',
+      abstract: 'Write the matching formula with explicit units (square units for area, single linear units for perimeter) before calculating.',
+      studioHref: 'packets-area-model-teach.html#from=results',
+      studioLabel: 'Teach Multiplication Area Models',
+      altStudioHref: 'packets-math-secondary.html#strand=geometry_data',
+      altStudioLabel: 'Secondary Math \u00b7 Geometry & Data',
+    },
+    diag_median_unsorted: {
+      code: 'diag_median_unsorted',
+      label: 'Found median without sorting data',
+      concrete: 'Write each data value on a separate slip of paper and physically line the slips up from smallest to largest before finding the middle.',
+      representational: 'Plot every value on a number-line dot plot and cross off pairs from the lowest and highest ends inward toward the center.',
+      abstract: 'Rewrite the ordered dataset, verify the count matches the original list, and take the middle value (or average of the two middle values).',
+      studioHref: 'packets-math-secondary.html#strand=geometry_data',
+      studioLabel: 'Secondary Math \u00b7 Geometry & Data',
+      altStudioHref: 'packets-math-studio.html#from=results',
+      altStudioLabel: 'Math Intervention Studio',
+    },
+    diag_sign_error: {
+      code: 'diag_sign_error',
+      label: 'Signed-number direction or sign error',
+      concrete: 'Use two-color zero-pair chips (+1 yellow, -1 red) to pair and cancel opposites, then count the color that remains.',
+      representational: 'Mark zero on an open number line, place a starting dot on the first number, and draw a labeled arrow left for negative moves and right for positive moves.',
+      abstract: 'Predict the sign of the answer before computing magnitude, then verify whether the move crosses zero.',
+      studioHref: 'packets-number-line-teach.html#from=results',
+      studioLabel: 'Teach Open Number Lines & Integers',
+      altStudioHref: 'packets-math-secondary.html#strand=rational_ops',
+      altStudioLabel: 'Secondary Math \u00b7 Rational Operations',
+    },
+    diag_frac_add_den: {
+      code: 'diag_frac_add_den',
+      label: 'Added fraction denominators directly',
+      concrete: 'Align fraction strips of the same whole and trade pieces until both fractions use equal-size parts before joining them.',
+      representational: 'Draw two equal-length fraction bars partitioned into a common denominator so students see the piece size stays the same when counting shaded parts.',
+      abstract: 'Rename both fractions with a common denominator, add or subtract only the numerators, keep the common denominator, and simplify.',
+      studioHref: 'packets-fraction-teach.html#from=results',
+      studioLabel: 'Teach Fraction Comparison',
+      altStudioHref: 'packets-math-studio.html#from=results',
+      altStudioLabel: 'Math Intervention Studio',
+    },
+    diag_decimal_place: {
+      code: 'diag_decimal_place',
+      label: 'Misaligned decimal place value',
+      concrete: 'Model tenths with base-ten rods and hundredths with unit cubes so students trade 10 hundredths for 1 tenth before combining.',
+      representational: 'Write each number in a place-value grid (Tens | Ones | . | Tenths | Hundredths) with decimal points stacked vertically and trailing zeros filled in.',
+      abstract: 'Estimate the answer with whole numbers first, align decimal points vertically, compute, and check reasonableness against the estimate.',
+      studioHref: 'packets-place-value-teach.html#from=results',
+      studioLabel: 'Teach Place Value & Regrouping',
+      altStudioHref: 'packets-math-studio.html#from=results',
+      altStudioLabel: 'Math Intervention Studio',
+    },
+    diag_eq_inverse: {
+      code: 'diag_eq_inverse',
+      label: 'Applied same operation in equation',
+      concrete: 'Build the equation with balance counters and show how removing the known part reveals the unknown weight on the other pan.',
+      representational: 'Draw a two-pan balance sketch, name the inverse operation underneath both sides, and cross out the canceled constant.',
+      abstract: 'Isolate the variable step by step using inverse operations on both sides, then plug the answer back into the original equation to verify.',
+      studioHref: 'packets-balance-teach.html#from=results',
+      studioLabel: 'Teach Balance-Scale Equations',
+      altStudioHref: 'packets-math-secondary.html#strand=proportions_algebra',
+      altStudioLabel: 'Secondary Math \u00b7 Proportions & Algebra',
+    },
+  };
+  function getDiagCoachingSafe(code) {
+    var raw = typeof code === 'string' ? code.trim().toLowerCase() : '';
+    if (!raw) return null;
+    var canonical = own(DIAG_CODE_ALIASES, raw) ? DIAG_CODE_ALIASES[raw] : raw;
+    var lib = typeof window !== 'undefined' ? window.AlloPacketMathInstruction : null;
+    if (lib && typeof lib.getDiagCoaching === 'function') {
+      var fromLib = lib.getDiagCoaching(canonical);
+      if (fromLib) return fromLib;
+    }
+    return own(DIAG_COACHING_FALLBACK, canonical) ? Object.assign({}, DIAG_COACHING_FALLBACK[canonical]) : null;
+  }
+  function buildCraCoachingCards(entries, attrName) {
+    var seen = Object.create(null);
+    var cards = [];
+    (Array.isArray(entries) ? entries : []).forEach(function (entry) {
+      if (!entry || !entry.code || cards.length >= 6) return;
+      var coaching = getDiagCoachingSafe(entry.code);
+      if (!coaching || seen[coaching.code]) return;
+      seen[coaching.code] = true;
+      var codes = Array.isArray(entry.students) ? entry.students.filter(Boolean).slice(0, 6) : [];
+      var card = el('article', 'cra-coaching-card note');
+      card.setAttribute('data-cra-code', coaching.code);
+      var head = el('p', '');
+      var titleEl = el('strong', '', coaching.label);
+      head.appendChild(titleEl);
+      var cnt = Number(entry.totalUses || entry.totalCount || entry.count || 0);
+      if (codes.length || cnt > 0) {
+        var metaBits = [];
+        if (codes.length) metaBits.push(codes.join(', '));
+        if (cnt > 0) metaBits.push(String(cnt) + (cnt === 1 ? ' cue' : ' cues'));
+        head.appendChild(doc.createTextNode(' \u2014 ' + metaBits.join(' \u00b7 ')));
+      }
+      card.appendChild(head);
+      var ul = el('ul', 'cra-steps');
+      [
+        ['Concrete', coaching.concrete],
+        ['Representational', coaching.representational],
+        ['Abstract', coaching.abstract],
+      ].forEach(function (pair) {
+        if (!pair[1]) return;
+        var li = el('li', '');
+        li.appendChild(el('strong', '', pair[0] + ': '));
+        li.appendChild(doc.createTextNode(pair[1]));
+        ul.appendChild(li);
+      });
+      card.appendChild(ul);
+      var actRow = el('div', 'next-practice-links no-print');
+      if (coaching.studioHref) {
+        var stuSep = coaching.studioHref.indexOf('#') >= 0 ? '&' : '#';
+        var fullHref = codes.length ? (coaching.studioHref + stuSep + 'learners=' + encodeURIComponent(codes.join(','))) : coaching.studioHref;
+        var primaryBtn = navButton(coaching.studioLabel || 'Open Visual Teach Studio', fullHref);
+        primaryBtn.setAttribute('data-cra-studio-link', coaching.code);
+        actRow.appendChild(primaryBtn);
+      }
+      if (coaching.altStudioHref && coaching.altStudioHref !== coaching.studioHref) {
+        var altSep = coaching.altStudioHref.indexOf('#') >= 0 ? '&' : '#';
+        var altFull = codes.length ? (coaching.altStudioHref + altSep + 'learners=' + encodeURIComponent(codes.join(','))) : coaching.altStudioHref;
+        actRow.appendChild(navButton(coaching.altStudioLabel || 'Open Math Studio', altFull));
+      }
+      if (actRow.childNodes.length) card.appendChild(actRow);
+      cards.push(card);
+    });
+    if (!cards.length) return null;
+    var wrap = el('div', 'cra-coaching-grid');
+    wrap.setAttribute('data-cra-coaching-cards', '1');
+    if (attrName) wrap.setAttribute(attrName, '1');
+    add(wrap, el('p', 'hint', 'Concrete \u2192 Representational \u2192 Abstract (CRA) coaching moves for these misconceptions:'));
+    cards.forEach(function (c) { wrap.appendChild(c); });
+    return wrap;
+  }
+  function studioNameForBriefHref(href) {
+    var h = String(href || '').toLowerCase();
+    if (h.indexOf('packets-number-line-teach.html') >= 0) return 'Open Number-Line Studio';
+    if (h.indexOf('packets-fraction-teach.html') >= 0) return 'Fraction Comparison Studio';
+    if (h.indexOf('packets-place-value-teach.html') >= 0) return 'Place-Value & Regrouping Studio';
+    if (h.indexOf('packets-balance-teach.html') >= 0) return 'Balance-Scale Equations Studio';
+    if (h.indexOf('packets-area-model-teach.html') >= 0) return 'Area-Model Teaching Studio';
+    if (h.indexOf('packets-time-teach.html') >= 0) return 'Clocks & Elapsed Time Studio';
+    if (h.indexOf('packets-word-problem-teach.html') >= 0) return 'Word-Problem Schema Studio';
+    if (h.indexOf('packets-math-secondary.html') >= 0) return 'Grades 6\u201312 Interactive Math Studio';
+    if (h.indexOf('packets-math-routines.html') >= 0) return 'Visual Math Lessons';
+    if (h.indexOf('packets-math-teach.html') >= 0) return 'Math Facts Studio';
+    if (h.indexOf('packets-math-studio.html') >= 0) return 'Math Intervention Studio (50 Skills)';
+    if (h.indexOf('packets-stem-lab.html') >= 0) return 'STEM Quick Checks';
+    if (h.indexOf('packets-life-skills.html') >= 0) return 'Life Skills & Transition';
+    return 'Visual Math Manipulatives';
+  }
+  function buildMathSmallGroupBriefDocxModel(groupMathDi, groupSecMath, groupMathPlace, shown) {
+    var gmd = groupMathDi && typeof groupMathDi === 'object' ? groupMathDi : {};
+    var gsm = groupSecMath && typeof groupSecMath === 'object' ? groupSecMath : {};
+    var gmp = groupMathPlace && typeof groupMathPlace === 'object' ? groupMathPlace : {};
+    var studentCount = Math.max(
+      Number(gmd.studentCount) || 0,
+      Number(gsm.studentCount) || 0,
+      Number(gmp.studentCount) || 0,
+      Array.isArray(shown) ? shown.length : 0
+    );
+    var clusterRows = [];
+    var promptItems = [];
+    var seenPrompts = Object.create(null);
+    var pushPrompt = function (promptTxt, hintTxt) {
+      var p = String(promptTxt || '').replace(/\s+/g, ' ').trim();
+      if (!p || seenPrompts[p.toLowerCase()] || promptItems.length >= 12) return;
+      seenPrompts[p.toLowerCase()] = true;
+      promptItems.push({ prompt: p, writeLines: 0, hint: String(hintTxt || '').trim() });
+    };
+    var diagSamplePrompt = function (code) {
+      var c = String(code || '').toLowerCase();
+      if (c === 'diag_sign_error' || c === 'negative_sign_flip') return '-4 + 7 = 3  (contrast with -4 - 7 = -11)';
+      if (c === 'diag_frac_add_den' || c === 'diag_added_denoms') return '1/2 + 1/4 = 3/4  (common denominator 4)';
+      if (c === 'diag_decimal_place') return '0.4 + 0.35 = 0.75  (align tenths & hundredths)';
+      if (c === 'diag_eq_inverse' || c === 'diag_inverse_sign' || c === 'diag_wrong_inverse') return '2x + 3 = 11  ->  2x = 8  ->  x = 4';
+      if (c === 'diag_regroup_carry' || c === 'regrouping_tens') return '48 + 37 = 85  (trade 10 ones for 1 ten)';
+      if (c === 'diag_regroup_borrow' || c === 'smaller_from_larger_sub') return '52 - 27 = 25  (trade 1 ten for 10 ones)';
+      if (c === 'diag_area_partial' || c === 'partial_product_zero_drop') return '23 x 14 = (20 x 10) + (20 x 4) + (3 x 10) + (3 x 4) = 322';
+      if (c === 'diag_ratio_scale') return '3/5 = x/20  (scale by x4 -> x = 12)';
+      if (c === 'diag_remainder_drop') return '29 / 4 = 7 remainder 1  (interpret leftover in context)';
+      if (c === 'diag_order_ops_ltr') return '3 + 4 x 5 = 23  (multiply before adding)';
+      if (c === 'diag_inequality_flip_sign') return '-2x < 10  ->  x > -5  (flip sign when dividing by -2)';
+      if (c === 'diag_slope_inverted_run_rise') return 'm = (y2 - y1) / (x2 - x1)  (rise over run)';
+      return '';
+    };
+    var addClusterBatches = function (label, students, countVal, nextStep) {
+      var batches = splitCodeBatches(students, 6);
+      if (!batches.length) return;
+      batches.forEach(function (bt) {
+        var groupTag = batches.length > 1 ? (bt.rangeLabel + ': ') : '';
+        clusterRows.push([
+          label,
+          groupTag + bt.students.join(', '),
+          String(countVal || bt.students.length),
+          nextStep,
+        ]);
+      });
+    };
+
+    var craDocxRows = [];
+    var seenCraDocx = Object.create(null);
+    var addCraDocxRow = function (code, students) {
+      var c = getDiagCoachingSafe(code);
+      if (!c || seenCraDocx[c.code] || craDocxRows.length >= 6) return;
+      seenCraDocx[c.code] = true;
+      var codeStr = Array.isArray(students) && students.length ? (' (' + students.slice(0, 6).join(', ') + ')') : '';
+      craDocxRows.push([
+        c.label + codeStr,
+        c.concrete,
+        c.representational,
+        c.abstract,
+      ]);
+    };
+
+    (gmd.misconceptionRows || []).slice(0, 10).forEach(function (r) {
+      var meta = typeof reader.mathCheckPatternMeta === 'function' ? reader.mathCheckPatternMeta(r.code, []) : null;
+      var targetName = studioNameForBriefHref(r.href || (meta && meta.studioHref));
+      addClusterBatches(r.label || r.code, r.students, r.totalUses, targetName);
+      addCraDocxRow(r.code, r.students);
+      var ex = diagSamplePrompt(r.code);
+      if (ex) pushPrompt(ex, (r.label || r.code) + (meta && meta.cue ? (' — ' + meta.cue) : ''));
+    });
+    (gmd.checkPatternRows || []).slice(0, 8).forEach(function (r) {
+      var targetName = studioNameForBriefHref(r.studioHref || r.href);
+      addClusterBatches('Math Check: ' + (r.label || r.code), r.students, r.totalCount, targetName);
+      addCraDocxRow(r.code, r.students);
+      var exList = Array.isArray(r.examples) && r.examples.length ? r.examples.slice(0, 2).join(' ; ') : diagSamplePrompt(r.code);
+      if (exList) pushPrompt(exList, r.cue || r.label);
+    });
+    (gsm.topMisconceptions || []).slice(0, 6).forEach(function (m) {
+      addClusterBatches('6\u201312 Math: ' + (m.label || m.code), m.students, m.count, 'Grades 6\u201312 Interactive Math Studio');
+      addCraDocxRow(m.code, m.students);
+      var ex = diagSamplePrompt(m.code);
+      if (ex) pushPrompt(ex, m.label || m.code);
+    });
+    (gmd.studioRows || []).slice(0, 8).forEach(function (r) {
+      var targetName = studioNameForBriefHref(r.liveStudioHref || r.href);
+      addClusterBatches('Math Studio: ' + (r.skillTitle || r.label), r.students, r.totalHelp, targetName);
+    });
+    (gmd.factRows || []).slice(0, 6).forEach(function (r) {
+      addClusterBatches('Math Fact Reteach: ' + r.fact, r.students, r.totalTaught, 'Math Facts Studio');
+      pushPrompt(r.fact + ' = ?', 'Model derived strategy (Make-10, Doubles, or Known Anchor), then rehearse in Math Facts Studio.');
+    });
+    (gmd.accurateButSlowRows || []).slice(0, 4).forEach(function (r) {
+      addClusterBatches('Accurate but Slow (>4s): ' + r.fact, r.students, r.totalCount, 'Math Facts Studio (automaticity)');
+      pushPrompt(r.fact + ' = ?', 'Accurate but slow (' + ((Number(r.maxRecallMs) || 0) / 1000).toFixed(1) + 's max) — rehearse with known facts.');
+    });
+
+    var groupPlanRows = [];
+    var seenGroupKeys = Object.create(null);
+    var addSmallGroupRows = function (focusName, students, nextTarget) {
+      var batches = splitCodeBatches(students, 6);
+      batches.forEach(function (bt) {
+        var key = (focusName + '|' + bt.students.join(',')).toLowerCase();
+        if (seenGroupKeys[key]) return;
+        seenGroupKeys[key] = true;
+        groupPlanRows.push([
+          focusName + (batches.length > 1 ? (' \u2014 ' + bt.rangeLabel) : ''),
+          bt.students.join(', '),
+          String(bt.students.length),
+          nextTarget,
+        ]);
+      });
+    };
+    (gmd.studioRows || []).forEach(function (r) {
+      addSmallGroupRows(r.skillTitle || 'Math Intervention Studio', r.students, studioNameForBriefHref(r.liveStudioHref || r.href));
+    });
+    (gmd.routineRows || []).forEach(function (r) {
+      addSmallGroupRows('Visual Math Lesson: ' + (r.title || r.id), r.students, 'Visual Math Lessons');
+    });
+    (gmd.wordProblemRows || []).forEach(function (r) {
+      addSmallGroupRows('Word-Problem Schemas', r.students, 'Word-Problem Schema Studio');
+    });
+    (gsm.groups || []).forEach(function (g) {
+      addSmallGroupRows(g.label || 'Grades 6\u201312 Math Group', g.students, g.actionLabel || 'Grades 6\u201312 Interactive Math Studio');
+    });
+    (gmp.groups || []).forEach(function (g) {
+      addSmallGroupRows(g.label || '6\u201312 Placement Group', g.students, g.actionLabel || 'Grades 6\u201312 Interactive Math Studio');
+    });
+    if (!groupPlanRows.length && clusterRows.length) {
+      clusterRows.slice(0, 6).forEach(function (cr) {
+        groupPlanRows.push([cr[0], cr[1], cr[2], cr[3]]);
+      });
+    }
+
+    var overviewItems = [
+      { label: 'Scope', detail: studentCount + (studentCount === 1 ? ' student' : ' students') + ' with math focus data · Generated ' + today() + ' (max 6 students per table).' },
+      { label: 'Minutes 1\u20132 (I Do)', detail: 'Model one target misconception item live on the matched visual model (Number Line, Fraction Bars, Base-Ten, Area Model, or Balance Scale).' },
+      { label: 'Minutes 3\u20135 (We Do)', detail: 'Solve two parallel problems together aloud while naming the rule or concrete trade.' },
+      { label: 'Minutes 6\u20138 (You Do)', detail: 'Students solve 2\u20133 fresh items independently with cues covered.' },
+      { label: 'Minutes 9\u201310 (Ask-Again Firm-Up)', detail: 'Re-check every missed item before releasing students to offline practice or Series B review.' },
+    ];
+    if (gsm.formGrowth && gsm.formGrowth.summary) {
+      overviewItems.push({ label: 'Parallel Form A \u2192 Form B Growth', detail: gsm.formGrowth.summary + '.' });
+    }
+    if (gsm.errorAnalysisPassed > 0) {
+      overviewItems.push({ label: 'Worked-Example Error Analysis', detail: gsm.errorAnalysisPassed + ' misconception spot-the-mistake pass' + (gsm.errorAnalysisPassed === 1 ? '' : 'es') + ' logged.' });
+    }
+    var gsmHl = gsm.hintLadderCounts || { step1: 0, step2: 0, step3: 0 };
+    if ((gsmHl.step1 + gsmHl.step2 + gsmHl.step3) > 0) {
+      overviewItems.push({ label: 'Hint Ladder Independence', detail: 'Step 1 cues: ' + gsmHl.step1 + ' \u00b7 Step 2 visual focus: ' + gsmHl.step2 + ' \u00b7 Step 3 parallel examples: ' + gsmHl.step3 + '.' });
+    }
+    var sections = [
+      {
+        heading: '1. Overview & 10-Minute Small-Group DI Huddle Routine',
+        directions: 'Code names only (zero student PII). Classroom practice patterns from these loaded files only; not a standardized score.',
+        type: 'checklist',
+        items: overviewItems,
+      },
+    ];
+    if (clusterRows.length) {
+      sections.push({
+        heading: '2. Misconception & Error-Pattern Clusters (Batches of 6)',
+        directions: 'Grouped by error pattern or Studio skill. Any cluster over 6 students is split into separate small-group tables.',
+        type: 'table',
+        columns: ['Cluster / Pattern', 'Student Code Names (Max 6)', 'Count', 'Recommended Next Studio'],
+        rows: clusterRows.slice(0, 18),
+      });
+    }
+    if (promptItems.length) {
+      sections.push({
+        heading: '3. Sample Worked Prompts & Strategy Cues',
+        directions: 'Use these exact expressions for your 2-minute I Do model and 3-minute We Do guided practice.',
+        type: 'questions',
+        items: promptItems,
+      });
+    }
+    if (groupPlanRows.length) {
+      sections.push({
+        heading: '4. Flexible Small Groups & Recommended Next Steps',
+        directions: 'Launch each 6-student table in the matched Visual Teach Studio, 6\u201312 Secondary Math Studio, or 50-Skill Math Intervention Studio.',
+        type: 'table',
+        columns: ['Small-Group Focus', 'Student Code Names (Max 6)', 'Size', 'Next Instructional Step'],
+        rows: groupPlanRows.slice(0, 14),
+      });
+    }
+    if (craDocxRows.length) {
+      sections.push({
+        heading: '5. Concrete \u2192 Representational \u2192 Abstract (CRA) Coaching Moves',
+        directions: 'Use one Concrete build, one Representational sketch, and one Abstract verification step for each shared misconception.',
+        type: 'table',
+        columns: ['Misconception', 'Concrete (Build)', 'Representational (Draw)', 'Abstract (Verify)'],
+        rows: craDocxRows,
+      });
+    }
+    return {
+      title: 'Math Small-Group Intervention Brief',
+      subtitle: 'Code Names Only \u00b7 Offline Editable Word (.docx) \u00b7 ' + today(),
+      hideHeaderFields: true,
+      mathTypography: true,
+      answerKeyOn: false,
+      sections: sections,
+    };
+  }
+  function buildStudentMathSummaryHtml(secRep, studentCode) {
+    var rep = secRep && typeof secRep === 'object' ? secRep : {};
+    var code = String(studentCode || rep.learner || 'Student').trim() || 'Student';
+    var esc = function (v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    };
+    var csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+    var strands = Array.isArray(rep.strands) ? rep.strands : [];
+    var rowsHtml = strands.map(function (st) {
+      var acc = st.pctFirstTry != null ? (st.pctFirstTry + '% (' + st.firstTryRight + '/' + st.items + ')') : (st.sessions + ' session(s)');
+      var gr = st.formGrowth && st.formGrowth.summary ? st.formGrowth.summary : '\u2014';
+      var resc = st.rescues > 0
+        ? (st.rescues + ' rescue / ' + st.rescueTransferPasses + ' transfer' + (st.rescueRecoveryPct != null ? (' (' + st.rescueRecoveryPct + '%)') : ''))
+        : 'Independent';
+      var calmStep = String(st.nextStep || 'Continue parallel practice').replace(/Secondary Math/gi, 'Interactive Math');
+      return '<tr><td><strong>' + esc(st.label) + '</strong></td><td>' + esc(acc) + '</td><td>' + esc(gr) + '</td><td>' + esc(resc) + '</td><td>' + esc(calmStep) + '</td></tr>';
+    }).join('\n');
+    var hl = rep.hintLadderCounts || { step1: 0, step2: 0, step3: 0 };
+    var hlTotal = (hl.step1 || 0) + (hl.step2 || 0) + (hl.step3 || 0);
+    var growthBox = (rep.formGrowth && rep.formGrowth.overall)
+      ? '<section class="card"><h2>Parallel Form A \u2192 Form B Growth</h2><p class="lead">' + esc(rep.formGrowth.overall.summary) + '</p></section>'
+      : '';
+    var signalParts = [];
+    if (rep.totalRescues > 0) {
+      signalParts.push('Step-down rescue recovery: ' + rep.totalTransferPasses + ' fresh transfer pass' + (rep.totalTransferPasses === 1 ? '' : 'es') + ' across ' + rep.totalRescues + ' rescue' + (rep.totalRescues === 1 ? '' : 's') + '.');
+    } else {
+      signalParts.push('Step-down rescues: none needed across loaded sessions.');
+    }
+    if (rep.errorAnalysisPassed > 0) {
+      signalParts.push('Worked-example error analysis: spotted ' + rep.errorAnalysisPassed + (rep.errorAnalysisPassed === 1 ? ' mistake accurately.' : ' mistakes accurately.'));
+    }
+    if (hlTotal > 0) {
+      signalParts.push('Hint Ladder independence: Step 1 cues (' + hl.step1 + '), Step 2 visual focus (' + hl.step2 + '), Step 3 parallel examples (' + hl.step3 + ').');
+    }
+    var nextSteps = strands.map(function (st) {
+      return '<li><strong>' + esc(st.label) + ':</strong> ' + esc(String(st.nextStep || 'Continue parallel practice').replace(/Secondary Math/gi, 'Interactive Math')) + '.</li>';
+    }).join('\n');
+    var dateSpan = rep.dateStart && rep.dateEnd
+      ? (rep.dateStart === rep.dateEnd ? rep.dateStart : (rep.dateStart + ' to ' + rep.dateEnd))
+      : today();
+    return [
+      '<!doctype html>',
+      '<html lang="en">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + csp + '">',
+      '<meta name="referrer" content="no-referrer">',
+      '<title>Interactive Math Progress Summary \u2014 ' + esc(code) + '</title>',
+      '<style>',
+      '@page{size:letter;margin:13mm}',
+      '*{box-sizing:border-box}',
+      'body{margin:0;padding:12mm;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.5;color:#111827;background:#ffffff}',
+      'main{max-width:760px;margin:0 auto}',
+      'header{border-bottom:2px solid #1e293b;padding-bottom:8px;margin-bottom:14px}',
+      'h1{margin:0 0 4px;font-size:1.5em;color:#0f172a}',
+      'h2{margin:14px 0 6px;font-size:1.12em;color:#1e293b}',
+      '.meta{margin:0;color:#334155;font-size:.95em}',
+      '.card{margin:10px 0 12px;padding:10px 12px;border:1.5px solid #334155;border-left:4px solid #3730a3;border-radius:6px;background:#f8fafc;break-inside:avoid}',
+      '.lead{margin:0;font-size:1.08em;font-weight:700;color:#0f172a}',
+      'table{width:100%;border-collapse:collapse;margin:8px 0 14px}',
+      'th,td{border:1px solid #475569;padding:6px 8px;text-align:left;vertical-align:top}',
+      'th{background:#f1f5f9;font-weight:700}',
+      'ul{margin:6px 0 12px;padding-left:20px}',
+      'li{margin:4px 0}',
+      '.foot{margin-top:16px;padding-top:8px;border-top:1px solid #94a3b8;font-size:.88em;color:#334155}',
+      '@media print{body{padding:0}}',
+      '</style>',
+      '</head>',
+      '<body>',
+      '<main>',
+      '<header>',
+      '<h1>Interactive Math Progress Summary</h1>',
+      '<p class="meta"><strong>Student code:</strong> ' + esc(code) + ' \u00b7 <strong>Dates:</strong> ' + esc(dateSpan) + ' \u00b7 Offline practice snapshot</p>',
+      '</header>',
+      growthBox,
+      '<h2>3-Strand Practice Accuracy</h2>',
+      '<table><thead><tr><th>Strand</th><th>First-try accuracy</th><th>Form A \u2192 B growth</th><th>Rescue &amp; transfer</th><th>Next practice step</th></tr></thead><tbody>',
+      rowsHtml || '<tr><td colspan="5">No interactive math sessions recorded yet.</td></tr>',
+      '</tbody></table>',
+      '<section class="card"><h2>Error Analysis, Rescue Recovery &amp; Supports</h2><ul>',
+      signalParts.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('\n'),
+      '</ul></section>',
+      '<h2>Calm Next Practice Steps</h2>',
+      '<ul>' + (nextSteps || '<li>Continue building fluency and checking steps on parallel problems.</li>') + '</ul>',
+      '<p class="foot">Informal classroom practice summary from offline student files only (code name only, zero network connections).</p>',
+      '</main>',
+      '</body>',
+      '</html>',
+    ].join('\n');
+  }
+
+  function makeMathSmallGroupBriefDocxButton(groupMathDi, groupSecMath, groupMathPlace, shown) {
+    var btn = button('btn btn-small', 'Download Math Small-Group Brief (.docx)');
+    btn.setAttribute('data-group-math-brief-docx', '1');
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      say('Preparing editable Math Small-Group Intervention Brief (.docx)...');
+      ensureDocxTools().then(function (docxLib) {
+        if (!docxLib || typeof docxLib.buildGeneralHandoutDocx !== 'function' || !window.AlloPacketZip) {
+          say('Could not load the Word document builder on this page. Reload and try again.');
+          return;
+        }
+        var model = buildMathSmallGroupBriefDocxModel(groupMathDi, groupSecMath, groupMathPlace, shown);
+        var fname = 'math-small-group-intervention-brief__' + today() + '.docx';
+        var built = docxLib.buildGeneralHandoutDocx(model, {
+          zip: window.AlloPacketZip,
+          filename: fname,
+          mathTypography: true,
+          hideHeaderFields: true,
+          answerKeyOn: false,
+        });
+        if (built && docxLib.downloadDocx(built)) {
+          say('Downloaded editable Math Small-Group Intervention Brief (.docx).');
+        } else {
+          say('Could not save the Math Small-Group Intervention Brief in this browser.');
+        }
+      }).catch(function () {
+        say('Could not build the Math Small-Group Intervention Brief.');
+      }).then(function () {
+        btn.disabled = false;
+      });
+    });
+    return btn;
+  }
   // 2026-12-08 (round 6): the language the teacher picked in a student's "Home language sound lens", by the student's
   // key ('' is "None selected"). In memory for this tab only: it is not part of state, so it is never kept in the
   // browser, never in "Save all of this as one file" and never in an export. A reload forgets it.
@@ -11667,6 +12415,9 @@
     evaluateAimlineRules: evaluateAimlineRules,
     analyzeMathCheckErrors: analyzeMathCheckErrors,
     buildProgressReportModel: buildProgressReportModel,
+    buildMathSmallGroupBriefDocxModel: buildMathSmallGroupBriefDocxModel,
+    buildStudentMathSummaryHtml: buildStudentMathSummaryHtml,
+    getDiagCoachingSafe: getDiagCoachingSafe,
     exportAllStudentConferenceZip: exportAllStudentConferenceZip,
     getInstructionalReference: getInstructionalReference,
     getInstructionalReferenceForSeries: getInstructionalReferenceForSeries,

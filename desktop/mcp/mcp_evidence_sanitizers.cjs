@@ -43,6 +43,47 @@ function safeAuditCoverage(value) {
   };
 }
 
+const FORBIDDEN_METRIC_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizeFlatMetricMap(value, { maxKeys = 24, maxStrLen = 120, maxDepth = 2 } = {}) {
+  const cleanVal = (v, depth) => {
+    if (v === null || typeof v === 'boolean') return v;
+    if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+    if (typeof v === 'string') return v.replace(/[\u0000-\u001f\u007f]+/g, ' ').slice(0, maxStrLen);
+    if (depth < maxDepth && Array.isArray(v)) {
+      return v.slice(0, 12).map((item) => cleanVal(item, depth + 1)).filter((item) => item !== undefined);
+    }
+    if (depth < maxDepth && v && typeof v === 'object') {
+      const nested = {};
+      let n = 0;
+      for (const [nk, nv] of Object.entries(v)) {
+        if (FORBIDDEN_METRIC_KEYS.has(nk)) continue;
+        if (n >= 16) break;
+        const cv = cleanVal(nv, depth + 1);
+        if (cv !== undefined) {
+          nested[String(nk).slice(0, 48)] = cv;
+          n += 1;
+        }
+      }
+      return nested;
+    }
+    return undefined;
+  };
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const out = {};
+  let count = 0;
+  for (const [k, v] of Object.entries(value)) {
+    if (FORBIDDEN_METRIC_KEYS.has(k)) continue;
+    if (count >= maxKeys) break;
+    const cv = cleanVal(v, 0);
+    if (cv !== undefined) {
+      out[String(k).slice(0, 48)] = cv;
+      count += 1;
+    }
+  }
+  return out;
+}
+
 // Bounded sanitizers preserving driver-computed 3-stage Comprehensive QA and Wave 23-29
 // autoMessyPdfAudit telemetry in remediation reports and MCP structuredContent.
 function safeComprehensiveQa(value) {
@@ -91,18 +132,23 @@ function safeComprehensiveQa(value) {
         overallStatus: trimStr(s1.overallStatus || s1.status, 40) || 'review',
         failCount: boundedEvidenceCount(s1.failCount !== undefined ? s1.failCount : s1.needsFixCount) ?? 0,
         warnCount: boundedEvidenceCount(s1.warnCount !== undefined ? s1.warnCount : s1.reviewCount) ?? 0,
-        pillars: s1.pillars && typeof s1.pillars === 'object'
-          ? Object.fromEntries(Object.entries(s1.pillars).slice(0, 8).map(([k, p]) => [
-            String(k).slice(0, 48),
-            p && typeof p === 'object'
-              ? {
-                ...(trimStr(p.pillar, 48) ? { pillar: trimStr(p.pillar, 48) } : {}),
-                status: trimStr(p.status, 32) || 'review',
-                metrics: p.metrics && typeof p.metrics === 'object' ? p.metrics : {},
-                findings: safeFindings(p.findings),
-              }
-              : null,
-          ]))
+        pillars: s1.pillars && typeof s1.pillars === 'object' && !Array.isArray(s1.pillars)
+          ? Object.fromEntries(
+            Object.entries(s1.pillars)
+              .filter(([k]) => !FORBIDDEN_METRIC_KEYS.has(k))
+              .slice(0, 8)
+              .map(([k, p]) => [
+                String(k).slice(0, 48),
+                p && typeof p === 'object' && !Array.isArray(p)
+                  ? {
+                    ...(trimStr(p.pillar, 48) ? { pillar: trimStr(p.pillar, 48) } : {}),
+                    status: trimStr(p.status, 32) || 'review',
+                    metrics: sanitizeFlatMetricMap(p.metrics),
+                    findings: safeFindings(p.findings),
+                  }
+                  : null,
+              ]),
+          )
           : undefined,
       },
     } : {}),
@@ -135,7 +181,8 @@ function safeComprehensiveQa(value) {
         ...(boundedEvidenceCount(s2.warnCount) !== null ? { warnCount: boundedEvidenceCount(s2.warnCount) } : {}),
         ...(boundedEvidenceCount(s2.issueCount) !== null ? { issueCount: boundedEvidenceCount(s2.issueCount) } : {}),
         ...(typeof s2.findingsTruncated === 'boolean' ? { findingsTruncated: s2.findingsTruncated } : {}),
-        ...(s2.summary && typeof s2.summary === 'object' ? { summary: s2.summary } : {}),
+        ...(s2.summary && typeof s2.summary === 'object' && !Array.isArray(s2.summary) ? { summary: sanitizeFlatMetricMap(s2.summary) } : {}),
+        ...(s2.layoutSummary && typeof s2.layoutSummary === 'object' && !Array.isArray(s2.layoutSummary) ? { layoutSummary: sanitizeFlatMetricMap(s2.layoutSummary) } : {}),
         findings: safeFindings(s2.findings || s2.issues),
       },
     } : {}),
@@ -178,7 +225,9 @@ function safeAutoMessyPdfAudit(value) {
       totalHotspots: boundedEvidenceCount(value.hotspots.totalHotspots) ?? 0,
       reviewTier: trimStr(value.hotspots.reviewTier, 60),
       estimatedReviewMinutes: Number.isFinite(Number(value.hotspots.estimatedReviewMinutes)) ? Number(value.hotspots.estimatedReviewMinutes) : null,
-      counts: value.hotspots.counts && typeof value.hotspots.counts === 'object' ? value.hotspots.counts : undefined,
+      counts: value.hotspots.counts && typeof value.hotspots.counts === 'object' && !Array.isArray(value.hotspots.counts)
+        ? sanitizeFlatMetricMap(value.hotspots.counts, { maxKeys: 32, maxStrLen: 80, maxDepth: 1 })
+        : undefined,
     } : null,
   };
 }
@@ -247,6 +296,7 @@ module.exports = {
   safeVerdictReasons,
   safeTaggedPdfReadingNotes,
   safeAuditCoverage,
+  sanitizeFlatMetricMap,
   safeComprehensiveQa,
   safeAutoMessyPdfAudit,
   createEvidenceSanitizers,

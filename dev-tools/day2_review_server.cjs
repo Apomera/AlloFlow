@@ -96,17 +96,58 @@ function sha256Buffer(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
 
+const MAX_READ_TEXT_BYTES = 32 * 1024 * 1024;
+const MAX_PREVIEW_FILE_BYTES = 64 * 1024 * 1024;
+
+function readRegularFileBounded(filePath, maxBytes, encoding) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile()) {
+    throw httpError(400, 'Expected a regular file (symlink or non-file rejected).');
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) throw httpError(400, 'Expected a regular file.');
+    if (maxBytes && st.size > maxBytes) {
+      throw httpError(413, `File exceeds read limit (${maxBytes} bytes).`);
+    }
+    return encoding ? fs.readFileSync(fd, encoding) : fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function writeFileAtomic(targetPath, content, encoding = 'utf8') {
+  try {
+    const existing = fs.lstatSync(targetPath);
+    if (existing.isSymbolicLink() || existing.isDirectory()) {
+      throw httpError(400, 'Refusing to overwrite symlink or directory.');
+    }
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') throw err;
+  }
   const dir = path.dirname(targetPath);
   fs.mkdirSync(dir, { recursive: true });
-  const stamp = `${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const stamp = `${process.pid}-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
   const tmpPath = `${targetPath}.${stamp}.tmp`;
-  if (Buffer.isBuffer(content)) {
-    fs.writeFileSync(tmpPath, content);
-  } else {
-    fs.writeFileSync(tmpPath, content, encoding);
+  const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content), encoding);
+  let fd = null;
+  let renamed = false;
+  try {
+    fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    let written = 0;
+    while (written < buf.length) {
+      written += fs.writeSync(fd, buf, written, buf.length - written);
+    }
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = null;
+    fs.renameSync(tmpPath, targetPath);
+    renamed = true;
+  } finally {
+    if (fd !== null) { try { fs.closeSync(fd); } catch (_) {} }
+    if (!renamed) { try { fs.unlinkSync(tmpPath); } catch (_) {} }
   }
-  fs.renameSync(tmpPath, targetPath);
 }
 
 function isInsideRealDir(realBase, candidatePath) {
@@ -195,14 +236,31 @@ function runDocPreflight(html, opts = {}) {
   }
   const images = { pass: missingAlt === 0 && draftAlt === 0, total: imgTotal, missingAlt, draftAlt };
 
-  const tableMatches = strippedMarkup.match(/<table\b[\s\S]*?<\/table>/gi) || [];
+  const topLevelTables = [];
+  const tblTokRe = /<(\/?)table\b[^>]*>/gi;
+  let tblDepth = 0;
+  let tblStart = -1;
+  let tm;
+  while ((tm = tblTokRe.exec(strippedMarkup)) !== null) {
+    const isClose = tm[1] === '/';
+    if (!isClose) {
+      if (tblDepth === 0) tblStart = tm.index;
+      tblDepth += 1;
+    } else if (tblDepth > 0) {
+      tblDepth -= 1;
+      if (tblDepth === 0 && tblStart !== -1) {
+        topLevelTables.push(strippedMarkup.slice(tblStart, tm.index + tm[0].length));
+        tblStart = -1;
+      }
+    }
+  }
   let tablesMissingHeaders = 0;
-  for (const tbl of tableMatches) {
+  for (const tbl of topLevelTables) {
     if (!/<th\b/i.test(tbl)) tablesMissingHeaders += 1;
   }
   const tables = {
     pass: tablesMissingHeaders === 0 && adv.staticTableWraps === 0,
-    total: tableMatches.length,
+    total: topLevelTables.length,
     tablesMissingHeaders,
     staticTableWraps: adv.staticTableWraps,
   };
@@ -269,7 +327,7 @@ function appendAuditLog(rootDir, event) {
   let seq = 1;
   let prevEntrySha256 = 'GENESIS';
   if (fs.existsSync(logPath)) {
-    const rawLines = fs.readFileSync(logPath, 'utf8').split(/\r?\n/).filter(Boolean);
+    const rawLines = readRegularFileBounded(logPath, MAX_READ_TEXT_BYTES, 'utf8').split(/\r?\n/).filter(Boolean);
     if (rawLines.length > 0) {
       const last = JSON.parse(rawLines[rawLines.length - 1], safeReviver);
       seq = Number(last.seq || rawLines.length) + 1;
@@ -291,14 +349,26 @@ function appendAuditLog(rootDir, event) {
   };
   entry.entrySha256 = sha256Text(canonicalAuditPayload(entry));
   fs.mkdirSync(path.dirname(logPath), { recursive: true });
-  fs.appendFileSync(logPath, JSON.stringify(entry) + '\n', 'utf8');
+  try {
+    const ls = fs.lstatSync(logPath);
+    if (ls.isSymbolicLink() || !ls.isFile()) throw httpError(400, 'Refusing to append to symlinked audit log.');
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') throw err;
+  }
+  const lineBuf = Buffer.from(JSON.stringify(entry) + '\n', 'utf8');
+  const fd = fs.openSync(logPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_APPEND | (fs.constants.O_NOFOLLOW || 0), 0o600);
+  try {
+    fs.writeSync(fd, lineBuf, 0, lineBuf.length);
+  } finally {
+    fs.closeSync(fd);
+  }
   return entry;
 }
 
 function readAuditLogEntries(rootDir) {
   const logPath = path.join(path.resolve(rootDir), Queue.AUDIT_LOG_FILE);
   if (!fs.existsSync(logPath)) return [];
-  return fs.readFileSync(logPath, 'utf8')
+  return readRegularFileBounded(logPath, MAX_READ_TEXT_BYTES, 'utf8')
     .split(/\r?\n/)
     .filter(Boolean)
     .map((line) => {
@@ -682,7 +752,7 @@ function buildHotspotsById(absRoot, state) {
     try {
       const located = resolveDocHtmlForRead(absRoot, item);
       if (located) {
-        const html = fs.readFileSync(located.absPath, 'utf8');
+        const html = readRegularFileBounded(located.absPath, MAX_READ_TEXT_BYTES, 'utf8');
         docHotspots = analyzeDocHtmlHotspots(html);
       }
     } catch (_) {
@@ -728,8 +798,10 @@ function computeDocRevision(absRoot, item, auditTailHash = null) {
   const located = resolveDocHtmlForRead(absRoot, item);
   if (located && located.absPath) {
     try {
-      const st = fs.statSync(located.absPath);
-      htmlMeta = { rel: located.relPath, size: st.size, mtimeMs: Math.floor(st.mtimeMs) };
+      const st = fs.lstatSync(located.absPath);
+      if (!st.isSymbolicLink() && st.isFile()) {
+        htmlMeta = { rel: located.relPath, size: st.size, mtimeMs: Math.floor(st.mtimeMs) };
+      }
     } catch (_) {}
   }
   const basis = {
@@ -2324,7 +2396,7 @@ function createReviewServer(opts = {}) {
     }
 
     const { item, located, targetRel, targetAbs } = resolveEditableHtmlOrThrow(docId);
-    const origHtml = fs.readFileSync(located.absPath, 'utf8');
+    const origHtml = readRegularFileBounded(located.absPath, MAX_READ_TEXT_BYTES, 'utf8');
     const prevHtmlSha256 = sha256Text(origHtml);
     const tags = scanHtmlImgTags(origHtml);
     if (tags.length === 0) {
@@ -2472,8 +2544,8 @@ function createReviewServer(opts = {}) {
         const auditChain = Queue.verifyAuditLogChain(rootDir);
         const trialsPath = path.join(rootDir, 'time_trials.json');
         let timeTrials = null;
-        if (fs.existsSync(trialsPath) && !fs.lstatSync(trialsPath).isSymbolicLink()) {
-          try { timeTrials = JSON.parse(fs.readFileSync(trialsPath, 'utf8'), safeReviver); } catch (_) { timeTrials = null; }
+        if (fs.existsSync(trialsPath)) {
+          try { timeTrials = JSON.parse(readRegularFileBounded(trialsPath, MAX_READ_TEXT_BYTES, 'utf8'), safeReviver); } catch (_) { timeTrials = null; }
         }
         const exportedAt = new Date().toISOString();
         const corePayload = {
@@ -2504,7 +2576,7 @@ function createReviewServer(opts = {}) {
         if (!item) { sendJson(res, 404, { ok: false, error: `Queue item not found: ${docId}` }); return; }
         const located = resolveDocHtmlForRead(rootDir, item);
         if (!located) { sendJson(res, 200, { ok: true, id: docId, htmlRelPath: null, sourceKind: null, images: [] }); return; }
-        const html = fs.readFileSync(located.absPath, 'utf8');
+        const html = readRegularFileBounded(located.absPath, MAX_READ_TEXT_BYTES, 'utf8');
         const images = scanHtmlImgTags(html).map((t) => ({
           index: t.index, dataIndex: t.dataIndex, src: t.src, alt: t.alt, hasAlt: t.hasAlt, isDraftAlt: t.isDraftAlt,
         }));
@@ -2522,7 +2594,7 @@ function createReviewServer(opts = {}) {
         if (!located) { sendJson(res, 404, { ok: false, error: `No HTML found for ${docId}.` }); return; }
         const DOMParserCtor = loadDOMParserCtor();
         if (!DOMParserCtor) throw httpError(501, 'DOMParser (jsdom) unavailable in this runtime.');
-        const html = fs.readFileSync(located.absPath, 'utf8');
+        const html = readRegularFileBounded(located.absPath, MAX_READ_TEXT_BYTES, 'utf8');
         const outline = AccessibleHtmlEdit.accessibleHtmlTool(html, 'outline', { maxItems: 500 }, DOMParserCtor);
         const rev = computeDocRevision(rootDir, item, getAuditTailHash());
         sendJson(res, 200, { ok: true, id: docId, revision: rev, htmlRelPath: located.relPath, outline }, { ETag: `"${rev}"` });
@@ -2539,7 +2611,7 @@ function createReviewServer(opts = {}) {
         if (!item) { sendJson(res, 404, { ok: false, error: `Queue item not found: ${docId}` }); return; }
         const art = resolveArtifactForPreview(rootDir, item, kind);
         if (!art) { sendJson(res, 404, { ok: false, error: `Artifact "${kind}" not available for ${docId}.` }); return; }
-        const buf = fs.readFileSync(art.absPath);
+        const buf = readRegularFileBounded(art.absPath, MAX_PREVIEW_FILE_BYTES);
         const rev = computeDocRevision(rootDir, item, getAuditTailHash());
         const headers = {
           ...baseHeaders(null, "'self'"),
@@ -2654,7 +2726,7 @@ function createReviewServer(opts = {}) {
           if (fs.lstatSync(resolvedTarget).isSymbolicLink()) {
             throw httpError(400, 'Refused symlink collision in inbox/.');
           }
-          const existingSha = sha256Buffer(fs.readFileSync(resolvedTarget));
+          const existingSha = sha256Buffer(readRegularFileBounded(resolvedTarget, MAX_PREVIEW_FILE_BYTES));
           if (existingSha !== digest) {
             const stem = safeName.slice(0, safeName.length - ext.length);
             finalName = `${stem}-${digest.slice(0, 8)}${ext}`;
@@ -2828,7 +2900,7 @@ function createReviewServer(opts = {}) {
         if (!DOMParserCtor) throw httpError(501, 'DOMParser (jsdom) unavailable in this runtime.');
 
         const { item, located, targetRel, targetAbs } = resolveEditableHtmlOrThrow(docId);
-        const origHtml = fs.readFileSync(located.absPath, 'utf8');
+        const origHtml = readRegularFileBounded(located.absPath, MAX_READ_TEXT_BYTES, 'utf8');
         const prevHtmlSha256 = sha256Text(origHtml);
         const editOut = AccessibleHtmlEdit.accessibleHtmlTool(origHtml, 'edit', { operations: body.operations }, DOMParserCtor);
         if (!editOut || !editOut.ok || typeof editOut.html !== 'string') {
@@ -3100,7 +3172,7 @@ function createReviewServer(opts = {}) {
         if (!manifestCsv && !manifestRows) {
           const manifestFile = path.join(rootDir, 'CMS_PUBLISH_MANIFEST.csv');
           if (fs.existsSync(manifestFile)) {
-            manifestCsv = fs.readFileSync(manifestFile, 'utf8');
+            manifestCsv = readRegularFileBounded(manifestFile, MAX_READ_TEXT_BYTES, 'utf8');
           } else {
             manifestRows = Queue.loadState(rootDir).items.map((it) => ({
               ID: it.id, Title: it.title, FileName: path.basename(String(it.sourceRelPath || '')), SourceURL: it.sourceUrl || '',
@@ -3179,7 +3251,7 @@ function createReviewServer(opts = {}) {
           if (body.previousSnapshotRelPath != null && String(body.previousSnapshotRelPath).trim()) {
             const safePrev = resolveConfined(body.previousSnapshotRelPath, 'previousSnapshotRelPath');
             if (!fs.existsSync(safePrev)) throw httpError(404, 'previousSnapshotRelPath not found.');
-            return JSON.parse(fs.readFileSync(safePrev, 'utf8'), safeReviver);
+            return JSON.parse(readRegularFileBounded(safePrev, MAX_READ_TEXT_BYTES, 'utf8'), safeReviver);
           }
           return { pdfs: [] };
         };
@@ -3369,7 +3441,7 @@ function createReviewServer(opts = {}) {
           };
         }
 
-        const html = fs.readFileSync(located.absPath, 'utf8');
+        const html = readRegularFileBounded(located.absPath, MAX_READ_TEXT_BYTES, 'utf8');
         const result = runDocPreflight(html, { packageValidation });
         const rev = computeDocRevision(rootDir, item, getAuditTailHash());
         emitSse('preflight', { stage: 'preflight', docId, ok: result.ok, score: result.score });
@@ -3489,7 +3561,7 @@ function createReviewServer(opts = {}) {
         let store = { schema: 'alloflow.messy_pdf_benchmark.time_trials.v1', trials: [] };
         if (fs.existsSync(trialsPath)) {
           try {
-            const parsed = JSON.parse(fs.readFileSync(trialsPath, 'utf8'), safeReviver);
+            const parsed = JSON.parse(readRegularFileBounded(trialsPath, MAX_READ_TEXT_BYTES, 'utf8'), safeReviver);
             if (parsed && Array.isArray(parsed.trials)) store = parsed;
           } catch (_) {}
         }
@@ -3599,6 +3671,7 @@ if (require.main === module) {
 
 module.exports = {
   createReviewServer,
+  runDocPreflight,
   scanHtmlImgTags,
   replaceImgAltInHtml,
   analyzeDocHtmlHotspots,

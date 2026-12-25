@@ -1398,7 +1398,456 @@
         ];
       }
     };
+  // ── Wave 8 Pure Fixed-Perimeter Optimization & Composite Rectilinear Engine ──
+  function _apClean(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return 0;
+    var r = Math.round(n * 1e9) / 1e9;
+    return r === 0 ? 0 : r;
+  }
+  function analyzeFixedPerimeterRectangles(perimeter) {
+    var rawP = Number(perimeter);
+    var P = (isFinite(rawP) && rawP > 0) ? rawP : 24;
+    var halfP = P / 2;
+    var integerRectangles = [];
+    var maxIntW = Math.floor(halfP - 1e-9);
+    for (var w = 1; w <= maxIntW; w++) {
+      var hgt = _apClean(halfP - w);
+      if (hgt <= 0) continue;
+      integerRectangles.push({
+        width: w,
+        height: hgt,
+        area: _apClean(w * hgt),
+        perimeter: _apClean(2 * (w + hgt)),
+        isSquare: Math.abs(w - hgt) < 1e-9,
+        aspectRatio: _apClean(Math.max(w, hgt) / Math.min(w, hgt))
+      });
+    }
+    var optW = _apClean(P / 4);
+    var optA = _apClean((P * P) / 16);
+    var optimalSquare = {
+      width: optW,
+      height: optW,
+      area: optA,
+      perimeter: _apClean(P),
+      isInteger: Math.abs(optW - Math.round(optW)) < 1e-9
+    };
+    var maxIntegerRectangle = integerRectangles.length ? integerRectangles[0] : null;
+    for (var i = 1; i < integerRectangles.length; i++) {
+      if (integerRectangles[i].area > maxIntegerRectangle.area) maxIntegerRectangle = integerRectangles[i];
+    }
+    var continuousCurve = [];
+    var steps = 40;
+    var insertedPeak = false;
+    for (var s = 0; s <= steps; s++) {
+      var cw = _apClean((s / steps) * halfP);
+      if (!insertedPeak && cw > optW) {
+        continuousCurve.push({ x: optW, y: optA, width: optW, height: optW, area: optA, isPeak: true });
+        insertedPeak = true;
+      }
+      var ch = _apClean(halfP - cw);
+      var ca = _apClean(cw * ch);
+      var isPk = Math.abs(cw - optW) < 1e-9;
+      if (isPk) insertedPeak = true;
+      continuousCurve.push({ x: cw, y: ca, width: cw, height: ch, area: ca, isPeak: isPk });
+    }
+    return {
+      perimeter: _apClean(P),
+      semiPerimeter: _apClean(halfP),
+      integerRectangles: integerRectangles,
+      continuousCurve: continuousCurve,
+      optimalSquare: optimalSquare,
+      maxIntegerRectangle: maxIntegerRectangle,
+      isSquareUniqueMaximum: true,
+      proofSummary: 'A(w) = w(' + _apClean(halfP) + ' - w) = ' + optA + ' - (w - ' + optW + ')^2 peaks uniquely at the square ' + optW + ' x ' + optW + '.'
+    };
+  }
+  function computeCompositeShapeMetrics(rects) {
+    var list = Array.isArray(rects) ? rects : [];
+    var occupied = Object.create(null);
+    var cells = [];
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (!r || typeof r !== 'object') continue;
+      var rx = Math.round(Number(r.x) || 0);
+      var ry = Math.round(Number(r.y) || 0);
+      var rw = Math.round(Number(r.w != null ? r.w : r.width) || 0);
+      var rh = Math.round(Number(r.h != null ? r.h : r.height) || 0);
+      if (rw <= 0 || rh <= 0) continue;
+      for (var gx = rx; gx < rx + rw; gx++) {
+        for (var gy = ry; gy < ry + rh; gy++) {
+          var key = gx + ',' + gy;
+          if (!occupied[key]) {
+            occupied[key] = true;
+            cells.push({ x: gx, y: gy });
+            if (gx < minX) minX = gx;
+            if (gy < minY) minY = gy;
+            if (gx + 1 > maxX) maxX = gx + 1;
+            if (gy + 1 > maxY) maxY = gy + 1;
+          }
+        }
+      }
+    }
+    var unionArea = cells.length;
+    if (!unionArea) {
+      return {
+        unionArea: 0,
+        boundaryPerimeter: 0,
+        exposedEdges: [],
+        boundingBox: { minX: 0, minY: 0, maxX: 0, maxY: 0, width: 0, height: 0, area: 0, perimeter: 0 },
+        notchAreaRemoved: 0,
+        perimeterPreserved: false,
+        perimeterDifference: 0,
+        cells: []
+      };
+    }
+    var exposedEdges = [];
+    for (var ci = 0; ci < cells.length; ci++) {
+      var c = cells[ci];
+      if (!occupied[c.x + ',' + (c.y - 1)]) exposedEdges.push({ x1: c.x, y1: c.y, x2: c.x + 1, y2: c.y });
+      if (!occupied[c.x + ',' + (c.y + 1)]) exposedEdges.push({ x1: c.x, y1: c.y + 1, x2: c.x + 1, y2: c.y + 1 });
+      if (!occupied[(c.x - 1) + ',' + c.y]) exposedEdges.push({ x1: c.x, y1: c.y, x2: c.x, y2: c.y + 1 });
+      if (!occupied[(c.x + 1) + ',' + c.y]) exposedEdges.push({ x1: c.x + 1, y1: c.y, x2: c.x + 1, y2: c.y + 1 });
+    }
+    var boundaryPerimeter = exposedEdges.length;
+    var bbW = maxX - minX;
+    var bbH = maxY - minY;
+    var bbArea = bbW * bbH;
+    var bbPerim = 2 * (bbW + bbH);
+    var notchAreaRemoved = bbArea - unionArea;
+    return {
+      unionArea: unionArea,
+      boundaryPerimeter: boundaryPerimeter,
+      exposedEdges: exposedEdges,
+      boundingBox: { minX: minX, minY: minY, maxX: maxX, maxY: maxY, width: bbW, height: bbH, area: bbArea, perimeter: bbPerim },
+      notchAreaRemoved: notchAreaRemoved,
+      perimeterPreserved: notchAreaRemoved > 0 && boundaryPerimeter === bbPerim,
+      perimeterDifference: boundaryPerimeter - bbPerim,
+      cells: cells
+    };
+  }
+  global.__alloAreaPerimPure = Object.freeze({
+    analyzeFixedPerimeterRectangles: analyzeFixedPerimeterRectangles,
+    computeCompositeShapeMetrics: computeCompositeShapeMetrics
+  });
+
+  // ── Wave 8 HiDPI Canvas2D: Unit-Grid & Area-vs-Width Parabola Optimizer ──
+  var _apCanvasCache = { react: null, comp: null };
+  function getAreaPerimeterOptimizeCanvas(React) {
+    if (_apCanvasCache.react === React && _apCanvasCache.comp) return _apCanvasCache.comp;
+    function AreaPerimeterOptimizeCanvas(props) {
+      var h = React.createElement;
+      var isDark = !!props.isDark;
+      var isContrast = !!props.isContrast;
+      var announceToSR = typeof props.announceToSR === 'function' ? props.announceToSR : function() {};
+      var perimState = React.useState(24);
+      var fixedP = perimState[0], setFixedP = perimState[1];
+      var widthState = React.useState(4);
+      var selW = widthState[0], setSelW = widthState[1];
+      var modeState = React.useState('parabola');
+      var viewMode = modeState[0], setViewMode = modeState[1];
+      var stepState = React.useState(3);
+      var stepIdx = stepState[0], setStepIdx = stepState[1];
+      var gaSummaryState = React.useState('');
+      var gaSummary = gaSummaryState[0], setGaSummary = gaSummaryState[1];
+      var gaPlayState = React.useState(false);
+      var gaPlaying = gaPlayState[0], setGaPlaying = gaPlayState[1];
+      var sizeState = React.useState({ w: 680, h: 264 });
+      var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+      var wrapRef = React.useRef(null);
+      var canvasRef = React.useRef(null);
+
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      var analysis = React.useMemo(function() { return analyzeFixedPerimeterRectangles(fixedP); }, [fixedP]);
+      var clampedW = Math.max(1, Math.min(Math.floor(fixedP / 2) - 1, selW));
+      var curH = fixedP / 2 - clampedW;
+      var curArea = clampedW * curH;
+      var lShapeMetrics = React.useMemo(function() {
+        return computeCompositeShapeMetrics([{ x: 0, y: 0, w: 6, h: 2 }, { x: 0, y: 2, w: 3, h: 3 }]);
+      }, []);
+
+      var gaPoints = React.useMemo(function() {
+        return analysis.integerRectangles.map(function(r) {
+          return { x: r.width, y: r.area, label: 'w = ' + r.width + ', h = ' + r.height + ', Area = ' + r.area + (r.isSquare ? ' (Square maximum)' : '') };
+        });
+      }, [analysis.integerRectangles]);
+
+      React.useEffect(function() {
+        var el = wrapRef.current;
+        if (!el) return;
+        function measure() {
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          var w = rect && rect.width > 120 ? Math.round(rect.width) : 680;
+          var hPx = w < 480 ? 290 : 264;
+          setCanvasSize(function(prev) { return (prev.w === w && prev.h === hPx) ? prev : { w: w, h: hPx }; });
+        }
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(measure);
+          ro.observe(el);
+          return function() { ro.disconnect(); };
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          window.addEventListener('resize', measure);
+          return function() { window.removeEventListener('resize', measure); };
+        }
+      }, []);
+
+      React.useEffect(function() {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        var ctx2d = canvas.getContext('2d');
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function') return;
+        var W = canvasSize.w, H = canvasSize.h;
+        var curDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(W * curDpr);
+        canvas.height = Math.round(H * curDpr);
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (ast ? ast.canvas : (isDark ? '#0f172a' : '#ffffff'));
+        var ink = isContrast ? '#ffffff' : (ast ? ast.ink : (isDark ? '#f8fafc' : '#0f172a'));
+        var mutedInk = isContrast ? '#fbbf24' : (ast ? ast.muted : (isDark ? '#94a3b8' : '#475569'));
+        var gridCol = isContrast ? '#444444' : (isDark ? '#334155' : '#cbd5e1');
+        var fillCol = isContrast ? '#111111' : (isDark ? '#115e59' : '#ccfbf1');
+        var strokeCol = isContrast ? '#fbbf24' : (isDark ? '#2dd4bf' : '#0f766e');
+        var peakCol = isContrast ? '#00ff66' : '#f59e0b';
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.46);
+        ctx2d.strokeStyle = gridCol; ctx2d.lineWidth = 1;
+        ctx2d.beginPath(); ctx2d.moveTo(splitX, 10); ctx2d.lineTo(splitX, H - 10); ctx2d.stroke();
+
+        // Left: Unit Grid (Fixed-P Rectangle OR L-Shape Corner Notch)
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        if (viewMode === 'notch') {
+          var bb = lShapeMetrics.boundingBox;
+          ctx2d.fillText('L-SHAPE NOTCH · A=' + lShapeMetrics.unionArea + ' (BOX ' + bb.area + ') · P=' + lShapeMetrics.boundaryPerimeter, 14, 22);
+          var cellN = Math.min(28, (splitX - 36) / Math.max(bb.width, 1), (H - 64) / Math.max(bb.height, 1));
+          var oxN = Math.round((splitX - bb.width * cellN) / 2);
+          var oyN = 40;
+          // Dashed bounding box
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([5, 4]);
+          ctx2d.strokeStyle = mutedInk; ctx2d.lineWidth = 1.6;
+          ctx2d.strokeRect(oxN, oyN, bb.width * cellN, bb.height * cellN);
+          if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+          // Occupied unit squares
+          lShapeMetrics.cells.forEach(function(c) {
+            var cx = oxN + (c.x - bb.minX) * cellN;
+            var cy = oyN + (c.y - bb.minY) * cellN;
+            ctx2d.fillStyle = fillCol;
+            ctx2d.fillRect(cx, cy, cellN, cellN);
+            ctx2d.strokeStyle = gridCol; ctx2d.lineWidth = 1;
+            ctx2d.strokeRect(cx, cy, cellN, cellN);
+          });
+          // Exposed perimeter boundary edges
+          ctx2d.strokeStyle = peakCol; ctx2d.lineWidth = 3;
+          lShapeMetrics.exposedEdges.forEach(function(e) {
+            ctx2d.beginPath();
+            ctx2d.moveTo(oxN + (e.x1 - bb.minX) * cellN, oyN + (e.y1 - bb.minY) * cellN);
+            ctx2d.lineTo(oxN + (e.x2 - bb.minX) * cellN, oyN + (e.y2 - bb.minY) * cellN);
+            ctx2d.stroke();
+          });
+        } else {
+          var isSq = Math.abs(clampedW - curH) < 1e-9;
+          ctx2d.fillText('UNIT GRID · ' + clampedW + ' × ' + curH + ' = ' + curArea + ' sq u (P=' + fixedP + ')', 14, 22);
+          var cell = Math.min(24, (splitX - 36) / Math.max(clampedW, 1), (H - 64) / Math.max(curH, 1));
+          var ox = Math.round((splitX - clampedW * cell) / 2);
+          var oy = Math.round(36 + (H - 60 - curH * cell) / 2);
+          for (var gx = 0; gx < clampedW; gx++) {
+            for (var gy = 0; gy < curH; gy++) {
+              ctx2d.fillStyle = fillCol;
+              ctx2d.fillRect(ox + gx * cell, oy + gy * cell, cell, cell);
+              ctx2d.strokeStyle = gridCol; ctx2d.lineWidth = 1;
+              ctx2d.strokeRect(ox + gx * cell, oy + gy * cell, cell, cell);
+            }
+          }
+          ctx2d.strokeStyle = isSq ? peakCol : strokeCol;
+          ctx2d.lineWidth = 3;
+          ctx2d.strokeRect(ox, oy, clampedW * cell, curH * cell);
+        }
+
+        // Right: Area vs Width Parabola A(w) = w(P/2 - w)
+        var px0 = splitX + 36, px1 = W - 18, py0 = H - 30, py1 = 30;
+        var pW = Math.max(60, px1 - px0), pH = Math.max(60, py0 - py1);
+        var maxW = analysis.semiPerimeter;
+        var maxA = Math.max(1, analysis.optimalSquare.area * 1.15);
+        function xOf(wVal) { return px0 + (wVal / maxW) * pW; }
+        function yOf(aVal) { return py0 - (aVal / maxA) * pH; }
+
+        ctx2d.textAlign = 'left';
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.fillText('AREA PARABOLA A(w) = w(' + analysis.semiPerimeter + ' - w)', splitX + 14, 20);
+
+        ctx2d.strokeStyle = gridCol; ctx2d.lineWidth = 1;
+        for (var gi = 1; gi <= 4; gi++) {
+          var gyLine = py0 - (gi / 4) * pH;
+          ctx2d.beginPath(); ctx2d.moveTo(px0, gyLine); ctx2d.lineTo(px1, gyLine); ctx2d.stroke();
+        }
+        ctx2d.strokeStyle = ink; ctx2d.lineWidth = 1.6;
+        ctx2d.beginPath(); ctx2d.moveTo(px0, py1); ctx2d.lineTo(px0, py0); ctx2d.lineTo(px1, py0); ctx2d.stroke();
+
+        // Parabola curve
+        ctx2d.strokeStyle = strokeCol; ctx2d.lineWidth = 2.6;
+        ctx2d.beginPath();
+        analysis.continuousCurve.forEach(function(pt, idx) {
+          var cx = xOf(pt.x), cy = yOf(pt.y);
+          if (idx === 0) ctx2d.moveTo(cx, cy); else ctx2d.lineTo(cx, cy);
+        });
+        ctx2d.stroke();
+
+        // Peak square vertical guide
+        var peakX = xOf(analysis.optimalSquare.width);
+        var peakY = yOf(analysis.optimalSquare.area);
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([4, 4]);
+        ctx2d.strokeStyle = peakCol; ctx2d.lineWidth = 1.5;
+        ctx2d.beginPath(); ctx2d.moveTo(peakX, py0); ctx2d.lineTo(peakX, peakY); ctx2d.stroke();
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+
+        // Integer markers + active marker
+        analysis.integerRectangles.forEach(function(r, idx) {
+          var cx = xOf(r.width), cy = yOf(r.area);
+          var isCur = r.width === clampedW;
+          var isStepped = idx === stepIdx;
+          ctx2d.fillStyle = r.isSquare ? peakCol : (isCur ? strokeCol : mutedInk);
+          ctx2d.beginPath(); ctx2d.arc(cx, cy, (isCur || isStepped || r.isSquare) ? 6 : 3.5, 0, Math.PI * 2); ctx2d.fill();
+          if (isStepped) {
+            ctx2d.strokeStyle = ink; ctx2d.lineWidth = 1.8;
+            ctx2d.beginPath(); ctx2d.arc(cx, cy, 9, 0, Math.PI * 2); ctx2d.stroke();
+          }
+        });
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.font = '700 10px ui-monospace, monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText('Width w (Peak square w = ' + analysis.optimalSquare.width + ', A = ' + analysis.optimalSquare.area + ')', px0 + pW / 2, H - 8);
+      }, [analysis, clampedW, curH, curArea, fixedP, viewMode, lShapeMetrics, stepIdx, canvasSize, isDark, isContrast]);
+
+      function getGraphAccess() {
+        return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      }
+      function handleDescribe() {
+        var ga = getGraphAccess();
+        var fallback = analysis.proofSummary + ' L-shape corner notch removes ' + lShapeMetrics.notchAreaRemoved + ' sq u while preserving perimeter ' + lShapeMetrics.boundaryPerimeter + '.';
+        if (ga && typeof ga.describeGraph === 'function') {
+          var desc = ga.describeGraph(gaPoints, { name: 'Area vs Width for P = ' + fixedP, xLabel: 'Width w', yLabel: 'Area A(w)' });
+          var txt = (desc && desc.text) ? desc.text : fallback;
+          setGaSummary(txt);
+          if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+          else announceToSR(txt);
+        } else {
+          setGaSummary(fallback);
+          announceToSR(fallback);
+        }
+      }
+      function handleSonify() {
+        var ga = getGraphAccess();
+        if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+          setGaSummary('Area rises to square peak ' + analysis.optimalSquare.area + ' then falls symmetrically.');
+          return;
+        }
+        if (gaPlaying || (typeof ga.isPlaying === 'function' && ga.isPlaying('ap-parabola'))) {
+          if (typeof ga.stop === 'function') ga.stop();
+          setGaPlaying(false);
+          return;
+        }
+        var plan = ga.sonifyPlan(gaPoints, { name: 'Area parabola A(w)', xLabel: 'Width w', yLabel: 'Area' });
+        ga.playPlan(plan, { key: 'ap-parabola', onEnd: function() { setGaPlaying(false); } });
+        setGaPlaying(true);
+      }
+      function handleStepKey(e) {
+        var ga = getGraphAccess();
+        if (ga && typeof ga.stepperKeyDown === 'function') {
+          ga.stepperKeyDown(e, {
+            points: gaPoints,
+            index: stepIdx,
+            onMove: function(nextIdx) {
+              setStepIdx(nextIdx);
+              var p = gaPoints[nextIdx];
+              if (p) {
+                setSelW(p.x);
+                var txt = (typeof ga.pointText === 'function') ? ga.pointText(p) : p.label;
+                setGaSummary(txt);
+                if (typeof ga.announceNow === 'function') ga.announceNow(txt, announceToSR);
+              }
+            }
+          });
+        }
+      }
+      function handleStepClick() {
+        if (!gaPoints.length) return;
+        var nextIdx = (stepIdx + 1) % gaPoints.length;
+        setStepIdx(nextIdx);
+        var p = gaPoints[nextIdx];
+        if (p) {
+          setSelW(p.x);
+          setGaSummary(p.label);
+          announceToSR(p.label);
+        }
+      }
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var cardBg = isContrast ? '#000000' : (astPal ? astPal.panel : (isDark ? '#172033' : '#ffffff'));
+      var cardInk = isContrast ? '#ffffff' : (astPal ? astPal.ink : (isDark ? '#f8fafc' : '#0f172a'));
+      var cardBorder = isContrast ? '#fbbf24' : (astPal ? astPal.border : (isDark ? '#334155' : '#cbd5e1'));
+      var btnStyle = {
+        minHeight: 44, padding: '8px 12px', borderRadius: 10, cursor: 'pointer',
+        background: isContrast ? '#000000' : (astPal ? astPal.buttonBg : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? '#ffff00' : (astPal ? astPal.buttonText : cardInk),
+        border: '1px solid ' + cardBorder,
+        fontSize: 12, fontWeight: 700
+      };
+      var maxWInt = Math.max(1, Math.floor(fixedP / 2) - 1);
+
+      return h('section', {
+        'data-ap-opt-visualizer': 'true',
+        'aria-labelledby': 'ap-opt-vis-heading',
+        style: { marginTop: '16px', padding: '14px', borderRadius: '14px', background: cardBg, color: cardInk, border: '1px solid ' + cardBorder }
+      }, [
+        h('div', { key: 'head', style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px' } }, [
+          h('div', { key: 'titles' }, [
+            h('h2', { key: 'h', id: 'ap-opt-vis-heading', style: { margin: 0, fontSize: '0.98rem', fontWeight: 850 } }, 'Fixed-Perimeter Parabola & L-Shape Boundary Lab'),
+            h('p', { key: 'cap', id: 'ap-opt-vis-caption', style: { margin: '3px 0 0', fontSize: '0.82rem', color: isContrast ? '#ffffff' : (astPal ? astPal.muted : '#475569') } },
+              viewMode === 'notch'
+                ? ('L-shape union area ' + lShapeMetrics.unionArea + ' sq u vs bounding box ' + lShapeMetrics.boundingBox.area + ' sq u; perimeter preserved at ' + lShapeMetrics.boundaryPerimeter + ' units.')
+                : ('Fixed P = ' + fixedP + ': ' + clampedW + ' × ' + curH + ' has area ' + curArea + '; square peak at ' + analysis.optimalSquare.width + ' × ' + analysis.optimalSquare.height + ' = ' + analysis.optimalSquare.area + '.'))
+          ]),
+          h('div', { key: 'btns', style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } }, [
+            h('button', { key: 'dec', type: 'button', 'data-ap-opt-dec': 'true', onClick: function() { setSelW(Math.max(1, clampedW - 1)); }, style: btnStyle }, 'Width -1'),
+            h('button', { key: 'inc', type: 'button', 'data-ap-opt-inc': 'true', onClick: function() { setSelW(Math.min(maxWInt, clampedW + 1)); }, style: btnStyle }, 'Width +1'),
+            h('button', { key: 'perim', type: 'button', 'data-ap-opt-perim': 'true', onClick: function() { var nextP = fixedP === 24 ? 16 : (fixedP === 16 ? 20 : 24); setFixedP(nextP); setSelW(Math.max(1, Math.floor(nextP / 4))); setStepIdx(0); }, style: btnStyle }, 'Cycle P (' + fixedP + ')'),
+            h('button', { key: 'mode', type: 'button', 'data-ap-opt-mode-toggle': 'true', 'aria-pressed': viewMode === 'notch' ? 'true' : 'false', onClick: function() { setViewMode(viewMode === 'notch' ? 'parabola' : 'notch'); }, style: btnStyle }, viewMode === 'notch' ? 'Show fixed-P grid' : 'Show L-shape notch'),
+            h('button', { key: 'desc', type: 'button', 'data-ap-ga-describe': 'true', onClick: handleDescribe, style: btnStyle }, 'Describe curve'),
+            h('button', { key: 'son', type: 'button', 'data-ap-ga-sonify': 'true', 'aria-pressed': gaPlaying ? 'true' : 'false', onClick: handleSonify, style: btnStyle }, gaPlaying ? 'Stop sound' : 'Sonify curve'),
+            h('button', { key: 'step', type: 'button', 'data-ap-ga-step': 'true', onClick: handleStepClick, onKeyDown: handleStepKey, style: btnStyle }, 'Step parabola')
+          ])
+        ]),
+        h('div', { key: 'wrap', ref: wrapRef, style: { width: '100%', minWidth: 0 } },
+          h('canvas', {
+            ref: canvasRef,
+            role: 'img',
+            'aria-labelledby': 'ap-opt-vis-heading ap-opt-vis-caption',
+            'data-ap-opt-canvas': 'true',
+            'data-ap-dpr': String(dpr),
+            style: { width: '100%', height: canvasSize.h + 'px', display: 'block', borderRadius: '10px', border: '1px solid ' + cardBorder }
+          })
+        ),
+        gaSummary ? h('p', { key: 'sum', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: '0.82rem', fontWeight: 700 } }, gaSummary) : null
+      ]);
+    }
+    _apCanvasCache = { react: React, comp: AreaPerimeterOptimizeCanvas };
+    return AreaPerimeterOptimizeCanvas;
+  }
+
   window.StemLab.registerTool('areaPerimeter', {
+    themeMode: 'native',
     icon: '🟩',
     label: 'Area & Perimeter Lab',
     desc: 'Tile, compare, decompose, and investigate 2-D shapes while building area and perimeter reasoning.',
@@ -1463,6 +1912,8 @@
       var isContrast = !!ctx.isContrast;
       var isTeacher = !!ctx.isTeacherMode;
 
+      var _apAst = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
       var COLORS = isContrast ? {
         page: '#000000', panel: '#000000', panelAlt: '#0a0a0a', text: '#ffffff',
         muted: '#ffffff', border: '#fbbf24', soft: '#111111', teal: '#ffff00',
@@ -1471,15 +1922,15 @@
         shapeB: '#000000', ghost: '#00ffff',
         shadow: 'none'
       } : isDark ? {
-        page: '#0f172a', panel: '#172033', panelAlt: '#111827', text: '#f8fafc',
-        muted: '#cbd5e1', border: '#334155', soft: '#1e293b', teal: '#2dd4bf',
+        page: _apAst ? _apAst.surface : '#0f172a', panel: _apAst ? _apAst.card : '#172033', panelAlt: '#111827', text: _apAst ? _apAst.ink : '#f8fafc',
+        muted: _apAst ? _apAst.muted : '#cbd5e1', border: _apAst ? _apAst.border : '#334155', soft: '#1e293b', teal: '#2dd4bf',
         tealDark: '#99f6e4', blue: '#60a5fa', amber: '#fbbf24', red: '#f87171',
         green: '#4ade80', tile: '#2dd4bf', tileSoft: '#134e4a', onTeal: '#0f172a',
         shapeB: '#1e3a5f', ghost: '#fbbf24',
         shadow: '0 4px 18px rgba(2,6,23,0.36)'
       } : {
-        page: '#f8fafc', panel: '#ffffff', panelAlt: '#f0fdfa', text: '#0f172a',
-        muted: '#475569', border: '#cbd5e1', soft: '#e2e8f0', teal: '#0f766e',
+        page: _apAst ? _apAst.bg : '#f8fafc', panel: _apAst ? _apAst.surface : '#ffffff', panelAlt: '#f0fdfa', text: _apAst ? _apAst.ink : '#0f172a',
+        muted: _apAst ? _apAst.muted : '#475569', border: _apAst ? _apAst.border : '#cbd5e1', soft: '#e2e8f0', teal: '#0f766e',
         tealDark: '#115e59', blue: '#2563eb', amber: '#b45309', red: '#b91c1c',
         green: '#15803d', tile: '#0f766e', tileSoft: '#ccfbf1', onTeal: '#ffffff',
         shapeB: '#dbeafe', ghost: '#b45309',
@@ -5584,6 +6035,7 @@
           !isTeacher && lockMode ? h('p', { key: 'locked', style: { color: COLORS.muted, margin: '8px 0 0' } }, t('stem.areaperimeter.locked_note', 'Your teacher chose this activity for now.')) : null
         ]),
         h('div', { key: 'main', id: 'ap-mode-panel', role: 'tabpanel', tabIndex: 0, 'aria-labelledby': 'ap-tab-' + mode }, activeView),
+        h(getAreaPerimeterOptimizeCanvas(React), { key: 'ap-opt-canvas', isDark: isDark, isContrast: isContrast, announceToSR: announce }),
         h(ApLifecycle, { key: 'lifecycle', React: React }),
         h('footer', { key: 'footer', style: { marginTop: '15px', padding: '12px 14px', borderRadius: '12px', border: '1px solid ' + COLORS.border, background: COLORS.panel, color: COLORS.muted, fontSize: '0.9rem', lineHeight: 1.5, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' } }, [
           h('span', { key: 'reminder', style: { flex: '1 1 260px' } }, [

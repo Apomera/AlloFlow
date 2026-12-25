@@ -122,12 +122,64 @@ function stripAriaHiddenElements(html) {
   return out;
 }
 
-function buildAfterScreenReaderLines(remediatedHtml, maxLines = 5000) {
-  const html = stripAriaHiddenElements(
-    String(remediatedHtml || '')
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+function stripAlloChromeBlocks(html) {
+  const src = String(html || '');
+  const openRe = /<(nav|section|div|aside|header|footer|p|a)\b([^>]*)>/gi;
+  const isChrome = (tag, attrs) => (
+    /\bdata-allo-(?:low-vision-bar|udl-bar|udl-mask|karaoke|nocost-qa|advisory-banner|review-chrome|review-banner|framing-banner|hotspot-overlay)\b/i.test(attrs)
+    || /\bid\s*=\s*(?:"allo-(?:lv-bar|udl-mask)"|'allo-(?:lv-bar|udl-mask)')/i.test(attrs)
+    || /\bclass\s*=\s*(?:"[^"]*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner|allo-hotspot-overlay|skip-nav)\b[^"]*"|'[^']*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner|allo-hotspot-overlay|skip-nav)\b[^']*')/i.test(attrs)
+    || (tag === 'a' && /\bclass\s*=\s*(?:"[^"]*\b(?:skip-link|allo-skip-link)\b[^"]*"|'[^']*\b(?:skip-link|allo-skip-link)\b[^']*')/i.test(attrs))
   );
+  let out = '';
+  let pos = 0;
+  let m;
+  while ((m = openRe.exec(src)) !== null) {
+    if (m.index < pos) continue;
+    const tag = m[1].toLowerCase();
+    if (!isChrome(tag, m[2] || '')) continue;
+    out += src.slice(pos, m.index) + ' ';
+    const nestedRe = new RegExp('<(/?)' + tag + '\\b[^>]*>', 'gi');
+    nestedRe.lastIndex = openRe.lastIndex;
+    let depth = 1;
+    let t;
+    while ((t = nestedRe.exec(src)) !== null) {
+      if (t[1] === '/') {
+        depth -= 1;
+        if (depth === 0) { pos = nestedRe.lastIndex; break; }
+      } else if (!/\/\s*>$/.test(t[0])) {
+        depth += 1;
+      }
+    }
+    if (depth > 0) { pos = src.length; break; }
+    openRe.lastIndex = pos;
+  }
+  return out + src.slice(pos);
+}
+
+function buildLabelForMap(html) {
+  const map = new Map();
+  const re = /<label\b([^>]*)>([\s\S]*?)<\/label\s*>/gi;
+  let m;
+  while ((m = re.exec(String(html || ''))) !== null) {
+    const forId = getAttr(m[1], 'for');
+    if (!forId || map.has(forId)) continue;
+    const text = stripTags(m[2]);
+    if (text) map.set(forId, text);
+  }
+  return map;
+}
+
+function buildAfterScreenReaderLines(remediatedHtml, maxLines = 5000, _labelMap = null) {
+  const html = _labelMap
+    ? String(remediatedHtml || '')
+    : stripAlloChromeBlocks(stripAriaHiddenElements(
+      String(remediatedHtml || '')
+        .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+        .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+        .replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, '')
+    ));
+  const labelForMap = _labelMap || buildLabelForMap(html);
 
   const lines = [];
   const tokenRe = /<(h[1-6]|p|li|dt|dd|dl|button|details|summary|table|math|label|nav|main|footer|header|aside|figure|figcaption|blockquote|div|span)\b([^>]*)>([\s\S]*?)<\/\1>|<(img|input|textarea|select)\b([^>]*?)\/?>/gi;
@@ -144,7 +196,7 @@ function buildAfterScreenReaderLines(remediatedHtml, maxLines = 5000) {
     } else if (tag === 'div' || tag === 'span') {
       // Descend into nested blocks; if the container holds bare inline text (no child block emitted), preserve it.
       const beforeCount = lines.length;
-      const nested = buildAfterScreenReaderLines(inner, Math.max(0, maxLines - lines.length));
+      const nested = buildAfterScreenReaderLines(inner, Math.max(0, maxLines - lines.length), labelForMap);
       for (const nLine of nested) {
         if (lines.length >= maxLines) break;
         lines.push(nLine);
@@ -163,7 +215,7 @@ function buildAfterScreenReaderLines(remediatedHtml, maxLines = 5000) {
       } else if (tag === 'dl') {
         lines.push('[Definition list]');
       }
-      const nested = buildAfterScreenReaderLines(inner, Math.max(0, maxLines - lines.length));
+      const nested = buildAfterScreenReaderLines(inner, Math.max(0, maxLines - lines.length), labelForMap);
       for (const nLine of nested) {
         if (lines.length >= maxLines) break;
         lines.push(nLine);
@@ -221,7 +273,9 @@ function buildAfterScreenReaderLines(remediatedHtml, maxLines = 5000) {
     } else if (tag === 'input' || tag === 'textarea' || tag === 'select') {
       const type = tag === 'input' ? (getAttr(attrs, 'type') || 'text').toLowerCase() : tag;
       if (type === 'hidden') continue;
-      const label = getAttr(attrs, 'aria-label') || getAttr(attrs, 'placeholder') || getAttr(attrs, 'name') || type;
+      const ctrlId = getAttr(attrs, 'id');
+      const assocLabel = ctrlId && labelForMap.has(ctrlId) ? labelForMap.get(ctrlId) : '';
+      const label = getAttr(attrs, 'aria-label') || assocLabel || getAttr(attrs, 'placeholder') || getAttr(attrs, 'name') || type;
       const req = /\brequired\b/i.test(attrs) ? ', required' : '';
       lines.push(`[Form Field] ${label.slice(0, 100)} (${type}${req})`);
     } else if (tag === 'li') {
@@ -358,9 +412,9 @@ function generateBeforeAfterHtml(opts = {}) {
   .skip-link:focus{left:0.5rem;top:0.5rem;outline:3px solid var(--focus);outline-offset:2px}
   a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   .chip-bar{display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin:0 0 0.9rem}
-  .chip-btn{padding:0.3rem 0.7rem;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
+  .chip-btn{padding:0.3rem 0.75rem;min-height:26px;border-radius:999px;border:1px solid #64748b;background:#fff;color:var(--text);font-size:0.82rem;font-weight:600;cursor:pointer}
   .chip-btn[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .chip-status{font-size:0.82rem;color:#475569;margin-left:auto}
+  .chip-status{font-size:0.82rem;color:#475569;margin-inline-start:auto}
   ul.transcript li[hidden]{display:none}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
   @media (forced-colors:active){.panel,.badge,.chip-btn,ul.transcript li{border:1px solid CanvasText}a:focus-visible,button:focus-visible,.skip-link:focus{outline:3px solid Highlight}}

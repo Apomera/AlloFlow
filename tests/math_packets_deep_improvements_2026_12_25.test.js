@@ -220,7 +220,8 @@ describe('1. DOCX, Offline Quiz Export & Main-App Compiler math upgrades (@docx-
     // OOXML math typography & workspaces
     expect(docXml).toMatch(/m:oMath/);
     expect(docXml).toMatch(/m:f>/);
-    expect(docXml).toMatch(/w:vertAlign w:val="superscript"/);
+    // 2026-12-25 Wave 5: x^2 upgraded to native OMML <m:sSup> (replacing plain w:vertAlign superscript).
+    expect(docXml).toMatch(/m:sSup|w:vertAlign w:val="superscript"/);
     expect(docXml).toMatch(/Area model|Number line/i);
   });
 

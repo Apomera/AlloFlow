@@ -1153,6 +1153,435 @@
     return true;
   }
 
+  var SAFE_STUDIO_SCRIPTS = {
+    'packets_math_render.js': 1,
+    'packets_zip.js': 1,
+    'packets_docx.js': 1,
+    'packets_math_visual_practice.js': 1
+  };
+  var scriptLoadCache = Object.create(null);
+
+  function loadStudioScript(doc, win, src) {
+    var cleanSrc = String(src || '').trim();
+    if (!Object.prototype.hasOwnProperty.call(SAFE_STUDIO_SCRIPTS, cleanSrc)) {
+      return Promise.resolve(false);
+    }
+    var w = win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+    var d = doc || (w && w.document) || (typeof document !== 'undefined' ? document : null);
+    if (cleanSrc === 'packets_math_render.js' && w && w.AlloPacketMathRender) return Promise.resolve(true);
+    if (cleanSrc === 'packets_zip.js' && w && w.AlloPacketZip) return Promise.resolve(true);
+    if (cleanSrc === 'packets_docx.js' && w && w.AlloPacketDocx) return Promise.resolve(true);
+    if (cleanSrc === 'packets_math_visual_practice.js' && w && w.AlloPacketMathVisualPractice) return Promise.resolve(true);
+    if (!d || typeof d.createElement !== 'function') return Promise.resolve(false);
+    var head = d.head || d.documentElement || d.body;
+    if (!head || typeof head.appendChild !== 'function') return Promise.resolve(false);
+    var cacheKey = cleanSrc;
+    if (d.querySelector && d.querySelector('script[src="' + cleanSrc + '"]') && scriptLoadCache[cacheKey]) {
+      return scriptLoadCache[cacheKey];
+    }
+    var p = new Promise(function (resolve) {
+      var el = d.createElement('script');
+      el.src = cleanSrc;
+      el.async = false;
+      el.onload = function () { resolve(true); };
+      el.onerror = function () {
+        if (el.parentNode) { try { el.parentNode.removeChild(el); } catch (_) {} }
+        delete scriptLoadCache[cacheKey];
+        resolve(false);
+      };
+      head.appendChild(el);
+    });
+    scriptLoadCache[cacheKey] = p;
+    return p;
+  }
+
+  function resolveStudioMathRender(doc, opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    if (o.mathRender === false) return null;
+    if (o.mathRender && typeof o.mathRender === 'object') return o.mathRender;
+    var w = (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+    if (w && w.AlloPacketMathRender && typeof w.AlloPacketMathRender === 'object') return w.AlloPacketMathRender;
+    if (root && root.AlloPacketMathRender && typeof root.AlloPacketMathRender === 'object') return root.AlloPacketMathRender;
+    if (typeof require === 'function') {
+      try {
+        var mod = require('./packets_math_render.js');
+        if (mod && typeof mod === 'object') return mod;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function renderStudioMath(doc, expr, langOrOpts) {
+    var d = doc || (typeof document !== 'undefined' ? document : null);
+    if (!d || typeof d.createElement !== 'function') return null;
+    var o = typeof langOrOpts === 'string'
+      ? { lang: langOrOpts }
+      : (langOrOpts && typeof langOrOpts === 'object' ? langOrOpts : {});
+    var raw = String(expr == null ? '' : expr);
+    var w = d.defaultView || (typeof window !== 'undefined' ? window : null);
+    var lang = cleanStr(o.lang || 'en', 16).toLowerCase().split('-')[0] || 'en';
+    var bi = o.stationBilingual || (w && w.AlloPacketStationBilingual) || (root && root.AlloPacketStationBilingual) || null;
+    var mr = resolveStudioMathRender(d, o);
+    if (mr && typeof mr.renderMathNodes === 'function') {
+      var node = mr.renderMathNodes(d, raw, {
+        lang: lang,
+        stationBilingual: bi,
+        display: !!o.display,
+        className: o.className || '',
+        plainFractions: !!o.plainFractions
+      });
+      if (node) return node;
+    }
+    // Graceful pure-DOM standalone fallback when AlloPacketMathRender is absent
+    var span = d.createElement('span');
+    span.className = 'am-math' + (o.display ? ' am-math-display' : '') + (o.className ? (' ' + cleanStr(o.className, 40)) : '');
+    span.setAttribute('role', 'text');
+    span.setAttribute('aria-label', raw);
+    var vis = d.createElement('span');
+    vis.className = 'am-math-vis';
+    vis.setAttribute('aria-hidden', 'true');
+    var norm = raw.replace(/\u00b2/g, '^2').replace(/\u00b3/g, '^3');
+    var re = /\^(\d+)|([-\u2212])/g;
+    var last = 0;
+    var m;
+    while ((m = re.exec(norm)) !== null) {
+      if (m.index > last) vis.appendChild(d.createTextNode(norm.slice(last, m.index)));
+      if (m[1]) {
+        var sup = d.createElement('sup');
+        sup.className = 'am-sup';
+        sup.textContent = m[1];
+        vis.appendChild(sup);
+      } else {
+        var prev = m.index > 0 ? norm.charAt(m.index - 1) : '';
+        var next = norm.charAt(m.index + 1) || '';
+        vis.appendChild(d.createTextNode((/[a-zA-Z]/.test(prev) && /[a-zA-Z]/.test(next)) ? '-' : '\u2212'));
+      }
+      last = m.index + m[0].length;
+    }
+    if (last < norm.length) vis.appendChild(d.createTextNode(norm.slice(last)));
+    span.appendChild(vis);
+    return span;
+  }
+
+  function mountStudioMath(doc, hostEl, expr, langOrOpts) {
+    if (!doc || !hostEl) return null;
+    hostEl.replaceChildren();
+    var s = String(expr == null ? '' : expr);
+    if (!s) return null;
+    var node = renderStudioMath(doc, s, langOrOpts);
+    if (node) {
+      hostEl.appendChild(node);
+      return node;
+    }
+    hostEl.textContent = s;
+    return hostEl;
+  }
+
+  function buildSecondaryMathHandoffHref(strand, unit, learners) {
+    var st = String(strand || 'algebra').trim().toLowerCase();
+    if (st !== 'rational' && st !== 'algebra' && st !== 'geometry') st = 'algebra';
+    var parts = ['strand=' + encodeURIComponent(st)];
+    var cleanUnit = String(unit || '').replace(/[^a-zA-Z0-9_-]+/g, '').slice(0, 32);
+    if (cleanUnit) parts.push('unit=' + encodeURIComponent(cleanUnit));
+    var rawLearners = Array.isArray(learners) ? learners : parseLearnerCodes(learners);
+    var cleanCodes = rawLearners
+      .map(function (c) { return cleanCodeName(c); })
+      .filter(function (c) { return c && c !== 'SmallGroup'; })
+      .slice(0, 6);
+    if (cleanCodes.length) parts.push('learners=' + encodeURIComponent(cleanCodes.join(',')));
+    return 'packets-math-secondary.html#' + parts.join('&');
+  }
+
+  function serializeStudioSvg(svgOrStr) {
+    if (!svgOrStr) return '';
+    if (typeof svgOrStr === 'string') {
+      var s = svgOrStr.trim();
+      if (s.indexOf('<svg') !== 0) return '';
+      return s.replace(/<script[\s\S]*?<\/script>/gi, '')
+        .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/javascript\s*:/gi, '');
+    }
+    var w = (svgOrStr.ownerDocument && svgOrStr.ownerDocument.defaultView) || (typeof window !== 'undefined' ? window : null);
+    if (w && typeof w.XMLSerializer === 'function') {
+      try {
+        return serializeStudioSvg(new w.XMLSerializer().serializeToString(svgOrStr));
+      } catch (_) {}
+    }
+    if (typeof svgOrStr.outerHTML === 'string') return serializeStudioSvg(svgOrStr.outerHTML);
+    return '';
+  }
+
+  function downloadBinaryBlob(doc, win, fileName, bytes, mime) {
+    if (!doc || !win || !bytes || !win.URL || typeof win.URL.createObjectURL !== 'function' || !doc.body) return false;
+    var blob = new win.Blob([bytes], { type: mime || 'application/octet-stream' });
+    var url = win.URL.createObjectURL(blob);
+    var a = doc.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.hidden = true;
+    var ok = false;
+    try {
+      doc.body.appendChild(a);
+      a.click();
+      ok = true;
+    } finally {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, ok ? 15000 : 0);
+    }
+    return ok;
+  }
+
+  function downloadStudioVisualDocx(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var doc = o.doc || (typeof document !== 'undefined' ? document : null);
+    var win = o.win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+    var statusEl = o.statusEl || null;
+    var title = cleanStr(o.title || o.studioLabel || 'Visual Math Worksheet', 110) || 'Visual Math Worksheet';
+    var prefix = String(o.studioKey || 'math').replace(/[^a-z0-9_-]+/gi, '').toLowerCase() || 'math';
+    var fileName = cleanStr(o.fileName || ('Packets-' + prefix + '-worksheet-' + todayIso(o.now) + '.docx'), 120);
+    var rawItems = Array.isArray(o.items) ? o.items : [];
+    if (!rawItems.length) {
+      if (statusEl) statusEl.textContent = 'Enter at least one problem first.';
+      return Promise.resolve({ ok: false, fileName: fileName, bytes: null, error: 'empty' });
+    }
+    var learners = Array.isArray(o.learners) ? o.learners : parseLearnerCodes(o.learners);
+    var homeLang = cleanStr(o.homeLang || '', 16).toLowerCase().split('-')[0];
+    if (homeLang === 'en') homeLang = '';
+    var bi = o.stationBilingual || (win && win.AlloPacketStationBilingual) || (root && root.AlloPacketStationBilingual) || null;
+    var bilingualGlossary = o.bilingualGlossary || null;
+    if (!bilingualGlossary && homeLang && bi && typeof bi.getMathGlossary === 'function') {
+      try { bilingualGlossary = bi.getMathGlossary(o.studioKey || 'mt', homeLang); } catch (_) { bilingualGlossary = null; }
+    }
+
+    var normItems = rawItems.map(function (it, idx) {
+      if (!it || typeof it !== 'object') return null;
+      var svgMarkup = it.svg ? serializeStudioSvg(it.svg) : (it.svgEl ? serializeStudioSvg(it.svgEl) : '');
+      var out = {
+        number: idx + 1,
+        prompt: cleanStr(it.prompt || it.expr || it.text || '', 360),
+        expression: cleanStr(it.expression || it.expr || '', 220),
+        answer: it.answer != null ? cleanStr(String(it.answer), 180) : '',
+        note: cleanStr(it.note || it.hint || it.cue || '', 260),
+        workspaceType: cleanStr(it.workspaceType || it.workspace || o.workspaceType || '', 40)
+      };
+      if (Array.isArray(it.steps) && it.steps.length) out.steps = it.steps.slice(0, 6);
+      if (svgMarkup) out.svg = svgMarkup;
+      if (typeof it.imageUri === 'string' && it.imageUri) out.imageUri = it.imageUri;
+      if (typeof it.aidUri === 'string' && it.aidUri) out.aidUri = it.aidUri;
+      if (it.imageAlt || it.aidLabel) out.imageAlt = cleanStr(it.imageAlt || it.aidLabel, 140);
+      return out;
+    }).filter(Boolean);
+
+    var normExamples = (Array.isArray(o.workedExamples) ? o.workedExamples : []).map(function (ex) {
+      if (!ex || typeof ex !== 'object') return ex;
+      var copy = Object.assign({}, ex);
+      if (copy.svgEl && !copy.svg) copy.svg = serializeStudioSvg(copy.svgEl);
+      else if (copy.svg) copy.svg = serializeStudioSvg(copy.svg);
+      delete copy.svgEl;
+      return copy;
+    });
+
+    var lesson = {
+      title: title,
+      subtitle: cleanStr(o.subtitle || o.studioLabel || '', 120),
+      directions: cleanStr(o.directions || 'Show your thinking using the visual model and workspace, then write your final answer.', 260),
+      bigIdea: cleanStr(o.bigIdea || '', 240),
+      strategyCue: cleanStr(o.strategyCue || '', 260),
+      workspaceType: cleanStr(o.workspaceType || '', 40),
+      homeLang: homeLang,
+      homeLanguages: homeLang ? [homeLang] : [],
+      bilingualGlossary: bilingualGlossary,
+      headerFields: {
+        name: learners.length && !(learners.length === 1 && learners[0] === 'SmallGroup') ? learners.join(', ') : '',
+        date: todayIso(o.now)
+      },
+      workedExamples: normExamples,
+      items: normItems,
+      answerKeyOn: o.answerKeyOn !== false
+    };
+
+    function ensureDocxApis() {
+      var docxApi = o.docx || (win && win.AlloPacketDocx) || (root && root.AlloPacketDocx) || null;
+      if (docxApi && (typeof docxApi.buildVisualMathDocxAsync === 'function' || typeof docxApi.buildVisualMathDocx === 'function')) {
+        return Promise.resolve(docxApi);
+      }
+      if (typeof require === 'function' && (!doc || !win || !doc.head)) {
+        try {
+          var loadedZip = require('./packets_zip.js');
+          var loadedDocx = require('./packets_docx.js');
+          if (win && loadedZip && !win.AlloPacketZip) win.AlloPacketZip = loadedZip;
+          if (win && loadedDocx && !win.AlloPacketDocx) win.AlloPacketDocx = loadedDocx;
+          if (loadedDocx) return Promise.resolve(loadedDocx);
+        } catch (_) {}
+      }
+      return loadStudioScript(doc, win, 'packets_zip.js').then(function () {
+        return loadStudioScript(doc, win, 'packets_docx.js');
+      }).then(function () {
+        return (win && win.AlloPacketDocx) || (root && root.AlloPacketDocx) || null;
+      });
+    }
+
+    if (statusEl) statusEl.textContent = 'Building editable Word worksheet (.docx)...';
+
+    return ensureDocxApis().then(function (docxApi) {
+      if (!docxApi) {
+        if (statusEl) statusEl.textContent = 'Word (.docx) export module is unavailable on this device.';
+        return { ok: false, fileName: fileName, bytes: null, error: 'missing_docx' };
+      }
+      var zipApi = o.zip || (win && win.AlloPacketZip) || (root && root.AlloPacketZip) || null;
+      var docxOpts = {
+        title: title,
+        subtitle: lesson.subtitle,
+        filename: fileName,
+        homeLang: homeLang,
+        bilingualLang: homeLang,
+        bilingualGlossary: bilingualGlossary,
+        answerKeyOn: o.answerKeyOn !== false,
+        workspaceType: lesson.workspaceType,
+        win: win,
+        doc: doc
+      };
+      if (zipApi) docxOpts.zip = zipApi;
+      if (typeof o.rasterizer === 'function') docxOpts.rasterizer = o.rasterizer;
+      var buildPromise = typeof docxApi.buildVisualMathDocxAsync === 'function'
+        ? Promise.resolve(docxApi.buildVisualMathDocxAsync(lesson, docxOpts))
+        : Promise.resolve(docxApi.buildVisualMathDocx(lesson, docxOpts));
+      return buildPromise.then(function (res) {
+        var bytes = (res instanceof Uint8Array) ? res : (res && res.bytes instanceof Uint8Array ? res.bytes : null);
+        if (!bytes || !bytes.length) {
+          if (statusEl) statusEl.textContent = 'Could not generate Word (.docx) worksheet.';
+          return { ok: false, fileName: fileName, bytes: null, error: 'empty_bytes' };
+        }
+        var ok = o.skipDownload ? true : downloadBinaryBlob(
+          doc, win, fileName, bytes,
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        );
+        if (statusEl) {
+          statusEl.textContent = ok
+            ? ('Downloaded ' + fileName + ' (editable Word worksheet with visual models and key).')
+            : 'Word (.docx) download is unavailable in this browser.';
+        }
+        return { ok: ok, fileName: fileName, bytes: bytes };
+      });
+    }).catch(function (err) {
+      if (statusEl) statusEl.textContent = 'Could not build Word (.docx) worksheet.';
+      return { ok: false, fileName: fileName, bytes: null, error: String((err && err.message) || err || 'error') };
+    });
+  }
+
+  function downloadStudioQuickCheck(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var doc = o.doc || (typeof document !== 'undefined' ? document : null);
+    var win = o.win || (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null);
+    var statusEl = o.statusEl || null;
+    var rawPrefix = String(o.prefix || o.studioKey || 'pv').replace(/[^a-z0-9_-]+/gi, '').toLowerCase() || 'pv';
+    var validPrefixes = { mt: 1, pv: 1, am: 1, wp: 1, fr: 1, tm: 1, bs: 1, nl: 1, sec: 1 };
+    var prefix = validPrefixes[rawPrefix] ? rawPrefix : 'pv';
+    var studioTitle = cleanStr(o.studioTitle || o.studioLabel || 'Visual Math Check', 100) || 'Visual Math Check';
+    var title = cleanStr(o.title || (studioTitle + ' — Quick Exit Check'), 120) || (studioTitle + ' — Quick Exit Check');
+    var fileName = cleanStr(o.fileName || ('Packets-' + prefix + '-exit-check-' + todayIso(o.now) + '.html'), 120);
+    var maxItems = Number(o.maxItems) > 0 ? Math.max(1, Math.min(5, Math.floor(Number(o.maxItems)))) : 5;
+    var rawItems = Array.isArray(o.items) ? o.items : [];
+    var checkItems = [];
+    for (var i = 0; i < rawItems.length && checkItems.length < maxItems; i++) {
+      var raw = rawItems[i];
+      if (!raw || typeof raw !== 'object') continue;
+      var prompt = cleanStr(raw.prompt || raw.expr || raw.equation || raw.word || '', 360);
+      var targetVal = raw.target != null ? raw.target : (raw.ansDisp != null ? raw.ansDisp : raw.answer);
+      var target = targetVal != null ? cleanStr(String(targetVal), 160) : '';
+      if (!prompt || !target) continue;
+      var svgMarkup = raw.svgPrompt ? serializeStudioSvg(raw.svgPrompt)
+        : (raw.svg ? serializeStudioSvg(raw.svg) : (raw.svgEl ? serializeStudioSvg(raw.svgEl) : ''));
+      var item = {
+        id: cleanStr(raw.id || (prefix + '-chk-' + String(checkItems.length + 1).padStart(2, '0')), 40),
+        prompt: prompt,
+        word: cleanStr(raw.word || raw.expr || prompt, 80),
+        target: target,
+        answerKind: cleanStr(raw.answerKind || raw.kind || 'number', 24)
+      };
+      if (Array.isArray(raw.acceptedAnswers) && raw.acceptedAnswers.length) {
+        item.acceptedAnswers = raw.acceptedAnswers.map(function (a) { return cleanStr(String(a), 160); }).filter(Boolean).slice(0, 8);
+      }
+      if (Array.isArray(raw.choices) && raw.choices.length >= 2) {
+        item.choices = raw.choices.map(function (c) { return cleanStr(String(c), 120); }).filter(Boolean).slice(0, 6);
+      }
+      if (svgMarkup) item.svgPrompt = svgMarkup;
+      if (raw.tag) item.tag = cleanStr(raw.tag, 60);
+      // Check-mode integrity: hints, hintLadder, svgHint, solutionText, workedExample, diagHints are intentionally omitted.
+      checkItems.push(item);
+    }
+    if (!checkItems.length) {
+      if (statusEl) statusEl.textContent = 'Enter at least one problem before building an exit check.';
+      return Promise.resolve({ ok: false, fileName: fileName, html: '', itemCount: 0, mode: 'check', form: prefix + '-check', error: 'empty' });
+    }
+
+    var learners = Array.isArray(o.learners) ? o.learners : parseLearnerCodes(o.learners);
+    var homeLang = cleanStr(o.homeLang || '', 16).toLowerCase().split('-')[0];
+    if (homeLang === 'en') homeLang = '';
+    var bi = o.stationBilingual || (win && win.AlloPacketStationBilingual) || (root && root.AlloPacketStationBilingual) || null;
+    var mr = o.mathRender === false ? false : (o.mathRender || (win && win.AlloPacketMathRender) || (root && root.AlloPacketMathRender) || null);
+
+    function ensureVisualPracticeApi() {
+      var vp = o.visualPractice || (win && win.AlloPacketMathVisualPractice) || (root && root.AlloPacketMathVisualPractice) || null;
+      if (vp && typeof vp.buildHtml === 'function') return Promise.resolve(vp);
+      if (typeof require === 'function' && (!doc || !win || !doc.head)) {
+        try {
+          var loadedVp = require('./packets_math_visual_practice.js');
+          if (win && loadedVp && !win.AlloPacketMathVisualPractice) win.AlloPacketMathVisualPractice = loadedVp;
+          if (loadedVp && typeof loadedVp.buildHtml === 'function') return Promise.resolve(loadedVp);
+        } catch (_) {}
+      }
+      return loadStudioScript(doc, win, 'packets_math_visual_practice.js').then(function () {
+        return (win && win.AlloPacketMathVisualPractice) || (root && root.AlloPacketMathVisualPractice) || null;
+      });
+    }
+
+    if (statusEl) statusEl.textContent = 'Building offline Student Exit Check (.html)...';
+
+    return ensureVisualPracticeApi().then(function (vp) {
+      if (!vp || typeof vp.buildHtml !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline Exit Check builder is unavailable on this device.';
+        return { ok: false, fileName: fileName, html: '', itemCount: 0, mode: 'check', form: prefix + '-check', error: 'missing_builder' };
+      }
+      var html = vp.buildHtml({
+        mode: 'check',
+        prefix: prefix,
+        studioTitle: studioTitle,
+        title: title,
+        fileName: fileName,
+        learners: learners,
+        learner: o.learner || '',
+        homeLang: homeLang,
+        stationBilingual: bi,
+        mathRender: mr,
+        items: checkItems,
+        now: o.now
+      });
+      if (!html) {
+        if (statusEl) statusEl.textContent = 'Could not generate offline Student Exit Check.';
+        return { ok: false, fileName: fileName, html: '', itemCount: 0, mode: 'check', form: prefix + '-check', error: 'empty_html' };
+      }
+      var ok = o.skipDownload ? true : downloadBlob(doc, win, fileName, html, 'text/html;charset=utf-8');
+      if (statusEl) {
+        statusEl.textContent = ok
+          ? ('Downloaded ' + fileName + ' (lean ' + checkItems.length + '-item offline Student Exit Check, hints stripped).')
+          : 'Exit Check download is unavailable in this browser.';
+      }
+      return {
+        ok: ok,
+        fileName: fileName,
+        html: html,
+        itemCount: checkItems.length,
+        mode: 'check',
+        form: prefix + '-check'
+      };
+    }).catch(function (err) {
+      if (statusEl) statusEl.textContent = 'Could not build offline Student Exit Check.';
+      return { ok: false, fileName: fileName, html: '', itemCount: 0, mode: 'check', form: prefix + '-check', error: String((err && err.message) || err || 'error') };
+    });
+  }
+
   function mountShortcutToggle(doc, boardToolsEl, opts) {
     var o = opts || {};
     var host = boardToolsEl || null;
@@ -1209,6 +1638,12 @@
     hasCustomizedGroupMarks: hasCustomizedGroupMarks,
     handleGroupMarkShortcut: handleGroupMarkShortcut,
     renderStudioBilingualGlossary: renderStudioBilingualGlossary,
+    loadStudioScript: loadStudioScript,
+    renderStudioMath: renderStudioMath,
+    mountStudioMath: mountStudioMath,
+    buildSecondaryMathHandoffHref: buildSecondaryMathHandoffHref,
+    downloadStudioVisualDocx: downloadStudioVisualDocx,
+    downloadStudioQuickCheck: downloadStudioQuickCheck,
     buildFormHandoffHref: buildFormHandoffHref,
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,

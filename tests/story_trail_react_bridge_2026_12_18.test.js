@@ -670,24 +670,136 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
       expect(modalCfg).toBeTruthy();
       expect([modalCfg.stop1, modalCfg.stop2, modalCfg.stop3]).toEqual(['bridge', 'meadow', 'lighthouse']);
 
-      // Phase 5 React parity: verify Print Valley Passport (.html) in AlloWordwrightCottageModal when present in App.jsx
-      // (guarded cleanly when an external concurrent session temporarily rewrites App.jsx)
+      // Phase 8 React parity: strictly verify Print Valley Passport, Print passage sheet, and live exportSummary in AlloWordwrightCottageModal
       capturedDownloads.length = 0;
-      const modalPassBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Print Valley Passport (.html)');
-      if (modalPassBtn) {
-        await act(async () => { modalPassBtn.click(); });
-        expect(capturedDownloads.length).toBeGreaterThanOrEqual(1);
-        const modalPassDl = capturedDownloads[capturedDownloads.length - 1];
-        expect(modalPassDl.download).toBe('AlloFlow-valley-passport.html');
-        const modalPassHtml = await modalPassDl.blob.text();
-        expect(modalPassHtml).toContain("script-src 'none'");
-        expect(modalPassHtml).not.toMatch(/<script\b/i);
-        expect(modalPassHtml).not.toContain('Maya');
-      }
+      const modalPassBtn = doc.querySelector('[data-st-valley-passport="1"]');
+      expect(modalPassBtn).toBeTruthy();
+      expect(modalPassBtn.textContent.trim()).toBe('Print Valley Passport (.html)');
+      await act(async () => { modalPassBtn.click(); });
+      expect(capturedDownloads.length).toBeGreaterThanOrEqual(1);
+      const modalPassDl = capturedDownloads[capturedDownloads.length - 1];
+      expect(modalPassDl.download).toBe('AlloFlow-valley-passport.html');
+      const modalPassHtml = await modalPassDl.blob.text();
+      expect(modalPassHtml).toContain("script-src 'none'");
+      expect(modalPassHtml).not.toMatch(/<script\b/i);
+      expect(modalPassHtml).not.toContain('Maya');
+
+      const modalPrintPassageBtn = doc.querySelector('[data-st-print-passage="1"]');
+      expect(modalPrintPassageBtn).toBeTruthy();
+      expect(modalPrintPassageBtn.textContent.trim()).toBe('Print passage sheet (.html)');
+      capturedDownloads.length = 0;
+      await act(async () => { modalPrintPassageBtn.click(); });
+      expect(capturedDownloads.length).toBeGreaterThanOrEqual(1);
+      const modalSheetHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(modalSheetHtml).toContain("script-src 'none'");
+      expect(modalSheetHtml).not.toMatch(/<script\b/i);
+      expect(modalSheetHtml).toContain('data-st-print-passage="1"');
+
+      // Live export summary & Board view on AlloWordwrightCottageModal
+      await act(async () => {
+        doc.querySelector('[data-st-udl="boardView"]').click();
+      });
+      const modalSummary = doc.querySelector('[data-st-export-summary="1"]');
+      expect(modalSummary).toBeTruthy();
+      expect(modalSummary.textContent).toContain('Board view');
+
+      // Phase 9 React parity on AlloWordwrightCottageModal: Math & Sentence printable delegation via Listening Room assign
+      await act(async () => { doc.querySelector('[data-st-action="listen-library"]').click(); });
+      await act(async () => { doc.querySelector('[data-st-listen-tab="math"]').click(); });
+      await act(async () => { doc.querySelector('[data-st-listen-card="math1"]').click(); });
+      await act(async () => { doc.querySelector('[data-st-practice="listen-assign"]').click(); });
+      await act(async () => { doc.querySelector('[data-st-practice="close"]').click(); });
+      capturedDownloads.length = 0;
+      await act(async () => { doc.querySelector('[data-st-print-passage="1"]').click(); });
+      const modalMathSheet = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(modalMathSheet).toContain("script-src 'none'");
+      expect(modalMathSheet).not.toMatch(/<script\b/i);
+      expect(modalMathSheet).toContain('data-st-print-math-art="1"');
+
+      await act(async () => { doc.querySelector('[data-st-action="listen-library"]').click(); });
+      await act(async () => { doc.querySelector('[data-st-listen-tab="sentence"]').click(); });
+      await act(async () => { doc.querySelector('[data-st-listen-card="sentence4"]').click(); });
+      await act(async () => { doc.querySelector('[data-st-practice="listen-assign"]').click(); });
+      await act(async () => { doc.querySelector('[data-st-practice="close"]').click(); });
+      capturedDownloads.length = 0;
+      await act(async () => { doc.querySelector('[data-st-print-passage="1"]').click(); });
+      const modalSentSheet = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(modalSentSheet).toContain("script-src 'none'");
+      expect(modalSentSheet).not.toMatch(/<script\b/i);
+      expect(modalSentSheet).toContain('data-st-print-sentence-art="1"');
 
       await act(async () => { modalRoot.unmount(); });
+      dom.window.localStorage.removeItem(engine.UDL_STORE_KEY);
 
-      // Phase 5 React parity: WordwrightCottagePanel forwards classicMechanics + read-all + Board view + downloads Valley Passport
+      // Phase 9 React parity on AlloWordwrightCottageModal: custom-all + customPassages forwarding in export summary, print passage, and standalone HTML
+      const modalCustomPair = [
+        { title: 'Pond Hop', scene: 'pond', text: 'A frog hopped on a log. Splash went the pond.' },
+        { title: 'Owl Moon', scene: 'owl', text: 'A quiet owl glided past tall pines.' },
+      ];
+      const origMountStoryTrail = dom.window.AlloPacketStoryTrail.mountStoryTrail;
+      dom.window.AlloPacketStoryTrail.mountStoryTrail = function (hostEl, opts) {
+        const nextOpts = Object.assign({}, opts, {
+          initialConfig: Object.assign({}, (opts && opts.initialConfig) || {}, {
+            listening: 'custom-all',
+            customPassages: modalCustomPair,
+            homeLang: 'ar',
+          }),
+        });
+        return origMountStoryTrail.call(this, hostEl, nextOpts);
+      };
+      const modalCustomRoot = ReactDOMClient.createRoot(doc.getElementById('root'));
+      try {
+        await act(async () => {
+          modalCustomRoot.render(React.createElement(AlloWordwrightCottageModal, {
+            isOpen: true,
+            onClose: () => {},
+            onSwitchClassic: () => {},
+            studentNickname: 'Maya',
+            disableAnimations: false,
+          }));
+        });
+        expect(doc.querySelector('[data-st-export-summary="1"]').textContent).toContain('All 2 saved custom passages');
+        capturedDownloads.length = 0;
+        const modalCustomDlBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.includes('Download 1-file Student Story Trail'));
+        await act(async () => {
+          modalCustomDlBtn.click();
+          await Promise.resolve();
+        });
+        const modalCustomHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+        const modalCustomCfg = JSON.parse(modalCustomHtml.match(/var cfg=(\{.*?\});var api=window\./)[1]);
+        expect(modalCustomCfg.listening).toBe('custom-all');
+        expect(modalCustomCfg.customPassages).toHaveLength(2);
+        expect(modalCustomCfg.customPassages.map((p) => p.title)).toEqual(['Pond Hop', 'Owl Moon']);
+
+        capturedDownloads.length = 0;
+        await act(async () => { doc.querySelector('[data-st-print-passage="1"]').click(); });
+        const modalCustomSheet = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+        expect(modalCustomSheet).toContain('data-st-print-passage="1"');
+        expect(modalCustomSheet).toContain('Pond Hop');
+        expect(modalCustomSheet).toContain('data-st-print-bilingual="1"');
+        expect(modalCustomSheet).toContain('dir="rtl"');
+
+        // Phase 11 React parity on AlloWordwrightCottageModal: Print reading pack (.html) anthology download
+        const modalAnthBtn = doc.querySelector('[data-st-print-anthology="1"]');
+        expect(modalAnthBtn).toBeTruthy();
+        expect(modalAnthBtn.textContent.trim()).toBe('Print reading pack (.html)');
+        capturedDownloads.length = 0;
+        await act(async () => { modalAnthBtn.click(); });
+        const modalAnthHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+        expect(modalAnthHtml).toContain("script-src 'none'");
+        expect(modalAnthHtml).not.toMatch(/<script\b/i);
+        expect(modalAnthHtml).toContain('data-st-anthology-cover="1"');
+        expect(modalAnthHtml).toContain('data-st-anthology-toc="1"');
+        expect(modalAnthHtml).toContain('data-st-anthology-key="1"');
+        expect(modalAnthHtml).toContain('data-st-print-bilingual="1"');
+        expect(modalAnthHtml).toContain('dir="rtl"');
+      } finally {
+        dom.window.AlloPacketStoryTrail.mountStoryTrail = origMountStoryTrail;
+        await act(async () => { modalCustomRoot.unmount(); });
+      }
+      dom.window.localStorage.removeItem(engine.UDL_STORE_KEY);
+
+      // Phase 5-8 React parity: WordwrightCottagePanel forwards classicMechanics + read-all + Board view + Valley Passport + Passage/Math/Sentence printables
       const classicRoot = ReactDOMClient.createRoot(doc.getElementById('root'));
       capturedDownloads.length = 0;
       await act(async () => {
@@ -787,7 +899,7 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
         answerLine: 1,
       });
 
-      // Phase 7 React parity: WordwrightCottagePanel exposes [data-st-print-passage="1"] and downloads strict-CSP printable passage sheet
+      // Phase 7-8 React parity: WordwrightCottagePanel prints Read Together, Math Story, and Sentence printable sheets
       capturedDownloads.length = 0;
       const printPassageBtn = doc.querySelector('[data-st-print-passage="1"]');
       expect(printPassageBtn).toBeTruthy();
@@ -800,11 +912,174 @@ describe('Story Trail React bridge (WordwrightCottagePanel)', () => {
       expect(printPassageHtml).toContain('data-st-print-passage="1"');
       expect(printPassageHtml).toContain('A splash at the pond');
 
-      // Verify App.jsx remains byte-identical to AlloFlowANTI.txt (and check Phase 4 modal parity when synced)
+      // Math Story printable delegation (math1)
+      capturedDownloads.length = 0;
+      await act(async () => {
+        classicRoot.render(React.createElement(WordwrightCottagePanel, {
+          key: 'react-p8-math',
+          initialConfig: { subject: 'math', words: '6 + 4', seed: 'react-p8-m', listening: 'math1' },
+        }));
+      });
+      await act(async () => { doc.querySelector('[data-st-print-passage="1"]').click(); });
+      const mathSheetHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(mathSheetHtml).toContain("script-src 'none'");
+      expect(mathSheetHtml).not.toMatch(/<script\b/i);
+      expect(mathSheetHtml).toContain('data-st-print-math-art="1"');
+
+      // Sentence printable delegation (sentence4)
+      capturedDownloads.length = 0;
+      await act(async () => {
+        classicRoot.render(React.createElement(WordwrightCottagePanel, {
+          key: 'react-p8-sent',
+          initialConfig: { subject: 'phonics', words: 'ship, chip', seed: 'react-p8-s', listening: 'sentence4' },
+        }));
+      });
+      await act(async () => { doc.querySelector('[data-st-print-passage="1"]').click(); });
+      const sentSheetHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(sentSheetHtml).toContain("script-src 'none'");
+      expect(sentSheetHtml).not.toMatch(/<script\b/i);
+      expect(sentSheetHtml).toContain('data-st-print-sentence-art="1"');
+
+      // Phase 9-10 React parity on WordwrightCottagePanel: custom-all + customPassages + homeLang bilingual print forwarding
+      const panelCustomPair = [
+        { title: 'Glacier Stream', scene: 'ice', text: 'Cold blue water rushed from the glacier. Smooth stones shone below.' },
+        { title: 'Firefly Porch', scene: 'firefly', text: 'Bright fireflies blinked by the porch steps. Summer night felt warm.' },
+      ];
+      capturedDownloads.length = 0;
+      await act(async () => {
+        classicRoot.render(React.createElement(WordwrightCottagePanel, {
+          key: 'react-p9-custom-all',
+          initialConfig: {
+            subject: 'phonics',
+            words: 'ship, chip',
+            seed: 'react-p9-ca',
+            listening: 'custom-all',
+            customPassages: panelCustomPair,
+            homeLang: 'ar',
+          },
+        }));
+      });
+      expect(doc.querySelector('section[aria-label="Wordwright\'s Cottage Story Trail"]').textContent).toContain('All 2 saved custom passages');
+      const panelCaDlBtn = [...doc.querySelectorAll('button')].find((b) => b.textContent.includes('Download 1-file Student Story Trail'));
+      await act(async () => {
+        panelCaDlBtn.click();
+        await Promise.resolve();
+      });
+      const panelCaHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      const panelCaCfg = JSON.parse(panelCaHtml.match(/var cfg=(\{.*?\});var api=window\./)[1]);
+      expect(panelCaCfg.listening).toBe('custom-all');
+      expect(panelCaCfg.customPassages).toHaveLength(2);
+      expect(panelCaCfg.customPassages.map((p) => p.title)).toEqual(['Glacier Stream', 'Firefly Porch']);
+
+      capturedDownloads.length = 0;
+      await act(async () => { doc.querySelector('[data-st-print-passage="1"]').click(); });
+      const panelCaSheet = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(panelCaSheet).toContain('data-st-print-passage="1"');
+      expect(panelCaSheet).toContain('Glacier Stream');
+      expect(panelCaSheet).toContain('data-st-print-bilingual="1"');
+      expect(panelCaSheet).toContain('dir="rtl"');
+      expect(panelCaSheet).toContain("script-src 'none'");
+      expect(panelCaSheet).not.toMatch(/<script\b/i);
+
+      // Phase 11 React parity on WordwrightCottagePanel: Print reading pack (.html) anthology download
+      const panelAnthBtn = doc.querySelector('[data-st-print-anthology="1"]');
+      expect(panelAnthBtn).toBeTruthy();
+      expect(panelAnthBtn.textContent.trim()).toBe('Print reading pack (.html)');
+      capturedDownloads.length = 0;
+      await act(async () => { panelAnthBtn.click(); });
+      const panelAnthHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(panelAnthHtml).toContain("script-src 'none'");
+      expect(panelAnthHtml).not.toMatch(/<script\b/i);
+      expect(panelAnthHtml).toContain('data-st-anthology-cover="1"');
+      expect(panelAnthHtml).toContain('data-st-anthology-toc="1"');
+      expect(panelAnthHtml).toContain('data-st-anthology-key="1"');
+      expect(panelAnthHtml).toContain('data-st-print-bilingual="1"');
+      expect(panelAnthHtml).toContain('dir="rtl"');
+
+      // Phase 15 React parity on WordwrightCottagePanel: Print flashcards (.html) cut-out deck download
+      const panelFcBtn = doc.querySelector('[data-st-print-flashcards="1"]');
+      expect(panelFcBtn).toBeTruthy();
+      expect(panelFcBtn.textContent.trim()).toBe('Print flashcards (.html)');
+      capturedDownloads.length = 0;
+      await act(async () => { panelFcBtn.click(); });
+      const panelFcHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(panelFcHtml).toContain("script-src 'none'");
+      expect(panelFcHtml).not.toMatch(/<script\b/i);
+      expect(panelFcHtml).toContain('data-st-printable-flashcards="1"');
+      expect(panelFcHtml).toContain('data-st-print-bilingual="1"');
+      expect(panelFcHtml).toContain('dir="rtl"');
+
+      // Phase 16 React parity on WordwrightCottagePanel: Print partner Bingo (.html) download
+      const panelBingoBtn = doc.querySelector('[data-st-print-bingo="1"]');
+      expect(panelBingoBtn).toBeTruthy();
+      expect(panelBingoBtn.textContent.trim()).toBe('Print partner Bingo (.html)');
+      capturedDownloads.length = 0;
+      await act(async () => { panelBingoBtn.click(); });
+      const panelBingoHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(panelBingoHtml).toContain("script-src 'none'");
+      expect(panelBingoHtml).not.toMatch(/<script\b/i);
+      expect(panelBingoHtml).toContain('data-st-printable-bingo="1"');
+      expect(panelBingoHtml).toContain('data-st-bingo-board="A"');
+      expect(panelBingoHtml).toContain('data-st-bingo-board="B"');
+      expect(panelBingoHtml).toContain('data-st-print-bilingual="1"');
+      expect(panelBingoHtml).toContain('dir="rtl"');
+
+      // Phase 17 React parity on WordwrightCottagePanel: Print word search (.html) download
+      const panelWsBtn = doc.querySelector('[data-st-print-wordsearch="1"]');
+      expect(panelWsBtn).toBeTruthy();
+      expect(panelWsBtn.textContent.trim()).toBe('Print word search (.html)');
+      capturedDownloads.length = 0;
+      await act(async () => { panelWsBtn.click(); });
+      const panelWsHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(panelWsHtml).toContain("script-src 'none'");
+      expect(panelWsHtml).not.toMatch(/<script\b/i);
+      expect(panelWsHtml).toContain('data-st-printable-wordsearch="1"');
+      expect(panelWsHtml).toContain('data-st-ws-grid="1"');
+      expect(panelWsHtml).toContain('data-st-ws-clues="1"');
+      expect(panelWsHtml).toContain('data-st-print-bilingual="1"');
+      expect(panelWsHtml).toContain('dir="rtl"');
+
+      // Phase 18 React parity on WordwrightCottagePanel: Print 3-in-1 station pack (.html) download
+      const panelStationBtn = doc.querySelector('[data-st-print-station-pack="1"]');
+      expect(panelStationBtn).toBeTruthy();
+      expect(panelStationBtn.textContent.trim()).toBe('Print 3-in-1 station pack (.html)');
+      capturedDownloads.length = 0;
+      await act(async () => { panelStationBtn.click(); });
+      const panelStationHtml = await capturedDownloads[capturedDownloads.length - 1].blob.text();
+      expect(panelStationHtml).toContain("script-src 'none'");
+      expect(panelStationHtml).not.toMatch(/<script\b/i);
+      expect(panelStationHtml).toContain('data-st-printable-station-pack="1"');
+      expect(panelStationHtml).toContain('data-st-station-page="1"');
+      expect(panelStationHtml).toContain('data-st-station-page="2"');
+      expect(panelStationHtml).toContain('data-st-station-page="3"');
+      expect(panelStationHtml).toContain('dir="rtl"');
+
+      // Strict Phase 1-18 parity on App.jsx & byte-identical AlloFlowANTI.txt
       expect(appBuf.equals(antiBuf)).toBe(true);
-      if (modalPassBtn) {
-        expect(appSrc).toContain('Board view');
-      }
+      expect(appSrc).toContain('buildPrintableAnthologyHtml');
+      expect(appSrc).toContain('buildPrintableListeningPackHtml');
+      expect(appSrc).toContain('buildPrintableFlashcardsHtml');
+      expect(appSrc).toContain('Print flashcards (.html)');
+      expect(appSrc).toContain('buildPrintableBingoHtml');
+      expect(appSrc).toContain('Print partner Bingo (.html)');
+      expect(appSrc).toContain('buildPrintableWordSearchHtml');
+      expect(appSrc).toContain('Print word search (.html)');
+      expect(appSrc).toContain('buildPrintableStationPackHtml');
+      expect(appSrc).toContain('Print 3-in-1 station pack (.html)');
+      expect(appSrc).toContain('math-all');
+      expect(appSrc).toContain('sentence-all');
+      expect(appSrc).toContain('Print reading pack (.html)');
+      expect(appSrc).toContain('All 9 animated passages');
+      expect(appSrc).toContain('Fluent animated passages');
+      expect(appSrc).toContain('Board view');
+      expect(appSrc).toContain('classicMechanics');
+      expect(appSrc).toContain('customPassage');
+      expect(appSrc).toContain('customPassages');
+      expect(appSrc).toContain('custom-all');
+      expect(appSrc).toContain('buildPrintableMathStoryHtml');
+      expect(appSrc).toContain('buildPrintableSentenceHtml');
+      expect(appSrc).toContain('Print Valley Passport (.html)');
+      expect(appSrc).toContain('Print passage sheet (.html)');
 
       await act(async () => { classicRoot.unmount(); });
     } finally {

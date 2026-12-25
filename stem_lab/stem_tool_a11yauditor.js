@@ -2003,6 +2003,581 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
   })();
   try { window.__alloA11yPure = __alloA11yPure; } catch (_e) {}
 
+  // ══════════════════════════════════════════════════════════
+  // WCAG 2.2 + APCA + VIÉNOT/MACHADO CVD CONTRAST ENGINE & HIDPI CANVAS
+  // Exported on window.__alloA11yAuditorPure alongside existing __alloA11yPure.
+  // ══════════════════════════════════════════════════════════
+  var CVD_MATRICES_VIENOT = {
+    protanopia:   [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+    deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820,  0.042940, 0.968881]],
+    tritanopia:   [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]]
+  };
+
+  var A11Y_CONTRAST_PRESETS = [
+    { id: 'bw_max', label: 'Black on White (21:1)', fgHex: '#000000', bgHex: '#ffffff', fontSizePx: 16, isBold: false },
+    { id: 'red_green_trap', label: 'Red on Green CVD Trap', fgHex: '#ff3b30', bgHex: '#007a33', fontSizePx: 16, isBold: false },
+    { id: 'red_dark_protan', label: 'Red on Dark Slate', fgHex: '#ef4444', bgHex: '#111827', fontSizePx: 16, isBold: false },
+    { id: 'teal_aa', label: 'Teal AA/AAA Safe', fgHex: '#0f5e59', bgHex: '#ffffff', fontSizePx: 16, isBold: false },
+    { id: 'low_gray_fail', label: 'Low-Contrast Gray Fail', fgHex: '#94a3b8', bgHex: '#ffffff', fontSizePx: 16, isBold: false }
+  ];
+
+  function _a11ySrgbLin22(ch) {
+    var c = Math.max(0, Math.min(255, Number(ch) || 0)) / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+
+  function _a11ySrgbDelin22(lin) {
+    var v = Math.max(0, Math.min(1, Number(lin) || 0));
+    return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+  }
+
+  function _a11yRelLum22(rgb) {
+    return 0.2126 * _a11ySrgbLin22(rgb[0]) + 0.7152 * _a11ySrgbLin22(rgb[1]) + 0.0722 * _a11ySrgbLin22(rgb[2]);
+  }
+
+  function _a11yContrast22(fgRgb, bgRgb) {
+    var l1 = _a11yRelLum22(fgRgb);
+    var l2 = _a11yRelLum22(bgRgb);
+    var hi = Math.max(l1, l2);
+    var lo = Math.min(l1, l2);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function _a11yApcaEstimate(fgRgb, bgRgb) {
+    function yApca(rgb) {
+      var y = 0.2126729 * Math.pow(rgb[0] / 255, 2.4) +
+              0.7151522 * Math.pow(rgb[1] / 255, 2.4) +
+              0.0721750 * Math.pow(rgb[2] / 255, 2.4);
+      return y < 0.022 ? y + Math.pow(0.022 - y, 1.414) : y;
+    }
+    var yTxt = yApca(fgRgb);
+    var yBg = yApca(bgRgb);
+    var lc = 0;
+    var polarity = 'equal';
+    if (Math.abs(yBg - yTxt) < 0.0005) {
+      lc = 0;
+    } else if (yBg > yTxt) {
+      polarity = 'dark-on-light';
+      var sapcPos = (Math.pow(yBg, 0.56) - Math.pow(yTxt, 0.57)) * 1.14;
+      lc = sapcPos < 0.1 ? 0 : (sapcPos - 0.027) * 100;
+    } else {
+      polarity = 'light-on-dark';
+      var sapcNeg = (Math.pow(yBg, 0.65) - Math.pow(yTxt, 0.62)) * 1.14;
+      lc = sapcNeg > -0.1 ? 0 : (sapcNeg + 0.027) * 100;
+    }
+    var absLc = Math.abs(lc);
+    return {
+      lc: lc,
+      absLc: absLc,
+      polarity: polarity,
+      meetsBodyText: absLc >= 75,
+      meetsLargeText: absLc >= 45
+    };
+  }
+
+  function _a11yRgbToHsl(rgb) {
+    var r = rgb[0] / 255, g = rgb[1] / 255, b = rgb[2] / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    var l = (mx + mn) / 2, h = 0, s = 0;
+    if (mx !== mn) {
+      var d = mx - mn;
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (mx === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+    }
+    return [h, s, l];
+  }
+
+  function _a11yHslToRgb(hh, ss, ll) {
+    hh = ((hh % 360) + 360) % 360 / 360;
+    ss = Math.max(0, Math.min(1, ss));
+    ll = Math.max(0, Math.min(1, ll));
+    if (ss === 0) {
+      var g = Math.round(ll * 255);
+      return [g, g, g];
+    }
+    var q = ll < 0.5 ? ll * (1 + ss) : ll + ss - ll * ss;
+    var p = 2 * ll - q;
+    function hue(t2) {
+      if (t2 < 0) t2 += 1;
+      if (t2 > 1) t2 -= 1;
+      if (t2 < 1 / 6) return p + (q - p) * 6 * t2;
+      if (t2 < 1 / 2) return q;
+      if (t2 < 2 / 3) return p + (q - p) * (2 / 3 - t2) * 6;
+      return p;
+    }
+    return [
+      Math.round(hue(hh + 1 / 3) * 255),
+      Math.round(hue(hh) * 255),
+      Math.round(hue(hh - 1 / 3) * 255)
+    ];
+  }
+
+  function _a11ySimVienot(rgb, mode) {
+    var mat = CVD_MATRICES_VIENOT[mode];
+    if (!mat) return [rgb[0], rgb[1], rgb[2]];
+    var lr = _a11ySrgbLin22(rgb[0]);
+    var lg = _a11ySrgbLin22(rgb[1]);
+    var lb = _a11ySrgbLin22(rgb[2]);
+    return [0, 1, 2].map(function (row) {
+      var lv = mat[row][0] * lr + mat[row][1] * lg + mat[row][2] * lb;
+      return Math.round(Math.max(0, Math.min(255, _a11ySrgbDelin22(lv) * 255)));
+    });
+  }
+
+  function _a11yRgbDist(a, b) {
+    return Math.sqrt(Math.pow(a[0] - b[0], 2) + Math.pow(a[1] - b[1], 2) + Math.pow(a[2] - b[2], 2));
+  }
+
+  function evaluateWcagAndCvdContrast(opts) {
+    opts = opts && typeof opts === 'object' ? opts : {};
+    var fgRgb = __alloA11yPure.parseColor(opts.fgHex != null ? opts.fgHex : '#1e293b') || [30, 41, 59];
+    var bgRgb = __alloA11yPure.parseColor(opts.bgHex != null ? opts.bgHex : '#ffffff') || [255, 255, 255];
+    var fontSizePx = Number(opts.fontSizePx);
+    if (!isFinite(fontSizePx)) fontSizePx = 16;
+    fontSizePx = Math.max(8, Math.min(96, fontSizePx));
+    var isBold = !!opts.isBold;
+    var isLargeText = fontSizePx >= 24 || (isBold && fontSizePx >= 18.66);
+
+    var fgLuminance = _a11yRelLum22(fgRgb);
+    var bgLuminance = _a11yRelLum22(bgRgb);
+    var contrastRatio = _a11yContrast22(fgRgb, bgRgb);
+    var passAANormal = contrastRatio >= 4.5;
+    var passAALarge = contrastRatio >= 3.0;
+    var passAAANormal = contrastRatio >= 7.0;
+    var passAAALarge = contrastRatio >= 4.5;
+    var passAA = isLargeText ? passAALarge : passAANormal;
+    var passAAA = isLargeText ? passAAALarge : passAAANormal;
+    var verdict = passAAA ? 'AAA' : (passAA ? 'AA' : (passAALarge ? 'AA-Large' : 'Fail'));
+    var apca = _a11yApcaEstimate(fgRgb, bgRgb);
+
+    var baseDist = _a11yRgbDist(fgRgb, bgRgb);
+    var profiles = [
+      { id: 'typical', label: 'Typical Vision' },
+      { id: 'protanopia', label: 'Protanopia (No L-cone)' },
+      { id: 'deuteranopia', label: 'Deuteranopia (No M-cone)' },
+      { id: 'tritanopia', label: 'Tritanopia (No S-cone)' }
+    ];
+    var cvd = {};
+    var cvdList = profiles.map(function (pf) {
+      var sf = pf.id === 'typical' ? fgRgb : _a11ySimVienot(fgRgb, pf.id);
+      var sb = pf.id === 'typical' ? bgRgb : _a11ySimVienot(bgRgb, pf.id);
+      var cr = _a11yContrast22(sf, sb);
+      var dist = _a11yRgbDist(sf, sb);
+      var entry = {
+        id: pf.id,
+        label: pf.label,
+        fgHex: __alloA11yPure.rgbToHex(sf),
+        bgHex: __alloA11yPure.rgbToHex(sb),
+        fgLuminance: _a11yRelLum22(sf),
+        bgLuminance: _a11yRelLum22(sb),
+        contrastRatio: cr,
+        contrastRatioRounded: Math.round(cr * 100) / 100,
+        passAANormal: cr >= 4.5,
+        passAALarge: cr >= 3.0,
+        passAAANormal: cr >= 7.0,
+        passAA: isLargeText ? cr >= 3.0 : cr >= 4.5,
+        passAAA: isLargeText ? cr >= 4.5 : cr >= 7.0,
+        colorDistance: dist,
+        colorRetentionPct: baseDist > 1e-6 ? Math.round((dist / baseDist) * 1000) / 10 : 100,
+        contrastDropPct: contrastRatio > 1e-6 ? Math.round(((contrastRatio - cr) / contrastRatio) * 1000) / 10 : 0
+      };
+      cvd[pf.id] = entry;
+      return entry;
+    });
+
+    // Sweep foreground lightness 0% -> 100% holding FG hue/sat & BG fixed
+    var hsl = _a11yRgbToHsl(fgRgb);
+    var contrastCurve = [];
+    for (var lp = 0; lp <= 100; lp += 5) {
+      var cand = _a11yHslToRgb(hsl[0], hsl[1], lp / 100);
+      contrastCurve.push({
+        lightnessPct: lp,
+        hex: __alloA11yPure.rgbToHex(cand),
+        contrastRatio: _a11yContrast22(cand, bgRgb),
+        apcaAbsLc: _a11yApcaEstimate(cand, bgRgb).absLc
+      });
+    }
+
+    return {
+      fgHex: __alloA11yPure.rgbToHex(fgRgb),
+      bgHex: __alloA11yPure.rgbToHex(bgRgb),
+      fontSizePx: fontSizePx,
+      isBold: isBold,
+      isLargeText: isLargeText,
+      fgLuminance: fgLuminance,
+      bgLuminance: bgLuminance,
+      fgLightnessPct: Math.round(hsl[2] * 100),
+      contrastRatio: contrastRatio,
+      contrastRatioRounded: Math.round(contrastRatio * 100) / 100,
+      wcag: {
+        passAANormal: passAANormal,
+        passAALarge: passAALarge,
+        passAAANormal: passAAANormal,
+        passAAALarge: passAAALarge,
+        passAA: passAA,
+        passAAA: passAAA,
+        requiredAA: isLargeText ? 3.0 : 4.5,
+        requiredAAA: isLargeText ? 4.5 : 7.0,
+        verdict: verdict
+      },
+      apca: apca,
+      cvd: cvd,
+      cvdList: cvdList,
+      contrastCurve: contrastCurve
+    };
+  }
+
+  function A11yContrastCvdCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'a11ycvd';
+
+    var themeName = (props && props.isContrast) || (props && props.theme === 'contrast')
+      ? 'contrast'
+      : (((props && props.isDark) || (props && props.theme === 'dark')) ? 'dark' : 'light');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+
+    var stPreset = useState('red_green_trap'), presetId = stPreset[0], setPresetId = stPreset[1];
+    var stFg = useState((props && props.initialFg) || '#ff3b30'), fgHex = stFg[0], setFgHex = stFg[1];
+    var stBg = useState((props && props.initialBg) || '#007a33'), bgHex = stBg[0], setBgHex = stBg[1];
+    var stSize = useState(16), fontSizePx = stSize[0], setFontSizePx = stSize[1];
+    var stBold = useState(false), isBold = stBold[0], setIsBold = stBold[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(640), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var cur = evaluateWcagAndCvdContrast({
+      fgHex: fgHex,
+      bgHex: bgHex,
+      fontSizePx: fontSizePx,
+      isBold: isBold
+    });
+
+    function applyPreset(pr) {
+      setPresetId(pr.id);
+      setFgHex(pr.fgHex);
+      setBgHex(pr.bgHex);
+      setFontSizePx(pr.fontSizePx);
+      setIsBold(!!pr.isBold);
+    }
+
+    function updateFgLightness(nextLPct) {
+      var rgb = __alloA11yPure.parseColor(fgHex) || [30, 41, 59];
+      var hsl = _a11yRgbToHsl(rgb);
+      var nextRgb = _a11yHslToRgb(hsl[0], hsl[1], Math.max(0, Math.min(100, nextLPct)) / 100);
+      setPresetId('custom');
+      setFgHex(__alloA11yPure.rgbToHex(nextRgb));
+    }
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function curveSamples() {
+      return cur.contrastCurve.map(function (pt) {
+        return { x: pt.lightnessPct, y: Number(pt.contrastRatio.toFixed(2)) };
+      });
+    }
+
+    function handleDescribe() {
+      var ga = getGraphAccess();
+      var samples = curveSamples();
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: 'WCAG 2.2 contrast ratio across foreground lightness', xLabel: 'Foreground lightness (%)', yLabel: 'Contrast ratio (:1)' });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = 'Pair ' + cur.fgHex + ' on ' + cur.bgHex + ' has WCAG 2.2 contrast ' + cur.contrastRatio.toFixed(2) +
+          ':1 (' + cur.wcag.verdict + ', APCA Lc ' + Math.round(cur.apca.lc) + '). Protanopia: ' +
+          cur.cvd.protanopia.contrastRatio.toFixed(2) + ':1, Deuteranopia: ' +
+          cur.cvd.deuteranopia.contrastRatio.toFixed(2) + ':1, Tritanopia: ' +
+          cur.cvd.tritanopia.contrastRatio.toFixed(2) + ':1.';
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonify() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification is unavailable in this environment.');
+        return;
+      }
+      var key = 'a11y-contrast-cvd';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(curveSamples(), { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 640);
+        if (w >= 240) setCssWidth(Math.min(920, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(260, cssWidth);
+      var cssH = 290;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#0f172a') : ((astPal && astPal.canvas) || '#ffffff'));
+      var plotBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#f8fafc');
+      var borderCol = isContrast ? '#fde047' : (isDark ? '#475569' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+      var muted = isContrast ? '#fde047' : (isDark ? '#94a3b8' : '#475569');
+      var curveCol = isContrast ? '#00ffff' : '#0ea5e9';
+      var aaCol = isContrast ? '#ffff00' : '#f59e0b';
+      var aaaCol = isContrast ? '#00ff00' : '#10b981';
+
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      // Top section: WCAG 2.2 Contrast Curve across FG lightness 0% -> 100%
+      var padL = 50, padR = 20, padT = 24, plotH = 128;
+      var plotW = Math.max(120, cssW - padL - padR);
+      ctx2.fillStyle = plotBg;
+      ctx2.fillRect(padL, padT, plotW, plotH);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.strokeRect(padL, padT, plotW, plotH);
+
+      var sxL = function (lp) { return padL + (Math.max(0, Math.min(100, lp)) / 100) * plotW; };
+      var syCR = function (r) { return padT + plotH - ((Math.max(1, Math.min(21, r)) - 1) / 20) * plotH; };
+
+      // Threshold lines: 3:1 (AA Large), 4.5:1 (AA Normal), 7:1 (AAA)
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 4]);
+      ctx2.strokeStyle = aaCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.beginPath(); ctx2.moveTo(padL, syCR(3.0)); ctx2.lineTo(padL + plotW, syCR(3.0)); ctx2.stroke();
+      ctx2.beginPath(); ctx2.moveTo(padL, syCR(4.5)); ctx2.lineTo(padL + plotW, syCR(4.5)); ctx2.stroke();
+      ctx2.strokeStyle = aaaCol;
+      ctx2.beginPath(); ctx2.moveTo(padL, syCR(7.0)); ctx2.lineTo(padL + plotW, syCR(7.0)); ctx2.stroke();
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([]);
+
+      // Contrast curve polyline
+      ctx2.strokeStyle = curveCol;
+      ctx2.lineWidth = 2.5;
+      ctx2.beginPath();
+      for (var ci = 0; ci < cur.contrastCurve.length; ci++) {
+        var pt = cur.contrastCurve[ci];
+        var cx = sxL(pt.lightnessPct), cy = syCR(pt.contrastRatio);
+        if (ci === 0) ctx2.moveTo(cx, cy); else ctx2.lineTo(cx, cy);
+      }
+      ctx2.stroke();
+
+      // Current foreground lightness marker
+      ctx2.fillStyle = aaaCol;
+      ctx2.beginPath();
+      ctx2.arc(sxL(cur.fgLightnessPct), syCR(cur.contrastRatio), 6, 0, Math.PI * 2);
+      ctx2.fill();
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = ink;
+        ctx2.font = 'bold 11px sans-serif';
+        ctx2.textAlign = 'left';
+        ctx2.fillText('WCAG 2.2 Contrast Curve (FG Lightness 0% → 100%) · APCA Lc ' + Math.round(cur.apca.lc), padL, 15);
+        ctx2.fillStyle = muted;
+        ctx2.font = '10px sans-serif';
+        ctx2.textAlign = 'right';
+        ctx2.fillText('21:1', padL - 6, padT + 8);
+        ctx2.fillText('7:1', padL - 6, syCR(7.0) + 3);
+        ctx2.fillText('4.5:1', padL - 6, syCR(4.5) + 3);
+        ctx2.fillText('1:1', padL - 6, padT + plotH);
+      }
+
+      // Bottom section: Live 4-Vision CVD Swatch Comparison (Typical, Protanopia, Deuteranopia, Tritanopia)
+      var swTop = padT + plotH + 24;
+      var swGap = 8;
+      var swW = Math.max(52, (plotW - swGap * 3) / 4);
+      var swH = 98;
+      for (var si = 0; si < cur.cvdList.length; si++) {
+        var prof = cur.cvdList[si];
+        var sx = padL + si * (swW + swGap);
+        ctx2.fillStyle = prof.bgHex;
+        ctx2.fillRect(sx, swTop, swW, swH - 34);
+        ctx2.strokeStyle = borderCol;
+        ctx2.lineWidth = 1.2;
+        ctx2.strokeRect(sx, swTop, swW, swH);
+        ctx2.fillStyle = plotBg;
+        ctx2.fillRect(sx + 1, swTop + swH - 34, swW - 2, 33);
+        if (typeof ctx2.fillText === 'function') {
+          ctx2.fillStyle = prof.fgHex;
+          ctx2.font = (isBold ? 'bold ' : '') + Math.max(12, Math.min(24, fontSizePx)) + 'px sans-serif';
+          ctx2.textAlign = 'center';
+          ctx2.fillText('Aa', sx + swW / 2, swTop + (swH - 34) * 0.65);
+
+          ctx2.fillStyle = ink;
+          ctx2.font = 'bold 10px sans-serif';
+          var shortName = prof.id === 'typical' ? 'Typical' : (prof.id === 'protanopia' ? 'Protan' : (prof.id === 'deuteranopia' ? 'Deutan' : 'Tritan'));
+          ctx2.fillText(shortName, sx + swW / 2, swTop + swH - 20);
+          ctx2.fillStyle = prof.passAA ? aaaCol : aaCol;
+          ctx2.font = 'bold 10px monospace';
+          ctx2.fillText(prof.contrastRatio.toFixed(2) + ':1 ' + (prof.passAA ? 'AA' : 'Fail'), sx + swW / 2, swTop + swH - 7);
+        }
+      }
+    }, [cssWidth, fgHex, bgHex, fontSizePx, isBold, themeName]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+    var cardBorder = isContrast ? '#fde047' : (isDark ? '#334155' : '#cbd5e1');
+    var inkText = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var mutedText = isContrast ? '#fde047' : (isDark ? '#94a3b8' : '#475569');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 8,
+        fontSize: 12,
+        fontWeight: 700,
+        cursor: 'pointer',
+        border: (isContrast ? '2px solid ' : '1px solid ') + (active ? (isContrast ? '#00ff00' : '#0d9488') : cardBorder),
+        background: active ? (isContrast ? '#00ff00' : '#0f766e') : (isContrast ? '#000000' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: active ? (isContrast ? '#000000' : '#ffffff') : inkText
+      };
+    };
+
+    return h('section', {
+      ref: wrapRef,
+      'data-a11y-contrast-cvd-lab': 'true',
+      'aria-labelledby': uid + '-heading',
+      style: { padding: 14, borderRadius: 14, background: cardBg, border: (isContrast ? '2px solid ' : '1px solid ') + cardBorder, color: inkText, marginTop: 12, marginBottom: 12 }
+    },
+      h('h4', { id: uid + '-heading', style: { margin: '0 0 6px', fontSize: 15, fontWeight: 800, color: inkText } },
+        'WCAG 2.2 Contrast Curve & Live 4-Vision CVD Swatch Analyzer'),
+      h('p', { id: uid + '-caption', style: { margin: '0 0 10px', fontSize: 12, color: mutedText, lineHeight: 1.5 } },
+        'Exact WCAG 2.2 relative luminance L = 0.2126R + 0.7152G + 0.0722B, APCA perceptual Lc estimate, and Viénot/Machado protanopia/deuteranopia/tritanopia linear-RGB simulation.'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 } },
+        A11Y_CONTRAST_PRESETS.map(function (pr) {
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-a11y-contrast-preset': pr.id,
+            'aria-pressed': presetId === pr.id ? 'true' : 'false',
+            onClick: function () { applyPreset(pr); },
+            style: btnStyle(presetId === pr.id)
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        h('button', {
+          type: 'button',
+          'data-a11y-bold-toggle': 'true',
+          'aria-pressed': isBold ? 'true' : 'false',
+          onClick: function () { setIsBold(!isBold); },
+          style: btnStyle(isBold)
+        }, isBold ? 'Bold Weight: ON' : 'Bold Weight: OFF'),
+        h('button', {
+          type: 'button',
+          'data-a11y-contrast-describe': 'true',
+          onClick: handleDescribe,
+          style: btnStyle(false)
+        }, 'Describe Curve'),
+        h('button', {
+          type: 'button',
+          'data-a11y-contrast-sonify': 'true',
+          onClick: handleSonify,
+          style: btnStyle(sonifying)
+        }, sonifying ? 'Stop Audio' : 'Sonify Curve')
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10, marginBottom: 10 } },
+        h('div', null,
+          h('label', { htmlFor: uid + '-fgl', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            'FG Lightness: ' + cur.fgLightnessPct + '% (' + cur.fgHex + ')'),
+          h('input', {
+            id: uid + '-fgl', type: 'range', min: 0, max: 100, step: 2, value: cur.fgLightnessPct,
+            onChange: function (e) { updateFgLightness(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        ),
+        h('div', null,
+          h('label', { htmlFor: uid + '-fsize', style: { display: 'block', fontSize: 12, fontWeight: 700, color: inkText } },
+            'Text Size: ' + cur.fontSizePx + ' px (' + (cur.isLargeText ? 'Large' : 'Normal') + ')'),
+          h('input', {
+            id: uid + '-fsize', type: 'range', min: 12, max: 36, step: 1, value: fontSizePx,
+            onChange: function (e) { setFontSizePx(Number(e.target.value)); },
+            style: { width: '100%', minHeight: 44 }
+          })
+        )
+      ),
+      h('canvas', {
+        ref: canvasRef,
+        'data-a11y-contrast-cvd-canvas': 'true',
+        role: 'img',
+        'aria-labelledby': uid + '-heading ' + uid + '-caption',
+        style: { display: 'block', maxWidth: '100%', borderRadius: 8, marginBottom: 10 }
+      }),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 8, fontSize: 12 } },
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'WCAG 2.2 Ratio: '), cur.contrastRatio.toFixed(2) + ':1 (' + cur.wcag.verdict + ')'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'APCA Estimate: '), 'Lc ' + cur.apca.lc.toFixed(1)),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Protanopia: '), cur.cvd.protanopia.contrastRatio.toFixed(2) + ':1'),
+        h('div', { style: { padding: 8, borderRadius: 8, border: '1px solid ' + cardBorder } },
+          h('strong', null, 'Deuteranopia: '), cur.cvd.deuteranopia.contrastRatio.toFixed(2) + ':1')
+      ),
+      descText ? h('p', {
+        role: 'status',
+        'data-a11y-contrast-description': 'true',
+        style: { margin: '8px 0 0', fontSize: 12, color: mutedText, lineHeight: 1.45 }
+      }, descText) : null
+    );
+  }
+
+  try {
+    window.__alloA11yAuditorPure = Object.assign(window.__alloA11yAuditorPure || {}, {
+      CVD_MATRICES_VIENOT: CVD_MATRICES_VIENOT,
+      A11Y_CONTRAST_PRESETS: A11Y_CONTRAST_PRESETS,
+      evaluateWcagAndCvdContrast: evaluateWcagAndCvdContrast,
+      A11yContrastCvdCanvas: A11yContrastCvdCanvas
+    });
+  } catch (_e2) {}
+
   var A11Y_POUR_STUDY_CFG = {
     attr: 'data-a11yauditor-3d', rot: { x: 22, y: -16 }, fov: 33, fitSlack: 1.2,
     lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.78); },
@@ -2053,6 +2628,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
     color: 'teal',
     category: 'coding',
     gradeRange: '6-12',
+    themeMode: 'native',
     // Quest hooks were absent entirely, so nothing outside the badge tab verified that a
     // student did anything. These mirror the badge checks that require real work (the
     // fields are maintained by the same update sites the badges read); the cross-check
@@ -4391,7 +4967,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('a11yAuditor'))
                   )
                 )
               ),
-              h('p', { className: 'text-[0.625rem] text-slate-600 m-0' }, t('stem.a11yauditor.large_18pt_or_14pt_bold_this_is_the_ex', 'Large = 18pt+ (or 14pt+ bold). This is the exact math axe / WAVE / Lighthouse use.'))
+              h('p', { className: 'text-[0.625rem] text-slate-600 m-0' }, t('stem.a11yauditor.large_18pt_or_14pt_bold_this_is_the_ex', 'Large = 18pt+ (or 14pt+ bold). This is the exact math axe / WAVE / Lighthouse use.')),
+              h(A11yContrastCvdCanvas, {
+                React: React,
+                isDark: isDark,
+                isContrast: isContrast,
+                theme: isContrast ? 'contrast' : (isDark ? 'dark' : 'light'),
+                reduceMotion: reduceMotion,
+                announceToSR: announceToSR,
+                initialFg: ccFg,
+                initialBg: ccBg
+              })
             );
           })(),
 

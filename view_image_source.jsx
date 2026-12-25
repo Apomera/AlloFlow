@@ -491,7 +491,7 @@ function ImageView(props) {
   return (
                   <div data-image-view="true" className="space-y-3">
                     {isTeacherMode && <input type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" ref={singleImageFileRef} className="hidden" aria-label={t('common.upload_replacement_image') || 'Upload replacement image'} onChange={uploadImage} />}
-                    {isTeacherMode && <div data-image-udl-goal className="bg-purple-50 p-3 rounded-lg border border-purple-100 mb-3">
+                    {isTeacherMode && <div data-image-udl-goal className="no-print print:hidden bg-purple-50 p-3 rounded-lg border border-purple-100 mb-3">
                         <p className="text-sm text-purple-800"><strong>{imageText('visuals.udl_goal_label', 'UDL Goal:')}</strong> {imageText('visuals.udl_goal_body', 'Providing options for perception. Images and diagrams clarify abstract concepts and vocabulary for visual learners.')}<span className="block mt-1 font-semibold">{imageText('visuals.language_target', 'Language Target:')} {leveledTextLanguage} {fillInTheBlank ? imageText('visuals.worksheet_mode', '(Worksheet Mode)') : ""}</span></p>
                     </div>}
                     <div className="flex flex-col items-center">

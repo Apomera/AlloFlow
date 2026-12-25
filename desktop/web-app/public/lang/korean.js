@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "끝부분 -{rime}에 집중하세요 — 같은 가족 단어들은 같은 끝소리를 가집니다.",
     "take_home_player_word_families_di_sound_cue": "고르기 전에 각 단어의 끝소리를 들어 보세요.",
     "take_home_player_word_scramble_slow": "천천히 듣기",
-    "take_home_player_word_scramble_di_retry": "초록색 상자는 올바른 위치에 있습니다. 단어를 천천히 말하며 남은 글자를 배치하세요."
+    "take_home_player_word_scramble_di_retry": "초록색 상자는 올바른 위치에 있습니다. 단어를 천천히 말하며 남은 글자를 배치하세요.",
+    "live_pace_region_aria": "실시간 세션 문항 진행 속도 제어",
+    "live_pace_on": "선생님 속도: 켜짐",
+    "live_pace_start": "학급 속도 맞추기",
+    "live_pace_hint": "연결된 모든 학생이 단어 발음의 같은 문항을 보도록 맞춥니다.",
+    "live_pace_prev_aria": "이전 문항",
+    "live_pace_select_aria": "학급을 지정된 단어 문항으로 이동",
+    "live_pace_next_aria": "다음 문항",
+    "live_pace_answered": "명 응답",
+    "live_pace_synced": "학급과 동기화됨",
+    "live_pace_release": "자유 속도로 전환",
+    "live_pace_released": "학급을 스스로 푸는 자유 속도로 전환했어요.",
+    "live_pace_announced": "학급이 {total}개 중 {n}번 문항으로 이동했어요",
+    "live_pace_reveal": "함께 공개",
+    "live_pace_revealed": "학급에 공개됨",
+    "live_pace_revealed_short": "공개됨",
+    "live_pace_revealed_announced": "학급에 정답을 공개했어요: {word}",
+    "live_pace_hidden_announced": "학생 화면에서 정답을 숨겼어요.",
+    "present_pace_on": "학급 속도 제어: 켜짐",
+    "present_pace_start": "보드에 맞춰 학급 진행",
+    "student_paced_waiting": "잘했어요! 선생님이 다음 문항을 보여 줄 때까지 기다려 주세요…",
+    "student_paced_following": "선생님 따라가기 · {total}개 중 {n}번",
+    "student_paced_following_short": "선생님 따라가기",
+    "student_paced_moved": "선생님이 {activity}의 {total}개 중 {n}번 문항으로 이동했어요",
+    "student_paced_moved_short": "선생님이 다음 문항으로 이동했어요",
+    "student_paced_check_together": "함께 확인",
+    "student_paced_check_together_aria": "선생님과 함께 정답 확인하기",
+    "student_paced_revealed_sr": "선생님이 정답을 공개했어요: {word}",
+    "student_paced_revealed_sr_short": "함께 확인하도록 선생님이 정답을 공개했어요."
   },
   "common": {
     "audio_device_voice_no_file": "기기 음성은 소리 내어 읽을 수 있지만 파일로 저장할 수는 없습니다. 오디오를 다운로드하려면 내레이터 설정에서 클라우드 음성이나 로컬 음성을 선택하세요.",
@@ -11264,7 +11292,9 @@
       "move_right": "오른쪽으로 이동"
     },
     "home": "홈",
-    "more": "더 보기"
+    "more": "더 보기",
+    "focus_mode": "집중 모드",
+    "focus": "집중"
   },
   "meta": {
     "engagement_ideas": "참여 아이디어",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "최근 결과를 지웠습니다. 감사 캐시, 일괄 및 페이지 진행 상태, 내보낸 파일은 별도로 유지됩니다.",
     "remediation_recent_clear_failed": "일부 최근 결과를 삭제하지 못했습니다. 저장소 접근 권한을 확인하고 다시 시도하세요.",
     "remediation_recent_deleted": "이 결과를 최근 작업에서 삭제했습니다.",
-    "remediation_no_recovery_download": "「이 탭만 사용」이 켜져 있습니다. 복구 파일이 다운로드되지 않았습니다. 다시 시도하려면 탭을 열어 두세요."
+    "remediation_no_recovery_download": "「이 탭만 사용」이 켜져 있습니다. 복구 파일이 다운로드되지 않았습니다. 다시 시도하려면 탭을 열어 두세요.",
+    "pop_up_blocked_downloaded": "팝업이 차단되었습니다 — 열어 인쇄할 수 있도록 batch-remediation-dashboard.html을(를) 다운로드했습니다."
   },
   "large_file": {
     "modal_title": "가져오기 Large 오디오 파일",
@@ -12920,7 +12951,23 @@
     "voice_fast_model_preparing": "빠른 기기 내 음성을 준비하고 있습니다. 잠시만 기다려 주세요.",
     "voice_fast_model_saved": "빠른 기기 내 음성이 이 기기에 저장되었습니다. 읽기가 시작되면 실행됩니다.",
     "voice_fast_model_missing": "빠른 기기 내 음성(개당 ~2.3–6.5 MB)은 로컬에서 실행되어 다른 언어를 위한 Gemini 사용량을 절약해 줍니다.",
-    "voice_fast_model_get": "빠른 음성 준비하기"
+    "voice_fast_model_get": "빠른 음성 준비하기",
+    "quick_jump": "빠른 이동",
+    "audio_cache_cleared": "임시 오디오 재생 캐시를 비웠어요. 저장된 수업 클립과 다운로드한 음성은 그대로 유지됩니다.",
+    "audio_cache_already_clear": "현재 사용 중인 임시 오디오 재생 캐시가 없어요.",
+    "audio_cache_ready": "준비됨",
+    "audio_cache_saved": "기기에 저장됨",
+    "audio_cache_not_downloaded": "다운로드되지 않음",
+    "audio_cache_title": "오프라인 음성 및 저장된 오디오",
+    "audio_cache_lesson_clips": "저장된 수업 클립",
+    "audio_cache_none": "아직 없음",
+    "audio_cache_fast_voice": "빠른 음성",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper 음성",
+    "audio_cache_saved_short": "저장됨",
+    "audio_cache_whisper": "Whisper 입력",
+    "audio_cache_storage": "브라우저 저장소",
+    "audio_cache_clear_buffer": "임시 재생 캐시 비우기"
   },
   "translate": {
     "target_label": "번역 언어",
@@ -19065,7 +19112,12 @@
     "zoom_in": "확대",
     "zoom_out": "축소",
     "blank_empty_hint": "위쪽에 주제 제목을 입력한 다음 섹션 추가를 선택해 조직자를 구성하세요.",
-    "placeholder_main_title": "주제 또는 조직자 제목..."
+    "placeholder_main_title": "주제 또는 조직자 제목...",
+    "add_step": "단계 추가",
+    "flow_empty_hint": "첫 번째 단계를 추가해서 순서도를 만들어 보세요.",
+    "remove_step": "단계 삭제",
+    "remove_detail": "세부 내용 삭제",
+    "add_detail": "세부 내용 추가"
   },
   "visuals": {
     "title": "시각 지원",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "이 이미지에서 텍스트/레이블 제거",
       "refine_placeholder": "예: 더 귀엽게 만들기",
       "remove_image_aria": "이미지 제거 대상:",
-      "upload_image_title": "기기에서 이미지 업로드"
+      "upload_image_title": "기기에서 이미지 업로드",
+      "read_error": "이미지 파일을 읽을 수 없어요."
     },
     "progression_label_default": "순차적 순서",
     "order_by": "정렬 기준:",
@@ -27781,7 +27834,8 @@
     "resource_default": "학습 자료",
     "assign_student_group_aria": "모둠 배정 대상:",
     "student_offline": "연결 끊김:",
-    "student_online": "연결됨:"
+    "student_online": "연결됨:",
+    "group_fallback": "모둠"
   },
   "roster": {
     "title": "학급 Roster 키",
@@ -31317,7 +31371,8 @@
     "offline_note_placeholder": "핵심 배움을 적고 [¶1]의 세부 내용을 인용해 보세요...",
     "source_passage_aria": "수업 원문 지문",
     "teachback_panel_aria": "내 말로 다시 설명하기 숙달 점검",
-    "teachback_placeholder": "내 말로 설명하면 이것이 작동하는 이유는..."
+    "teachback_placeholder": "내 말로 설명하면 이것이 작동하는 이유는...",
+    "teachback_input_label": "핵심 생각을 내 말로 설명해 보세요"
   },
   "hints": {
     "title": "도움말 힌트 & Ideas",
@@ -32378,6 +32433,9 @@
       "hint": "듣기: 도구 안의 글자를 클릭하거나 탭하면 소리로 들을 수 있습니다. Alt+R을 누르면 선택 영역이나 초점이 맞춰진 항목을 읽습니다. 멈추려면 Alt+R을 다시 누르거나 Esc를 누르세요.",
       "no_voice": "이 기기에는 이 언어를 지원하는 음성이 없습니다",
       "sr_note": "화면 낭독기를 사용 중이신가요? 듣기 기능을 꺼두세요."
+    },
+    "timeline": {
+      "blurb": "읽기 자료를 붙여넣으세요. 역사 유인물, 전기, 과학적 발견의 이야기 등에서 AI가 날짜가 있는 사건을 찾아, 스크롤하며 차례로 따라갈 수 있는 대화형 타임라인으로 펼쳐 줍니다. 빽빽한 글을 또렷한 순서로 바꾸는 데 좋습니다."
     }
   },
   "glossary_health": {
@@ -45430,7 +45488,7 @@
     "warnings_delivery_and_updates_1tlwvof": "경고, 전달 및 업데이트",
     "weight_in_final_evaluation_1uba7pk": "최종 평가 가중치: ",
     "weight_in_final_evaluation_c37rky": "최종 평가 가중치",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "올해 자랑스러웠던 점… 평정과 함께 남기고 싶은 맥락…",
     "what_the_documentation_shows_5puljg": "기록이 보여 주는 내용",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "잘된 점은 무엇이며, 어떤 근거가 이를 뒷받침하고, 무엇을 바꾸고 싶으신가요?",
@@ -46931,7 +46989,27 @@
     "clear_student_signal": "{name} 학생이 보낸 신호 지우기",
     "session_count": "세션 참여 학생 수: {count}명",
     "synced_seconds": "마지막 동기화: {count}초 전",
-    "synced_minutes": "마지막 동기화: {count}분 전"
+    "synced_minutes": "마지막 동기화: {count}분 전",
+    "code_copied": "세션 코드 복사됨:",
+    "copy_code_aria": "세션 코드 복사",
+    "copy_code_title": "실시간 대시보드를 닫지 않고 세션 코드 복사",
+    "connection_qr": "연결 및 QR",
+    "resume_screens_title": "학생 화면 재개",
+    "eyes_up_title": "\"앞을 봐 주세요\" 안내로 학생 화면 일시 중지",
+    "unlock_room_title": "새 학생 참여 허용",
+    "lock_room_title": "새 학생이 참여하지 못하도록 방 잠그기",
+    "room_locked": "잠김",
+    "lock_room": "방 잠그기",
+    "hand_chime_on_title": "학생이 손을 들면 부드러운 알림음이 울립니다",
+    "hand_chime_off_title": "학생이 손을 들 때 부드러운 알림음 켜기",
+    "hand_chime": "손 들기 알림음",
+    "forget_student_title": "연결이 끊긴 학생을 명단에서 지우기",
+    "remove_student_title": "이 실시간 세션에서 학생 제외",
+    "forget_student": "지우기",
+    "remove_student": "제외",
+    "ws_paced_active": "단어 발음 선생님 속도",
+    "item_label": "문항",
+    "open_word_sounds": "단어 발음 열기"
   },
   "live_lesson": {
     "activity_pulse": "활동 현황",
@@ -47084,7 +47162,16 @@
       "send_needs_time": "시간이 필요한 학생에게 보내기({count})",
       "groups_active_summary": "{count}개 모둠 활동 중",
       "saved_presets_count": "저장된 프리셋 {count}개"
-    }
+    },
+    "debrief_saved_html": "개인정보를 보호하는 수업 요약 HTML을 저장했어요.",
+    "debrief_save_failed": "수업 요약 HTML을 저장하지 못했어요.",
+    "debrief_copied": "개인정보를 보호하는 수업 요약 내용을 복사했어요.",
+    "debrief_copy_failed": "수업 요약 내용을 복사하지 못했어요.",
+    "spoken_walkthrough": "음성 안내 미리보기(비공개)",
+    "save_debrief_html_aria": "개인정보를 보호하는 수업 요약 HTML 저장",
+    "save_debrief_html": "📄 요약 HTML 저장",
+    "copy_debrief_aria": "개인정보를 보호하는 수업 요약 내용 복사",
+    "copy_debrief": "📋 요약 복사"
   },
   "live_signals": {
     "button": "✋ 신호 보내기",
@@ -47227,7 +47314,9 @@
     "results": "결과",
     "run": "플랫폼 점검 실행",
     "storage_probe": "기기 저장소 테스트",
-    "storage_probe_hint": "기기 저장소 테스트는 이 브라우저가 데이터를 저장할 수 있는지만 확인해요. 저장된 자료 팩을 보거나 복원하거나 삭제하려면 위의 로컬 저장소 및 다운로드를 사용하세요."
+    "storage_probe_hint": "기기 저장소 테스트는 이 브라우저가 데이터를 저장할 수 있는지만 확인해요. 저장된 자료 팩을 보거나 복원하거나 삭제하려면 위의 로컬 저장소 및 다운로드를 사용하세요.",
+    "copied": "복사됨",
+    "copy_failed": "복사 실패"
   },
   "ptour": {
     "altformats_text": "같은 접근성 콘텐츠를 점자용 텍스트, 전자책 리더용 ePub, 일반 텍스트, Markdown으로 제공해요.\n**중요한 이유:** 접근성은 하나의 형식만으로 끝나지 않아요 — 저시력 학생은 글줄이 자동 조정되는 ePub을 원할 수 있고, 교육구 점자 제작 담당자는 출발점으로 점자용 파일이 필요해요. 투어는 여기까지예요 — 어디서든 ? 버튼을 누르면 버튼별 도움말을 볼 수 있어요.",
@@ -48660,7 +48749,11 @@
     "admin_autofill": "관리자 토큰(스크립트를 복사하면 자동으로 입력됩니다. 기존 토큰을 붙여 넣어도 됩니다.)",
     "update_setup_notice": "v{version}으로 업데이트하면 관리자 설정이 간편해지고 보안 및 개인정보 보호 문제가 해결됩니다. 기존 토큰, Drive 파일 및 수업 데이터는 유지됩니다. 동일한 배포 URL을 사용하세요.",
     "live_retry": "실시간 메일함을 불러오지 못했습니다. 자동으로 다시 시도하는 중입니다.",
-    "pack_shared": "선생님이 {count}개의 자료를 공유했어요 — 내 학습 팩에서 살펴보세요."
+    "pack_shared": "선생님이 {count}개의 자료를 공유했어요 — 내 학습 팩에서 살펴보세요.",
+    "forget_student_title": "명단에서 지우기",
+    "remove_student_title": "실시간 세션에서 제외",
+    "forget_student": "지우기",
+    "remove_student": "제외"
   },
   "standards_finder": {
     "ambiguous_framework": "정확히 일치하는 항목이 여러 개예요. 원하는 기준 체계를 선택하세요.",

@@ -516,13 +516,18 @@
     var list = Array.isArray(pairs) ? pairs : [];
     var title = cleanStr(o.title || 'Fraction Comparison Strip Worksheet', 120);
     var learners = parseLearnerCodes(o.learners).join(', ');
+    var mr = (root && root.AlloPacketMathRender) || (typeof require === 'function' ? (function () { try { return require('./packets_math_render.js'); } catch (_) { return null; } })() : null);
+    var fmtMath = function (txt) {
+      return (mr && typeof mr.renderMathHtml === 'function') ? mr.renderMathHtml(txt) : escHtml(txt);
+    };
+    var extraCss = (mr && typeof mr.MATH_RENDER_CSS === 'string') ? mr.MATH_RENDER_CSS : '';
     var blocks = list.map(function (p, idx) {
       return '<div class="item"><p class="stem"><strong>' + (idx + 1) + '.</strong> Shade both equal-whole bars, then circle <strong>&lt; &nbsp; = &nbsp; &gt;</strong>: &nbsp; ' +
-        '<strong>' + escHtml(p.labelA) + '</strong> &nbsp; &#9711; &nbsp; <strong>' + escHtml(p.labelB) + '</strong></p>' +
+        '<strong>' + fmtMath(p.labelA) + '</strong> &nbsp; &#9711; &nbsp; <strong>' + fmtMath(p.labelB) + '</strong></p>' +
         buildPrintableStripSvg(p) + '</div>';
     }).join('\n');
     var keyRows = list.map(function (p, idx) {
-      return '<tr><td class="num">' + (idx + 1) + '</td><td><strong>' + escHtml(p.labelA + ' ' + p.rel + ' ' + p.labelB) + '</strong></td><td>' + escHtml(p.strategyTag) + '</td><td>' + escHtml(p.proof) + '</td></tr>';
+      return '<tr><td class="num">' + (idx + 1) + '</td><td><strong>' + fmtMath(p.labelA + ' ' + p.rel + ' ' + p.labelB) + '</strong></td><td>' + escHtml(p.strategyTag) + '</td><td>' + escHtml(p.proof) + '</td></tr>';
     }).join('\n');
 
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
@@ -533,6 +538,7 @@
       'h1{font-size:1.3rem;margin:0 0 4px}h2{font-size:1.05rem;margin:16px 0 6px}.meta{font-size:.88rem;color:#333;margin:0 0 12px}' +
       '.item{border:1px solid #333;border-radius:8px;padding:10px 12px;margin-bottom:10px;break-inside:avoid}.stem{margin:0 0 6px}' +
       '.cut{border-top:2px dashed #666;margin:18px 0 10px;padding-top:10px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:7px 9px;text-align:left}th{background:#eef3f1}.num{width:2.2rem;text-align:center;font-weight:700}' +
+      extraCss +
       '@media print{body{margin:10px}.cut{page-break-before:always;border-top:none}}</style>\n' +
       '</head>\n<body>\n' +
       '<h1>' + escHtml(title) + '</h1>\n' +
@@ -887,6 +893,12 @@
         relBox.textContent = '?';
         relBox.classList.remove('fr-rel-revealed');
       }
+      var activeLang = langSelect ? String(langSelect.value || 'en') : 'en';
+      var mrLive = (win && win.AlloPacketMathRender) || (root && root.AlloPacketMathRender) || null;
+      if ($('fr-pair-display') && mrLive && typeof mrLive.toSpokenMath === 'function') {
+        var pairExpr = pair.labelA + (rev || ph === 'fix' ? (' ' + pair.rel + ' ') : ' compared to ') + pair.labelB;
+        $('fr-pair-display').setAttribute('aria-label', mrLive.toSpokenMath(pairExpr, activeLang, bi));
+      }
 
       $('fr-cue-box').hidden = independent;
       $('fr-cue-box').textContent = independent ? '' : (rev || ph === 'fix') ? ('Proof: ' + pair.proof) : ('Strategy cue (' + strategy + '): ' + pair.strategyCue);
@@ -950,7 +962,11 @@
         $('fr-step-label').textContent = 'Correction · Fix a fraction misconception right away';
         $('fr-prompt').textContent = 'Trace both shaded equal-whole bars together from left to right.';
         $('fr-fix-reason').textContent = pair.proof;
-        $('fr-fix-statement').textContent = pair.labelA + ' ' + pair.rel + ' ' + pair.labelB;
+        if (CORE && typeof CORE.mountStudioMath === 'function') {
+          CORE.mountStudioMath(doc, $('fr-fix-statement'), pair.labelA + ' ' + pair.rel + ' ' + pair.labelB, { lang: activeLang, stationBilingual: bi, plainFractions: true });
+        } else {
+          $('fr-fix-statement').textContent = pair.labelA + ' ' + pair.rel + ' ' + pair.labelB;
+        }
         $('fr-next-phase').hidden = true; $('fr-reveal').hidden = true;
         $('fr-got-it').hidden = true; $('fr-not-yet').hidden = true;
         $('fr-save-group-turn').hidden = true;
@@ -994,6 +1010,9 @@
       }
       if ($('fr-done-lesson-block')) {
         $('fr-done-lesson-block').setAttribute('href', buildLessonBlockHandoffHref(lastSummary && lastSummary.learners));
+      }
+      if ($('fr-done-secondary')) {
+        $('fr-done-secondary').setAttribute('href', buildSecondaryMathHandoffHref(lastSummary && lastSummary.learners));
       }
       if ($('fr-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
         win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('fr-group-breakdown'), lastSummary, {
@@ -1042,6 +1061,43 @@
     }
     $('fr-print-sheet').addEventListener('click', function () { downloadSheet(null, $('fr-setup-status')); });
     $('fr-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('fr-done-status')); });
+    function downloadDocx(list, statusEl) {
+      var pairs = list && list.length ? list : parseFractionLines($('fr-pairs').value);
+      if (!pairs.length) { if (statusEl) statusEl.textContent = 'Enter at least one fraction pair first.'; return; }
+      var langCode = langSelect ? String(langSelect.value || '') : '';
+      var first = pairs[0];
+      CORE.downloadStudioVisualDocx({
+        doc: doc,
+        win: win,
+        studioKey: 'fr',
+        studioLabel: 'Fraction Comparison & Equivalence',
+        title: activeTitle + ' — Strip Worksheet',
+        learners: parseLearnerCodes($('fr-learner') ? $('fr-learner').value : ''),
+        homeLang: langCode,
+        stationBilingual: bi,
+        workspaceType: 'bar_model',
+        directions: 'Shade both equal-whole fraction strips, compare with <, =, or >, and write a brief reason.',
+        strategyCue: first.strategyTag + ': ' + first.strategyCue,
+        workedExamples: [{
+          label: 'Worked Comparison Model',
+          prompt: first.labelA + ' ' + first.rel + ' ' + first.labelB,
+          steps: [first.proof],
+          svg: buildPrintableStripSvg(first)
+        }],
+        items: pairs.map(function (p) {
+          return {
+            prompt: 'Compare ' + p.labelA + ' and ' + p.labelB + ' (<, =, or >)',
+            expression: p.labelA + ' ? ' + p.labelB,
+            answer: p.labelA + ' ' + p.rel + ' ' + p.labelB,
+            note: p.proof,
+            svg: buildPrintableStripSvg(p)
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('fr-docx')) $('fr-docx').addEventListener('click', function () { downloadDocx(null, $('fr-setup-status')); });
+    if ($('fr-done-docx')) $('fr-done-docx').addEventListener('click', function () { downloadDocx(lastSummary && lastSummary.taughtEntries, $('fr-done-status')); });
     function downloadVisualPractice(list, statusEl) {
       var pairs = list && list.length ? list : parseFractionLines($('fr-pairs').value);
       if (!pairs.length) { if (statusEl) statusEl.textContent = 'Enter at least one fraction pair first.'; return; }
@@ -1083,6 +1139,53 @@
       var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
         ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
       downloadVisualPractice(missed || (lastSummary && lastSummary.taughtEntries), $('fr-done-status'));
+    });
+    function downloadExitCheck(list, statusEl) {
+      var pairs = list && list.length ? list : parseFractionLines($('fr-pairs').value);
+      if (!pairs.length) { if (statusEl) statusEl.textContent = 'Enter at least one fraction pair first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioQuickCheck !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline Exit Check builder is unavailable on this page.';
+        return;
+      }
+      var langCode = langSelect ? String(langSelect.value || '') : '';
+      return CORE.downloadStudioQuickCheck({
+        doc: doc,
+        win: win,
+        prefix: 'fr',
+        studioTitle: 'Fraction Comparison & Equivalence',
+        title: activeTitle + ' — Exit Check',
+        learners: parseLearnerCodes($('fr-learner') ? $('fr-learner').value : ''),
+        homeLang: langCode,
+        stationBilingual: bi,
+        items: pairs.map(function (p, i) {
+          return {
+            id: 'fr-chk-' + String(i + 1).padStart(2, '0'),
+            prompt: 'Compare ' + p.labelA + ' and ' + p.labelB + ' (<, =, or >):',
+            word: p.labelA + ' vs ' + p.labelB,
+            target: p.rel,
+            choices: ['<', '=', '>'],
+            answerKind: 'symbol',
+            svgPrompt: buildPrintableStripSvg(p),
+            tag: p.strategyTag
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('fr-exit-check')) $('fr-exit-check').addEventListener('click', function () { downloadExitCheck(null, $('fr-setup-status')); });
+    if ($('fr-done-exit-check')) $('fr-done-exit-check').addEventListener('click', function () {
+      var ordered = [];
+      var seen = Object.create(null);
+      var addPair = function (p) {
+        if (!p) return;
+        var k = p.key || (p.labelA + '|' + p.labelB);
+        if (seen[k]) return;
+        seen[k] = true;
+        ordered.push(p);
+      };
+      if (lastSummary && Array.isArray(lastSummary.needFirmUp)) lastSummary.needFirmUp.forEach(function (o) { addPair(o && o.entry); });
+      if (lastSummary && Array.isArray(lastSummary.taughtEntries)) lastSummary.taughtEntries.forEach(addPair);
+      downloadExitCheck(ordered.length ? ordered : null, $('fr-done-status'));
     });
     if ($('fr-done-family-note')) {
       $('fr-done-family-note').addEventListener('click', function () {
@@ -1372,6 +1475,8 @@
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref("fractions_mastery_20", learners); }
 
+  function buildSecondaryMathHandoffHref(learners) { return CORE.buildSecondaryMathHandoffHref('rational', 'ms_rat_u4', learners); }
+
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     PRESETS: PRESETS,
@@ -1386,6 +1491,7 @@
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
     buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
+    buildSecondaryMathHandoffHref: buildSecondaryMathHandoffHref,
     normalizeFirmUpStore: normalizeFirmUpStore,
     mergeFirmUpStores: mergeFirmUpStores,
     exportFirmUpStoreJson: exportFirmUpStoreJson,

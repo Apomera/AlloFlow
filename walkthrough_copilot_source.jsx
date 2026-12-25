@@ -592,6 +592,7 @@ function _ensureWcopA11yCss() {
     '@media (prefers-reduced-motion: reduce) {',
     '  [data-walkthrough-copilot="true"], [data-walkthrough-copilot="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
     '}',
+    '@media print { [data-walkthrough-copilot-backdrop="true"], [data-walkthrough-copilot="true"] { display: none !important; } }',
     '@media screen {',
     `${RT} ${SC}, ${RT} ${SC} :where(div, section, article, aside, header, footer, details, li):is(.sticky, [class*="bg-"], [style*="background"]):not([class*="bg-teal-7"]):not([class*="bg-emerald-7"]) { background: var(--allo-rt-surface, #faf5eb) !important; background-color: var(--allo-rt-surface, #faf5eb) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }`,
     `${RT} ${SC} :where(h1, h2, h3, h4, p, span, label, summary, strong, li, pre, small, div):not(.text-white):not(.bg-teal-700 *):not(.bg-emerald-700 *) { color: var(--allo-rt-fg, #1f2937) !important; }`,
@@ -1695,7 +1696,8 @@ function WalkthroughCopilotPanel(props) { if (typeof props?.t === "function") _a
   if (!hasModalShell) return panelContent;
 
   return React.createElement('div', {
-    className: 'fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 p-4',
+    'data-walkthrough-copilot-backdrop': 'true',
+    className: 'fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/60 p-4 no-print print:hidden',
     role: 'presentation',
     onMouseDown: (e) => { if (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-allo-reading-settings]')) return; backdropDownRef.current = e.target === e.currentTarget; },
     onClick: (e) => {

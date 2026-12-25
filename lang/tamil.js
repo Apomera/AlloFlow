@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "இறுதிப் பகுதி -{rime} மேல் கவனம் செலுத்தவும் — ஒரே குடும்பச் சொற்கள் இதே இறுதி ஒலியைப் பகிர்ந்துகொள்ளும்.",
     "take_home_player_word_families_di_sound_cue": "தேர்ந்தெடுப்பதற்கு முன் ஒவ்வொரு சொல்லின் இறுதி ஒலியையும் கேட்கவும்.",
     "take_home_player_word_scramble_slow": "மெதுவாகக் கேட்கவும்",
-    "take_home_player_word_scramble_di_retry": "பச்சைப் பெட்டிகள் சரியான இடத்தில் உள்ளன. மீதமுள்ள எழுத்துகளை வைக்கச் சொல்லை மெதுவாகச் சொல்லவும்."
+    "take_home_player_word_scramble_di_retry": "பச்சைப் பெட்டிகள் சரியான இடத்தில் உள்ளன. மீதமுள்ள எழுத்துகளை வைக்கச் சொல்லை மெதுவாகச் சொல்லவும்.",
+    "live_pace_region_aria": "நேரலை அமர்வு உருப்படி வேகக் கட்டுப்பாடு",
+    "live_pace_on": "ஆசிரியர் வேகம்: ஆன்",
+    "live_pace_start": "வகுப்பை ஒன்றாக வழிநடத்து",
+    "live_pace_hint": "இணைக்கப்பட்ட அனைத்து மாணவர்களையும் ஒரே சொல் ஒலி உருப்படியில் வைத்திருங்கள்.",
+    "live_pace_prev_aria": "முந்தைய உருப்படி",
+    "live_pace_select_aria": "வகுப்பைச் சொல் உருப்படிக்குக் கொண்டு செல்",
+    "live_pace_next_aria": "அடுத்த உருப்படி",
+    "live_pace_answered": "பதிலளிக்கப்பட்டது",
+    "live_pace_synced": "வகுப்புடன் ஒத்திசைக்கப்பட்டது",
+    "live_pace_release": "சுய வேகத்திற்கு விடு",
+    "live_pace_released": "வகுப்பு சுய வேகப் பயிற்சிக்கு விடப்பட்டது.",
+    "live_pace_announced": "வகுப்பு {total}-இல் உருப்படி {n}-க்கு மாற்றப்பட்டது",
+    "live_pace_reveal": "ஒன்றாகக் காட்டு",
+    "live_pace_revealed": "வகுப்பிற்குக் காட்டப்பட்டது",
+    "live_pace_revealed_short": "காட்டப்பட்டது",
+    "live_pace_revealed_announced": "வகுப்பிற்குக் காட்டப்பட்ட பதில்: {word}",
+    "live_pace_hidden_announced": "மாணவர் திரைகளில் பதில் மறைக்கப்பட்டது.",
+    "present_pace_on": "வகுப்பு வேகம்: ஆன்",
+    "present_pace_start": "பலகையுடன் வகுப்பை வழிநடத்து",
+    "student_paced_waiting": "சிறப்பு! அடுத்த உருப்படியை உங்கள் ஆசிரியர் காட்டும் வரை காத்திருக்கவும்…",
+    "student_paced_following": "உங்கள் ஆசிரியரைப் பின்தொடர்கிறீர்கள் · உருப்படி {n} / {total}",
+    "student_paced_following_short": "ஆசிரியரைப் பின்தொடர்கிறீர்கள்",
+    "student_paced_moved": "ஆசிரியர் {activity}-இல் {total}-இல் உருப்படி {n}-க்குச் சென்றார்",
+    "student_paced_moved_short": "ஆசிரியர் அடுத்த உருப்படிக்குச் சென்றார்",
+    "student_paced_check_together": "ஒன்றாகச் சரிபார்",
+    "student_paced_check_together_aria": "உங்கள் ஆசிரியருடன் பதிலை ஒன்றாகச் சரிபார்க்கவும்",
+    "student_paced_revealed_sr": "ஆசிரியர் பதிலைக் காட்டினார்: {word}",
+    "student_paced_revealed_sr_short": "ஒன்றாகச் சரிபார்க்க ஆசிரியர் பதிலைக் காட்டினார்."
   },
   "common": {
     "audio_device_voice_no_file": "சாதனக் குரல் உரக்கப் படிக்கும், ஆனால் அதைக் கோப்பாகச் சேமிக்க முடியாது. ஆடியோவைப் பதிவிறக்க, விவரிப்பாளர் அமைப்புகளில் கிளவுட் குரல் அல்லது உள்ளூர் குரலைத் தேர்ந்தெடுங்கள்.",
@@ -11264,7 +11292,9 @@
     "simplified_reader_load_failed": "நிலையமைத்த உரை வாசிப்பான் ஏற்றப்படவில்லை.",
     "video_transcript": "காணொளி உரைவடிவம்",
     "home": "முகப்பு",
-    "more": "மேலும்"
+    "more": "மேலும்",
+    "focus_mode": "கவனப் பயன்முறை",
+    "focus": "கவனம்"
   },
   "meta": {
     "engagement_ideas": "ஈடுபாட்டுக் கருத்துக்கள்",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "சமீபத்திய முடிவுகள் அழிக்கப்பட்டன. தணிக்கைத் தற்காலிக சேமிப்புகள், தொகுதி மற்றும் பக்க முன்னேற்றம், ஏற்றுமதி செய்யப்பட்ட கோப்புகள் தனித்தனியானவை.",
     "remediation_recent_clear_failed": "சில சமீபத்திய முடிவுகளை அகற்ற முடியவில்லை. சேமிப்பக அணுகலைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
     "remediation_recent_deleted": "இந்த முடிவு சமீபத்திய பணியிலிருந்து அகற்றப்பட்டது.",
-    "remediation_no_recovery_download": "\"இந்தத் தாவல் மட்டும்\" இயக்கத்தில் உள்ளது. மீட்புக் கோப்பு எதுவும் பதிவிறக்கப்படவில்லை. மீண்டும் முயற்சிக்கத் தாவலைத் திறந்து வைத்திருக்கவும்."
+    "remediation_no_recovery_download": "\"இந்தத் தாவல் மட்டும்\" இயக்கத்தில் உள்ளது. மீட்புக் கோப்பு எதுவும் பதிவிறக்கப்படவில்லை. மீண்டும் முயற்சிக்கத் தாவலைத் திறந்து வைத்திருக்கவும்.",
+    "pop_up_blocked_downloaded": "பாப்-அப் தடுக்கப்பட்டது — திறந்து அச்சிட batch-remediation-dashboard.html பதிவிறக்கப்பட்டது."
   },
   "large_file": {
     "modal_title": "இறக்குமதி Large ஒலி கோப்பு",
@@ -12920,7 +12951,23 @@
     "voice_diagnostics_copy_failed": "கண்டறிதல் தகவலை நகலெடுக்க முடியவில்லை.",
     "voice_diagnostics_copy": "கண்டறிதலை நகலெடு",
     "personal_ai_available": "தனிப்பட்ட AI கிடைக்கிறது",
-    "ai_tools_off": "AI கருவிகள் முடக்கப்பட்டுள்ளன"
+    "ai_tools_off": "AI கருவிகள் முடக்கப்பட்டுள்ளன",
+    "quick_jump": "விரைவுத் தாவல்",
+    "audio_cache_cleared": "தற்காலிக ஒலி இயக்கத் தேக்ககம் அழிக்கப்பட்டது. சேமிக்கப்பட்ட பாடத் துண்டுகளும் பதிவிறக்கிய குரல்களும் பாதுகாக்கப்பட்டன.",
+    "audio_cache_already_clear": "தற்போது எந்தத் தற்காலிக ஒலித் தேக்ககமும் செயலில் இல்லை.",
+    "audio_cache_ready": "தயார்",
+    "audio_cache_saved": "சாதனத்தில் சேமிக்கப்பட்டது",
+    "audio_cache_not_downloaded": "பதிவிறக்கப்படவில்லை",
+    "audio_cache_title": "ஆஃப்லைன் குரல்கள் & சேமிக்கப்பட்ட ஒலி",
+    "audio_cache_lesson_clips": "சேமிக்கப்பட்ட பாடத் துண்டுகள்",
+    "audio_cache_none": "இன்னும் இல்லை",
+    "audio_cache_fast_voice": "வேகமான குரல்",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper குரல்கள்",
+    "audio_cache_saved_short": "சேமிக்கப்பட்டது",
+    "audio_cache_whisper": "Whisper உள்ளீடு",
+    "audio_cache_storage": "உலாவி சேமிப்பகம்",
+    "audio_cache_clear_buffer": "தற்காலிக இயக்கத் தேக்ககத்தை அழி"
   },
   "translate": {
     "target_label": "இதில் மொழிபெயர்",
@@ -19065,7 +19112,12 @@
     "live_need_two_sections_four_cards": "மாணவர் செயல்பாட்டைத் தொடங்குவதற்கு முன் குறைந்தது இரண்டு பகுதிகளில் மொத்தம் நான்கு செயல்பாட்டு அட்டைகளைச் சேர்க்கவும்.",
     "live_open_and_save": "அதன் மாணவர் செயல்பாட்டைத் தொடங்குவதற்கு முன் காட்சி அமைப்பாளரைத் திறந்து சேமிக்கவும்.",
     "live_open_diagram_reflection": "அதன் சிந்தனையைத் தொடங்குவதற்கு முன் முழுமையான வரைபடத்தைத் திறக்கவும்.",
-    "live_unsupported": "ஆதரிக்கப்படாத காட்சி-அமைப்பாளர் செயல்பாடு."
+    "live_unsupported": "ஆதரிக்கப்படாத காட்சி-அமைப்பாளர் செயல்பாடு.",
+    "add_step": "படி சேர்",
+    "flow_empty_hint": "முதல் படியைச் சேர்த்து உங்கள் பாய்வு விளக்கப்படத்தைத் தொடங்குங்கள்.",
+    "remove_step": "படியை அகற்று",
+    "remove_detail": "விவரத்தை அகற்று",
+    "add_detail": "விவரம் சேர்"
   },
   "visuals": {
     "title": "காட்சி ஆதரவு",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "இந்த படத்திலிருந்து உரை/லேபிள்களை அகற்று",
       "refine_placeholder": "எ.கா., இன்னும் அழகாக்கு",
       "remove_image_aria": "இதற்கான படத்தை அகற்று",
-      "upload_image_title": "சாதனத்திலிருந்து படத்தைப் பதிவேற்று"
+      "upload_image_title": "சாதனத்திலிருந்து படத்தைப் பதிவேற்று",
+      "read_error": "படக் கோப்பைப் படிக்க முடியவில்லை."
     },
     "progression_label_default": "வரிசை முறை",
     "order_by": "வரிசை:",
@@ -27790,7 +27843,8 @@
     "resource_default": "வளம்",
     "assign_student_group_aria": "குழு ஒதுக்க வேண்டிய மாணவர்",
     "student_offline": "துண்டிக்கப்பட்டது:",
-    "student_online": "இணைக்கப்பட்டது:"
+    "student_online": "இணைக்கப்பட்டது:",
+    "group_fallback": "குழு"
   },
   "roster": {
     "title": "வகுப்பு Roster Key",
@@ -31326,7 +31380,8 @@
     "offline_note_placeholder": "உங்கள் முக்கிய கருத்தை எழுதி ஒரு [¶1] விவரத்தை மேற்கோள் காட்டவும்...",
     "source_passage_aria": "பாட மூலப் பத்தி",
     "teachback_panel_aria": "திருப்பி விளக்கும் தேர்ச்சி சரிபார்ப்பு",
-    "teachback_placeholder": "எனது சொந்த வார்த்தைகளில், இது செயல்படுவதற்கான காரணம்..."
+    "teachback_placeholder": "எனது சொந்த வார்த்தைகளில், இது செயல்படுவதற்கான காரணம்...",
+    "teachback_input_label": "முக்கியக் கருத்தை உங்கள் சொந்த வார்த்தைகளில் விளக்குங்கள்"
   },
   "hints": {
     "title": "உதவி குறிப்பு & Ideas",
@@ -32207,7 +32262,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "இந்தச் செயலைப் பயன்படுத்த ஒரு ஆண்டைத் தொடங்குங்கள்.",
+      "steward_decision_insufficient": "போதுமான பராமரிப்பு மணிநேரம் இல்லை.",
+      "steward_decision_choose_component": "ஒரு நீர்ப்பிடிப்புக் கூறினைத் தேர்ந்தெடுக்கவும்.",
+      "steward_decision_after_actions": "உங்கள் செயல்களுக்குப் பிறகு",
+      "steward_decision_routine": "வழக்கமான ஆண்டு மாற்றம்",
+      "steward_decision_event": "ஆண்டு நிகழ்வு",
+      "steward_decision_difficulty": "கடினத்தன்மை மாற்றம்",
+      "steward_decision_connected": "இணைக்கப்பட்ட நீர்ப்பிடிப்பு விளைவுகள்"
     },
     "optics": {
       "optics_lab": "ஒளியியல் ஆய்வகம்"
@@ -32340,6 +32403,9 @@
       "finish": "புரிந்தது!",
       "replay": "குறிப்புகள்",
       "replay_aria": "பயிற்சியைக் காட்டு"
+    },
+    "timeline": {
+      "blurb": "ஒரு வாசிப்பை ஒட்டுங்கள் — வரலாற்றுத் தாள், வாழ்க்கை வரலாறு, ஓர் அறிவியல் கண்டுபிடிப்பின் கதை — AI தேதியுள்ள நிகழ்வுகளைக் கண்டறிந்து, நீங்கள் உருட்டிப் படிப்படியாகப் பார்க்கக்கூடிய ஊடாடும் காலவரிசையாக அடுக்கும். அடர்த்தியான உரையைத் தெளிவான வரிசையாக மாற்ற சிறந்தது."
     }
   },
   "glossary_health": {
@@ -47102,7 +47168,27 @@
     "clear_student_signal": "{name} அனுப்பிய சமிக்ஞையை நீக்கு",
     "session_count": "அமர்வில் மாணவர்கள்: {count}",
     "synced_seconds": "கடைசி ஒத்திசைவு {count} வினாடிகளுக்கு முன்",
-    "synced_minutes": "கடைசி ஒத்திசைவு {count} நிமிடங்களுக்கு முன்"
+    "synced_minutes": "கடைசி ஒத்திசைவு {count} நிமிடங்களுக்கு முன்",
+    "code_copied": "அமர்வு குறியீடு நகலெடுக்கப்பட்டது:",
+    "copy_code_aria": "அமர்வு குறியீட்டை நகலெடு",
+    "copy_code_title": "நேரலைப் பலகையை மூடாமல் குறியீட்டை நகலெடு",
+    "connection_qr": "இணைப்பு & QR",
+    "resume_screens_title": "மாணவர் திரைகளைத் தொடர்",
+    "eyes_up_title": "'கண்கள் மேலே' அறிவிப்புடன் மாணவர் திரைகளை நிறுத்து",
+    "unlock_room_title": "புதிய மாணவர்கள் சேர அனுமதி",
+    "lock_room_title": "புதிய மாணவர்கள் சேராதபடி அறையைப் பூட்டு",
+    "room_locked": "பூட்டப்பட்டது",
+    "lock_room": "அறையைப் பூட்டு",
+    "hand_chime_on_title": "மாணவர் கை தூக்கும்போது மென்மையான மணி ஒலிக்கும்",
+    "hand_chime_off_title": "மாணவர் கை தூக்கும்போது மணியை இயக்கு",
+    "hand_chime": "கை மணி",
+    "forget_student_title": "பட்டியலிலிருந்து துண்டிக்கப்பட்ட மாணவரை மற",
+    "remove_student_title": "இவ்வமர்விலிருந்து மாணவரை அகற்று",
+    "forget_student": "மற",
+    "remove_student": "அகற்று",
+    "ws_paced_active": "சொல் ஒலிகள் ஆசிரியர்-வேகம்",
+    "item_label": "உருப்படி",
+    "open_word_sounds": "சொல் ஒலிகளைத் திற"
   },
   "live_lesson": {
     "activity_pulse": "செயல்பாட்டு நாடித்துடிப்பு",
@@ -47255,7 +47341,16 @@
       "send_needs_time": "கூடுதல் நேரம் தேவைப்படும் மாணவர்களுக்கு அனுப்பு ({count})",
       "groups_active_summary": "{count} குழுக்கள் செயலில் உள்ளன",
       "saved_presets_count": "{count} சேமிக்கப்பட்ட முன்னமைவுகள்"
-    }
+    },
+    "debrief_saved_html": "தனியுரிமைப் பாதுகாப்பான வகுப்புச் சுருக்க HTML சேமிக்கப்பட்டது.",
+    "debrief_save_failed": "வகுப்புச் சுருக்க HTML-ஐச் சேமிக்க முடியவில்லை.",
+    "debrief_copied": "தனியுரிமைப் பாதுகாப்பான வகுப்புச் சுருக்கம் நகலெடுக்கப்பட்டது.",
+    "debrief_copy_failed": "வகுப்புச் சுருக்கத்தை நகலெடுக்க முடியவில்லை.",
+    "spoken_walkthrough": "குரல்வழி முன்னோட்டம் (தனிப்பட்ட)",
+    "save_debrief_html_aria": "தனியுரிமைப் பாதுகாப்பான வகுப்புச் சுருக்க HTML-ஐச் சேமி",
+    "save_debrief_html": "📄 சுருக்க HTML சேமி",
+    "copy_debrief_aria": "தனியுரிமைப் பாதுகாப்பான வகுப்புச் சுருக்கத்தை நகலெடு",
+    "copy_debrief": "📋 சுருக்கத்தை நகலெடு"
   },
   "live_signals": {
     "button": "✋ சமிக்ஞை",
@@ -47398,7 +47493,9 @@
     "results": "முடிவுகள்",
     "run": "தளச் சோதனையை இயக்கு",
     "storage_probe": "சாதன சேமிப்பகத்தைச் சோதி",
-    "storage_probe_hint": "சாதன சேமிப்பகச் சோதனை இந்த உலாவி தரவை வைத்திருக்க முடியுமா என்பதை மட்டுமே சரிபார்க்கும். சேமிக்கப்பட்ட உங்கள் வளத் தொகுப்புகளைக் காண, மீட்டெடுக்க அல்லது அழிக்க மேலேயுள்ள உள்ளூர் சேமிப்பகம் மற்றும் பதிவிறக்கங்களைப் பயன்படுத்தவும்."
+    "storage_probe_hint": "சாதன சேமிப்பகச் சோதனை இந்த உலாவி தரவை வைத்திருக்க முடியுமா என்பதை மட்டுமே சரிபார்க்கும். சேமிக்கப்பட்ட உங்கள் வளத் தொகுப்புகளைக் காண, மீட்டெடுக்க அல்லது அழிக்க மேலேயுள்ள உள்ளூர் சேமிப்பகம் மற்றும் பதிவிறக்கங்களைப் பயன்படுத்தவும்.",
+    "copied": "நகலெடுக்கப்பட்டது",
+    "copy_failed": "நகலெடுத்தல் தோல்வியடைந்தது"
   },
   "ptour": {
     "altformats_text": "அதே அணுகக்கூடிய உள்ளடக்கம் பிரெய்லி-தயார் உரை, மின்-வாசிப்பான்களுக்கான ePub, எளிய உரை மற்றும் Markdown ஆக.\n**இது ஏன் முக்கியம்:** அணுகல்தன்மை என்பது ஒரே வடிவம் அல்ல — குறைந்த பார்வை கொண்ட மாணவருக்கு ePub-இன் மறுபாயும் உரை தேவைப்படலாம், அதே நேரத்தில் உங்கள் மாவட்டப் பிரெய்லி உரைமாற்றிக்குத் தொடக்கப் புள்ளியாக பிரெய்லி-தயார் கோப்பு தேவைப்படும். இதுவே சுற்றுப்பயணம் — ? பொத்தான் எங்கும் பொத்தான்-வாரியான உதவியைத் தரும்.",
@@ -48831,7 +48928,11 @@
     "owner_admin_token_placeholder": "ஆப்ஸ் ஸ்கிரிப்ட் பண்புகளிலிருந்து நிர்வாகி டோக்கன்",
     "owner_token_setup": "திட்ட அமைப்புகள் > ஸ்கிரிப்ட் பண்புகள் என்பதிலிருந்து நிர்வாகி டோக்கனைக் கீழே உள்ள நிர்வாகி டோக்கன் புலத்தில் நகலெடுக்கவும். இதைத் தனிப்பட்டதாக வைத்திருங்கள். பொது வலைக் கோரிக்கைகள் டோக்கனை உருவாக்க முடியாது.",
     "update_v30_fixes": "பாதுகாப்பு மற்றும் தனியுரிமைத் திருத்தங்களுக்கு v33-க்கு புதுப்பிக்கவும்: கடுமையான உள்நுழைவுச் சரிபார்ப்புகள், நீக்கத் தேதியில் அழிக்கப்படும் பதிவு மற்றும் நேர-கிடைப்பு வாக்கெடுப்புகள், மற்றும் தனிப்பட்ட பிணைய முகவரிகளை மறுக்கும் பக்க வாசிப்பான். தற்போதைய டோக்கன்கள், டிரைவ் கோப்புகள் மற்றும் வகுப்பறைத் தரவுகள் பாதுகாக்கப்படும். அதே வெளியீட்டு URL-ஐ வைத்திருங்கள்:",
-    "pack_shared": "உங்கள் ஆசிரியர் {count} வளங்களைப் பகிர்ந்துள்ளார் — அவற்றை உங்கள் தொகுப்பில் ஆராயுங்கள்."
+    "pack_shared": "உங்கள் ஆசிரியர் {count} வளங்களைப் பகிர்ந்துள்ளார் — அவற்றை உங்கள் தொகுப்பில் ஆராயுங்கள்.",
+    "forget_student_title": "பட்டியலிலிருந்து மற",
+    "remove_student_title": "நேரலை அமர்விலிருந்து அகற்று",
+    "forget_student": "மற",
+    "remove_student": "அகற்று"
   },
   "standards_finder": {
     "ambiguous_framework": "பல துல்லியமான பொருத்தங்கள். விரும்பிய கட்டமைப்பைத் தேர்ந்தெடுக்கவும்.",

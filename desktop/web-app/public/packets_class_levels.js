@@ -14,7 +14,15 @@
     math_ccc: { medium: null, all: null },
     math_rehearsal: { guided: null, medium: null, all: null },
     math_comp_practice: { guided: null, medium: null, all: null },
-    missing_number: { guided: null, medium: null, all: null }
+    missing_number: { guided: null, medium: null, all: null },
+    math_visual_routine: { guided: null, medium: null, all: null },
+    math_secondary: { guided: null, medium: null, all: null },
+    manip_base_ten: { guided: null, medium: null, all: null },
+    manip_fraction_bars: { guided: null, medium: null, all: null },
+    manip_number_line: { guided: null, medium: null, all: null },
+    manip_balance_scale: { guided: null, medium: null, all: null },
+    manip_clock: { guided: null, medium: null, all: null },
+    manip_area_model: { guided: null, medium: null, all: null }
   };
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   function levels(focus) {
@@ -70,6 +78,27 @@
         : level === 'all'
           ? 'Solve mixed missing-number and inverse-operation equations in any position (example: __ − 6 = 8).'
           : 'Solve missing-number and pre-algebra equations across operations (example: __ + 8 = 14).';
+      case 'math_visual_routine': return level === 'guided'
+        ? 'Visual math lesson with a worked visual model and guided step cues before independent tries.'
+        : level === 'all'
+          ? 'Retrieval-first visual math lesson: try each step independently before opening visual model cues.'
+          : 'Standard visual math lesson with visual model cues on tricky steps and delayed return.';
+      case 'math_secondary': return level === 'guided'
+        ? 'Foundational Bridge track for Grades 6\u201312 math with worked step models and step-down rescue support.'
+        : level === 'all'
+          ? 'Stretch & Mastery track for Grades 6\u201312 math with multi-step independent problems across 3 strands.'
+          : 'Core Builder track for Grades 6\u201312 math across rational operations, linear algebra, and geometry/data.';
+      case 'manip_base_ten':
+      case 'manip_fraction_bars':
+      case 'manip_number_line':
+      case 'manip_balance_scale':
+      case 'manip_clock':
+      case 'manip_area_model':
+        return level === 'guided'
+          ? 'Interactive visual math model with numeric labels shown while solving (scaffolded).'
+          : level === 'all'
+            ? 'Interactive visual math model with numeric labels kept hidden until finished (independent mastery).'
+            : 'Interactive visual math model with anti-spoiler labels revealed after checking each item.';
       case 'read_along': return 'Read the full passage at your own pace with sentence highlighting.';
       case 'syllable_counting': return 'Count the syllables in each word (example: sunset → 2 beats).';
       default: return '';

@@ -71,11 +71,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         "[data-datalab-theme=\"contrast\"] .dl-deco-sheen,[data-datalab-theme=\"contrast\"] .dl-deco-glow{display:none!important}",
         "[data-datalab-theme=\"contrast\"] .dl-emblem-bar,[data-datalab-theme=\"contrast\"] .dl-beacon-pulse,[data-datalab-theme=\"contrast\"] .dl-ref-flow,[data-datalab-theme=\"contrast\"] .dl-curve-glow{animation:none!important;transform:none!important}",
         "@media (forced-colors:active){[data-datalab-launcher] .dl-deco-sheen,[data-datalab-launcher] .dl-deco-glow{display:none!important}[data-datalab-launcher] .dl-emblem-bar,[data-datalab-launcher] .dl-beacon-pulse,[data-datalab-launcher] .dl-ref-flow,[data-datalab-launcher] .dl-curve-glow{animation:none!important;transform:none!important}}",
-        "[data-datalab-theme=\"dark\"] .bg-white,[data-datalab-theme=\"dark\"] .bg-slate-50,[data-datalab-theme=\"dark\"] button.bg-white{background-color:#0f172a!important;color:#f1f5f9!important;border-color:#475569!important}",
-        "[data-datalab-theme=\"dark\"] .text-slate-900,[data-datalab-theme=\"dark\"] .text-slate-800,[data-datalab-theme=\"dark\"] .text-slate-700{color:#f1f5f9!important}",
-        "[data-datalab-theme=\"dark\"] .text-slate-600{color:#cbd5e1!important}",
-        "[data-datalab-theme=\"dark\"] .border-slate-300,[data-datalab-theme=\"dark\"] .border-slate-500{border-color:#334155!important}",
-        "[data-datalab-theme=\"dark\"] input,[data-datalab-theme=\"dark\"] select,[data-datalab-theme=\"dark\"] textarea{background-color:#020617!important;color:#f8fafc!important;border-color:#475569!important}",
+        "[data-datalab-theme=\"dark\"] .bg-white,[data-datalab-theme=\"dark\"] .bg-slate-50,[data-datalab-theme=\"dark\"] button.bg-white{background-color:var(--allo-stem-surface,#0f172a)!important;color:var(--allo-stem-ink,#f1f5f9)!important;border-color:var(--allo-stem-border,#475569)!important}",
+        "[data-datalab-theme=\"dark\"] .text-slate-900,[data-datalab-theme=\"dark\"] .text-slate-800,[data-datalab-theme=\"dark\"] .text-slate-700{color:var(--allo-stem-ink,#f1f5f9)!important}",
+        "[data-datalab-theme=\"dark\"] .text-slate-600{color:var(--allo-stem-muted,#cbd5e1)!important}",
+        "[data-datalab-theme=\"dark\"] .border-slate-300,[data-datalab-theme=\"dark\"] .border-slate-500{border-color:var(--allo-stem-border,#334155)!important}",
+        "[data-datalab-theme=\"dark\"] input,[data-datalab-theme=\"dark\"] select,[data-datalab-theme=\"dark\"] textarea{background-color:var(--allo-stem-bg,#020617)!important;color:var(--allo-stem-ink,#f8fafc)!important;border-color:var(--allo-stem-border,#475569)!important}",
         "[data-datalab-theme=\"contrast\"] .bg-white,[data-datalab-theme=\"contrast\"] .bg-slate-50{background-color:#000!important;color:#fff!important;border-color:#ffff00!important}",
         "[data-datalab-theme=\"contrast\"] .text-slate-900,[data-datalab-theme=\"contrast\"] .text-slate-800,[data-datalab-theme=\"contrast\"] .text-slate-700,[data-datalab-theme=\"contrast\"] .text-slate-600{color:#fff!important}",
         "[data-datalab-theme=\"contrast\"] h2,[data-datalab-theme=\"contrast\"] h3{color:#ffff00!important}",
@@ -714,6 +714,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     desc: 'Real data science in CODAP — the Concord Consortium’s open data workspace — with an AlloFlow Socratic tutor beside it that asks questions about YOUR data instead of giving answers.',
     color: 'indigo',
     category: 'data',
+    themeMode: 'native',
     aliases: ['CODAP', 'data science', 'statistics', 'datasets'],
     _engine: _getDataLabPureEngine(),
     // Labels are getters: they read the translator of the last render.
@@ -1037,7 +1038,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
                   background: isContrast ? '#000000' : (ph.done ? 'linear-gradient(180deg,#065f46,#022c22)' : (ph.active ? 'linear-gradient(180deg,#0369a1,#0c4a6e)' : '#0b1220')),
                   border: '2px solid ' + stCol,
                   boxShadow: isContrast ? 'none' : (ph.active ? '0 0 10px rgba(56,189,248,0.48)' : (ph.done ? '0 0 8px rgba(52,211,153,0.4)' : 'none')),
-                  color: ph.done ? colDone : inkMain, fontSize: '11px', fontWeight: 800
+                  color: ph.done ? colDone : inkMain, fontSize: '0.75rem', fontWeight: 800
                 }
               }, ph.done ? '✓' : ph.num),
               h('div', { style: { fontSize: '12px', fontWeight: 800, color: inkMain, lineHeight: 1.2 } }, ph.label),
@@ -1051,13 +1052,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         ? { backgroundColor: '#000000', border: '2px solid #ffff00', borderRadius: '16px', padding: '16px', color: '#ffff00' }
         : { backgroundColor: '#1e1b4b', background: isDark ? 'linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0b1220 100%)' : 'linear-gradient(135deg, #1e1b4b 0%, #3730a3 52%, #0f172a 100%)', border: '1px solid rgba(165,180,252,0.32)', borderRadius: '16px', padding: '16px', color: '#ffffff', boxShadow: '0 8px 24px rgba(30,27,75,0.24)' };
       var pillHeroStyle = isContrast
-        ? { fontSize: '11px', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', backgroundColor: '#000000', border: '1px solid #ffff00', color: '#ffff00' }
-        : { fontSize: '11px', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', backgroundColor: 'rgba(15,23,42,0.58)', border: '1px solid rgba(199,210,254,0.35)', color: '#eef2ff' };
+        ? { fontSize: '0.75rem', fontWeight: 800, padding: '3px 9px', borderRadius: '999px', backgroundColor: '#000000', border: '1px solid #ffff00', color: '#ffff00' }
+        : { fontSize: '0.75rem', fontWeight: 700, padding: '3px 9px', borderRadius: '999px', backgroundColor: 'rgba(15,23,42,0.58)', border: '1px solid rgba(199,210,254,0.35)', color: '#eef2ff' };
 
       var shellTheme = isContrast
         ? { bg: '#000000', pad: '14px', rad: '16px' }
         : (isDark
-          ? { bg: '#020617', pad: '14px', rad: '16px' }
+          ? { bg: 'var(--allo-stem-bg, #020617)', pad: '14px', rad: '16px' }
           : { bg: 'transparent', pad: '2px', rad: undefined });
 
       return h('div', {
@@ -1172,7 +1173,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             return h('li', { key: ds.id, style: { padding: '10px 12px', borderRadius: '10px', border: isContrast ? '1px solid #ffff00' : ('1px solid ' + (isDark ? '#334155' : '#cbd5e1')), backgroundColor: isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff'), minWidth: 0 } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '6px' } },
                 h('span', { className: 'font-bold text-slate-800', style: { fontSize: '12.5px' } }, ds.title),
-                isOpened ? h('span', { className: ink.ok, style: { fontSize: '11px', fontWeight: 800, whiteSpace: 'nowrap' } }, '✓ ' + t('stem.dataLab.starter_opened', 'You have opened this one.')) : null),
+                isOpened ? h('span', { className: ink.ok, style: { fontSize: '0.75rem', fontWeight: 800, whiteSpace: 'nowrap' } }, '✓ ' + t('stem.dataLab.starter_opened', 'You have opened this one.')) : null),
               h('div', { style: { fontSize: '11.5px', marginTop: '4px', lineHeight: 1.45 } },
                 __alloOneWord(t('stem.dataLab.starter_meta', '{rows} rows, {cols} columns. Source: {source}.')
                   .replace('{rows}', function () { return String(ds.rows.length); })
@@ -2910,10 +2911,111 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     };
   }
   // Colors for pictures, per host theme. Shape always carries the group too.
+  function _dlClampDpr(raw) {
+    var v = Number(raw);
+    if (!Number.isFinite(v) || v <= 0) return 1;
+    return Math.max(1, Math.min(2.5, v));
+  }
+  function _dlSyncCanvasHiDpi(canvas, cssW, cssH, dprOverride) {
+    var dpr = _dlClampDpr(dprOverride != null ? dprOverride : ((typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+    var w = Math.max(1, Math.round(Number(cssW) || 320));
+    var h = Math.max(1, Math.round(Number(cssH) || 120));
+    var bw = Math.round(w * dpr);
+    var bh = Math.round(h * dpr);
+    if (canvas) {
+      if (canvas.width !== bw) canvas.width = bw;
+      if (canvas.height !== bh) canvas.height = bh;
+      if (canvas.setAttribute) canvas.setAttribute('data-datalab-dpr', String(dpr));
+      try {
+        var c2d = canvas.getContext && canvas.getContext('2d');
+        if (c2d && typeof c2d.setTransform === 'function') c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+      } catch (_) {}
+    }
+    return { dpr: dpr, cssWidth: w, cssHeight: h, backingWidth: bw, backingHeight: bh };
+  }
   function _dlPlotPal(isDark, isContrast) {
-    if (isContrast) return { bg: '#000000', ink: '#ffffff', sub: '#ffff00', grid: '#3f3f00', axis: '#ffffff', pooled: '#ffffff', groups: ['#ffff00', '#00ff00', '#00ffff'], test: '#ff66ff', mean: '#ffff00', median: '#00ff00', sd: '#ffffff', band: 'rgba(0,255,0,0.22)', dotOpacity: 1 };
-    if (isDark) return { bg: '#0b1220', ink: '#f1f5f9', sub: '#cbd5e1', grid: '#1e293b', axis: '#94a3b8', pooled: '#a5b4fc', groups: ['#fbbf24', '#c4b5fd', '#5eead4'], test: '#f472b6', mean: '#a5b4fc', median: '#5eead4', sd: '#fbbf24', band: 'rgba(94,234,212,0.18)', dotOpacity: 0.7 };
-    return { bg: '#ffffff', ink: '#1e293b', sub: '#475569', grid: '#e2e8f0', axis: '#475569', pooled: '#3730a3', groups: ['#b45309', '#7c3aed', '#0f766e'], test: '#be185d', mean: '#3730a3', median: '#0f766e', sd: '#b45309', band: 'rgba(15,118,110,0.14)', dotOpacity: 0.6 };
+    var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
+    if (isContrast) return { bg: (ast && ast.canvas) || '#000000', ink: '#ffffff', sub: '#ffff00', grid: '#3f3f00', axis: '#ffffff', pooled: '#ffffff', groups: ['#ffff00', '#00ff00', '#00ffff'], test: '#ff66ff', mean: '#ffff00', median: '#00ff00', sd: '#ffffff', band: 'rgba(0,255,0,0.22)', dotOpacity: 1 };
+    if (isDark) return { bg: (ast && ast.deeper) || '#0b1220', ink: (ast && ast.ink) || '#f1f5f9', sub: (ast && ast.muted) || '#cbd5e1', grid: (ast && ast.card) || '#1e293b', axis: '#94a3b8', pooled: '#a5b4fc', groups: ['#fbbf24', '#c4b5fd', '#5eead4'], test: '#f472b6', mean: '#a5b4fc', median: '#5eead4', sd: '#fbbf24', band: 'rgba(94,234,212,0.18)', dotOpacity: 0.7 };
+    return { bg: (ast && ast.canvas) || '#ffffff', ink: (ast && ast.ink) || '#1e293b', sub: (ast && ast.muted) || '#475569', grid: '#e2e8f0', axis: '#475569', pooled: '#3730a3', groups: ['#b45309', '#7c3aed', '#0f766e'], test: '#be185d', mean: '#3730a3', median: '#0f766e', sd: '#b45309', band: 'rgba(15,118,110,0.14)', dotOpacity: 0.6 };
+  }
+  // Crisp HiDPI Canvas2D trend & density strip inside the workbench (only mounts when workbench is expanded).
+  function DataLabHiDpiCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var hostRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+    var pts = Array.isArray(props.points) ? props.points : [];
+    var pal = props.pal;
+    var height = props.height || 104;
+    var activeIndex = typeof props.activeIndex === 'number' ? props.activeIndex : -1;
+    var dprNow = _dlClampDpr((typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+
+    React.useEffect(function () {
+      var host = hostRef.current;
+      var canvas = canvasRef.current;
+      if (!canvas) return undefined;
+      var draw = function () {
+        var cssW = (host && host.clientWidth) ? host.clientWidth : 480;
+        var metrics = _dlSyncCanvasHiDpi(canvas, cssW, height);
+        var c2d = null;
+        try { c2d = canvas.getContext && canvas.getContext('2d'); } catch (_) { c2d = null; }
+        if (!c2d) return;
+        var W = metrics.cssWidth, H = metrics.cssHeight;
+        var padL = 16, padR = 16, padT = 14, padB = 18;
+        c2d.fillStyle = pal.bg;
+        c2d.fillRect(0, 0, W, H);
+        c2d.strokeStyle = pal.grid;
+        c2d.lineWidth = 1;
+        c2d.beginPath();
+        c2d.moveTo(padL, H - padB);
+        c2d.lineTo(W - padR, H - padB);
+        c2d.stroke();
+        if (!pts.length) return;
+        var xs = pts.map(function (p) { return p.x; });
+        var ys = pts.map(function (p) { return p.y; });
+        var xMin = Math.min.apply(null, xs), xMax = Math.max.apply(null, xs);
+        var yMin = Math.min.apply(null, ys), yMax = Math.max.apply(null, ys);
+        var xSpan = xMax > xMin ? (xMax - xMin) : 1;
+        var ySpan = yMax > yMin ? (yMax - yMin) : 1;
+        var sx = function (x) { return padL + ((x - xMin) / xSpan) * (W - padL - padR); };
+        var sy = function (y) { return (H - padB) - ((y - yMin) / ySpan) * (H - padT - padB); };
+        c2d.beginPath();
+        pts.forEach(function (p, i) {
+          var px = sx(p.x), py = sy(p.y);
+          if (i === 0) c2d.moveTo(px, py); else c2d.lineTo(px, py);
+        });
+        c2d.strokeStyle = pal.pooled;
+        c2d.lineWidth = 2;
+        c2d.stroke();
+        pts.forEach(function (p, i) {
+          var isSel = i === activeIndex;
+          c2d.beginPath();
+          c2d.arc(sx(p.x), sy(p.y), isSel ? 5 : 2.6, 0, Math.PI * 2);
+          c2d.fillStyle = isSel ? pal.test : pal.median;
+          c2d.fill();
+        });
+      };
+      draw();
+      var ro = null;
+      if (typeof ResizeObserver === 'function' && host) {
+        ro = new ResizeObserver(draw);
+        ro.observe(host);
+      }
+      return function () { if (ro) { try { ro.disconnect(); } catch (_) {} } };
+    }, [pts, pal, height, activeIndex]);
+
+    return h('div', { ref: hostRef, style: { width: '100%', minWidth: 0 } },
+      h('canvas', {
+        ref: canvasRef,
+        'data-datalab-hidpi-canvas': 'true',
+        'data-datalab-dpr': String(dprNow),
+        role: 'img',
+        'aria-label': props.aria || undefined,
+        style: { width: '100%', height: height + 'px', display: 'block', borderRadius: '8px', border: '1px solid ' + pal.grid }
+      }));
   }
   var _DL_SHAPES = ['circle', 'triangle', 'square', 'diamond'];
   function _dlMark(h, shape, cx, cy, r, attrs) {
@@ -3851,7 +3953,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var onSafetyFlag = typeof props.onSafetyFlag === 'function' ? props.onSafetyFlag : null;
     var pure = _getDataLabPureEngine();
 
-    // Explicit 3-theme palette tokens (distinct Light, Dark, and High Contrast)
+    // Explicit 3-theme palette tokens backed by AlloStemTheme / --allo-stem-* variables
+    var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light'))
+      : null;
     var pal = isContrast ? {
       bg: '#000000', subBg: '#000000', cardBg: '#000000', border: '#ffff00', accentBorder: '#00ff00',
       ink: '#ffffff', subInk: '#ffff00', accent: '#ffff00', btnBg: '#000000', btnInk: '#ffff00',
@@ -3861,16 +3966,25 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       errBg: '#000000', errBorder: '#ffff00', errInk: '#ffff00',
       barTrack: '#111111', barA: '#ffff00', barB: '#00ff00', barWarn: '#ffff00'
     } : (isDark ? {
-      bg: '#0f172a', subBg: '#1e293b', cardBg: '#0b1220', border: '#475569', accentBorder: '#818cf8',
-      ink: '#f8fafc', subInk: '#cbd5e1', accent: '#a5b4fc', btnBg: '#1e293b', btnInk: '#f8fafc',
+      bg: 'var(--allo-stem-surface, ' + ((astPal && astPal.surface) || '#0f172a') + ')',
+      subBg: 'var(--allo-stem-card, ' + ((astPal && astPal.card) || '#1e293b') + ')',
+      cardBg: 'var(--allo-stem-deeper, ' + ((astPal && astPal.deeper) || '#0b1220') + ')',
+      border: 'var(--allo-stem-border, ' + ((astPal && astPal.border) || '#475569') + ')', accentBorder: '#818cf8',
+      ink: 'var(--allo-stem-ink, ' + ((astPal && astPal.ink) || '#f8fafc') + ')',
+      subInk: 'var(--allo-stem-muted, ' + ((astPal && astPal.muted) || '#cbd5e1') + ')', accent: '#a5b4fc',
+      btnBg: 'var(--allo-stem-card, #1e293b)', btnInk: 'var(--allo-stem-ink, #f8fafc)',
       btnActiveBg: '#4338ca', btnActiveInk: '#ffffff',
       okBg: '#064e3b', okBorder: '#34d399', okInk: '#a7f3d0',
       warnBg: '#451a03', warnBorder: '#fbbf24', warnInk: '#fde68a',
       errBg: '#450a0a', errBorder: '#f87171', errInk: '#fecaca',
       barTrack: '#334155', barA: '#818cf8', barB: '#2dd4bf', barWarn: '#fbbf24'
     } : {
-      bg: '#ffffff', subBg: '#f8fafc', cardBg: '#f1f5f9', border: '#cbd5e1', accentBorder: '#4338ca',
-      ink: '#1e293b', subInk: '#334155', accent: '#3730a3', btnBg: '#ffffff', btnInk: '#1e293b',
+      bg: 'var(--allo-stem-surface, ' + ((astPal && astPal.surface) || '#ffffff') + ')',
+      subBg: 'var(--allo-stem-bg, ' + ((astPal && astPal.bg) || '#f8fafc') + ')',
+      cardBg: '#f1f5f9', border: 'var(--allo-stem-border, ' + ((astPal && astPal.border) || '#cbd5e1') + ')', accentBorder: '#4338ca',
+      ink: 'var(--allo-stem-ink, ' + ((astPal && astPal.ink) || '#1e293b') + ')',
+      subInk: 'var(--allo-stem-muted, ' + ((astPal && astPal.muted) || '#334155') + ')', accent: '#3730a3',
+      btnBg: 'var(--allo-stem-surface, #ffffff)', btnInk: 'var(--allo-stem-ink, #1e293b)',
       btnActiveBg: '#3730a3', btnActiveInk: '#ffffff',
       okBg: '#ecfdf5', okBorder: '#047857', okInk: '#065f46',
       warnBg: '#fffbeb', warnBorder: '#b45309', warnInk: '#92400e',
@@ -3914,6 +4028,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var distW = _dlUseWidth(React, 600);
     var sPick = React.useState(''); var forecastPick = sPick[0], setForecastPick = sPick[1];
     var sFcRes = React.useState(null); var forecastRes = sFcRes[0], setForecastRes = sFcRes[1];
+    var sGaStep = React.useState(-1); var gaStepIdx = sGaStep[0], setGaStepIdx = sGaStep[1];
+    var sGaDescOpen = React.useState(false); var gaDescOpen = sGaDescOpen[0], setGaDescOpen = sGaDescOpen[1];
+    var sGaPlaying = React.useState(false); var gaPlaying = sGaPlaying[0], setGaPlaying = sGaPlaying[1];
 
     // Lab 2: CER & Graph Rubric state
     var sCerDs = React.useState('penguins'); var cerDs = sCerDs[0], setCerDs = sCerDs[1];
@@ -4201,7 +4318,126 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('p', { 'aria-live': 'polite', 'data-dl-live': 'sens', style: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', margin: 0 } },
           pooledText + (groupTexts.length ? ' ' + groupTexts.join(' ') : '')),
         picData.injectOutlier ? h('p', { style: { margin: 0, fontSize: '12px', color: plotPal.sub } },
-          t('stem.dataLab.wb_plot_test_note', 'The ring with an X is a made-up test point, added to show what one extreme value does. It is not real data.')) : null);
+          t('stem.dataLab.wb_plot_test_note', 'The ring with an X is a made-up test point, added to show what one extreme value does. It is not real data.')) : null,
+        (function () {
+          var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          // Ordered, binned sample curve (strictly increasing x) for HiDPI canvas, keyboard stepping & sonification
+          var sortedPts = (picData.points || []).slice().sort(function (a, b) { return a.x - b.x; });
+          var bucketCount = Math.min(28, Math.max(4, sortedPts.length));
+          var seriesPts = [];
+          if (sortedPts.length <= bucketCount) {
+            var seenX = Object.create(null);
+            sortedPts.forEach(function (p) {
+              var k = String(p.x);
+              if (!seenX[k]) { seenX[k] = { x: p.x, sumY: p.y, c: 1 }; seriesPts.push(seenX[k]); }
+              else { seenX[k].sumY += p.y; seenX[k].c += 1; }
+            });
+            seriesPts = seriesPts.map(function (b) { return { x: b.x, y: _dlRound(b.sumY / b.c, 3) }; });
+          } else {
+            for (var bi = 0; bi < bucketCount; bi += 1) {
+              var start = Math.floor(bi * sortedPts.length / bucketCount);
+              var end = Math.max(start + 1, Math.floor((bi + 1) * sortedPts.length / bucketCount));
+              var sx = 0, sy = 0, cnt = 0;
+              for (var j = start; j < end && j < sortedPts.length; j += 1) { sx += sortedPts[j].x; sy += sortedPts[j].y; cnt += 1; }
+              if (cnt > 0) {
+                var bx = _dlRound(sx / cnt, 3);
+                if (!seriesPts.length || bx > seriesPts[seriesPts.length - 1].x) {
+                  seriesPts.push({ x: bx, y: _dlRound(sy / cnt, 3) });
+                }
+              }
+            }
+          }
+          var descObj = (ga && typeof ga.describeGraph === 'function' && seriesPts.length >= 2)
+            ? ga.describeGraph(seriesPts, { name: picData.yLabel + ' vs ' + picData.xLabel })
+            : { text: pooledText + (groupTexts.length ? ' ' + groupTexts.join(' ') : ''), points: [] };
+          var explorePts = (ga && typeof ga.explorePoints === 'function' && seriesPts.length >= 2)
+            ? ga.explorePoints(seriesPts, descObj)
+            : seriesPts.map(function (p) { return { x: p.x, y: p.y, kind: '', feature: '' }; });
+          var activeExplore = gaStepIdx >= 0 && gaStepIdx < explorePts.length ? explorePts[gaStepIdx] : null;
+          var activeText = activeExplore
+            ? (ga && typeof ga.pointText === 'function' ? ga.pointText(activeExplore) : ('x = ' + activeExplore.x + ', y = ' + activeExplore.y))
+            : 'Focus & use Left/Right arrows to step points';
+          var speakSummary = function () {
+            var nextOpen = !gaDescOpen;
+            setGaDescOpen(nextOpen);
+            var spoken = descObj.text || pooledText;
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(spoken, ctx.announceToSR);
+            else if (typeof ctx.announceToSR === 'function') ctx.announceToSR(spoken);
+            if (nextOpen && ga && typeof ga.speak === 'function') ga.speak(spoken, ctx.callTTS);
+          };
+          var toggleSonify = function () {
+            if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function' || seriesPts.length < 2) {
+              if (typeof ctx.announceToSR === 'function') ctx.announceToSR(descObj.text || pooledText);
+              return;
+            }
+            if (ga.isPlaying && ga.isPlaying('datalab-sens')) {
+              if (ga.stop) ga.stop();
+              setGaPlaying(false);
+              return;
+            }
+            var plan = ga.sonifyPlan(seriesPts, {});
+            if (plan) {
+              setGaPlaying(true);
+              var hd = ga.playPlan(plan, { key: 'datalab-sens', onEnd: function () { setGaPlaying(false); } });
+              if (!hd) setGaPlaying(false);
+            }
+          };
+          var onStepKeyDown = function (e) {
+            if (ga && typeof ga.stepperKeyDown === 'function') {
+              ga.stepperKeyDown(e, { points: explorePts, index: gaStepIdx, announce: ctx.announceToSR, onMove: function (idx) { setGaStepIdx(idx); } });
+              return;
+            }
+            if (!explorePts.length) return;
+            var next = gaStepIdx;
+            if (e.key === 'ArrowRight') next = Math.min(explorePts.length - 1, gaStepIdx + 1);
+            else if (e.key === 'ArrowLeft') next = gaStepIdx < 0 ? 0 : Math.max(0, gaStepIdx - 1);
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = explorePts.length - 1;
+            else return;
+            e.preventDefault();
+            setGaStepIdx(next);
+            if (typeof ctx.announceToSR === 'function') ctx.announceToSR('x = ' + explorePts[next].x + ', y = ' + explorePts[next].y);
+          };
+          return h('div', { 'data-datalab-graph-access': 'true', style: { display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' } },
+            h(DataLabHiDpiCanvas, {
+              React: React,
+              points: seriesPts,
+              pal: plotPal,
+              height: 96,
+              activeIndex: gaStepIdx,
+              aria: 'HiDPI trend preview of ' + picData.yLabel + ' against ' + picData.xLabel
+            }),
+            h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } },
+              h('button', {
+                type: 'button',
+                'data-datalab-ga-describe': 'true',
+                'aria-expanded': gaDescOpen ? 'true' : 'false',
+                style: wbBtnStyle(gaDescOpen),
+                onClick: speakSummary
+              }, gaDescOpen ? 'Hide spoken data summary' : 'Describe data summary'),
+              h('button', {
+                type: 'button',
+                'data-datalab-ga-sonify': 'true',
+                'aria-pressed': gaPlaying ? 'true' : 'false',
+                style: wbBtnStyle(gaPlaying),
+                onClick: toggleSonify
+              }, gaPlaying ? 'Stop data audio' : 'Hear data trend'),
+              h('button', {
+                type: 'button',
+                'data-datalab-ga-step': 'true',
+                style: wbBtnStyle(gaStepIdx >= 0),
+                onKeyDown: onStepKeyDown,
+                onClick: function () {
+                  if (!explorePts.length) return;
+                  var next = (gaStepIdx + 1) % explorePts.length;
+                  setGaStepIdx(next);
+                  var msg = ga && typeof ga.pointText === 'function' ? ga.pointText(explorePts[next]) : ('x = ' + explorePts[next].x + ', y = ' + explorePts[next].y);
+                  if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg, ctx.announceToSR);
+                  else if (typeof ctx.announceToSR === 'function') ctx.announceToSR(msg);
+                }
+              }, 'Step points (' + (gaStepIdx >= 0 ? (gaStepIdx + 1) + '/' + explorePts.length : explorePts.length) + '): ' + activeText)),
+            gaDescOpen ? h('p', { 'data-datalab-ga-summary': 'true', style: { margin: 0, fontSize: '12px', lineHeight: 1.5, color: pal.ink, padding: '8px', borderRadius: '8px', backgroundColor: pal.subBg, border: '1px solid ' + pal.border } }, descObj.text || pooledText) : null);
+        })());
     }
     function renderSensDist() {
       var st = picData.active;
@@ -4613,6 +4849,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     limits: DATASET_LIMITS,
     codapVersion: CODAP_PINNED_VERSION,
     _engine: __alloDataLabPure,
+    _hidpi: { clampDpr: _dlClampDpr, syncCanvasHiDpi: _dlSyncCanvasHiDpi },
     // Test seams (pure functions; no side effects).
     _buildCatalog: buildCatalog,
     _popupStrings: popupStrings,

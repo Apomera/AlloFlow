@@ -216,6 +216,7 @@ function _ensureProjectSettingsA11yCss() {
     '[data-project-settings="true"] :where(button, a, summary, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
     '@media (forced-colors: active) { [data-project-settings="true"] [role="dialog"] { border: 1px solid CanvasText !important; } [data-project-settings="true"] :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
     '@media (prefers-reduced-motion: reduce) { [data-project-settings="true"], [data-project-settings="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }',
+    '@media print { [data-project-settings="true"], div.fixed:has(> [data-project-settings="true"]) { display: none !important; } }',
     '@media screen {',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-project-settings="true"] :where([role="dialog"],div,section,article,aside,header,footer,details,label,span,li)[class*="bg-"]:not([data-allo-qr-preserve="true"]):not([class*="bg-indigo-600"]):not([class*="bg-indigo-700"]):not([class*="bg-emerald-700"]):not([class*="bg-rose-700"]):not([class*="bg-amber-700"]):not([class*="bg-slate-900"]):not([class*="from-indigo-600"]):not([class*="from-indigo-700"]) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
     '  :is([data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="blue"],[data-reading-theme="green"],[data-reading-theme="rose"],[data-reading-theme="dyslexia"],[data-reading-theme="dim"]) [data-project-settings="true"] :where([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-indigo-50"],[class*="bg-indigo-100"],[class*="bg-amber-50"],[class*="bg-emerald-50"],[class*="bg-rose-50"]):not(button):not(input):not(textarea):not(select):not([data-allo-qr-preserve="true"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -796,7 +797,7 @@ function ProjectSettingsView(props) {
     <div
       role="presentation"
       data-project-settings="true"
-      className="fixed inset-0 z-[300] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none sm:p-6"
+      className="no-print print:hidden fixed inset-0 z-[300] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm animate-in fade-in duration-200 motion-reduce:animate-none sm:p-6"
       onMouseDown={(event) => { if (event.target === event.currentTarget) handleSetIsProjectSettingsOpenToFalse(); }}
     >
       <ProjectSettingsDialogFocusManager dialogId="project-settings-dialog" onClose={handleSetIsProjectSettingsOpenToFalse} />

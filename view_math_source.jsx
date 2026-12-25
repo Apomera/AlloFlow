@@ -2042,6 +2042,30 @@ function MathView(props) {
                                     >
                                         📄 {_mathT(t, 'math.download_portfolio', 'Portfolio HTML')}
                                     </button>
+                                    {isTeacherMode && (
+                                        <button
+                                            type="button"
+                                            data-math-open-packets="true"
+                                            onClick={() => {
+                                                const sampleText = [mathTitle || '', ...(Array.isArray(mathProblems) ? mathProblems.slice(0, 6).map(p => (p && (p.question || p.prompt || p.problem || '')) || '') : [])].join(' ');
+                                                const smartStep = /fraction|numerator|denominator|\b\d+\s*\/\s*\d+\b/i.test(sampleText) ? 7
+                                                    : /clock|elapsed|minute|hour|\b\d{1,2}:\d{2}\b/i.test(sampleText) ? 9
+                                                    : /equation|solve|algebra|variable|\b\d*x\s*[+\-=]/i.test(sampleText) ? 10
+                                                    : /integer|negative|signed|-\d+/i.test(sampleText) ? 11
+                                                    : /area|array|multipl|product|factor|[×*]/i.test(sampleText) ? 5
+                                                    : /place\s*value|regroup|hundred|tens|base.?ten/i.test(sampleText) ? 2
+                                                    : 1;
+                                                const base = (typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || '')) ? './packets-math-pathway.html' : 'https://alloflow-cdn.pages.dev/packets-math-pathway.html';
+                                                const url = base + '#step=' + smartStep + '&from=alloflow';
+                                                if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+                                                announceMath(_mathT(t, 'math.packets_opened_sr', 'Opened Guided Math Pathway Step ' + smartStep + ' in a new tab.'));
+                                            }}
+                                            className="flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-teal-800 border border-teal-300 hover:bg-teal-50 transition-colors motion-reduce:transition-none"
+                                            title={_mathT(t, 'math.open_packets_tip', 'Open zero-AI Guided Math Pathway & Visual Manipulatives matched to this lesson (Mailbox Lite ready)')}
+                                        >
+                                            {_mathT(t, 'math.open_packets', 'Visual Math Packet')}
+                                        </button>
+                                    )}
                                     {(!isTeacherMode || isIndependentMode || mathSelfGradeMode) && (
                                         <button
                                             type="button"

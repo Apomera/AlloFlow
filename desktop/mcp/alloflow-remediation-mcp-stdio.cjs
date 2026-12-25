@@ -163,6 +163,20 @@ const SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const MAX_LINE_CHARS = 4000000;
 const MAX_PDF_BYTES = 200 * 1024 * 1024; // mirrors the app's per-file batch preflight
 
+function _readBoundedRegularFileSync(filePath, maxBytes, encoding) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile()) throw new Error('Expected a regular file');
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) throw new Error('Expected a regular file');
+    if (maxBytes && st.size > maxBytes) throw new Error('File exceeds size limit (' + maxBytes + ' bytes)');
+    return encoding ? fs.readFileSync(fd, encoding) : fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 // The skill remains authored once in agent_skills/. The MCPB builder copies those exact bytes
 // into skills/, while repo runs resolve the source directly. Clients that understand the bounded
 // skills extension can import the workflow; every other client safely ignores the capability.
@@ -176,7 +190,7 @@ function loadBundledSkill() {
   ].filter(Boolean);
   const skillPath = candidates.find((candidate) => fs.existsSync(candidate));
   if (!skillPath) return null;
-  const text = fs.readFileSync(skillPath, 'utf8');
+  const text = _readBoundedRegularFileSync(skillPath, 2 * 1024 * 1024, 'utf8');
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
   if (!match) throw new Error('Bundled skill has no YAML frontmatter: ' + skillPath);
   const frontmatter = {};
@@ -920,7 +934,8 @@ function checkpointEngineFiles() {
 
 function checkpointEngineFileState(files = checkpointEngineFiles()) {
   return files.map((file) => {
-    const stat = fs.statSync(file);
+    const stat = fs.lstatSync(file);
+    if (stat.isSymbolicLink() || !stat.isFile()) throw new Error('Checkpoint engine file must be a regular file: ' + path.basename(file));
     return [file, stat.size, stat.mtimeMs, stat.ctimeMs];
   });
 }
@@ -929,7 +944,7 @@ function computeCheckpointEngineDigest(files = checkpointEngineFiles()) {
   const hash = crypto.createHash('sha256');
   hash.update('alloflow-desktop-checkpoint-engine-abi:' + CHECKPOINT_ENGINE_ABI + '\n');
   for (const file of files) {
-    const bytes = fs.readFileSync(file);
+    const bytes = _readBoundedRegularFileSync(file, 32 * 1024 * 1024);
     hash.update(path.basename(file) + '\u0000' + bytes.length + '\u0000');
     hash.update(sha256Bytes(bytes));
     hash.update('\n');
@@ -3073,10 +3088,15 @@ async function runRemediateBatch(j, { files, dir, outDir, opts, skipExisting, pr
 // Output path for the HTML-in/HTML-out tools. An explicit output_path wins; otherwise a suffixed
 // sibling. Collision-safe either way, so these tools can never destroy the file handed to them.
 function _readBoundedJsonFileSync(filePath, maxBytes, useAuthorized) {
-  const ls = fs.lstatSync(filePath);
-  if (ls.isSymbolicLink() || !ls.isFile()) throw new Error('Expected a regular JSON file');
-  if (ls.size > maxBytes) throw new Error('JSON file exceeds size limit (' + maxBytes + ' bytes)');
-  const raw = useAuthorized ? authorizedReadFileSync(filePath, 'utf8') : fs.readFileSync(filePath, 'utf8');
+  let raw;
+  if (useAuthorized) {
+    const ls = fs.lstatSync(filePath);
+    if (ls.isSymbolicLink() || !ls.isFile()) throw new Error('Expected a regular JSON file');
+    if (ls.size > maxBytes) throw new Error('JSON file exceeds size limit (' + maxBytes + ' bytes)');
+    raw = authorizedReadFileSync(filePath, 'utf8');
+  } else {
+    raw = _readBoundedRegularFileSync(filePath, maxBytes, 'utf8');
+  }
   return JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
 }
 
@@ -6575,9 +6595,7 @@ function acquireStateDirLock() {
     } catch (err) {
       if (!err || err.code !== 'EEXIST') return false;
       try {
-        const lstat = fs.lstatSync(STATE_LOCK_PATH);
-        if (lstat.isSymbolicLink() || !lstat.isFile() || lstat.size > 4096) return false;
-        const existing = JSON.parse(fs.readFileSync(STATE_LOCK_PATH, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+        const existing = JSON.parse(_readBoundedRegularFileSync(STATE_LOCK_PATH, 4096, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
         if (existing && isPidAlive(existing.pid)) {
           log('state directory is already owned by live pid ' + existing.pid + '; skipping duplicate auto-requeue');
           return false;
@@ -6594,9 +6612,7 @@ function releaseStateDirLock() {
   if (!STATE_DIR_LOCK_OWNED) return;
   STATE_DIR_LOCK_OWNED = false;
   try {
-    const lstat = fs.lstatSync(STATE_LOCK_PATH);
-    if (lstat.isSymbolicLink() || !lstat.isFile()) return;
-    const existing = JSON.parse(fs.readFileSync(STATE_LOCK_PATH, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+    const existing = JSON.parse(_readBoundedRegularFileSync(STATE_LOCK_PATH, 4096, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
     if (existing && existing.instanceId === INSTANCE_ID) fs.unlinkSync(STATE_LOCK_PATH);
   } catch (_) {}
 }
@@ -6877,6 +6893,7 @@ function startHttpTransport(port) {
       if (target) {
         for (const client of target.sseClients) { SSE_CLIENTS.delete(client); try { client.end(); } catch (_) {} }
         target.sseClients.clear();
+        if (SSE_CLIENTS.size === 0) stopSseHeartbeat();
         if (target.subscriptions) target.subscriptions.clear();
         for (const [pid, waiter] of Array.from(HTTP_PENDING.entries())) {
           if (waiter && waiter.sessionId === target.id) {

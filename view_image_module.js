@@ -614,7 +614,7 @@ function ImageView(props) {
     onChange: uploadImage
   }), isTeacherMode && /*#__PURE__*/React.createElement("div", {
     "data-image-udl-goal": true,
-    className: "bg-purple-50 p-3 rounded-lg border border-purple-100 mb-3"
+    className: "no-print print:hidden bg-purple-50 p-3 rounded-lg border border-purple-100 mb-3"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-purple-800"
   }, /*#__PURE__*/React.createElement("strong", null, imageText('visuals.udl_goal_label', 'UDL Goal:')), " ", imageText('visuals.udl_goal_body', 'Providing options for perception. Images and diagrams clarify abstract concepts and vocabulary for visual learners.'), /*#__PURE__*/React.createElement("span", {

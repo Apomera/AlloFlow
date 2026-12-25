@@ -27,6 +27,24 @@ const MAX_CLOUDFLARE_FILE_BYTES = 25 * 1024 * 1024;
 const CLOUDFLARE_FILE_COUNT_WARN = 20000;
 const MAX_TEXT_SCAN_BYTES = 10 * 1024 * 1024;
 
+function readRegularFileBounded(filePath, maxBytes, encoding) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile()) {
+    throw new Error(`Expected regular file (symlink or non-file rejected): ${filePath}`);
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) throw new Error(`Expected regular file: ${filePath}`);
+    if (maxBytes && st.size > maxBytes) {
+      throw new Error(`File exceeds maximum scan size (${maxBytes} bytes): ${filePath}`);
+    }
+    return encoding ? fs.readFileSync(fd, encoding) : fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 const TEXT_EXTS = new Set([
   '.html', '.htm', '.css', '.js', '.cjs', '.mjs', '.json', '.csv', '.txt', '.md', '.xml', '.svg',
 ]);
@@ -262,10 +280,13 @@ function validateShowcasePackage(opts = {}) {
   // (a) index.html & 00_START_HERE.html exist and match byte-for-byte
   const indexPath = path.join(dir, 'index.html');
   const startPath = path.join(dir, '00_START_HERE.html');
-  const indexExists = fs.existsSync(indexPath);
-  const startExists = fs.existsSync(startPath);
-  const entryParity = indexExists && startExists
-    && fs.readFileSync(indexPath).equals(fs.readFileSync(startPath));
+  let indexBuf = null;
+  let startBuf = null;
+  try { indexBuf = readRegularFileBounded(indexPath, maxFileBytes); } catch (_) { indexBuf = null; }
+  try { startBuf = readRegularFileBounded(startPath, maxFileBytes); } catch (_) { startBuf = null; }
+  const indexExists = indexBuf !== null;
+  const startExists = startBuf !== null;
+  const entryParity = indexExists && startExists && indexBuf.equals(startBuf);
   checks.entryHtmlParity = { pass: entryParity, indexExists, startExists, byteEqual: entryParity };
   if (!indexExists) blockers.push('Missing index.html');
   if (!startExists) blockers.push('Missing 00_START_HERE.html');
@@ -277,14 +298,18 @@ function validateShowcasePackage(opts = {}) {
   const headersPath = path.join(dir, '_headers');
   let hasNoindexHeader = false;
   let hasNosniffHeader = false;
-  if (fs.existsSync(headersPath)) {
-    const hTxt = fs.readFileSync(headersPath, 'utf8');
+  let headersExists = false;
+  try {
+    const hTxt = readRegularFileBounded(headersPath, 1024 * 1024, 'utf8');
+    headersExists = true;
     hasNoindexHeader = /X-Robots-Tag\s*:\s*[^\r\n]*\bnoindex\b[^\r\n]*\bnofollow\b/i.test(hTxt);
     hasNosniffHeader = /X-Content-Type-Options\s*:\s*nosniff\b/i.test(hTxt);
+  } catch (_) {
+    headersExists = false;
   }
   checks.headers = {
-    pass: fs.existsSync(headersPath) && hasNoindexHeader && hasNosniffHeader,
-    exists: fs.existsSync(headersPath),
+    pass: headersExists && hasNoindexHeader && hasNosniffHeader,
+    exists: headersExists,
     hasNoindexNofollow: hasNoindexHeader,
     hasNosniff: hasNosniffHeader,
   };
@@ -297,13 +322,17 @@ function validateShowcasePackage(opts = {}) {
   // (c) robots.txt contains Disallow: /
   const robotsPath = path.join(dir, 'robots.txt');
   let hasDisallowAll = false;
-  if (fs.existsSync(robotsPath)) {
-    const rTxt = fs.readFileSync(robotsPath, 'utf8');
+  let robotsExists = false;
+  try {
+    const rTxt = readRegularFileBounded(robotsPath, 256 * 1024, 'utf8');
+    robotsExists = true;
     hasDisallowAll = /^\s*Disallow\s*:\s*\/\s*$/im.test(rTxt);
+  } catch (_) {
+    robotsExists = false;
   }
   checks.robotsTxt = {
-    pass: fs.existsSync(robotsPath) && hasDisallowAll,
-    exists: fs.existsSync(robotsPath),
+    pass: robotsExists && hasDisallowAll,
+    exists: robotsExists,
     hasDisallowAll,
   };
   if (!checks.robotsTxt.exists) blockers.push('Missing robots.txt');
@@ -325,7 +354,9 @@ function validateShowcasePackage(opts = {}) {
 
   for (const full of files) {
     const rel = path.relative(dir, full).replace(/\\/g, '/');
-    const st = fs.statSync(full);
+    let st;
+    try { st = fs.lstatSync(full); } catch (_) { continue; }
+    if (st.isSymbolicLink() || !st.isFile()) continue;
     totalBytes += st.size;
     if (st.size > maxFile.bytes) maxFile = { rel, bytes: st.size };
     if (st.size > maxFileBytes) oversizedFiles.push({ file: rel, bytes: st.size });
@@ -333,7 +364,8 @@ function validateShowcasePackage(opts = {}) {
     const ext = path.extname(full).toLowerCase();
     if (!TEXT_EXTS.has(ext) || st.size > MAX_TEXT_SCAN_BYTES) continue;
     textFilesScanned += 1;
-    const raw = fs.readFileSync(full, 'utf8');
+    let raw;
+    try { raw = readRegularFileBounded(full, MAX_TEXT_SCAN_BYTES, 'utf8'); } catch (_) { continue; }
 
     const leakMatch = raw.match(HOST_PATH_LEAK_RE);
     if (leakMatch) {
@@ -383,11 +415,17 @@ function validateShowcasePackage(opts = {}) {
     .filter((d) => d.isFile() && /\.html?$/i.test(d.name))
     .map((d) => d.name)
     .sort();
+  const realRootDir = fs.realpathSync(dir);
+  const normCase = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
+  const realRootNorm = normCase(realRootDir);
+  const rootSep = realRootNorm.endsWith(path.sep) ? '' : path.sep;
   let linksChecked = 0;
   const brokenLinks = [];
   for (const name of rootHtmls) {
     const filePath = path.join(dir, name);
-    const cleaned = stripNonLinkMarkup(fs.readFileSync(filePath, 'utf8'));
+    let hubHtml;
+    try { hubHtml = readRegularFileBounded(filePath, MAX_TEXT_SCAN_BYTES, 'utf8'); } catch (_) { continue; }
+    const cleaned = stripNonLinkMarkup(hubHtml);
     REL_ATTR_RE.lastIndex = 0;
     let m;
     while ((m = REL_ATTR_RE.exec(cleaned)) !== null) {
@@ -403,6 +441,16 @@ function validateShowcasePackage(opts = {}) {
       linksChecked += 1;
       const relToRoot = path.relative(dir, target);
       if (relToRoot.startsWith('..') || path.isAbsolute(relToRoot) || !fs.existsSync(target)) {
+        brokenLinks.push({ from: name, ref: val });
+        continue;
+      }
+      try {
+        const tls = fs.lstatSync(target);
+        const treal = normCase(fs.realpathSync(target));
+        if (tls.isSymbolicLink() || (treal !== realRootNorm && !treal.startsWith(realRootNorm + rootSep))) {
+          brokenLinks.push({ from: name, ref: val });
+        }
+      } catch (_) {
         brokenLinks.push({ from: name, ref: val });
       }
     }
@@ -447,7 +495,9 @@ function validateShowcasePackage(opts = {}) {
   const unsafeCells = [];
   let csvRowsChecked = 0;
   for (const name of rootCsvs) {
-    const rows = parseCsv(fs.readFileSync(path.join(dir, name), 'utf8'));
+    let csvRaw;
+    try { csvRaw = readRegularFileBounded(path.join(dir, name), MAX_TEXT_SCAN_BYTES, 'utf8'); } catch (_) { continue; }
+    const rows = parseCsv(csvRaw);
     for (let r = 0; r < rows.length; r += 1) {
       csvRowsChecked += 1;
       const row = rows[r];

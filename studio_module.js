@@ -61,7 +61,8 @@
         '.st-root :where(button, input, select, textarea, a, summary, [role="button"], [role="tab"]) { touch-action: manipulation; }',
         '@media (prefers-reduced-motion: reduce) { .st-root *, .st-root *::before, .st-root *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }',
         '.st-root button:focus-visible, .st-root input:focus-visible, .st-root select:focus-visible, .st-root textarea:focus-visible, .st-root [tabindex]:focus-visible { outline: 2px solid #6366f1 !important; outline-offset: 2px !important; border-radius: 6px; }',
-        '@media (forced-colors: active) { .st-root :where(button, input, select, textarea, a, summary, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
+        '@media (forced-colors: active) { .st-root :where(button, input, select, textarea, a, summary, [tabindex]):focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } .st-root [role="toolbar"], .st-root aside, .st-root header { border-color: CanvasText !important; } .st-root :where(button, input, select, textarea):not([data-st-canvas-viewport] *) { border-color: ButtonText !important; } .st-root button[aria-pressed="true"]:not([data-st-canvas-viewport] *) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border-color: Highlight !important; } }',
+        '@media print { .st-root { display: none !important; } }',
         '.st-root :focus:not(:focus-visible) { outline: none !important; }',
       ].join('\n');
       document.head.appendChild(stA11y);
@@ -6967,19 +6968,19 @@
       overlay: { position: 'fixed', inset: 0, zIndex: 9000, background: C.overlay, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: layout.overlayPadding },
       shell: { background: C.shell, color: C.text, border: '1px solid ' + C.border, borderRadius: layout.shellRadius + 'px', width: layout.shellWidth, height: layout.shellHeight, display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: themeName === 'contrast' ? '0 0 0 3px #ffff00' : '0 8px 40px rgba(15,23,42,0.4)', fontFamily: 'system-ui, sans-serif' },
       header: { display: 'flex', alignItems: 'center', alignContent: 'flex-start', gap: layout.compact ? '6px' : '10px', padding: layout.compact ? '8px 10px' : '10px 14px', background: C.headerBg, color: C.headerText, borderBottom: '1px solid ' + C.hBtnBorder, flexWrap: layout.headerWrap },
-      headerSpacer: { marginLeft: layout.compact ? 0 : 'auto', flex: layout.compact ? '1 0 10px' : '0 0 auto' },
+      headerSpacer: { marginInlineStart: layout.compact ? 0 : 'auto', flex: layout.compact ? '1 0 10px' : '0 0 auto' },
       titleInput: { background: C.hBtnBg, color: C.hBtnText, border: '1px solid ' + C.hBtnBorder, borderRadius: '8px', padding: '5px 10px', fontSize: '13px', fontWeight: 700, width: layout.titleWidth, maxWidth: '100%' },
       hBtn: { padding: layout.buttonPadding, minHeight: '32px', borderRadius: '8px', border: '1px solid ' + C.hBtnBorder, background: C.hBtnBg, color: C.hBtnText, fontSize: '12px', fontWeight: 700, cursor: 'pointer' },
       body: { flex: 1, display: 'flex', flexDirection: layout.stacked ? 'column' : 'row', minHeight: 0, overflow: 'hidden' },
-      panel: Object.assign({ width: layout.panelWidth, padding: '10px', overflowY: 'auto', background: C.panel, color: C.text, display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }, layout.stacked ? { maxHeight: layout.panelMaxHeight, borderRight: 'none', borderBottom: '1px solid ' + C.border } : { borderRight: '1px solid ' + C.border }),
-      rpanel: Object.assign({ width: layout.inspectorWidth, padding: '10px', overflowY: 'auto', background: C.panel, color: C.text, display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }, layout.stacked ? { maxHeight: layout.inspectorMaxHeight, borderLeft: 'none', borderTop: '1px solid ' + C.border } : { borderLeft: '1px solid ' + C.border }),
+      panel: Object.assign({ width: layout.panelWidth, padding: '10px', overflowY: 'auto', background: C.panel, color: C.text, display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }, layout.stacked ? { maxHeight: layout.panelMaxHeight, borderInlineEnd: 'none', borderBottom: '1px solid ' + C.border } : { borderInlineEnd: '1px solid ' + C.border }),
+      rpanel: Object.assign({ width: layout.inspectorWidth, padding: '10px', overflowY: 'auto', background: C.panel, color: C.text, display: 'flex', flexDirection: 'column', gap: '8px', flexShrink: 0 }, layout.stacked ? { maxHeight: layout.inspectorMaxHeight, borderInlineStart: 'none', borderTop: '1px solid ' + C.border } : { borderInlineStart: '1px solid ' + C.border }),
       canvasWrap: { flex: 1, order: layout.stacked ? 0 : undefined, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', gap: '8px', padding: layout.canvasPadding + 'px' },
       canvasToolbar: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', flexWrap: 'wrap', flexShrink: 0 },
       canvasViewport: { flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', alignItems: 'flex-start', justifyContent: 'flex-start' },
       canvasPage: { position: 'relative', marginLeft: 'auto', marginRight: 'auto', background: (doc && doc.canvas && doc.canvas.background && doc.canvas.background.fill) || '#fff', boxShadow: '0 2px 14px rgba(15,23,42,0.25)', flexShrink: 0, overflow: 'hidden' },
       readingList: { display: 'flex', flexDirection: 'column', gap: '3px', maxHeight: layout.readingListMaxHeight, overflowY: 'auto' },
       tool: { padding: layout.compact ? '7px 9px' : '8px 10px', minHeight: '32px', borderRadius: '8px', border: '1px solid ' + C.border, background: C.panelAlt, fontSize: '12px', fontWeight: 700, color: C.text, cursor: 'pointer', textAlign: 'left' },
-      label: { fontSize: '10px', fontWeight: 800, textTransform: 'uppercase', color: C.muted, marginTop: '4px' },
+      label: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', color: C.muted, marginTop: '4px' },
       input: { width: '100%', boxSizing: 'border-box', padding: '5px 7px', border: '1px solid ' + C.border, borderRadius: '6px', fontSize: '12px', background: C.inputBg, color: C.inputText },
     };
     if (layout.stacked) {
@@ -7052,8 +7053,8 @@
           h('div', { style: S.header },
             h('span', { style: { fontSize: '18px' }, 'aria-hidden': true }, '🎨'),
             h('strong', { style: { fontSize: '15px' } }, TT('studio.title', 'Page Designer')),
-            h('span', { style: { fontSize: '11px', color: '#cbd5e1' } }, TT('studio.tagline', 'Flyers, worksheets & posters — accessible by construction')),
-            h('button', { type: 'button', style: Object.assign({}, S.hBtn, { marginLeft: 'auto' }), onClick: function () { if (loadRef.current) loadRef.current.click(); } }, '📂 ' + TT('studio.open_file', 'Open .allostudio.json')),
+            h('span', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, TT('studio.tagline', 'Flyers, worksheets & posters — accessible by construction')),
+            h('button', { type: 'button', style: Object.assign({}, S.hBtn, { marginInlineStart: 'auto' }), onClick: function () { if (loadRef.current) loadRef.current.click(); } }, '📂 ' + TT('studio.open_file', 'Open .allostudio.json')),
             h('button', { type: 'button', style: S.hBtn, onClick: function () { if (pptxRef.current) pptxRef.current.click(); }, title: TT('studio.pptx_import_hint', 'Bring in a PowerPoint or exported lesson deck. Supported text, pictures, alt text, and layout import; proprietary activities, tables, charts, and SmartArt are reported or left for review.') }, '📽️ ' + TT('studio.import_pptx', 'Import lesson deck (.pptx)')),
             h('button', { type: 'button', style: S.hBtn, 'aria-label': TT('studio.close', 'Close Page Designer'), onClick: requestClose }, '✕')),
           (function () {
@@ -7063,7 +7064,7 @@
               h('span', { 'aria-hidden': true }, '💾'),
               h('span', { style: { flex: 1, minWidth: '160px' } },
                 h('strong', { style: { display: 'block', fontSize: '12px' } }, TT('studio.autosave_found', 'Unsaved work found') + ': ' + (saved.title || 'Untitled')),
-                h('span', { style: { fontSize: '10px', color: C.muted } }, TT('studio.autosave_hint', 'Autosaved on this device. Restore it or discard it.'))),
+                h('span', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.autosave_hint', 'Autosaved on this device. Restore it or discard it.'))),
               h('button', { type: 'button', style: S.tool, onClick: restoreAutosave }, TT('studio.autosave_restore', 'Restore')),
               h('button', { type: 'button', style: S.tool, onClick: function () { stClearAutosave(); bump(); } }, TT('studio.autosave_discard', 'Discard')));
           })(),
@@ -7071,10 +7072,10 @@
             var seen = false;
             try { var st = _stPrefStorage(); seen = !!(st && st.getItem('alloStudioWelcome_v1') === '1'); } catch (_) {}
             if (seen) return null;
-            return h('div', { style: { margin: '12px 18px 0', padding: '10px 12px', borderRadius: '10px', border: '1px solid ' + C.border, background: C.panelAlt, fontSize: '11px', color: C.text } },
+            return h('div', { style: { margin: '12px 18px 0', padding: '10px 12px', borderRadius: '10px', border: '1px solid ' + C.border, background: C.panelAlt, fontSize: '0.75rem', color: C.text } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'baseline' } },
                 h('strong', null, '👋 ' + TT('studio.welcome_title', 'Welcome to Page Designer')),
-                h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '2px 8px', minHeight: '22px', fontSize: '10px' }), onClick: function () { try { var st = _stPrefStorage(); if (st) st.setItem('alloStudioWelcome_v1', '1'); } catch (_) {} bump(); } }, TT('studio.welcome_got_it', 'Got it'))),
+                h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '2px 8px', minHeight: '22px', fontSize: '0.75rem' }), onClick: function () { try { var st = _stPrefStorage(); if (st) st.setItem('alloStudioWelcome_v1', '1'); } catch (_) {} bump(); } }, TT('studio.welcome_got_it', 'Got it'))),
               h('ul', { style: { margin: '6px 0 0 16px', padding: 0, lineHeight: 1.5 } },
                 h('li', null, TT('studio.welcome_order', 'The reading-order list (right panel in the editor) is what screen readers and the tagged PDF follow — arrange it like you would read aloud.')),
                 h('li', null, TT('studio.welcome_alt', 'Every image needs alt text or a decorative mark before export — the A11y button shows what is left.')),
@@ -7083,12 +7084,12 @@
           recentProjects.length ? h('div', { style: { padding: '12px 18px 0', borderBottom: '1px solid ' + C.border } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', marginBottom: '8px' } },
               h('strong', { style: { fontSize: '12px', color: C.text } }, TT('studio.recent_projects', 'Recent projects')),
-              h('span', { style: { fontSize: '10px', color: C.muted } }, TT('studio.recent_local', 'Stored on this device'))),
+              h('span', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.recent_local', 'Stored on this device'))),
             h('div', { style: { display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '10px' } },
               recentProjects.slice(0, 6).map(function (entry) {
                 return h('button', { type: 'button', key: entry.id, onClick: function () { openRecentProject(entry); }, style: { minWidth: '160px', textAlign: 'left', padding: '9px 10px', borderRadius: '8px', border: '1px solid ' + C.border, background: C.panelAlt, color: C.text, cursor: 'pointer' }, title: entry.title },
                   h('strong', { style: { display: 'block', fontSize: '12px', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' } }, entry.title || 'AlloStudio document'),
-                  h('span', { style: { display: 'block', fontSize: '10px', color: C.muted, marginTop: '3px' } }, (entry.objectCount || 0) + ' objects - ' + (entry.blocked ? 'needs fixes' : 'ready/review')));
+                  h('span', { style: { display: 'block', fontSize: '0.75rem', color: C.muted, marginTop: '3px' } }, (entry.objectCount || 0) + ' objects - ' + (entry.blocked ? 'needs fixes' : 'ready/review')));
               }))) : null,
           h('div', { style: { padding: '12px 18px 0', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }, role: 'group', 'aria-label': TT('studio.template_filters', 'Template filters') },
             templateFilters.map(function (opt) {
@@ -7099,15 +7100,15 @@
             h('input', { type: 'search', value: templateSearch, placeholder: TT('studio.template_search', 'Search templates'), 'aria-label': TT('studio.template_search', 'Search templates'), style: S.input,
               onKeyDown: function (e) { e.stopPropagation(); },
               onChange: function (e) { setTemplateSearch(e.target.value); } }),
-            h('label', { style: { fontSize: '10px', color: C.muted, fontWeight: 800, textTransform: 'uppercase' } }, TT('studio.template_use_case', 'Use case'),
+            h('label', { style: { fontSize: '0.75rem', color: C.muted, fontWeight: 800, textTransform: 'uppercase' } }, TT('studio.template_use_case', 'Use case'),
               h('select', { value: templateUseCase, style: Object.assign({}, S.input, { marginTop: '3px' }), 'aria-label': TT('studio.template_use_case', 'Use case'),
                 onChange: function (e) { setTemplateUseCase(e.target.value); } },
                 templateUseCaseFilters.map(function (opt) { return h('option', { key: opt[0], value: opt[0] }, opt[1]); })))),
-          h('div', { style: { padding: '6px 18px 0', fontSize: '10px', color: C.soft }, role: 'status', 'aria-live': 'polite' },
+          h('div', { style: { padding: '6px 18px 0', fontSize: '0.75rem', color: C.soft }, role: 'status', 'aria-live': 'polite' },
             shownTemplates.length + ' ' + TT('studio.templates_count', 'templates shown')),
           canAgentEdit ? h('div', { style: { margin: '12px 18px 0', padding: '12px', borderRadius: '12px', border: '1px solid ' + C.accent, background: C.panelAlt, display: 'flex', flexDirection: 'column', gap: '6px' } },
             h('strong', { style: { fontSize: '13px', color: C.text } }, '✨ ' + TT('studio.compose_title', 'Start with AI')),
-            h('span', { style: { fontSize: '11px', color: C.muted } }, TT('studio.compose_hint', 'Describe the page; the AI drafts it on a blank canvas as reviewable changes. Nothing applies until you approve each one.')),
+            h('span', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.compose_hint', 'Describe the page; the AI drafts it on a blank canvas as reviewable changes. Nothing applies until you approve each one.')),
             h('textarea', { value: composePrompt, rows: 2, placeholder: TT('studio.compose_placeholder', 'e.g. a lab safety poster for 7th grade with four short rules'), 'aria-label': TT('studio.compose_label', 'Describe the page to draft'), style: Object.assign({}, S.input, { resize: 'vertical' }), disabled: aiBusy === 'agent',
               onKeyDown: function (e) { e.stopPropagation(); }, onChange: function (e) { setComposePrompt(e.target.value); } }),
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
@@ -7123,7 +7124,7 @@
           resourceCues.length ? h('div', { style: { margin: '12px 18px 0', padding: '12px', borderRadius: '12px', border: '1px solid ' + C.border, background: C.panelAlt, display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' } },
             h('span', { style: { minWidth: 0, flex: '1 1 260px' } },
               h('strong', { style: { display: 'block', fontSize: '13px', color: C.text } }, '📽️ ' + TT('studio.deck_from_resources', 'Build a deck from my resources')),
-              h('span', { style: { fontSize: '11px', color: C.muted } }, resourceCues.length + ' ' + TT('studio.deck_from_resources_hint', 'items from your lesson history become a title slide plus one editable slide each — then export to PowerPoint.'))),
+              h('span', { style: { fontSize: '0.75rem', color: C.muted } }, resourceCues.length + ' ' + TT('studio.deck_from_resources_hint', 'items from your lesson history become a title slide plus one editable slide each — then export to PowerPoint.'))),
             h('button', { type: 'button', style: Object.assign({}, S.tool, { flex: '0 0 auto', textAlign: 'center', fontWeight: 900 }), onClick: buildDeckFromResources }, TT('studio.deck_build_go', 'Draft the deck'))) : null,
           h('div', { style: { padding: '14px 18px 18px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: '12px', overflowY: 'auto' } },
             shownTemplates.length ? shownTemplates.map(function (tpl) {
@@ -7141,8 +7142,8 @@
                 h('span', { style: { fontSize: '26px', flex: '0 0 auto' }, 'aria-hidden': true }, tpl.emoji),
                 h('span', { style: { minWidth: 0 } },
                   h('strong', { style: { display: 'block', fontSize: '14px', color: C.text } }, tpl.name),
-                  h('span', { style: { display: 'inline-block', margin: '4px 0', padding: '2px 7px', borderRadius: '999px', border: '1px solid ' + C.border, fontSize: '9px', color: C.muted, fontWeight: 800 } }, category ? category[1] : TT('studio.templates_posters', 'Flyers & posters')),
-                  h('span', { style: { display: 'block', fontSize: '11px', color: C.muted, lineHeight: 1.35 } }, tpl.desc),
+                  h('span', { style: { display: 'inline-block', margin: '4px 0', padding: '2px 7px', borderRadius: '999px', border: '1px solid ' + C.border, fontSize: '0.75rem', color: C.muted, fontWeight: 800 } }, category ? category[1] : TT('studio.templates_posters', 'Flyers & posters')),
+                  h('span', { style: { display: 'block', fontSize: '0.75rem', color: C.muted, lineHeight: 1.35 } }, tpl.desc),
                   useCases.length ? h('span', { style: { display: 'block', marginTop: '5px', fontSize: '9.5px', color: C.soft, lineHeight: 1.25 } }, useCases.join(' / ')) : null));
               if (tpl.orientations) {
                 return h('div', { key: tpl.key, style: { textAlign: 'left', padding: '16px', borderRadius: '12px', border: '1px solid ' + C.border, background: C.panel, color: C.text, display: 'flex', flexDirection: 'column', gap: '10px' } },
@@ -7163,9 +7164,9 @@
                   favoriteButton));
             }) : h('div', { style: { gridColumn: '1 / -1', border: '1px solid ' + C.border, borderRadius: '8px', background: C.panel, color: C.text, padding: '16px' } },
               h('strong', { style: { display: 'block', fontSize: '13px' } }, TT('studio.no_templates_match', 'No templates match')),
-              h('span', { style: { display: 'block', marginTop: '4px', fontSize: '11px', color: C.muted } }, TT('studio.no_templates_match_hint', 'Try clearing the search or changing the use case.')),
+              h('span', { style: { display: 'block', marginTop: '4px', fontSize: '0.75rem', color: C.muted } }, TT('studio.no_templates_match_hint', 'Try clearing the search or changing the use case.')),
               h('button', { type: 'button', style: Object.assign({}, S.tool, { marginTop: '10px', textAlign: 'center' }), onClick: function () { setTemplateFilter('all'); setTemplateUseCase('all'); setTemplateSearch(''); } }, TT('studio.clear_filters', 'Clear filters')))),
-          h('p', { style: { margin: '0 18px 14px', fontSize: '11px', color: C.muted } },
+          h('p', { style: { margin: '0 18px 14px', fontSize: '0.75rem', color: C.muted } },
             TT('studio.privacy_note', 'Everything stays on this device. Your document — including its full process history — lives in a local save file.')),
           h('input', { ref: loadRef, type: 'file', accept: '.json,application/json', style: { display: 'none' }, onChange: onLoadFile }),
           h('input', { ref: pptxRef, type: 'file', accept: '.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation', style: { display: 'none' }, onChange: onImportPptxFile })));
@@ -7205,7 +7206,7 @@
               h('div', { style: { padding: '10px', background: C.exportBg, border: '1px solid ' + C.exportBorder, borderRadius: '10px', fontSize: '12px', color: C.text, fontWeight: 700 } },
                 summary.user + ' ' + (student ? TT('studio.ops_by_you', 'edits by you') : TT('studio.ops_by_student', 'edits by the student')) + ' · ' + summary.ai + ' ' + TT('studio.ops_ai', 'AI actions') + ' · ' + summary.import + ' ' + TT('studio.ops_import', 'imported items'),
                 h('div', { style: { fontWeight: 400, marginTop: '4px', color: C.muted } }, '≈' + mins + ' ' + TT('studio.active_minutes', 'active minutes in the editor'))),
-              h('p', { style: { fontSize: '11px', color: C.muted, margin: '2px 0 6px' } }, TT('studio.honesty_line', ST_HONESTY_LINE)),
+              h('p', { style: { fontSize: '0.75rem', color: C.muted, margin: '2px 0 6px' } }, TT('studio.honesty_line', ST_HONESTY_LINE)),
               h('div', { role: 'group', 'aria-label': TT('studio.process_filter', 'Process filter'), style: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' } },
                 [
                   ['all', TT('studio.process_all', 'All'), allProcessGroups.length],
@@ -7214,7 +7215,7 @@
                   ['import', TT('studio.actor_import', 'import'), allProcessGroups.filter(function (g) { return g.actor === 'import'; }).length]
                 ].map(function (item) {
                   var active = processActorFilter === item[0];
-                  return h('button', { key: item[0], type: 'button', 'aria-pressed': active, style: Object.assign({}, S.tool, { textAlign: 'center', padding: '5px 4px', minHeight: '26px', fontSize: '10px' }, active ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), onClick: function () { setProcessActorFilter(item[0]); } }, item[1] + ' ' + item[2]);
+                  return h('button', { key: item[0], type: 'button', 'aria-pressed': active, style: Object.assign({}, S.tool, { textAlign: 'center', padding: '5px 4px', minHeight: '26px', fontSize: '0.75rem' }, active ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), onClick: function () { setProcessActorFilter(item[0]); } }, item[1] + ' ' + item[2]);
                 })),
               h('div', { style: S.label }, TT('studio.recent_steps', 'Steps (latest first)')),
               h('div', { style: { overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '3px' } },
@@ -7222,12 +7223,12 @@
                   var chip = group.actor === 'ai' ? { bg: '#f3e8ff', fg: '#7c2d12', label: 'AI' } : group.actor === 'import' ? { bg: '#fef3c7', fg: '#92400e', label: TT('studio.actor_import', 'import') } : { bg: '#dcfce7', fg: '#166534', label: TT('studio.actor_user', 'you') };
                   var active = at >= group.startSeq && at <= group.endSeq;
                   var seqLabel = group.count > 1 ? ('#' + group.startSeq + '-' + group.endSeq) : ('#' + group.endSeq);
-                  return h('div', { key: group.startSeq + '-' + group.endSeq, style: { display: 'flex', gap: '6px', alignItems: 'center', fontSize: '11px', color: C.text, padding: '3px 4px', background: active ? C.selectedBg : 'transparent', borderRadius: '4px' } },
-                    h('button', { type: 'button', onClick: function () { setScrubSeq(group.endSeq); }, style: { border: 'none', background: 'none', cursor: 'pointer', color: C.accent, fontWeight: 700, fontSize: '11px', padding: 0 }, 'aria-label': TT('studio.jump_to_step', 'Jump to step') + ' ' + group.endSeq }, seqLabel),
-                    h('span', { style: { background: chip.bg, color: chip.fg, borderRadius: '999px', padding: '0 7px', fontWeight: 700, fontSize: '10px' } }, chip.label),
+                  return h('div', { key: group.startSeq + '-' + group.endSeq, style: { display: 'flex', gap: '6px', alignItems: 'center', fontSize: '0.75rem', color: C.text, padding: '3px 4px', background: active ? C.selectedBg : 'transparent', borderRadius: '4px' } },
+                    h('button', { type: 'button', onClick: function () { setScrubSeq(group.endSeq); }, style: { border: 'none', background: 'none', cursor: 'pointer', color: C.accent, fontWeight: 700, fontSize: '0.75rem', padding: 0 }, 'aria-label': TT('studio.jump_to_step', 'Jump to step') + ' ' + group.endSeq }, seqLabel),
+                    h('span', { style: { background: chip.bg, color: chip.fg, borderRadius: '999px', padding: '0 7px', fontWeight: 700, fontSize: '0.75rem' } }, chip.label),
                     group.count > 1 ? h('span', { style: { border: '1px solid ' + C.border, borderRadius: '999px', padding: '0 6px', color: C.muted, fontSize: '9.5px', fontWeight: 800 } }, 'x' + group.count) : null,
                     h('span', { style: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' } }, group.text));
-                }) : h('div', { style: { fontSize: '11px', color: C.muted, padding: '6px' } }, TT('studio.process_filter_empty', 'No steps in this filter.')))))));
+                }) : h('div', { style: { fontSize: '0.75rem', color: C.muted, padding: '6px' } }, TT('studio.process_filter_empty', 'No steps in this filter.')))))));
     }
 
     // ── editor view ──
@@ -7342,16 +7343,16 @@
         },
       }, extra),
         inner,
-        reviewOverlays && readingIndex ? hh('span', { 'data-st-reading-number': true, 'aria-hidden': true, style: { position: 'absolute', left: '4px', top: '4px', minWidth: '20px', height: '20px', borderRadius: '999px', background: C.headerBg, color: C.headerText, border: '1px solid ' + C.hBtnBorder, fontSize: '10px', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', boxShadow: '0 1px 4px rgba(15,23,42,0.25)', zIndex: 55 } }, readingIndex) : null,
-        locked ? hh('span', { 'aria-hidden': true, style: { position: 'absolute', right: '4px', bottom: '4px', border: '1px solid ' + C.hBtnBorder, background: C.headerBg, color: C.headerText, borderRadius: '999px', fontSize: '9px', fontWeight: 900, padding: '2px 6px', pointerEvents: 'none', zIndex: 56 } }, TT('studio.locked', 'Locked')) : null,
-        frameState && (frameState.key === 'kept-placeholder' || frameState.key === 'empty-placeholder') ? hh('span', { 'aria-hidden': true, style: { position: 'absolute', left: '4px', bottom: '4px', maxWidth: 'calc(100% - 8px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', border: '1px solid ' + (frameState.key === 'kept-placeholder' ? statusTone('success').border : statusTone('review').border), background: frameState.key === 'kept-placeholder' ? statusTone('success').bg : statusTone('review').bg, color: frameState.key === 'kept-placeholder' ? statusTone('success').fg : statusTone('review').fg, borderRadius: '999px', fontSize: '9px', fontWeight: 900, padding: '2px 6px', pointerEvents: 'none', zIndex: 56 } }, frameState.label) : null,
+        reviewOverlays && readingIndex ? hh('span', { 'data-st-reading-number': true, 'aria-hidden': true, style: { position: 'absolute', left: '4px', top: '4px', minWidth: '20px', height: '20px', borderRadius: '999px', background: C.headerBg, color: C.headerText, border: '1px solid ' + C.hBtnBorder, fontSize: '0.75rem', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', boxShadow: '0 1px 4px rgba(15,23,42,0.25)', zIndex: 55 } }, readingIndex) : null,
+        locked ? hh('span', { 'aria-hidden': true, style: { position: 'absolute', right: '4px', bottom: '4px', border: '1px solid ' + C.hBtnBorder, background: C.headerBg, color: C.headerText, borderRadius: '999px', fontSize: '0.75rem', fontWeight: 900, padding: '2px 6px', pointerEvents: 'none', zIndex: 56 } }, TT('studio.locked', 'Locked')) : null,
+        frameState && (frameState.key === 'kept-placeholder' || frameState.key === 'empty-placeholder') ? hh('span', { 'aria-hidden': true, style: { position: 'absolute', left: '4px', bottom: '4px', maxWidth: 'calc(100% - 8px)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', border: '1px solid ' + (frameState.key === 'kept-placeholder' ? statusTone('success').border : statusTone('review').border), background: frameState.key === 'kept-placeholder' ? statusTone('success').bg : statusTone('review').bg, color: frameState.key === 'kept-placeholder' ? statusTone('success').fg : statusTone('review').fg, borderRadius: '999px', fontSize: '0.75rem', fontWeight: 900, padding: '2px 6px', pointerEvents: 'none', zIndex: 56 } }, frameState.label) : null,
         issueSummary ? hh('button', {
           type: 'button',
           title: issueSummary.title + (issueSummary.message ? ': ' + issueSummary.message : ''),
           'aria-label': issueSummary.label + ' accessibility item for ' + labelText,
           onPointerDown: function (e) { e.stopPropagation(); },
           onClick: function (e) { e.stopPropagation(); openIssueForObject(o.id, issueSummary.title, issueSummary.severity); },
-          style: { position: 'absolute', right: '4px', top: '4px', border: '1px solid ' + issueTone.border, background: issueTone.bg, color: issueTone.fg, borderRadius: '999px', fontSize: '9px', fontWeight: 900, padding: '2px 6px', cursor: 'pointer', zIndex: 65, lineHeight: 1.3, boxShadow: '0 1px 4px rgba(15,23,42,0.22)' }
+          style: { position: 'absolute', right: '4px', top: '4px', border: '1px solid ' + issueTone.border, background: issueTone.bg, color: issueTone.fg, borderRadius: '999px', fontSize: '0.75rem', fontWeight: 900, padding: '2px 6px', cursor: 'pointer', zIndex: 65, lineHeight: 1.3, boxShadow: '0 1px 4px rgba(15,23,42,0.22)' }
         }, issueSummary.label + (issueSummary.count > 1 ? ' ' + issueSummary.count : '')) : null,
         isSel && selectionIds.length <= 1 ? [
           hh('span', { key: 'h-tl', style: Object.assign({}, handleBase, { left: '-6px', top: '-6px' }) }),
@@ -7414,7 +7415,7 @@
     };
     var layoutButton = function (label, aria, fn, disabled) {
       return h('button', { type: 'button',
-        style: Object.assign({}, S.tool, { textAlign: 'center', padding: '7px 4px', fontSize: '11px' }, disabled ? { opacity: 0.45, cursor: 'default' } : null),
+        style: Object.assign({}, S.tool, { textAlign: 'center', padding: '7px 4px', fontSize: '0.75rem' }, disabled ? { opacity: 0.45, cursor: 'default' } : null),
         disabled: !!disabled,
         onClick: fn,
         title: aria,
@@ -7478,11 +7479,11 @@
       var issueTone = issueToneFor(issueSummary);
       var icon = o.type === 'text' ? (o.role === 'body' ? '¶' : 'H') : o.type === 'image' ? '🖼️' : '⬛';
       return h('div', { key: o.id, style: { display: 'flex', alignItems: 'center', gap: '4px', padding: '3px 4px', borderRadius: '6px', background: selectionIds.indexOf(o.id) >= 0 ? C.selectedBg : C.panelAlt, border: '1px solid ' + (issueTone ? issueTone.border : C.border) } },
-        h('button', { type: 'button', onClick: function () { selectOnly(o.id); }, style: { flex: 1, minWidth: 0, textAlign: 'left', border: 'none', background: 'none', cursor: 'pointer', fontSize: '11px', color: C.text, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }, 'aria-label': TT('studio.select_object', 'Select') + ' ' + o.type + ' ' + text },
+        h('button', { type: 'button', onClick: function () { selectOnly(o.id); }, style: { flex: 1, minWidth: 0, textAlign: 'left', border: 'none', background: 'none', cursor: 'pointer', fontSize: '0.75rem', color: C.text, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }, 'aria-label': TT('studio.select_object', 'Select') + ' ' + o.type + ' ' + text },
           h('span', { 'aria-hidden': true }, icon + ' '), (i + 1) + '. ' + text),
-        issueSummary ? h('button', { type: 'button', onClick: function () { openIssueForObject(o.id, issueSummary.title, issueSummary.severity); }, title: issueSummary.title + (issueSummary.message ? ': ' + issueSummary.message : ''), 'aria-label': issueSummary.label + ' accessibility item for ' + text, style: { border: '1px solid ' + issueTone.border, background: issueTone.bg, color: issueTone.fg, borderRadius: '999px', cursor: 'pointer', fontSize: '9px', fontWeight: 900, padding: '2px 5px', flex: '0 0 auto' } }, issueSummary.label + (issueSummary.count > 1 ? ' ' + issueSummary.count : '')) : null,
-        h('button', { type: 'button', disabled: i === 0, onClick: function () { dispatch({ type: 'object.reorder', target: o.id, toIndex: i - 1, page: activePageIndex }, 'user'); stAnnounce(TT('studio.a11y_moved_earlier', 'Moved earlier in reading order')); }, title: TT('studio.reading_earlier', 'Read earlier'), 'aria-label': TT('studio.reading_earlier', 'Read earlier') + ' — ' + text, style: { border: '1px solid ' + C.border, background: C.inputBg, color: C.inputText, borderRadius: '4px', cursor: i === 0 ? 'default' : 'pointer', fontSize: '10px', opacity: i === 0 ? 0.4 : 1 } }, '↑'),
-        h('button', { type: 'button', disabled: i === pageObjects.length - 1, onClick: function () { dispatch({ type: 'object.reorder', target: o.id, toIndex: i + 1, page: activePageIndex }, 'user'); stAnnounce(TT('studio.a11y_moved_later', 'Moved later in reading order')); }, title: TT('studio.reading_later', 'Read later'), 'aria-label': TT('studio.reading_later', 'Read later') + ' — ' + text, style: { border: '1px solid ' + C.border, background: C.inputBg, color: C.inputText, borderRadius: '4px', cursor: i === pageObjects.length - 1 ? 'default' : 'pointer', fontSize: '10px', opacity: i === pageObjects.length - 1 ? 0.4 : 1 } }, '↓'));
+        issueSummary ? h('button', { type: 'button', onClick: function () { openIssueForObject(o.id, issueSummary.title, issueSummary.severity); }, title: issueSummary.title + (issueSummary.message ? ': ' + issueSummary.message : ''), 'aria-label': issueSummary.label + ' accessibility item for ' + text, style: { border: '1px solid ' + issueTone.border, background: issueTone.bg, color: issueTone.fg, borderRadius: '999px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 900, padding: '2px 5px', flex: '0 0 auto' } }, issueSummary.label + (issueSummary.count > 1 ? ' ' + issueSummary.count : '')) : null,
+        h('button', { type: 'button', disabled: i === 0, onClick: function () { dispatch({ type: 'object.reorder', target: o.id, toIndex: i - 1, page: activePageIndex }, 'user'); stAnnounce(TT('studio.a11y_moved_earlier', 'Moved earlier in reading order')); }, title: TT('studio.reading_earlier', 'Read earlier'), 'aria-label': TT('studio.reading_earlier', 'Read earlier') + ' — ' + text, style: { border: '1px solid ' + C.border, background: C.inputBg, color: C.inputText, borderRadius: '4px', cursor: i === 0 ? 'default' : 'pointer', fontSize: '0.75rem', opacity: i === 0 ? 0.4 : 1 } }, '↑'),
+        h('button', { type: 'button', disabled: i === pageObjects.length - 1, onClick: function () { dispatch({ type: 'object.reorder', target: o.id, toIndex: i + 1, page: activePageIndex }, 'user'); stAnnounce(TT('studio.a11y_moved_later', 'Moved later in reading order')); }, title: TT('studio.reading_later', 'Read later'), 'aria-label': TT('studio.reading_later', 'Read later') + ' — ' + text, style: { border: '1px solid ' + C.border, background: C.inputBg, color: C.inputText, borderRadius: '4px', cursor: i === pageObjects.length - 1 ? 'default' : 'pointer', fontSize: '0.75rem', opacity: i === pageObjects.length - 1 ? 0.4 : 1 } }, '↓'));
     });
 
     var layerList = stLayerItems(pageObjects).filter(function (item) { return !!navigatorMatchIds[item.id]; }).map(function (item) {
@@ -7490,29 +7491,29 @@
       var text = objectSummary(o, 30);
       var selectedLayer = selectionIds.indexOf(item.id) >= 0;
       var typeLabel = o && o.type === 'text' ? (o.role === 'body' ? TT('studio.body_text', 'Body text') : o.role || 'text') : o && o.type === 'image' ? stImageFrameState(o).label : (o && o.type || 'object');
-      var chipStyle = { display: 'inline-flex', alignItems: 'center', border: '1px solid ' + C.border, borderRadius: '999px', padding: '1px 5px', fontSize: '9px', color: C.muted, background: C.inputBg, whiteSpace: 'nowrap' };
+      var chipStyle = { display: 'inline-flex', alignItems: 'center', border: '1px solid ' + C.border, borderRadius: '999px', padding: '1px 5px', fontSize: '0.75rem', color: C.muted, background: C.inputBg, whiteSpace: 'nowrap' };
       return h('div', { key: item.id, style: { display: 'grid', gridTemplateColumns: '1fr auto', gap: '4px', padding: '5px', borderRadius: '8px', background: selectedLayer ? C.selectedBg : C.panelAlt, border: '1px solid ' + C.border } },
         h('button', { type: 'button', onClick: function () { selectOnly(item.id); }, style: { border: 'none', background: 'none', color: C.text, textAlign: 'left', cursor: 'pointer', minWidth: 0, padding: 0 }, 'aria-label': TT('studio.select_layer', 'Select layer') + ': ' + text },
-          h('span', { style: { display: 'block', fontSize: '11px', fontWeight: 800, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' } }, text),
+          h('span', { style: { display: 'block', fontSize: '0.75rem', fontWeight: 800, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' } }, text),
           h('span', { style: { display: 'flex', gap: '3px', flexWrap: 'wrap', marginTop: '3px' } },
             h('span', { style: chipStyle }, typeLabel),
             h('span', { style: chipStyle }, TT('studio.reading_position', 'Read') + ' ' + item.readingIndex),
             h('span', { style: chipStyle }, TT('studio.layer_z', 'Layer') + ' ' + item.z),
             stIsLockedObject(o) ? h('span', { style: chipStyle }, TT('studio.locked', 'Locked')) : null)),
         h('span', { style: { display: 'flex', gap: '3px', alignItems: 'center' } },
-          h('button', { type: 'button', style: { border: '1px solid ' + C.border, background: C.inputBg, color: C.inputText, borderRadius: '4px', cursor: 'pointer', fontSize: '10px', padding: '2px 5px' }, onClick: function () { dispatch({ type: 'object.z', target: item.id, z: item.z + 1 }, 'user'); }, title: TT('studio.bring_forward', 'Bring forward (visual stacking only - reading order is the list)') }, '+z'),
-          h('button', { type: 'button', style: { border: '1px solid ' + C.border, background: C.inputBg, color: C.inputText, borderRadius: '4px', cursor: 'pointer', fontSize: '10px', padding: '2px 5px' }, onClick: function () { dispatch({ type: 'object.z', target: item.id, z: Math.max(0, item.z - 1) }, 'user'); }, title: TT('studio.send_back', 'Send backward') }, '-z')));
+          h('button', { type: 'button', style: { border: '1px solid ' + C.border, background: C.inputBg, color: C.inputText, borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem', padding: '2px 5px' }, onClick: function () { dispatch({ type: 'object.z', target: item.id, z: item.z + 1 }, 'user'); }, title: TT('studio.bring_forward', 'Bring forward (visual stacking only - reading order is the list)') }, '+z'),
+          h('button', { type: 'button', style: { border: '1px solid ' + C.border, background: C.inputBg, color: C.inputText, borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem', padding: '2px 5px' }, onClick: function () { dispatch({ type: 'object.z', target: item.id, z: Math.max(0, item.z - 1) }, 'user'); }, title: TT('studio.send_back', 'Send backward') }, '-z')));
     });
     var visibleNavigatorList = navigatorMode === 'layers' ? layerList : orderList;
     var readingOrderTone = readingSuggestion.changed ? statusTone('review') : statusTone('success');
     var readingOrderAssistant = (navigatorMode === 'reading' && readingSuggestion.total > 1) ? h('div', { style: { border: '1px solid ' + readingOrderTone.border, background: readingOrderTone.bg, color: readingOrderTone.fg, borderRadius: '8px', padding: '7px', fontSize: '10.5px', lineHeight: 1.35 } },
       h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '6px', alignItems: 'baseline' } },
-        h('strong', { style: { fontSize: '11px' } }, TT('studio.order_assist', 'Visual order')),
-        h('span', { style: { fontSize: '9px', fontWeight: 900, textTransform: 'uppercase' } }, readingSuggestion.changed ? TT('studio.a11y_review', 'Review') : TT('studio.a11y_pass', 'Pass'))),
+        h('strong', { style: { fontSize: '0.75rem' } }, TT('studio.order_assist', 'Visual order')),
+        h('span', { style: { fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase' } }, readingSuggestion.changed ? TT('studio.a11y_review', 'Review') : TT('studio.a11y_pass', 'Pass'))),
       h('div', { style: { marginTop: '4px' } }, readingSuggestion.changed ? TT('studio.order_assist_diff', 'Current reading order differs from the visual flow.') : TT('studio.order_assist_ok', 'Reading order matches the visual flow.')),
       readingSuggestion.changed ? h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '6px' } },
-        h('button', { type: 'button', style: { border: '1px solid ' + readingOrderTone.border, background: C.panel, color: C.text, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '10px', fontWeight: 800 }, onClick: function () { setOrderAssistOpen(!orderAssistOpen); } }, orderAssistOpen ? TT('studio.hide_suggestion', 'Hide suggestion') : TT('studio.review_suggestion', 'Review suggestion')),
-        h('button', { type: 'button', style: { border: '1px solid ' + readingOrderTone.border, background: readingOrderTone.bg, color: readingOrderTone.fg, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '10px', fontWeight: 900 }, onClick: applyReadingOrderSuggestion }, TT('studio.apply_order', 'Apply order'))) : null,
+        h('button', { type: 'button', style: { border: '1px solid ' + readingOrderTone.border, background: C.panel, color: C.text, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800 }, onClick: function () { setOrderAssistOpen(!orderAssistOpen); } }, orderAssistOpen ? TT('studio.hide_suggestion', 'Hide suggestion') : TT('studio.review_suggestion', 'Review suggestion')),
+        h('button', { type: 'button', style: { border: '1px solid ' + readingOrderTone.border, background: readingOrderTone.bg, color: readingOrderTone.fg, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 900 }, onClick: applyReadingOrderSuggestion }, TT('studio.apply_order', 'Apply order'))) : null,
       (readingSuggestion.changed && orderAssistOpen) ? h('ol', { style: { margin: '6px 0 0 18px', padding: 0 } },
         readingSuggestion.suggested.slice(0, 8).map(function (item) {
           return h('li', { key: item.id, style: { marginBottom: '2px', color: readingOrderTone.fg } }, item.label);
@@ -7542,10 +7543,10 @@
         groups.map(function (grp) {
           if (!grp.colors.length) return null;
           return h('div', { key: grp.key, style: { display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' } },
-            h('span', { style: { fontSize: '9px', color: C.soft, width: '100%', letterSpacing: '0.03em', textTransform: 'uppercase' } }, grp.label),
+            h('span', { style: { fontSize: '0.75rem', color: C.soft, width: '100%', letterSpacing: '0.03em', textTransform: 'uppercase' } }, grp.label),
             grp.colors.map(swatchBtn));
         }),
-        h('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '10px', color: C.muted, marginTop: '2px' } }, TT('studio.swatch_custom', 'Custom'),
+        h('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: C.muted, marginTop: '2px' } }, TT('studio.swatch_custom', 'Custom'),
           h('input', { type: 'color', value: cur || '#000000', 'aria-label': TT('studio.swatch_custom_color', 'Custom color'),
             style: { width: '36px', height: '24px', padding: '1px', border: '1px solid ' + C.border, borderRadius: '6px', background: C.inputBg, cursor: 'pointer' },
             onChange: function (e) { onPick(e.target.value); } })));
@@ -7561,7 +7562,7 @@
       propPanel = h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
         h('div', { style: S.label }, TT('studio.group_selection', 'Selection') + ' - ' + selectedGroup.length + ' objects'),
         h('div', { style: { padding: '7px', border: '1px solid ' + C.border, borderRadius: '8px', background: C.panelAlt, color: C.text, fontSize: '10.5px', lineHeight: 1.35 } },
-          h('strong', { style: { display: 'block', fontSize: '11px' } }, groupSummary.label),
+          h('strong', { style: { display: 'block', fontSize: '0.75rem' } }, groupSummary.label),
           h('span', { style: { display: 'block', color: C.muted, marginTop: '2px' } }, (groupSummary.typeText || TT('studio.objects', 'Objects')) + (groupSummary.boundsLabel ? ' - ' + TT('studio.selection_size', 'Size') + ': ' + groupSummary.boundsLabel : '')),
           groupSummary.lockedCount ? h('span', { style: { display: 'block', color: C.muted, marginTop: '2px', fontWeight: 800 } }, groupSummary.lockedCount + ' ' + TT('studio.locked', 'Locked') + ' - ' + groupSummary.unlockedCount + ' ' + TT('studio.editable', 'editable')) : null),
         h('div', { style: { padding: '7px', border: '1px solid ' + C.border, borderRadius: '8px', background: C.panelAlt, color: C.muted, fontSize: '10.5px', lineHeight: 1.35 } }, groupHint),
@@ -7605,7 +7606,7 @@
       var frameInput = function (key, label) {
         var position = key === 'x' || key === 'y';
         var maximum = key === 'x' ? doc.canvas.w - selected.frame.w : key === 'y' ? doc.canvas.h - selected.frame.h : key === 'w' ? doc.canvas.w : doc.canvas.h;
-        return h('label', { style: { fontSize: '10px', color: C.muted, display: 'flex', flexDirection: 'column', gap: '2px' } }, label,
+        return h('label', { style: { fontSize: '0.75rem', color: C.muted, display: 'flex', flexDirection: 'column', gap: '2px' } }, label,
           h(StudioNumberField, { key: selected.id + '-' + key, value: selected.frame[key], min: position ? 0 : ST_MIN_SIZE, max: maximum, style: S.input, label: label, disabled: stIsLockedObject(selected),
             onCommit: function (value) {
               var live = _docRef.current.objects.find(function (o) { return o.id === selected.id; });
@@ -7642,20 +7643,20 @@
       propPanel = h('div',
         { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
         h('div', { style: S.label }, TT('studio.selection', 'Selection') + ' - ' + selected.type),
-        selected.type === 'text' ? h('label', { style: { fontSize: '10px', color: C.muted } }, TT('studio.text_content', 'Text'),
+        selected.type === 'text' ? h('label', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.text_content', 'Text'),
           h('textarea', { key: 'text-' + selected.id + '-' + selectedTextValue, defaultValue: selectedTextValue, rows: selected.role === 'body' ? 4 : 2, style: Object.assign({}, S.input, { resize: 'vertical' }), disabled: selectedLocked, 'aria-label': TT('studio.text_content', 'Text'),
             onKeyDown: function (e) { e.stopPropagation(); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveDoc(); } },
             onBlur: function (e) { commitTextEdit(selected, e.target.value); } })) : null,
-        selected.type === 'text' && textFit && textFit.overflow ? h('div', { 'data-st-text-fit': true, role: 'status', style: { padding: '8px', borderRadius: '8px', background: statusTone('warning').bg, color: statusTone('warning').fg, fontSize: '11px' } },
+        selected.type === 'text' && textFit && textFit.overflow ? h('div', { 'data-st-text-fit': true, role: 'status', style: { padding: '8px', borderRadius: '8px', background: statusTone('warning').bg, color: statusTone('warning').fg, fontSize: '0.75rem' } },
           h('strong', null, TT('studio.text_overflow', 'Text exceeds this box')),
           h('p', { style: { margin: '4px 0 6px' } }, TT('studio.text_fit_hint', 'Add room or reduce the font size to show all the text.')),
           h('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap' } },
             h('button', { type: 'button', style: S.tool, disabled: selectedLocked || !textFit.canExpand, onClick: function () { applyTextFit('expand'); } }, TT('studio.expand_text_box', 'Expand box')),
             h('button', { type: 'button', style: S.tool, disabled: selectedLocked || !textFit.fontSize, onClick: function () { applyTextFit('shrink'); } }, TT('studio.reduce_font', 'Reduce font size') + (textFit.fontSize ? ' (' + textFit.fontSize + ' px)' : ''))),
           !textFit.canExpand && !textFit.fontSize ? h('p', { style: { margin: '6px 0 0' } }, TT('studio.text_fit_more_room', 'Widen or move the box, or shorten the text. Suggested font sizes stay at 12 px or above.')) : null) : null,
-        selected.type === 'text' ? h('label', { style: { fontSize: '10px', color: C.muted } }, TT('studio.font_size', 'Font size'),
+        selected.type === 'text' ? h('label', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.font_size', 'Font size'),
           h(StudioNumberField, { key: selected.id + '-font-size', min: 8, max: 120, value: selectedTextStyle.size || 16, style: S.input, label: TT('studio.font_size', 'Font size'), disabled: selectedLocked, onCommit: function (value) { var live = _docRef.current.objects.find(function (o) { return o.id === selected.id; }); if (!live || stIsLockedObject(live)) return; var runs = textRunsFor(live); runs[0].style.size = value; dispatch({ type: 'object.update', target: live.id, patch: { runs: runs } }, 'user'); } })) : null,
-        selected.type === 'text' ? h('label', { style: { fontSize: '10px', color: C.muted } }, TT('studio.text_font', 'Font'),
+        selected.type === 'text' ? h('label', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.text_font', 'Font'),
           h('select', {
             value: (function () {
               var cur = selectedTextStyle.font;
@@ -7704,9 +7705,9 @@
         selected.type === 'shape' ? colorField(TT('studio.fill', 'Fill'), selected.fill || '#dbeafe', function (hex) { dispatch({ type: 'object.update', target: selected.id, patch: { fill: hex } }, 'user'); }) : null,
         selected.type === 'image' ? h('div', null,
           (!selected.src && selectedImageState) ? h('div', { style: { border: '1px solid ' + (selectedImageState.key === 'kept-placeholder' ? statusTone('success').border : statusTone('review').border), background: selectedImageState.key === 'kept-placeholder' ? statusTone('success').bg : statusTone('review').bg, color: selectedImageState.key === 'kept-placeholder' ? statusTone('success').fg : statusTone('review').fg, borderRadius: '8px', padding: '7px', fontSize: '10.5px', lineHeight: 1.35, marginBottom: '6px' } },
-            h('strong', { style: { display: 'block', fontSize: '11px' } }, selectedImageState.label),
+            h('strong', { style: { display: 'block', fontSize: '0.75rem' } }, selectedImageState.label),
             h('span', null, selectedImageState.message)) : null,
-          h('label', { style: { fontSize: '10px', color: C.muted } }, TT('studio.alt_text', 'Alt text (what a screen reader hears)'),
+          h('label', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.alt_text', 'Alt text (what a screen reader hears)'),
             // key by object id AND altNonce: switching selection OR an AI draft
             // remounts with the right defaultValue; commit-on-blur = ONE
             // object.update op per edit.
@@ -7720,7 +7721,7 @@
                 }
               } })),
           (canSuggestAlt && selected.src) ? h('button', { type: 'button', style: Object.assign({}, S.tool, { marginTop: '4px', opacity: aiBusy === 'alt' ? 0.6 : 1 }), disabled: aiBusy === 'alt', onClick: runSuggestAlt, title: TT('studio.ai_suggest_alt_hint', 'Draft alt text with AI, then review it — logged as AI in your process') }, aiBusy === 'alt' ? '… ' + TT('studio.ai_drafting', 'Drafting…') : '✨ ' + TT('studio.ai_suggest_alt', 'Suggest alt text')) : null,
-          h('label', { style: { fontSize: '11px', color: C.text, display: 'flex', gap: '6px', alignItems: 'center', marginTop: '4px' } },
+          h('label', { style: { fontSize: '0.75rem', color: C.text, display: 'flex', gap: '6px', alignItems: 'center', marginTop: '4px' } },
             h('input', { type: 'checkbox', checked: !!selected.decorative, onChange: function (e) { var decorativeChecked = !!e.target.checked; var beforeDecorativeEdit = stAnalyzeDoc(_docRef.current); dispatch({ type: 'object.update', target: selected.id, patch: { decorative: decorativeChecked } }, 'user'); advancePreflightGuideAfter({ type: decorativeChecked ? 'mark-decorative' : 'add-alt', targetId: selected.id, issueType: 'alt' }, beforeDecorativeEdit); } }),
             TT('studio.decorative', 'Decorative (skip in screen readers)')),
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginTop: '4px' } },
@@ -7734,24 +7735,24 @@
             h('textarea', { value: imgEditPrompt, rows: 2, placeholder: TT('studio.ai_edit_placeholder', 'e.g. brighten the colors and simplify the background'), 'aria-label': TT('studio.ai_edit_label', 'Describe how the image should change'), style: Object.assign({}, S.input, { resize: 'vertical' }), disabled: aiBusy === 'img-edit',
               onKeyDown: function (e) { e.stopPropagation(); }, onChange: function (e) { setImgEditPrompt(e.target.value); } }),
             h('button', { type: 'button', style: Object.assign({}, S.tool, { background: '#2563eb', color: '#fff', border: '1px solid #1e3a8a', opacity: (aiBusy === 'img-edit' || !String(imgEditPrompt).trim()) ? 0.6 : 1 }), disabled: aiBusy === 'img-edit' || !String(imgEditPrompt).trim(), onClick: runEditImage }, aiBusy === 'img-edit' ? '… ' + TT('studio.ai_editing', 'Editing…') : '✨ ' + TT('studio.ai_edit_apply', 'Edit image')),
-            h('p', { style: { fontSize: '9px', color: C.soft, margin: 0 } }, TT('studio.ai_edit_note', 'Whole-image edit, logged as AI. The original stays in your process history — use Crop to permanently remove content.'))) : null) : null,
-        selected.type === 'text' ? h('label', { style: { fontSize: '10px', color: C.muted } }, TT('studio.text_role', 'Role (sets the exported tag)'),
+            h('p', { style: { fontSize: '0.75rem', color: C.soft, margin: 0 } }, TT('studio.ai_edit_note', 'Whole-image edit, logged as AI. The original stays in your process history — use Crop to permanently remove content.'))) : null) : null,
+        selected.type === 'text' ? h('label', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.text_role', 'Role (sets the exported tag)'),
           h('select', { value: selected.role, style: S.input, onChange: function (e) { dispatch({ type: 'object.update', target: selected.id, patch: { role: e.target.value } }, 'user'); } },
             h('option', { value: 'heading1' }, 'Heading 1'), h('option', { value: 'heading2' }, 'Heading 2'), h('option', { value: 'heading3' }, 'Heading 3'), h('option', { value: 'body' }, TT('studio.body_text', 'Body text')))) : null,
-        h('label', { style: { fontSize: '11px', color: C.text, display: 'flex', gap: '6px', alignItems: 'center' } },
+        h('label', { style: { fontSize: '0.75rem', color: C.text, display: 'flex', gap: '6px', alignItems: 'center' } },
           h('input', { type: 'checkbox', checked: selectedLocked, onChange: function (e) { dispatch({ type: 'object.update', target: selected.id, patch: { locked: !!e.target.checked } }, 'user'); } }),
           selectedLocked ? TT('studio.locked', 'Locked') : TT('studio.unlocked', 'Unlocked')),
         selectedLocked ? h('div', { style: { padding: '7px', border: '1px solid ' + C.border, borderRadius: '8px', background: C.panelAlt, color: C.muted, fontSize: '10.5px', lineHeight: 1.35 } }, TT('studio.locked_hint', 'Unlock this object before moving, resizing, duplicating, or deleting it.')) : null,
         h('div', { style: { padding: '7px', border: '1px solid ' + selectedIssueTone.border, background: selectedIssueTone.bg, color: selectedIssueTone.fg, borderRadius: '8px', fontSize: '10.5px', lineHeight: 1.35 } },
           selectedIssueSummary ? [
-            h('strong', { key: 'title', style: { display: 'block', fontSize: '11px' } }, selectedIssueSummary.label + ': ' + selectedIssueSummary.title),
+            h('strong', { key: 'title', style: { display: 'block', fontSize: '0.75rem' } }, selectedIssueSummary.label + ': ' + selectedIssueSummary.title),
             h('span', { key: 'message' }, selectedIssueSummary.message),
             selectedIssueSummary.count > 1 ? h('div', { key: 'count', style: { marginTop: '4px', fontWeight: 800 } }, selectedIssueSummary.count + ' items on this object') : null,
             selectedA11yActions.length ? h('div', { key: 'actions', style: { display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' } },
               selectedA11yActions.slice(0, 3).map(function (action, idx) {
-                return h('button', { key: idx, type: 'button', onClick: function () { applyReadyAction(action); }, title: action.message, style: { border: '1px solid ' + selectedIssueTone.border, background: C.panel, color: C.text, borderRadius: '6px', cursor: 'pointer', fontSize: '10px', fontWeight: 800, padding: '3px 6px', lineHeight: 1.2 } }, readyActionLabel(action));
+                return h('button', { key: idx, type: 'button', onClick: function () { applyReadyAction(action); }, title: action.message, style: { border: '1px solid ' + selectedIssueTone.border, background: C.panel, color: C.text, borderRadius: '6px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800, padding: '3px 6px', lineHeight: 1.2 } }, readyActionLabel(action));
               })) : null
-          ] : h('strong', { style: { display: 'block', fontSize: '11px' } }, TT('studio.object_a11y_ok', 'No object-level accessibility items.'))),
+          ] : h('strong', { style: { display: 'block', fontSize: '0.75rem' } }, TT('studio.object_a11y_ok', 'No object-level accessibility items.'))),
         h('div', { style: { display: 'flex', gap: '4px', marginTop: '4px' } },
           h('button', { type: 'button', style: Object.assign({}, S.tool, selectedLocked ? { opacity: 0.45, cursor: 'default' } : null), disabled: selectedLocked, onClick: function () { dispatch({ type: 'object.z', target: selected.id, z: (selected.z || 1) + 1 }, 'user'); }, title: TT('studio.bring_forward', 'Bring forward (visual stacking only - reading order is the list)') }, TT('studio.forward', 'Forward')),
           h('button', { type: 'button', style: Object.assign({}, S.tool, selectedLocked ? { opacity: 0.45, cursor: 'default' } : null), disabled: selectedLocked, onClick: function () { dispatch({ type: 'object.z', target: selected.id, z: Math.max(0, (selected.z || 1) - 1) }, 'user'); }, title: TT('studio.send_back', 'Send backward') }, TT('studio.backward', 'Back')),
@@ -7915,9 +7916,9 @@
             return h('button', { key: cmd.id, type: 'button', disabled: disabled, role: 'option', 'aria-selected': active, style: { width: '100%', textAlign: 'left', border: '1px solid ' + (active ? C.accent : C.border), background: active ? C.selectedBg : C.panelAlt, color: disabled ? C.muted : C.text, borderRadius: '7px', padding: '8px 9px', cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.55 : 1 }, onMouseEnter: function () { setCommandIndex(idx); }, onClick: function () { runCommandPaletteCommand(cmd); } },
               h('span', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'baseline' } },
                 h('strong', { style: { fontSize: '12px' } }, cmd.label),
-                h('span', { style: { flex: '0 0 auto', fontSize: '9px', color: C.soft, fontWeight: 900, textTransform: 'uppercase' } }, cmd.group)),
+                h('span', { style: { flex: '0 0 auto', fontSize: '0.75rem', color: C.soft, fontWeight: 900, textTransform: 'uppercase' } }, cmd.group)),
               cmd.hint ? h('span', { style: { display: 'block', marginTop: '3px', fontSize: '10.5px', color: C.soft, lineHeight: 1.3 } }, cmd.hint) : null);
-          }) : h('p', { style: { margin: 0, padding: '8px', fontSize: '11px', color: C.soft } }, TT('studio.command_empty', 'No quick actions match this search.'))))) : null;
+          }) : h('p', { style: { margin: 0, padding: '8px', fontSize: '0.75rem', color: C.soft } }, TT('studio.command_empty', 'No quick actions match this search.'))))) : null;
     var shortcutsOverlay = shortcutsOpen ? h('div', {
         role: 'dialog', 'aria-modal': false, 'aria-label': TT('studio.shortcuts', 'Keyboard shortcuts'),
         style: { position: 'absolute', inset: 0, background: 'rgba(2,6,23,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 60, padding: '20px' },
@@ -7931,9 +7932,9 @@
             var keys = sc.mod ? (modLabel + '+' + sc.keys) : sc.keys;
             return h('div', { key: sc.id, style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '5px 9px', borderRadius: '8px', background: C.panelAlt } },
               h('span', { style: { fontSize: '12.5px' } }, TT('studio.sc_' + sc.id, sc.label)),
-              h('kbd', { style: { fontSize: '11px', fontWeight: 800, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', background: C.inputBg, color: C.inputText, border: '1px solid ' + C.border, borderRadius: '6px', padding: '2px 7px', whiteSpace: 'nowrap' } }, keys));
+              h('kbd', { style: { fontSize: '0.75rem', fontWeight: 800, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', background: C.inputBg, color: C.inputText, border: '1px solid ' + C.border, borderRadius: '6px', padding: '2px 7px', whiteSpace: 'nowrap' } }, keys));
           })),
-        h('p', { style: { fontSize: '11px', color: C.soft, margin: '12px 0 0' } }, TT('studio.shortcuts_note', 'Shortcuts work while the editor is focused, not while typing in a text box.'))
+        h('p', { style: { fontSize: '0.75rem', color: C.soft, margin: '12px 0 0' } }, TT('studio.shortcuts_note', 'Shortcuts work while the editor is focused, not while typing in a text box.'))
       )) : null;
     return h('div', { className: 'st-root theme-' + themeName, style: S.overlay, role: 'dialog', 'aria-modal': true, 'aria-label': TT('studio.title', 'Page Designer'), onKeyDown: function (ev) { trapTab(ev); onShellKeyDown(ev); } },
       commandPaletteOverlay,
@@ -7947,59 +7948,59 @@
           h('button', { type: 'button', style: Object.assign({}, S.hBtn, ops.length ? null : { opacity: 0.45, cursor: 'default' }), disabled: !ops.length, onClick: function () { historyAction(false); }, 'aria-label': TT('studio.undo', 'Undo') }, '↩ ' + TT('studio.undo', 'Undo')),
           h('details', { ref: headerMoreRef, style: { position: 'relative' }, onKeyDown: function (e) { if (!e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'Escape' && e.currentTarget.open) { e.preventDefault(); e.stopPropagation(); e.currentTarget.open = false; e.currentTarget.querySelector('summary').focus(); } } }, h('summary', { style: Object.assign({}, S.hBtn, { display: 'flex', alignItems: 'center', listStyle: 'none' }) }, TT('studio.more_actions', 'More')), h('div', { style: { position: layout.stacked ? 'fixed' : 'absolute', top: layout.stacked ? '110px' : '100%', left: layout.stacked ? '16px' : 0, right: layout.stacked ? '16px' : 'auto', width: layout.stacked ? 'auto' : '240px', maxHeight: '60dvh', overflowY: 'auto', padding: '10px', zIndex: 100, display: 'grid', gap: '6px', background: C.headerBg, border: '1px solid ' + C.hBtnBorder, borderRadius: '10px', boxShadow: '0 8px 24px rgba(0,0,0,.3)' }, onClick: function (e) { if (e.target.closest('button')) { headerMoreRef.current.open = false; } } }, h('button', { type: 'button', style: Object.assign({}, S.hBtn, (doc._redo && doc._redo.length) ? null : { opacity: 0.45, cursor: 'default' }), disabled: !(doc._redo && doc._redo.length), onClick: function () { historyAction(true); }, 'aria-label': TT('studio.redo', 'Redo') }, '↪ ' + TT('studio.redo', 'Redo')), h('button', { type: 'button', style: S.hBtn, onClick: function () { setView('process'); } }, '🎞️ ' + (student ? TT('studio.process_title_student', 'My process') : TT('studio.process_title_teacher', 'Process timeline'))), h('button', { type: 'button', style: Object.assign({}, S.hBtn, { background: student ? '#7c3aed' : '#1e293b' }), 'aria-pressed': student, title: TT('studio.role_toggle_hint', 'Student mode uses portfolio framing for the process view'), onClick: function () { var next = student ? 'teacher' : 'student'; if (next === 'student') { setAgentOpen(false); setAgentPlan(null); setAgentSelectedOps([]); setAgentFollowUp(''); setDesignFeedback(null); setImgEditOpen(false); } setRole(next); } }, student ? '🎓 ' + TT('studio.role_student', 'Student mode') : '🧑‍🏫 ' + TT('studio.role_teacher', 'Teacher mode')), h('button', { type: 'button', style: Object.assign({}, S.hBtn, preflight.counts.error ? { border: '1px solid #fca5a5' } : null), onClick: function () { setPreflightOpen(!preflightOpen); }, 'aria-expanded': preflightOpen }, 'A11y ' + preflightTotal), h('button', { type: 'button', style: Object.assign({}, S.hBtn, shortcutsOpen ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), onClick: function () { setShortcutsOpen(!shortcutsOpen); }, 'aria-expanded': shortcutsOpen, 'aria-label': TT('studio.shortcuts', 'Keyboard shortcuts'), title: TT('studio.shortcuts_hint', 'Keyboard shortcuts (press ?)') }, '⌨'), h('button', { type: 'button', style: Object.assign({}, S.hBtn, commandOpen ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), onClick: function () { setCommandOpen(true); setCommandQuery(''); setCommandIndex(0); setShortcutsOpen(false); }, 'aria-expanded': commandOpen, 'aria-label': TT('studio.quick_actions', 'Quick actions'), title: TT('studio.quick_actions_hint', 'Quick actions ({key}+K)').split('{key}').join(modLabel) }, modLabel + '+K'), h('button', { type: 'button', style: Object.assign({}, S.hBtn, fullscreen ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), onClick: function () { setFullscreen(!fullscreen); }, 'aria-pressed': fullscreen, 'aria-label': fullscreen ? TT('studio.fullscreen_exit', 'Exit fullscreen') : TT('studio.fullscreen_enter', 'Fullscreen'), title: fullscreen ? TT('studio.fullscreen_exit', 'Exit fullscreen') : TT('studio.fullscreen_enter', 'Fullscreen') }, '⛶'), h('button', { type: 'button', style: S.hBtn, onClick: saveToPortfolio, title: TT('studio.portfolio_hint', 'Save a compact, read-only product card to AlloHaven Portfolio') }, TT('studio.add_portfolio', 'Add to portfolio')), layout.stacked ? h('button', { type: 'button', style: S.hBtn, onClick: saveDoc }, '💾 ' + TT('studio.download_project', 'Download project')) : null)),
           h('span', { style: S.headerSpacer }),
-          hasLinkedActivityWorksheet ? h('span', { role: 'status', style: { fontSize: '10px', color: linkedSaveState === 'conflict' ? '#b91c1c' : C.muted, whiteSpace: 'nowrap' }, title: 'This document is linked to an Activity worksheet.' }, linkedStatusLabel) : null,
+          hasLinkedActivityWorksheet ? h('span', { role: 'status', style: { fontSize: '0.75rem', color: linkedSaveState === 'conflict' ? '#b91c1c' : C.muted, whiteSpace: 'nowrap' }, title: 'This document is linked to an Activity worksheet.' }, linkedStatusLabel) : null,
           hasLinkedActivityWorksheet ? h('button', { type: 'button', style: Object.assign({}, S.hBtn, { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text, opacity: linkedSaveState === 'saving' || linkedSaveState === 'conflict' ? 0.55 : 1 }), disabled: linkedSaveState === 'saving' || linkedSaveState === 'conflict', onClick: saveLinkedArtifact, title: linkedSaveState === 'conflict' ? 'Reopen the worksheet to refresh its source revision' : 'Save edits back to the originating Activity worksheet' }, '↩ Save to Activity') : null,
-          h('span', { role: 'status', 'aria-live': 'polite', style: { color: saveState === 'error' ? '#fca5a5' : C.headerText, fontSize: '11px', flex: layout.stacked ? '1 1 100px' : '0 1 150px' } }, saveState === 'error' ? TT('studio.recovery_failed', 'Could not save on this device') : saveState === 'saved' ? TT('studio.recovery_saved', 'Saved on this device') : saveState === 'saving' ? TT('studio.recovery_saving', 'Saving changes...') : TT('studio.recovery_ready', 'Ready')),
+          h('span', { role: 'status', 'aria-live': 'polite', style: { color: saveState === 'error' ? '#fca5a5' : C.headerText, fontSize: '0.75rem', flex: layout.stacked ? '1 1 100px' : '0 1 150px' } }, saveState === 'error' ? TT('studio.recovery_failed', 'Could not save on this device') : saveState === 'saved' ? TT('studio.recovery_saved', 'Saved on this device') : saveState === 'saving' ? TT('studio.recovery_saving', 'Saving changes...') : TT('studio.recovery_ready', 'Ready')),
           !layout.stacked ? h('button', { type: 'button', style: S.hBtn, onClick: saveDoc }, '💾 ' + TT('studio.download_project', 'Download project')) : null,
           h('button', { type: 'button', style: Object.assign({}, S.hBtn, { background: '#2563eb', border: '1px solid #1e3a8a' }), onClick: function () { setExportOpen(!exportOpen); }, 'aria-expanded': exportOpen, 'aria-busy': exportBusy }, (exportBusy ? '⏳ ' : '📤 ') + TT('studio.export', 'Export')),
           h('button', { type: 'button', style: S.hBtn, 'aria-label': TT('studio.close', 'Close Page Designer'), onClick: requestClose }, '✕')),
         preflightOpen ? h('section', { 'aria-label': TT('studio.accessibility_review', 'Accessibility review'), style: { maxHeight: layout.stacked ? '28dvh' : '38dvh', overflowY: 'auto', flexShrink: 0, padding: '10px 14px', background: C.panelAlt, color: C.text, borderBottom: '1px solid ' + C.border, display: 'flex', gap: '10px', alignItems: 'flex-start', flexWrap: 'wrap' } },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flex: '1 1 100%' } }, h('strong', null, TT('studio.accessibility_review', 'Accessibility review')), h('button', { type: 'button', style: S.tool, onClick: function () { setPreflightOpen(false); if (headerMoreRef.current) headerMoreRef.current.querySelector('summary').focus(); }, 'aria-label': TT('studio.close_review', 'Close accessibility review') }, TT('studio.done', 'Done'))),
           h('div', { style: { fontSize: '12px', fontWeight: 800, color: C.text, minWidth: '170px' } }, ready ? ready.title : TT('studio.ready_to_share', 'Ready to share'),
-            h('div', { style: { fontSize: '11px', fontWeight: 600, color: C.muted, marginTop: '2px' } }, preflight.counts.error + ' errors - ' + preflight.counts.warning + ' warnings - ' + preflight.counts.review + ' review'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: C.muted, marginTop: '2px' } }, preflight.counts.error + ' errors - ' + preflight.counts.warning + ' warnings - ' + preflight.counts.review + ' review'),
             h('div', { style: { fontSize: '10.5px', fontWeight: 500, color: C.soft, marginTop: '3px', lineHeight: 1.35 } }, ready ? ready.message : ''),
             h('button', { type: 'button', style: Object.assign({}, S.hBtn, { marginTop: '6px', width: '100%', opacity: a11yAutoFix.ops.length ? 1 : 0.5 }), disabled: !a11yAutoFix.ops.length, onClick: applyA11yAutoFix, title: TT('studio.a11y_quick_fix_hint', 'Automatically fixes simple contrast, tiny text, and off-page object issues') }, TT('studio.a11y_quick_fix', 'Fix simple issues') + (a11yAutoFix.ops.length ? ' (' + a11yAutoFix.ops.length + ')' : '')),
             ((canAgentEdit || canBulkAlt) && preflightTotal) ? h('button', { type: 'button', style: Object.assign({}, S.hBtn, { marginTop: '4px', width: '100%', opacity: aiBusy ? 0.6 : 1 }), disabled: !!aiBusy, onClick: runMakeAccessible, title: TT('studio.a11y_guided_hint', 'Applies the simple rule-based fixes, drafts missing alt text for review, and prepares a structure-fix request — you approve every AI change') }, '♿ ' + TT('studio.a11y_guided', 'Fix accessibility (guided)')) : null,
             (canBulkAlt && altFailures.length) ? h('button', { type: 'button', style: Object.assign({}, S.hBtn, { marginTop: '4px', width: '100%', opacity: aiBusy ? 0.6 : 1 }), disabled: !!aiBusy, onClick: runDraftAllAlt, title: TT('studio.ai_alt_all_hint', 'AI drafts alt text for every unlabeled image — you review each draft before it applies, and edits are logged honestly') }, aiBusy === 'alt-all' ? '… ' + TT('studio.ai_drafting', 'Drafting…') : '✨ ' + TT('studio.ai_alt_all', 'Draft missing alt text') + ' (' + Math.min(altFailures.length, 12) + ')') : null,
             canDesignFeedback ? h('button', { type: 'button', style: Object.assign({}, S.hBtn, { marginTop: '4px', width: '100%', opacity: aiBusy ? 0.6 : 1 }), disabled: !!aiBusy, onClick: runDesignFeedback, title: TT('studio.feedback_hint', 'AI looks at the rendered page and suggests design improvements — advisory only, nothing is changed') }, aiBusy === 'feedback' ? '… ' + TT('studio.feedback_busy', 'Reviewing…') : '🎨 ' + TT('studio.feedback', 'Get design feedback')) : null),
-          preflightGuide.total ? h('div', { style: { flex: '1 1 250px', border: '1px solid ' + preflightGuideTone.border, background: preflightGuideTone.bg, color: preflightGuideTone.fg, borderRadius: '8px', padding: '8px', fontSize: '11px', lineHeight: 1.35 } },
+          preflightGuide.total ? h('div', { style: { flex: '1 1 250px', border: '1px solid ' + preflightGuideTone.border, background: preflightGuideTone.bg, color: preflightGuideTone.fg, borderRadius: '8px', padding: '8px', fontSize: '0.75rem', lineHeight: 1.35 } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'baseline' } },
               h('strong', { style: { fontSize: '11.5px' } }, TT('studio.preflight_guide', 'Guided review')),
               h('span', { style: { fontSize: '9.5px', fontWeight: 900, textTransform: 'uppercase' } }, preflightGuide.title)),
             h('div', { style: { marginTop: '5px', fontWeight: 800 } }, preflightGuide.issue.title),
             h('div', { style: { marginTop: '2px' } }, preflightGuide.issue.message),
             h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '7px' } },
-              h('button', { type: 'button', style: { border: '1px solid ' + preflightGuideTone.border, background: C.panel, color: C.text, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '10px', fontWeight: 800 }, onClick: function () { setPreflightGuideIndex(preflightGuide.index - 1); } }, TT('studio.previous', 'Previous')),
-              h('button', { type: 'button', style: { border: '1px solid ' + preflightGuideTone.border, background: C.panel, color: C.text, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '10px', fontWeight: 800 }, onClick: function () { setPreflightGuideIndex(preflightGuide.index + 1); } }, TT('studio.next', 'Next')),
-              preflightGuide.issue.id ? h('button', { type: 'button', style: { border: '1px solid ' + preflightGuideTone.border, background: C.panel, color: C.text, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '10px', fontWeight: 800 }, onClick: function () { activateObjectPage(preflightGuide.issue.id); selectOnly(preflightGuide.issue.id); } }, TT('studio.select', 'Select')) : null,
+              h('button', { type: 'button', style: { border: '1px solid ' + preflightGuideTone.border, background: C.panel, color: C.text, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800 }, onClick: function () { setPreflightGuideIndex(preflightGuide.index - 1); } }, TT('studio.previous', 'Previous')),
+              h('button', { type: 'button', style: { border: '1px solid ' + preflightGuideTone.border, background: C.panel, color: C.text, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800 }, onClick: function () { setPreflightGuideIndex(preflightGuide.index + 1); } }, TT('studio.next', 'Next')),
+              preflightGuide.issue.id ? h('button', { type: 'button', style: { border: '1px solid ' + preflightGuideTone.border, background: C.panel, color: C.text, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800 }, onClick: function () { activateObjectPage(preflightGuide.issue.id); selectOnly(preflightGuide.issue.id); } }, TT('studio.select', 'Select')) : null,
               preflightGuide.actions.map(function (action, idx) {
-                return h('button', { key: idx, type: 'button', style: { border: '1px solid ' + preflightGuideTone.border, background: preflightGuideTone.bg, color: preflightGuideTone.fg, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '10px', fontWeight: 900 }, onClick: function () { applyReadyAction(action); } }, readyActionLabel(action));
-              }))) : h('div', { style: { flex: '1 1 250px', border: '1px solid ' + successTone.border, background: successTone.bg, color: successTone.fg, borderRadius: '8px', padding: '8px', fontSize: '11px', fontWeight: 800 } }, TT('studio.guided_review_done', 'Guided review complete.')),
+                return h('button', { key: idx, type: 'button', style: { border: '1px solid ' + preflightGuideTone.border, background: preflightGuideTone.bg, color: preflightGuideTone.fg, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 900 }, onClick: function () { applyReadyAction(action); } }, readyActionLabel(action));
+              }))) : h('div', { style: { flex: '1 1 250px', border: '1px solid ' + successTone.border, background: successTone.bg, color: successTone.fg, borderRadius: '8px', padding: '8px', fontSize: '0.75rem', fontWeight: 800 } }, TT('studio.guided_review_done', 'Guided review complete.')),
           h('div', { style: { display: 'grid', gridTemplateColumns: layout.compact ? '1fr' : 'repeat(5, minmax(112px, 1fr))', gap: '6px', flex: '1 1 520px' } },
             accessibilityChecklist.map(function (check) {
               var tone = check.severity === 'error' ? statusTone('error') : check.severity === 'warning' ? statusTone('warning') : check.severity === 'review' ? statusTone('review') : statusTone('success');
               var label = check.status === 'pass' ? TT('studio.a11y_pass', 'Pass') : check.status === 'fix' ? TT('studio.a11y_fix', 'Fix') : TT('studio.a11y_review', 'Review');
               return h('div', { key: check.key, style: { border: '1px solid ' + tone.border, background: tone.bg, color: tone.fg, borderRadius: '8px', padding: '7px', minHeight: '76px' } },
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '6px', alignItems: 'baseline' } },
-                  h('strong', { style: { fontSize: '11px' } }, check.name),
-                  h('span', { style: { fontSize: '9px', fontWeight: 900, textTransform: 'uppercase' } }, label + (check.count ? ' ' + check.count : ''))),
-                h('div', { style: { fontSize: '10px', lineHeight: 1.25, marginTop: '5px' } }, check.message));
+                  h('strong', { style: { fontSize: '0.75rem' } }, check.name),
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase' } }, label + (check.count ? ' ' + check.count : ''))),
+                h('div', { style: { fontSize: '0.75rem', lineHeight: 1.25, marginTop: '5px' } }, check.message));
             })),
           h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', flex: '1 1 100%' } },
             quickReady && quickReady.actions.length ? quickReady.actions.slice(0, 8).map(function (action, idx) {
               var tone = statusTone(action.severity === 'error' ? 'error' : action.severity === 'warning' ? 'warning' : 'review');
               var label = readyActionLabel(action);
-              return h('button', { type: 'button', key: idx, style: { border: '1px solid ' + tone.border, background: tone.bg, color: tone.fg, borderRadius: '8px', padding: '5px 8px', cursor: 'pointer', fontSize: '11px', fontWeight: 700, textAlign: 'left' },
+              return h('button', { type: 'button', key: idx, style: { border: '1px solid ' + tone.border, background: tone.bg, color: tone.fg, borderRadius: '8px', padding: '5px 8px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, textAlign: 'left' },
                 onClick: function () { applyReadyAction(action); },
                 title: action.message }, label);
             }) : h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap' } },
               h('span', { style: { fontSize: '12px', color: C.muted, fontWeight: 700 } }, preflight.issues.length && preflightIssueFilter !== 'all' ? TT('studio.no_quick_actions_in_filter', 'No quick actions in this filter.') : TT('studio.no_a11y_issues', 'No accessibility issues found.')),
-              preflight.issues.length && preflightIssueFilter !== 'all' ? h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '3px 7px', minHeight: '22px', fontSize: '10px' }), onClick: resetPreflightIssueFilter }, TT('studio.show_all_issues', 'Show all issues')) : null)),
+              preflight.issues.length && preflightIssueFilter !== 'all' ? h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '3px 7px', minHeight: '22px', fontSize: '0.75rem' }), onClick: resetPreflightIssueFilter }, TT('studio.show_all_issues', 'Show all issues')) : null)),
           designFeedback ? h('div', { style: { flex: '1 1 100%', border: '1px solid ' + C.border, borderRadius: '8px', background: C.panel, padding: '8px', color: C.text } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' } },
               h('strong', { style: { fontSize: '11.5px' } }, '🎨 ' + TT('studio.feedback_title', 'Design feedback (AI)')),
-              h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '2px 8px', minHeight: '22px', fontSize: '10px' }), onClick: function () { setDesignFeedback(null); } }, TT('studio.dismiss', 'Dismiss'))),
-            h('p', { style: { margin: '6px 0 4px', fontSize: '11px', lineHeight: 1.45, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, designFeedback.text),
+              h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '2px 8px', minHeight: '22px', fontSize: '0.75rem' }), onClick: function () { setDesignFeedback(null); } }, TT('studio.dismiss', 'Dismiss'))),
+            h('p', { style: { margin: '6px 0 4px', fontSize: '0.75rem', lineHeight: 1.45, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, designFeedback.text),
             h('p', { style: { margin: 0, fontSize: '9.5px', color: C.soft } }, TT('studio.feedback_note', 'Suggestions only — nothing in your document was changed.'))) : null,
           preflight.issues.length ? h('div', { role: 'group', 'aria-label': TT('studio.issue_filter', 'Issue filter'), style: { display: 'flex', gap: '4px', flexWrap: 'wrap', flex: '1 1 100%' } },
             [
@@ -8009,24 +8010,24 @@
               ['review', TT('studio.a11y_review', 'Review'), preflight.counts.review]
             ].map(function (item) {
               var active = preflightIssueFilter === item[0];
-              return h('button', { key: item[0], type: 'button', 'aria-pressed': active, style: Object.assign({}, S.tool, { padding: '4px 8px', minHeight: '24px', fontSize: '10px' }, active ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), onClick: function () { setPreflightIssueFilter(item[0]); setPreflightGuideIndex(0); } }, item[1] + ' ' + item[2]);
+              return h('button', { key: item[0], type: 'button', 'aria-pressed': active, style: Object.assign({}, S.tool, { padding: '4px 8px', minHeight: '24px', fontSize: '0.75rem' }, active ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), onClick: function () { setPreflightIssueFilter(item[0]); setPreflightGuideIndex(0); } }, item[1] + ' ' + item[2]);
             })) : null,
           preflight.issues.length ? h('div', { style: { display: 'grid', gridTemplateColumns: layout.compact ? '1fr' : 'repeat(auto-fit, minmax(210px, 1fr))', gap: '6px', flex: '1 1 100%' } },
             visiblePreflightIssues.length ? visiblePreflightIssues.slice(0, 10).map(function (issue, idx) {
               var tone = statusTone(issue.severity === 'error' ? 'error' : issue.severity === 'warning' ? 'warning' : 'review');
               var issueActions = stIssueActionChoices(doc, issue);
               var guideIdx = idx;
-              return h('div', { key: idx, style: { border: '1px solid ' + tone.border, background: tone.bg, color: tone.fg, borderRadius: '8px', padding: '7px', textAlign: 'left', fontSize: '11px' }, title: issue.message },
+              return h('div', { key: idx, style: { border: '1px solid ' + tone.border, background: tone.bg, color: tone.fg, borderRadius: '8px', padding: '7px', textAlign: 'left', fontSize: '0.75rem' }, title: issue.message },
                 h('strong', { style: { display: 'block', marginBottom: '2px' } }, issue.title),
                 h('span', { style: { display: 'block', lineHeight: 1.25 } }, issue.message),
                 h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '6px' } },
-                  issue.id ? h('button', { type: 'button', style: { border: '1px solid ' + tone.border, background: C.panel, color: C.text, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '10px', fontWeight: 800 }, onClick: function () { setPreflightGuideIndex(guideIdx); selectOnly(issue.id); } }, TT('studio.select', 'Select')) : null,
+                  issue.id ? h('button', { type: 'button', style: { border: '1px solid ' + tone.border, background: C.panel, color: C.text, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 800 }, onClick: function () { setPreflightGuideIndex(guideIdx); selectOnly(issue.id); } }, TT('studio.select', 'Select')) : null,
                   issueActions.map(function (issueAction, actionIdx) {
-                    return h('button', { key: actionIdx, type: 'button', style: { border: '1px solid ' + tone.border, background: tone.bg, color: tone.fg, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '10px', fontWeight: 900 }, onClick: function () { applyReadyAction(issueAction); } }, readyActionLabel(issueAction));
+                    return h('button', { key: actionIdx, type: 'button', style: { border: '1px solid ' + tone.border, background: tone.bg, color: tone.fg, borderRadius: '6px', padding: '3px 7px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 900 }, onClick: function () { applyReadyAction(issueAction); } }, readyActionLabel(issueAction));
                   })));
-            }) : h('div', { style: { gridColumn: '1 / -1', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '11px', color: C.muted, padding: '8px', border: '1px solid ' + C.border, borderRadius: '8px', background: C.panel } },
+            }) : h('div', { style: { gridColumn: '1 / -1', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.75rem', color: C.muted, padding: '8px', border: '1px solid ' + C.border, borderRadius: '8px', background: C.panel } },
               h('span', null, TT('studio.issue_filter_empty', 'No issues in this filter.')),
-              preflightIssueFilter !== 'all' ? h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '3px 7px', minHeight: '22px', fontSize: '10px' }), onClick: resetPreflightIssueFilter }, TT('studio.show_all_issues', 'Show all issues')) : null)) : null) : null,
+              preflightIssueFilter !== 'all' ? h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '3px 7px', minHeight: '22px', fontSize: '0.75rem' }), onClick: resetPreflightIssueFilter }, TT('studio.show_all_issues', 'Show all issues')) : null)) : null) : null,
         // export panel
         exportOpen ? h('section', { 'aria-label': TT('studio.export_choices', 'Export choices'), style: { padding: '10px 14px', background: C.exportBg, color: C.text, borderBottom: '1px solid ' + C.exportBorder, display: 'flex', flexWrap: 'wrap', gap: '8px', maxHeight: layout.stacked ? '28dvh' : '38dvh', overflowY: 'auto', flexShrink: 0 } },
           exportTask ? h('div', { 'data-st-export-status': true, role: 'status', 'aria-live': 'polite', style: { flex: '1 1 100%', padding: '8px', borderRadius: '8px', background: exportTask.state === 'error' ? statusTone('error').bg : C.panel, color: exportTask.state === 'error' ? statusTone('error').fg : C.text, fontSize: '12px', fontWeight: 700 } }, exportTask.message, exportTask.state === 'error' ? h('span', { style: { display: 'block', fontWeight: 400, marginTop: '3px' } }, TT('studio.export_retry_hint', 'Choose the format again to retry. Your design is still here.')) : null) : null,
@@ -8036,12 +8037,12 @@
           h('details', { style: { flex: '1 1 100%' } }, h('summary', { style: { cursor: 'pointer', fontWeight: 700, padding: '6px 0' } }, TT('studio.export_advanced', 'Worksheet and teacher files')), h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', paddingTop: '6px' } }, h('button', { type: 'button', style: Object.assign({}, S.tool, { border: '1px solid ' + C.accent }), disabled: exportBusy, onClick: exportWorksheetPdf, title: TT('studio.ws_pdf_hint', 'Rebuild as a linear worksheet — real questions + answer spaces — and export a tagged PDF') }, '📝 ' + TT('studio.export_worksheet_pdf', 'Worksheet → Tagged PDF')), h('button', { type: 'button', style: S.tool, onClick: exportWorksheetHtml }, '📝 ' + TT('studio.export_worksheet_html', 'Worksheet → HTML')), h('button', { type: 'button', style: S.tool, onClick: exportWorksheet }, TT('studio.export_worksheet_json', 'Worksheet JSON')), hasLinkedActivityWorksheet
             ? h('button', { type: 'button', style: Object.assign({}, S.tool, { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text }), onClick: saveLinkedArtifact, title: 'Save edits back to the originating Activity worksheet' }, '↩ Save to Activity')
             : null, h('button', { type: 'button', style: S.tool, onClick: exportProcess }, 'Process notes'), h('button', { type: 'button', style: S.tool, onClick: saveToPortfolio, title: TT('studio.portfolio_hint', 'Save a compact, read-only product card to AlloHaven Portfolio') }, TT('studio.add_portfolio', 'Add to portfolio')))),
-          altFailures.length ? h('span', { style: { fontSize: '11px', color: errorTone.fg, background: errorTone.bg, border: '1px solid ' + errorTone.border, borderRadius: '8px', padding: '4px 6px', fontWeight: 700 } },
+          altFailures.length ? h('span', { style: { fontSize: '0.75rem', color: errorTone.fg, background: errorTone.bg, border: '1px solid ' + errorTone.border, borderRadius: '8px', padding: '4px 6px', fontWeight: 700 } },
             '♿ ' + altFailures.length + ' ' + TT('studio.alt_gate_msg', 'image(s) need alt text or a decorative mark:'),
             altFailures.map(function (m) {
-              return h('button', { type: 'button', key: m.id, style: { marginLeft: '6px', border: '1px solid ' + errorTone.border, background: errorTone.bg, color: errorTone.fg, borderRadius: '6px', fontSize: '10px', cursor: 'pointer', padding: '2px 6px' },
+              return h('button', { type: 'button', key: m.id, style: { marginInlineStart: '6px', border: '1px solid ' + errorTone.border, background: errorTone.bg, color: errorTone.fg, borderRadius: '6px', fontSize: '0.75rem', cursor: 'pointer', padding: '2px 6px' },
                 onClick: function () { openIssueForObject(m.id, TT('studio.a11y_alt_jump', 'Selected image missing alt text — the alt text field is in the right panel.'), 'error'); } }, TT('studio.fix', 'Fix') + ' #' + (m.index + 1));
-            })) : h('span', { style: { fontSize: '11px', color: successTone.fg, background: successTone.bg, border: '1px solid ' + successTone.border, borderRadius: '8px', padding: '4px 6px', fontWeight: 700 } }, '♿ ' + TT('studio.alt_gate_ok', 'All images have alt text or are marked decorative — exports are unblocked.')),
+            })) : h('span', { style: { fontSize: '0.75rem', color: successTone.fg, background: successTone.bg, border: '1px solid ' + successTone.border, borderRadius: '8px', padding: '4px 6px', fontWeight: 700 } }, '♿ ' + TT('studio.alt_gate_ok', 'All images have alt text or are marked decorative — exports are unblocked.')),
           h('details', { style: { flex: '1 1 100%' } }, h('summary', { style: { cursor: 'pointer', fontWeight: 700, padding: '6px 0' } }, TT('studio.export_review_details', 'Format guidance and review details')), (function () {
             var rec = recommendedExport || stRecommendedExportAction(doc);
             var tone = exportToneFor(rec.status);
@@ -8060,9 +8061,9 @@
               if (issueFilter) cardStyle = Object.assign({}, cardStyle, { cursor: 'pointer', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.14)' });
               return h(issueFilter ? 'button' : 'div', { key: card.key, type: issueFilter ? 'button' : undefined, style: cardStyle, onClick: issueFilter ? function () { openExportCardIssues(issueFilter); } : undefined, title: issueFilter ? TT('studio.export_card_open_issues', 'Open related accessibility issues') : undefined },
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '6px', alignItems: 'baseline' } },
-                  h('strong', { style: { fontSize: '11px' } }, card.label),
-                  h('span', { style: { fontSize: '9px', fontWeight: 900, textTransform: 'uppercase' } }, label)),
-                h('div', { style: { fontSize: '10px', lineHeight: 1.25, marginTop: '5px' } }, card.message),
+                  h('strong', { style: { fontSize: '0.75rem' } }, card.label),
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase' } }, label)),
+                h('div', { style: { fontSize: '0.75rem', lineHeight: 1.25, marginTop: '5px' } }, card.message),
                 issueFilter ? h('div', { style: { fontSize: '9.5px', fontWeight: 900, marginTop: '7px', textTransform: 'uppercase' } }, actionLabel) : null);
             })))) : null,
         saveState === 'error' ? h('div', { role: 'alert', style: { padding: '10px', color: errorTone.fg, background: errorTone.bg, flexShrink: 0, display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' } },
@@ -8090,10 +8091,10 @@
               h('textarea', { value: aiGenPrompt, rows: 2, placeholder: TT('studio.ai_prompt_placeholder', 'e.g. a friendly cartoon water droplet'), 'aria-label': TT('studio.ai_prompt_label', 'Describe the image to generate'), style: Object.assign({}, S.input, { resize: 'vertical' }), disabled: aiBusy === 'generate',
                 onKeyDown: function (e) { e.stopPropagation(); }, onChange: function (e) { setAiGenPrompt(e.target.value); } }),
               h('button', { type: 'button', style: Object.assign({}, S.tool, { background: '#2563eb', color: '#fff', border: '1px solid #1e3a8a', opacity: (aiBusy === 'generate' || !String(aiGenPrompt).trim()) ? 0.6 : 1 }), disabled: aiBusy === 'generate' || !String(aiGenPrompt).trim(), onClick: runGenerateImage }, aiBusy === 'generate' ? '… ' + TT('studio.ai_generating', 'Generating…') : '✨ ' + TT('studio.ai_generate', 'Generate')),
-              h('p', { style: { fontSize: '9px', color: C.soft, margin: 0 } }, TT('studio.ai_gen_note', 'Logged as AI in your process. You still add alt text.'))) : null,
+              h('p', { style: { fontSize: '0.75rem', color: C.soft, margin: 0 } }, TT('studio.ai_gen_note', 'Logged as AI in your process. You still add alt text.'))) : null,
             canAgentEdit ? h('button', { type: 'button', style: Object.assign({}, S.tool, agentOpen ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), 'aria-expanded': agentOpen, onClick: function () { setAgentOpen(!agentOpen); } }, TT('studio.agent_edit', 'Ask AI to edit')) : null,
             (canAgentEdit && agentOpen) ? h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '6px', border: '1px solid ' + C.border, borderRadius: '8px', background: C.panelAlt } },
-              h('label', { style: { fontSize: '10px', color: C.muted, display: 'flex', flexDirection: 'column', gap: '2px' } }, TT('studio.agent_scope', 'Scope'),
+              h('label', { style: { fontSize: '0.75rem', color: C.muted, display: 'flex', flexDirection: 'column', gap: '2px' } }, TT('studio.agent_scope', 'Scope'),
                 h('select', { value: agentEffectiveScope, style: S.input, 'aria-label': TT('studio.agent_scope', 'Scope'),
                   onChange: function (e) { setAgentScope(e.target.value); setAgentPlan(null); setAgentSelectedOps([]); } },
                   h('option', { value: 'selection', disabled: !selectionIds.length }, TT('studio.agent_scope_selection', 'Selected objects') + (selectionIds.length ? ' (' + selectionIds.length + ')' : '')),
@@ -8101,7 +8102,7 @@
               h('textarea', { value: agentPrompt, rows: 3, placeholder: TT('studio.agent_prompt_placeholder', 'e.g. make this section clearer and easier to read'), 'aria-label': TT('studio.agent_prompt_label', 'Describe the edit to preview'), style: Object.assign({}, S.input, { resize: 'vertical' }), disabled: aiBusy === 'agent',
                 onKeyDown: function (e) { e.stopPropagation(); }, onChange: function (e) { setAgentPrompt(e.target.value); setAgentPlan(null); setAgentSelectedOps([]); } }),
               h('button', { type: 'button', style: Object.assign({}, S.tool, { background: '#2563eb', color: '#fff', border: '1px solid #1e3a8a', opacity: (aiBusy === 'agent' || !String(agentPrompt).trim()) ? 0.6 : 1 }), disabled: aiBusy === 'agent' || !String(agentPrompt).trim(), onClick: runAgentEdit }, aiBusy === 'agent' ? TT('studio.agent_thinking', 'Preparing…') : TT('studio.agent_preview', 'Preview changes')),
-              agentPlan ? h('div', { style: { border: '1px solid ' + C.border, borderRadius: '8px', background: C.panel, padding: '7px', color: C.text, fontSize: '11px', lineHeight: 1.35 } },
+              agentPlan ? h('div', { style: { border: '1px solid ' + C.border, borderRadius: '8px', background: C.panel, padding: '7px', color: C.text, fontSize: '0.75rem', lineHeight: 1.35 } },
                 h('strong', { style: { display: 'block', marginBottom: '4px' } }, agentPlan.summary),
                 h('div', { style: { color: C.muted } }, selectedAgentCount + ' / ' + agentPlan.ops.length + ' ' + TT('studio.agent_safe_changes', 'safe change(s)') + (agentPlan.rejected.length ? ' - ' + agentPlan.rejected.length + ' ' + TT('studio.agent_skipped_changes', 'skipped') : '')),
                 h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginTop: '6px' } },
@@ -8126,17 +8127,17 @@
                               });
                             } }),
                           h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, info.title)),
-                        h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '4px 6px', minHeight: '24px', fontSize: '10px', opacity: info.targetId ? 1 : 0.45 }), disabled: !info.targetId, onClick: function () { if (info.targetId) selectOnly(info.targetId); } }, TT('studio.show', 'Show'))),
+                        h('button', { type: 'button', style: Object.assign({}, S.tool, { padding: '4px 6px', minHeight: '24px', fontSize: '0.75rem', opacity: info.targetId ? 1 : 0.45 }), disabled: !info.targetId, onClick: function () { if (info.targetId) selectOnly(info.targetId); } }, TT('studio.show', 'Show'))),
                       h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '5px' } },
                         info.notes.slice(0, 4).map(function (note, noteIdx) {
                           return h('span', { key: noteIdx, style: { border: '1px solid ' + tone.border, borderRadius: '999px', padding: '1px 6px', fontSize: '9.5px', fontWeight: 800 } }, note);
                         })),
                       (info.before || info.after) ? h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginTop: '5px' } },
                         h('div', { style: { border: '1px solid ' + C.border, borderRadius: '6px', padding: '4px', background: C.panel, color: C.muted, minWidth: 0 } },
-                          h('strong', { style: { display: 'block', fontSize: '9px', textTransform: 'uppercase' } }, TT('studio.before', 'Before')),
+                          h('strong', { style: { display: 'block', fontSize: '0.75rem', textTransform: 'uppercase' } }, TT('studio.before', 'Before')),
                           h('span', { style: { overflowWrap: 'anywhere' } }, info.before || '-')),
                         h('div', { style: { border: '1px solid ' + C.border, borderRadius: '6px', padding: '4px', background: C.panel, color: C.text, minWidth: 0 } },
-                          h('strong', { style: { display: 'block', fontSize: '9px', textTransform: 'uppercase' } }, TT('studio.after', 'After')),
+                          h('strong', { style: { display: 'block', fontSize: '0.75rem', textTransform: 'uppercase' } }, TT('studio.after', 'After')),
                           h('span', { style: { overflowWrap: 'anywhere' } }, info.after || '-'))) : null,
                       h('div', { style: { marginTop: '4px', fontSize: '9.5px', color: C.soft } }, info.kind + ' - ' + info.safety));
                   })) : null,
@@ -8147,12 +8148,12 @@
                 agentPreview ? h('div', null,
                   h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginTop: '6px' } },
                     h('figure', { style: { margin: 0 } },
-                      h('figcaption', { style: { fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', color: C.muted } }, TT('studio.before', 'Before')),
+                      h('figcaption', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', color: C.muted } }, TT('studio.before', 'Before')),
                       h('img', { src: agentPreview.before, alt: TT('studio.preview_before_alt', 'Rendered page before the AI changes'), style: { width: '100%', border: '1px solid ' + C.border, borderRadius: '6px', background: '#ffffff' } })),
                     h('figure', { style: { margin: 0 } },
-                      h('figcaption', { style: { fontSize: '9px', fontWeight: 800, textTransform: 'uppercase', color: C.muted } }, TT('studio.after', 'After')),
+                      h('figcaption', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', color: C.muted } }, TT('studio.after', 'After')),
                       h('img', { src: agentPreview.after, alt: TT('studio.preview_after_alt', 'Rendered page after the AI changes'), style: { width: '100%', border: '1px solid ' + C.border, borderRadius: '6px', background: '#ffffff' } }))),
-                  agentPlan.ops.some(function (op) { return op && op.type === 'image.request'; }) ? h('p', { style: { margin: '3px 0 0', fontSize: '9px', color: C.soft } }, TT('studio.preview_images_note', 'Requested images are not in the preview — they generate when you apply.')) : null) : null,
+                  agentPlan.ops.some(function (op) { return op && op.type === 'image.request'; }) ? h('p', { style: { margin: '3px 0 0', fontSize: '0.75rem', color: C.soft } }, TT('studio.preview_images_note', 'Requested images are not in the preview — they generate when you apply.')) : null) : null,
                 h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px', marginTop: '7px' } },
                   h('button', { type: 'button', style: Object.assign({}, S.tool, { textAlign: 'center', opacity: (!selectedAgentCount || aiBusy) ? 0.6 : 1 }), disabled: !selectedAgentCount || !!aiBusy, onClick: applyAgentPlan }, aiBusy === 'agent-apply' ? '… ' + TT('studio.agent_applying', 'Applying…') : TT('studio.apply_selected', 'Apply selected')),
                   h('button', { type: 'button', style: Object.assign({}, S.tool, { textAlign: 'center' }), disabled: aiBusy === 'agent-apply', onClick: function () { setAgentPlan(null); setAgentSelectedOps([]); setAgentFollowUp(''); clearAgentPreview(); } }, TT('studio.discard', 'Discard'))),
@@ -8161,7 +8162,7 @@
                     onKeyDown: function (e) { e.stopPropagation(); }, onChange: function (e) { setAgentFollowUp(e.target.value); } }),
                   h('button', { type: 'button', style: Object.assign({}, S.tool, { textAlign: 'center', opacity: (aiBusy || !String(agentFollowUp).trim()) ? 0.6 : 1 }), disabled: !!aiBusy || !String(agentFollowUp).trim(), onClick: runAgentRefine, title: TT('studio.agent_refine_hint', 'Asks the AI again with your adjustment and the current proposal as context') }, aiBusy === 'agent' ? TT('studio.agent_thinking', 'Preparing…') : '↻ ' + TT('studio.agent_refine', 'Refine proposal')))) : null,
               lastAgentBatch ? h('button', { type: 'button', style: Object.assign({}, S.tool, { width: '100%' }), onClick: undoAgentBatch, title: TT('studio.agent_undo_batch_hint', 'Reverts every change from the last applied AI batch in one step') }, '↩ ' + TT('studio.agent_undo_batch', 'Undo AI changes') + ' (' + lastAgentBatch.count + ')') : null,
-              h('p', { style: { fontSize: '9px', color: C.soft, margin: 0 } }, TT('studio.agent_note', 'Preview first. Applied changes are logged as AI.'))) : null,
+              h('p', { style: { fontSize: '0.75rem', color: C.soft, margin: 0 } }, TT('studio.agent_note', 'Preview first. Applied changes are logged as AI.'))) : null,
             h('button', { type: 'button', style: Object.assign({}, S.tool, resourceOpen ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), 'aria-expanded': resourceOpen, onClick: function () { setResourceOpen(!resourceOpen); } },
               TT('studio.resource_shelf', 'Source shelf') + ' ' + resourceCues.length),
             resourceOpen ? h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '6px', border: '1px solid ' + C.border, borderRadius: '8px', background: C.panelAlt } },
@@ -8182,13 +8183,13 @@
                   var recommended = actionModel.recommended;
                   return h('div', { key: cue.id, style: { border: '1px solid ' + C.border, borderRadius: '8px', background: C.panel, padding: '7px', color: C.text } },
                     h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '6px', alignItems: 'baseline' } },
-                      h('strong', { style: { fontSize: '11px', overflowWrap: 'anywhere' } }, cue.label),
-                      h('span', { style: { flexShrink: 0, color: C.muted, fontSize: '9px', fontWeight: 800, textTransform: 'uppercase' } }, cue.kind || 'resource')),
+                      h('strong', { style: { fontSize: '0.75rem', overflowWrap: 'anywhere' } }, cue.label),
+                      h('span', { style: { flexShrink: 0, color: C.muted, fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase' } }, cue.kind || 'resource')),
                     cue.sourceTitle ? h('div', { style: { color: C.soft, fontSize: '9.5px', marginTop: '2px' } }, cue.sourceTitle) : null,
                     cue.text ? h('p', { style: { margin: '4px 0 6px', color: C.muted, fontSize: '10.5px', lineHeight: 1.35 } }, cue.text.slice(0, 150) + (cue.text.length > 150 ? '...' : '')) : null,
                     recommended ? h('button', { type: 'button', style: Object.assign({}, S.tool, { width: '100%', margin: '2px 0 6px', border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text, textAlign: 'left', padding: '6px 8px', minHeight: '44px' }), onClick: function () { insertResourceCue(cue, recommended.id); }, title: TT('studio.resource_recommended_hint', 'Add the best-fit editable layout for this source'), 'aria-label': TT('studio.resource_add_recommended', 'Add recommended') + ': ' + recommended.label + ' - ' + cue.label },
                       h('span', { style: { display: 'block', fontSize: '10.5px', fontWeight: 900, color: C.text } }, TT('studio.resource_add_recommended', 'Add recommended') + ': ' + recommended.label),
-                      h('span', { style: { display: 'block', marginTop: '2px', fontSize: '9px', color: C.muted, lineHeight: 1.25 } }, recommended.rationale + (recommended.preview ? ' - ' + recommended.preview.objectCount + ' ' + TT('studio.resource_preview_items', 'items') : ''))) : null,
+                      h('span', { style: { display: 'block', marginTop: '2px', fontSize: '0.75rem', color: C.muted, lineHeight: 1.25 } }, recommended.rationale + (recommended.preview ? ' - ' + recommended.preview.objectCount + ' ' + TT('studio.resource_preview_items', 'items') : ''))) : null,
                     h('details', { style: { margin: '2px 0 6px', borderTop: '1px solid ' + C.border, paddingTop: '5px' } },
                       h('summary', { style: { cursor: 'pointer', color: C.soft, fontSize: '9.5px', fontWeight: 800 } }, TT('studio.resource_preview_choices', 'Preview insert choices')),
                       h('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '5px' } },
@@ -8201,7 +8202,7 @@
                       actionModel.modes.map(function (action) {
                         var preview = action.preview;
                         var modeRecommended = !!action.recommended;
-                        return h('button', { type: 'button', key: action.id, 'aria-label': TT('studio.insert_resource_as', 'Insert resource as') + ' ' + action.label + ': ' + cue.label + (modeRecommended ? ' - ' + TT('studio.resource_recommended', 'Recommended') : ''), style: Object.assign({}, S.tool, { textAlign: 'center', padding: '5px 6px', fontSize: '10px', minHeight: '40px', lineHeight: 1.15 }, modeRecommended ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), onClick: function () { insertResourceCue(cue, action.id); }, title: TT('studio.insert_resource_as', 'Insert resource as') + ' ' + action.label + ' - ' + preview.summary },
+                        return h('button', { type: 'button', key: action.id, 'aria-label': TT('studio.insert_resource_as', 'Insert resource as') + ' ' + action.label + ': ' + cue.label + (modeRecommended ? ' - ' + TT('studio.resource_recommended', 'Recommended') : ''), style: Object.assign({}, S.tool, { textAlign: 'center', padding: '5px 6px', fontSize: '0.75rem', minHeight: '40px', lineHeight: 1.15 }, modeRecommended ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), onClick: function () { insertResourceCue(cue, action.id); }, title: TT('studio.insert_resource_as', 'Insert resource as') + ' ' + action.label + ' - ' + preview.summary },
                           h('span', { style: { display: 'block' } }, action.label),
                           h('span', { style: { display: 'block', marginTop: '2px', color: C.muted, fontSize: '8.5px', fontWeight: 700 } }, modeRecommended ? TT('studio.resource_recommended', 'Recommended') : (preview.objectCount + ' ' + TT('studio.resource_preview_items', 'items'))));
                       })));
@@ -8218,7 +8219,7 @@
                   h('span', { style: { fontSize: '10.5px', lineHeight: 1.15, color: C.text } }, kit.name));
               })),
             h('div', { style: S.label }, TT('studio.page', 'Page')),
-            h('label', { style: { fontSize: '10px', color: C.muted } }, TT('studio.canvas_size', 'Page size'),
+            h('label', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.canvas_size', 'Page size'),
               h('select', { value: ST_CANVAS_PRESETS[doc.canvas.preset] ? doc.canvas.preset : 'custom', style: S.input, 'aria-label': TT('studio.canvas_size', 'Page size'),
                 onChange: function (e) { var pk = e.target.value; if (!ST_CANVAS_PRESETS[pk]) return; dispatch({ type: 'canvas.resize', preset: pk }, 'user'); stAnnounce(TT('studio.a11y_resized', 'Page size changed — objects re-fit to the page')); } },
                 h('option', { value: 'letter-portrait' }, TT('studio.orient_portrait', 'Portrait') + ' (8.5×11)'),
@@ -8228,18 +8229,18 @@
                 h('option', { value: 'square' }, TT('studio.orient_square', 'Square')),
                 h('option', { value: 'slide-16x9' }, TT('studio.orient_slide', 'Slide deck (16:9)')),
                 ST_CANVAS_PRESETS[doc.canvas.preset] ? null : h('option', { value: 'custom', disabled: true }, TT('studio.orient_custom', 'Custom')))),
-            h('label', { style: { fontSize: '10px', color: C.muted } }, TT('studio.doc_language', 'Document language'),
+            h('label', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.doc_language', 'Document language'),
               h('input', { key: 'doc-lang-' + (doc.lang || ''), defaultValue: doc.lang || '', placeholder: docLanguage.lang, spellCheck: false, autoComplete: 'off', style: S.input, 'aria-label': TT('studio.doc_language', 'Document language'), 'aria-describedby': 'st-doc-language-hint',
                 onKeyDown: function (e) { e.stopPropagation(); if (!e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'Enter') e.target.blur(); },
                 onBlur: function (e) { if (!setDocLanguageField('lang', e.target.value)) e.target.value = (_docRef.current && _docRef.current.lang) || ''; } })),
-            h('label', { style: { fontSize: '10px', color: C.muted } }, TT('studio.doc_direction', 'Text direction'),
+            h('label', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.doc_direction', 'Text direction'),
               h('select', { value: doc.dir || '', style: S.input, 'aria-label': TT('studio.doc_direction', 'Text direction'), onChange: function (e) { setDocLanguageField('dir', e.target.value); } },
                 h('option', { value: '' }, TT('studio.dir_auto', 'Match the language')),
                 h('option', { value: 'ltr' }, TT('studio.dir_ltr', 'Left to right')),
                 h('option', { value: 'rtl' }, TT('studio.dir_rtl', 'Right to left')))),
-            h('p', { id: 'st-doc-language-hint', style: { fontSize: '10px', color: C.soft, margin: 0 } }, TT('studio.doc_language_hint', 'A code such as en, es or ar. Exports use it so screen readers choose the right voice.')),
+            h('p', { id: 'st-doc-language-hint', style: { fontSize: '0.75rem', color: C.soft, margin: 0 } }, TT('studio.doc_language_hint', 'A code such as en, es or ar. Exports use it so screen readers choose the right voice.')),
             colorField(TT('studio.background', 'Background'), (doc.canvas.background && doc.canvas.background.fill) || '#ffffff', function (hex) { dispatch({ type: 'canvas.background', fill: hex }, 'user'); }),
-            h('p', { style: { fontSize: '10px', color: C.soft, marginTop: 'auto' } }, TT('studio.keyboard_hint', 'Tip: Shift/Ctrl-click selects a group; drag any selected object to move it together. Tab focuses objects; arrows move, Shift+arrows resize, Delete removes.'))),
+            h('p', { style: { fontSize: '0.75rem', color: C.soft, marginTop: 'auto' } }, TT('studio.keyboard_hint', 'Tip: Shift/Ctrl-click selects a group; drag any selected object to move it together. Tab focuses objects; arrows move, Shift+arrows resize, Delete removes.'))),
           // center: canvas
           h('div', { style: S.canvasWrap },
             pagesOpen ? h('div', { 'aria-label': TT('studio.page_previews', 'Page previews'), role: 'region', style: { flexShrink: 0, display: 'flex', gap: '6px', overflowX: 'auto', padding: '3px', maxHeight: '110px' } },
@@ -8248,9 +8249,9 @@
                 var items = doc.objects.filter(function (o) { return stObjectPage(o) === index; });
                 return h('button', { key: index, type: 'button', 'aria-label': TT('studio.go_to_page', 'Go to page') + ' ' + (index + 1), 'aria-current': index === activePageIndex ? 'page' : undefined, onClick: function () { setActivePage(index); }, style: { flex: '0 0 82px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px', padding: '5px', borderRadius: '7px', border: '1px solid ' + (index === activePageIndex ? C.accent : C.border), background: index === activePageIndex ? C.selectedBg : C.panel, color: C.text, cursor: 'pointer' } },
                   h('span', { 'aria-hidden': true, style: { display: 'block', position: 'relative', width: doc.canvas.w * thumbScale + 'px', height: doc.canvas.h * thumbScale + 'px', background: doc.canvas.background.fill, overflow: 'hidden', pointerEvents: 'none' } }, items.map(function (o) { return renderObject(o, thumbScale, false, {}, h); })),
-                  h('span', { style: { fontSize: '10px', fontWeight: 700 } }, TT('studio.page', 'Page') + ' ' + (index + 1)));
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 700 } }, TT('studio.page', 'Page') + ' ' + (index + 1)));
               })) : null,
-            multiMode ? h('div', { role: 'status', style: { flexShrink: 0, fontSize: '11px', color: C.muted } }, selectionIds.length + ' ' + TT('studio.selected_count', 'selected') + '. ' + TT('studio.multi_select_hint', 'Tap objects to add or remove them. Choose Done selecting to move the group.')) : null,
+            multiMode ? h('div', { role: 'status', style: { flexShrink: 0, fontSize: '0.75rem', color: C.muted } }, selectionIds.length + ' ' + TT('studio.selected_count', 'selected') + '. ' + TT('studio.multi_select_hint', 'Tap objects to add or remove them. Choose Done selecting to move the group.')) : null,
             h('div', { style: S.canvasToolbar, role: 'group', 'aria-label': TT('studio.canvas_controls', 'Page and canvas controls') },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }, role: 'group', 'aria-label': TT('studio.page_navigation', 'Page navigation') },
                 h('button', { type: 'button', style: Object.assign({}, S.hBtn, { opacity: activePageIndex === 0 ? 0.45 : 1 }), disabled: activePageIndex === 0, onClick: function () { setActivePage(activePageIndex - 1); }, 'aria-label': TT('studio.previous_page', 'Previous page'), title: TT('studio.previous_page', 'Previous page') }, '‹'),
@@ -8351,12 +8352,12 @@
             h('div', { role: 'group', 'aria-label': TT('studio.object_navigator', 'Object navigator'), style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' } },
               h('button', { type: 'button', style: Object.assign({}, S.tool, { textAlign: 'center', padding: '6px 4px', fontSize: '10.5px' }, navigatorMode === 'reading' ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), 'aria-pressed': navigatorMode === 'reading', onClick: function () { setNavigatorMode('reading'); } }, TT('studio.reading_order_short', 'Reading order')),
               h('button', { type: 'button', style: Object.assign({}, S.tool, { textAlign: 'center', padding: '6px 4px', fontSize: '10.5px' }, navigatorMode === 'layers' ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), 'aria-pressed': navigatorMode === 'layers', onClick: function () { setNavigatorMode('layers'); } }, TT('studio.layers', 'Layers'))),
-            h('div', { style: { fontSize: '10px', color: C.soft, lineHeight: 1.3 } }, navigatorMode === 'layers' ? TT('studio.layers_hint', 'Visual stack only. Reading order stays in the other tab.') : TT('studio.reading_order_hint', 'This is what screen readers and tagged PDF follow.')),
+            h('div', { style: { fontSize: '0.75rem', color: C.soft, lineHeight: 1.3 } }, navigatorMode === 'layers' ? TT('studio.layers_hint', 'Visual stack only. Reading order stays in the other tab.') : TT('studio.reading_order_hint', 'This is what screen readers and tagged PDF follow.')),
             h('div', { role: 'group', 'aria-label': TT('studio.navigator_filter', 'Object filters'), style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
               navigatorFilters.map(function (filter) {
                 var active = navigatorFilter === filter.key;
                 var disabled = filter.count === 0 && !active;
-                return h('button', { key: filter.key, type: 'button', disabled: disabled, 'aria-pressed': active, 'aria-label': filter.label + ', ' + filter.count + ' ' + TT('studio.objects', 'Objects'), style: Object.assign({}, S.tool, { flex: '0 0 auto', padding: '4px 6px', fontSize: '10px', minHeight: '26px' }, active ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null, disabled ? { opacity: 0.45, cursor: 'default' } : null), onClick: function () { setNavigatorFilter(filter.key); } }, filter.label + ' ' + filter.count);
+                return h('button', { key: filter.key, type: 'button', disabled: disabled, 'aria-pressed': active, 'aria-label': filter.label + ', ' + filter.count + ' ' + TT('studio.objects', 'Objects'), style: Object.assign({}, S.tool, { flex: '0 0 auto', padding: '4px 6px', fontSize: '0.75rem', minHeight: '26px' }, active ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null, disabled ? { opacity: 0.45, cursor: 'default' } : null), onClick: function () { setNavigatorFilter(filter.key); } }, filter.label + ' ' + filter.count);
               })),
             h('div', { style: { display: 'flex', gap: '4px', alignItems: 'center' } },
               h('input', { ref: findInputRef, type: 'search', value: findQuery, placeholder: TT('studio.find_text_placeholder', 'Find text in design'), 'aria-label': TT('studio.find_text', 'Find text in design'), style: Object.assign({}, S.input, { flex: '1 1 auto' }),
@@ -8370,29 +8371,29 @@
               h('button', { type: 'button', disabled: !findMatches.length, style: Object.assign({}, S.tool, { flex: '0 0 auto', padding: '5px 7px', minWidth: '28px' }), onClick: function () { stepFindResult(-1); }, title: TT('studio.find_previous', 'Previous text match'), 'aria-label': TT('studio.find_previous', 'Previous text match') }, '<'),
               h('button', { type: 'button', disabled: !findMatches.length, style: Object.assign({}, S.tool, { flex: '0 0 auto', padding: '5px 7px', minWidth: '28px' }), onClick: function () { stepFindResult(1); }, title: TT('studio.find_next', 'Next text match'), 'aria-label': TT('studio.find_next', 'Next text match') }, '>'),
               h('button', { type: 'button', 'aria-expanded': replaceOpen, style: Object.assign({}, S.tool, { flex: '0 0 auto', padding: '5px 7px' }, replaceOpen ? { border: '1px solid ' + C.accent, background: C.selectedBg, color: C.text } : null), onClick: function () { setReplaceOpen(!replaceOpen); }, title: TT('studio.replace_toggle', 'Show replace controls') }, TT('studio.replace', 'Replace'))),
-            findQuery ? h('div', { role: 'status', 'aria-live': 'polite', style: { fontSize: '10px', color: C.soft, lineHeight: 1.3 } },
+            findQuery ? h('div', { role: 'status', 'aria-live': 'polite', style: { fontSize: '0.75rem', color: C.soft, lineHeight: 1.3 } },
               findMatches.length ? findTotalMatches + ' ' + (findTotalMatches === 1 ? TT('studio.find_match_one', 'match') : TT('studio.find_matches', 'matches')) + ' in ' + findMatches.length + ' ' + (findMatches.length === 1 ? TT('studio.find_text_block_one', 'text block') : TT('studio.find_text_blocks', 'text blocks')) + ' - ' + (activeFindIndex + 1) + '/' + findMatches.length : TT('studio.find_no_matches', 'No text matches.')) : null,
             findMatches.length ? h('div', { role: 'listbox', 'aria-label': TT('studio.find_results', 'Text find results'), style: { display: 'grid', gap: '3px', maxHeight: '132px', overflow: 'auto', padding: '3px 0' } },
               findMatches.slice(0, 12).map(function (match, idx) {
                 var active = idx === activeFindIndex;
                 return h('button', { key: match.id, type: 'button', role: 'option', 'aria-selected': active, onClick: function () { selectFindResult(idx); }, style: { width: '100%', textAlign: 'left', border: '1px solid ' + (active ? C.accent : C.border), background: active ? C.selectedBg : C.panelAlt, color: C.text, borderRadius: '6px', cursor: 'pointer', padding: '4px 6px', overflow: 'hidden' } },
-                  h('strong', { style: { display: 'block', fontSize: '10px', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' } }, (idx + 1) + '. ' + match.label),
+                  h('strong', { style: { display: 'block', fontSize: '0.75rem', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' } }, (idx + 1) + '. ' + match.label),
                   h('span', { style: { display: 'block', marginTop: '2px', fontSize: '9.5px', color: C.soft, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis' } }, match.snippet + (match.count > 1 ? ' (' + match.count + ')' : '')));
               })) : null,
             findMatches.length > 12 ? h('div', { style: { fontSize: '9.5px', color: C.soft } }, '+' + (findMatches.length - 12) + ' ' + TT('studio.find_more', 'more text blocks')) : null,
             replaceOpen ? h('div', { style: { display: 'grid', gap: '4px', padding: '5px 0', borderTop: '1px solid ' + C.border, borderBottom: '1px solid ' + C.border } },
               h('input', { type: 'text', value: replaceQuery, placeholder: TT('studio.replace_placeholder', 'Replace with'), 'aria-label': TT('studio.replace_with', 'Replace with'), style: S.input, onKeyDown: function (e) { e.stopPropagation(); if (!e.isComposing && !(e.nativeEvent && e.nativeEvent.isComposing) && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === 'Enter') { e.preventDefault(); replaceCurrentText(); } }, onChange: function (e) { setReplaceQuery(e.target.value); } }),
               h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
-                h('button', { type: 'button', disabled: !findMatches.length, style: Object.assign({}, S.tool, { flex: '1 1 130px', fontSize: '10px' }), onClick: replaceCurrentText, title: TT('studio.replace_current_hint', 'Replace the selected text block; this is undoable') }, TT('studio.replace_current', 'Replace selected')),
-                h('button', { type: 'button', disabled: !findMatches.length, style: Object.assign({}, S.tool, { flex: '1 1 100px', fontSize: '10px' }), onClick: replaceAllText, title: TT('studio.replace_all_hint', 'Replace all editable matches; this is undoable') }, TT('studio.replace_all', 'Replace all')))) : null,
+                h('button', { type: 'button', disabled: !findMatches.length, style: Object.assign({}, S.tool, { flex: '1 1 130px', fontSize: '0.75rem' }), onClick: replaceCurrentText, title: TT('studio.replace_current_hint', 'Replace the selected text block; this is undoable') }, TT('studio.replace_current', 'Replace selected')),
+                h('button', { type: 'button', disabled: !findMatches.length, style: Object.assign({}, S.tool, { flex: '1 1 100px', fontSize: '0.75rem' }), onClick: replaceAllText, title: TT('studio.replace_all_hint', 'Replace all editable matches; this is undoable') }, TT('studio.replace_all', 'Replace all')))) : null,
             h('div', { style: { display: 'flex', gap: '4px', alignItems: 'center' } },
               h('input', { value: navigatorSearch, placeholder: TT('studio.navigator_search_placeholder', 'Search objects'), 'aria-label': TT('studio.navigator_search', 'Search objects'), style: Object.assign({}, S.input, { flex: '1 1 auto' }),
                 onKeyDown: function (e) { e.stopPropagation(); }, onChange: function (e) { setNavigatorSearch(e.target.value); } }),
               navigatorQuery ? h('button', { type: 'button', style: Object.assign({}, S.tool, { flex: '0 0 auto', padding: '5px 7px' }), onClick: function () { setNavigatorSearch(''); } }, TT('studio.clear', 'Clear')) : null),
-            (navigatorQuery || navigatorFilter !== 'all') ? h('div', { role: 'status', 'aria-live': 'polite', style: { fontSize: '10px', color: C.soft, lineHeight: 1.3 } }, navigatorObjects.length + ' / ' + pageObjects.length + ' ' + TT('studio.objects', 'Objects') + (navigatorFilter !== 'all' ? ' - ' + navigatorFilters.filter(function (f) { return f.key === navigatorFilter; }).map(function (f) { return f.label; })[0] : '')) : null,
+            (navigatorQuery || navigatorFilter !== 'all') ? h('div', { role: 'status', 'aria-live': 'polite', style: { fontSize: '0.75rem', color: C.soft, lineHeight: 1.3 } }, navigatorObjects.length + ' / ' + pageObjects.length + ' ' + TT('studio.objects', 'Objects') + (navigatorFilter !== 'all' ? ' - ' + navigatorFilters.filter(function (f) { return f.key === navigatorFilter; }).map(function (f) { return f.label; })[0] : '')) : null,
             readingOrderAssistant,
-            h('div', { style: S.readingList }, visibleNavigatorList.length ? visibleNavigatorList : h('p', { style: { margin: 0, padding: '4px', fontSize: '11px', color: C.soft } }, TT('studio.navigator_empty', 'No objects match this search.'))),
-            h('p', { style: { fontSize: '11px', color: C.muted } }, TT('studio.object_properties_hint', 'Choose an object to open its properties.'))))),
+            h('div', { style: S.readingList }, visibleNavigatorList.length ? visibleNavigatorList : h('p', { style: { margin: 0, padding: '4px', fontSize: '0.75rem', color: C.soft } }, TT('studio.navigator_empty', 'No objects match this search.'))),
+            h('p', { style: { fontSize: '0.75rem', color: C.muted } }, TT('studio.object_properties_hint', 'Choose an object to open its properties.'))))),
         h('input', { ref: fileRef, type: 'file', accept: 'image/*', style: { display: 'none' },
           onChange: function (ev) {
             var replaceId = ev.target.getAttribute('data-st-replace');
@@ -8434,11 +8435,11 @@
           return h('div', { ref: _cropDialogRef, tabIndex: -1, style: { position: 'fixed', inset: 0, zIndex: 9500, background: 'rgba(2,6,23,0.82)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '16px' }, role: 'dialog', 'aria-modal': true, 'aria-label': TT('studio.crop_title', 'Crop image'),
             onKeyDown: function (e) { e.stopPropagation(); if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229) return; if (e.key === 'Escape' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); setCropId(null); setCropRect(null); return; } trapTabWithin(_cropDialogRef.current, e); } },
             h('div', { style: { color: '#fff', fontSize: '13px', fontWeight: 700, marginBottom: '8px', maxWidth: '80vw', textAlign: 'center' } }, '✂ ' + TT('studio.crop_drag', 'Drag on the image to choose the area to keep.'),
-              h('div', { style: { fontSize: '11px', fontWeight: 400, color: '#fca5a5', marginTop: '2px' } }, TT('studio.crop_permanent', 'The trimmed-away pixels are permanently removed — including from your saved file.'))),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 400, color: '#fca5a5', marginTop: '2px' } }, TT('studio.crop_permanent', 'The trimmed-away pixels are permanently removed — including from your saved file.'))),
             h('div', { style: { position: 'relative', maxWidth: '80vw', maxHeight: '68vh', touchAction: 'none' }, onPointerMove: cropPointerMove, onPointerUp: cropPointerUp },
               h('img', { ref: _cropImgRef, src: co.src, alt: co.alt || TT('studio.crop_preview_alt', 'Image being cropped'), draggable: false, style: { display: 'block', maxWidth: '80vw', maxHeight: '68vh', userSelect: 'none', cursor: 'crosshair' }, onPointerDown: cropPointerDown }),
               (r.w > 0 && r.h > 0) ? h('div', { style: { position: 'absolute', left: (r.x * 100) + '%', top: (r.y * 100) + '%', width: (r.w * 100) + '%', height: (r.h * 100) + '%', border: '2px solid #6366f1', boxShadow: '0 0 0 9999px rgba(2,6,23,0.55)', pointerEvents: 'none' } }) : null),
-            h('div', { role: 'status', 'aria-live': 'polite', style: { color: '#fff', fontSize: '11px', fontWeight: 700, marginTop: '8px', textAlign: 'center' } }, cropSummary(cropRect)),
+            h('div', { role: 'status', 'aria-live': 'polite', style: { color: '#fff', fontSize: '0.75rem', fontWeight: 700, marginTop: '8px', textAlign: 'center' } }, cropSummary(cropRect)),
             h('div', { role: 'group', 'aria-label': TT('studio.crop_presets', 'Crop presets'), style: { display: 'grid', gridTemplateColumns: 'repeat(4, minmax(72px, 1fr))', gap: '6px', marginTop: '8px', maxWidth: '80vw' } },
               [['full', 'Full'], ['center', 'Center'], ['square', 'Square'], ['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']].map(function (opt) {
                 return h('button', { type: 'button', key: 'preset-' + opt[0], style: Object.assign({}, S.hBtn, { padding: '5px 8px' }), onClick: function () { setCropPreset(opt[0]); }, 'aria-label': TT('studio.crop_preset', 'Crop preset') + ': ' + opt[1] }, opt[1]);

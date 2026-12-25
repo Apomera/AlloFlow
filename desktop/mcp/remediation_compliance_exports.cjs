@@ -327,15 +327,19 @@ function buildOpenAcrDraft(qaResult, metadata = {}) {
       name: 'Revised Section 508 / WCAG 2.2 AA (Draft Mapping)',
       criteria: [
         mapCriteria('1.1.1', 'Non-text Content', 'A', /alt|figure|13-001|image/i),
-        mapCriteria('1.3.1', 'Info and Relationships', 'A', /heading|table|list|14-001|15-003|16-001|01-005|01-006/i),
+        mapCriteria('1.3.1', 'Info and Relationships', 'A', /heading|table|list|14-001|15-003|16-001|01-005|01-006|dangling-label|missing-main-landmark/i),
         mapCriteria('1.3.2', 'Meaningful Sequence', 'A', /reading|multicolumn|order/i),
-        mapCriteria('1.4.3', 'Contrast (Minimum)', 'AA', /contrast|color-contrast/i),
-        mapCriteria('2.1.1', 'Keyboard', 'A', /09-004|tab[-_ ]?order|keyboard/i),
+        mapCriteria('1.4.3', 'Contrast (Minimum)', 'AA', /contrast|color-contrast|low-inline-color-contrast|computed-color-contrast/i),
+        mapCriteria('1.4.10', 'Reflow', 'AA', /reflow|overflow-320px|horizontal-overflow/i),
+        mapCriteria('2.1.1', 'Keyboard', 'A', /09-004|tab[-_ ]?order|keyboard|nested-interactive/i),
+        mapCriteria('2.4.1', 'Bypass Blocks', 'A', /skip-link|broken-internal-anchor|missing-main-landmark|unlabelled-duplicate-nav|unlabeled-multiple-nav/i),
         mapCriteria('2.4.2', 'Page Titled', 'A', /07-001|title/i),
         mapCriteria('2.4.3', 'Focus Order', 'A', /09-004|tab[-_ ]?order|focus[-_ ]?order/i),
         mapCriteria('2.4.4', 'Link Purpose (In Context)', 'A', /link|url|13-004/i),
         mapCriteria('2.4.5', 'Multiple Ways', 'AA', /outline|bookmark|pdf2-outlines|toc/i),
-        mapCriteria('3.1.1', 'Language of Page', 'A', /11-001|lang/i),
+        mapCriteria('2.5.8', 'Target Size (Minimum)', 'AA', /target-size|small-interactive-target/i),
+        mapCriteria('3.1.1', 'Language of Page', 'A', /11-001|lang|rtl-lang-missing-dir/i),
+        mapCriteria('4.1.2', 'Name, Role, Value', 'A', /unlabeled|dangling-aria|nested-interactive|duplicate-dom-id|mathml-missing-accessible-fallback|widget-missing-tooltip/i),
       ],
     },
   };
@@ -366,6 +370,9 @@ function normalizeValidationSummary(raw, meta = {}) {
 
   const ua2Block = obj(src.verapdfUa2) || obj(src.verapdfPdfUa2) || obj(src.ua2) || obj(src.verapdf?.ua2);
   const ua1Block = obj(src.verapdfUa1) || obj(src.ua1) || obj(src.verapdf?.ua1);
+  const pdfUaBlock = obj(src.pdfUa) || obj(src.pdfua);
+  const verificationObj = obj(src.verification);
+  const compQaObj = obj(src.comprehensiveQa);
   const remObj = obj(src.remediated);
   const remVera = obj(remObj?.verapdf) || obj(remObj?.veraPdf);
   const afterObj = obj(src.after);
@@ -382,6 +389,7 @@ function normalizeValidationSummary(raw, meta = {}) {
   const failedChecks = firstInt(
     ua2After?.failedChecks, ua2After?.failed,
     ua1After?.failedChecks, ua1After?.failed,
+    pdfUaBlock?.failedChecks, pdfUaBlock?.failed,
     remVera?.failedChecks, remVera?.failed,
     remObj?.failedChecks, remObj?.failed,
     afterVera?.failedChecks, afterVera?.failed,
@@ -392,6 +400,7 @@ function normalizeValidationSummary(raw, meta = {}) {
   const passedChecks = firstInt(
     ua2After?.passedChecks, ua2After?.passed,
     ua1After?.passedChecks, ua1After?.passed,
+    pdfUaBlock?.passedChecks, pdfUaBlock?.passed,
     remVera?.passedChecks, remVera?.passed,
     remObj?.passedChecks, remObj?.passed,
     afterVera?.passedChecks, afterVera?.passed,
@@ -401,12 +410,14 @@ function normalizeValidationSummary(raw, meta = {}) {
   );
   const passedRules = firstInt(
     ua2After?.passedRules, ua1After?.passedRules,
+    pdfUaBlock?.passedRules, pdfUaBlock?.passedRuleCount,
     remVera?.passedRules, remObj?.passedRules,
     afterVera?.passedRules, afterObj?.passedRules,
     veraObj?.passedRules
   );
   const failedRules = firstInt(
     ua2After?.failedRules, ua1After?.failedRules,
+    pdfUaBlock?.failedRules, pdfUaBlock?.failedRuleCount,
     remVera?.failedRules, remObj?.failedRules,
     afterVera?.failedRules, afterObj?.failedRules,
     veraObj?.failedRules
@@ -425,7 +436,7 @@ function normalizeValidationSummary(raw, meta = {}) {
     src.baseline_failed, src.beforeFailed, src.baselineFailed, src.origFailedChecks
   );
 
-  const explicitProfile = String(src.profile || src.pdfUaProfile || '');
+  const explicitProfile = String(src.profile || src.pdfUaProfile || pdfUaBlock?.profile || '');
   const totalRules = (passedRules !== null || failedRules !== null) ? ((passedRules || 0) + (failedRules || 0)) : null;
   const profile = (ua2Block || /ua-?2/i.test(explicitProfile) || afterObj?.pdfUaFinalization?.pdfuaPart === 2 || (totalRules !== null && totalRules >= 1000))
     ? 'PDF/UA-2'
@@ -436,6 +447,7 @@ function normalizeValidationSummary(raw, meta = {}) {
     || obj(src.axeCoreWcag22Aa320px)
     || obj(src.axeCore)
     || obj(src.axeDesktop)
+    || obj(verificationObj?.axe)
     || obj(remObj?.axe)
     || obj(afterObj?.axe)
     || obj(src.axe)
@@ -444,10 +456,18 @@ function normalizeValidationSummary(raw, meta = {}) {
     axe?.violations, axe?.violationCount, axe?.totalViolations,
     axe?.desktop?.violations, src.axeViolations
   );
-  const aiStatus = String(src.aiReview?.status || src.aiSemanticReview || src.semanticReviewStatus || 'unknown');
+  const eqObj = obj(verificationObj?.equalAccess) || obj(src.equalAccess);
+  const equalAccessViolations = firstInt(
+    eqObj?.failViolations, eqObj?.violations, eqObj?.totalViolations
+  );
+  const s1FailCount = firstInt(compQaObj?.stage1?.failCount);
+  const s2FailCount = compQaObj?.stage2?.ran ? firstInt(compQaObj?.stage2?.failCount) : null;
+  const aiStatus = String(src.aiReview?.status || src.aiSemanticReview || src.semanticReviewStatus || (src.semanticAuditComplete === true ? 'complete' : 'unknown'));
   const humanReviewed = src.humanReviewed === true || src.signoff?.signed === true;
   const rawSchema = String(src.schema || src.format || 'legacy-unversioned');
   const verificationIncomplete = failedChecks === null || axeViolations === null;
+  const equalAccessOk = equalAccessViolations === null || equalAccessViolations === 0;
+  const compQaOk = (s1FailCount === null || s1FailCount === 0) && (s2FailCount === null || s2FailCount === 0);
 
   return {
     schema: 'alloflow.doc_validation.v1',
@@ -461,12 +481,20 @@ function normalizeValidationSummary(raw, meta = {}) {
       failedChecks,
       passedChecks,
       axeViolations,
+      ...(equalAccessViolations !== null ? { equalAccessViolations } : {}),
     },
+    ...(compQaObj ? {
+      comprehensiveQa: {
+        stage1FailCount: s1FailCount,
+        stage2Ran: Boolean(compQaObj?.stage2?.ran),
+        stage2FailCount: s2FailCount,
+      },
+    } : {}),
     aiReviewStatus: aiStatus,
     humanReviewed,
     humanReviewRequired: true,
     verificationIncomplete,
-    verified: failedChecks === 0 && axeViolations === 0,
+    verified: failedChecks === 0 && axeViolations === 0 && equalAccessOk && compQaOk,
     disclaimer: ADVISORY_DISCLAIMER,
   };
 }

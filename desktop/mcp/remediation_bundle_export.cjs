@@ -16,11 +16,115 @@ const path = require('path');
 const crypto = require('crypto');
 const BeforeAfter = require('./remediation_before_after.cjs');
 const ReviewCopySbs = require('./review_copy_side_by_side.cjs');
+let UdlReaderBar = null;
+try { UdlReaderBar = require('./remediation_udl_reader_bar.cjs'); } catch (_) { UdlReaderBar = null; }
 let NodeExporters = null;
 try { NodeExporters = require('./remediation_node_exporters.cjs'); } catch (_) { NodeExporters = null; }
 
+const MAX_BUNDLE_HTML_BYTES = 32 * 1024 * 1024;
+const MAX_BUNDLE_HASH_BYTES = 256 * 1024 * 1024;
+
+function readBoundedTextNoFollow(filePath, maxBytes = MAX_BUNDLE_HTML_BYTES) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error('Rejected symlink, non-file, or oversized bundle input: ' + path.basename(String(filePath)));
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error('Rejected non-file or oversized bundle input after open: ' + path.basename(String(filePath)));
+    }
+    return fs.readFileSync(fd, 'utf8');
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function writeFileAtomic(destPath, data, encoding) {
+  const abs = path.resolve(destPath);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  if (fs.existsSync(abs)) {
+    const existing = fs.lstatSync(abs);
+    if (existing.isSymbolicLink() || !existing.isFile()) {
+      throw new Error('Refusing to overwrite symlink or non-regular file: ' + path.basename(abs));
+    }
+  }
+  const tmp = `${abs}.${process.pid}-${crypto.randomBytes(6).toString('hex')}.tmp`;
+  let renamed = false;
+  try {
+    if (Buffer.isBuffer(data)) {
+      fs.writeFileSync(tmp, data, { flag: 'wx', mode: 0o600 });
+    } else {
+      fs.writeFileSync(tmp, String(data), { encoding: encoding || 'utf8', flag: 'wx', mode: 0o600 });
+    }
+    fs.renameSync(tmp, abs);
+    renamed = true;
+  } finally {
+    if (!renamed) {
+      try { fs.unlinkSync(tmp); } catch (_) {}
+    }
+  }
+}
+
 function sha256File(filePath) {
-  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > MAX_BUNDLE_HASH_BYTES) {
+    throw new Error('Rejected symlink, non-file, or oversized bundle artifact: ' + path.basename(String(filePath)));
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  const h = crypto.createHash('sha256');
+  const buf = Buffer.allocUnsafe(1024 * 1024);
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > MAX_BUNDLE_HASH_BYTES) {
+      throw new Error('Rejected non-file or oversized bundle artifact after open: ' + path.basename(String(filePath)));
+    }
+    let n;
+    while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
+      h.update(n === buf.length ? buf : buf.subarray(0, n));
+    }
+    return h.digest('hex');
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+// Balanced block stripper for AlloFlow interactive web chrome & advisory banners so
+// .brf Braille exports never embed UI toolbar labels ("Warm Sepia", "Review Audio", etc.)
+// while preserving clean document links (including <a class="skip-link">).
+function stripAlloChromeBlocks(html) {
+  const src = String(html || '');
+  const openRe = /<(nav|section|div|aside|header|footer|p)\b([^>]*)>/gi;
+  const isAlloChrome = (attrs) => (
+    /\bdata-allo-(?:low-vision-bar|udl-bar|udl-mask|karaoke|nocost-qa|advisory-banner|review-chrome|review-banner|framing-banner)\b/i.test(attrs)
+    || /\bid\s*=\s*(?:"allo-(?:lv-bar|udl-mask)"|'allo-(?:lv-bar|udl-mask)')/i.test(attrs)
+    || /\bclass\s*=\s*(?:"[^"]*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^"]*"|'[^']*\b(?:allo-lv-bar|allo-udl-bar|allo-udl-mask|allo-karaoke|allo-translation-draft-banner|allo-advisory-banner|allo-qa-banner|allo-review-banner|allo-draft-banner)\b[^']*')/i.test(attrs)
+  );
+  let out = '';
+  let pos = 0;
+  let m;
+  while ((m = openRe.exec(src)) !== null) {
+    if (m.index < pos) continue;
+    if (!isAlloChrome(m[2] || '')) continue;
+    const tag = m[1].toLowerCase();
+    out += src.slice(pos, m.index) + ' ';
+    const nestedRe = new RegExp('<(/?)' + tag + '\\b[^>]*>', 'gi');
+    nestedRe.lastIndex = openRe.lastIndex;
+    let depth = 1;
+    let t;
+    while ((t = nestedRe.exec(src)) !== null) {
+      if (t[1] === '/') {
+        depth -= 1;
+        if (depth === 0) { pos = nestedRe.lastIndex; break; }
+      } else if (!/\/\s*>$/.test(t[0])) {
+        depth += 1;
+      }
+    }
+    if (depth > 0) { pos = src.length; break; }
+    openRe.lastIndex = pos;
+  }
+  return out + src.slice(pos);
 }
 
 function htmlToPlainTextForBraille(html) {
@@ -30,9 +134,9 @@ function htmlToPlainTextForBraille(html) {
     if (cp < 0x20 && cp !== 0x09 && cp !== 0x0a) return '';
     return String.fromCodePoint(cp);
   };
-  return String(html || '')
-    .replace(/<(script|style|head|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
-    .replace(/<nav\b[^>]*\b(?:class\s*=\s*(?:"[^"]*\ballo-lv-bar\b[^"]*"|'[^']*\ballo-lv-bar\b[^']*')|data-allo-low-vision-bar\b)[^>]*>[\s\S]*?<\/nav\s*>/gi, '')
+  return stripAlloChromeBlocks(
+    String(html || '').replace(/<(script|style|head|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+  )
     // Preserve spoken math descriptions and informative image alt text before stripping tags
     .replace(/<math\b([^>]*)>[\s\S]*?<\/math>/gi, (_m, attrs) => {
       const spokenM = /\b(?:alttext|aria-label)\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs || '');
@@ -248,7 +352,7 @@ function buildLargePrintHtml(html, opts = {}) {
   a:focus-visible,button:focus-visible{outline:3px solid #000000!important;outline-offset:3px!important;}
   img,svg{max-width:100%!important;height:auto!important;}
   table{width:100%!important;border-collapse:collapse!important;margin:1em 0!important;}
-  th,td{border:2px solid #000000!important;padding:0.45em 0.55em!important;text-align:left!important;background:#ffffff!important;}
+  th,td{border:2px solid #000000!important;padding:0.45em 0.55em!important;text-align:start!important;background:#ffffff!important;}
   th{background:#f1f5f9!important;font-weight:700!important;}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}
   @media (forced-colors:active){a:focus-visible,button:focus-visible{outline:3px solid Highlight!important;}}
@@ -256,20 +360,24 @@ function buildLargePrintHtml(html, opts = {}) {
   `;
   if (!out.includes('data-allo-large-print="1"')) {
     const tag = `<style data-allo-large-print="1">${lpCss}</style>`;
-    if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, `${tag}\n</head>`);
+    if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, () => `${tag}\n</head>`);
     else out = `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">${tag}</head><body>${out}</body></html>`;
+  }
+  if (opts.includeUdlReaderBar && UdlReaderBar && typeof UdlReaderBar.injectUdlReaderToolbar === 'function') {
+    return UdlReaderBar.injectUdlReaderToolbar(out);
   }
   return opts.includeLowVisionToolbar ? injectLowVisionToolbar(out) : out;
 }
 
 function injectLowVisionToolbar(html) {
   let out = String(html || '');
-  if (out.includes('class="allo-lv-bar"')) return out;
+  // Never stack a second reading-controls <nav> when a low-vision or UDL toolbar is already present.
+  if (out.includes('class="allo-lv-bar"') || out.includes('data-allo-low-vision-bar="1"') || out.includes('data-allo-udl-bar="1"')) return out;
   const bar = `<nav class="allo-lv-bar" data-allo-low-vision-bar="1" aria-label="Low-vision reading controls"><strong>Low-Vision Controls:</strong><span role="group" aria-label="Text size" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-size="1rem" data-lv-scale="1" aria-pressed="true">100%</button><button type="button" class="allo-lv-btn" data-lv-size="1.5rem" data-lv-scale="1.5" aria-pressed="false">150%</button><button type="button" class="allo-lv-btn" data-lv-size="2rem" data-lv-scale="2" aria-pressed="false">200% XL</button></span><span role="group" aria-label="Color theme" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-theme="std" aria-pressed="true">Standard</button><button type="button" class="allo-lv-btn" data-lv-theme="yob" aria-pressed="false">Yellow on Black</button><button type="button" class="allo-lv-btn" data-lv-theme="wob" aria-pressed="false">White on Black</button></span><span role="group" aria-label="Text spacing" style="display:inline-flex;flex-wrap:wrap;gap:0.35rem"><button type="button" class="allo-lv-btn" data-lv-wide="1" aria-pressed="false">Wide Spacing</button></span><span id="allo-lv-status" class="allo-lv-status" role="status" aria-live="polite"></span></nav>`;
   const script = `<script>(function(){var st=document.getElementById('allo-lv-status');function say(m){if(st)st.textContent=m;}document.querySelectorAll('[data-lv-size]').forEach(function(b){b.addEventListener('click',function(){document.documentElement.style.fontSize=b.dataset.lvSize;document.documentElement.style.setProperty('--allo-lv-scale',b.dataset.lvScale||'1');document.querySelectorAll('[data-lv-size]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Text size set to '+b.textContent);});});document.querySelectorAll('[data-lv-theme]').forEach(function(b){b.addEventListener('click',function(){document.body.classList.remove('allo-theme-yob','allo-theme-wob');if(b.dataset.lvTheme!=='std')document.body.classList.add('allo-theme-'+b.dataset.lvTheme);document.querySelectorAll('[data-lv-theme]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});say('Color theme set to '+b.textContent);});});document.querySelectorAll('[data-lv-wide]').forEach(function(b){b.addEventListener('click',function(){var on=document.body.classList.toggle('allo-lv-wide');b.setAttribute('aria-pressed',on?'true':'false');say('Wide spacing '+(on?'enabled':'disabled'));});});})();</script>`;
-  if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, `<style>${LOW_VISION_TOOLBAR_CSS}</style></head>`);
-  if (/<body\b[^>]*>/i.test(out)) out = out.replace(/(<body\b[^>]*>)/i, `$1\n${bar}`);
-  if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, `${script}\n</body>`);
+  if (/<\/head>/i.test(out)) out = out.replace(/<\/head>/i, () => `<style>${LOW_VISION_TOOLBAR_CSS}</style></head>`);
+  if (/<body\b[^>]*>/i.test(out)) out = out.replace(/(<body\b[^>]*>)/i, (_m, g1) => g1 + '\n' + bar);
+  if (/<\/body>/i.test(out)) out = out.replace(/<\/body>/i, () => `${script}\n</body>`);
   return out;
 }
 
@@ -278,7 +386,7 @@ async function exportAccessibleBundle(opts = {}) {
   if (!htmlPath || !fs.existsSync(htmlPath)) {
     throw new Error('exportAccessibleBundle requires an existing htmlPath.');
   }
-  const html = fs.readFileSync(htmlPath, 'utf8');
+  const html = readBoundedTextNoFollow(htmlPath);
   const outputDir = opts.outputDir || path.dirname(htmlPath);
   fs.mkdirSync(outputDir, { recursive: true });
   const rawStem = path.basename(String(opts.stem || path.basename(htmlPath, path.extname(htmlPath))));
@@ -303,16 +411,25 @@ async function exportAccessibleBundle(opts = {}) {
 
   if (requested.includes('html')) {
     const dest = path.join(outputDir, `${stem}.html`);
-    const outHtml = opts.includeLowVisionToolbar ? injectLowVisionToolbar(html) : html;
+    const useUdlBar = Boolean(opts.includeUdlReaderBar && UdlReaderBar && typeof UdlReaderBar.injectUdlReaderToolbar === 'function');
+    const outHtml = useUdlBar
+      ? UdlReaderBar.injectUdlReaderToolbar(html)
+      : (opts.includeLowVisionToolbar ? injectLowVisionToolbar(html) : html);
     const resolvedDest = path.resolve(dest);
     const resolvedSrc = path.resolve(htmlPath);
     const isSamePath = process.platform === 'win32'
       ? resolvedDest.toLowerCase() === resolvedSrc.toLowerCase()
       : resolvedDest === resolvedSrc;
-    if (opts.includeLowVisionToolbar || !isSamePath) {
-      fs.writeFileSync(dest, outHtml, 'utf8');
+    if (useUdlBar || opts.includeLowVisionToolbar || !isSamePath) {
+      writeFileAtomic(dest, outHtml, 'utf8');
     }
-    artifacts.html = { path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest), lowVisionToolbar: Boolean(opts.includeLowVisionToolbar) };
+    artifacts.html = {
+      path: dest,
+      bytes: fs.statSync(dest).size,
+      sha256: sha256File(dest),
+      lowVisionToolbar: !useUdlBar && Boolean(opts.includeLowVisionToolbar),
+      ...(useUdlBar ? { udlReaderBar: true } : {}),
+    };
   }
 
   if (requested.includes('review_copy') || opts.includeReviewCopy === true) {
@@ -324,7 +441,7 @@ async function exportAccessibleBundle(opts = {}) {
       baseName: stem,
       origTitle: title,
     });
-    fs.writeFileSync(dest, upgraded.html, 'utf8');
+    writeFileAtomic(dest, upgraded.html, 'utf8');
     artifacts.review_copy = {
       path: dest,
       bytes: fs.statSync(dest).size,
@@ -337,14 +454,21 @@ async function exportAccessibleBundle(opts = {}) {
   if (requested.includes('large_print')) {
     const dest = path.join(outputDir, `${stem}_large_print.html`);
     const fontSizePt = Math.max(16, Math.min(28, Number(opts.largePrintFontPt) || 18));
-    const lpHtml = buildLargePrintHtml(html, { fontSizePt, includeLowVisionToolbar: Boolean(opts.includeLowVisionToolbar) });
-    fs.writeFileSync(dest, lpHtml, 'utf8');
+    const useUdlBar = Boolean(opts.includeUdlReaderBar && UdlReaderBar && typeof UdlReaderBar.injectUdlReaderToolbar === 'function');
+    const lpHtml = buildLargePrintHtml(html, {
+      fontSizePt,
+      includeUdlReaderBar: useUdlBar,
+      includeLowVisionToolbar: !useUdlBar && Boolean(opts.includeLowVisionToolbar),
+    });
+    writeFileAtomic(dest, lpHtml, 'utf8');
     artifacts.large_print = {
       path: dest,
       bytes: fs.statSync(dest).size,
       sha256: sha256File(dest),
       fontSizePt,
       standard: 'APH/ACB-Large-Print-18pt',
+      lowVisionToolbar: !useUdlBar && Boolean(opts.includeLowVisionToolbar),
+      ...(useUdlBar ? { udlReaderBar: true } : {}),
     };
   }
 
@@ -353,12 +477,12 @@ async function exportAccessibleBundle(opts = {}) {
     let brfMeta = { standard: 'UEB-Grade-1', engine: 'fallback-nabcc', droppedCharacters: 0, reviewRequired: true };
     if (typeof opts.brfEncoder === 'function') {
       const brfText = await opts.brfEncoder(html, { title, lang });
-      fs.writeFileSync(dest, brfText, 'utf8');
+      writeFileAtomic(dest, brfText, 'utf8');
       brfMeta.engine = 'custom';
     } else if (canUseNodeExporters) {
       const fast = await NodeExporters.exportAltFormatNode({ html, title, format: 'brf', assetsRoot: opts.assetsRoot });
       if (fast && fast.supported && fast.b64) {
-        fs.writeFileSync(dest, Buffer.from(fast.b64, 'base64'));
+        writeFileAtomic(dest, Buffer.from(fast.b64, 'base64'));
         brfMeta = {
           standard: 'UEB-Grade-1',
           engine: 'alloflow-node-exporters',
@@ -368,7 +492,7 @@ async function exportAccessibleBundle(opts = {}) {
         };
       } else {
         const fb = fallbackTextToBrfWithStats(htmlToPlainTextForBraille(html));
-        fs.writeFileSync(dest, fb.brf, 'utf8');
+        writeFileAtomic(dest, fb.brf, 'utf8');
         brfMeta.droppedCharacters = fb.droppedCharacters;
         brfMeta.droppedSample = fb.droppedSample;
         brfMeta.diacriticsSimplified = fb.diacriticsSimplified;
@@ -385,7 +509,7 @@ async function exportAccessibleBundle(opts = {}) {
       }
     } else {
       const fb = fallbackTextToBrfWithStats(htmlToPlainTextForBraille(html));
-      fs.writeFileSync(dest, fb.brf, 'utf8');
+      writeFileAtomic(dest, fb.brf, 'utf8');
       brfMeta.droppedCharacters = fb.droppedCharacters;
       brfMeta.droppedSample = fb.droppedSample;
       brfMeta.diacriticsSimplified = fb.diacriticsSimplified;
@@ -407,14 +531,14 @@ async function exportAccessibleBundle(opts = {}) {
     const dest = path.join(outputDir, `${stem}.epub`);
     if (typeof opts.epubBuilder === 'function') {
       const epubBytes = await opts.epubBuilder(html, { title, lang, dest });
-      if (Buffer.isBuffer(epubBytes)) fs.writeFileSync(dest, epubBytes);
+      if (Buffer.isBuffer(epubBytes)) writeFileAtomic(dest, epubBytes);
       if (fs.existsSync(dest)) {
         artifacts.epub = { path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest) };
       }
     } else if (canUseNodeExporters) {
       const fast = await NodeExporters.exportAltFormatNode({ html, title, format: 'epub', assetsRoot: opts.assetsRoot });
       if (fast && fast.supported && fast.b64) {
-        fs.writeFileSync(dest, Buffer.from(fast.b64, 'base64'));
+        writeFileAtomic(dest, Buffer.from(fast.b64, 'base64'));
         artifacts.epub = {
           path: dest,
           bytes: fs.statSync(dest).size,
@@ -434,7 +558,7 @@ async function exportAccessibleBundle(opts = {}) {
     if (typeof opts.pdfRenderer === 'function') {
       const dest = path.join(outputDir, `${stem}_UA2.pdf`);
       const pdfRes = await opts.pdfRenderer(html, { title, lang, dest });
-      if (pdfRes && Buffer.isBuffer(pdfRes.bytes)) fs.writeFileSync(dest, pdfRes.bytes);
+      if (pdfRes && Buffer.isBuffer(pdfRes.bytes)) writeFileAtomic(dest, pdfRes.bytes);
       if (fs.existsSync(dest)) {
         artifacts.pdfua2 = {
           path: dest,
@@ -469,7 +593,7 @@ async function exportAccessibleBundle(opts = {}) {
       ua2Summary,
       badgeStatus,
     });
-    fs.writeFileSync(dest, reportHtml, 'utf8');
+    writeFileAtomic(dest, reportHtml, 'utf8');
     artifacts.before_after = { path: dest, bytes: fs.statSync(dest).size, sha256: sha256File(dest) };
   }
 
@@ -483,7 +607,7 @@ async function exportAccessibleBundle(opts = {}) {
     ...(skippedFormats.length ? { skippedFormats } : {}),
   };
   const manifestPath = path.join(outputDir, `${stem}_bundle_manifest.json`);
-  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
+  writeFileAtomic(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
   return { manifestPath, manifest };
 }
 

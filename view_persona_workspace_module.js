@@ -332,7 +332,7 @@ function PersonaWorkspaceView({
     "div",
     {
       role: "presentation",
-      className: "fixed inset-0 z-[10050] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm",
+      className: "no-print print:hidden fixed inset-0 z-[10050] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm",
       onMouseDown: (event) => {
         if (event.target === event.currentTarget && typeof setPersonaTeacherEditor === "function") setPersonaTeacherEditor(null);
       }

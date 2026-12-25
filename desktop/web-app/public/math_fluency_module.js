@@ -4407,26 +4407,112 @@
         '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine',
         '10': 'ten', '11': 'eleven', '12': 'twelve', '13': 'thirteen',
         '14': 'fourteen', '15': 'fifteen', '16': 'sixteen', '17': 'seventeen',
-        '18': 'eighteen', '19': 'nineteen', '20': 'twenty',
+        '18': 'eighteen', '19': 'nineteen', '20': 'twenty', '24': 'twenty-four',
         '25': 'twenty-five', '30': 'thirty', '35': 'thirty-five', '36': 'thirty-six',
         '40': 'forty', '49': 'forty-nine', '50': 'fifty', '60': 'sixty',
         '64': 'sixty-four', '70': 'seventy', '80': 'eighty', '81': 'eighty-one',
         '90': 'ninety', '100': 'one hundred',
       };
 
+      function formatMathDisplay(raw) {
+        var s = String(raw == null ? '' : raw);
+        if (!s) return '';
+        return s.replace(/(\d)\s+x\s+(\d)/gi, '$1 \u00d7 $2');
+      }
+
+      function formatMathCanvas(raw) {
+        return formatMathDisplay(raw)
+          .replace(/\^2\b/g, '\u00b2')
+          .replace(/\^3\b/g, '\u00b3')
+          .replace(/(^|[(\s=+\u00d7\u00f7<>≤≥])-(\d)/g, '$1\u2212$2');
+      }
+
+      function hasMathExpr(raw) {
+        var s = formatMathDisplay(raw).trim();
+        if (!s) return false;
+        var mr = root && root.AlloPacketMathRender;
+        if (mr && typeof mr.hasMathNotation === 'function' && mr.hasMathNotation(s)) return true;
+        return /(?:\d+\s*\/\s*\d+|\^|\u221a|[\u00b2\u00b3]|[+\u2212\u00d7\u00f7=<>≤≥]|^\s*-\d|%)/.test(s);
+      }
+
+      function toSpokenMathSafe(raw, lang) {
+        var s = formatMathDisplay(raw).trim();
+        if (!s) return '';
+        var low = s.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(DIGIT_WORDS, low)) return DIGIT_WORDS[low];
+        var mr = root && root.AlloPacketMathRender;
+        var prepped = s.replace(/\?/g, ' what number ').replace(/\s+/g, ' ').trim();
+        if (mr && typeof mr.toSpokenMath === 'function') {
+          try {
+            var spoken = mr.toSpokenMath(prepped, lang || 'en', root.AlloPacketStationBilingual);
+            if (spoken && spoken.trim()) return spoken.trim();
+          } catch (_) {}
+        }
+        return prepped
+          .replace(/\u221a\s*\(([^)]+)\)/g, 'square root of $1')
+          .replace(/\u221a\s*([A-Za-z0-9.]+)/g, 'square root of $1')
+          .replace(/\^2\b|\u00b2/g, ' squared')
+          .replace(/\^3\b|\u00b3/g, ' cubed')
+          .replace(/\^([0-9]+)/g, ' to the power of $1')
+          .replace(/(\d+)\s*\/\s*(\d+)/g, '$1 over $2')
+          .replace(/%/g, ' percent')
+          .replace(/\u2264|<=/g, ' is less than or equal to ')
+          .replace(/\u2265|>=/g, ' is greater than or equal to ')
+          .replace(/</g, ' is less than ')
+          .replace(/>/g, ' is greater than ')
+          .replace(/\u00d7/g, ' times ')
+          .replace(/\u00f7/g, ' divided by ')
+          .replace(/\+/g, ' plus ')
+          .replace(/=/g, ' equals ')
+          .replace(/(^|[(\s=+\u00d7\u00f7])[-−](\d)/g, '$1negative $2')
+          .replace(/[-−]/g, ' minus ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function renderMathTextInto(doc, el, rawText, lang) {
+        var formatted = formatMathDisplay(rawText);
+        var mr = root && root.AlloPacketMathRender;
+        if (formatted && hasMathExpr(formatted) && mr && typeof mr.renderMathNodes === 'function') {
+          el.replaceChildren();
+          var node = mr.renderMathNodes(doc, formatted, {
+            lang: lang || 'en',
+            stationBilingual: root.AlloPacketStationBilingual,
+          });
+          if (node) {
+            el.appendChild(node);
+            return;
+          }
+        }
+        el.textContent = formatted;
+      }
+
+      function isDistinctMathPrompt(item) {
+        if (!item || item.dots > 0) return false;
+        var cat = String(item.category || '').toLowerCase();
+        if (cat === 'color_stroop' || cat === 'size_stroop' || cat === 'quantity_stroop' || cat === 'flanker') return false;
+        var disp = item.display != null ? String(item.display).trim().toLowerCase() : '';
+        var ans = item.answer != null ? String(item.answer).trim().toLowerCase() : '';
+        return !!(disp && ans && disp !== ans && (cat === 'number' || hasMathExpr(disp) || hasMathExpr(ans)));
+      }
+
       function resolveSpokenCueText(item, options) {
         if (!item) return '';
         var opts = options && typeof options === 'object' ? options : {};
+        var lang = opts.lang || 'en';
         var cat = String(item.category || '').toLowerCase();
         var raw = String(item.answer || item.display || '').trim();
         var low = raw.toLowerCase();
         if (!low) return '';
-        var disp = item.display != null ? String(item.display).trim().toLowerCase() : '';
-        var digitSpoken = Object.prototype.hasOwnProperty.call(DIGIT_WORDS, low) ? DIGIT_WORDS[low] : low;
+        var dispRaw = item.display != null ? String(item.display).trim() : '';
+        var disp = dispRaw.toLowerCase();
+        var digitSpoken = Object.prototype.hasOwnProperty.call(DIGIT_WORDS, low)
+          ? DIGIT_WORDS[low]
+          : (hasMathExpr(raw) ? toSpokenMathSafe(raw, lang) : low);
         if (cat === 'color_stroop') return opts.allowStroop === true ? low : '';
         if (cat === 'size_stroop' || cat === 'quantity_stroop') return opts.allowStroop === true ? digitSpoken : '';
-        if (!item.dots && disp && disp !== low && (cat === 'number' || /^\d{1,3}$/.test(low))) {
-          return opts.allowStroop === true ? digitSpoken : '';
+        if (!item.dots && disp && disp !== low && (cat === 'number' || /^\d{1,3}$/.test(low) || hasMathExpr(dispRaw))) {
+          return opts.allowStroop === true ? digitSpoken : toSpokenMathSafe(dispRaw, lang);
         }
         if (cat === 'number' || item.dots > 0 || /^\d{1,2}$/.test(low)) return digitSpoken;
         if (cat === 'word' || cat === 'chunk') return low;
@@ -4446,6 +4532,15 @@
         var key = String(item.phonemeKey || item.answer || '').trim().toLowerCase();
         if (!key) return '';
         if (item.dots > 0) return '';
+        if (cat === 'number') {
+          if (isDistinctMathPrompt(item) && opts.allowStroop !== true) return '';
+          var numWord = Object.prototype.hasOwnProperty.call(DIGIT_WORDS, key) ? DIGIT_WORDS[key] : '';
+          var nUri = wordAudio && (
+            (numWord && typeof wordAudio[numWord] === 'string' && /^data:audio\//i.test(wordAudio[numWord]) ? wordAudio[numWord] : '') ||
+            (typeof wordAudio[key] === 'string' && /^data:audio\//i.test(wordAudio[key]) ? wordAudio[key] : '')
+          );
+          return nUri || '';
+        }
         if (cat === 'word') {
           var wUri = wordAudio && typeof wordAudio[key] === 'string' && /^data:audio\//i.test(wordAudio[key]) ? wordAudio[key] : '';
           return wUri;
@@ -4507,12 +4602,20 @@
         return MODES[0];
       }
 
+      function isMathAnswerToken(tok) {
+        var s = String(tok == null ? '' : tok).trim();
+        if (!s) return false;
+        return /^[-−]?\d+(?:\.\d+)?%?$/.test(s)
+          || /^[-−]?\d+\/[1-9]\d*$/.test(s)
+          || /^[a-z]\s*(?:=|<=|>=|<|>|\u2264|\u2265)\s*[-−]?\d+(?:\.\d+)?(?:\/[1-9]\d*)?%?$/i.test(s);
+      }
+
       function normalizeSymbolItem(raw, fallbackCategory, pictureMap) {
         var obj = typeof raw === 'object' && raw !== null ? Object.assign({}, raw) : { display: String(raw == null ? '' : raw), answer: String(raw == null ? '' : raw) };
         var answer = String(obj.answer != null ? obj.answer : obj.display != null ? obj.display : '').trim();
         var display = String(obj.display != null ? obj.display : answer).trim();
         if (!answer) return null;
-        var cat = obj.category || (/^[0-9]+$/.test(answer) ? 'number' : (fallbackCategory && fallbackCategory !== 'mixed' ? fallbackCategory : 'letter'));
+        var cat = obj.category || (isMathAnswerToken(answer) ? 'number' : (fallbackCategory && fallbackCategory !== 'mixed' ? fallbackCategory : 'letter'));
         var pic = pictureMap && (pictureMap[answer] || pictureMap[answer.toLowerCase()]);
         return {
           display: display,
@@ -4538,33 +4641,115 @@
       // 2026-11-17: letters and digits of any language, with an apostrophe or hyphen inside a word (don't, self-made), up to
       // 16 characters (it was A-Z and 0-9 only, at most 8, so "beautiful" and "niño" were dropped without a word). A word of
       // more than one letter is a word, not a letter. customSymbolReport says what was kept and what was left out, and why.
+      // 2026-12-25: unified with packet_symbol_runner_builder.js to also parse prompt|answer math pairs and secondary math symbols.
       var CUSTOM_OK = (function () { try { return new RegExp("^[\\p{L}\\p{N}](?:[\\p{L}\\p{M}\\p{N}'\u2019-]*[\\p{L}\\p{M}\\p{N}])?$", 'u'); } catch (_) { return /^[A-Za-z0-9](?:[A-Za-z0-9'-]*[A-Za-z0-9])?$/; } })();
+      var CUSTOM_PROMPT_OK = (function () {
+        try { return new RegExp("^[\\p{L}\\p{M}\\p{N}\\s+\\-\u2212\u2013\u00d7*/\u00f7?=()'\u2019_.,^\u00b2\u00b3\u221a%<>\u2264\u2265:]{1,24}$", 'u'); }
+        catch (_) { return /^[A-Za-z0-9\s+\-\u2212\u2013\u00d7*/\u00f7?=()'_\.,^\u00b2\u00b3\u221a%<>\u2264\u2265:]{1,24}$/; }
+      })();
+      var HAS_ALNUM = (function () {
+        try { return new RegExp('[\\p{L}\\p{N}]', 'u'); } catch (_) { return /[A-Za-z0-9]/; }
+      })();
+      function hasHtmlTagPattern(s) {
+        return /<[a-z\/!?]/i.test(String(s || ''));
+      }
+      function cleanCustomMathAnswer(raw) {
+        var s = String(raw == null ? '' : raw).replace(/^\uFEFF/, '').replace(/\s+/g, ' ').trim();
+        try { s = s.normalize('NFC'); } catch (_) {}
+        if (!s || s.length > 24 || hasHtmlTagPattern(s)) return '';
+        if (CUSTOM_OK.test(s) || isMathAnswerToken(s)) return s;
+        var stripped = s.replace(/^["'\u201c\u201d\u2018\u2019(\[{]+|["'\u201c\u201d\u2018\u2019)\]}.,!?:;]+$/g, '');
+        if (stripped && !hasHtmlTagPattern(stripped) && (CUSTOM_OK.test(stripped) || isMathAnswerToken(stripped))) return stripped;
+        return '';
+      }
       function customSymbolReport(input, pictureMap) {
-        var parts = Array.isArray(input)
-          ? input
-          : String(input == null ? '' : input).replace(/^\uFEFF/, '').split(/\r?\n/).map(function (line) {
-              return line.replace(/^\s*(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*\u2013\u2014-])\s+/, '');
-            }).join('\n').split(/[\s,;|\r\n]+/);
+        var segments = [];
+        if (Array.isArray(input)) {
+          segments = input;
+        } else {
+          String(input == null ? '' : input).replace(/^\uFEFF/, '').split(/\r?\n/).forEach(function (line) {
+            var cleaned = line.replace(/^\s*(?:\(\d{1,3}\)|\d{1,3}[.)]|[\u2022\u25CF\u25CB\u25AA\u2023\u2043*\u2013\u2014-])\s+/, '').trim();
+            if (!cleaned) return;
+            cleaned.split(/[,;]+/).forEach(function (seg) {
+              var t = seg.trim();
+              if (t) segments.push(t);
+            });
+          });
+        }
         var out = [], skipped = [];
         var seen = Object.create(null);
-        for (var i = 0; i < parts.length; i++) {
-          var raw = parts[i];
-          var s = typeof raw === 'object' && raw !== null ? String(raw.answer || raw.display || '').trim() : String(raw == null ? '' : raw).replace(/^\uFEFF/, '').trim();
+        function pushSingleToken(rawTok, rawObj) {
+          var s = String(rawTok == null ? '' : rawTok).replace(/^\uFEFF/, '').trim();
           try { s = s.normalize('NFC'); } catch (_) {}
-          if (!s) continue;
-          if (!CUSTOM_OK.test(s)) {
+          if (!s) return;
+          if (hasHtmlTagPattern(s)) { skipped.push({ text: s, why: 'characters' }); return; }
+          var isMathTok = isMathAnswerToken(s);
+          if (!isMathTok && !CUSTOM_OK.test(s)) {
             var stripped = s.replace(/^["'\u201c\u201d\u2018\u2019(\[{]+|["'\u201c\u201d\u2018\u2019)\]}.,!?:;]+$/g, '');
-            if (stripped && CUSTOM_OK.test(stripped)) s = stripped;
+            if (stripped && !hasHtmlTagPattern(stripped) && (CUSTOM_OK.test(stripped) || isMathAnswerToken(stripped))) {
+              s = stripped;
+              isMathTok = isMathAnswerToken(s);
+            }
           }
-          if (s.length > 16) { skipped.push({ text: s, why: 'long' }); continue; }
-          if (!CUSTOM_OK.test(s)) { skipped.push({ text: s, why: 'characters' }); continue; }
+          if (s.length > 16) { skipped.push({ text: s, why: 'long' }); return; }
+          if (!isMathTok && !CUSTOM_OK.test(s)) { skipped.push({ text: s, why: 'characters' }); return; }
           var key = s.toLowerCase();
-          if (seen[key]) continue;
-          if (out.length >= 60) { skipped.push({ text: s, why: 'over60' }); continue; }
+          if (seen[key]) return;
+          if (out.length >= 60) { skipped.push({ text: s, why: 'over60' }); return; }
           seen[key] = true;
-          var cat = /^[0-9]+$/.test(s) ? 'number' : Array.from(s).length > 1 ? 'word' : 'letter';
-          var item = normalizeSymbolItem(typeof raw === 'object' && raw !== null ? Object.assign({ category: cat }, raw) : { display: s, answer: s, category: cat }, null, pictureMap);
+          var cat = isMathTok ? 'number' : (Array.from(s).length > 1 ? 'word' : 'letter');
+          var item = normalizeSymbolItem(rawObj ? Object.assign({ category: cat }, rawObj) : { display: s, answer: s, category: cat }, null, pictureMap);
           if (item) out.push(item);
+        }
+        for (var i = 0; i < segments.length; i++) {
+          var raw = segments[i];
+          if (typeof raw === 'object' && raw !== null) {
+            var oDisp = String(raw.display != null ? raw.display : (raw.word != null ? raw.word : (raw.answer || ''))).trim();
+            var oAns = String(raw.answer != null ? raw.answer : oDisp).trim();
+            if (oDisp && oAns && oDisp !== oAns) {
+              var oKey = oDisp.toLowerCase() + '\x1f' + oAns.toLowerCase();
+              if (!seen[oKey] && out.length < 60 && !hasHtmlTagPattern(oDisp) && !hasHtmlTagPattern(oAns)) {
+                seen[oKey] = true;
+                var oCat = raw.category || (isMathAnswerToken(oAns) ? 'number' : (Array.from(oAns).length > 1 ? 'word' : 'letter'));
+                var oItem = normalizeSymbolItem(Object.assign({}, raw, { display: oDisp, answer: oAns, category: oCat }), null, pictureMap);
+                if (oItem) out.push(oItem);
+              }
+              continue;
+            }
+            pushSingleToken(oAns || oDisp, raw);
+            continue;
+          }
+          var segText = String(raw == null ? '' : raw).replace(/^\uFEFF/, '').trim();
+          try { segText = segText.normalize('NFC'); } catch (_) {}
+          if (!segText) continue;
+          if (segText.indexOf('|') >= 0) {
+            var pipeParts = segText.split('|');
+            if (pipeParts.length === 2) {
+              var promptPart = pipeParts[0].replace(/\s+/g, ' ').trim();
+              var ansPart = cleanCustomMathAnswer(pipeParts[1]);
+              if (promptPart.length > 24 || pipeParts[1].trim().length > 24) {
+                skipped.push({ text: segText, why: 'long' });
+                continue;
+              }
+              if (!promptPart || !ansPart || hasHtmlTagPattern(promptPart) || !CUSTOM_PROMPT_OK.test(promptPart) || !HAS_ALNUM.test(promptPart)) {
+                skipped.push({ text: segText, why: 'characters' });
+                continue;
+              }
+              var pKey = promptPart.toLowerCase() + '\x1f' + ansPart.toLowerCase();
+              if (seen[pKey]) continue;
+              if (out.length >= 60) { skipped.push({ text: segText, why: 'over60' }); continue; }
+              seen[pKey] = true;
+              var pCat = isMathAnswerToken(ansPart) ? 'number' : (Array.from(ansPart).length > 1 ? 'word' : 'letter');
+              var pItem = normalizeSymbolItem({ display: promptPart, answer: ansPart, category: pCat }, null, pictureMap);
+              if (pItem) out.push(pItem);
+              continue;
+            }
+            pipeParts.forEach(function (part) {
+              String(part || '').trim().split(/\s+/).forEach(function (tok) { if (tok) pushSingleToken(tok, null); });
+            });
+            continue;
+          }
+          segText.split(/\s+/).forEach(function (tok) { if (tok) pushSingleToken(tok, null); });
         }
         return { items: out, skipped: skipped };
       }
@@ -4957,8 +5142,8 @@
 
       function matchTypedSymbol(typed, item) {
         if (!item) return 'miss';
-        var clean = String(typed == null ? '' : typed).trim();
-        var ans = String(item.answer || '').trim();
+        var clean = String(typed == null ? '' : typed).replace(/\u2212/g, '-').trim();
+        var ans = String(item.answer || '').replace(/\u2212/g, '-').trim();
         if (!clean || !ans) return 'miss';
         if (item.category === 'color_stroop' && clean.length === 1) {
           var lc = clean.toLowerCase();
@@ -4972,6 +5157,12 @@
           ans = ans.toLowerCase();
         }
         if (clean === ans) return 'match';
+        if (item.category === 'number') {
+          var cCompact = clean.replace(/\s+/g, '');
+          var aCompact = ans.replace(/\s+/g, '');
+          if (cCompact === aCompact) return 'match';
+          if (aCompact.length > cCompact.length && aCompact.indexOf(cCompact) === 0) return 'prefix';
+        }
         if (ans.length > clean.length && ans.indexOf(clean) === 0) return 'prefix';
         return 'miss';
       }
@@ -5018,7 +5209,7 @@
           '.asr-pill{padding:4px 10px;border-radius:999px;background:#1e293b;border:1px solid #475569;font-size:13px;font-weight:700}',
           '.asr-hc .asr-pill{background:#000;border-color:#ff0;color:#ff0}',
           '.asr-controls{display:flex;flex-wrap:wrap;gap:6px}',
-          '.asr-btn{min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
+          '.asr-btn{min-height:44px;padding:6px 12px;border-radius:9px;border:1px solid #64748b;background:#1e293b;color:#f8fafc;font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
           '.asr-btn:hover{border-color:#93c5fd}',
           '.asr-btn[aria-pressed="true"]{background:#312e81;border-color:#818cf8;color:#fff}',
           '.asr-hc .asr-btn{background:#000;color:#ff0;border-color:#ff0}',
@@ -5082,6 +5273,15 @@
           '.asr-hc .asr-ran-cell[data-active="true"]{background:#ff0;color:#000}',
           '.asr-legend{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;font-size:12px;color:#cbd5e1;font-weight:700}',
           '.asr-hc .asr-legend{color:#ff0}',
+          '.am-math{display:inline;font-variant-numeric:tabular-nums}',
+          '.am-math-vis{display:inline}',
+          '.am-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-.35em;margin:0 .14em;line-height:1.06;font-size:.9em}',
+          '.am-frac-num{display:block;padding:0 .16em;text-align:center;border-bottom:1.5px solid currentColor}',
+          '.am-frac-den{display:block;padding:.06em .16em 0;text-align:center}',
+          '.am-sqrt{display:inline-flex;align-items:baseline;white-space:nowrap;margin:0 .06em}',
+          '.am-sqrt-sign{font-size:1.05em;line-height:1;margin-right:.04em}',
+          '.am-sqrt-rad{display:inline-block;border-top:1.5px solid currentColor;padding:.04em .14em 0}',
+          '.am-sup,.am-sub{font-size:.74em;line-height:0}',
         ].join('\n');
         doc.head.appendChild(s);
       }
@@ -5217,8 +5417,17 @@
         var audioMode = cfg.audioMode === 'name' || cfg.audioMode === 'sound' ? cfg.audioMode : 'auto';
         var destroyed = false;
 
-        function resolveItemAudio(item) {
-          return resolvePhonemeAudioUri(item, phonemeAudio, { letterAudio: letterAudio, wordAudio: wordAudio, audioMode: audioMode, modeId: modeId });
+        var activeLang = String(cfg.lang || (doc && doc.documentElement && doc.documentElement.lang) || 'en').trim() || 'en';
+        var activeLangBase = activeLang.toLowerCase().split(/[-_]/)[0] || 'en';
+
+        function resolveItemAudio(item, opts) {
+          return resolvePhonemeAudioUri(item, phonemeAudio, {
+            letterAudio: letterAudio,
+            wordAudio: wordAudio,
+            audioMode: audioMode,
+            modeId: modeId,
+            allowStroop: !!(opts && opts.allowStroop),
+          });
         }
 
         function pickLocalSpeechVoice() {
@@ -5229,6 +5438,11 @@
           if (!Array.isArray(voices) || !voices.length) return null;
           var localVoices = voices.filter(function (v) { return v && v.localService === true; });
           if (!localVoices.length) return null;
+          if (activeLangBase && activeLangBase !== 'en') {
+            var langRe = new RegExp('^' + activeLangBase.replace(/[^a-z]/g, '') + '\\b', 'i');
+            var matchedLocal = localVoices.filter(function (v) { return langRe.test(String(v.lang || '')); });
+            if (matchedLocal.length) return matchedLocal[0];
+          }
           var enLocal = localVoices.filter(function (v) { return /^en\b/i.test(String(v.lang || '')); });
           return enLocal[0] || localVoices[0];
         }
@@ -5257,7 +5471,7 @@
         }
         function playAnchorAudio(item, opts) {
           if (soundMuted || destroyed || (typeof _mfGlobalMuted === 'function' && _mfGlobalMuted()) || _srTtsProviderOff()) return false;
-          var uri = resolveItemAudio(item);
+          var uri = resolveItemAudio(item, opts);
           if (uri && typeof root.Audio === 'function') {
             try {
               stopClip();
@@ -5277,7 +5491,8 @@
             } catch (_) {}
           }
           if (cfg.localSpeechFallback === false) return false;
-          var spoken = resolveSpokenCueText(item, opts);
+          var spokenOpts = Object.assign({ lang: activeLangBase }, opts || {});
+          var spoken = resolveSpokenCueText(item, spokenOpts);
           var voice = spoken ? pickLocalSpeechVoice() : null;
           if (!spoken || !voice) return false;
           try {
@@ -5667,7 +5882,7 @@
             tricky.appendChild(tl);
             var tr = doc.createElement('div');
             tr.className = 'asr-tricky-row';
-            st.focusSuggestions.slice(0, 4).forEach(function (a) { var b = doc.createElement('span'); b.className = 'asr-tricky-sym'; b.textContent = a; tr.appendChild(b); });
+            st.focusSuggestions.slice(0, 4).forEach(function (a) { var b = doc.createElement('span'); b.className = 'asr-tricky-sym'; renderMathTextInto(doc, b, a, activeLangBase); tr.appendChild(b); });
             tricky.appendChild(tr);
           }
           var adult = doc.createElement('details');
@@ -5765,8 +5980,20 @@
               cueImg.removeAttribute('src');
             }
             colorLegend.hidden = current.category !== 'color_stroop';
-            cueText.textContent = cueLine(current);
-            var hasSpokenFallback = cfg.localSpeechFallback !== false && !!resolveSpokenCueText(current) && !!pickLocalSpeechVoice();
+            var cueStr = cueLine(current);
+            var formattedDisp = formatMathDisplay(current.display);
+            if (current.category !== 'flanker' && current.category !== 'quantity_stroop' && current.category !== 'size_stroop' && current.category !== 'color_stroop' && !current.dots && current.category !== 'sound' && hasMathExpr(formattedDisp) && root.AlloPacketMathRender && typeof root.AlloPacketMathRender.renderMathNodes === 'function') {
+              var marker = '\x00MATH\x00';
+              var tpl = T('cue_say', { s: marker });
+              var parts = tpl.split(marker);
+              cueText.replaceChildren();
+              if (parts[0]) cueText.appendChild(doc.createTextNode(parts[0]));
+              cueText.appendChild(root.AlloPacketMathRender.renderMathNodes(doc, formattedDisp, { lang: activeLangBase, stationBilingual: root.AlloPacketStationBilingual }));
+              if (parts[1]) cueText.appendChild(doc.createTextNode(parts[1]));
+            } else {
+              cueText.textContent = cueStr;
+            }
+            var hasSpokenFallback = cfg.localSpeechFallback !== false && !!resolveSpokenCueText(current, { lang: activeLangBase }) && !!pickLocalSpeechVoice();
             hearBtn.hidden = !(resolveItemAudio(current) || hasSpokenFallback) || current.dots > 0 || !started;
             lockRow.hidden = controlMode !== 'lockon' || viewMode === 'grid' || !started;
             keypad.hidden = !started;
@@ -5782,7 +6009,11 @@
               kb.className = 'asr-key';
               kb.setAttribute('data-sr-choice', ch);
               var cInfo = current.category === 'color_stroop' ? COLOR_SHAPES[String(ch).toLowerCase()] : null;
-              kb.textContent = cInfo ? (cInfo.shape + ' ' + ch) : ch;
+              if (cInfo) {
+                kb.textContent = cInfo.shape + ' ' + ch;
+              } else {
+                renderMathTextInto(doc, kb, ch, activeLangBase);
+              }
               kb.addEventListener('click', function () {
                 if (controlMode === 'lockon' && !locked) {
                   say(T('aim_first_long', { lane: laneIn[current.lane] }));
@@ -5837,7 +6068,7 @@
                   cell.appendChild(l);
                 });
               } else {
-                cell.textContent = qItem.display;
+                renderMathTextInto(doc, cell, qItem.display, activeLangBase);
               }
               ranGrid.appendChild(cell);
             });
@@ -6063,11 +6294,12 @@
             return;
           }
           ctx.fillStyle = highContrast ? '#ffff00' : '#ffffff';
-          var fontSize = item.display.length > 7 ? 26 : item.display.length > 4 ? 34 : item.display.length > 2 ? 42 : item.display.length > 1 ? 56 : 70;
+          var dispCanvas = formatMathCanvas(item.display);
+          var fontSize = dispCanvas.length > 7 ? 26 : dispCanvas.length > 4 ? 34 : dispCanvas.length > 2 ? 42 : dispCanvas.length > 1 ? 56 : 70;
           ctx.font = '800 ' + fontSize + 'px system-ui, -apple-system, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(item.display, cx, cy, Math.max(24, bw - 16));
+          ctx.fillText(dispCanvas, cx, cy, Math.max(24, bw - 16));
         }
 
         function tick() {
@@ -6097,7 +6329,7 @@
         canvas.addEventListener('pointerdown', aimFromPointer);
 
         var singleKeyRe = (function () {
-          try { return new RegExp("^[\\p{L}\\p{N}'\\u2019-]$", 'u'); } catch (_) { return /^[A-Za-z0-9'\u2019-]$/; }
+          try { return new RegExp("^[\\p{L}\\p{N}'\\u2019\\-/.%=<>\\u2264\\u2265]$", 'u'); } catch (_) { return /^[A-Za-z0-9'\u2019\-/.%=<>]$/; }
         })();
 
         function onKeyDown(e) {
@@ -6310,6 +6542,25 @@
         return s;
       }
 
+      var PRINT_MATH_CSS = '.am-math{display:inline;font-variant-numeric:tabular-nums}.am-math-vis{display:inline}.am-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-.35em;margin:0 .14em;line-height:1.06;font-size:.9em}.am-frac-num{display:block;padding:0 .16em;text-align:center;border-bottom:1.5px solid currentColor}.am-frac-den{display:block;padding:.06em .16em 0;text-align:center}.am-sqrt{display:inline-flex;align-items:baseline;white-space:nowrap;margin:0 .06em}.am-sqrt-sign{font-size:1.05em;line-height:1;margin-right:.04em}.am-sqrt-rad{display:inline-block;border-top:1.5px solid currentColor;padding:.04em .14em 0}.am-sup,.am-sub{font-size:.74em;line-height:0}';
+
+      function renderMathPrintHtml(rawText) {
+        var formatted = formatMathDisplay(rawText);
+        if (!formatted) return '';
+        if (hasMathExpr(formatted)) {
+          var mr = root && root.AlloPacketMathRender;
+          if (mr && typeof mr.renderMathHtml === 'function') {
+            try { return mr.renderMathHtml(formatted); } catch (_) {}
+          }
+          var safe = escPrint(formatted)
+            .replace(/(\d{1,3})\s*\/\s*(\d{1,3})(?![0-9/])/g, '<span class="am-frac"><span class="am-frac-num">$1</span><span class="am-frac-den">$2</span></span>')
+            .replace(/\^([0-9]+)/g, '<sup class="am-sup">$1</sup>')
+            .replace(/\u221a\s*([A-Za-z0-9.]+)/g, '<span class="am-sqrt"><span class="am-sqrt-sign">\u221a</span><span class="am-sqrt-rad">$1</span></span>');
+          return '<span class="am-math">' + safe + '</span>';
+        }
+        return escPrint(formatted);
+      }
+
       function renderPrintPromptHtml(it) {
         if (!it) return '';
         if (it.dots > 0) {
@@ -6332,7 +6583,7 @@
             return ci === mid ? '<u style="font-weight:900">' + escPrint(ch) + '</u>' : escPrint(ch);
           }).join('');
         }
-        return escPrint(it.display);
+        return renderMathPrintHtml(it.display);
       }
 
       function buildPrintableRanSheetHtml(options) {
@@ -6404,6 +6655,7 @@
           '.meta{font-size:13px;color:#334155;margin:8px 0}',
           '.partner-check{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-top:8px;color:#1e293b}',
           '.scores{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;margin-top:10px}',
+          PRINT_MATH_CSS,
           '@media print{body{margin:10mm} .noprint{display:none}}',
           '</style>',
           '</head>',
@@ -6488,6 +6740,7 @@
           '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
           '.key-table th{background:#f1f5f9}',
           '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
+          PRINT_MATH_CSS,
           '@media print{body{margin:10mm} .noprint{display:none} .sr-fc-row{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
           '</style>',
           '</head>',
@@ -6533,10 +6786,10 @@
           var hasVisualPrompt = it.dots > 0 || it.category === 'size_stroop' || it.category === 'color_stroop' || it.category === 'flanker';
           var promptHtml = hasVisualPrompt
             ? renderPrintPromptHtml(it)
-            : escPrint(dispText);
+            : renderMathPrintHtml(dispText);
           var modelHtml = (hasVisualPrompt || (dispText && dispText !== cleanAns))
-            ? (promptHtml + ' &rarr; <strong>' + escPrint(cleanAns) + '</strong>')
-            : ('<strong>' + escPrint(cleanAns) + '</strong>');
+            ? (promptHtml + ' &rarr; <strong>' + renderMathPrintHtml(cleanAns) + '</strong>')
+            : ('<strong>' + renderMathPrintHtml(cleanAns) + '</strong>');
           return '<tr class="ccc-row">'
             + '<td class="ccc-num">' + (idx + 1) + '</td>'
             + '<td class="ccc-study">' + picHtml + '<span class="ccc-model">' + modelHtml + '</span></td>'
@@ -6581,6 +6834,7 @@
           '.key-table th,.key-table td{border:1px solid #cbd5e1;padding:6px 8px;text-align:start;vertical-align:top}',
           '.key-table th{background:#f1f5f9}',
           '.attr-note{font-size:12px;color:#475569;margin-top:10px}',
+          PRINT_MATH_CSS,
           '@media print{body{margin:10mm} .noprint{display:none} .ccc-row{page-break-inside:avoid;break-inside:avoid} .teacher-key{page-break-before:always;break-before:page}}',
           '</style>',
           '</head>',

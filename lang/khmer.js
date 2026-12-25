@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "ផ្ដោតលើផ្នែកបញ្ចប់ -{rime} — ពាក្យក្នុងគ្រួសារតែមួយចែករំលែកសំឡេងចុងក្រោយដូចគ្នា។",
     "take_home_player_word_families_di_sound_cue": "ស្ដាប់សំឡេងចុងក្រោយនៃពាក្យនីមួយៗមុននឹងជ្រើស។",
     "take_home_player_word_scramble_slow": "ស្ដាប់យឺតៗ",
-    "take_home_player_word_scramble_di_retry": "ប្រអប់ពណ៌បៃតងនៅកន្លែងត្រឹមត្រូវ។ និយាយពាក្យយឺតៗដើម្បីដាក់អក្សរដែលនៅសល់។"
+    "take_home_player_word_scramble_di_retry": "ប្រអប់ពណ៌បៃតងនៅកន្លែងត្រឹមត្រូវ។ និយាយពាក្យយឺតៗដើម្បីដាក់អក្សរដែលនៅសល់។",
+    "live_pace_region_aria": "ការកំណត់ល្បឿនធាតុក្នុងវគ្គផ្ទាល់",
+    "live_pace_on": "គ្រូកំណត់ល្បឿន៖ បើក",
+    "live_pace_start": "កំណត់ល្បឿនថ្នាក់រួមគ្នា",
+    "live_pace_hint": "រក្សាសិស្សដែលបានភ្ជាប់ទាំងអស់ឱ្យនៅលើធាតុសំឡេងពាក្យដូចគ្នា។",
+    "live_pace_prev_aria": "ធាតុកំណត់ល្បឿនមុន",
+    "live_pace_select_aria": "លោតថ្នាក់ទៅធាតុពាក្យ",
+    "live_pace_next_aria": "ធាតុកំណត់ល្បឿនបន្ទាប់",
+    "live_pace_answered": "បានឆ្លើយ",
+    "live_pace_synced": "បានធ្វើសមកាលកម្មជាមួយថ្នាក់",
+    "live_pace_release": "ដោះលែងឱ្យរៀនតាមល្បឿនផ្ទាល់ខ្លួន",
+    "live_pace_released": "បានដោះលែងថ្នាក់ឱ្យអនុវត្តតាមល្បឿនផ្ទាល់ខ្លួន។",
+    "live_pace_announced": "ថ្នាក់ត្រូវបានកំណត់ល្បឿនទៅធាតុទី {n} ក្នុងចំណោម {total}",
+    "live_pace_reveal": "បង្ហាញរួមគ្នា",
+    "live_pace_revealed": "បានបង្ហាញដល់ថ្នាក់",
+    "live_pace_revealed_short": "បានបង្ហាញ",
+    "live_pace_revealed_announced": "បានបង្ហាញចម្លើយដល់ថ្នាក់៖ {word}",
+    "live_pace_hidden_announced": "បានលាក់ចម្លើយនៅលើអេក្រង់សិស្ស។",
+    "present_pace_on": "កំពុងកំណត់ល្បឿនថ្នាក់៖ បើក",
+    "present_pace_start": "កំណត់ល្បឿនថ្នាក់ជាមួយក្តារ",
+    "student_paced_waiting": "ធ្វើបានល្អណាស់! កំពុងរង់ចាំគ្រូរបស់អ្នកបង្ហាញធាតុបន្ទាប់…",
+    "student_paced_following": "កំពុងតាមគ្រូរបស់អ្នក · ធាតុទី {n} ក្នុងចំណោម {total}",
+    "student_paced_following_short": "កំពុងតាមគ្រូរបស់អ្នក",
+    "student_paced_moved": "គ្រូបានប្តូរទៅធាតុទី {n} ក្នុងចំណោម {total} ក្នុង {activity}",
+    "student_paced_moved_short": "គ្រូបានប្តូរទៅធាតុបន្ទាប់",
+    "student_paced_check_together": "ពិនិត្យរួមគ្នា",
+    "student_paced_check_together_aria": "ពិនិត្យចម្លើយរួមគ្នាជាមួយគ្រូរបស់អ្នក",
+    "student_paced_revealed_sr": "គ្រូបានបង្ហាញចម្លើយ៖ {word}",
+    "student_paced_revealed_sr_short": "គ្រូបានបង្ហាញចម្លើយដើម្បីពិនិត្យរួមគ្នា។"
   },
   "common": {
     "audio_device_voice_no_file": "សំឡេងឧបករណ៍អាចអានឮៗបាន ប៉ុន្តែមិនអាចរក្សាទុកជាឯកសារបានទេ។ ដើម្បីទាញយកសំឡេង សូមជ្រើសរើសសំឡេងពពក ឬសំឡេងមូលដ្ឋាន នៅក្នុងការកំណត់អ្នកនិទាន។",
@@ -11264,7 +11292,9 @@
       "move_right": "ផ្លាស់ទីទៅស្ដាំ"
     },
     "home": "ទំព័រដើម",
-    "more": "ច្រើនទៀត"
+    "more": "ច្រើនទៀត",
+    "focus_mode": "មុខងារផ្តោតអារម្មណ៍",
+    "focus": "ផ្តោត"
   },
   "meta": {
     "engagement_ideas": "ការចូលរួម Ideas",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "បានសម្អាតលទ្ធផលថ្មីៗហើយ។ ឃ្លាំងសម្ងាត់ពិនិត្យ វឌ្ឍនភាពជាក្រុម និងទំព័រ និងឯកសារដែលបាននាំចេញគឺដាច់ដោយឡែក។",
     "remediation_recent_clear_failed": "មិនអាចលុបលទ្ធផលថ្មីៗមួយចំនួនបានទេ។ សូមពិនិត្យសិទ្ធិផ្ទុកទិន្នន័យ ហើយព្យាយាមម្ដងទៀត។",
     "remediation_recent_deleted": "បានដកលទ្ធផលនេះចេញពីកិច្ចការថ្មីៗហើយ។",
-    "remediation_no_recovery_download": "មុខងារ «តែផ្ទាំងនេះប៉ុណ្ណោះ» កំពុងបើក។ មិនមានឯកសារសង្គ្រោះត្រូវបានទាញយកទេ។ សូមទុកផ្ទាំងនេះបើកដើម្បីព្យាយាមម្ដងទៀត។"
+    "remediation_no_recovery_download": "មុខងារ «តែផ្ទាំងនេះប៉ុណ្ណោះ» កំពុងបើក។ មិនមានឯកសារសង្គ្រោះត្រូវបានទាញយកទេ។ សូមទុកផ្ទាំងនេះបើកដើម្បីព្យាយាមម្ដងទៀត។",
+    "pop_up_blocked_downloaded": "ផ្ទាំងលេចឡើងត្រូវបានរារាំង — បានទាញយក batch-remediation-dashboard.html ដើម្បីអ្នកអាចបើក និងបោះពុម្ពបាន។"
   },
   "large_file": {
     "modal_title": "នាំចូល Large សំឡេង ឯកសារ",
@@ -12920,7 +12951,23 @@
     "voice_fast_model_preparing": "កំពុងរៀបចំសំឡេងលឿនក្នុងឧបករណ៍។ វានឹងចំណាយពេលតែបន្តិចប៉ុណ្ណោះ។",
     "voice_fast_model_saved": "សំឡេងលឿនក្នុងឧបករណ៍ត្រូវបានរក្សាទុកលើឧបករណ៍នេះ។ វានឹងដំណើរការនៅពេលចាប់ផ្ដើមអាន។",
     "voice_fast_model_missing": "សំឡេងលឿនក្នុងឧបករណ៍ (~2.3–6.5 MB ក្នុងមួយសំឡេង) ដំណើរការនៅមូលដ្ឋាន និងសន្សំកូតា Gemini សម្រាប់ភាសាផ្សេងទៀត។",
-    "voice_fast_model_get": "រៀបចំសំឡេងលឿន"
+    "voice_fast_model_get": "រៀបចំសំឡេងលឿន",
+    "quick_jump": "លោតរហ័ស",
+    "audio_cache_cleared": "បានសម្អាតឃ្លាំងសម្ងាត់ចាក់សំឡេងបណ្តោះអាសន្ន។ ឈុតមេរៀនដែលបានរក្សាទុក និងសំឡេងដែលបានទាញយកត្រូវបានរក្សាទុក។",
+    "audio_cache_already_clear": "មិនមានឃ្លាំងសម្ងាត់ចាក់សំឡេងបណ្តោះអាសន្នណាមួយកំពុងសកម្មនៅពេលនេះទេ។",
+    "audio_cache_ready": "រួចរាល់",
+    "audio_cache_saved": "បានរក្សាទុកលើឧបករណ៍",
+    "audio_cache_not_downloaded": "មិនទាន់បានទាញយក",
+    "audio_cache_title": "សំឡេងក្រៅបណ្តាញ និងសំឡេងដែលបានរក្សាទុក",
+    "audio_cache_lesson_clips": "ឈុតមេរៀនដែលបានរក្សាទុក",
+    "audio_cache_none": "មិនទាន់មាន",
+    "audio_cache_fast_voice": "សំឡេងលឿន",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "សំឡេង Piper",
+    "audio_cache_saved_short": "បានរក្សាទុក",
+    "audio_cache_whisper": "ការបញ្ចូល Whisper",
+    "audio_cache_storage": "ទំហំផ្ទុកកម្មវិធីរុករក",
+    "audio_cache_clear_buffer": "សម្អាតឃ្លាំងសម្ងាត់ចាក់បណ្តោះអាសន្ន"
   },
   "translate": {
     "target_label": "បកប្រែទៅជា",
@@ -19065,7 +19112,12 @@
     "zoom_in": "ពង្រីក",
     "zoom_out": "បង្រួម",
     "blank_empty_hint": "បន្ថែមចំណងជើងប្រធានបទខាងលើ រួចជ្រើសរើស បន្ថែមផ្នែក ដើម្បីបង្កើតឧបករណ៍រៀបចំគំនិតរបស់អ្នក។",
-    "placeholder_main_title": "ចំណងជើងប្រធានបទ ឬឧបករណ៍រៀបចំគំនិត..."
+    "placeholder_main_title": "ចំណងជើងប្រធានបទ ឬឧបករណ៍រៀបចំគំនិត...",
+    "add_step": "បន្ថែមជំហាន",
+    "flow_empty_hint": "ចាប់ផ្តើមបង្កើតគំនូសតាងលំហូររបស់អ្នកដោយបន្ថែមជំហានដំបូង។",
+    "remove_step": "លុបជំហាន",
+    "remove_detail": "លុបព័ត៌មានលម្អិត",
+    "add_detail": "បន្ថែមព័ត៌មានលម្អិត"
   },
   "visuals": {
     "title": "រូបភាព ការគាំទ្រ",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "ដកអត្ថបទ/ស្លាកចេញពីរូបភាពនេះ",
       "refine_placeholder": "ឧ. ធ្វើឲ្យគួរឲ្យស្រឡាញ់ជាងមុន",
       "remove_image_aria": "លុបរូបភាពសម្រាប់",
-      "upload_image_title": "ផ្ទុកឡើងរូបភាពពីឧបករណ៍"
+      "upload_image_title": "ផ្ទុកឡើងរូបភាពពីឧបករណ៍",
+      "read_error": "មិនអាចអានឯកសាររូបភាពបានទេ។"
     },
     "progression_label_default": "លំដាប់តាមលំដាប់លំដោយ",
     "order_by": "តម្រៀបតាម៖",
@@ -27789,7 +27842,8 @@
     "resource_default": "ធនធានសិក្សា",
     "assign_student_group_aria": "ចាត់តាំងក្រុមសម្រាប់",
     "student_offline": "បានផ្ដាច់ការតភ្ជាប់៖",
-    "student_online": "បានភ្ជាប់៖"
+    "student_online": "បានភ្ជាប់៖",
+    "group_fallback": "ក្រុម"
   },
   "roster": {
     "title": "ថ្នាក់រៀន Roster គន្លឹះ",
@@ -31325,7 +31379,8 @@
     "offline_note_placeholder": "សរសេរចំណុចសំខាន់របស់អ្នក ហើយយោងព័ត៌មានលម្អិត [¶1]...",
     "source_passage_aria": "អត្ថបទប្រភពមេរៀន",
     "teachback_panel_aria": "ការពិនិត្យភាពស្ទាត់ជំនាញដោយពន្យល់ត្រឡប់",
-    "teachback_placeholder": "តាមពាក្យសម្តីផ្ទាល់ខ្លួនរបស់ខ្ញុំ នេះដំណើរការដោយសារ..."
+    "teachback_placeholder": "តាមពាក្យសម្តីផ្ទាល់ខ្លួនរបស់ខ្ញុំ នេះដំណើរការដោយសារ...",
+    "teachback_input_label": "ពន្យល់គំនិតសំខាន់ដោយពាក្យរបស់អ្នកផ្ទាល់"
   },
   "hints": {
     "title": "ជំនួយ ការបង្ហាញ & Ideas",
@@ -32206,7 +32261,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "ចាប់ផ្តើមឆ្នាំយុទ្ធនាការដើម្បីប្រើសកម្មភាពនេះ។",
+      "steward_decision_insufficient": "ម៉ោងថែរក្សាមិនគ្រប់គ្រាន់ទេ។",
+      "steward_decision_choose_component": "ជ្រើសរើសសមាសធាតុអាងទន្លេដែលសមស្រប។",
+      "steward_decision_after_actions": "បន្ទាប់ពីសកម្មភាពរបស់អ្នក",
+      "steward_decision_routine": "ការផ្លាស់ប្តូរប្រចាំឆ្នាំធម្មតា",
+      "steward_decision_event": "ព្រឹត្តិការណ៍ប្រចាំឆ្នាំ",
+      "steward_decision_difficulty": "ការកែសម្រួលកម្រិតលំបាក",
+      "steward_decision_connected": "ឥទ្ធិពលអាងទន្លេដែលតភ្ជាប់គ្នា"
     },
     "optics": {
       "optics_lab": "មន្ទីរពិសោធន៍អុបទិក"
@@ -32339,6 +32402,9 @@
       "finish": "យល់ហើយ!",
       "replay": "គន្លឹះ",
       "replay_aria": "បង្ហាញមេរៀន"
+    },
+    "timeline": {
+      "blurb": "បិទភ្ជាប់អត្ថបទអានមួយ — ឯកសារប្រវត្តិសាស្ត្រ ជីវប្រវត្តិ ឬរឿងរ៉ាវនៃការរកឃើញវិទ្យាសាស្ត្រ — រួច AI នឹងរកព្រឹត្តិការណ៍ដែលមានកាលបរិច្ឆេទ ហើយរៀបវាជាខ្សែពេលវេលាអន្តរកម្មដែលអ្នកអាចរំកិល និងដើរមើលម្ដងមួយជំហាន។ ល្អណាស់សម្រាប់បម្លែងអត្ថបទក្រាស់ទៅជាលំដាប់ច្បាស់លាស់។"
     }
   },
   "glossary_health": {
@@ -47101,7 +47167,27 @@
     "clear_student_signal": "លុបសញ្ញាពី {name}",
     "session_count": "ចំនួនសិស្សក្នុងវគ្គ៖ {count}",
     "synced_seconds": "ធ្វើសមកាលកម្មចុងក្រោយកាលពី {count} វិនាទីមុន",
-    "synced_minutes": "ធ្វើសមកាលកម្មចុងក្រោយកាលពី {count} នាទីមុន"
+    "synced_minutes": "ធ្វើសមកាលកម្មចុងក្រោយកាលពី {count} នាទីមុន",
+    "code_copied": "បានចម្លងកូដវគ្គ៖",
+    "copy_code_aria": "ចម្លងកូដវគ្គ",
+    "copy_code_title": "ចម្លងកូដវគ្គដោយមិនបិទផ្ទាំងគ្រប់គ្រងផ្ទាល់",
+    "connection_qr": "ការភ្ជាប់ និង QR",
+    "resume_screens_title": "បន្តអេក្រង់សិស្ស",
+    "eyes_up_title": "ផ្អាកអេក្រង់សិស្សជាមួយសេចក្តីជូនដំណឹងមើលមកមុខ",
+    "unlock_room_title": "អនុញ្ញាតឱ្យសិស្សថ្មីចូលរួម",
+    "lock_room_title": "ចាក់សោបន្ទប់ដើម្បីកុំឱ្យសិស្សថ្មីចូលរួម",
+    "room_locked": "បានចាក់សោ",
+    "lock_room": "ចាក់សោបន្ទប់",
+    "hand_chime_on_title": "សំឡេងកណ្តឹងស្រាលលាន់ឡើងពេលសិស្សលើកដៃ",
+    "hand_chime_off_title": "បើកសំឡេងកណ្តឹងស្រាលពេលសិស្សលើកដៃ",
+    "hand_chime": "កណ្តឹងលើកដៃ",
+    "forget_student_title": "ភ្លេចសិស្សដែលផ្តាច់ការភ្ជាប់ចេញពីបញ្ជីឈ្មោះ",
+    "remove_student_title": "ដកសិស្សចេញពីវគ្គផ្ទាល់នេះ",
+    "forget_student": "ភ្លេច",
+    "remove_student": "ដកចេញ",
+    "ws_paced_active": "សំឡេងពាក្យដែលគ្រូកំណត់ល្បឿន",
+    "item_label": "ធាតុ",
+    "open_word_sounds": "បើកសំឡេងពាក្យ"
   },
   "live_lesson": {
     "activity_pulse": "ជីពចរសកម្មភាព",
@@ -47254,7 +47340,16 @@
       "send_needs_time": "ផ្ញើទៅសិស្សដែលត្រូវការពេល ({count})",
       "groups_active_summary": "ក្រុមសកម្ម {count}",
       "saved_presets_count": "ការកំណត់ជាមុនដែលបានរក្សាទុក {count}"
-    }
+    },
+    "debrief_saved_html": "បានរក្សាទុក HTML សង្ខេបថ្នាក់ដែលមានសុវត្ថិភាពឯកជនភាព។",
+    "debrief_save_failed": "មិនអាចរក្សាទុក HTML សង្ខេបថ្នាក់បានទេ។",
+    "debrief_copied": "បានចម្លងសេចក្តីសង្ខេបថ្នាក់ដែលមានសុវត្ថិភាពឯកជនភាព។",
+    "debrief_copy_failed": "មិនអាចចម្លងសេចក្តីសង្ខេបថ្នាក់បានទេ។",
+    "spoken_walkthrough": "ការមើលជាមុននៃការពន្យល់ដោយសំឡេង (ឯកជន)",
+    "save_debrief_html_aria": "រក្សាទុក HTML សង្ខេបថ្នាក់ដែលមានសុវត្ថិភាពឯកជនភាព",
+    "save_debrief_html": "📄 រក្សាទុក HTML សង្ខេប",
+    "copy_debrief_aria": "ចម្លងសេចក្តីសង្ខេបថ្នាក់ដែលមានសុវត្ថិភាពឯកជនភាព",
+    "copy_debrief": "📋 ចម្លងសេចក្តីសង្ខេប"
   },
   "live_signals": {
     "button": "✋ សញ្ញា",
@@ -47397,7 +47492,9 @@
     "results": "លទ្ធផល",
     "run": "ដំណើរការការត្រួតពិនិត្យវេទិកា",
     "storage_probe": "សាកល្បងទំហំផ្ទុកឧបករណ៍",
-    "storage_probe_hint": "សាកល្បងទំហំផ្ទុកឧបករណ៍ ពិនិត្យតែថាតើកម្មវិធីរុករកនេះអាចរក្សាទុកទិន្នន័យបានឬអត់ប៉ុណ្ណោះ។ ដើម្បីមើល ស្តារ ឬលុបកញ្ចប់ធនធានដែលបានរក្សាទុករបស់អ្នក សូមប្រើ ទំហំផ្ទុកក្នុងម៉ាស៊ីន និងការទាញយក ខាងលើ។"
+    "storage_probe_hint": "សាកល្បងទំហំផ្ទុកឧបករណ៍ ពិនិត្យតែថាតើកម្មវិធីរុករកនេះអាចរក្សាទុកទិន្នន័យបានឬអត់ប៉ុណ្ណោះ។ ដើម្បីមើល ស្តារ ឬលុបកញ្ចប់ធនធានដែលបានរក្សាទុករបស់អ្នក សូមប្រើ ទំហំផ្ទុកក្នុងម៉ាស៊ីន និងការទាញយក ខាងលើ។",
+    "copied": "បានចម្លង",
+    "copy_failed": "ចម្លងមិនបានសម្រេច"
   },
   "ptour": {
     "altformats_text": "ខ្លឹមសារដែលងាយស្រួលប្រើប្រាស់ដូចគ្នាជាអត្ថបទរួចរាល់សម្រាប់អក្សរប្រៃ ePub សម្រាប់ឧបករណ៍អានសៀវភៅ អត្ថបទធម្មតា និង Markdown។\n**ហេតុអ្វីបានជាសំខាន់៖** ភាពងាយស្រួលប្រើប្រាស់មិនមែនមានតែទម្រង់មួយទេ — សិស្សដែលមានភ្នែកខ្សោយអាចចង់បានអត្ថបទដែលរៀបចំដោយស្វ័យប្រវត្តិរបស់ ePub ខណៈអ្នកបម្លែងអក្សរប្រៃរបស់ខណ្ឌសិក្សាចង់បានឯកសារអក្សរប្រៃជាចំណុចចាប់ផ្តើម។ នោះហើយជាដំណើរណែនាំ — ប៊ូតុង ? ផ្តល់ជំនួយតាមប៊ូតុងគ្រប់ទីកន្លែង។",
@@ -48830,7 +48927,11 @@
     "admin_autofill": "ថូខឹនអ្នកគ្រប់គ្រង (បំពេញដោយស្វ័យប្រវត្តិពេលចម្លងស្គ្រីប ឬបិទភ្ជាប់ថូខឹនដែលមានស្រាប់)",
     "update_setup_notice": "ធ្វើបច្ចុប្បន្នភាពទៅ v{version} ដើម្បីងាយស្រួលដំឡើងសម្រាប់អ្នកគ្រប់គ្រង និងកែបញ្ហាសុវត្ថិភាពនិងឯកជនភាព។ ថូខឹន ឯកសារ Drive និងទិន្នន័យថ្នាក់ដែលមានស្រាប់នឹងនៅដដែល។ រក្សា URL នៃការដាក់ឱ្យប្រើដដែល។",
     "live_retry": "មិនអាចផ្ទុកប្រអប់សំបុត្រផ្ទាល់បានទេ។ កំពុងព្យាយាមម្ដងទៀតដោយស្វ័យប្រវត្តិ។",
-    "pack_shared": "គ្រូបង្រៀនរបស់អ្នកបានចែករំលែកធនធានចំនួន {count} — សូមស្វែងយល់នៅក្នុងកញ្ចប់របស់អ្នក។"
+    "pack_shared": "គ្រូបង្រៀនរបស់អ្នកបានចែករំលែកធនធានចំនួន {count} — សូមស្វែងយល់នៅក្នុងកញ្ចប់របស់អ្នក។",
+    "forget_student_title": "ភ្លេចចេញពីបញ្ជីឈ្មោះ",
+    "remove_student_title": "ដកចេញពីវគ្គផ្ទាល់",
+    "forget_student": "ភ្លេច",
+    "remove_student": "ដកចេញ"
   },
   "standards_finder": {
     "ambiguous_framework": "មានការផ្គូផ្គងពិតប្រាកដច្រើន។ សូមជ្រើសរើសក្របខ័ណ្ឌដែលចង់បាន។",

@@ -1023,9 +1023,10 @@
 
   // ── Print CSS injection ───────────────────────────────────────────────────
   (function injectPrintStyles() {
-    if (typeof document === 'undefined' || !document.head) return;
+    if (typeof document === 'undefined' || !document.head || document.getElementById('ss-print-a11y-css')) return;
     var style = document.createElement('style');
-    style.textContent = '@media print{body *{visibility:hidden}#ss-pb,#ss-pb *,#ss-ps,#ss-ps *,#ss-py,#ss-py *,#ss-pq,#ss-pq *,#ss-pq-calming,#ss-pq-calming *,#ss-pq-sensory,#ss-pq-sensory *,#ss-pq-askme,#ss-pq-askme *,#ss-pq-bodycheck,#ss-pq-bodycheck *,#ss-pq-transition,#ss-pq-transition *{visibility:visible}#ss-pb,#ss-ps,#ss-py,#ss-pq,#ss-pq-calming,#ss-pq-sensory,#ss-pq-askme,#ss-pq-bodycheck,#ss-pq-transition{position:absolute;left:0;top:0;width:100%}.ss-no-print{display:none!important}}'
+    style.id = 'ss-print-a11y-css';
+    style.textContent = '@media print{:where(body:has(#ss-pb,#ss-ps,#ss-py,#ss-pq,#ss-pq-calming,#ss-pq-sensory,#ss-pq-askme,#ss-pq-bodycheck,#ss-pq-transition)) *{visibility:hidden}#ss-pb,#ss-pb *,#ss-ps,#ss-ps *,#ss-py,#ss-py *,#ss-pq,#ss-pq *,#ss-pq-calming,#ss-pq-calming *,#ss-pq-sensory,#ss-pq-sensory *,#ss-pq-askme,#ss-pq-askme *,#ss-pq-bodycheck,#ss-pq-bodycheck *,#ss-pq-transition,#ss-pq-transition *{visibility:visible}#ss-pb,#ss-ps,#ss-py,#ss-pq,#ss-pq-calming,#ss-pq-sensory,#ss-pq-askme,#ss-pq-bodycheck,#ss-pq-transition{position:absolute;left:0;top:0;width:100%}.ss-no-print{display:none!important}}'
     + ' .ss-focus-visible:focus-visible,.ss-focus-visible *:focus-visible{outline:3px solid #7c3aed!important;outline-offset:2px!important;border-radius:4px!important}'
     + ' .ss-focus-visible:focus:not(:focus-visible),.ss-focus-visible *:focus:not(:focus-visible){outline:none!important}'
     + ' @media(forced-colors:active){.ss-focus-visible:focus-visible,.ss-focus-visible *:focus-visible{outline:3px solid CanvasText!important;outline-offset:2px!important;forced-color-adjust:auto!important}}'
@@ -1093,8 +1094,8 @@
       + '.ss-body,.ss-workspace,.ss-symbol-browser{min-width:0;min-height:0}'
       + '.ss-tabs{overflow-x:auto;scrollbar-width:thin}.ss-tabs [role=tab]{min-width:70px;min-height:44px;flex:1 0 70px!important}'
       + '.ss-setup-toggle{display:none}.ss-symbol-creator{overflow-y:auto;min-height:0}'
-      + '.ss-modal-root button,.ss-modal-root select,.ss-modal-root input:not([type=checkbox]):not([type=radio]){min-height:32px}'
-      + '.ss-modal-root button{min-width:32px}.ss-modal-root input,.ss-modal-root textarea{min-width:0}'
+      + ':where(.ss-modal-root button,.ss-modal-root select,.ss-modal-root input:not([type=checkbox]):not([type=radio])){min-height:32px}'
+      + ':where(.ss-modal-root button){min-width:32px}.ss-modal-root input,.ss-modal-root textarea{min-width:0}'
       + '@media(max-width:800px){.ss-modal-root{padding:0!important}.ss-main-modal{border-radius:0!important}'
       + '.ss-main-modal>.ss-header{padding:10px!important}.ss-body{flex-direction:column;overflow-y:auto!important}'
       + '.ss-setup-toggle{display:flex;align-items:center;justify-content:space-between;flex-shrink:0;width:100%;padding:10px 14px;border:0;border-bottom:1px solid #cbd5e1;background:#f5f3ff;color:#5b21b6;font-weight:700;text-align:start}'
@@ -5166,7 +5167,7 @@
       // pending recovery, which need a decision, keep the full-size banner.
       var draftNeedsAttention = draftStatus === 'error' || draftStatus === 'recovery' || !!draftRecovery;
       var draftDark = ssTheme === 'dark' || ssTheme === 'contrast';
-      if (!draftNeedsAttention) buttonStyle = { border: '1px solid ' + (draftDark ? '#475569' : '#cbd5e1'), borderRadius: '6px', background: 'transparent', color: draftDark ? '#e2e8f0' : '#334155', padding: '2px 10px', cursor: 'pointer', fontSize: '11px', fontWeight: 600 };
+      if (!draftNeedsAttention) buttonStyle = { border: '1px solid ' + (draftDark ? '#475569' : '#cbd5e1'), borderRadius: '6px', background: 'transparent', color: draftDark ? '#e2e8f0' : '#334155', padding: '2px 10px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600 };
       return e('div', { className: 'ss-draft-status ss-no-print', style: draftNeedsAttention
         ? { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', padding: '9px 12px', borderRadius: '9px', background: '#fffbeb', color: '#334155', flexShrink: 0 }
         : { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', padding: '3px 16px', borderBottom: '1px solid ' + (draftDark ? '#334155' : '#e5e7eb'), color: draftDark ? '#cbd5e1' : '#475569', flexShrink: 0 } },
@@ -10739,13 +10740,13 @@
       header: { background: _ssDk ? 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)' : 'linear-gradient(135deg, #312e81 0%, #4338ca 55%, #4f46e5 100%)', padding: '10px 18px', flexShrink: 0, position: 'relative' },
       tabBar: { display: 'flex', gap: '4px', background: 'rgba(255,255,255,0.14)', borderRadius: '10px', padding: '3px', marginTop: '8px' },
       body: { display: 'flex', flex: 1, overflow: 'hidden' },
-      leftCol: { width: '264px', flexShrink: 0, borderRight: _ssDk ? '1px solid #334155' : '1px solid #e5e7eb', overflowY: 'auto', background: _ssDk ? '#1e293b' : '#f8fafc', padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' },
+      leftCol: { width: '264px', flexShrink: 0, borderInlineEnd: _ssDk ? '1px solid #334155' : '1px solid #e5e7eb', overflowY: 'auto', background: _ssDk ? '#1e293b' : '#f8fafc', padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px' },
       rightCol: { flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' },
       lbl: { fontSize: '12px', fontWeight: 600, color: _ssDk ? '#cbd5e1' : '#374151', display: 'block', marginBottom: '4px' },
       input: { width: '100%', border: _ssDk ? '1px solid #334155' : '1px solid #cbd5e1', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', boxSizing: 'border-box', fontFamily: 'inherit', background: _ssDk ? '#0f172a' : '#fff', color: _ssDk ? '#f1f5f9' : '#0f172a' },
       textarea: { width: '100%', border: _ssDk ? '1px solid #334155' : '1px solid #cbd5e1', borderRadius: '8px', padding: '8px 10px', fontSize: '13px', boxSizing: 'border-box', fontFamily: 'inherit', resize: 'vertical', background: _ssDk ? '#0f172a' : '#fff', color: _ssDk ? '#f1f5f9' : '#0f172a' },
       btn: function (bg, color, disabled) { return { padding: '8px 14px', background: disabled ? (_ssDk ? '#334155' : '#e2e8f0') : (bg || PURPLE), color: disabled ? (_ssDk ? '#94a3b8' : '#64748b') : (color || '#fff'), border: 'none', borderRadius: '8px', fontWeight: 600, fontSize: '12px', cursor: disabled ? 'not-allowed' : 'pointer', whiteSpace: 'nowrap' }; },
-      chip: function (bg, color) { return { padding: '4px 10px', background: bg, color: color, border: '1px solid ' + color, borderRadius: '20px', fontSize: '11px', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }; },
+      chip: function (bg, color) { return { padding: '4px 10px', background: bg, color: color, border: '1px solid ' + color, borderRadius: '20px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }; },
       card: { background: _ssDk ? '#1e293b' : '#fff', border: _ssDk ? '1px solid #334155' : '1px solid #e2e8f0', borderRadius: '12px', padding: '12px', boxShadow: '0 1px 3px rgba(15,23,42,0.06)', color: _ssDk ? '#e2e8f0' : '#0f172a' },
       surface: { background: _ssDk ? '#1e293b' : '#fff', border: _ssDk ? '1px solid #334155' : '1px solid #e2e8f0', color: _ssDk ? '#f1f5f9' : '#0f172a' },
       subtle: { background: _ssDk ? '#0f172a' : '#f8fafc', border: _ssDk ? '1px solid #334155' : '1px solid #e2e8f0', color: _ssDk ? '#cbd5e1' : '#334155' },
@@ -10786,11 +10787,11 @@
             if (nextTab) nextTab.focus();
           }
         },
-        style: { flex: 1, padding: '6px 6px', borderRadius: '8px', border: 'none', background: active ? '#fff' : 'transparent', color: active ? '#4338ca' : '#fff', fontWeight: active ? 700 : 500, fontSize: '11px', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', boxShadow: active ? '0 1px 4px rgba(0,0,0,0.18)' : 'none', transition: 'all 0.15s' }
+        style: { flex: 1, padding: '6px 6px', borderRadius: '8px', border: 'none', background: active ? '#fff' : 'transparent', color: active ? '#4338ca' : '#fff', fontWeight: active ? 700 : 500, fontSize: '0.75rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px', boxShadow: active ? '0 1px 4px rgba(0,0,0,0.18)' : 'none', transition: 'all 0.15s' }
       },
         e('span', { style: { fontSize: '14px', position: 'relative' }, 'aria-hidden': 'true' }, t.icon,
           // Garden tab badge — memoized word count estimate
-          t.id === 'garden' && !active && gardenBadgeCount > 0 && e('span', { style: { position: 'absolute', top: '-4px', right: '-8px', background: '#047857', color: '#fff', fontSize: '8px', fontWeight: 800, borderRadius: '6px', padding: '0 4px', lineHeight: '14px', minWidth: '14px', textAlign: 'center' } }, gardenBadgeCount > 99 ? '99+' : gardenBadgeCount)),
+          t.id === 'garden' && !active && gardenBadgeCount > 0 && e('span', { style: { position: 'absolute', top: '-4px', right: '-8px', background: '#047857', color: '#fff', fontSize: '0.75rem', fontWeight: 800, borderRadius: '6px', padding: '0 4px', lineHeight: '14px', minWidth: '14px', textAlign: 'center' } }, gardenBadgeCount > 99 ? '99+' : gardenBadgeCount)),
         t.label);
     }
 
@@ -10799,7 +10800,7 @@
     }
 
     function sectionLabel(text, onLight) {
-      return e('div', { style: { fontSize: '10px', fontWeight: 700, color: onLight ? '#4b5563' : ink('#6b7280'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, text);
+      return e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: onLight ? '#4b5563' : ink('#6b7280'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, text);
     }
 
     var BOARD_THEMES = {
@@ -11505,7 +11506,7 @@
           e('p', { style: { fontSize: '13px', color: ink('#6b7280'), textAlign: 'center', maxWidth: '400px', margin: 0 } }, 'Learn your symbols through fun mini-games! Each correct answer moves you along the board path.'),
           // Board path progress
           e('div', { style: { width: '100%', maxWidth: '400px', background: '#f3f4f6', borderRadius: '10px', padding: '10px', textAlign: 'center' } },
-            e('div', { style: { fontSize: '11px', fontWeight: 600, color: '#374151', marginBottom: '6px' } }, '🏁 Board Progress: ' + questBoardPos + '/' + pathLen + ' spaces'),
+            e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#374151', marginBottom: '6px' } }, '🏁 Board Progress: ' + questBoardPos + '/' + pathLen + ' spaces'),
             e('div', { style: { height: '12px', background: '#e5e7eb', borderRadius: '6px', overflow: 'hidden' } },
               e('div', { style: { height: '100%', width: pctDone + '%', background: 'linear-gradient(90deg, ' + PURPLE + ', #a78bfa)', borderRadius: '6px', transition: 'width 0.5s' } })
             ),
@@ -11515,20 +11516,20 @@
           questTotal > 0 && e('div', { style: { display: 'flex', gap: '8px', width: '100%', maxWidth: '400px' } },
             e('div', { style: { flex: 1, background: '#f0fdf4', borderRadius: '8px', padding: '8px', textAlign: 'center' } },
               e('div', { style: { fontSize: '18px', fontWeight: 800, color: '#047857' } }, questCorrectCount),
-              e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'correct')
+              e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'correct')
             ),
             e('div', { style: { flex: 1, background: '#faf5ff', borderRadius: '8px', padding: '8px', textAlign: 'center' } },
               e('div', { style: { fontSize: '18px', fontWeight: 800, color: PURPLE } }, questScore),
-              e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'points')
+              e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'points')
             ),
             e('div', { style: { flex: 1, background: '#fef3c7', borderRadius: '8px', padding: '8px', textAlign: 'center' } },
               e('div', { style: { fontSize: '18px', fontWeight: 800, color: '#d97706' } }, questBest + 'x'),
-              e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'best streak')
+              e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'best streak')
             )
           ),
           // Differentiated field-size selector (2 = low field / errorless, 3 = emerging, 4 = standard)
           e('div', { role: 'group', 'aria-label': t('symbol_studio.quest_choice_count', 'Number of answer choices'), style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', justifyContent: 'center' } },
-            e('span', { style: { fontSize: '11px', fontWeight: 700, color: ink('#475569') } }, 'Field size:'),
+            e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: ink('#475569') } }, 'Field size:'),
             [2, 3, 4].map(function (cnt) {
               var activeCnt = questChoiceCount === cnt;
               return e('button', {
@@ -11537,7 +11538,7 @@
                 'aria-pressed': activeCnt,
                 'aria-label': cnt + ' answer choices',
                 onClick: function () { setQuestChoiceCount(cnt); store('alloQuestChoiceCount', cnt); },
-                style: { padding: '4px 10px', borderRadius: '999px', border: '1px solid ' + (activeCnt ? PURPLE : '#cbd5e1'), background: activeCnt ? PURPLE : '#fff', color: activeCnt ? '#fff' : '#334155', fontWeight: 700, fontSize: '11px', cursor: 'pointer' }
+                style: { padding: '4px 10px', borderRadius: '999px', border: '1px solid ' + (activeCnt ? PURPLE : '#cbd5e1'), background: activeCnt ? PURPLE : '#fff', color: activeCnt ? '#fff' : '#334155', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }
               }, cnt + ' choices');
             })
           ),
@@ -11562,7 +11563,7 @@
               },
                 e('div', { style: { fontSize: '28px', marginBottom: '6px' } }, gm.icon),
                 e('div', { style: { fontSize: '12px', fontWeight: 700, color: '#374151' } }, gm.label),
-                e('div', { style: { fontSize: '10px', color: '#6b7280', marginTop: '3px' } }, gm.desc)
+                e('div', { style: { fontSize: '0.75rem', color: '#6b7280', marginTop: '3px' } }, gm.desc)
               );
             })
           ),
@@ -11570,14 +11571,14 @@
           // Reset progress
           questTotal > 0 && e('button', {
             onClick: function () { setQuestScore(0); setQuestBoardPos(0); setQuestTotal(0); setQuestCorrectCount(0); setQuestBest(0); },
-            'aria-label': t('symbol_studio.reset_progress','Reset progress'), style: { fontSize: '10px', color: ink('#6b7280'), background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }
+            'aria-label': t('symbol_studio.reset_progress','Reset progress'), style: { fontSize: '0.75rem', color: ink('#6b7280'), background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }
           }, '↻ Reset progress')
         );
       }
 
       // Active game screen
       var backBtn = e('button', { onClick: function () { cancelQuestTimer(); setQuestMode('menu'); setQuestFeedback(null); }, 'aria-label': 'Back', style: S.btn('#f3f4f6', '#374151', false) }, '← Back');
-      var scoreBar = e('div', { 'aria-live': 'polite', 'aria-label': 'Score: ' + questScore + ', Round: ' + questRound + ', Progress: ' + questBoardPos + ' of ' + pathLen, style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '11px', color: ink('#6b7280') } },
+      var scoreBar = e('div', { 'aria-live': 'polite', 'aria-label': 'Score: ' + questScore + ', Round: ' + questRound + ', Progress: ' + questBoardPos + ' of ' + pathLen, style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '0.75rem', color: ink('#6b7280') } },
         e('span', { style: { fontWeight: 700, color: ink(PURPLE) } }, '⭐ ' + questScore),
         e('span', null, '🎯 Round ' + questRound),
         questStreak >= 2 && e('span', { style: { color: '#f97316', fontWeight: 700, animation: 'pulse 1s infinite' } }, '🔥 x' + questStreak),
@@ -11609,7 +11610,7 @@
                 style: { padding: '12px', background: '#fff', border: '2px solid #e5e7eb', borderRadius: '10px', fontSize: '14px', fontWeight: 700, color: '#374151', cursor: questFeedback ? 'default' : 'pointer', opacity: questFeedback ? 0.6 : 1, transition: 'all 0.15s', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' },
                 onMouseOver: function (ev) { if (!questFeedback) ev.currentTarget.style.borderColor = PURPLE; },
                 onMouseOut: function (ev) { ev.currentTarget.style.borderColor = '#e5e7eb'; }
-              }, e('span', { 'aria-hidden': 'true', style: { fontSize: '10px', fontWeight: 800, color: '#475569', background: '#f1f5f9', borderRadius: '4px', padding: '1px 5px' } }, String(oi + 1)), opt.label);
+              }, e('span', { 'aria-hidden': 'true', style: { fontSize: '0.75rem', fontWeight: 800, color: '#475569', background: '#f1f5f9', borderRadius: '4px', padding: '1px 5px' } }, String(oi + 1)), opt.label);
             })
           )
         );
@@ -11667,7 +11668,7 @@
         return e('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', padding: '20px', gap: '14px', alignItems: 'center' } },
           e('div', { style: { display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' } }, backBtn, scoreBar),
           e('h4', { style: { fontSize: '16px', fontWeight: 700, color: ink('#374151'), margin: 0, textAlign: 'center' } }, '🗂️ Which of these is ' + catName + '?'),
-          e('p', { style: { fontSize: '11px', color: ink('#475569'), margin: 0, fontStyle: 'italic' } }, 'Listen to each option, then choose the one that matches.'),
+          e('p', { style: { fontSize: '0.75rem', color: ink('#475569'), margin: 0, fontStyle: 'italic' } }, 'Listen to each option, then choose the one that matches.'),
           feedbackBar,
           e('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', width: '100%', maxWidth: '400px' } },
             questOptions.map(function (opt) {
@@ -11718,7 +11719,7 @@
           questTarget && e('div', { style: { width: '120px', height: '120px', borderRadius: '14px', overflow: 'hidden', border: '3px solid ' + PURPLE } },
             e('img', { src: questTarget.image, alt: t('symbol_studio.symbol_to_identify_2','symbol to identify'), style: { width: '100%', height: '100%', objectFit: 'contain', background: '#fff' } })
           ),
-          questTarget && e('div', { style: { fontSize: '11px', color: ink('#6b7280') } }, questTarget.label.length + ' letters'),
+          questTarget && e('div', { style: { fontSize: '0.75rem', color: ink('#6b7280') } }, questTarget.label.length + ' letters'),
           feedbackBar,
           e('div', { style: { display: 'flex', gap: '8px', width: '100%', maxWidth: '300px' } },
             e('input', {
@@ -11760,7 +11761,7 @@
         return e('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', padding: '20px', gap: '14px', alignItems: 'center' } },
           e('div', { style: { display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' } }, backBtn, scoreBar),
           e('h4', { style: { fontSize: '14px', fontWeight: 600, color: ink('#374151'), margin: 0 } }, '🧠 Match symbols with labels'),
-          e('div', { style: { fontSize: '11px', color: ink('#6b7280') } }, 'Moves: ' + memMoves + ' · Matched: ' + memMatched.length + '/' + memPool.length),
+          e('div', { style: { fontSize: '0.75rem', color: ink('#6b7280') } }, 'Moves: ' + memMoves + ' · Matched: ' + memMatched.length + '/' + memPool.length),
           memWon
             ? e('div', { style: { textAlign: 'center', padding: '20px' } },
                 e('div', { style: { fontSize: '48px', marginBottom: '10px' } }, '🏆'),
@@ -11779,7 +11780,7 @@
                     isUp
                       ? (card.type === 'image'
                         ? e('img', { src: card.content, alt: '', style: { width: '90%', height: '90%', objectFit: 'contain', borderRadius: '6px' } })
-                        : e('span', { style: { fontSize: '11px', fontWeight: 700, color: '#374151', textAlign: 'center', wordBreak: 'break-word' } }, card.content)
+                        : e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#374151', textAlign: 'center', wordBreak: 'break-word' } }, card.content)
                       )
                       : e('span', { style: { fontSize: '24px' } }, '❓')
                   );
@@ -12166,7 +12167,7 @@
               : e('span', { style: { fontSize: '28px' } }, toGl.icon),
             e('div', { style: { flex: 1 } },
               e('div', { style: { fontSize: '14px', fontWeight: 800, color: '#1f2937' } }, '🎉 "' + ev.word + '" grew!'),
-              e('div', { style: { fontSize: '11px', color: '#6b7280', display: 'flex', alignItems: 'center', gap: '4px' } },
+              e('div', { style: { fontSize: '0.75rem', color: '#6b7280', display: 'flex', alignItems: 'center', gap: '4px' } },
                 e('span', { style: { color: fromGl.color } }, fromGl.icon + ' ' + fromGl.label),
                 e('span', null, '→'),
                 e('span', { style: { color: toGl.color, fontWeight: 700 } }, toGl.icon + ' ' + toGl.label))),
@@ -12228,34 +12229,34 @@
             e('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '12px' } },
               e('div', { style: { textAlign: 'center' } },
                 e('div', { style: { fontSize: '22px', fontWeight: 800, color: '#15803d' } }, srchSummaryData.correct + '/' + srchSummaryData.total),
-                e('div', { style: { fontSize: '10px', color: '#6b7280' } }, 'correct')
+                e('div', { style: { fontSize: '0.75rem', color: '#6b7280' } }, 'correct')
               ),
               e('div', { style: { textAlign: 'center' } },
                 e('div', { style: { fontSize: '22px', fontWeight: 800, color: PURPLE } }, srchSummaryData.accuracy + '%'),
-                e('div', { style: { fontSize: '10px', color: '#6b7280' } }, 'accuracy')
+                e('div', { style: { fontSize: '0.75rem', color: '#6b7280' } }, 'accuracy')
               ),
               e('div', { style: { textAlign: 'center' } },
                 e('div', { style: { fontSize: '22px', fontWeight: 800, color: '#d97706' } }, srchSummaryData.bestStreak + 'x'),
-                e('div', { style: { fontSize: '10px', color: '#6b7280' } }, 'best streak')
+                e('div', { style: { fontSize: '0.75rem', color: '#6b7280' } }, 'best streak')
               )
             ),
             // Miss list — "Words to practice next time". Only shown when there were actually
             // missed items; otherwise a "✓ No misses!" celebration replaces it.
             srchSummaryData.missedLabels && srchSummaryData.missedLabels.length > 0
               ? e('div', { style: { marginBottom: '12px' } },
-                  e('div', { style: { fontSize: '10px', fontWeight: 700, color: '#374151', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Words to practice next time'),
+                  e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#374151', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Words to practice next time'),
                   e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px' } },
                     srchSummaryData.missedLabels.map(function (lbl, li) {
                       return e('span', {
                         key: li,
                         title: t('symbol_studio.tap_to_hear','Tap to hear'),
                         onClick: function () { srchSpeakWord(lbl); },
-                        style: { cursor: 'pointer', background: '#fef3c7', border: '1px solid #fcd34d', color: '#92400e', padding: '2px 8px', borderRadius: '999px', fontSize: '11px', fontWeight: 600 }
+                        style: { cursor: 'pointer', background: '#fef3c7', border: '1px solid #fcd34d', color: '#92400e', padding: '2px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 600 }
                       }, lbl);
                     })
                   )
                 )
-              : (srchSummaryData.total > 0 && e('div', { style: { fontSize: '11px', color: '#166534', fontWeight: 700, marginBottom: '10px', textAlign: 'center' } }, '✨ No misses — every target correct!')),
+              : (srchSummaryData.total > 0 && e('div', { style: { fontSize: '0.75rem', color: '#166534', fontWeight: 700, marginBottom: '10px', textAlign: 'center' } }, '✨ No misses — every target correct!')),
             e('div', { style: { display: 'flex', gap: '8px' } },
               e('button', {
                 onClick: function () { setSrchShowSummary(false); srchStartSession(srchSummaryData.mode); },
@@ -12302,7 +12303,7 @@
                   opacity: disabled ? 0.6 : 1,
                   display: 'inline-flex', alignItems: 'center', gap: '4px'
                 }
-              }, c.icon + ' ' + c.label, e('span', { style: { fontSize: '10px', fontWeight: 500 } }, '(' + c.count + ')'));
+              }, c.icon + ' ' + c.label, e('span', { style: { fontSize: '0.75rem', fontWeight: 500 } }, '(' + c.count + ')'));
             })
           ),
           // Difficulty selector. In errorless mode the difficulty is forced to 2 internally,
@@ -12337,7 +12338,7 @@
               'aria-label': t('symbol_studio.toggle_errorless_learning_mode','Toggle errorless learning mode')
             }),
             e('span', { style: { fontWeight: 600 } }, '💛 Errorless mode'),
-            e('span', { style: { fontSize: '10px', color: srchErrorless ? '#4b5563' : ink('#6b7280') } }, '(beginner — wrong picks retry same target)')
+            e('span', { style: { fontSize: '0.75rem', color: srchErrorless ? '#4b5563' : ink('#6b7280') } }, '(beginner — wrong picks retry same target)')
           ),
           // Session length selector — optional auto-end after N rounds. Default "Unlimited" matches
           // legacy behavior. Good for structured practice blocks or data-probe sessions.
@@ -12368,15 +12369,15 @@
           srchStats.sessions > 0 && e('div', { style: { display: 'flex', gap: '8px', width: '100%', maxWidth: '400px' } },
             e('div', { style: { flex: 1, background: '#f0fdf4', borderRadius: '8px', padding: '8px', textAlign: 'center' } },
               e('div', { style: { fontSize: '18px', fontWeight: 800, color: '#047857' } }, srchStats.totalCorrect),
-              e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'all-time correct')
+              e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'all-time correct')
             ),
             e('div', { style: { flex: 1, background: '#faf5ff', borderRadius: '8px', padding: '8px', textAlign: 'center' } },
               e('div', { style: { fontSize: '18px', fontWeight: 800, color: PURPLE } }, allTimeAcc + '%'),
-              e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'accuracy')
+              e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'accuracy')
             ),
             e('div', { style: { flex: 1, background: '#fef3c7', borderRadius: '8px', padding: '8px', textAlign: 'center' } },
               e('div', { style: { fontSize: '18px', fontWeight: 800, color: '#d97706' } }, srchStats.bestStreak + 'x'),
-              e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'best streak')
+              e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'best streak')
             )
           ),
           // Mode selection — now respects the category filter; if the filtered pool is too
@@ -12401,14 +12402,14 @@
                 e('div', { style: { fontSize: '32px', lineHeight: 1 } }, m.icon),
                 e('div', null,
                   e('div', { style: { fontWeight: 700, fontSize: '14px', color: '#374151' } }, m.label),
-                  e('div', { style: { fontSize: '11px', color: '#4b5563', marginTop: '2px' } }, m.desc),
-                  disabled && e('div', { style: { fontSize: '10px', color: '#c2410c', marginTop: '3px' } }, 'Need at least ' + minPool + ' symbols')
+                  e('div', { style: { fontSize: '0.75rem', color: '#4b5563', marginTop: '2px' } }, m.desc),
+                  disabled && e('div', { style: { fontSize: '0.75rem', color: '#c2410c', marginTop: '3px' } }, 'Need at least ' + minPool + ' symbols')
                 )
               );
             })
           ),
           // Clinical note
-          e('div', { style: { maxWidth: '420px', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '10px', padding: '12px 14px', fontSize: '11px', color: '#1e40af' } },
+          e('div', { style: { maxWidth: '420px', background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: '10px', padding: '12px 14px', fontSize: '0.75rem', color: '#1e40af' } },
             e('strong', null, 'Practice note: '),
             'Symbol Search gives practice with auditory-to-visual matching — a skill that can support locating symbols from spoken input. ',
             'Listen & Build adds sequential symbol construction for multi-word utterances. ',
@@ -12423,7 +12424,7 @@
       // Round counter gives students/SLPs a sense of session length. Starts at 1 once the first
       // round loads so there isn't a confusing "Round 0".
       var roundNum = (srchTotal || 0) + (srchFeedback ? 0 : 1);
-      var scoreBar = e('div', { 'aria-live': 'polite', 'aria-label': 'Round ' + roundNum + ', Score: ' + srchScore + ', Accuracy: ' + pctAcc + '%', style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '11px', color: ink('#6b7280'), flexWrap: 'wrap' } },
+      var scoreBar = e('div', { 'aria-live': 'polite', 'aria-label': 'Round ' + roundNum + ', Score: ' + srchScore + ', Accuracy: ' + pctAcc + '%', style: { display: 'flex', gap: '8px', alignItems: 'center', fontSize: '0.75rem', color: ink('#6b7280'), flexWrap: 'wrap' } },
         e('span', { style: { fontWeight: 600, color: ink('#64748b') } }, 'Round ' + roundNum),
         e('span', { style: { fontWeight: 700, color: ink(PURPLE) } }, '⭐ ' + srchScore),
         e('span', null, '🎯 ' + srchCorrect + '/' + srchTotal),
@@ -12439,7 +12440,7 @@
           // Audio prompt area — main 🔊 plays at normal speed, 🐢 plays at 0.7× for students
           // with auditory-processing delays or unfamiliar words.
           e('div', { style: { textAlign: 'center', padding: '20px', background: 'linear-gradient(135deg, #faf5ff, #ede9fe)', borderRadius: '16px', border: '2px solid #c4b5fd' } },
-            e('div', { style: { fontSize: '11px', fontWeight: 600, color: '#4b5563', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '1px' } }, 'Listen carefully...'),
+            e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#4b5563', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '1px' } }, 'Listen carefully...'),
             e('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '10px' } },
               e('button', {
                 onClick: function () { if (srchTarget) srchSpeakWord(srchTarget.label); },
@@ -12494,7 +12495,7 @@
                 }
               },
                 opt.image && e('img', { src: opt.image, alt: '', style: { width: '64px', height: '64px', objectFit: 'contain', borderRadius: '8px' } }),
-                (srchRevealed || (srchFeedback && srchFeedback.ok)) && e('div', { style: { fontSize: '11px', fontWeight: 600, color: '#374151' } }, opt.label)
+                (srchRevealed || (srchFeedback && srchFeedback.ok)) && e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#374151' } }, opt.label)
               );
             })
           ),
@@ -12503,7 +12504,7 @@
             e('button', {
               onClick: function () { setSrchRevealed(true); },
               'aria-label': t('symbol_studio.show_hint','Show hint'),
-              style: { fontSize: '11px', color: ink('#6b7280'), background: 'none', border: '1px dashed #d1d5db', borderRadius: '8px', padding: '5px 14px', cursor: 'pointer' }
+              style: { fontSize: '0.75rem', color: ink('#6b7280'), background: 'none', border: '1px dashed #d1d5db', borderRadius: '8px', padding: '5px 14px', cursor: 'pointer' }
             }, '💡 Show word hint')
           )
         );
@@ -12517,7 +12518,7 @@
           e('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } }, backBtn, scoreBar),
           // Audio prompt
           e('div', { style: { textAlign: 'center', padding: '16px', background: 'linear-gradient(135deg, #faf5ff, #ede9fe)', borderRadius: '16px', border: '2px solid #c4b5fd' } },
-            e('div', { style: { fontSize: '11px', fontWeight: 600, color: '#4b5563', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '1px' } }, 'Build the phrase:'),
+            e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#4b5563', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '1px' } }, 'Build the phrase:'),
             e('div', { style: { display: 'inline-flex', alignItems: 'center', gap: '10px' } },
               e('button', {
                 onClick: function () { srchSpeakWord(phraseText); },
@@ -12543,7 +12544,7 @@
                 }
               }, '🐢')
             ),
-            e('div', { style: { marginTop: '6px', fontSize: '11px', color: '#7c3aed', fontWeight: 600 } },
+            e('div', { style: { marginTop: '6px', fontSize: '0.75rem', color: '#7c3aed', fontWeight: 600 } },
               srchSpeaking ? 'Playing...' : srchSentenceTarget.length + ' words — 🔊 normal · 🐢 slow'),
             // Reveal full phrase hint
             srchRevealed && e('div', { style: { marginTop: '8px', fontSize: '14px', fontWeight: 800, color: '#047857', background: '#dcfce7', display: 'inline-block', padding: '4px 14px', borderRadius: '8px' } },
@@ -12567,7 +12568,7 @@
                 filled
                   ? (srchSentence[idx].image && e('img', { src: srchSentence[idx].image, alt: '', style: { width: '36px', height: '36px', objectFit: 'contain', borderRadius: '6px' } }))
                   : e('div', { style: { width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', color: isCurrent ? PURPLE : '#d1d5db' } }, isCurrent ? '?' : '·'),
-                filled && e('div', { style: { fontSize: '9px', fontWeight: 600, color: '#166534' } }, srchSentence[idx].label)
+                filled && e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#166534' } }, srchSentence[idx].label)
               );
             })
           ),
@@ -12589,7 +12590,7 @@
                 }
               },
                 opt.image && e('img', { src: opt.image, alt: '', style: { width: '52px', height: '52px', objectFit: 'contain', borderRadius: '6px' } }),
-                e('div', { style: { fontSize: '10px', fontWeight: 600, color: alreadyUsed ? '#9ca3af' : '#374151' } }, opt.label)
+                e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: alreadyUsed ? '#9ca3af' : '#374151' } }, opt.label)
               );
             })
           ),
@@ -12598,7 +12599,7 @@
             !srchRevealed && e('button', {
               onClick: function () { setSrchRevealed(true); },
               'aria-label': t('symbol_studio.show_phrase_hint','Show phrase hint'),
-              style: { fontSize: '11px', color: ink('#6b7280'), background: 'none', border: '1px dashed #d1d5db', borderRadius: '8px', padding: '5px 14px', cursor: 'pointer' }
+              style: { fontSize: '0.75rem', color: ink('#6b7280'), background: 'none', border: '1px dashed #d1d5db', borderRadius: '8px', padding: '5px 14px', cursor: 'pointer' }
             }, '💡 Show phrase'),
             e('button', {
               onClick: function () {
@@ -12607,7 +12608,7 @@
                 srchSpeakWord(phraseText);
               },
               'aria-label': t('symbol_studio.reset_phrase','Reset phrase'),
-              style: { fontSize: '11px', color: ink('#6b7280'), background: 'none', border: '1px dashed #d1d5db', borderRadius: '8px', padding: '5px 14px', cursor: 'pointer' }
+              style: { fontSize: '0.75rem', color: ink('#6b7280'), background: 'none', border: '1px dashed #d1d5db', borderRadius: '8px', padding: '5px 14px', cursor: 'pointer' }
             }, '↻ Reset')
           )
         );
@@ -12631,7 +12632,7 @@
           e('h3', { style: { fontWeight: 700, color: ink('#374151'), margin: 0 } }, 'Your Word Garden'),
           !gardenStudentView && renderUnassignedWishes(),
           e('p', { style: { fontSize: '13px', color: ink('#6b7280'), maxWidth: '380px', lineHeight: 1.6 } }, 'Every word your student encounters is a seed. Create symbols, build boards, add schedules, or write stories — and watch each word grow as it appears in more places.'),
-          e('p', { style: { fontSize: '11px', color: ink('#6b7280'), maxWidth: '340px', fontStyle: 'italic' } }, 'Words grow strongest when they appear across multiple tools — that\'s aided language modeling in action.'));
+          e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), maxWidth: '340px', fontStyle: 'italic' } }, 'Words grow strongest when they appear across multiple tools — that\'s aided language modeling in action.'));
       }
       // ── Student View ──
       if (gardenStudentView) {
@@ -12667,14 +12668,14 @@
                   w.image ? e('img', { src: w.image, alt: w.displayLabel, style: { width: '56px', height: '56px', objectFit: 'contain', borderRadius: '10px' } })
                     : e('div', { style: { width: '56px', height: '56px', borderRadius: '10px', background: gl.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px' } }, gl.icon),
                   e('div', { style: { fontSize: '13px', fontWeight: 700, color: '#1f2937', textAlign: 'center', lineHeight: 1.2 } },
-                    w.displayLabel, w.hasVoice && e('span', { style: { marginLeft: '3px', fontSize: '10px' }, title: t('symbol_studio.has_a_loved_one_s_voice','Has a loved one\'s voice') }, '❤️')),
-                  gardenHomeLang && getTranslation(w.displayLabel, gardenHomeLang) && e('div', { style: { fontSize: '10px', fontWeight: 600, color: '#4f46e5', textAlign: 'center', lineHeight: 1.1, fontStyle: 'italic' } }, getTranslation(w.displayLabel, gardenHomeLang)));
+                    w.displayLabel, w.hasVoice && e('span', { style: { marginInlineStart: '3px', fontSize: '0.75rem' }, title: t('symbol_studio.has_a_loved_one_s_voice','Has a loved one\'s voice') }, '❤️')),
+                  gardenHomeLang && getTranslation(w.displayLabel, gardenHomeLang) && e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#4f46e5', textAlign: 'center', lineHeight: 1.1, fontStyle: 'italic' } }, getTranslation(w.displayLabel, gardenHomeLang)));
               })));
         };
         return e('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: 'linear-gradient(180deg,#e0f2fe 0%,#f0fdf4 40%,#fefce8 80%,#fef3c7 100%)' } },
           e('div', { style: { padding: '20px 20px 10px', textAlign: 'center', flexShrink: 0 } },
             e('div', { style: { display: 'flex', justifyContent: 'flex-end', marginBottom: '4px' } },
-              e('button', { onClick: function () { setGardenStudentView(false); }, 'aria-label': t('symbol_studio.teacher_view','Teacher view'), style: { fontSize: '10px', color: '#6b7280', background: 'rgba(255,255,255,0.7)', border: '1px solid #d1d5db', borderRadius: '6px', padding: '3px 10px', cursor: 'pointer' } }, '👩‍🏫 Teacher View')),
+              e('button', { onClick: function () { setGardenStudentView(false); }, 'aria-label': t('symbol_studio.teacher_view','Teacher view'), style: { fontSize: '0.75rem', color: '#6b7280', background: 'rgba(255,255,255,0.7)', border: '1px solid #d1d5db', borderRadius: '6px', padding: '3px 10px', cursor: 'pointer' } }, '👩‍🏫 Teacher View')),
             e('div', { style: { fontSize: '36px', marginBottom: '4px' } }, '🌱'),
             e('h2', { style: { fontSize: '22px', fontWeight: 800, color: '#1f2937', margin: '0 0 4px' } }, sName + '\'s Word Garden'),
             e('p', { style: { fontSize: '16px', fontWeight: 600, color: '#047857', margin: 0 } }, total + ' words growing!'),
@@ -12760,7 +12761,7 @@
                   visibleWishes.map(function (w, i) {
                     return e('span', { key: i, className: 'ss-garden-seed', style: { padding: '4px 12px', background: 'rgba(196,181,253,0.2)', border: '1px solid #7c3aed', borderRadius: '20px', fontSize: '13px', fontWeight: 600, color: '#e0e7ff' } }, '💫 ' + w.label);
                   })),
-                e('p', { style: { fontSize: '10px', color: '#818cf8', margin: '8px 0 0', fontStyle: 'italic' } }, 'These words are waiting to become real'));
+                e('p', { style: { fontSize: '0.75rem', color: '#818cf8', margin: '8px 0 0', fontStyle: 'italic' } }, 'These words are waiting to become real'));
             })(),
             ['mastered', 'blooming', 'growing', 'sprout', 'seed'].map(renderBed)));
       }
@@ -12790,24 +12791,24 @@
               e('div', { style: { fontSize: '24px', fontWeight: 800, color: '#1f2937' } }, w.displayLabel),
               gardenHomeLang && getTranslation(w.displayLabel, gardenHomeLang) && e('div', { style: { fontSize: '14px', fontWeight: 600, color: '#4f46e5', fontStyle: 'italic' } }, getTranslation(w.displayLabel, gardenHomeLang)),
               e('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', marginTop: '4px' } },
-                e('span', { style: { padding: '2px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: 600, background: catFill[w.category] || '#f3f4f6', color: '#374151', border: '1px solid ' + (catBorder[w.category] || '#d1d5db') } }, w.category),
-                w.commFn && (function () { var cf = COMM_FUNCTIONS[w.commFn]; return e('span', { style: { padding: '2px 8px', borderRadius: '20px', fontSize: '10px', fontWeight: 600, background: cf.color + '15', color: cf.color, border: '1px solid ' + cf.color + '33' } }, cf.icon + ' ' + cf.label); })(),
+                e('span', { style: { padding: '2px 10px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 600, background: catFill[w.category] || '#f3f4f6', color: '#374151', border: '1px solid ' + (catBorder[w.category] || '#d1d5db') } }, w.category),
+                w.commFn && (function () { var cf = COMM_FUNCTIONS[w.commFn]; return e('span', { style: { padding: '2px 8px', borderRadius: '20px', fontSize: '0.75rem', fontWeight: 600, background: cf.color + '15', color: cf.color, border: '1px solid ' + cf.color + '33' } }, cf.icon + ' ' + cf.label); })(),
                 e('span', { style: { fontSize: '20px' } }, gl.icon), e('span', { style: { fontSize: '13px', fontWeight: 700, color: gl.color } }, gl.label)),
-              e('p', { style: { fontSize: '11px', color: '#4b5563', margin: '6px 0 0', fontStyle: 'italic' } }, gl.desc),
-              w.hasVoice && e('p', { style: { fontSize: '11px', color: '#be185d', margin: '4px 0 0', fontWeight: 600 } }, '❤️ This word has a loved one\'s recorded voice'))),
+              e('p', { style: { fontSize: '0.75rem', color: '#4b5563', margin: '6px 0 0', fontStyle: 'italic' } }, gl.desc),
+              w.hasVoice && e('p', { style: { fontSize: '0.75rem', color: '#be185d', margin: '4px 0 0', fontWeight: 600 } }, '❤️ This word has a loved one\'s recorded voice'))),
           // Stats
           e('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '8px' } },
-            e('div', { style: { background: '#f0fdf4', borderRadius: '10px', padding: '12px', textAlign: 'center' } }, e('div', { style: { fontSize: '22px', fontWeight: 800, color: '#047857' } }, w.uniqueContextCount), e('div', { style: { fontSize: '10px', color: '#4b5563' } }, 'contexts')),
-            e('div', { style: { background: '#eff6ff', borderRadius: '10px', padding: '12px', textAlign: 'center' } }, e('div', { style: { fontSize: '22px', fontWeight: 800, color: '#2563eb' } }, w.taps || 0), e('div', { style: { fontSize: '10px', color: '#4b5563' } }, 'AAC taps')),
-            e('div', { style: { background: '#faf5ff', borderRadius: '10px', padding: '12px', textAlign: 'center' } }, e('div', { style: { fontSize: '22px', fontWeight: 800, color: PURPLE } }, (function () { var tq = (w.questCorrect || 0) + (w.questWrong || 0); return tq > 0 ? Math.round(w.questCorrect / tq * 100) + '%' : '—'; })()), e('div', { style: { fontSize: '10px', color: '#4b5563' } }, 'quest accuracy')),
-            e('div', { style: { background: '#fefce8', borderRadius: '10px', padding: '12px', textAlign: 'center' } }, e('div', { style: { fontSize: '22px', fontWeight: 800, color: '#b45309' } }, Math.round((w.famScore || 0) * 100)), e('div', { style: { fontSize: '10px', color: '#4b5563' } }, 'familiarity %'))),
+            e('div', { style: { background: '#f0fdf4', borderRadius: '10px', padding: '12px', textAlign: 'center' } }, e('div', { style: { fontSize: '22px', fontWeight: 800, color: '#047857' } }, w.uniqueContextCount), e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'contexts')),
+            e('div', { style: { background: '#eff6ff', borderRadius: '10px', padding: '12px', textAlign: 'center' } }, e('div', { style: { fontSize: '22px', fontWeight: 800, color: '#2563eb' } }, w.taps || 0), e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'AAC taps')),
+            e('div', { style: { background: '#faf5ff', borderRadius: '10px', padding: '12px', textAlign: 'center' } }, e('div', { style: { fontSize: '22px', fontWeight: 800, color: PURPLE } }, (function () { var tq = (w.questCorrect || 0) + (w.questWrong || 0); return tq > 0 ? Math.round(w.questCorrect / tq * 100) + '%' : '—'; })()), e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'quest accuracy')),
+            e('div', { style: { background: '#fefce8', borderRadius: '10px', padding: '12px', textAlign: 'center' } }, e('div', { style: { fontSize: '22px', fontWeight: 800, color: '#b45309' } }, Math.round((w.famScore || 0) * 100)), e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'familiarity %'))),
           // Growth journey
           e('div', { style: { padding: '12px 16px', background: '#f9fafb', borderRadius: '10px' }, role: 'group', 'aria-label': 'Growth journey for ' + w.displayLabel + ': currently at ' + GROWTH_LEVELS[w.growth].label + ' stage' },
-            e('div', { style: { fontSize: '11px', fontWeight: 600, color: '#374151', marginBottom: '8px' } }, '🌱 Growth Journey'),
+            e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#374151', marginBottom: '8px' } }, '🌱 Growth Journey'),
             e('div', { role: 'progressbar', 'aria-valuenow': GROWTH_ORDER.indexOf(w.growth) + 1, 'aria-valuemin': 1, 'aria-valuemax': 5, 'aria-label': w.displayLabel + ' is at growth stage ' + (GROWTH_ORDER.indexOf(w.growth) + 1) + ' of 5: ' + GROWTH_LEVELS[w.growth].label, style: { display: 'flex', gap: '2px', height: '8px', borderRadius: '4px', overflow: 'hidden', background: '#e5e7eb' } },
               GROWTH_ORDER.map(function (lv, i) { return e('div', { key: lv, style: { flex: 1, background: GROWTH_ORDER.indexOf(w.growth) >= i ? GROWTH_LEVELS[lv].border : 'transparent', transition: 'background 0.3s' } }); })),
             e('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: '4px' } },
-              GROWTH_ORDER.map(function (lv) { var g2 = GROWTH_LEVELS[lv]; return e('span', { key: lv, style: { fontSize: '10px', fontWeight: lv === w.growth ? 700 : 400, color: lv === w.growth ? g2.color : '#6b7280' } }, g2.icon + ' ' + g2.label); }))),
+              GROWTH_ORDER.map(function (lv) { var g2 = GROWTH_LEVELS[lv]; return e('span', { key: lv, style: { fontSize: '0.75rem', fontWeight: lv === w.growth ? 700 : 400, color: lv === w.growth ? g2.color : '#6b7280' } }, g2.icon + ' ' + g2.label); }))),
           // Contexts
           e('div', null, e('div', { style: { fontSize: '12px', fontWeight: 700, color: ink('#374151'), marginBottom: '8px' } }, '🗺️ Found In (' + w.contexts.length + ' places)'),
             e('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -12829,10 +12830,10 @@
                 related.map(function (r) {
                   var g2 = GROWTH_LEVELS[r.growth];
                   return e('button', { key: r.key, onClick: function () { setGardenSelectedWord(r.key); },
-                    'aria-label': r.label, style: { display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 10px', background: '#fff', border: '1px solid ' + g2.border, borderRadius: '20px', fontSize: '11px', fontWeight: 600, color: '#374151', cursor: 'pointer' } },
+                    'aria-label': r.label, style: { display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 10px', background: '#fff', border: '1px solid ' + g2.border, borderRadius: '20px', fontSize: '0.75rem', fontWeight: 600, color: '#374151', cursor: 'pointer' } },
                     e('span', { style: { fontSize: '12px' } }, g2.icon),
                     e('span', null, r.label),
-                    e('span', { style: { fontSize: '9px', color: '#6b7280' } }, r.shared + '×'));
+                    e('span', { style: { fontSize: '0.75rem', color: '#6b7280' } }, r.shared + '×'));
                 })));
           })(),
           // IEP Goal Connection — show which goals this word has contributed to
@@ -12856,9 +12857,9 @@
                   var tc = goalTypeColors[gh.goal.type] || '#6b7280';
                   return e('div', { key: i, style: { padding: '8px 12px', background: '#f0f9ff', borderRadius: '8px', border: '1px solid #bae6fd' } },
                     e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' } },
-                      e('span', { style: { fontSize: '10px', padding: '1px 6px', borderRadius: '8px', background: tc, color: '#fff', fontWeight: 600 } }, gh.goal.type),
+                      e('span', { style: { fontSize: '0.75rem', padding: '1px 6px', borderRadius: '8px', background: tc, color: '#fff', fontWeight: 600 } }, gh.goal.type),
                       e('span', { style: { fontSize: '12px', fontWeight: 600, color: '#0c4a6e' } }, gh.goal.text)),
-                    e('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', color: '#4b5563' } },
+                    e('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem', color: '#4b5563' } },
                       e('span', null, gh.successes + '/' + gh.total + ' trials with "' + w.displayLabel + '" (' + pct + '% correct)'),
                       e('span', null, '· ' + gh.goal.currentCount + '/' + gh.goal.targetCount + ' goal progress')));
                 })));
@@ -12876,22 +12877,22 @@
       // Main grid
       var summaryBar = e('div', { role: 'group', 'aria-label': 'Filter by growth level: ' + total + ' total words', style: { display: 'flex', gap: '6px', flexWrap: 'wrap', padding: '12px 16px', background: 'linear-gradient(135deg,#fefce8 0%,#f0fdf4 50%,#ede9fe 100%)', borderRadius: '12px', marginBottom: '4px' } },
         GROWTH_ORDER.map(function (lv) { var g2 = GROWTH_LEVELS[lv]; var act = gardenFilter === lv;
-          return e('button', { key: lv, onClick: function () { setGardenFilter(gardenFilter === lv ? 'all' : lv); }, 'aria-label': (counts[lv] || 0) + ' ' + g2.label + ' words' + (act ? ' (active filter)' : ''), 'aria-pressed': act ? 'true' : 'false', style: { display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 10px', borderRadius: '20px', border: '2px solid ' + (act ? g2.border : 'transparent'), background: act ? g2.bg : 'rgba(255,255,255,0.7)', fontSize: '11px', fontWeight: 600, color: g2.color, cursor: 'pointer' } }, e('span', { 'aria-hidden': 'true' }, g2.icon), e('span', null, counts[lv] || 0)); }),
+          return e('button', { key: lv, onClick: function () { setGardenFilter(gardenFilter === lv ? 'all' : lv); }, 'aria-label': (counts[lv] || 0) + ' ' + g2.label + ' words' + (act ? ' (active filter)' : ''), 'aria-pressed': act ? 'true' : 'false', style: { display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 10px', borderRadius: '20px', border: '2px solid ' + (act ? g2.border : 'transparent'), background: act ? g2.bg : 'rgba(255,255,255,0.7)', fontSize: '0.75rem', fontWeight: 600, color: g2.color, cursor: 'pointer' } }, e('span', { 'aria-hidden': 'true' }, g2.icon), e('span', null, counts[lv] || 0)); }),
         (function () {
           var coreInBank = bank.filter(function (w) { return w.isCore; }).length;
           var coreMastered = bank.filter(function (w) { return w.isCore && (w.growth === 'mastered' || w.growth === 'blooming'); }).length;
           if (coreInBank === 0) return null;
           var isActive = gardenFilter === 'core';
-          return e('button', { onClick: function () { setGardenFilter(gardenFilter === 'core' ? 'all' : 'core'); }, 'aria-label': t('symbol_studio.filter_core_vocabulary','Filter core vocabulary'), style: { display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 10px', borderRadius: '20px', border: '2px solid ' + (isActive ? '#3b82f6' : 'transparent'), background: isActive ? '#dbeafe' : 'rgba(255,255,255,0.7)', fontSize: '11px', fontWeight: 600, color: '#1d4ed8', cursor: 'pointer' } },
+          return e('button', { onClick: function () { setGardenFilter(gardenFilter === 'core' ? 'all' : 'core'); }, 'aria-label': t('symbol_studio.filter_core_vocabulary','Filter core vocabulary'), style: { display: 'flex', alignItems: 'center', gap: '4px', padding: '4px 10px', borderRadius: '20px', border: '2px solid ' + (isActive ? '#3b82f6' : 'transparent'), background: isActive ? '#dbeafe' : 'rgba(255,255,255,0.7)', fontSize: '0.75rem', fontWeight: 600, color: '#1d4ed8', cursor: 'pointer' } },
             e('span', null, '💬'), e('span', null, coreMastered + '/' + coreInBank + ' core'));
         })(),
-        e('div', { style: { marginLeft: 'auto', fontSize: '11px', fontWeight: 700, color: '#4b5563', display: 'flex', alignItems: 'center', gap: '4px' } }, e('span', null, '📝'), e('span', null, total + ' words')));
+        e('div', { style: { marginInlineStart: 'auto', fontSize: '0.75rem', fontWeight: 700, color: '#4b5563', display: 'flex', alignItems: 'center', gap: '4px' } }, e('span', null, '📝'), e('span', null, total + ' words')));
       var controlsBar = e('div', { className: 'ss-garden-controls', style: { display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', padding: '0 16px', marginBottom: '4px' } },
         e('input', { type: 'text', value: gardenSearch, placeholder: '🔍 Search...', onChange: function (ev) { setGardenSearch(ev.target.value); }, 'aria-label': 'Search', style: Object.assign({}, S.input, { flex: '1 1 180px', minWidth: 'min(180px, 100%)', maxWidth: '100%', minHeight: '44px', fontSize: '12px' }) }),
-        e('select', { value: gardenSort, onChange: function (ev) { setGardenSort(ev.target.value); }, 'aria-label': 'Sort', style: Object.assign({}, S.input, { width: 'auto', flexShrink: 0, minHeight: '44px', fontSize: '11px' }) },
+        e('select', { value: gardenSort, onChange: function (ev) { setGardenSort(ev.target.value); }, 'aria-label': 'Sort', style: Object.assign({}, S.input, { width: 'auto', flexShrink: 0, minHeight: '44px', fontSize: '0.75rem' }) },
           e('option', { value: 'growth' }, '↕ Growth'), e('option', { value: 'alpha' }, '↕ A→Z'), e('option', { value: 'contexts' }, '↕ Contexts'), e('option', { value: 'recent' }, '↕ AAC Use')),
         (function () { var wk = bank.filter(function (w) { return (w.growth === 'sprout' || w.growth === 'growing') && w.image; }); if (wk.length < 3) return null;
-          return e('button', { onClick: function () { setTab('quest'); setQuestMode('imgToLabel'); questPickRound('imgToLabel', wk.map(function (w) { return { id: w.key, label: w.displayLabel, image: w.image }; })); addToast && addToast(__alloT('symbol_studio.toast_practicing_growing_words', 'Practicing {count} growing words!', { count: wk.length }), 'info'); }, 'aria-label': t('symbol_studio.practice_weak_words','Practice weak words'), style: Object.assign({}, S.btn(PURPLE, '#fff', false), { flexShrink: 0, minHeight: '44px', fontSize: '11px', padding: '6px 12px' }) }, '🎮 Practice Weak Words'); })(),
+          return e('button', { onClick: function () { setTab('quest'); setQuestMode('imgToLabel'); questPickRound('imgToLabel', wk.map(function (w) { return { id: w.key, label: w.displayLabel, image: w.image }; })); addToast && addToast(__alloT('symbol_studio.toast_practicing_growing_words', 'Practicing {count} growing words!', { count: wk.length }), 'info'); }, 'aria-label': t('symbol_studio.practice_weak_words','Practice weak words'), style: Object.assign({}, S.btn(PURPLE, '#fff', false), { flexShrink: 0, minHeight: '44px', fontSize: '0.75rem', padding: '6px 12px' }) }, '🎮 Practice Weak Words'); })(),
         // Generate a board from garden data — mastered core + growing words
         (function () {
           var withImages = bank.filter(function (w) { return w.image; });
@@ -12914,7 +12915,7 @@
             setBoardCols(Math.min(4, Math.ceil(Math.sqrt(newWords.length))));
             setTab('board');
             addToast && addToast(t('toasts.garden_board_created_with') + newWords.length + ' words!' + bankReuseReviewNotice(reusedAssets), 'success');
-          }, 'aria-label': t('symbol_studio.generate_communication_board_from_garden_dat','Generate communication board from garden data'), style: Object.assign({}, S.btn('#047857', '#fff', false), { flexShrink: 0, minHeight: '44px', fontSize: '11px', padding: '6px 12px' }) }, '📋 Garden Board');
+          }, 'aria-label': t('symbol_studio.generate_communication_board_from_garden_dat','Generate communication board from garden data'), style: Object.assign({}, S.btn('#047857', '#fff', false), { flexShrink: 0, minHeight: '44px', fontSize: '0.75rem', padding: '6px 12px' }) }, '📋 Garden Board');
         })(),
         // Phonics Lesson from Garden — bridges to Word Sounds
         (function () {
@@ -12936,7 +12937,7 @@
               window.AlloModules.GardenBridge._lastPhonicsLesson = wordList;
             }
             addToast && addToast(__alloT('symbol_studio.toast_phonics_lesson_ready', '📖 Phonics lesson ready! Open Word Sounds Studio — {count} garden words loaded: {words}', { count: wordList.length, words: wordList.slice(0, 4).join(', ') + (wordList.length > 4 ? '...' : '') }), 'success');
-          }, 'aria-label': t('symbol_studio.build_phonics_lesson_from_garden_vocabulary','Build phonics lesson from garden vocabulary'), style: Object.assign({}, S.btn('#2563eb', '#fff', false), { flexShrink: 0, minHeight: '44px', fontSize: '11px', padding: '6px 12px' }) }, '📖 Phonics Lesson');
+          }, 'aria-label': t('symbol_studio.build_phonics_lesson_from_garden_vocabulary','Build phonics lesson from garden vocabulary'), style: Object.assign({}, S.btn('#2563eb', '#fff', false), { flexShrink: 0, minHeight: '44px', fontSize: '0.75rem', padding: '6px 12px' }) }, '📖 Phonics Lesson');
         })(),
         e('p', { style: { flexBasis: '100%', margin: '4px 0', color: ink('#475569'), fontSize: '12px', lineHeight: 1.5 } }, 'Garden totals include words in your resources and Quick Board suggestions. Growth reflects resource availability and recent activity, not independent communication or mastery.'),
         e('div', { style: { flexBasis: '100%', minWidth: 0 } }, renderUnassignedWishes()),
@@ -12957,7 +12958,7 @@
             },
             placeholder: 'Plant a wish seed — a word the student wanted to say...',
             'aria-label': t('symbol_studio.plant_a_wish_seed_word','Plant a wish seed word'),
-            style: Object.assign({}, S.input, { flex: 1, minWidth: 0, minHeight: '44px', fontSize: '11px', borderColor: '#c4b5fd', background: '#faf5ff' }) }),
+            style: Object.assign({}, S.input, { flex: 1, minWidth: 0, minHeight: '44px', fontSize: '0.75rem', borderColor: '#c4b5fd', background: '#faf5ff' }) }),
           wishInput.trim() && e('button', { onClick: function () {
             var label = wishInput.trim();
             var newWish = { label: label, category: 'other', note: 'Student reached for this word', ts: new Date().toISOString(), profileId: activeProfileId || 'default' };
@@ -12965,7 +12966,7 @@
             setWishSeeds(updated); store(STORAGE_WISHES, updated);
             setWishInput('');
             addToast && addToast(__alloT('symbol_studio.toast_wish_seed_planted', '💫 "{label}" planted as a wish seed!', { label: label }), 'success');
-          }, 'aria-label': t('symbol_studio.plant_wish_seed','Plant wish seed'), style: Object.assign({}, S.btn('#7c3aed', '#fff', false), { fontSize: '11px', padding: '5px 10px' }) }, '🌱 Plant')));
+          }, 'aria-label': t('symbol_studio.plant_wish_seed','Plant wish seed'), style: Object.assign({}, S.btn('#7c3aed', '#fff', false), { fontSize: '0.75rem', padding: '5px 10px' }) }, '🌱 Plant')));
       var gridItems = filtered.map(function (w) { var g2 = GROWTH_LEVELS[w.growth];
         return e('button', { key: w.key, onClick: function () { setGardenSelectedWord(w.key); }, 'aria-label': w.displayLabel + ' — ' + g2.label,
           style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', padding: '10px 6px', background: '#fff', border: '2px solid ' + g2.border, borderRadius: '12px', cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', position: 'relative', overflow: 'hidden' },
@@ -12973,23 +12974,23 @@
           onMouseOut: function (ev) { ev.currentTarget.style.transform = 'translateY(0)'; ev.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04)'; } },
           e('div', { style: { position: 'absolute', top: '3px', right: '5px', fontSize: '14px' } }, g2.icon),
           w.isCore && e('div', { style: { position: 'absolute', top: '3px', left: '5px', fontSize: '7px', background: '#dbeafe', color: '#1d4ed8', padding: '1px 4px', borderRadius: '4px', fontWeight: 700 } }, 'CORE'),
-          w.hasVoice && e('div', { style: { position: 'absolute', bottom: '3px', right: '5px', fontSize: '10px' }, title: t('symbol_studio.this_word_has_a_parent_s_recorded_voice','This word has a parent\'s recorded voice') }, '❤️'),
+          w.hasVoice && e('div', { style: { position: 'absolute', bottom: '3px', right: '5px', fontSize: '0.75rem' }, title: t('symbol_studio.this_word_has_a_parent_s_recorded_voice','This word has a parent\'s recorded voice') }, '❤️'),
           w.image ? e('img', { src: w.image, alt: '', style: { width: '48px', height: '48px', objectFit: 'contain', borderRadius: '8px' } }) : e('div', { style: { width: '48px', height: '48px', borderRadius: '8px', background: g2.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' } }, g2.icon),
-          e('div', { style: { fontSize: '11px', fontWeight: 700, color: '#1f2937', textAlign: 'center', wordBreak: 'break-word', lineHeight: 1.2 } }, w.displayLabel),
-          gardenHomeLang && getTranslation(w.displayLabel, gardenHomeLang) && e('div', { style: { fontSize: '9px', fontWeight: 600, color: '#4f46e5', textAlign: 'center', wordBreak: 'break-word', lineHeight: 1.1, fontStyle: 'italic' } }, getTranslation(w.displayLabel, gardenHomeLang)),
-          e('div', { style: { display: 'flex', gap: '2px', fontSize: '10px' } }, w.contextTypes.map(function (ct) { return e('span', { key: ct, title: ct, style: { opacity: 0.7 } }, CONTEXT_ICONS[ct] || '📌'); }))); });
+          e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#1f2937', textAlign: 'center', wordBreak: 'break-word', lineHeight: 1.2 } }, w.displayLabel),
+          gardenHomeLang && getTranslation(w.displayLabel, gardenHomeLang) && e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#4f46e5', textAlign: 'center', wordBreak: 'break-word', lineHeight: 1.1, fontStyle: 'italic' } }, getTranslation(w.displayLabel, gardenHomeLang)),
+          e('div', { style: { display: 'flex', gap: '2px', fontSize: '0.75rem' } }, w.contextTypes.map(function (ct) { return e('span', { key: ct, title: ct, style: { opacity: 0.7 } }, CONTEXT_ICONS[ct] || '📌'); }))); });
       return e('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' } },
         e('div', { style: { padding: '16px 16px 8px', flexShrink: 0 } },
           e('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' } },
             e('span', { style: { fontSize: '22px' } }, '🌱'),
-            e('div', { style: { flex: 1 } }, e('h3', { style: { fontWeight: 800, fontSize: '16px', color: ink('#1f2937'), margin: 0 } }, 'Word Garden'), e('p', { style: { fontSize: '11px', color: ink('#6b7280'), margin: '2px 0 0' } }, 'Tap any word to explore its growth across tools.')),
-            e('button', { onClick: function () { setGardenStudentView(true); }, 'aria-label': t('symbol_studio.student_view','Student view'), style: { padding: '5px 12px', background: '#dcfce7', border: '2px solid #4ade80', borderRadius: '8px', fontSize: '11px', fontWeight: 600, color: '#15803d', cursor: 'pointer', whiteSpace: 'nowrap' } }, '🌱 Student View'),
+            e('div', { style: { flex: 1 } }, e('h3', { style: { fontWeight: 800, fontSize: '16px', color: ink('#1f2937'), margin: 0 } }, 'Word Garden'), e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: '2px 0 0' } }, 'Tap any word to explore its growth across tools.')),
+            e('button', { onClick: function () { setGardenStudentView(true); }, 'aria-label': t('symbol_studio.student_view','Student view'), style: { padding: '5px 12px', background: '#dcfce7', border: '2px solid #4ade80', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 600, color: '#15803d', cursor: 'pointer', whiteSpace: 'nowrap' } }, '🌱 Student View'),
             // Home language selector for bilingual garden
             e('select', { value: gardenHomeLang, onChange: function (ev) {
               var code = ev.target.value;
               setGardenHomeLang(code); store(STORAGE_HOME_LANG, code);
               if (code && code !== 'en') translateGardenWords(computeWordBank(), code);
-            }, 'aria-label': t('symbol_studio.student_home_language','Student home language'), style: { padding: '3px 6px', fontSize: '10px', borderRadius: '6px', border: '1px solid #d1d5db', color: '#374151', cursor: 'pointer' } },
+            }, 'aria-label': t('symbol_studio.student_home_language','Student home language'), style: { padding: '3px 6px', fontSize: '0.75rem', borderRadius: '6px', border: '1px solid #d1d5db', color: '#374151', cursor: 'pointer' } },
               e('option', { value: '' }, '🌍 Home Lang'),
               LANG_OPTIONS.filter(function (l) { return l.code !== 'en'; }).map(function (l) { return e('option', { key: l.code, value: l.code }, l.label); }))),
           // Weekly pulse
@@ -13004,7 +13005,7 @@
             if (thisWeek === 0 && lastWeek === 0) return null;
             var trend = thisWeek > lastWeek ? '📈' : thisWeek < lastWeek ? '📉' : '➡️';
             var trendColor = thisWeek > lastWeek ? '#059669' : thisWeek < lastWeek ? '#dc2626' : '#6b7280';
-            return e('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', padding: '6px 12px', background: '#f0fdf4', borderRadius: '8px', marginBottom: '4px', fontSize: '11px' } },
+            return e('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', padding: '6px 12px', background: '#f0fdf4', borderRadius: '8px', marginBottom: '4px', fontSize: '0.75rem' } },
               e('span', { style: { fontWeight: 700, color: '#047857' } }, '🌿 ' + thisWeek + ' words practiced this week'),
               lastWeek > 0 && e('span', { style: { color: trendColor, fontWeight: 600 } }, trend + ' ' + (thisWeek > lastWeek ? '+' : '') + (thisWeek - lastWeek) + ' vs last week'));
           })(),
@@ -13029,25 +13030,25 @@
               showGardenAnalytics && e('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '8px' } },
                 e('div', { style: { background: '#f0fdf4', borderRadius: '8px', padding: '8px', textAlign: 'center' } },
                   e('div', { style: { fontSize: '18px', fontWeight: 800, color: '#047857' } }, aac.totalUtterances),
-                  e('div', { style: { fontSize: '10px', color: '#4b5563' } }, 'symbol taps')
+                  e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'symbol taps')
                 ),
                 e('div', { style: { background: '#eff6ff', borderRadius: '8px', padding: '8px', textAlign: 'center' } },
                   e('div', { style: { fontSize: '18px', fontWeight: 800, color: '#1d4ed8' } }, aac.allSessions.length),
-                  e('div', { style: { fontSize: '10px', color: '#4b5563' } }, 'sessions')
+                  e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'sessions')
                 ),
                 e('div', { style: { background: '#faf5ff', borderRadius: '8px', padding: '8px', textAlign: 'center' } },
                   e('div', { style: { fontSize: '18px', fontWeight: 800, color: '#6d28d9' } }, aac.thisWeekEntries),
-                  e('div', { style: { fontSize: '10px', color: '#4b5563' } }, 'this week')
+                  e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'this week')
                 ),
                 e('div', { style: { background: '#fef3c7', borderRadius: '8px', padding: '8px', textAlign: 'center' } },
                   e('div', { style: { fontSize: '18px', fontWeight: 800, color: '#92400e' } }, aac.diversityPct + '%'),
-                  e('div', { style: { fontSize: '10px', color: '#4b5563' } }, 'unique / taps')
+                  e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'unique / taps')
                 )
               ),
               showGardenAnalytics && aac.topWords.length > 0 && e('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center' } },
-                e('span', { style: { fontSize: '11px', fontWeight: 600, color: ink('#374151') } }, 'Top words:'),
+                e('span', { style: { fontSize: '0.75rem', fontWeight: 600, color: ink('#374151') } }, 'Top words:'),
                 aac.topWords.map(function (w) {
-                  return e('span', { key: w, style: { background: '#ede9fe', color: '#5b21b6', borderRadius: '999px', padding: '2px 9px', fontSize: '11px', fontWeight: 600 } }, w + ' (' + aac.wordCount[w] + ')');
+                  return e('span', { key: w, style: { background: '#ede9fe', color: '#5b21b6', borderRadius: '999px', padding: '2px 9px', fontSize: '0.75rem', fontWeight: 600 } }, w + ' (' + aac.wordCount[w] + ')');
                 })
               )
             );
@@ -13078,23 +13079,23 @@
             bank.forEach(function (w) { if (w.commFn) { fnCounts[w.commFn] = (fnCounts[w.commFn] || 0) + 1; fnTotal++; } });
             if (fnTotal < 3) return null;
             return e('div', { role: 'group', 'aria-label': t('symbol_studio.communication_function_distribution','Communication function distribution'), style: { display: 'flex', gap: '4px', padding: '6px 12px', background: '#faf5ff', borderRadius: '8px', marginBottom: '4px', border: '1px solid #e9d5ff', alignItems: 'center', flexWrap: 'wrap' } },
-              e('span', { style: { fontSize: '10px', fontWeight: 600, color: '#7c3aed', whiteSpace: 'nowrap', marginRight: '2px' } }, '🗣️ Functions:'),
+              e('span', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#7c3aed', whiteSpace: 'nowrap', marginInlineEnd: '2px' } }, '🗣️ Functions:'),
               COMM_FN_ORDER.map(function (fn) {
                 var ct = fnCounts[fn] || 0; if (ct === 0) return null;
                 var cf = COMM_FUNCTIONS[fn];
-                return e('span', { key: fn, 'aria-label': ct + ' ' + cf.label + ' words', style: { display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '1px 6px', borderRadius: '8px', background: '#fff', fontSize: '10px', fontWeight: 600, color: cf.color, border: '1px solid ' + cf.color + '33' } },
+                return e('span', { key: fn, 'aria-label': ct + ' ' + cf.label + ' words', style: { display: 'inline-flex', alignItems: 'center', gap: '2px', padding: '1px 6px', borderRadius: '8px', background: '#fff', fontSize: '0.75rem', fontWeight: 600, color: cf.color, border: '1px solid ' + cf.color + '33' } },
                   e('span', { 'aria-hidden': 'true' }, cf.icon), e('span', null, ct));
               }),
               // Flag missing functions
               (function () {
                 var missing = COMM_FN_ORDER.filter(function (fn) { return !fnCounts[fn]; });
                 if (missing.length === 0 || missing.length > 3) return null;
-                return e('span', { style: { fontSize: '9px', color: '#4b5563', marginLeft: '4px' } }, 'Missing: ' + missing.map(function (fn) { return COMM_FUNCTIONS[fn].label; }).join(', '));
+                return e('span', { style: { fontSize: '0.75rem', color: '#4b5563', marginInlineStart: '4px' } }, 'Missing: ' + missing.map(function (fn) { return COMM_FUNCTIONS[fn].label; }).join(', '));
               })());
           })(),
           // FCT Bridge — Functional Communication Training link to BehaviorLens
           e('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', padding: '0 16px', marginBottom: '4px' } },
-            e('select', { value: gardenBehaviorFn, onChange: function (ev) { setGardenBehaviorFn(ev.target.value); }, 'aria-label': t('symbol_studio.behavioral_function_for_fct','Behavioral function for FCT'), style: Object.assign({}, S.input, { width: 'auto', fontSize: '10px', padding: '3px 6px' }) },
+            e('select', { value: gardenBehaviorFn, onChange: function (ev) { setGardenBehaviorFn(ev.target.value); }, 'aria-label': t('symbol_studio.behavioral_function_for_fct','Behavioral function for FCT'), style: Object.assign({}, S.input, { width: 'auto', fontSize: '0.75rem', padding: '3px 6px' }) },
               e('option', { value: '' }, '🔗 BehaviorLens FCT...'),
               FCT_FUNCTIONS.map(function (fn) { return e('option', { key: fn, value: fn }, FCT_MAP[fn].icon + ' ' + FCT_MAP[fn].label); }))),
           gardenBehaviorFn && (function () {
@@ -13108,16 +13109,16 @@
                 e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' } },
                   e('span', { style: { fontSize: '16px' } }, fct.icon),
                   e('span', { style: { fontSize: '12px', fontWeight: 700, color: ink(fct.ink || fct.color) } }, 'FCT: ' + fct.label + ' → Communication Replacements')),
-                e('p', { style: { fontSize: '11px', color: ink('#374151'), margin: '0 0 8px', lineHeight: 1.5 } }, fct.tip),
+                e('p', { style: { fontSize: '0.75rem', color: ink('#374151'), margin: '0 0 8px', lineHeight: 1.5 } }, fct.tip),
                 mastered.length > 0 && e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '4px' } },
-                  e('span', { style: { fontSize: '10px', fontWeight: 600, color: ink('#047857') } }, '✅ Ready:'),
-                  mastered.map(function (w) { return e('span', { key: w.key, style: { padding: '1px 6px', borderRadius: '8px', background: '#dcfce7', fontSize: '10px', fontWeight: 600, color: '#15803d' } }, w.displayLabel); })),
+                  e('span', { style: { fontSize: '0.75rem', fontWeight: 600, color: ink('#047857') } }, '✅ Ready:'),
+                  mastered.map(function (w) { return e('span', { key: w.key, style: { padding: '1px 6px', borderRadius: '8px', background: '#dcfce7', fontSize: '0.75rem', fontWeight: 600, color: '#15803d' } }, w.displayLabel); })),
                 growing.length > 0 && e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '4px' } },
-                  e('span', { style: { fontSize: '10px', fontWeight: 600, color: ink('#b45309') } }, '🌿 Growing:'),
-                  growing.map(function (w) { return e('span', { key: w.key, style: { padding: '1px 6px', borderRadius: '8px', background: '#fef3c7', fontSize: '10px', fontWeight: 600, color: '#92400e' } }, w.displayLabel); })),
+                  e('span', { style: { fontSize: '0.75rem', fontWeight: 600, color: ink('#b45309') } }, '🌿 Growing:'),
+                  growing.map(function (w) { return e('span', { key: w.key, style: { padding: '1px 6px', borderRadius: '8px', background: '#fef3c7', fontSize: '0.75rem', fontWeight: 600, color: '#92400e' } }, w.displayLabel); })),
                 missing.length > 0 && e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
-                  e('span', { style: { fontSize: '10px', fontWeight: 600, color: ink('#b91c1c') } }, '🌰 Not yet planted:'),
-                  missing.slice(0, 5).map(function (pw) { return e('span', { key: pw, style: { padding: '1px 6px', borderRadius: '8px', background: '#fee2e2', fontSize: '10px', fontWeight: 600, color: '#991b1b' } }, pw); }))));
+                  e('span', { style: { fontSize: '0.75rem', fontWeight: 600, color: ink('#b91c1c') } }, '🌰 Not yet planted:'),
+                  missing.slice(0, 5).map(function (pw) { return e('span', { key: pw, style: { padding: '1px 6px', borderRadius: '8px', background: '#fee2e2', fontSize: '0.75rem', fontWeight: 600, color: '#991b1b' } }, pw); }))));
           })(),
           summaryBar, controlsBar),
         renderGrowthCelebrations(),
@@ -13125,9 +13126,9 @@
           filtered.length === 0 ? e('div', { style: { textAlign: 'center', padding: '30px', color: ink('#6b7280') } }, e('div', { style: { fontSize: '32px', marginBottom: '8px' } }, '🔍'), e('p', { style: { fontSize: '13px' } }, gardenSearch ? 'No words match "' + gardenSearch + '"' : 'No words at this growth level yet'))
             : e('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))', gap: '8px' } }, gridItems),
           total > 0 && e('div', { style: { display: 'flex', gap: '6px', margin: '8px 0', flexWrap: 'wrap' } },
-            e('button', { onClick: function () { printGardenReport(bank, counts, total); }, 'aria-label': t('symbol_studio.print_practice_report','Print practice report'), style: Object.assign({}, S.btn('#f3f4f6', '#374151', false), { fontSize: '11px' }) }, '📊 Practice Report'),
-            e('button', { onClick: function () { printGardenHomeNote(bank, counts, total); }, 'aria-label': t('symbol_studio.print_home_note_for_family','Print home note for family'), style: Object.assign({}, S.btn('#dcfce7', '#15803d', false), { fontSize: '11px' }) }, '🏠 Home Note'),
-            e('button', { onClick: function () { exportGardenCSV(bank, counts, total); }, 'aria-label': t('symbol_studio.export_research_csv','Export research CSV'), style: Object.assign({}, S.btn('#dbeafe', '#1d4ed8', false), { fontSize: '11px' }) }, '🔬 Research CSV'),
+            e('button', { onClick: function () { printGardenReport(bank, counts, total); }, 'aria-label': t('symbol_studio.print_practice_report','Print practice report'), style: Object.assign({}, S.btn('#f3f4f6', '#374151', false), { fontSize: '0.75rem' }) }, '📊 Practice Report'),
+            e('button', { onClick: function () { printGardenHomeNote(bank, counts, total); }, 'aria-label': t('symbol_studio.print_home_note_for_family','Print home note for family'), style: Object.assign({}, S.btn('#dcfce7', '#15803d', false), { fontSize: '0.75rem' }) }, '🏠 Home Note'),
+            e('button', { onClick: function () { exportGardenCSV(bank, counts, total); }, 'aria-label': t('symbol_studio.export_research_csv','Export research CSV'), style: Object.assign({}, S.btn('#dbeafe', '#1d4ed8', false), { fontSize: '0.75rem' }) }, '🔬 Research CSV'),
             e('button', {
               type: 'button',
               onClick: function () {
@@ -13142,7 +13143,7 @@
                 if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); w.focus(); setTimeout(function () { try { w.print(); } catch (_) {} }, 250); }
               },
               'aria-label': t('symbol_studio.print_iep_progress_summary', 'Print IEP progress summary report'),
-              style: Object.assign({}, S.btn('#eef2ff', '#3730a3', false), { fontSize: '11px' })
+              style: Object.assign({}, S.btn('#eef2ff', '#3730a3', false), { fontSize: '0.75rem' })
             }, '📄 IEP Summary'),
             e('button', {
               type: 'button',
@@ -13175,7 +13176,7 @@
                 addToast && addToast(__alloT('symbol_studio.toast_built_growth_practice_board', 'Built Growth Practice board with {count} target words!', { count: cells.length }), 'success');
               },
               'aria-label': t('symbol_studio.build_garden_growth_board', 'Build practice communication board from developing garden words'),
-              style: Object.assign({}, S.btn('#ecfdf5', '#065f46', false), { fontSize: '11px' })
+              style: Object.assign({}, S.btn('#ecfdf5', '#065f46', false), { fontSize: '0.75rem' })
             }, '🌱 Growth Board'))));
     }
 
@@ -13651,7 +13652,7 @@
             e('div', { style: { border: '3px solid ' + color, borderTop: 'none', borderRadius: '0 0 8px 8px', padding: '8px', background: '#fff' } },
               e('div', { style: { textAlign: 'center', fontWeight: 700, fontSize: '16px', color: '#1f2937', minHeight: '22px' } }, label || '\u00a0'),
               e('div', { className: 'ss-no-print', style: { display: 'flex', gap: '4px', marginTop: '6px' } },
-                e('input', { type: 'text', value: label, onChange: function (ev) { setLabel(ev.target.value); }, placeholder: which === 'first' ? 'e.g. homework' : 'e.g. iPad time', 'aria-label': which === 'first' ? 'First activity' : 'Reward activity', style: Object.assign({}, S.input, { fontSize: '11px' }) }),
+                e('input', { type: 'text', value: label, onChange: function (ev) { setLabel(ev.target.value); }, placeholder: which === 'first' ? 'e.g. homework' : 'e.g. iPad time', 'aria-label': which === 'first' ? 'First activity' : 'Reward activity', style: Object.assign({}, S.input, { fontSize: '0.75rem' }) }),
                 e('button', { onClick: function () { genFtCell(which); }, disabled: loading || !label.trim() || !onCallImagen, 'aria-label': 'Generate image for ' + (which === 'first' ? 'first activity' : 'reward activity'), style: S.btn(PURPLE, '#fff', loading || !label.trim() || !onCallImagen) }, '✨'),
                 e('button', { type: 'button', onClick: function () { openMulberryPicker({ query: label || '', autoSearch: !!label.trim(), target: { kind: 'quickboard', qbTarget: { type: 'ft', which: which } } }); }, 'aria-label': 'Pick symbol for ' + (which === 'first' ? 'first activity' : 'reward activity'), title: __alloT('symbol_studio.pick_offline_mulberry_symbols_title', 'Pick from offline Mulberry symbols'), style: S.btn('#ecfeff', '#0e7490', false) }, '🔎'),
                 qbUploadBtn({ type: 'ft', which: which }, 'Upload image for ' + (which === 'first' ? 'first activity' : 'reward activity'))
@@ -13675,7 +13676,7 @@
             [2, 3, 4].map(function (n) {
               return e('button', { key: n, onClick: function () { setCbCount(n); setCbSelected(null); }, 'aria-label': n + ' choices', 'aria-pressed': cbCount === n, style: { padding: '4px 12px', borderRadius: '6px', border: '2px solid ' + (cbCount === n ? PURPLE : '#d1d5db'), background: cbCount === n ? LIGHT_PURPLE : '#fff', color: cbCount === n ? PURPLE : '#374151', fontWeight: cbCount === n ? 700 : 400, fontSize: '12px', cursor: 'pointer' } }, n);
             }),
-            cbSelected && e('button', { onClick: function () { setCbSelected(null); }, className: 'ss-no-print', 'aria-label': 'Reset', style: Object.assign({}, S.btn('#f3f4f6', '#374151', false), { marginLeft: 'auto' }) }, '↺ Reset')
+            cbSelected && e('button', { onClick: function () { setCbSelected(null); }, className: 'ss-no-print', 'aria-label': 'Reset', style: Object.assign({}, S.btn('#f3f4f6', '#374151', false), { marginInlineStart: 'auto' }) }, '↺ Reset')
           ),
           e('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center', flex: 1, alignItems: 'center' } },
             visibleItems.map(function (item, idx) {
@@ -13689,7 +13690,7 @@
                 e('div', { style: { width: 130, height: 130, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, cellImage(item.image, isLoading, 120)),
                 e('div', { style: { fontWeight: 700, fontSize: '14px', color: '#1f2937', padding: '6px 4px 2px', textAlign: 'center', minHeight: '20px' } }, item.label || '\u00a0'),
                 e('div', { className: 'ss-no-print', style: { display: 'flex', gap: '3px', padding: '4px', width: '100%' } },
-                  e('input', { type: 'text', value: item.label, onChange: function (ev) { var v = ev.target.value; setCbItems(function (prev) { return prev.map(function (it) { return it.id === item.id ? Object.assign({}, it, { label: v }) : it; }); }); }, placeholder: 'Option ' + (idx + 1), 'aria-label': 'Choice board option ' + (idx + 1), style: Object.assign({}, S.input, { fontSize: '11px' }), onClick: function (ev) { ev.stopPropagation(); } }),
+                  e('input', { type: 'text', value: item.label, onChange: function (ev) { var v = ev.target.value; setCbItems(function (prev) { return prev.map(function (it) { return it.id === item.id ? Object.assign({}, it, { label: v }) : it; }); }); }, placeholder: 'Option ' + (idx + 1), 'aria-label': 'Choice board option ' + (idx + 1), style: Object.assign({}, S.input, { fontSize: '0.75rem' }), onClick: function (ev) { ev.stopPropagation(); } }),
                   e('button', { onClick: function (ev) { ev.stopPropagation(); genChoiceItem(item.id); }, disabled: isLoading || !item.label.trim() || !onCallImagen, 'aria-label': 'Generate image for choice ' + (idx + 1), style: S.btn(PURPLE, '#fff', isLoading || !item.label.trim() || !onCallImagen) }, '✨'),
                   qbUploadBtn({ type: 'cb', id: item.id }, 'Upload image for choice ' + (idx + 1))
                 )
@@ -13737,7 +13738,7 @@
               e('div', { style: { background: '#f3f4f6', borderRadius: '20px', height: 14, overflow: 'hidden', margin: '0 auto', maxWidth: 280 } },
                 e('div', { style: { height: '100%', background: 'linear-gradient(90deg, #f59e0b, #fbbf24)', borderRadius: '20px', width: (tokenTotal > 0 ? (tokenEarned / tokenTotal * 100) : 0) + '%', transition: 'width 0.3s' } })
               ),
-              e('div', { style: { textAlign: 'center', fontSize: '11px', color: ink('#6b7280'), marginTop: '4px' } }, tokenEarned + ' / ' + tokenTotal + ' tokens earned'),
+              e('div', { style: { textAlign: 'center', fontSize: '0.75rem', color: ink('#6b7280'), marginTop: '4px' } }, tokenEarned + ' / ' + tokenTotal + ' tokens earned'),
               tokenEarned >= tokenTotal && e('div', { style: { textAlign: 'center', fontSize: '18px', fontWeight: 800, color: ink('#15803d'), marginTop: '8px' } }, '🎉 Great job! Time for your reward!')
             ),
             // Reward panel
@@ -13748,7 +13749,7 @@
               ),
               e('div', { style: { fontWeight: 700, fontSize: '14px', color: ink('#15803d'), textAlign: 'center' } }, tokenRewardLabel || '\u00a0'),
               e('div', { className: 'ss-no-print', style: { display: 'flex', flexDirection: 'column', gap: '4px', width: '100%' } },
-                e('input', { type: 'text', value: tokenRewardLabel, onChange: function (ev) { setTokenRewardLabel(ev.target.value); }, placeholder: t('symbol_studio.e_g_ipad_time','e.g. iPad time'), 'aria-label': t('symbol_studio.token_board_reward','Token board reward'), style: Object.assign({}, S.input, { fontSize: '11px' }) }),
+                e('input', { type: 'text', value: tokenRewardLabel, onChange: function (ev) { setTokenRewardLabel(ev.target.value); }, placeholder: t('symbol_studio.e_g_ipad_time','e.g. iPad time'), 'aria-label': t('symbol_studio.token_board_reward','Token board reward'), style: Object.assign({}, S.input, { fontSize: '0.75rem' }) }),
                 e('div', { style: { display: 'flex', gap: '4px' } },
                   e('button', { onClick: genTokenReward, disabled: tokenRewardLoading || !tokenRewardLabel.trim() || !onCallImagen, 'aria-label': t('symbol_studio.generate_token_board_reward_image','Generate token board reward image'), style: S.btn(PURPLE, '#fff', tokenRewardLoading || !tokenRewardLabel.trim() || !onCallImagen) }, '✨'),
                   qbUploadBtn({ type: 'token' }, 'Upload token board reward image')
@@ -13771,7 +13772,7 @@
               onClick: genAllCmItems,
               disabled: !onCallImagen || cmLoadingAny,
               'aria-label': t('symbol_studio.generate_all_calming_strategy_images','Generate all calming strategy images'),
-              style: Object.assign({}, S.btn(TEAL, '#fff', !onCallImagen || cmLoadingAny), { marginLeft: 'auto' })
+              style: Object.assign({}, S.btn(TEAL, '#fff', !onCallImagen || cmLoadingAny), { marginInlineStart: 'auto' })
             }, cmLoadingAny ? '⏳ Generating...' : '✨ Generate All Images')
           ),
           // Strategy grid
@@ -13809,7 +13810,7 @@
             })
           ),
           // Tip
-          e('p', { className: 'ss-no-print', style: { fontSize: '11px', color: ink('#6b7280'), margin: 0, flexShrink: 0 } }, 'Print as a laminated "Calming Menu" poster for the calming corner, breakroom, or student desk strip.')
+          e('p', { className: 'ss-no-print', style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: 0, flexShrink: 0 } }, 'Print as a laminated "Calming Menu" poster for the calming corner, breakroom, or student desk strip.')
         );
       }
 
@@ -13824,7 +13825,7 @@
               onClick: genAllSnItems,
               disabled: !onCallImagen || snLoadingAny,
               'aria-label': t('symbol_studio.generate_all_sensory_strategy_images','Generate all sensory strategy images'),
-              style: Object.assign({}, S.btn(AMBER, '#fff', !onCallImagen || snLoadingAny), { marginLeft: 'auto' })
+              style: Object.assign({}, S.btn(AMBER, '#fff', !onCallImagen || snLoadingAny), { marginInlineStart: 'auto' })
             }, snLoadingAny ? '⏳ Generating...' : '✨ Generate All Images')
           ),
           // Sensory grid
@@ -13862,7 +13863,7 @@
             })
           ),
           // Tip
-          e('p', { className: 'ss-no-print', style: { fontSize: '11px', color: ink('#6b7280'), margin: 0, flexShrink: 0 } }, 'Print as a personal "How I Feel" card or laminated desk reference for students who struggle to verbalize sensory needs.')
+          e('p', { className: 'ss-no-print', style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: 0, flexShrink: 0 } }, 'Print as a personal "How I Feel" card or laminated desk reference for students who struggle to verbalize sensory needs.')
         );
       }
 
@@ -13873,7 +13874,7 @@
         return e('div', { style: { display: 'flex', flexDirection: 'column', padding: '16px', gap: '12px', flex: 1, overflow: 'hidden' } },
           e('div', { className: 'ss-no-print', style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', flexShrink: 0 } },
             e('p', { style: { fontSize: '12px', color: ink('#6b7280'), margin: 0 } }, 'Questions a student can initiate \u2014 tap any card to speak it aloud'),
-            e('button', { onClick: genAllAmItems, disabled: !onCallImagen || amLoadingAny, 'aria-label': t('symbol_studio.generate_all_ask_me_item_images','Generate all ask me item images'), style: Object.assign({}, S.btn(BLUE, '#fff', !onCallImagen || amLoadingAny), { marginLeft: 'auto' }) }, amLoadingAny ? '\u29d7 Generating...' : '\u2728 Generate All Images')
+            e('button', { onClick: genAllAmItems, disabled: !onCallImagen || amLoadingAny, 'aria-label': t('symbol_studio.generate_all_ask_me_item_images','Generate all ask me item images'), style: Object.assign({}, S.btn(BLUE, '#fff', !onCallImagen || amLoadingAny), { marginInlineStart: 'auto' }) }, amLoadingAny ? '\u29d7 Generating...' : '\u2728 Generate All Images')
           ),
           e('div', { id: 'ss-pq-askme', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(155px, 1fr))', gap: '12px', overflowY: 'auto', flex: 1 } },
             amItems.map(function (item) {
@@ -13898,7 +13899,7 @@
               );
             })
           ),
-          e('p', { className: 'ss-no-print', style: { fontSize: '11px', color: ink('#6b7280'), margin: 0, flexShrink: 0 } }, 'Print as a laminated card in a communication binder, or display on a tablet for students to initiate questions independently.')
+          e('p', { className: 'ss-no-print', style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: 0, flexShrink: 0 } }, 'Print as a laminated card in a communication binder, or display on a tablet for students to initiate questions independently.')
         );
       }
 
@@ -13911,7 +13912,7 @@
         return e('div', { style: { display: 'flex', flexDirection: 'column', padding: '16px', gap: '12px', flex: 1, overflow: 'hidden' } },
           e('div', { className: 'ss-no-print', style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', flexShrink: 0 } },
             e('p', { style: { fontSize: '12px', color: ink('#6b7280'), margin: 0 } }, 'Help students communicate pain level and location without words'),
-            e('button', { onClick: genAllBcItems, disabled: !onCallImagen || bcLoadingAny, 'aria-label': t('symbol_studio.generate_all_body_part_images','Generate all body part images'), style: Object.assign({}, S.btn(ROSE, '#fff', !onCallImagen || bcLoadingAny), { marginLeft: 'auto' }) }, bcLoadingAny ? '\u29d7 Generating...' : '\u2728 Generate Body Parts')
+            e('button', { onClick: genAllBcItems, disabled: !onCallImagen || bcLoadingAny, 'aria-label': t('symbol_studio.generate_all_body_part_images','Generate all body part images'), style: Object.assign({}, S.btn(ROSE, '#fff', !onCallImagen || bcLoadingAny), { marginInlineStart: 'auto' }) }, bcLoadingAny ? '\u29d7 Generating...' : '\u2728 Generate Body Parts')
           ),
           // Pain scale
           e('div', { id: 'ss-pq-bodycheck', style: { overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px' } },
@@ -13929,7 +13930,7 @@
                     style: { width: 52, padding: '8px 4px', borderRadius: '10px', background: PAIN_COLORS[i], border: isSelected ? '3px solid #1e293b' : '3px solid transparent', cursor: 'pointer', textAlign: 'center', boxShadow: isSelected ? '0 0 0 3px rgba(0,0,0,0.2)' : 'none', transition: 'transform 0.1s', transform: isSelected ? 'scale(1.12)' : 'scale(1)' }
                   },
                     e('div', { style: { fontWeight: 800, fontSize: '16px', color: i < 7 ? '#111827' : '#fff', textShadow: i < 7 ? 'none' : '0 1px 2px rgba(0,0,0,0.4)' } }, level),
-                    e('div', { style: { fontSize: '9px', color: i < 7 ? '#111827' : '#fff', textShadow: i < 7 ? 'none' : '0 1px 2px rgba(0,0,0,0.4)', lineHeight: 1.3, whiteSpace: 'pre-line' } }, lbl.split('\n')[1])
+                    e('div', { style: { fontSize: '0.75rem', color: i < 7 ? '#111827' : '#fff', textShadow: i < 7 ? 'none' : '0 1px 2px rgba(0,0,0,0.4)', lineHeight: 1.3, whiteSpace: 'pre-line' } }, lbl.split('\n')[1])
                   );
                 })
               ),
@@ -13953,7 +13954,7 @@
                     e('div', { style: { width: 80, height: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', background: '#fff', border: '1px solid ' + ROSE_BORDER, overflow: 'hidden' } },
                       isLoading ? spinner(24) : item.image ? e('img', { src: item.image, alt: item.label, style: { width: '100%', height: '100%', objectFit: 'contain', padding: '5px' } }) : e('div', { style: { fontSize: '30px' } }, '\uD83E\uDDB4')
                     ),
-                    e('input', { type: 'text', value: item.label, onClick: function (ev) { ev.stopPropagation(); }, onChange: function (ev) { var v = ev.target.value; setBcItems(function (prev) { return prev.map(function (it) { return it.id === item.id ? Object.assign({}, it, { label: v }) : it; }); }); }, 'aria-label': t('symbol_studio.behavior_chart_item_label','Behavior chart item label'), style: { border: 'none', background: 'transparent', fontWeight: 700, fontSize: '11px', color: '#9f1239', textAlign: 'center', width: '100%', cursor: 'text' } }),
+                    e('input', { type: 'text', value: item.label, onClick: function (ev) { ev.stopPropagation(); }, onChange: function (ev) { var v = ev.target.value; setBcItems(function (prev) { return prev.map(function (it) { return it.id === item.id ? Object.assign({}, it, { label: v }) : it; }); }); }, 'aria-label': t('symbol_studio.behavior_chart_item_label','Behavior chart item label'), style: { border: 'none', background: 'transparent', fontWeight: 700, fontSize: '0.75rem', color: '#9f1239', textAlign: 'center', width: '100%', cursor: 'text' } }),
                     e('div', { className: 'ss-no-print', style: { display: 'flex', gap: '3px' } },
                       e('button', { onClick: function (ev) { ev.stopPropagation(); genBcItem(item.id); }, disabled: isLoading || !onCallImagen, 'aria-label': 'u2728', style: S.btn(LIGHT_PURPLE, PURPLE, isLoading || !onCallImagen) }, '\u2728'),
                       e('button', { onClick: function (ev) { ev.stopPropagation(); setQbUploadTarget({ type: 'bc', id: item.id }); qbUploadRef.current && qbUploadRef.current.click(); }, 'aria-label': t('symbol_studio.upload_photo','Upload photo'), style: S.btn('#f3f4f6', '#374151', false) }, '\uD83D\uDCF7')
@@ -13974,13 +13975,13 @@
         return e('div', { style: { display: 'flex', flexDirection: 'column', padding: '16px', gap: '12px', flex: 1, overflow: 'hidden' } },
           e('div', { className: 'ss-no-print', style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', flexShrink: 0 } },
             e('p', { style: { fontSize: '12px', color: ink('#6b7280'), margin: 0 } }, 'Show one step at a time \u2014 use arrows to advance through the transition sequence'),
-            e('button', { onClick: genAllTwItems, disabled: !onCallImagen || twLoadingAny, 'aria-label': t('symbol_studio.generate_all_time_and_wait_images','Generate all time and wait images'), style: Object.assign({}, S.btn(INDIGO, '#fff', !onCallImagen || twLoadingAny), { marginLeft: 'auto' }) }, twLoadingAny ? '\u29d7 Generating...' : '\u2728 Generate All Images')
+            e('button', { onClick: genAllTwItems, disabled: !onCallImagen || twLoadingAny, 'aria-label': t('symbol_studio.generate_all_time_and_wait_images','Generate all time and wait images'), style: Object.assign({}, S.btn(INDIGO, '#fff', !onCallImagen || twLoadingAny), { marginInlineStart: 'auto' }) }, twLoadingAny ? '\u29d7 Generating...' : '\u2728 Generate All Images')
           ),
           // Live presentation step
           e('div', { id: 'ss-pq-transition', style: { overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '14px' } },
             // Big current step display
             currentItem && e('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', background: INDIGO_LIGHT, border: '3px solid ' + INDIGO_BORDER, borderRadius: '16px', padding: '24px', flexShrink: 0 } },
-              e('div', { style: { fontSize: '11px', fontWeight: 700, color: INDIGO, textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Current Step ' + (twStep + 1) + ' of ' + twItems.length),
+              e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: INDIGO, textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Current Step ' + (twStep + 1) + ' of ' + twItems.length),
               e('div', { style: { width: 120, height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '14px', background: '#fff', border: '2px solid ' + INDIGO_BORDER, overflow: 'hidden' } },
                 twLoading[currentItem.id] ? spinner(32) : currentItem.image ? e('img', { src: currentItem.image, alt: currentItem.label, style: { width: '100%', height: '100%', objectFit: 'contain', padding: '8px' } }) : e('div', { style: { fontSize: '48px' } }, '\u23F0')
               ),
@@ -14003,11 +14004,11 @@
                   onKeyDown: function (ev) { if (!ev || ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229 || ev.ctrlKey || ev.metaKey || ev.altKey) return; if (ev.target === ev.currentTarget && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); ev.currentTarget.click(); } },
                   style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', padding: '10px 8px 8px', border: '2px solid ' + (isCurrent ? INDIGO : INDIGO_BORDER), borderRadius: '12px', background: isCurrent ? INDIGO_LIGHT : '#fff', cursor: 'pointer', outline: isCurrent ? '2px solid ' + INDIGO : '2px solid transparent', transition: 'all 0.1s' }
                 },
-                  e('div', { style: { fontSize: '9px', fontWeight: 700, color: isCurrent ? INDIGO : '#6b7280', marginBottom: '2px' } }, 'STEP ' + (idx + 1)),
+                  e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: isCurrent ? INDIGO : '#6b7280', marginBottom: '2px' } }, 'STEP ' + (idx + 1)),
                   e('div', { style: { width: 70, height: 70, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', background: '#f9fafb', border: '1px solid #e5e7eb', overflow: 'hidden' } },
                     isLoading ? spinner(20) : item.image ? e('img', { src: item.image, alt: item.label, style: { width: '100%', height: '100%', objectFit: 'contain', padding: '4px' } }) : e('div', { style: { fontSize: '24px' } }, '\u23F0')
                   ),
-                  e('input', { type: 'text', value: item.label, onClick: function (ev) { ev.stopPropagation(); }, onChange: function (ev) { var v = ev.target.value; setTwItems(function (prev) { return prev.map(function (it) { return it.id === item.id ? Object.assign({}, it, { label: v }) : it; }); }); }, style: { border: 'none', background: 'transparent', fontWeight: 600, fontSize: '10px', color: isCurrent ? '#312e81' : '#374151', textAlign: 'center', width: '100%', cursor: 'text', lineHeight: 1.4 }, 'aria-label': t('symbol_studio.task_walk_step_label','Task walk step label') }),
+                  e('input', { type: 'text', value: item.label, onClick: function (ev) { ev.stopPropagation(); }, onChange: function (ev) { var v = ev.target.value; setTwItems(function (prev) { return prev.map(function (it) { return it.id === item.id ? Object.assign({}, it, { label: v }) : it; }); }); }, style: { border: 'none', background: 'transparent', fontWeight: 600, fontSize: '0.75rem', color: isCurrent ? '#312e81' : '#374151', textAlign: 'center', width: '100%', cursor: 'text', lineHeight: 1.4 }, 'aria-label': t('symbol_studio.task_walk_step_label','Task walk step label') }),
                   e('div', { className: 'ss-no-print', style: { display: 'flex', gap: '3px' } },
                     e('button', { onClick: function (ev) { ev.stopPropagation(); genTwItem(item.id); }, disabled: isLoading || !onCallImagen, 'aria-label': 'Generate image for transition step ' + (idx + 1), style: S.btn(LIGHT_PURPLE, PURPLE, isLoading || !onCallImagen) }, '\u2728'),
                     e('button', { onClick: function (ev) { ev.stopPropagation(); setQbUploadTarget({ type: 'tw', id: item.id }); qbUploadRef.current && qbUploadRef.current.click(); }, 'aria-label': t('symbol_studio.upload_photo_2','Upload photo'), style: S.btn('#f3f4f6', '#374151', false) }, '\uD83D\uDCF7')
@@ -14050,13 +14051,13 @@
         e('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: showCommBuilder ? '4px' : '0', flexWrap: 'wrap' } },
           e('span', { style: { fontSize: '18px' } }, '🗣'),
           e('span', { style: { fontWeight: 800, fontSize: '14px', color: '#374151' } }, 'Communication Builder'),
-          e('span', { style: { fontSize: '11px', color: '#4b5563' } }, 'Auto-populated boards, ready to drag-and-drop. FCT-ready.'),
+          e('span', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'Auto-populated boards, ready to drag-and-drop. FCT-ready.'),
           e('button', {
             type: 'button',
             onClick: function () { var next = !showCommBuilder; setShowCommBuilder(next); store('alloSymbolStudioCommBuilderOpen', next); },
             'aria-expanded': showCommBuilder,
             'aria-label': showCommBuilder ? 'Collapse Communication Builder' : 'Expand Communication Builder',
-            style: Object.assign({}, S.btn('#fff', '#4338ca', false), { marginLeft: 'auto', border: '1px solid #c4b5fd', padding: '4px 10px', fontSize: '11px' })
+            style: Object.assign({}, S.btn('#fff', '#4338ca', false), { marginInlineStart: 'auto', border: '1px solid #c4b5fd', padding: '4px 10px', fontSize: '0.75rem' })
           }, showCommBuilder ? 'Hide Builder ▲' : 'Show Builder ▼')
         ),
         // Path toggle
@@ -14068,7 +14069,7 @@
         showCommBuilder && cbPath === 'fct' && e('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
           // Function chips
           e('div', null,
-            e('div', { style: { fontSize: '11px', fontWeight: 700, color: '#374151', marginBottom: '5px' } }, 'Function'),
+            e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#374151', marginBottom: '5px' } }, 'Function'),
             e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
               FCT_FUNCTIONS.map(function (fn) {
                 var meta = FCT_MAP[fn];
@@ -14080,7 +14081,7 @@
           ),
           // Phase chips
           e('div', null,
-            e('div', { style: { fontSize: '11px', fontWeight: 700, color: '#374151', marginBottom: '5px' } }, 'Phase'),
+            e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#374151', marginBottom: '5px' } }, 'Phase'),
             e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
               [1, 2, 3, 4].map(function (ph) {
                 var sel = cbPhase === ph;
@@ -14088,17 +14089,17 @@
                 var count = (FCT_PHASE_TEMPLATES[cbFunction] && FCT_PHASE_TEMPLATES[cbFunction][ph] || []).length;
                 return e('button', { key: ph, onClick: function () { setCbPhase(ph); }, 'aria-label': meta.label + ' (' + count + ' symbols)', 'aria-pressed': sel, title: meta.desc, style: fctChipStyle(sel) },
                   e('span', null, meta.label),
-                  e('span', { style: { fontSize: '10px', background: sel ? '#fff' : '#f3f4f6', color: sel ? PURPLE : '#4b5563', padding: '1px 6px', borderRadius: '999px', fontWeight: 700, marginLeft: '2px', border: sel ? '1px solid ' + PURPLE : '1px solid transparent' } }, count));
+                  e('span', { style: { fontSize: '0.75rem', background: sel ? '#fff' : '#f3f4f6', color: sel ? PURPLE : '#4b5563', padding: '1px 6px', borderRadius: '999px', fontWeight: 700, marginInlineStart: '2px', border: sel ? '1px solid ' + PURPLE : '1px solid transparent' } }, count));
               })
             ),
-            FCT_PHASE_META[cbPhase] && e('div', { style: { fontSize: '10px', color: '#6b7280', marginTop: '5px', fontStyle: 'italic' } }, FCT_PHASE_META[cbPhase].desc)
+            FCT_PHASE_META[cbPhase] && e('div', { style: { fontSize: '0.75rem', color: '#6b7280', marginTop: '5px', fontStyle: 'italic' } }, FCT_PHASE_META[cbPhase].desc)
           ),
           // Preview + build button
           e('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', justifyContent: 'space-between' } },
             e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', flex: 1, minWidth: '200px' } },
-              e('span', { style: { fontSize: '10px', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Preview (' + fctPhasePreview.length + (fctPhasePreview.length === 1 ? ' symbol' : ' symbols') + '):'),
+              e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em' } }, 'Preview (' + fctPhasePreview.length + (fctPhasePreview.length === 1 ? ' symbol' : ' symbols') + '):'),
               fctPhasePreview.map(function (lbl, li) {
-                return e('span', { key: li, style: { background: '#fff', border: '1px solid ' + (activeFctMeta.color || '#d1d5db'), color: activeFctMeta.ink || '#374151', padding: '2px 8px', borderRadius: '999px', fontSize: '11px', fontWeight: 600 } }, lbl);
+                return e('span', { key: li, style: { background: '#fff', border: '1px solid ' + (activeFctMeta.color || '#d1d5db'), color: activeFctMeta.ink || '#374151', padding: '2px 8px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 600 } }, lbl);
               })
             ),
             e('button', {
@@ -14109,12 +14110,12 @@
             }, 'Build board →')
           ),
           // Tip from FCT_MAP
-          activeFctMeta.tip && e('div', { style: { fontSize: '11px', color: '#4b5563', background: 'rgba(255,255,255,0.7)', border: '1px dashed ' + (activeFctMeta.color || '#d1d5db'), borderRadius: '8px', padding: '8px 10px', lineHeight: 1.4 } },
+          activeFctMeta.tip && e('div', { style: { fontSize: '0.75rem', color: '#4b5563', background: 'rgba(255,255,255,0.7)', border: '1px dashed ' + (activeFctMeta.color || '#d1d5db'), borderRadius: '8px', padding: '8px 10px', lineHeight: 1.4 } },
             e('strong', null, 'Tip: '), activeFctMeta.tip)
         ),
         // Free-text goal path
         showCommBuilder && cbPath === 'goal' && e('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
-          e('label', { htmlFor: 'comm-builder-goal', style: { fontSize: '11px', fontWeight: 700, color: '#374151' } }, 'Communication goal'),
+          e('label', { htmlFor: 'comm-builder-goal', style: { fontSize: '0.75rem', fontWeight: 700, color: '#374151' } }, 'Communication goal'),
           e('input', {
             id: 'comm-builder-goal', type: 'text',
             value: cbGoalText,
@@ -14126,7 +14127,7 @@
           }),
           // Example starters — one-tap populate the goal input
           e('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center' } },
-            e('span', { style: { fontSize: '10px', color: '#6b7280', fontWeight: 600 } }, 'Try:'),
+            e('span', { style: { fontSize: '0.75rem', color: '#6b7280', fontWeight: 600 } }, 'Try:'),
             [
               'Request a break at work',
               'Ask a peer to play',
@@ -14137,7 +14138,7 @@
               return e('button', {
                 key: ex, onClick: function () { setCbGoalText(ex); },
                 'aria-label': 'Use example goal: ' + ex,
-                style: { fontSize: '10px', padding: '3px 9px', borderRadius: '999px', border: '1px dashed #a7f3d0', background: '#f0fdf4', color: '#15803d', cursor: 'pointer', fontWeight: 500 }
+                style: { fontSize: '0.75rem', padding: '3px 9px', borderRadius: '999px', border: '1px dashed #a7f3d0', background: '#f0fdf4', color: '#15803d', cursor: 'pointer', fontWeight: 500 }
               }, ex);
             })
           ),
@@ -14148,8 +14149,8 @@
               'aria-label': t('symbol_studio.build_board_from_goal','Build board from goal'),
               style: S.btn(PURPLE, '#fff', !cbGoalText.trim() || cbGoalBusy)
             }, cbGoalBusy ? '⏳ Thinking…' : 'Build board →'),
-            !onCallGemini && e('span', { style: { fontSize: '10px', color: '#92400e', background: '#fef3c7', padding: '3px 8px', borderRadius: '6px', border: '1px solid #fde68a' } }, 'AI offline — will create a blank scaffold.'),
-            e('span', { style: { fontSize: '10px', color: '#6b7280', fontStyle: 'italic' } }, 'AI picks 3-6 symbols + detects function.')
+            !onCallGemini && e('span', { style: { fontSize: '0.75rem', color: '#92400e', background: '#fef3c7', padding: '3px 8px', borderRadius: '6px', border: '1px solid #fde68a' } }, 'AI offline — will create a blank scaffold.'),
+            e('span', { style: { fontSize: '0.75rem', color: '#6b7280', fontStyle: 'italic' } }, 'AI picks 3-6 symbols + detects function.')
           )
         )
       );
@@ -14180,7 +14181,7 @@
         showSavedQb && savedQuickBoards.length > 0 && e('div', { className: 'ss-no-print ss-subtle', style: { padding: '8px 14px', borderTop: '1px solid ' + (_ssDk ? '#334155' : '#e5e7eb'), background: _ssDk ? '#1e293b' : '#f8fafc', display: 'flex', gap: '8px', overflowX: 'auto', alignItems: 'center' } },
           savedQuickBoards.map(function (entry) {
             return e('div', { key: entry.id, style: { flexShrink: 0, display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 10px', borderRadius: '8px', background: '#fff', border: '1px solid #cbd5e1', color: '#1f2937' } },
-              e('span', { style: { fontSize: '11px', fontWeight: 700 } }, entry.title),
+              e('span', { style: { fontSize: '0.75rem', fontWeight: 700 } }, entry.title),
               e('button', { type: 'button', onClick: function () { loadSavedQuickBoard(entry); }, 'aria-label': 'Load saved Quick Board ' + entry.title, style: S.btn(LIGHT_PURPLE, PURPLE, false) }, 'Load'),
               e('button', { type: 'button', onClick: function () { deleteSavedQuickBoard(entry.id); }, 'aria-label': 'Delete saved Quick Board ' + entry.title, style: { background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', fontSize: '13px', padding: '2px 4px' } }, '🗑️')
             );
@@ -14311,7 +14312,7 @@
             sectionLabel('Student Profiles'),
             profiles.length < MAX_PROFILES && e('button', {
               onClick: addProfile,
-              'aria-label': t('symbol_studio.add_new_student_profile','Add new student profile'), style: { padding: '2px 8px', border: '1px dashed ' + ink('#6b7280'), borderRadius: '12px', background: 'transparent', color: ink('#6b7280'), fontSize: '11px', cursor: 'pointer', lineHeight: 1.4 }
+              'aria-label': t('symbol_studio.add_new_student_profile','Add new student profile'), style: { padding: '2px 8px', border: '1px dashed ' + ink('#6b7280'), borderRadius: '12px', background: 'transparent', color: ink('#6b7280'), fontSize: '0.75rem', cursor: 'pointer', lineHeight: 1.4 }
             }, '+ Add')
           ),
           // Profile chips row
@@ -14322,11 +14323,11 @@
                 key: prof.id,
                 onClick: function () { if (isActive) { setShowAvatar(!showAvatar); } else { switchProfile(prof.id); setShowAvatar(true); } },
                 'aria-label': 'Profile: ' + (prof.name || 'Student'),
-                style: { display: 'flex', alignItems: 'center', gap: '4px', padding: '3px 9px', borderRadius: '20px', border: '2px solid ' + (isActive ? PURPLE : '#d1d5db'), background: isActive ? LIGHT_PURPLE : '#f9fafb', color: isActive ? PURPLE : '#374151', fontWeight: isActive ? 700 : 500, fontSize: '11px', cursor: 'pointer' }
+                style: { display: 'flex', alignItems: 'center', gap: '4px', padding: '3px 9px', borderRadius: '20px', border: '2px solid ' + (isActive ? PURPLE : '#d1d5db'), background: isActive ? LIGHT_PURPLE : '#f9fafb', color: isActive ? PURPLE : '#374151', fontWeight: isActive ? 700 : 500, fontSize: '0.75rem', cursor: 'pointer' }
               },
                 prof.image
                   ? e('img', { src: prof.image, style: { width: 14, height: 14, borderRadius: '50%', objectFit: 'cover' } })
-                  : e('span', { style: { fontSize: '11px' } }, '👤'),
+                  : e('span', { style: { fontSize: '0.75rem' } }, '👤'),
                 prof.name || 'Student'
               );
             })
@@ -14340,7 +14341,7 @@
               var upd = profiles.map(function (p) { return p.id === activeProfileId ? Object.assign({}, p, { name: val }) : p; });
               setProfiles(upd); store(STORAGE_PROFILES, upd);
             }, placeholder: t('symbol_studio.e_g_marcus_never_leaves_this_device','e.g. Marcus (never leaves this device)'), 'aria-label': t('symbol_studio.display_name_local_only','Display name - local only'), style: Object.assign({}, S.input, { marginBottom: '2px' }) }),
-            e('p', { style: { fontSize: '9px', color: ink('#6b7280'), margin: '0 0 6px' } }, 'Used in Social Stories and prints. Included in manual backups; not cloud sync.'),
+            e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: '0 0 6px' } }, 'Used in Social Stories and prints. Included in manual backups; not cloud sync.'),
             e('label', { style: S.lbl }, 'Codename (used for tracking)'),
             e('div', { style: { display: 'flex', gap: '4px', marginBottom: '6px', alignItems: 'center' } },
               e('select', {
@@ -14352,7 +14353,7 @@
                   setProfiles(upd); store(STORAGE_PROFILES, upd);
                 },
                 'aria-label': t('symbol_studio.codename_adjective','Codename adjective'),
-                style: { flex: 1, fontSize: '11px', fontWeight: 600, color: PURPLE, padding: '4px 6px', background: LIGHT_PURPLE, borderRadius: '6px', border: '1px solid #c4b5fd', cursor: 'pointer' }
+                style: { flex: 1, fontSize: '0.75rem', fontWeight: 600, color: PURPLE, padding: '4px 6px', background: LIGHT_PURPLE, borderRadius: '6px', border: '1px solid #c4b5fd', cursor: 'pointer' }
               },
                 e('option', { value: '' }, '— Adjective —'),
                 CN_ADJ.map(function (a) { return e('option', { key: a, value: a }, a); })
@@ -14366,7 +14367,7 @@
                   setProfiles(upd); store(STORAGE_PROFILES, upd);
                 },
                 'aria-label': t('symbol_studio.codename_animal','Codename animal'),
-                style: { flex: 1, fontSize: '11px', fontWeight: 600, color: PURPLE, padding: '4px 6px', background: LIGHT_PURPLE, borderRadius: '6px', border: '1px solid #c4b5fd', cursor: 'pointer' }
+                style: { flex: 1, fontSize: '0.75rem', fontWeight: 600, color: PURPLE, padding: '4px 6px', background: LIGHT_PURPLE, borderRadius: '6px', border: '1px solid #c4b5fd', cursor: 'pointer' }
               },
                 e('option', { value: '' }, '— Animal —'),
                 CN_ANI.map(function (a) { return e('option', { key: a, value: a }, a); })
@@ -14403,17 +14404,17 @@
             onChange: function (ev) { setCustomStyle(ev.target.value); },
             placeholder: t('symbol_studio.e_g_pastel_crayon_realistic_pencil_sketch_pi','e.g. pastel crayon, realistic pencil sketch, pixel art...'),
             'aria-label': t('symbol_studio.custom_art_style_description','Custom art style description'),
-            style: Object.assign({}, S.input, { marginBottom: '8px', fontSize: '11px' })
+            style: Object.assign({}, S.input, { marginBottom: '8px', fontSize: '0.75rem' })
           }),
           e('label', { style: { display: 'flex', alignItems: 'center', gap: '7px', cursor: 'pointer', fontSize: '12px', color: ink('#374151') } },
             e('input', { type: 'checkbox', checked: autoClean, onChange: function (ev) { setAutoClean(ev.target.checked); }, 'aria-label': t('symbol_studio.auto_clean_text_from_images','Auto-clean text from images') }),
             e('span', null, 'Auto-clean text from images')
           ),
-          e('p', { style: { fontSize: '10px', color: ink('#6b7280'), margin: '3px 0 0' } }, 'Runs a second AI pass to strip any embedded labels'),
+          e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: '3px 0 0' } }, 'Runs a second AI pass to strip any embedded labels'),
           e('label', { style: Object.assign({}, S.lbl, { marginTop: '10px' }) }, 'Category Colors (AAC)'),
           e('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '4px' } },
             [['noun', 'Noun'], ['verb', 'Verb'], ['adjective', 'Adj'], ['other', 'Other']].map(function (pair) {
-              return e('label', { key: pair[0], style: { display: 'flex', alignItems: 'center', gap: '3px', fontSize: '10px', color: ink('#374151'), cursor: 'pointer' } },
+              return e('label', { key: pair[0], style: { display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.75rem', color: ink('#374151'), cursor: 'pointer' } },
                 e('input', {
                   type: 'color', value: catFill[pair[0]] || '#f9fafb',
                   onChange: function (ev) { var v = ev.target.value; setCatFill(function (prev) { var n = Object.assign({}, prev); n[pair[0]] = v; store(STORAGE_CAT_COLORS + '_fill', n); return n; }); },
@@ -14424,10 +14425,10 @@
             }),
             e('button', {
               onClick: function () { setCatFill(CAT_COLORS); setCatBorder(CAT_BORDER); store(STORAGE_CAT_COLORS + '_fill', CAT_COLORS); store(STORAGE_CAT_COLORS + '_border', CAT_BORDER); },
-              'aria-label': t('symbol_studio.reset_category_colors','Reset category colors'), style: { fontSize: '10px', color: ink('#6b7280'), background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }
+              'aria-label': t('symbol_studio.reset_category_colors','Reset category colors'), style: { fontSize: '0.75rem', color: ink('#6b7280'), background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }
             }, 'Reset')
           ),
-          e('p', { style: { fontSize: '10px', color: ink('#6b7280'), margin: '0' } }, 'Colors apply to boards and symbol cards'),
+          e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: '0' } }, 'Colors apply to boards and symbol cards'),
           e('label', { style: Object.assign({}, S.lbl, { marginTop: '10px' }) }, '🔊 Quick Voice Settings'),
           e('select', {
               value: currentVoice,
@@ -14458,9 +14459,9 @@
               }).catch(function () {});
             },
             'aria-label': t('symbol_studio.preview_selected_voice','Preview selected voice'),
-            style: Object.assign({}, { fontSize: '10px', color: ink(PURPLE), background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0, marginBottom: '4px' })
+            style: Object.assign({}, { fontSize: '0.75rem', color: ink(PURPLE), background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0, marginBottom: '4px' })
           }, '🔊 Preview voice'),
-          e('p', { style: { fontSize: '10px', color: ink('#6b7280'), margin: '0' } },
+          e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: '0' } },
             onSetVoice ? 'Synced with app-wide voice settings' : 'Used for read-aloud in stories, boards, and AAC mode'
           )
         ),
@@ -14473,13 +14474,13 @@
           return e('div', { style: Object.assign({}, S.card, { background: 'linear-gradient(135deg, #fefce8 0%, #f0fdf4 100%)', border: '1px solid #d1fae5', color: '#1f2937' }) },
             e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' } },
               sectionLabel('🌱 Word Garden', true),
-              e('button', { onClick: function () { setTab('garden'); }, 'aria-label': t('symbol_studio.open_garden_tab','Open garden tab'), style: { fontSize: '9px', color: PURPLE, background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0 } }, 'Open →')),
+              e('button', { onClick: function () { setTab('garden'); }, 'aria-label': t('symbol_studio.open_garden_tab','Open garden tab'), style: { fontSize: '0.75rem', color: PURPLE, background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0 } }, 'Open →')),
             e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
               GROWTH_ORDER.map(function (lv) {
                 var g = GROWTH_LEVELS[lv]; var ct = gc[lv] || 0; if (ct === 0) return null;
-                return e('span', { key: lv, style: { fontSize: '10px', padding: '1px 6px', borderRadius: '10px', background: g.bg, color: g.color, fontWeight: 600, border: '1px solid ' + g.border } }, g.icon + ' ' + ct);
+                return e('span', { key: lv, style: { fontSize: '0.75rem', padding: '1px 6px', borderRadius: '10px', background: g.bg, color: g.color, fontWeight: 600, border: '1px solid ' + g.border } }, g.icon + ' ' + ct);
               })),
-            e('p', { style: { fontSize: '10px', color: '#4b5563', margin: '4px 0 0' } }, (function () {
+            e('p', { style: { fontSize: '0.75rem', color: '#4b5563', margin: '4px 0 0' } }, (function () {
               var types = {}; gBank.forEach(function (w) { w.contextTypes.forEach(function (t) { types[t] = 1; }); });
               return gBank.length + ' words across ' + Object.keys(types).length + ' tool types';
             })()));
@@ -14507,7 +14508,7 @@
           if (focusCandidates.length === 0) return null;
           return e('div', { style: Object.assign({}, S.card, { background: 'linear-gradient(135deg, #eff6ff 0%, #ede9fe 100%)', border: '1px solid #c7d2fe', color: '#1f2937' }) },
             sectionLabel('🎯 Weekly Focus', true),
-            e('p', { style: { fontSize: '10px', color: '#4b5563', margin: '0 0 6px' } }, 'Words that would grow most from attention this week:'),
+            e('p', { style: { fontSize: '0.75rem', color: '#4b5563', margin: '0 0 6px' } }, 'Words that would grow most from attention this week:'),
             e('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px' } },
               focusCandidates.map(function (fc) {
                 var w = fc.word; var gl = GROWTH_LEVELS[w.growth];
@@ -14520,17 +14521,17 @@
                   w.image ? e('img', { src: w.image, alt: '', style: { width: 22, height: 22, borderRadius: '4px', objectFit: 'contain' } })
                     : e('span', { style: { fontSize: '14px' } }, gl.icon),
                   e('div', { style: { flex: 1, minWidth: 0 } },
-                    e('div', { style: { fontSize: '11px', fontWeight: 700, color: '#1f2937', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, w.displayLabel),
-                    missingCtx.length > 0 && e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'Add to: ' + missingCtx.join(', '))
+                    e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#1f2937', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, w.displayLabel),
+                    missingCtx.length > 0 && e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'Add to: ' + missingCtx.join(', '))
                   ),
                   w.isCore && e('span', { style: { fontSize: '7px', background: '#dbeafe', color: '#1d4ed8', padding: '1px 4px', borderRadius: '3px', fontWeight: 700 } }, 'CORE'));
               })),
-            e('p', { style: { fontSize: '9px', color: '#4b5563', margin: '6px 0 0', fontStyle: 'italic' } }, 'Model each word 5+ times daily across settings'));
+            e('p', { style: { fontSize: '0.75rem', color: '#4b5563', margin: '6px 0 0', fontStyle: 'italic' } }, 'Model each word 5+ times daily across settings'));
         })(),
         // Backup & Restore
         e('div', { style: S.card },
           sectionLabel('Backup & Restore'),
-          e('p', { style: { fontSize: '10px', color: ink('#6b7280'), margin: '0 0 8px' } },
+          e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: '0 0 8px' } },
             gallery.length + ' symbol' + (gallery.length !== 1 ? 's' : '') + ' · ' +
             savedBoards.length + ' board' + (savedBoards.length !== 1 ? 's' : '') + ' · ' +
             savedSchedules.length + ' schedule' + (savedSchedules.length !== 1 ? 's' : '')
@@ -14538,19 +14539,19 @@
           e('div', { style: { display: 'flex', flexDirection: 'column', gap: '5px' } },
             e('button', { onClick: exportData, 'aria-label': t('symbol_studio.export_all_data_as_backup_file','Export all data as backup file'), style: Object.assign({}, S.btn('#f3f4f6', '#374151', false), { textAlign: 'left' }) }, '⬇️ Export Backup'),
             e('button', { onClick: function () { importFileRef.current && importFileRef.current.click(); }, 'aria-label': t('symbol_studio.import_backup','Import Backup'), style: Object.assign({}, S.btn('#f3f4f6', '#374151', false), { textAlign: 'left' }) }, '📂 Import Backup'),
-            e('button', { type: 'button', onClick: optimizeStudioMediaStorage, disabled: storageOptimizing, 'aria-label': t('symbol_studio.optimize_media_storage', 'Move large media to IndexedDB storage'), style: Object.assign({}, S.btn('#ecfeff', '#0e7490', storageOptimizing), { textAlign: 'left', fontSize: '11px' }) }, storageOptimizing ? '⏳ Optimizing…' : ('⚡ Optimize Storage (' + estimateLocalStorageKB() + ' KB)')),
-            e('button', { type: 'button', onClick: function () { customPackImportRef.current && customPackImportRef.current.click(); }, disabled: customPackBusy, 'aria-label': t('symbol_studio.import_offline_symbol_pack', 'Import offline symbol pack'), style: Object.assign({}, S.btn('#eef2ff', '#3730a3', customPackBusy), { textAlign: 'left', fontSize: '11px' }) }, customPackBusy ? '⏳ Importing pack…' : '📦 Import Offline Pack (.json/.zip)')
+            e('button', { type: 'button', onClick: optimizeStudioMediaStorage, disabled: storageOptimizing, 'aria-label': t('symbol_studio.optimize_media_storage', 'Move large media to IndexedDB storage'), style: Object.assign({}, S.btn('#ecfeff', '#0e7490', storageOptimizing), { textAlign: 'left', fontSize: '0.75rem' }) }, storageOptimizing ? '⏳ Optimizing…' : ('⚡ Optimize Storage (' + estimateLocalStorageKB() + ' KB)')),
+            e('button', { type: 'button', onClick: function () { customPackImportRef.current && customPackImportRef.current.click(); }, disabled: customPackBusy, 'aria-label': t('symbol_studio.import_offline_symbol_pack', 'Import offline symbol pack'), style: Object.assign({}, S.btn('#eef2ff', '#3730a3', customPackBusy), { textAlign: 'left', fontSize: '0.75rem' }) }, customPackBusy ? '⏳ Importing pack…' : '📦 Import Offline Pack (.json/.zip)')
           ),
           e('input', { type: 'file', accept: '.json,.zip', ref: customPackImportRef, style: { display: 'none' }, onChange: handleImportCustomSymbolPack }),
           customPacks && customPacks.length > 0 && e('div', { 'data-custom-symbol-packs': 'true', style: { marginTop: '6px', paddingTop: '6px', borderTop: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '4px' } },
-            e('div', { style: { fontSize: '10px', fontWeight: 700, color: ink('#475569') } }, '📦 Installed Offline Packs (' + customPacks.length + ')'),
+            e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: ink('#475569') } }, '📦 Installed Offline Packs (' + customPacks.length + ')'),
             customPacks.map(function (pk) {
-              return e('div', { key: pk.id, style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', fontSize: '10px', background: _ssDk ? '#0f172a' : '#f8fafc', border: '1px solid ' + (_ssDk ? '#334155' : '#e2e8f0'), borderRadius: '6px', padding: '4px 6px' } },
+              return e('div', { key: pk.id, style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px', fontSize: '0.75rem', background: _ssDk ? '#0f172a' : '#f8fafc', border: '1px solid ' + (_ssDk ? '#334155' : '#e2e8f0'), borderRadius: '6px', padding: '4px 6px' } },
                 e('div', { style: { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } },
                   e('strong', { style: { color: ink('#1e293b') } }, pk.name),
-                  e('span', { style: { color: ink('#64748b'), marginLeft: '4px' } }, '(' + pk.count + ' · ' + (pk.license || 'Custom') + ')')
+                  e('span', { style: { color: ink('#64748b'), marginInlineStart: '4px' } }, '(' + pk.count + ' · ' + (pk.license || 'Custom') + ')')
                 ),
-                e('button', { type: 'button', onClick: function () { removeCustomSymbolPack(pk.id); }, 'aria-label': 'Remove offline pack ' + pk.name, style: { background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: '11px', padding: '0 2px', flexShrink: 0 } }, '✕')
+                e('button', { type: 'button', onClick: function () { removeCustomSymbolPack(pk.id); }, 'aria-label': 'Remove offline pack ' + pk.name, style: { background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', fontSize: '0.75rem', padding: '0 2px', flexShrink: 0 } }, '✕')
               );
             })
           ),
@@ -14579,33 +14580,33 @@
               e('button', {
                 onClick: function () { setShowAnalytics(function (v) { return !v; }); },
                 'aria-label': t('symbol_studio.toggle_aac_usage_analytics','Toggle AAC usage analytics'),
-                style: { background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', width: '100%', textAlign: 'left', fontSize: '11px', fontWeight: 700, color: ink('#374151'), marginBottom: showAnalytics ? '8px' : 0 }
-              }, '📊 AAC Usage Analytics ', e('span', { style: { color: ink('#6b7280'), fontWeight: 400, marginLeft: 'auto', fontSize: '10px' } }, showAnalytics ? '▲ hide' : '▼ show')),
-              showAnalytics && allSessions.length === 0 && e('p', { style: { fontSize: '10px', color: ink('#6b7280'), margin: 0 } }, 'No sessions recorded yet. Use a board in Use mode to start tracking.'),
+                style: { background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px', width: '100%', textAlign: 'left', fontSize: '0.75rem', fontWeight: 700, color: ink('#374151'), marginBottom: showAnalytics ? '8px' : 0 }
+              }, '📊 AAC Usage Analytics ', e('span', { style: { color: ink('#6b7280'), fontWeight: 400, marginInlineStart: 'auto', fontSize: '0.75rem' } }, showAnalytics ? '▲ hide' : '▼ show')),
+              showAnalytics && allSessions.length === 0 && e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: 0 } }, 'No sessions recorded yet. Use a board in Use mode to start tracking.'),
               showAnalytics && allSessions.length > 0 && e('div', null,
                 // Summary row
                 e('div', { style: { display: 'flex', gap: '6px', marginBottom: '8px' } },
                   e('div', { style: { flex: 1, background: '#f0fdf4', borderRadius: '7px', padding: '6px', textAlign: 'center' } },
                     e('div', { style: { fontSize: '16px', fontWeight: 800, color: '#047857' } }, totalUtterances),
-                    e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'symbol taps')
+                    e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'symbol taps')
                   ),
                   e('div', { style: { flex: 1, background: '#eff6ff', borderRadius: '7px', padding: '6px', textAlign: 'center' } },
                     e('div', { style: { fontSize: '16px', fontWeight: 800, color: '#2563eb' } }, allSessions.length),
-                    e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'sessions')
+                    e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'sessions')
                   ),
                   e('div', { style: { flex: 1, background: '#faf5ff', borderRadius: '7px', padding: '6px', textAlign: 'center' } },
                     e('div', { style: { fontSize: '16px', fontWeight: 800, color: PURPLE } }, thisWeekEntries),
-                    e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'this week' + (lastWeekEntries > 0 ? (thisWeekEntries >= lastWeekEntries ? ' ▲' : ' ▼') : '')))
+                    e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'this week' + (lastWeekEntries > 0 ? (thisWeekEntries >= lastWeekEntries ? ' ▲' : ' ▼') : '')))
 
                 ),
                 // Top words
                 topWords.length > 0 && e('div', { style: { marginBottom: '8px' } },
-                  e('div', { style: { fontSize: '10px', fontWeight: 600, color: ink('#374151'), marginBottom: '5px' } }, 'Top words:'),
+                  e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: ink('#374151'), marginBottom: '5px' } }, 'Top words:'),
                   e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px' } },
                     topWords.map(function (w) {
                       var pct = Math.round((wordCount[w] / totalUtterances) * 100);
-                      return e('div', { key: w, style: { background: LIGHT_PURPLE, borderRadius: '5px', padding: '2px 7px', fontSize: '10px', color: PURPLE, fontWeight: 600 } },
-                        w, e('span', { style: { fontWeight: 400, color: '#4b5563', marginLeft: '3px' } }, wordCount[w])
+                      return e('div', { key: w, style: { background: LIGHT_PURPLE, borderRadius: '5px', padding: '2px 7px', fontSize: '0.75rem', color: PURPLE, fontWeight: 600 } },
+                        w, e('span', { style: { fontWeight: 400, color: '#4b5563', marginInlineStart: '3px' } }, wordCount[w])
                       );
                     })
                   )
@@ -14625,18 +14626,18 @@
                   }
                   var maxD = Math.max.apply(null, days.concat([1]));
                   return e('div', { style: { marginBottom: '8px' } },
-                    e('div', { style: { fontSize: '10px', fontWeight: 600, color: ink('#374151'), marginBottom: '5px' } }, '7-Day Activity:'),
+                    e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: ink('#374151'), marginBottom: '5px' } }, '7-Day Activity:'),
                     e('div', { style: { display: 'flex', alignItems: 'flex-end', gap: '3px', height: '48px' } },
                       days.map(function (c, i) {
                         var h = Math.max(3, Math.round((c / maxD) * 44));
                         return e('div', { key: i, style: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1px' } },
-                          c > 0 && e('span', { style: { fontSize: '8px', color: ink('#6b7280') } }, c),
+                          c > 0 && e('span', { style: { fontSize: '0.75rem', color: ink('#6b7280') } }, c),
                           e('div', { style: { width: '100%', height: h + 'px', background: c > 0 ? PURPLE : '#e5e7eb', borderRadius: '2px', transition: 'height 0.3s' } })
                         );
                       })
                     ),
                     e('div', { style: { display: 'flex', gap: '3px', marginTop: '2px' } },
-                      dayLabels.map(function (l, i) { return e('div', { key: i, style: { flex: 1, textAlign: 'center', fontSize: '8px', color: ink('#6b7280') } }, l); })
+                      dayLabels.map(function (l, i) { return e('div', { key: i, style: { flex: 1, textAlign: 'center', fontSize: '0.75rem', color: ink('#6b7280') } }, l); })
                     )
                   );
                 })(),
@@ -14647,18 +14648,18 @@
                   return e('div', { style: { display: 'flex', gap: '6px', marginBottom: '8px' } },
                     e('div', { style: { flex: 1, background: '#fef3c7', borderRadius: '7px', padding: '6px', textAlign: 'center' } },
                       e('div', { style: { fontSize: '16px', fontWeight: 800, color: '#92400e' } }, uniqueWords),
-                      e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'unique words')
+                      e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'unique words')
                     ),
                     e('div', { style: { flex: 1, background: '#f0fdf4', borderRadius: '7px', padding: '6px', textAlign: 'center' } },
                       e('div', { style: { fontSize: '16px', fontWeight: 800, color: '#047857' } }, diversityPct + '%'),
-                      e('div', { style: { fontSize: '9px', color: '#4b5563' } }, 'unique / taps')
+                      e('div', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'unique / taps')
                     )
                   );
                 })(),
                 // Recent sessions
-                e('div', { style: { fontSize: '10px', fontWeight: 600, color: ink('#374151'), marginBottom: '4px' } }, 'Recent sessions:'),
+                e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: ink('#374151'), marginBottom: '4px' } }, 'Recent sessions:'),
                 allSessions.slice(-5).reverse().map(function (s, i) {
-                  return e('div', { key: i, style: { display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: ink('#6b7280'), padding: '2px 0', borderBottom: '1px solid #f3f4f6' } },
+                  return e('div', { key: i, style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: ink('#6b7280'), padding: '2px 0', borderBottom: '1px solid #f3f4f6' } },
                     e('span', null, s.boardTitle || 'Board'),
                     e('span', null, symbolSessionMetrics([s]).symbolTaps + ' taps · ' + new Date(s.date).toLocaleDateString([], { month: 'short', day: 'numeric' }))
                   );
@@ -14671,28 +14672,28 @@
                     store(scopedKey(STORAGE_USAGE),updated);
                     setUsageLog(updated);
                   },
-                  'aria-label': t('symbol_studio.clear_aac_usage_analytics_data','Clear AAC usage analytics data'), style: Object.assign({}, S.btn('#fee2e2', '#b91c1c', false), { fontSize: '10px', padding: '3px 8px', marginTop: '6px' })
+                  'aria-label': t('symbol_studio.clear_aac_usage_analytics_data','Clear AAC usage analytics data'), style: Object.assign({}, S.btn('#fee2e2', '#b91c1c', false), { fontSize: '0.75rem', padding: '3px 8px', marginTop: '6px' })
                 }, '🗑️ Clear Analytics')
               )
             );
           })(),
           cloudSync && !isCanvasEnv && e('div', { style: { marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #f3f4f6' } },
             e('div', { style: { display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '5px' } },
-              e('span', { style: { fontSize: '10px', color: syncStatus === 'synced' ? ink('#15803d') : syncStatus === 'error' ? ink('#b91c1c') : ink('#6b7280') } },
+              e('span', { style: { fontSize: '0.75rem', color: syncStatus === 'synced' ? ink('#15803d') : syncStatus === 'error' ? ink('#b91c1c') : ink('#6b7280') } },
                 syncStatus === 'syncing' ? '⏳ Syncing...' : syncStatus === 'synced' ? '✓ Cloud synced' : syncStatus === 'error' ? '✗ Sync error' : '☁️ Cloud backup'
               ),
-              lastSynced && e('span', { style: { fontSize: '9px', color: ink('#6b7280'), marginLeft: 'auto' } }, new Date(lastSynced).toLocaleDateString())
+              lastSynced && e('span', { style: { fontSize: '0.75rem', color: ink('#6b7280'), marginInlineStart: 'auto' } }, new Date(lastSynced).toLocaleDateString())
             ),
             e('div', { style: { display: 'flex', gap: '4px' } },
-              e('button', { onClick: syncToCloud, disabled: syncStatus === 'syncing', 'aria-label': t('symbol_studio.save_data_to_cloud','Save data to cloud'), style: Object.assign({}, S.btn(PURPLE, '#fff', syncStatus === 'syncing'), { flex: 1, fontSize: '11px' }) }, '☁️ Sync Now'),
-              e('button', { onClick: loadFromCloud, disabled: syncStatus === 'syncing', 'aria-label': t('symbol_studio.load_data_from_cloud','Load data from cloud'), style: Object.assign({}, S.btn('#f3f4f6', '#374151', syncStatus === 'syncing'), { flex: 1, fontSize: '11px' }) }, '📥 Load')
+              e('button', { onClick: syncToCloud, disabled: syncStatus === 'syncing', 'aria-label': t('symbol_studio.save_data_to_cloud','Save data to cloud'), style: Object.assign({}, S.btn(PURPLE, '#fff', syncStatus === 'syncing'), { flex: 1, fontSize: '0.75rem' }) }, '☁️ Sync Now'),
+              e('button', { onClick: loadFromCloud, disabled: syncStatus === 'syncing', 'aria-label': t('symbol_studio.load_data_from_cloud','Load data from cloud'), style: Object.assign({}, S.btn('#f3f4f6', '#374151', syncStatus === 'syncing'), { flex: 1, fontSize: '0.75rem' }) }, '📥 Load')
             )
           )
         ),
         // ── IEP Communication Goals ──
         e('div', { style: S.card },
           sectionLabel('IEP Communication Goals'),
-          e('p', { style: { fontSize: '10px', color: ink('#6b7280'), margin: '0 0 8px' } }, 'Track AAC & communication goals. Progress syncs with Teacher Dashboard RTI data.'),
+          e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: '0 0 8px' } }, 'Track AAC & communication goals. Progress syncs with Teacher Dashboard RTI data.'),
           // Active goals list
           activeGoals.length > 0 && e('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '10px' } },
             activeGoals.map(function (g) {
@@ -14714,43 +14715,43 @@
                 : null;
               return e('div', { key: g.id, style: { background: '#f9fafb', borderRadius: '8px', padding: '8px 10px', border: '1px solid #e5e7eb' } },
                 e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '5px', flexWrap: 'wrap' } },
-                  e('span', { style: { fontSize: '9px', background: typeColor, color: '#fff', borderRadius: '4px', padding: '1px 6px', fontWeight: 700, textTransform: 'uppercase' } }, g.type),
-                  priorityBadge && e('span', { style: { fontSize: '9px', background: priorityBadge.bg, color: priorityBadge.color, border: '1px solid ' + priorityBadge.border, borderRadius: '4px', padding: '1px 6px', fontWeight: 700 } }, priorityBadge.label),
+                  e('span', { style: { fontSize: '0.75rem', background: typeColor, color: '#fff', borderRadius: '4px', padding: '1px 6px', fontWeight: 700, textTransform: 'uppercase' } }, g.type),
+                  priorityBadge && e('span', { style: { fontSize: '0.75rem', background: priorityBadge.bg, color: priorityBadge.color, border: '1px solid ' + priorityBadge.border, borderRadius: '4px', padding: '1px 6px', fontWeight: 700 } }, priorityBadge.label),
                   daysTo !== null && e('span', {
-                    style: { fontSize: '9px', background: daysTo < 0 ? '#fef2f2' : daysTo <= 14 ? '#fef3c7' : '#eff6ff', color: daysTo < 0 ? '#991b1b' : daysTo <= 14 ? '#92400e' : '#1e40af', border: '1px solid', borderColor: daysTo < 0 ? '#fecaca' : daysTo <= 14 ? '#fde68a' : '#bfdbfe', borderRadius: '4px', padding: '1px 6px', fontWeight: 700 },
+                    style: { fontSize: '0.75rem', background: daysTo < 0 ? '#fef2f2' : daysTo <= 14 ? '#fef3c7' : '#eff6ff', color: daysTo < 0 ? '#991b1b' : daysTo <= 14 ? '#92400e' : '#1e40af', border: '1px solid', borderColor: daysTo < 0 ? '#fecaca' : daysTo <= 14 ? '#fde68a' : '#bfdbfe', borderRadius: '4px', padding: '1px 6px', fontWeight: 700 },
                     title: 'Target: ' + g.targetDate
                   }, daysTo < 0 ? 'OVERDUE · ' + Math.abs(daysTo) + 'd' : daysTo === 0 ? 'DUE TODAY' : daysTo + 'd left'),
-                  e('span', { style: { fontSize: '11px', fontWeight: 700, color: '#374151', flex: 1, minWidth: '120px' } }, g.text),
-                  e('button', { onClick: function () { removeIepGoal(g.id); }, 'aria-label': 'Remove IEP goal: ' + g.text, style: { background: 'none', border: 'none', cursor: 'pointer', fontSize: '10px', color: '#dc2626', padding: '0 3px' } }, '✕')
+                  e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#374151', flex: 1, minWidth: '120px' } }, g.text),
+                  e('button', { onClick: function () { removeIepGoal(g.id); }, 'aria-label': 'Remove IEP goal: ' + g.text, style: { background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.75rem', color: '#dc2626', padding: '0 3px' } }, '✕')
                 ),
                 // Meta row: cue level, data method, and IEP section — collapses if none are set.
-                (g.cueLevel || g.dataMethod || g.linkedIepSection) && e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '5px', fontSize: '9px', color: '#4b5563' } },
+                (g.cueLevel || g.dataMethod || g.linkedIepSection) && e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '5px', fontSize: '0.75rem', color: '#4b5563' } },
                   g.cueLevel && g.cueLevel !== 'independent' && e('span', { style: { background: '#ede9fe', color: '#5b21b6', padding: '1px 6px', borderRadius: '999px', fontWeight: 600 }, title: t('symbol_studio.cue_level_currently_required','Cue level currently required') }, '🫳 ' + g.cueLevel + ' cue'),
                   g.cueLevel === 'independent' && e('span', { style: { background: '#dcfce7', color: '#166534', padding: '1px 6px', borderRadius: '999px', fontWeight: 600 }, title: 'Independent — no cue needed' }, '⭐ independent'),
                   g.dataMethod && e('span', { style: { background: '#f1f5f9', color: '#334155', padding: '1px 6px', borderRadius: '999px' }, title: t('symbol_studio.data_collection_method','Data collection method') }, '📊 ' + g.dataMethod),
                   g.linkedIepSection && e('span', { style: { background: '#fff7ed', color: '#9a3412', padding: '1px 6px', borderRadius: '999px', fontStyle: 'italic' }, title: t('symbol_studio.linked_iep_section','Linked IEP section') }, '📎 ' + g.linkedIepSection)
                 ),
-                g.baseline && e('div', { style: { fontSize: '9px', color: '#4b5563', marginBottom: '4px', fontStyle: 'italic' }, title: t('symbol_studio.starting_performance','Starting performance') }, 'Baseline: ' + g.baseline),
-                g.accommodations && e('div', { style: { fontSize: '9px', color: '#4b5563', marginBottom: '4px', fontStyle: 'italic' }, title: t('symbol_studio.required_supports','Required supports') }, 'Accommodations: ' + g.accommodations),
+                g.baseline && e('div', { style: { fontSize: '0.75rem', color: '#4b5563', marginBottom: '4px', fontStyle: 'italic' }, title: t('symbol_studio.starting_performance','Starting performance') }, 'Baseline: ' + g.baseline),
+                g.accommodations && e('div', { style: { fontSize: '0.75rem', color: '#4b5563', marginBottom: '4px', fontStyle: 'italic' }, title: t('symbol_studio.required_supports','Required supports') }, 'Accommodations: ' + g.accommodations),
                 // Progress bar
                 e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
                   e('div', { style: { flex: 1, height: '8px', background: '#e5e7eb', borderRadius: '4px', overflow: 'hidden' } },
                     e('div', { style: { height: '100%', width: Math.min(100, pct) + '%', background: pct >= 100 ? '#16a34a' : typeColor, borderRadius: '4px', transition: 'width 0.3s' } })
                   ),
-                  e('span', { style: { fontSize: '10px', fontWeight: 700, color: pct >= 100 ? '#15803d' : '#374151', minWidth: '36px', textAlign: 'right' } }, g.currentCount + '/' + g.targetCount)
+                  e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: pct >= 100 ? '#15803d' : '#374151', minWidth: '36px', textAlign: 'right' } }, g.currentCount + '/' + g.targetCount)
                 ),
                 // Recent accuracy
                 recentTrials.length > 0 && e('div', { style: { display: 'flex', gap: '4px', marginTop: '4px', alignItems: 'center' } },
-                  e('span', { style: { fontSize: '9px', color: '#4b5563' } }, 'Last 10:'),
+                  e('span', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'Last 10:'),
                   recentTrials.map(function (t, ti) {
                     return e('span', { key: ti, style: { width: '8px', height: '8px', borderRadius: '50%', background: t.success ? '#16a34a' : '#dc2626', display: 'inline-block' } });
                   }),
-                  e('span', { style: { fontSize: '9px', fontWeight: 700, color: recentAcc >= 80 ? '#15803d' : recentAcc >= 60 ? '#b45309' : '#b91c1c', marginLeft: '4px' } }, recentAcc + '% acc')
+                  e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: recentAcc >= 80 ? '#15803d' : recentAcc >= 60 ? '#b45309' : '#b91c1c', marginInlineStart: '4px' } }, recentAcc + '% acc')
                 ),
                 // Legacy auto-trial cleanup: pre-manual-only data inflated this goal. Offer a
                 // clinician-triggered, confirmed recompute (never silent — see recomputeIepGoal).
                 autoTrials > 0 && e('div', { style: { marginTop: '5px', padding: '5px 7px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '6px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
-                  e('span', { style: { fontSize: '9px', color: '#92400e', flex: 1, minWidth: '150px' } }, '⚠ Includes ' + autoTrials + ' auto-logged trial' + (autoTrials !== 1 ? 's' : '') + ' from before manual-only tracking — progress may be inflated.'),
+                  e('span', { style: { fontSize: '0.75rem', color: '#92400e', flex: 1, minWidth: '150px' } }, '⚠ Includes ' + autoTrials + ' auto-logged trial' + (autoTrials !== 1 ? 's' : '') + ' from before manual-only tracking — progress may be inflated.'),
                   e('button', {
                     onClick: async function () {
                       if (!(await askSymbolStudioConfirmation('Progress will be set to count only your manual ✓ Success entries (' + manualSuccesses + '), and ' + autoTrials + ' auto-logged tap/game/scan trial' + (autoTrials !== 1 ? 's' : '') + ' (recorded before manual-only tracking) will be removed from this goal’s record (and from the RTI dashboard history, if connected). This cannot be undone.', {
@@ -14760,31 +14761,31 @@
                       addToast && addToast('Recomputed “' + g.text + '” from clinician trials (' + manualSuccesses + ' success' + (manualSuccesses !== 1 ? 'es' : '') + ').', 'success');
                     },
                     'aria-label': 'Recompute ' + g.text + ' from clinician trials only',
-                    style: { fontSize: '9px', background: '#fde68a', color: '#92400e', border: '1px solid #fbbf24', borderRadius: '5px', padding: '2px 8px', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }
+                    style: { fontSize: '0.75rem', background: '#fde68a', color: '#92400e', border: '1px solid #fbbf24', borderRadius: '5px', padding: '2px 8px', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }
                   }, '↻ Recompute')
                 ),
                 // Manual trial buttons
                 e('div', { style: { display: 'flex', gap: '4px', marginTop: '6px' } },
                   e('button', {
                     onClick: function () { recordIepTrial(g.id, true, 'manual', true); },
-                    'aria-label': t('symbol_studio.record_successful_iep_trial','Record successful IEP trial'), style: { fontSize: '10px', background: '#dcfce7', color: '#166534', border: '1px solid #86efac', borderRadius: '5px', padding: '2px 8px', cursor: 'pointer', fontWeight: 600 }
+                    'aria-label': t('symbol_studio.record_successful_iep_trial','Record successful IEP trial'), style: { fontSize: '0.75rem', background: '#dcfce7', color: '#166534', border: '1px solid #86efac', borderRadius: '5px', padding: '2px 8px', cursor: 'pointer', fontWeight: 600 }
                   }, '✓ Success'),
                   e('button', {
                     onClick: function () { recordIepTrial(g.id, false, 'manual', true); },
-                    'aria-label': t('symbol_studio.record_unsuccessful_iep_trial','Record unsuccessful IEP trial'), style: { fontSize: '10px', background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5', borderRadius: '5px', padding: '2px 8px', cursor: 'pointer', fontWeight: 600 }
+                    'aria-label': t('symbol_studio.record_unsuccessful_iep_trial','Record unsuccessful IEP trial'), style: { fontSize: '0.75rem', background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5', borderRadius: '5px', padding: '2px 8px', cursor: 'pointer', fontWeight: 600 }
                   }, '✗ No response')
                 )
               );
             })
           ),
-          activeGoals.length === 0 && e('p', { style: { fontSize: '11px', color: ink('#6b7280'), fontStyle: 'italic', margin: '0 0 8px' } }, 'No goals set for this profile yet.'),
+          activeGoals.length === 0 && e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), fontStyle: 'italic', margin: '0 0 8px' } }, 'No goals set for this profile yet.'),
           // Add goal form — progressive disclosure: primary fields visible, IEP-meta under a toggle.
           e('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px' } },
             e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
               e('select', {
                 id: 'iep-goal-type',
                 'aria-label': t('symbol_studio.iep_goal_type','IEP goal type'),
-                style: { fontSize: '11px', border: '1px solid #d1d5db', borderRadius: '6px', padding: '4px 6px', background: '#fff' }
+                style: { fontSize: '0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', padding: '4px 6px', background: '#fff' }
               },
                 e('option', { value: 'expressive' }, 'Expressive'),
                 e('option', { value: 'receptive' }, 'Receptive'),
@@ -14797,24 +14798,24 @@
                 type: 'text',
                 placeholder: t('symbol_studio.e_g_request_items_using_2_word_phrases','e.g. Request items using 2-word phrases'),
                 'aria-label': t('symbol_studio.iep_goal_description','IEP goal description'),
-                style: Object.assign({}, S.input, { flex: 1, margin: 0, fontSize: '11px', minWidth: '200px' })
+                style: Object.assign({}, S.input, { flex: 1, margin: 0, fontSize: '0.75rem', minWidth: '200px' })
               }),
               e('input', {
                 id: 'iep-goal-target',
                 type: 'number', min: 1, max: 200,
                 placeholder: '# target',
                 'aria-label': t('symbol_studio.iep_goal_target_count','IEP goal target count'),
-                style: { width: '60px', fontSize: '11px', border: '1px solid #d1d5db', borderRadius: '6px', padding: '4px 6px', textAlign: 'center' }
+                style: { width: '60px', fontSize: '0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', padding: '4px 6px', textAlign: 'center' }
               })
             ),
             // Collapsible IEP-team metadata — priority, baseline, target date, cue level, etc.
             // Hidden by default so quick adds stay fast; SLPs get the full field set when they need it.
-            e('details', { style: { fontSize: '10px' } },
+            e('details', { style: { fontSize: '0.75rem' } },
               e('summary', { style: { cursor: 'pointer', color: ink('#6b7280'), fontWeight: 700, padding: '2px 0' } }, '+ IEP team details (priority, baseline, target date, cue level)'),
               e('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '6px', marginTop: '6px' } },
                 e('label', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
                   e('span', { style: { color: ink('#374151'), fontWeight: 700 } }, 'Priority'),
-                  e('select', { id: 'iep-goal-priority', style: { fontSize: '11px', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } },
+                  e('select', { id: 'iep-goal-priority', style: { fontSize: '0.75rem', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } },
                     e('option', { value: 'standard' }, 'Standard'),
                     e('option', { value: 'high' }, 'High'),
                     e('option', { value: 'maintenance' }, 'Maintenance')
@@ -14822,7 +14823,7 @@
                 ),
                 e('label', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
                   e('span', { style: { color: ink('#374151'), fontWeight: 700 } }, 'Cue level'),
-                  e('select', { id: 'iep-goal-cue', style: { fontSize: '11px', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' }, title: t('symbol_studio.support_required_for_the_student_to_succeed','Support required for the student to succeed on this goal') },
+                  e('select', { id: 'iep-goal-cue', style: { fontSize: '0.75rem', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' }, title: t('symbol_studio.support_required_for_the_student_to_succeed','Support required for the student to succeed on this goal') },
                     e('option', { value: 'independent' }, 'Independent'),
                     e('option', { value: 'visual' }, 'Visual cue'),
                     e('option', { value: 'verbal' }, 'Verbal cue'),
@@ -14832,7 +14833,7 @@
                 ),
                 e('label', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
                   e('span', { style: { color: ink('#374151'), fontWeight: 700 } }, 'Data method'),
-                  e('select', { id: 'iep-goal-datamethod', style: { fontSize: '11px', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } },
+                  e('select', { id: 'iep-goal-datamethod', style: { fontSize: '0.75rem', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } },
                     e('option', { value: 'frequency' }, 'Frequency count'),
                     e('option', { value: 'percentage' }, 'Percentage accuracy'),
                     e('option', { value: 'duration' }, 'Duration'),
@@ -14841,19 +14842,19 @@
                 ),
                 e('label', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
                   e('span', { style: { color: ink('#374151'), fontWeight: 700 } }, 'Target date'),
-                  e('input', { id: 'iep-goal-targetdate', type: 'date', style: { fontSize: '11px', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } })
+                  e('input', { id: 'iep-goal-targetdate', type: 'date', style: { fontSize: '0.75rem', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } })
                 ),
                 e('label', { style: { display: 'flex', flexDirection: 'column', gap: '2px', gridColumn: '1 / -1' } },
                   e('span', { style: { color: ink('#374151'), fontWeight: 700 } }, 'Baseline'),
-                  e('input', { id: 'iep-goal-baseline', type: 'text', placeholder: t('symbol_studio.e_g_2_10_accuracy_on_probe_trials_sept_2026','e.g. 2/10 accuracy on probe trials (Sept 2026)'), style: { fontSize: '11px', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } })
+                  e('input', { id: 'iep-goal-baseline', type: 'text', placeholder: t('symbol_studio.e_g_2_10_accuracy_on_probe_trials_sept_2026','e.g. 2/10 accuracy on probe trials (Sept 2026)'), style: { fontSize: '0.75rem', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } })
                 ),
                 e('label', { style: { display: 'flex', flexDirection: 'column', gap: '2px', gridColumn: '1 / -1' } },
                   e('span', { style: { color: ink('#374151'), fontWeight: 700 } }, 'Accommodations'),
-                  e('input', { id: 'iep-goal-accom', type: 'text', placeholder: t('symbol_studio.e_g_aac_device_available_visual_supports_ext','e.g. AAC device available, visual supports, extended time'), style: { fontSize: '11px', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } })
+                  e('input', { id: 'iep-goal-accom', type: 'text', placeholder: t('symbol_studio.e_g_aac_device_available_visual_supports_ext','e.g. AAC device available, visual supports, extended time'), style: { fontSize: '0.75rem', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } })
                 ),
                 e('label', { style: { display: 'flex', flexDirection: 'column', gap: '2px', gridColumn: '1 / -1' } },
                   e('span', { style: { color: ink('#374151'), fontWeight: 700 } }, 'Linked IEP section (optional)'),
-                  e('input', { id: 'iep-goal-iepsection', type: 'text', placeholder: 'e.g. Communication — Expressive Language', style: { fontSize: '11px', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } })
+                  e('input', { id: 'iep-goal-iepsection', type: 'text', placeholder: 'e.g. Communication — Expressive Language', style: { fontSize: '0.75rem', padding: '4px 6px', border: '1px solid #d1d5db', borderRadius: '6px' } })
                 )
               )
             ),
@@ -14927,7 +14928,7 @@
           e('div', { style: { padding: '14px 16px 8px', display: 'flex', alignItems: 'center', gap: '10px' } },
             e('div', { style: { flex: 1 } },
               e('div', { style: { fontWeight: 800, fontSize: '16px', color: '#075985' } }, '\uD83D\uDCF7 Find a photo'),
-              e('div', { style: { fontSize: '11px', color: '#475569', marginTop: '2px' } }, 'Freely licensed photos from Wikimedia Commons. Photos are not a validated AAC symbol set: review each one before use.')
+              e('div', { style: { fontSize: '0.75rem', color: '#475569', marginTop: '2px' } }, 'Freely licensed photos from Wikimedia Commons. Photos are not a validated AAC symbol set: review each one before use.')
             ),
             e('button', { onClick: function () { setPhotoOpen(false); }, 'aria-label': 'Close', style: { border: 'none', background: '#f3f4f6', borderRadius: '8px', width: '30px', height: '30px', cursor: 'pointer', fontSize: '15px', color: '#374151' } }, '\u2715')
           ),
@@ -14969,7 +14970,7 @@
           e('div', { style: { padding: '14px 16px 8px', display: 'flex', alignItems: 'center', gap: '10px' } },
             e('div', { style: { flex: 1 } },
               e('div', { style: { fontWeight: 800, fontSize: '16px', color: '#0e7490' } }, '🔎 Find a validated symbol'),
-              e('div', { style: { fontSize: '11px', color: '#6b7280', marginTop: '2px' } }, 'Mulberry — hand-designed AAC symbols, free to use with credit (CC BY-SA)')
+              e('div', { style: { fontSize: '0.75rem', color: '#6b7280', marginTop: '2px' } }, 'Mulberry — hand-designed AAC symbols, free to use with credit (CC BY-SA)')
             ),
             e('button', { onClick: function () { setMulberryOpen(false); }, 'aria-label': 'Close', style: { border: 'none', background: '#f3f4f6', borderRadius: '8px', width: '30px', height: '30px', cursor: 'pointer', fontSize: '15px', color: '#374151' } }, '✕')
           ),
@@ -14998,8 +14999,8 @@
                           style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', padding: '8px 6px', border: '1px solid #e5e7eb', borderRadius: '10px', background: adding ? '#ecfeff' : '#fff', cursor: mulberryAdding ? 'default' : 'pointer' }
                         },
                           e('img', { src: r.svgUrl, alt: r.label, loading: 'lazy', style: { width: '64px', height: '64px', objectFit: 'contain' } }),
-                          e('span', { style: { fontSize: '10px', color: '#374151', textAlign: 'center', lineHeight: 1.2, maxWidth: '90px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, r.label),
-                          adding ? e('span', { style: { fontSize: '9px', color: '#0e7490' } }, 'adding…') : null
+                          e('span', { style: { fontSize: '0.75rem', color: '#374151', textAlign: 'center', lineHeight: 1.2, maxWidth: '90px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, r.label),
+                          adding ? e('span', { style: { fontSize: '0.75rem', color: '#0e7490' } }, 'adding…') : null
                         );
                       })
                     )
@@ -15008,7 +15009,7 @@
                       : e('div', { style: { textAlign: 'center', color: '#9ca3af', padding: '40px 16px', fontSize: '13px' } }, 'Type a word and press Search to find hand-designed symbols.')))
           ),
           // Footer / attribution
-          e('div', { style: { padding: '8px 16px 14px', borderTop: '1px solid #f1f5f9', fontSize: '10px', color: '#475569', lineHeight: 1.4 } },
+          e('div', { style: { padding: '8px 16px 14px', borderTop: '1px solid #f1f5f9', fontSize: '0.75rem', color: '#475569', lineHeight: 1.4 } },
             'Symbols: Mulberry Symbols by Steve Lee & OpenMoji (bundled offline in AlloFlow, plus Global Symbols when online), licensed ',
             e('a', { href: 'https://creativecommons.org/licenses/by-sa/4.0/', target: '_blank', rel: 'noopener noreferrer', style: { color: '#0e7490' } }, 'CC BY-SA 4.0'),
             '. Added symbols carry this credit.'
@@ -15040,7 +15041,7 @@
           // Mode toggle
           e('div', { style: { display: 'flex', gap: '3px', background: '#f3f4f6', borderRadius: '8px', padding: '3px' } },
             ['single', 'batch'].map(function (m) {
-              return e('button', { key: m, onClick: function () { setSymMode(m); }, 'aria-label': m + ' generation mode', style: { flex: 1, padding: '5px', borderRadius: '6px', border: 'none', background: symMode === m ? '#fff' : 'transparent', fontWeight: symMode === m ? 700 : 400, fontSize: '11px', cursor: 'pointer', color: symMode === m ? PURPLE : '#4b5563', boxShadow: symMode === m ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' } }, m === 'single' ? '✏️ Single' : '📋 Batch');
+              return e('button', { key: m, onClick: function () { setSymMode(m); }, 'aria-label': m + ' generation mode', style: { flex: 1, padding: '5px', borderRadius: '6px', border: 'none', background: symMode === m ? '#fff' : 'transparent', fontWeight: symMode === m ? 700 : 400, fontSize: '0.75rem', cursor: 'pointer', color: symMode === m ? PURPLE : '#4b5563', boxShadow: symMode === m ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' } }, m === 'single' ? '✏️ Single' : '📋 Batch');
             })
           ),
           // Context-aware suggestions
@@ -15055,10 +15056,10 @@
             var filtered = timeSuggestions.filter(function (s) { return existing.indexOf(s) === -1; });
             if (filtered.length === 0) return null;
             return e('div', { style: { marginBottom: '4px' } },
-              e('div', { style: { fontSize: '9px', color: ink('#6b7280'), fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '💡 Suggested (' + (hour < 9 ? 'Morning' : hour < 12 ? 'School' : hour < 14 ? 'Lunch' : hour < 16 ? 'Afternoon' : 'Evening') + ')'),
+              e('div', { style: { fontSize: '0.75rem', color: ink('#6b7280'), fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '3px' } }, '💡 Suggested (' + (hour < 9 ? 'Morning' : hour < 12 ? 'School' : hour < 14 ? 'Lunch' : hour < 16 ? 'Afternoon' : 'Evening') + ')'),
               e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '3px' } },
                 filtered.map(function (s) {
-                  return e('button', { key: s, onClick: function () { setSymLabel(s); }, 'aria-label': 'Quick set label: ' + s, style: { padding: '2px 7px', background: '#fef3c7', border: '1px solid #fbbf24', borderRadius: '10px', fontSize: '9px', cursor: 'pointer', color: '#92400e', fontWeight: 500 } }, s);
+                  return e('button', { key: s, onClick: function () { setSymLabel(s); }, 'aria-label': 'Quick set label: ' + s, style: { padding: '2px 7px', background: '#fef3c7', border: '1px solid #fbbf24', borderRadius: '10px', fontSize: '0.75rem', cursor: 'pointer', color: '#92400e', fontWeight: 500 } }, s);
                 })
               )
             );
@@ -15082,12 +15083,12 @@
             : e('div', null,
                 e('label', { style: S.lbl }, 'One label per line'),
                 e('textarea', { value: symBatch, onChange: function (ev) { setSymBatch(ev.target.value); }, placeholder: 'brush teeth\nget dressed\neat breakfast', 'aria-label': t('symbol_studio.batch_symbol_labels_one_per_line','Batch symbol labels, one per line'), style: Object.assign({}, S.textarea, { height: '70px' }) }),
-                e('p', { style: { fontSize: '10px', color: ink('#6b7280'), margin: '2px 0 0' } }, symBatch.split('\n').filter(function (l) { return l.trim(); }).length + ' queued'),
+                e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: '2px 0 0' } }, symBatch.split('\n').filter(function (l) { return l.trim(); }).length + ' queued'),
                 e('div', { style: { marginTop: '6px' } },
-                  e('div', { style: { fontSize: '10px', fontWeight: 600, color: ink('#6b7280'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' } }, 'Quick Sets'),
+                  e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: ink('#6b7280'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' } }, 'Quick Sets'),
                   e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px' } },
                     QUICK_SETS.map(function (qs) {
-                      return e('button', { key: qs.label, onClick: function () { setSymBatch(qs.items.join('\n')); }, 'aria-label': 'Quick batch: ' + qs.label, style: { padding: '3px 7px', background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: '12px', fontSize: '10px', cursor: 'pointer', color: '#374151', display: 'flex', alignItems: 'center', gap: '3px' } },
+                      return e('button', { key: qs.label, onClick: function () { setSymBatch(qs.items.join('\n')); }, 'aria-label': 'Quick batch: ' + qs.label, style: { padding: '3px 7px', background: '#f3f4f6', border: '1px solid #e5e7eb', borderRadius: '12px', fontSize: '0.75rem', cursor: 'pointer', color: '#374151', display: 'flex', alignItems: 'center', gap: '3px' } },
                         e('span', null, qs.icon), qs.label
                       );
                     })
@@ -15103,7 +15104,7 @@
           e('button', { onClick: function () { openMulberryPicker({ query: symLabel || '', autoSearch: !!symLabel.trim() }); }, 'aria-label': t('symbol_studio.find_a_validated_mulberry_symbol_2','Find a validated Mulberry symbol'), title: __alloT('symbol_studio.search_mulberry_symbols_title', 'Search offline & Mulberry hand-designed, validated AAC symbols (CC BY-SA)'), style: S.btn('#ecfeff', '#0e7490', false) }, '🔎 Find validated symbol'),
           e('button', { type: 'button', onClick: function () { symUploadRef.current && symUploadRef.current.click(); }, 'aria-label': t('symbol_studio.upload_symbol_image', 'Upload custom image to Symbol Bank'), style: S.btn('#f3f4f6', '#374151', false) }, '⬆️ Upload image'),
           e('input', { type: 'file', accept: 'image/*', ref: symUploadRef, style: { display: 'none' }, onChange: handleSymbolBankUpload }),
-          e('p', { style: { fontSize: '10px', color: ink('#6b7280'), margin: '6px 0 0', lineHeight: 1.4 } }, 'AI-generated symbols are not a validated set (e.g. PCS / SymbolStix) — review each before classroom or clinical use, or use ', e('b', { style: { color: ink('#0e7490') } }, 'Find validated symbol'), ' for hand-designed Mulberry symbols (works offline).'),
+          e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280'), margin: '6px 0 0', lineHeight: 1.4 } }, 'AI-generated symbols are not a validated set (e.g. PCS / SymbolStix) — review each before classroom or clinical use, or use ', e('b', { style: { color: ink('#0e7490') } }, 'Find validated symbol'), ' for hand-designed Mulberry symbols (works offline).'),
           gallery.length > 0 && e('button', { onClick: downloadAll, 'aria-label': 'Download all ' + gallery.length + ' symbols', style: S.btn('#f3f4f6', '#374151', false) }, '⬇️ Download All (' + gallery.length + ')'),
           gallery.length > 0 && e('button', { onClick: clearGallery, 'aria-label': t('symbol_studio.clear_all_symbols_from_symbol_bank','Clear all symbols from Symbol Bank'), style: S.btn('#fee2e2', '#b91c1c', false) }, '🗑️ Clear All')
         ),
@@ -15117,9 +15118,9 @@
             e('div', { style: { flex: 1 } },
               e('h3', { style: { fontWeight: 700, fontSize: '16px', color: '#111827', margin: '0 0 6px' } }, selectedItem.label),
               e('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap', marginBottom: '8px', alignItems: 'center' } },
-                e('span', { style: { padding: '2px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: 700, background: selectedItem.reviewStatus === 'approved' ? '#dcfce7' : selectedItem.reviewStatus === 'needs_changes' ? '#fee2e2' : '#f3f4f6', color: selectedItem.reviewStatus === 'approved' ? '#166534' : selectedItem.reviewStatus === 'needs_changes' ? '#b91c1c' : '#4b5563' } }, selectedItem.reviewStatus === 'approved' ? 'Approved' : selectedItem.reviewStatus === 'needs_changes' ? 'Needs changes' : 'Unreviewed'),
-                selectedItem.validated && e('span', { style: { padding: '2px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: 700, background: '#ecfeff', color: '#0e7490' } }, 'Validated source'),
-                selectedItem.isPreferred && e('span', { style: { padding: '2px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: 700, background: '#ede9fe', color: PURPLE } }, 'Preferred variant')
+                e('span', { style: { padding: '2px 8px', borderRadius: '10px', fontSize: '0.75rem', fontWeight: 700, background: selectedItem.reviewStatus === 'approved' ? '#dcfce7' : selectedItem.reviewStatus === 'needs_changes' ? '#fee2e2' : '#f3f4f6', color: selectedItem.reviewStatus === 'approved' ? '#166534' : selectedItem.reviewStatus === 'needs_changes' ? '#b91c1c' : '#4b5563' } }, selectedItem.reviewStatus === 'approved' ? 'Approved' : selectedItem.reviewStatus === 'needs_changes' ? 'Needs changes' : 'Unreviewed'),
+                selectedItem.validated && e('span', { style: { padding: '2px 8px', borderRadius: '10px', fontSize: '0.75rem', fontWeight: 700, background: '#ecfeff', color: '#0e7490' } }, 'Validated source'),
+                selectedItem.isPreferred && e('span', { style: { padding: '2px 8px', borderRadius: '10px', fontSize: '0.75rem', fontWeight: 700, background: '#ede9fe', color: PURPLE } }, 'Preferred variant')
               ),
               e('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap', marginBottom: '10px' } },
                 e('button', { onClick: function () { toggleSymbolLock(selectedItem.id); }, 'aria-pressed': !!selectedItem.locked, 'aria-label': (selectedItem.locked ? 'Unlock ' : 'Lock ') + selectedItem.label + (selectedItem.locked ? ' to allow regeneration' : ' to protect it from regeneration and restyling'), title: selectedItem.locked ? 'Locked - protected from regen, refine and restyle. Click to unlock.' : 'Lock to protect this symbol from regen, refine and restyle', style: S.btn(selectedItem.locked ? '#fef9c3' : '#f3f4f6', selectedItem.locked ? '#a16207' : '#374151', false) }, selectedItem.locked ? '🔒 Locked' : '🔓 Lock'),
@@ -15167,7 +15168,7 @@
                 e('input', { type: 'text', value: selectedItem.reviewNote || '', onChange: function (ev) { setSymbolReviewNote(selectedItem.id, ev.target.value); }, placeholder: t('symbol_studio.context_or_change_needed','Context or change needed'), 'aria-label': 'Review note for ' + selectedItem.label, style: Object.assign({}, S.input, { marginTop: '3px' }) })
               ),
               selectedVariants.length > 1 && e('div', { style: { marginTop: '8px', display: 'flex', gap: '5px', alignItems: 'center', flexWrap: 'wrap' } },
-                e('span', { style: { fontSize: '10px', fontWeight: 700, color: '#6b7280' } }, 'Variants:'),
+                e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#6b7280' } }, 'Variants:'),
                 selectedVariants.map(function (variant, index) {
                   return e('button', { key: variant.id, onClick: function () { setSelectedId(variant.id); }, 'aria-pressed': variant.id === selectedItem.id, 'aria-label': 'Select variant ' + (index + 1) + ' of ' + selectedItem.label, style: S.btn(variant.id === selectedItem.id ? LIGHT_PURPLE : '#f3f4f6', variant.id === selectedItem.id ? PURPLE : '#6b7280', false) }, variant.variantLabel || ('Variant ' + (index + 1)));
                 })
@@ -15203,8 +15204,8 @@
             e('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '8px' } },
               e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
                 e('span', { role: 'status', 'aria-live': 'polite', style: { fontWeight: 600, fontSize: '12px', color: ink('#374151') } }, 'Symbol Bank (' + filtered.length + (filtered.length !== gallery.length ? '/' + gallery.length : '') + ')'),
-                e('input', { type: 'text', value: symFilter, onChange: function (ev) { setSymFilter(ev.target.value); }, placeholder: '🔍 Search symbols…', 'aria-label': t('symbol_studio.search_symbols_in_the_symbol_bank','Search symbols in the Symbol Bank'), style: { border: '1px solid #e5e7eb', borderRadius: '6px', padding: '3px 10px', fontSize: '11px', flex: 1 } }),
-                e('button', { onClick: function () { setSymShowFavs(!symShowFavs); }, 'aria-pressed': symShowFavs, 'aria-label': symShowFavs ? 'Show all symbols' : 'Show favorite symbols only', style: { padding: '3px 8px', border: '1px solid ' + (symShowFavs ? PURPLE : '#e5e7eb'), borderRadius: '12px', background: symShowFavs ? LIGHT_PURPLE : '#fff', color: symShowFavs ? PURPLE : '#6b7280', fontSize: '11px', cursor: 'pointer', fontWeight: symShowFavs ? 700 : 400, flexShrink: 0 } }, '⭐'),
+                e('input', { type: 'text', value: symFilter, onChange: function (ev) { setSymFilter(ev.target.value); }, placeholder: '🔍 Search symbols…', 'aria-label': t('symbol_studio.search_symbols_in_the_symbol_bank','Search symbols in the Symbol Bank'), style: { border: '1px solid #e5e7eb', borderRadius: '6px', padding: '3px 10px', fontSize: '0.75rem', flex: 1 } }),
+                e('button', { onClick: function () { setSymShowFavs(!symShowFavs); }, 'aria-pressed': symShowFavs, 'aria-label': symShowFavs ? 'Show all symbols' : 'Show favorite symbols only', style: { padding: '3px 8px', border: '1px solid ' + (symShowFavs ? PURPLE : '#e5e7eb'), borderRadius: '12px', background: symShowFavs ? LIGHT_PURPLE : '#fff', color: symShowFavs ? PURPLE : '#6b7280', fontSize: '0.75rem', cursor: 'pointer', fontWeight: symShowFavs ? 700 : 400, flexShrink: 0 } }, '⭐'),
                 filtered.length > 0 && e('button', {
                   type: 'button',
                   onClick: function () {
@@ -15230,7 +15231,7 @@
                     addToast && addToast(__alloT('symbol_studio.toast_sent_symbols_to_board', 'Sent {count} symbol(s) to Board Builder!', { count: picked.length }), 'success');
                   },
                   'aria-label': t('symbol_studio.send_filtered_symbols_to_board', 'Send filtered symbols to Board Builder'),
-                  style: { padding: '3px 8px', border: '1px solid #a5b4fc', borderRadius: '12px', background: '#eef2ff', color: '#3730a3', fontSize: '11px', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }
+                  style: { padding: '3px 8px', border: '1px solid #a5b4fc', borderRadius: '12px', background: '#eef2ff', color: '#3730a3', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 700, flexShrink: 0 }
                 }, '📋 To Board (' + Math.min(36, filtered.length) + ')')
               ),
               e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
@@ -15243,12 +15244,12 @@
                   return e('button', {
                     key: cat, 'aria-pressed': active, 'aria-label': 'Filter by ' + (lbl || 'all categories'),
                     onClick: function () { setSymCatFilter(cat); },
-                    style: { padding: '2px 8px', border: '1px solid ' + (active ? PURPLE : '#e5e7eb'), borderRadius: '10px', background: active ? LIGHT_PURPLE : '#f9fafb', color: active ? PURPLE : '#6b7280', fontSize: '10px', cursor: 'pointer', fontWeight: active ? 700 : 400 }
+                    style: { padding: '2px 8px', border: '1px solid ' + (active ? PURPLE : '#e5e7eb'), borderRadius: '10px', background: active ? LIGHT_PURPLE : '#f9fafb', color: active ? PURPLE : '#6b7280', fontSize: '0.75rem', cursor: 'pointer', fontWeight: active ? 700 : 400 }
                   }, lbl);
                 })
               ),
               e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', alignItems: 'center' } },
-                e('span', { style: { fontSize: '9px', color: ink('#6b7280'), fontWeight: 700 } }, 'Review:'),
+                e('span', { style: { fontSize: '0.75rem', color: ink('#6b7280'), fontWeight: 700 } }, 'Review:'),
                 [['', 'All'], ['unreviewed', 'Unreviewed'], ['approved', 'Approved'], ['needs_changes', 'Needs changes']].map(function (pair) {
                   var status = pair[0]; var label = pair[1];
                   var active = symReviewFilter === status;
@@ -15256,7 +15257,7 @@
                     key: status || 'all-review',
                     onClick: function () { setSymReviewFilter(status); },
                     'aria-pressed': active, 'aria-label': 'Filter Symbol Bank review status by ' + label,
-                    style: { padding: '2px 8px', border: '1px solid ' + (active ? PURPLE : '#e5e7eb'), borderRadius: '10px', background: active ? LIGHT_PURPLE : '#f9fafb', color: active ? PURPLE : '#6b7280', fontSize: '10px', cursor: 'pointer', fontWeight: active ? 700 : 400 }
+                    style: { padding: '2px 8px', border: '1px solid ' + (active ? PURPLE : '#e5e7eb'), borderRadius: '10px', background: active ? LIGHT_PURPLE : '#f9fafb', color: active ? PURPLE : '#6b7280', fontSize: '0.75rem', cursor: 'pointer', fontWeight: active ? 700 : 400 }
                   }, label);
                 })
               )
@@ -15269,8 +15270,8 @@
                       symLoading[item.id]
                         ? e('div', { key: 'image', style: { width: 72, height: 72, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, spinner(20))
                         : e('img', { key: 'image', src: item.image, alt: '', style: { width: 72, height: 72, objectFit: 'contain', borderRadius: '6px', background: '#fff' } }),
-                      e('span', { key: 'label', style: { fontSize: '11px', color: '#334155', textAlign: 'center', overflowWrap: 'anywhere', lineHeight: 1.4 } }, item.label),
-                      e('span', { key: 'review', style: { fontSize: '10px', fontWeight: 700, color: item.reviewStatus === 'approved' ? '#166534' : item.reviewStatus === 'needs_changes' ? '#b91c1c' : '#475569' } }, item.reviewStatus === 'approved' ? 'Approved' : item.reviewStatus === 'needs_changes' ? 'Needs changes' : 'Unreviewed')
+                      e('span', { key: 'label', style: { fontSize: '0.75rem', color: '#334155', textAlign: 'center', overflowWrap: 'anywhere', lineHeight: 1.4 } }, item.label),
+                      e('span', { key: 'review', style: { fontSize: '0.75rem', fontWeight: 700, color: item.reviewStatus === 'approved' ? '#166534' : item.reviewStatus === 'needs_changes' ? '#b91c1c' : '#475569' } }, item.reviewStatus === 'approved' ? 'Approved' : item.reviewStatus === 'needs_changes' ? 'Needs changes' : 'Unreviewed')
                     ];
                     var cardControl = { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px', width: '100%', minWidth: 0, flex: 1, padding: '5px 0', background: 'transparent', border: 0, cursor: 'pointer', boxSizing: 'border-box' };
                     return e('div', { key: item.id, className: 'ss-symbol-card', style: { borderRadius: '8px', border: (symBulk.open ? included : item.id === selectedId) ? '2px solid ' + PURPLE : '2px solid #e5e7eb', background: (symBulk.open ? included : item.id === selectedId) ? LIGHT_PURPLE : '#fafafa', padding: '7px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', minWidth: 0 } },
@@ -15367,7 +15368,7 @@
         e('p', { id: 'ss-cell-reorder-help', style: { position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 } }, 'To reorder a board cell, focus its Speak button and press Alt plus an Arrow key.'),
         // Template picker row
         e('div', { style: { flexShrink: 0 } },
-          e('div', { style: { fontSize: '11px', fontWeight: 600, color: ink('#6b7280'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, 'Quick Templates'),
+          e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: ink('#6b7280'), textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' } }, 'Quick Templates'),
           e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
             BOARD_TEMPLATES.map(function (t) {
               return e('button', {
@@ -15375,7 +15376,7 @@
                 className: 'ss-hover-chip',
                 onClick: function () { pushBoardUndo(boardWords); applyBoardTemplate(t); },
                 'aria-label': 'Apply template: ' + t.label,
-                style: { padding: '5px 10px', border: '1px solid ' + (_ssDk ? '#475569' : '#e5e7eb'), borderRadius: '20px', background: _ssDk ? '#1e293b' : '#ffffff', fontSize: '11px', fontWeight: 600, color: ink('#374151'), cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', transition: 'all 0.15s' }
+                style: { padding: '5px 10px', border: '1px solid ' + (_ssDk ? '#475569' : '#e5e7eb'), borderRadius: '20px', background: _ssDk ? '#1e293b' : '#ffffff', fontSize: '0.75rem', fontWeight: 600, color: ink('#374151'), cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', transition: 'all 0.15s' }
               }, e('span', null, t.icon), t.label);
             }),
             MULTIPAGE_CORE_STARTERS.map(function (st) {
@@ -15386,7 +15387,7 @@
                 onClick: function () { loadMultiPageStarter(st); },
                 'aria-label': 'Load multi-page starter: ' + st.label,
                 title: st.label + ' (' + st.pages.length + ' linked pages' + (st.pinCoreRow ? ', Pinned Core Row' : '') + ')',
-                style: { padding: '5px 10px', border: '1px solid #818cf8', borderRadius: '20px', background: _ssDk ? '#1e1b4b' : '#eef2ff', fontSize: '11px', fontWeight: 700, color: _ssDk ? '#e0e7ff' : '#3730a3', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }
+                style: { padding: '5px 10px', border: '1px solid #818cf8', borderRadius: '20px', background: _ssDk ? '#1e1b4b' : '#eef2ff', fontSize: '0.75rem', fontWeight: 700, color: _ssDk ? '#e0e7ff' : '#3730a3', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }
               }, e('span', null, st.icon), st.label);
             })
           )
@@ -15399,7 +15400,7 @@
           }).slice(0, 6);
           if (seeds.length === 0) return null;
           return e('div', { style: { flexShrink: 0, display: 'flex', gap: '6px', alignItems: 'center', padding: '6px 10px', background: '#f0fdf4', borderRadius: '8px', border: '1px solid #d1fae5', flexWrap: 'wrap' } },
-            e('span', { style: { fontSize: '10px', fontWeight: 600, color: '#047857', whiteSpace: 'nowrap' } }, '🌱 Could grow here:'),
+            e('span', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#047857', whiteSpace: 'nowrap' } }, '🌱 Could grow here:'),
             seeds.map(function (w) {
               return e('button', { key: w.key, onClick: function () {
                 setBoardWords(function (prev) {
@@ -15408,7 +15409,7 @@
                 });
                 addToast && addToast(__alloT('symbol_studio.toast_word_added', '"{label}" added!', { label: w.displayLabel }), 'success');
               }, 'aria-label': 'Add ' + w.displayLabel + ' to board', title: 'This word is a seed — adding it to a board helps it grow',
-                style: { display: 'flex', alignItems: 'center', gap: '3px', padding: '2px 8px', background: '#fff', border: '1px solid #4ade80', borderRadius: '12px', fontSize: '10px', fontWeight: 600, color: '#15803d', cursor: 'pointer' } },
+                style: { display: 'flex', alignItems: 'center', gap: '3px', padding: '2px 8px', background: '#fff', border: '1px solid #4ade80', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 600, color: '#15803d', cursor: 'pointer' } },
                 e('img', { src: w.image, alt: '', style: { width: 16, height: 16, borderRadius: '3px', objectFit: 'contain' } }),
                 w.displayLabel, e('span', { style: { color: '#6b7280' } }, '+'));
             }));
@@ -15443,20 +15444,20 @@
           ),
           // Theme selector
           e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', alignItems: 'center' } },
-            e('span', { style: { fontSize: '10px', color: ink('#6b7280'), fontWeight: 600 } }, 'Theme:'),
+            e('span', { style: { fontSize: '0.75rem', color: ink('#6b7280'), fontWeight: 600 } }, 'Theme:'),
             Object.values(BOARD_THEMES).map(function (t) {
               var active = boardTheme === t.id;
               return e('button', {
                 key: t.id,
                 onClick: function () { setBoardTheme(t.id); store(STORAGE_BOARD_THEME, t.id); },
                 'aria-label': 'Theme: ' + t.label,
-                style: { fontSize: '10px', padding: '3px 8px', borderRadius: '5px', border: active ? '2px solid ' + PURPLE : '1px solid #d1d5db', background: active ? LIGHT_PURPLE : '#f9fafb', color: active ? PURPLE : '#374151', fontWeight: active ? 700 : 400, cursor: 'pointer' }
+                style: { fontSize: '0.75rem', padding: '3px 8px', borderRadius: '5px', border: active ? '2px solid ' + PURPLE : '1px solid #d1d5db', background: active ? LIGHT_PURPLE : '#f9fafb', color: active ? PURPLE : '#374151', fontWeight: active ? 700 : 400, cursor: 'pointer' }
               }, t.label);
             })
           ),
           // Language selector for multilingual boards
           e('div', { style: { display: 'flex', alignItems: 'center', gap: '4px' } },
-            e('span', { style: { fontSize: '10px', color: ink('#6b7280'), fontWeight: 600 } }, '🌐'),
+            e('span', { style: { fontSize: '0.75rem', color: ink('#6b7280'), fontWeight: 600 } }, '🌐'),
             e('select', {
               value: boardLang,
               onChange: function (ev) {
@@ -15470,11 +15471,11 @@
                 }
               },
               'aria-label': t('symbol_studio.board_language','Board language'),
-              style: { fontSize: '11px', border: '1px solid #d1d5db', borderRadius: '6px', padding: '3px 6px', background: '#fff', cursor: 'pointer' }
+              style: { fontSize: '0.75rem', border: '1px solid #d1d5db', borderRadius: '6px', padding: '3px 6px', background: '#fff', cursor: 'pointer' }
             },
               LANG_OPTIONS.map(function (l) { return e('option', { key: l.code, value: l.code }, l.label); })
             ),
-            translating && e('span', { role: 'status', 'aria-label': t('symbol_studio.translating_board_labels','Translating board labels'), style: { fontSize: '10px', color: PURPLE } }, '⏳')
+            translating && e('span', { role: 'status', 'aria-label': t('symbol_studio.translating_board_labels','Translating board labels'), style: { fontSize: '0.75rem', color: PURPLE } }, '⏳')
           ),
           e('button', { onClick: function () { setShowSentencePanel(!showSentencePanel); if (!showSentencePanel) { setSentenceMapping([]); setSentenceInput(''); } }, 'aria-label': t('symbol_studio.from_sentence','From Sentence'), style: S.btn(showSentencePanel ? LIGHT_PURPLE : '#f3f4f6', showSentencePanel ? PURPLE : '#374151', false), title: t('symbol_studio.type_a_sentence_and_let_ai_map_each_word_to','Type a sentence and let AI map each word to an AAC symbol') }, '🔤 From Sentence'),
           e('button', { onClick: function () { setShowGalleryPicker(!showGalleryPicker); }, 'aria-label': t('symbol_studio.from_symbol_bank','From Symbol Bank'), style: S.btn(showGalleryPicker ? LIGHT_PURPLE : '#f3f4f6', showGalleryPicker ? PURPLE : '#374151', false), title: t('symbol_studio.add_a_symbol_from_the_symbol_bank_directly_t','Add a symbol from the Symbol Bank directly to the board') }, '🖼️ From Symbol Bank'),
@@ -15484,7 +15485,7 @@
             style: S.btn('#fef9c3', '#92400e', false)
           }, '📄 + Pages'),
           boardPages && e('div', { style: { display: 'flex', alignItems: 'center', gap: '4px', background: '#fef9c3', border: '1px solid #fde68a', borderRadius: '8px', padding: '3px 8px' } },
-            e('span', { style: { fontSize: '11px', color: '#92400e', fontWeight: 700 } }, '📄 Pages:'),
+            e('span', { style: { fontSize: '0.75rem', color: '#92400e', fontWeight: 700 } }, '📄 Pages:'),
             boardPages.map(function (pg, pi) {
               var active = pi === activePageIdx;
               return e('button', {
@@ -15510,7 +15511,7 @@
                 'aria-keyshortcuts': 'Alt+ArrowLeft Alt+ArrowRight',
                 'aria-describedby': 'ss-page-reorder-help',
                 'aria-label': (pg.title || ('Page ' + (pi + 1))) + ' board page, position ' + (pi + 1) + ' of ' + boardPages.length,
-                style: { padding: '5px 9px', minHeight: '32px', border: '2px solid ' + (active ? '#92400e' : '#fde68a'), borderRadius: '6px', background: active ? '#92400e' : 'transparent', color: active ? '#fff' : '#92400e', fontSize: '10px', fontWeight: active ? 700 : 400, cursor: 'grab', transition: 'border-color 0.15s' },
+                style: { padding: '5px 9px', minHeight: '32px', border: '2px solid ' + (active ? '#92400e' : '#fde68a'), borderRadius: '6px', background: active ? '#92400e' : 'transparent', color: active ? '#fff' : '#92400e', fontSize: '0.75rem', fontWeight: active ? 700 : 400, cursor: 'grab', transition: 'border-color 0.15s' },
                 title: t('symbol_studio.drag_or_press_alt_left_right_arrow_to_reorde','Drag or press Alt+Left/Right Arrow to reorder pages')
               }, pg.title || ('Page ' + (pi + 1)));
             }),
@@ -15523,7 +15524,7 @@
             }),
             e('button', { type: 'button', onClick: addPage, title: t('symbol_studio.add_a_new_page','Add a new page'), 'aria-label': t('symbol_studio.add_a_new_page_2','Add a new page'), style: { background: 'none', border: '1px dashed #92400e', borderRadius: '6px', width: '32px', height: '32px', minWidth: '32px', minHeight: '32px', padding: 0, color: '#92400e', fontSize: '15px', fontWeight: 700, cursor: 'pointer' } }, '+'),
             boardPages.length > 1 && e('button', { type: 'button', onClick: function () { deletePage(activePageIdx); }, title: t('symbol_studio.delete_current_page','Delete current page'), 'aria-label': t('symbol_studio.delete_current_board_page','Delete current board page'), style: { background: 'none', border: '1px solid transparent', borderRadius: '6px', width: '32px', height: '32px', minWidth: '32px', minHeight: '32px', color: '#b91c1c', fontSize: '14px', cursor: 'pointer', padding: 0 } }, '✕'),
-            boardPages.length > 1 && e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 700, color: '#78350f', cursor: 'pointer', marginLeft: '4px' }, title: __alloT('symbol_studio.pin_core_row_title', 'Keep row 1 of Page 1 pinned at the top of every sub-page in AAC Use Mode') },
+            boardPages.length > 1 && e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', fontWeight: 700, color: '#78350f', cursor: 'pointer', marginInlineStart: '4px' }, title: __alloT('symbol_studio.pin_core_row_title', 'Keep row 1 of Page 1 pinned at the top of every sub-page in AAC Use Mode') },
               e('input', { type: 'checkbox', checked: !!boardPinCoreRow, onChange: function (ev) { setBoardPinCoreRow(ev.target.checked); }, 'aria-label': t('symbol_studio.pin_core_row_across_pages', 'Pin Page 1 top row across pages') }),
               '📌 Pin Core Row'
             )
@@ -15646,13 +15647,13 @@
                   // Title + word count
                   e('div', null,
                     e('div', { style: { fontWeight: 600, fontSize: '12px', color: '#1f2937', marginBottom: '2px' } }, b.title || 'Untitled Board'),
-                    e('div', { style: { fontSize: '10px', color: '#6b7280' } }, collectBoardSpeechCells(b).length + ' words')
+                    e('div', { style: { fontSize: '0.75rem', color: '#6b7280' } }, collectBoardSpeechCells(b).length + ' words')
                   ),
                   // Profile tag selector
                   e('select', {
                     value: b.profileId || '',
                     onChange: function (ev) { tagBoardProfile(b.id, ev.target.value || null); },
-                    style: { fontSize: '10px', border: '1px solid #e5e7eb', borderRadius: '5px', padding: '2px 4px', color: b.profileId ? PURPLE : '#6b7280', background: b.profileId ? LIGHT_PURPLE : '#f9fafb', cursor: 'pointer', width: '100%' },
+                    style: { fontSize: '0.75rem', border: '1px solid #e5e7eb', borderRadius: '5px', padding: '2px 4px', color: b.profileId ? PURPLE : '#6b7280', background: b.profileId ? LIGHT_PURPLE : '#f9fafb', cursor: 'pointer', width: '100%' },
                     title: t('symbol_studio.assign_board_to_a_student','Assign board to a student'), 'aria-label': t('symbol_studio.assign_board_to_student','Assign board to student')
                   },
                     e('option', { value: '' }, '— No student —'),
@@ -15674,7 +15675,7 @@
                     }, '\u267f Scan')
                   ),
                   e('details', { className: 'ss-board-more', style: { marginTop: '2px' } },
-                    e('summary', { style: { fontSize: '11px', fontWeight: 600, color: '#475569', cursor: 'pointer', listStyle: 'none', padding: '3px 0' } }, 'Share & Export ▾'),
+                    e('summary', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#475569', cursor: 'pointer', listStyle: 'none', padding: '3px 0' } }, 'Share & Export ▾'),
                     e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap', marginTop: '5px' } },
                       collectBoardSpeechCells(b).length > 0 && e('button', {
                         onClick: function () { prepareBoardSpeech(b); },
@@ -15719,8 +15720,8 @@
         // Gallery picker panel
         showGalleryPicker && gallery.length > 0 && e('div', { style: { flexShrink: 0, background: '#faf5ff', border: '1px solid #ede9fe', borderRadius: '10px', padding: '10px', maxHeight: '160px', overflowY: 'auto' } },
           e('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' } },
-            e('span', { style: { fontSize: '11px', fontWeight: 600, color: PURPLE } }, 'Symbol Bank: click any symbol to add it to the board'),
-            e('input', { type: 'text', value: gpFilter, onChange: function (ev) { setGpFilter(ev.target.value); }, placeholder: 'Filter\u2026', 'aria-label': t('symbol_studio.filter_symbol_bank','Filter Symbol Bank'), style: { border: '1px solid #d8b4fe', borderRadius: '5px', padding: '3px 7px', fontSize: '11px', marginLeft: 'auto', width: '80px' } })
+            e('span', { style: { fontSize: '0.75rem', fontWeight: 600, color: PURPLE } }, 'Symbol Bank: click any symbol to add it to the board'),
+            e('input', { type: 'text', value: gpFilter, onChange: function (ev) { setGpFilter(ev.target.value); }, placeholder: 'Filter\u2026', 'aria-label': t('symbol_studio.filter_symbol_bank','Filter Symbol Bank'), style: { border: '1px solid #d8b4fe', borderRadius: '5px', padding: '3px 7px', fontSize: '0.75rem', marginInlineStart: 'auto', width: '80px' } })
           ),
           e('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(70px, 1fr))', gap: '6px' } },
             gallery
@@ -15731,7 +15732,7 @@
                   onMouseOut: function (ev) { ev.currentTarget.style.background = '#fff'; }
                 },
                   e('img', { src: item.image, alt: item.label, style: { width: 44, height: 44, objectFit: 'contain', borderRadius: '5px' } }),
-                  e('span', { style: { fontSize: '9px', color: '#374151', textAlign: 'center', lineHeight: 1.2, wordBreak: 'break-word' } }, item.label)
+                  e('span', { style: { fontSize: '0.75rem', color: '#374151', textAlign: 'center', lineHeight: 1.2, wordBreak: 'break-word' } }, item.label)
                 );
               })
           )
@@ -15741,7 +15742,7 @@
         showSentencePanel && e('div', { style: { flexShrink: 0, background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '10px', padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' } },
           e('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
             e('span', { style: { fontSize: '12px', fontWeight: 700, color: '#065f46' } }, '🔤 Text → Symbols'),
-            e('span', { style: { fontSize: '11px', color: '#4b5563' } }, 'Type a sentence and AI will map each word to an AAC symbol')
+            e('span', { style: { fontSize: '0.75rem', color: '#4b5563' } }, 'Type a sentence and AI will map each word to an AAC symbol')
           ),
           e('div', { style: { display: 'flex', gap: '8px', alignItems: 'flex-end' } },
             e('input', {
@@ -15758,7 +15759,7 @@
             )
           ),
           sentenceMapping.length > 0 && e('div', null,
-            e('div', { style: { fontSize: '11px', fontWeight: 600, color: '#065f46', marginBottom: '6px' } },
+            e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#065f46', marginBottom: '6px' } },
               'Review mapping — uncheck words to skip, then click Add to Board:'
             ),
             e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px' } },
@@ -15771,9 +15772,9 @@
                 },
                   m.galleryMatch && m.galleryMatch.image && e('img', { src: m.galleryMatch.image, style: { width: 36, height: 36, objectFit: 'contain', borderRadius: '5px' } }),
                   !m.galleryMatch && !m.skip && e('div', { style: { width: 36, height: 36, borderRadius: '5px', background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' } }, '✨'),
-                  e('span', { style: { fontSize: '11px', fontWeight: 700, color: '#1f2937', textAlign: 'center' } }, m.label || m.word),
-                  e('span', { style: { fontSize: '9px', color: '#6b7280' } }, m.galleryMatch ? (m.galleryMatch.reviewStatus === 'approved' ? '✓ approved bank symbol' : m.galleryMatch.reviewStatus === 'needs_changes' ? 'bank · needs changes' : 'bank · unreviewed') : (m.skip ? 'skipped' : 'needs gen')),
-                  !m.skip && e('label', { style: { display: 'flex', alignItems: 'center', gap: '3px', fontSize: '10px', cursor: 'pointer', color: '#374151' } },
+                  e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#1f2937', textAlign: 'center' } }, m.label || m.word),
+                  e('span', { style: { fontSize: '0.75rem', color: '#6b7280' } }, m.galleryMatch ? (m.galleryMatch.reviewStatus === 'approved' ? '✓ approved bank symbol' : m.galleryMatch.reviewStatus === 'needs_changes' ? 'bank · needs changes' : 'bank · unreviewed') : (m.skip ? 'skipped' : 'needs gen')),
+                  !m.skip && e('label', { style: { display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.75rem', cursor: 'pointer', color: '#374151' } },
                     e('input', {
                       type: 'checkbox',
                       checked: !!m.selected,
@@ -15886,7 +15887,7 @@
               e('button', { type: 'button', onClick: function () { openMulberryPicker({ query: editingCell.label || '', autoSearch: true, target: { kind: 'board-cell', cellId: editingCell.id } }); }, 'aria-label': 'Pick validated symbol for ' + (editingCell.label || 'cell'), style: S.btn('#ecfeff', '#0e7490', false) }, '🔎 Pick Symbol'),
               e('button', { type: 'button', onClick: function () { boardCellUploadIdRef.current = editingCell.id; boardCellUploadRef.current && boardCellUploadRef.current.click(); }, 'aria-label': 'Upload image for ' + (editingCell.label || 'cell'), style: S.btn('#f3f4f6', '#374151', false) }, '📷 Upload Image'),
               editingCell.image && e('button', { type: 'button', onClick: function () { updateBoardCellField(editingCell.id, { image: null, assetId: null, conceptId: null }); }, 'aria-label': 'Clear image for ' + (editingCell.label || 'cell'), style: S.btn('#fee2e2', '#b91c1c', false) }, 'Clear Image'),
-              e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: 600, color: editingCell.hidden ? '#b45309' : ink('#334155'), cursor: 'pointer', marginLeft: 'auto', padding: '4px 8px', borderRadius: '6px', background: editingCell.hidden ? '#fef3c7' : 'transparent' }, title: __alloT('symbol_studio.mask_cell_use_mode_title', 'Hide this cell in AAC Use Mode without shifting surrounding cells (progressive vocabulary reveal)') },
+              e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: 600, color: editingCell.hidden ? '#b45309' : ink('#334155'), cursor: 'pointer', marginInlineStart: 'auto', padding: '4px 8px', borderRadius: '6px', background: editingCell.hidden ? '#fef3c7' : 'transparent' }, title: __alloT('symbol_studio.mask_cell_use_mode_title', 'Hide this cell in AAC Use Mode without shifting surrounding cells (progressive vocabulary reveal)') },
                 e('input', { type: 'checkbox', checked: !!editingCell.hidden, onChange: function (ev) { updateBoardCellField(editingCell.id, { hidden: ev.target.checked }); }, 'aria-label': t('symbol_studio.mask_cell_in_use_mode', 'Mask cell in AAC Use Mode') }),
                 editingCell.hidden ? '🙈 Masked (hidden in Use Mode)' : '👁️ Visible in Use Mode'
               )
@@ -15915,7 +15916,7 @@
               }),
               e('button', { type: 'submit', disabled: !quickAddWord.trim(), 'aria-label': t('symbol_studio.quick_add_word_submit', 'Add word to board'), style: S.btn(PURPLE, '#fff', !quickAddWord.trim()) }, '+ Add')
             ),
-            e('span', { style: { fontSize: '11px', fontWeight: 700, padding: '3px 8px', borderRadius: '999px', background: missingCount === 0 ? '#dcfce7' : '#fef3c7', color: missingCount === 0 ? '#166534' : '#92400e', border: '1px solid ' + (missingCount === 0 ? '#86efac' : '#fcd34d') } },
+            e('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '3px 8px', borderRadius: '999px', background: missingCount === 0 ? '#dcfce7' : '#fef3c7', color: missingCount === 0 ? '#166534' : '#92400e', border: '1px solid ' + (missingCount === 0 ? '#86efac' : '#fcd34d') } },
               missingCount === 0 ? ('✓ ' + picturedCount + '/' + activeCells.length + ' symbols ready') : (picturedCount + '/' + activeCells.length + ' symbols (' + pct + '%)')
             ),
             missingCount > 0 && e('button', {
@@ -15963,11 +15964,11 @@
                       'aria-label': 'Empty motor-planning spacer, position ' + (wordIndex + 1) + ' of ' + boardWords.length,
                       style: { background: 'transparent', border: '2px dashed ' + (_ssDk ? '#475569' : '#cbd5e1'), borderRadius: '10px', padding: '8px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '6px', minHeight: '112px', color: '#64748b' }
                     },
-                      e('span', { style: { fontSize: '11px', fontWeight: 600 } }, '⬜ Spacer'),
+                      e('span', { style: { fontSize: '0.75rem', fontWeight: 600 } }, '⬜ Spacer'),
                       e('div', { style: { display: 'flex', gap: '4px' } },
-                        e('button', { type: 'button', onClick: function () { moveBoardWordByKeyboard(word.id, -1); }, disabled: wordIndex === 0, 'aria-label': __alloT('symbol_studio.move_spacer_earlier_aria', 'Move spacer earlier'), style: { width: '24px', height: '24px', border: '1px solid #94a3b8', borderRadius: '5px', background: '#fff', color: '#334155', fontSize: '10px', cursor: wordIndex === 0 ? 'default' : 'pointer', opacity: wordIndex === 0 ? 0.4 : 1 } }, '◀'),
-                        e('button', { type: 'button', onClick: function () { moveBoardWordByKeyboard(word.id, 1); }, disabled: wordIndex === boardWords.length - 1, 'aria-label': __alloT('symbol_studio.move_spacer_later_aria', 'Move spacer later'), style: { width: '24px', height: '24px', border: '1px solid #94a3b8', borderRadius: '5px', background: '#fff', color: '#334155', fontSize: '10px', cursor: wordIndex === boardWords.length - 1 ? 'default' : 'pointer', opacity: wordIndex === boardWords.length - 1 ? 0.4 : 1 } }, '▶'),
-                        e('button', { type: 'button', onClick: function () { pushBoardUndo(boardWords); setBoardWords(function (prev) { return prev.filter(function (w) { return w.id !== word.id; }); }); }, 'aria-label': __alloT('symbol_studio.remove_spacer_cell_aria', 'Remove spacer cell'), style: { width: '24px', height: '24px', border: '1px solid #fecaca', borderRadius: '5px', background: '#fee2e2', color: '#b91c1c', fontSize: '11px', cursor: 'pointer' } }, '✕')
+                        e('button', { type: 'button', onClick: function () { moveBoardWordByKeyboard(word.id, -1); }, disabled: wordIndex === 0, 'aria-label': __alloT('symbol_studio.move_spacer_earlier_aria', 'Move spacer earlier'), style: { width: '24px', height: '24px', border: '1px solid #94a3b8', borderRadius: '5px', background: '#fff', color: '#334155', fontSize: '0.75rem', cursor: wordIndex === 0 ? 'default' : 'pointer', opacity: wordIndex === 0 ? 0.4 : 1 } }, '◀'),
+                        e('button', { type: 'button', onClick: function () { moveBoardWordByKeyboard(word.id, 1); }, disabled: wordIndex === boardWords.length - 1, 'aria-label': __alloT('symbol_studio.move_spacer_later_aria', 'Move spacer later'), style: { width: '24px', height: '24px', border: '1px solid #94a3b8', borderRadius: '5px', background: '#fff', color: '#334155', fontSize: '0.75rem', cursor: wordIndex === boardWords.length - 1 ? 'default' : 'pointer', opacity: wordIndex === boardWords.length - 1 ? 0.4 : 1 } }, '▶'),
+                        e('button', { type: 'button', onClick: function () { pushBoardUndo(boardWords); setBoardWords(function (prev) { return prev.filter(function (w) { return w.id !== word.id; }); }); }, 'aria-label': __alloT('symbol_studio.remove_spacer_cell_aria', 'Remove spacer cell'), style: { width: '24px', height: '24px', border: '1px solid #fecaca', borderRadius: '5px', background: '#fee2e2', color: '#b91c1c', fontSize: '0.75rem', cursor: 'pointer' } }, '✕')
                       )
                     );
                   }
@@ -16030,11 +16031,11 @@
                   },
                     // Clinical badges for masked cells & folder jumps
                     (word.hidden || linkedPage) && e('div', { className: 'ss-no-print', style: { display: 'flex', gap: '4px', flexWrap: 'wrap', justifyContent: 'center' } },
-                      word.hidden && e('span', { style: { fontSize: '9px', fontWeight: 700, background: '#fef3c7', color: '#92400e', border: '1px solid #f59e0b', borderRadius: '999px', padding: '1px 5px' } }, '🙈 MASKED'),
-                      linkedPage && e('span', { style: { fontSize: '9px', fontWeight: 700, background: '#e0e7ff', color: '#3730a3', border: '1px solid #818cf8', borderRadius: '999px', padding: '1px 5px' } }, '📁 → ' + (linkedPage.title || 'Page'))
+                      word.hidden && e('span', { style: { fontSize: '0.75rem', fontWeight: 700, background: '#fef3c7', color: '#92400e', border: '1px solid #f59e0b', borderRadius: '999px', padding: '1px 5px' } }, '🙈 MASKED'),
+                      linkedPage && e('span', { style: { fontSize: '0.75rem', fontWeight: 700, background: '#e0e7ff', color: '#3730a3', border: '1px solid #818cf8', borderRadius: '999px', padding: '1px 5px' } }, '📁 → ' + (linkedPage.title || 'Page'))
                     ),
                     // Drag handle indicator
-                    e('div', { 'aria-hidden': 'true', className: 'ss-no-print', style: { position: 'absolute', top: 36, left: 4, fontSize: '10px', color: '#d1d5db', lineHeight: 1, userSelect: 'none' } }, '\u28FF'),
+                    e('div', { 'aria-hidden': 'true', className: 'ss-no-print', style: { position: 'absolute', top: 36, left: 4, fontSize: '0.75rem', color: '#d1d5db', lineHeight: 1, userSelect: 'none' } }, '\u28FF'),
                     // Label above image
                     boardTextPos === 'above' && e('span', { style: { fontSize: boardTextSize + 'px', fontWeight: 700, color: theme.textColor, textAlign: 'center', lineHeight: 1.3 } },
                       word.translatedLabel || word.label,
@@ -16045,7 +16046,7 @@
                       ? e('div', { style: { width: imgSz, height: imgSz, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, spinner(24))
                       : word.image
                         ? e('img', { src: word.image, alt: word.label, style: { width: imgSz, height: imgSz, objectFit: 'contain', borderRadius: '6px', background: '#fff' } })
-                        : e('div', { style: { width: imgSz, height: imgSz, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f3f4f6', borderRadius: '6px', fontSize: '11px', color: '#4b5563', textAlign: 'center', padding: '4px' } }, 'Click \u2728'),
+                        : e('div', { style: { width: imgSz, height: imgSz, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f3f4f6', borderRadius: '6px', fontSize: '0.75rem', color: '#4b5563', textAlign: 'center', padding: '4px' } }, 'Click \u2728'),
                     // Label below image (default)
                     boardTextPos === 'below' && e('span', { style: { fontSize: boardTextSize + 'px', fontWeight: 700, color: theme.textColor, textAlign: 'center', lineHeight: 1.3 } },
                       word.translatedLabel || word.label,
@@ -16066,7 +16067,7 @@
                         var atEdge = mv[0] < 0 ? wordIndex === 0 : wordIndex === boardWords.length - 1;
                         var moveName = boardMoveLabel(mv[1], 'Move ' + cellLabel + mv[2], cellLabel);
                         return e('button', { key: mv[0], type: 'button', disabled: atEdge, 'data-board-move': mv[0] < 0 ? 'earlier' : 'later', onClick: function (ev) { ev.stopPropagation(); moveBoardWordByKeyboard(word.id, mv[0]); }, 'aria-label': moveName, title: moveName,
-                          style: { width: '24px', height: '24px', minWidth: '24px', minHeight: '24px', padding: 0, border: '1px solid #6d28d9', borderRadius: '5px', background: '#fff', color: '#5b21b6', fontSize: '10px', lineHeight: 1, cursor: atEdge ? 'default' : 'pointer', opacity: atEdge ? 0.4 : 1 } }, mv[3]);
+                          style: { width: '24px', height: '24px', minWidth: '24px', minHeight: '24px', padding: 0, border: '1px solid #6d28d9', borderRadius: '5px', background: '#fff', color: '#5b21b6', fontSize: '0.75rem', lineHeight: 1, cursor: atEdge ? 'default' : 'pointer', opacity: atEdge ? 0.4 : 1 } }, mv[3]);
                       })
                     ),
                     e('div', { className: 'ss-no-print', style: { marginTop: boardWords.length > 1 ? 0 : 'auto', display: 'flex', gap: '4px', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' } },
@@ -16084,14 +16085,14 @@
                           ev.preventDefault();
                           moveBoardWordByKeyboard(word.id, delta);
                         },
-                        style: { minHeight: '28px', minWidth: '58px', border: '1px solid #6d28d9', borderRadius: '6px', padding: '3px 8px', background: '#ede9fe', color: '#5b21b6', fontWeight: 700, fontSize: '10px', cursor: 'pointer' }
+                        style: { minHeight: '28px', minWidth: '58px', border: '1px solid #6d28d9', borderRadius: '6px', padding: '3px 8px', background: '#ede9fe', color: '#5b21b6', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }
                       }, '\uD83D\uDD0A Speak'),
                       e('button', {
                         type: 'button',
                         onClick: function (ev) { ev.stopPropagation(); setEditingCellId(editingCellId === word.id ? null : word.id); },
                         'aria-pressed': editingCellId === word.id,
                         'aria-label': 'Edit cell ' + (word.translatedLabel || word.label),
-                        style: { minHeight: '28px', minWidth: '44px', border: '1px solid #94a3b8', borderRadius: '6px', padding: '3px 7px', background: editingCellId === word.id ? '#4338ca' : '#fff', color: editingCellId === word.id ? '#fff' : '#334155', fontWeight: 700, fontSize: '10px', cursor: 'pointer' }
+                        style: { minHeight: '28px', minWidth: '44px', border: '1px solid #94a3b8', borderRadius: '6px', padding: '3px 7px', background: editingCellId === word.id ? '#4338ca' : '#fff', color: editingCellId === word.id ? '#fff' : '#334155', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }
                       }, '✏️ Edit')
                     ),
                     // Remove button
@@ -16102,14 +16103,14 @@
               // Printed with the board: Mulberry is CC BY-SA and Commons photos carry their own licences.
               (function () {
                 var credits = uniqueCredits(boardWords.map(function (word) { return cellCreditFor(gallery, word); }));
-                return credits.length ? e('p', { 'data-board-picture-credits': true, style: { fontSize: '10px', color: theme.textColor, margin: '8px 0 0' } },
+                return credits.length ? e('p', { 'data-board-picture-credits': true, style: { fontSize: '0.75rem', color: theme.textColor, margin: '8px 0 0' } },
                   e('strong', null, 'Picture credits: '),
                   credits.map(function (credit) { return creditText(credit) + (/^https:\/\//i.test(credit.licenseUrl || '') ? ' (' + credit.licenseUrl + ')' : ''); }).join('; ')) : null;
               })(),
               boardColor && e('div', { style: { display: 'flex', gap: '8px', marginTop: '10px', flexWrap: 'wrap', alignItems: 'center' } },
-                e('span', { style: { fontSize: '10px', color: '#6b7280', fontWeight: 600 } }, 'Colors:'),
+                e('span', { style: { fontSize: '0.75rem', color: '#6b7280', fontWeight: 600 } }, 'Colors:'),
                 [['noun', 'Noun'], ['verb', 'Verb'], ['adjective', 'Adj'], ['other', 'Other']].map(function (pair) {
-                  return e('label', { key: pair[0], style: { display: 'flex', alignItems: 'center', gap: '3px', fontSize: '10px', color: '#374151', cursor: 'pointer', userSelect: 'none' } },
+                  return e('label', { key: pair[0], style: { display: 'flex', alignItems: 'center', gap: '3px', fontSize: '0.75rem', color: '#374151', cursor: 'pointer', userSelect: 'none' } },
                     e('input', {
                       type: 'color', value: catFill[pair[0]] || '#f9fafb',
                       onChange: function (ev) { var v = ev.target.value; setCatFill(function (prev) { var n = Object.assign({}, prev); n[pair[0]] = v; store(STORAGE_CAT_COLORS + '_fill', n); return n; }); },
@@ -16121,7 +16122,7 @@
                 }),
                 e('button', {
                   onClick: function () { setCatFill(CAT_COLORS); setCatBorder(CAT_BORDER); store(STORAGE_CAT_COLORS + '_fill', CAT_COLORS); store(STORAGE_CAT_COLORS + '_border', CAT_BORDER); },
-                  'aria-label': t('symbol_studio.reset_category_colors_2','Reset category colors'), style: { fontSize: '10px', color: '#6b7280', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0 }
+                  'aria-label': t('symbol_studio.reset_category_colors_2','Reset category colors'), style: { fontSize: '0.75rem', color: '#6b7280', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline', padding: 0 }
                 }, 'Reset')
               )
             )
@@ -16175,13 +16176,13 @@
           }).slice(0, 5);
           if (needsSched.length === 0) return null;
           return e('div', { style: { flexShrink: 0, display: 'flex', gap: '6px', alignItems: 'center', padding: '6px 10px', background: '#f0fdf4', borderRadius: '8px', border: '1px solid #d1fae5', flexWrap: 'wrap' } },
-            e('span', { style: { fontSize: '10px', fontWeight: 600, color: '#047857', whiteSpace: 'nowrap' } }, '🌱 Could grow in a sequence:'),
+            e('span', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#047857', whiteSpace: 'nowrap' } }, '🌱 Could grow in a sequence:'),
             needsSched.map(function (w) {
               return e('button', { key: w.key, onClick: function () {
                 setSchedInput(function (prev) { return prev ? prev + '\n' + w.displayLabel : w.displayLabel; });
               }, 'aria-label': 'Add ' + w.displayLabel + ' to sequence input', title: t('symbol_studio.add_to_sequence_steps','Add to sequence steps'),
-                style: { padding: '2px 8px', background: '#fff', border: '1px solid #4ade80', borderRadius: '12px', fontSize: '10px', fontWeight: 600, color: '#15803d', cursor: 'pointer' } },
-                w.displayLabel, e('span', { style: { color: '#6b7280', marginLeft: '2px' } }, '+'));
+                style: { padding: '2px 8px', background: '#fff', border: '1px solid #4ade80', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 600, color: '#15803d', cursor: 'pointer' } },
+                w.displayLabel, e('span', { style: { color: '#6b7280', marginInlineStart: '2px' } }, '+'));
             }));
         })(),
         // Controls
@@ -16216,7 +16217,7 @@
               return e('div', { key: s.id, style: { flexShrink: 0, border: '1px solid #e5e7eb', borderRadius: '8px', padding: '8px 12px', background: '#fff', display: 'flex', alignItems: 'center', gap: '10px' } },
                 e('div', null,
                   e('div', { style: { fontWeight: 600, fontSize: '12px', color: '#1f2937' } }, s.title || 'Untitled Sequence'),
-                  e('div', { style: { fontSize: '10px', color: '#6b7280' } }, s.items.length + ' steps')
+                  e('div', { style: { fontSize: '0.75rem', color: '#6b7280' } }, s.items.length + ' steps')
                 ),
                 e('button', { onClick: function () { loadSchedule(s); }, 'aria-label': 'Load', style: S.btn(LIGHT_PURPLE, PURPLE, false) }, 'Load'),
                 liveSession && liveSession.active && e('button', {
@@ -16371,22 +16372,22 @@
                       position: 'relative'
                     }
                   },
-                    isNow && e('div', { className: 'ss-no-print', style: { position: 'absolute', top: -10, left: '50%', transform: 'translateX(-50%)', background: PURPLE, color: '#fff', fontSize: '10px', fontWeight: 700, padding: '2px 8px', borderRadius: '20px', whiteSpace: 'nowrap' } }, '▶ NOW'),
+                    isNow && e('div', { className: 'ss-no-print', style: { position: 'absolute', top: -10, left: '50%', transform: 'translateX(-50%)', background: PURPLE, color: '#fff', fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '20px', whiteSpace: 'nowrap' } }, '▶ NOW'),
                     item.image
                       ? e('img', { src: item.image, alt: item.label, loading: 'lazy', decoding: 'async', style: { width: 70, height: 70, objectFit: 'contain', borderRadius: '8px', background: '#fff', border: '1px solid #f3f4f6', flexShrink: 0, filter: isDone ? 'grayscale(100%)' : 'none' } })
                       : e('div', { style: { width: 70, height: 70, background: '#f9fafb', borderRadius: '8px', border: '1px dashed #d1d5db', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 } }, schedGenerating ? spinner(24) : '⏳'),
-                    e('span', { style: { fontSize: '10px', fontWeight: 800, color: isNow ? PURPLE : '#64748b' } }, 'Step ' + (idx + 1) + ' of ' + schedItems.length),
+                    e('span', { style: { fontSize: '0.75rem', fontWeight: 800, color: isNow ? PURPLE : '#64748b' } }, 'Step ' + (idx + 1) + ' of ' + schedItems.length),
                     e('span', { id: 'ss-schedule-step-' + item.id, style: { fontSize: '12px', fontWeight: isDone ? 500 : 700, color: isDone ? '#475569' : '#1f2937', textAlign: 'center', textDecoration: isDone ? 'line-through' : 'none', lineHeight: 1.3 } }, item.label),
-                    isDone && e('span', { style: { fontSize: '11px', fontWeight: 800, color: '#166534' } }, 'DONE'),
-                    e('button', { type: 'button', className: 'ss-no-print', onClick: function () { toggleComplete(item.id); }, 'aria-pressed': isDone, 'aria-label': (isDone ? 'Mark ' + item.label + ' not done' : 'Mark ' + item.label + ' done'), style: { minHeight: '44px', minWidth: '44px', padding: '7px 10px', border: '1px solid #86efac', borderRadius: '8px', background: isDone ? '#dcfce7' : '#fff', color: '#166534', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, isDone ? 'Mark not done' : 'Mark done'),
-                    e('button', { type: 'button', className: 'ss-no-print', onClick: function () { setSchedNowId(item.id); announceScheduleChange(item.label + ' is now the current step'); }, disabled: isNow, 'aria-label': isNow ? item.label + ' is the current step' : 'Set ' + item.label + ' as current step', style: { minHeight: '44px', minWidth: '44px', padding: '7px 10px', border: '1px solid #c4b5fd', borderRadius: '8px', background: isNow ? LIGHT_PURPLE : '#fff', color: PURPLE, cursor: isNow ? 'default' : 'pointer', fontSize: '11px', fontWeight: 700 } }, isNow ? 'Current step' : 'Set as now'),
+                    isDone && e('span', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#166534' } }, 'DONE'),
+                    e('button', { type: 'button', className: 'ss-no-print', onClick: function () { toggleComplete(item.id); }, 'aria-pressed': isDone, 'aria-label': (isDone ? 'Mark ' + item.label + ' not done' : 'Mark ' + item.label + ' done'), style: { minHeight: '44px', minWidth: '44px', padding: '7px 10px', border: '1px solid #86efac', borderRadius: '8px', background: isDone ? '#dcfce7' : '#fff', color: '#166534', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, isDone ? 'Mark not done' : 'Mark done'),
+                    e('button', { type: 'button', className: 'ss-no-print', onClick: function () { setSchedNowId(item.id); announceScheduleChange(item.label + ' is now the current step'); }, disabled: isNow, 'aria-label': isNow ? item.label + ' is the current step' : 'Set ' + item.label + ' as current step', style: { minHeight: '44px', minWidth: '44px', padding: '7px 10px', border: '1px solid #c4b5fd', borderRadius: '8px', background: isNow ? LIGHT_PURPLE : '#fff', color: PURPLE, cursor: isNow ? 'default' : 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, isNow ? 'Current step' : 'Set as now'),
                     e('div', { className: 'ss-no-print', style: { display: 'flex', gap: '4px', justifyContent: 'center', flexWrap: 'wrap' } },
-                      e('button', { type: 'button', 'data-schedule-move-id': item.id, onClick: function () { moveScheduleItem(item.id, -1); }, disabled: idx === 0, 'aria-label': 'Move ' + item.label + ' earlier', style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #cbd5e1', borderRadius: '7px', background: '#fff', color: '#334155', cursor: idx === 0 ? 'default' : 'pointer', fontSize: '11px', fontWeight: 700 } }, 'Earlier'),
-                      e('button', { type: 'button', onClick: function () { moveScheduleItem(item.id, 1); }, disabled: idx === schedItems.length - 1, 'aria-label': 'Move ' + item.label + ' later', style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #cbd5e1', borderRadius: '7px', background: '#fff', color: '#334155', cursor: idx === schedItems.length - 1 ? 'default' : 'pointer', fontSize: '11px', fontWeight: 700 } }, 'Later')
+                      e('button', { type: 'button', 'data-schedule-move-id': item.id, onClick: function () { moveScheduleItem(item.id, -1); }, disabled: idx === 0, 'aria-label': 'Move ' + item.label + ' earlier', style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #cbd5e1', borderRadius: '7px', background: '#fff', color: '#334155', cursor: idx === 0 ? 'default' : 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'Earlier'),
+                      e('button', { type: 'button', onClick: function () { moveScheduleItem(item.id, 1); }, disabled: idx === schedItems.length - 1, 'aria-label': 'Move ' + item.label + ' later', style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #cbd5e1', borderRadius: '7px', background: '#fff', color: '#334155', cursor: idx === schedItems.length - 1 ? 'default' : 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'Later')
                     ),
                     e('div', { className: 'ss-no-print', style: { display: 'flex', gap: '4px', justifyContent: 'center', flexWrap: 'wrap' } },
-                      e('button', { type: 'button', onClick: function () { openMulberryPicker({ query: item.label || '', autoSearch: true, target: { kind: 'schedule-step', stepId: item.id } }); }, 'aria-label': 'Pick symbol for ' + item.label, style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #a5f3fc', borderRadius: '7px', background: '#ecfeff', color: '#0e7490', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, '🔎 Symbol'),
-                      e('button', { type: 'button', onClick: function () { schedStepUploadIdRef.current = item.id; schedStepUploadRef.current && schedStepUploadRef.current.click(); }, 'aria-label': 'Upload image for ' + item.label, style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #cbd5e1', borderRadius: '7px', background: '#fff', color: '#334155', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, '📷 Photo'),
+                      e('button', { type: 'button', onClick: function () { openMulberryPicker({ query: item.label || '', autoSearch: true, target: { kind: 'schedule-step', stepId: item.id } }); }, 'aria-label': 'Pick symbol for ' + item.label, style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #a5f3fc', borderRadius: '7px', background: '#ecfeff', color: '#0e7490', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, '🔎 Symbol'),
+                      e('button', { type: 'button', onClick: function () { schedStepUploadIdRef.current = item.id; schedStepUploadRef.current && schedStepUploadRef.current.click(); }, 'aria-label': 'Upload image for ' + item.label, style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #cbd5e1', borderRadius: '7px', background: '#fff', color: '#334155', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, '📷 Photo'),
                       e('button', {
                         type: 'button',
                         onClick: function () {
@@ -16395,7 +16396,7 @@
                           });
                         },
                         'aria-label': (itemRecKey === 'sched:' + item.id ? 'Stop recording voice for ' : 'Record voice for ') + item.label,
-                        style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #fca5a5', borderRadius: '7px', background: itemRecKey === 'sched:' + item.id ? '#dc2626' : '#fef2f2', color: itemRecKey === 'sched:' + item.id ? '#fff' : '#b91c1c', cursor: 'pointer', fontSize: '11px', fontWeight: 700 }
+                        style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #fca5a5', borderRadius: '7px', background: itemRecKey === 'sched:' + item.id ? '#dc2626' : '#fef2f2', color: itemRecKey === 'sched:' + item.id ? '#fff' : '#b91c1c', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 }
                       }, itemRecKey === 'sched:' + item.id ? '⏹ Stop' : '🎙️'),
                       e('button', {
                         type: 'button',
@@ -16405,14 +16406,14 @@
                         },
                         'aria-label': 'Speak step ' + item.label,
                         title: item.audioData ? 'Play recorded voice for this step' : 'Read this step aloud',
-                        style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #93c5fd', borderRadius: '7px', background: item.audioData ? '#dcfce7' : '#eff6ff', color: item.audioData ? '#166534' : '#1d4ed8', cursor: 'pointer', fontSize: '11px', fontWeight: 700 }
+                        style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #93c5fd', borderRadius: '7px', background: item.audioData ? '#dcfce7' : '#eff6ff', color: item.audioData ? '#166534' : '#1d4ed8', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 }
                       }, item.audioData ? '▶ Voice' : '🔊')
                     ),
-                    e('button', { type: 'button', className: 'ss-no-print', onClick: function () { removeScheduleItem(item.id); }, 'aria-label': 'Remove ' + item.label + ' from sequence', style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #fecaca', borderRadius: '7px', background: '#fff1f2', color: '#be123c', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, 'Remove')
+                    e('button', { type: 'button', className: 'ss-no-print', onClick: function () { removeScheduleItem(item.id); }, 'aria-label': 'Remove ' + item.label + ' from sequence', style: { minHeight: '36px', minWidth: '44px', padding: '5px 8px', border: '1px solid #fecaca', borderRadius: '7px', background: '#fff1f2', color: '#be123c', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, 'Remove')
                   );
                 })
               ),
-              e('p', { className: 'ss-no-print', style: { fontSize: '11px', color: ink('#6b7280'), marginTop: '10px' } }, 'Use Mark done to advance the current step. Reorder with Earlier and Later; Set as now changes the active step.')
+              e('p', { className: 'ss-no-print', style: { fontSize: '0.75rem', color: ink('#6b7280'), marginTop: '10px' } }, 'Use Mark done to advance the current step. Reorder with Earlier and Later; Set as now changes the active step.')
             )
           : e('div', { style: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: ink('#6b7280'), flexDirection: 'column', gap: '10px' } },
               e('div', { style: { fontSize: '48px' } }, '📅'),
@@ -16572,7 +16573,7 @@
       var isIllustrating = Object.keys(storyIllustrating).length > 0;
       return e('div', { className: 'ss-stories-workspace', style: { display: 'flex', flex: 1, overflow: 'hidden', gap: '0' } },
         // Left: inputs
-        e('div', { className: 'ss-story-editor ss-no-print', style: { width: '240px', flexShrink: 0, borderRight: '1px solid ' + (_ssDk ? '#334155' : '#e5e7eb'), padding: '16px', overflowY: 'auto', background: _ssDk ? '#1e293b' : '#f9fafb', color: _ssDk ? '#e2e8f0' : 'inherit', display: 'flex', flexDirection: 'column', gap: '10px' } },
+        e('div', { className: 'ss-story-editor ss-no-print', style: { width: '240px', flexShrink: 0, borderInlineEnd: '1px solid ' + (_ssDk ? '#334155' : '#e5e7eb'), padding: '16px', overflowY: 'auto', background: _ssDk ? '#1e293b' : '#f9fafb', color: _ssDk ? '#e2e8f0' : 'inherit', display: 'flex', flexDirection: 'column', gap: '10px' } },
           renderStoryLibrary(),
           e('div', null,
             e('label', { style: S.lbl }, 'Student Name'),
@@ -16581,7 +16582,7 @@
           e('div', null,
             e('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' } },
               e('label', { style: S.lbl }, 'Situation / Goal'),
-              e('span', { style: { fontSize: '10px', color: ink('#6b7280') } }, 'or pick a template ↓')
+              e('span', { style: { fontSize: '0.75rem', color: ink('#6b7280') } }, 'or pick a template ↓')
             ),
             e('textarea', { value: storySituation, onChange: function (ev) { setStorySituation(ev.target.value); }, placeholder: t('symbol_studio.e_g_marcus_is_learning_to_wait_his_turn_duri','e.g. Marcus is learning to wait his turn during group time'), 'aria-label': t('symbol_studio.social_story_situation_or_goal','Social story situation or goal'), style: Object.assign({}, S.textarea, { height: '65px' }) }),
             e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '5px' } },
@@ -16592,7 +16593,7 @@
                   className: 'ss-hover-chip',
                   onClick: function () { setStorySituation(t.situation); setStoryDetails(t.details); },
                   'aria-label': 'Use template: ' + t.label,
-                  style: { padding: '3px 8px', background: isCustom ? '#fef3c7' : '#f3f4f6', border: '1px solid ' + (isCustom ? '#f59e0b' : '#e5e7eb'), borderRadius: '12px', fontSize: '10px', cursor: 'pointer', color: '#374151', whiteSpace: 'nowrap', transition: 'background 0.1s', position: 'relative' }
+                  style: { padding: '3px 8px', background: isCustom ? '#fef3c7' : '#f3f4f6', border: '1px solid ' + (isCustom ? '#f59e0b' : '#e5e7eb'), borderRadius: '12px', fontSize: '0.75rem', cursor: 'pointer', color: '#374151', whiteSpace: 'nowrap', transition: 'background 0.1s', position: 'relative' }
                 }, (isCustom ? '⭐ ' : '') + t.label);
               }),
               storySituation.trim() && e('button', {
@@ -16606,14 +16607,14 @@
                   setCustomTemplates(updated); store(STORAGE_CUSTOM_TEMPLATES, updated);
                   if (addToast) addToast(__alloT('symbol_studio.toast_template_saved', '⭐ Template "{label}" saved!', { label: lbl }), 'success');
                 },
-                'aria-label': t('symbol_studio.save_current_story_as_reusable_template','Save current story as reusable template'), style: { padding: '3px 8px', background: '#dcfce7', border: '1px solid #16a34a', borderRadius: '12px', fontSize: '10px', cursor: 'pointer', color: '#166534', whiteSpace: 'nowrap', fontWeight: 700 }
+                'aria-label': t('symbol_studio.save_current_story_as_reusable_template','Save current story as reusable template'), style: { padding: '3px 8px', background: '#dcfce7', border: '1px solid #16a34a', borderRadius: '12px', fontSize: '0.75rem', cursor: 'pointer', color: '#166534', whiteSpace: 'nowrap', fontWeight: 700 }
               }, '💾 Save as Template')
             )
           ),
           e('div', null,
             e('label', { style: S.lbl }, 'Additional context (optional)'),
             e('textarea', { value: storyDetails, onChange: function (ev) { setStoryDetails(ev.target.value); }, placeholder: t('symbol_studio.e_g_likes_trains_gets_nervous_at_drop_off_av','e.g. likes trains, gets nervous at drop-off (avoid real names / diagnoses)'), 'aria-label': t('symbol_studio.additional_context_for_social_story','Additional context for social story'), style: Object.assign({}, S.textarea, { height: '55px' }) }),
-            e('p', { style: { fontSize: '10px', color: '#92400e', background: '#fef3c7', border: '1px solid #fde68a', borderRadius: '6px', padding: '4px 8px', margin: '4px 0 0' } }, 'Story and image prompts are sent to a cloud AI (Google Gemini / Imagen). Do not enter real student names, diagnoses, or other identifying details (FERPA).')
+            e('p', { style: { fontSize: '0.75rem', color: '#92400e', background: '#fef3c7', border: '1px solid #fde68a', borderRadius: '6px', padding: '4px 8px', margin: '4px 0 0' } }, 'Story and image prompts are sent to a cloud AI (Google Gemini / Imagen). Do not enter real student names, diagnoses, or other identifying details (FERPA).')
           ),
           e('button', { onClick: generateStory, disabled: !storySituation.trim() || storyGenerating || isIllustrating, 'aria-label': t('symbol_studio.generate_social_story','Generate social story'), style: S.btn(PURPLE, '#fff', !storySituation.trim() || storyGenerating || isIllustrating) }, storyGenerating ? '⏳ Writing story...' : (isIllustrating ? '🎨 Illustrating...' : '✨ Create Social Story')),
           e('button', { type: 'button', onClick: startBlankStory, disabled: storyGenerating || isIllustrating, 'aria-label': t('symbol_studio.start_blank_social_story', 'Start a blank social story manually'), style: S.btn('#f3f4f6', '#374151', storyGenerating || isIllustrating) }, '✏️ Start Blank Story'),
@@ -16621,7 +16622,7 @@
           e('input', { type: 'file', accept: 'image/*', ref: storyPageUploadRef, style: { display: 'none' }, onChange: handleStoryPageImageUpload }),
           storyError && e('div', { role: 'alert', style: { fontSize: '12px', padding: '10px', border: '1px solid #fecaca', borderRadius: '8px', background: '#fff1f2', color: '#991b1b' } }, storyError),
           storyGenerating && e('div', { role: 'status', 'aria-live': 'polite', style: { fontSize: '12px', color: ink('#5b21b6') } }, storyProgress.total ? ('Illustrations ' + storyProgress.ready + ' of ' + storyProgress.total) : 'Writing your story...'),
-          e('p', { style: { fontSize: '10px', color: ink('#6b7280') } }, 'Carol Gray-informed draft (descriptive, perspective, and directive sentences) — review and edit for fidelity before use. Illustrations auto-generate for each page.')
+          e('p', { style: { fontSize: '0.75rem', color: ink('#6b7280') } }, 'Carol Gray-informed draft (descriptive, perspective, and directive sentences) — review and edit for fidelity before use. Illustrations auto-generate for each page.')
         ),
         // Right: story viewer
         hasStory
@@ -16652,7 +16653,7 @@
                 storyPages.length > 1 && e('button', { type: 'button', onClick: function () { moveStoryPage(storyCurrent, 1); }, disabled: storyCurrent === storyPages.length - 1, 'aria-label': 'Move story page ' + (storyCurrent + 1) + ' later', style: S.btn('#f3f4f6', '#374151', storyCurrent === storyPages.length - 1) }, '▶'),
                 storyPages.length > 1 && e('button', { type: 'button', onClick: function () { deleteStoryPage(storyCurrent); }, 'aria-label': 'Delete story page ' + (storyCurrent + 1), style: S.btn('#fee2e2', '#b91c1c', false) }, '🗑️ Page'),
                 // With the story it prints, not at the foot of the input column.
-                e('button', { type: 'button', onClick: function () { setStoryPresentMode(true); }, 'aria-label': t('symbol_studio.present_story_fullscreen', 'Present story full screen'), style: Object.assign({}, S.btn('#4f46e5', '#fff', false), { marginLeft: 'auto' }) }, '📖 Present'),
+                e('button', { type: 'button', onClick: function () { setStoryPresentMode(true); }, 'aria-label': t('symbol_studio.present_story_fullscreen', 'Present story full screen'), style: Object.assign({}, S.btn('#4f46e5', '#fff', false), { marginInlineStart: 'auto' }) }, '📖 Present'),
                 e('button', {
                   type: 'button',
                   onClick: function () {
@@ -16742,7 +16743,7 @@
                     page.image
                       ? e('img', { src: page.image, alt: '', style: { width: '58px', height: '58px', objectFit: 'contain', borderRadius: '5px', background: '#fafafa' } })
                       : e('div', { style: { width: '58px', height: '58px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', background: '#f9fafb', borderRadius: '5px' } }, storyIllustrating[page.id] ? spinner(20) : '📄'),
-                    e('div', { style: { fontSize: '10px', color: '#4b5563', marginTop: '3px' } }, 'p.' + (idx + 1))
+                    e('div', { style: { fontSize: '0.75rem', color: '#4b5563', marginTop: '3px' } }, 'p.' + (idx + 1))
                   );
                 })
               )
@@ -16788,7 +16789,7 @@
       function packSectionTitle(title, count, helper) {
         return e('div', { style: { marginBottom: '8px' } },
           e('div', { style: { fontSize: '12px', fontWeight: 800, color: '#374151', textTransform: 'uppercase', letterSpacing: '0.05em' } }, title + ' (' + count + ')'),
-          helper && e('div', { style: { fontSize: '11px', color: '#6b7280', marginTop: '2px' } }, helper)
+          helper && e('div', { style: { fontSize: '0.75rem', color: '#6b7280', marginTop: '2px' } }, helper)
         );
       }
 
@@ -16848,18 +16849,18 @@
                     }
                   },
                     e('div', { style: { fontWeight: 700, fontSize: '13px', color: isActive ? PURPLE : '#1f2937', marginBottom: '3px' } }, book.title),
-                    e('div', { style: { fontSize: '10px', color: '#4b5563', lineHeight: 1.5 } },
+                    e('div', { style: { fontSize: '0.75rem', color: '#4b5563', lineHeight: 1.5 } },
                       resolvedBoardCount + ' board' + (resolvedBoardCount === 1 ? '' : 's') + ' \u00b7 '
                       + resolvedScheduleCount + ' sequence' + (resolvedScheduleCount === 1 ? '' : 's') + ' \u00b7 '
                       + resolvedAssetCount + ' asset' + (resolvedAssetCount === 1 ? '' : 's')
                       + (missingCount ? ' \u00b7 ' + missingCount + ' missing' : '')
                     ),
-                    taggedProfile && e('div', { style: { fontSize: '10px', color: PURPLE, marginTop: '3px' } }, 'Local assignment: ' + (taggedProfile.name || 'Student'))
+                    taggedProfile && e('div', { style: { fontSize: '0.75rem', color: PURPLE, marginTop: '3px' } }, 'Local assignment: ' + (taggedProfile.name || 'Student'))
                   );
                 })
           ),
           activeBook
-            ? e('div', { className: 'ss-pack-details', style: { flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '14px', paddingRight: '4px' } },
+            ? e('div', { className: 'ss-pack-details', style: { flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '14px', paddingInlineEnd: '4px' } },
                 e('section', { 'aria-labelledby': 'ss-pack-heading', style: { background: '#fff', border: '1px solid #e5e7eb', borderRadius: '12px', padding: '14px' } },
                   e('div', { style: { display: 'flex', gap: '12px', alignItems: 'flex-start', flexWrap: 'wrap' } },
                     e('div', { style: { flex: 1, minWidth: '240px' } },
@@ -16879,17 +16880,17 @@
                         style: Object.assign({}, S.textarea, { minHeight: '60px', marginBottom: '8px' })
                       }),
                       e('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
-                        e('label', { htmlFor: 'ss-pack-profile', style: { fontSize: '11px', color: '#6b7280' } }, 'Local student assignment:'),
+                        e('label', { htmlFor: 'ss-pack-profile', style: { fontSize: '0.75rem', color: '#6b7280' } }, 'Local student assignment:'),
                         e('select', {
                           id: 'ss-pack-profile',
                           value: activeBook.profileId || '',
                           onChange: function (event) { tagBookProfile(activeBook.id, event.target.value || null); },
-                          style: { fontSize: '11px', border: '1px solid #e5e7eb', borderRadius: '5px', padding: '4px 6px', color: activeBook.profileId ? PURPLE : '#6b7280', background: activeBook.profileId ? LIGHT_PURPLE : '#f9fafb' }
+                          style: { fontSize: '0.75rem', border: '1px solid #e5e7eb', borderRadius: '5px', padding: '4px 6px', color: activeBook.profileId ? PURPLE : '#6b7280', background: activeBook.profileId ? LIGHT_PURPLE : '#f9fafb' }
                         },
                           e('option', { value: '' }, 'No assignment'),
                           profiles.map(function (profile) { return e('option', { key: profile.id, value: profile.id }, profile.name || 'Student'); })
                         ),
-                        e('span', { style: { fontSize: '10px', color: '#6b7280' } }, 'Local assignments are never included in shareable exports.')
+                        e('span', { style: { fontSize: '0.75rem', color: '#6b7280' } }, 'Local assignments are never included in shareable exports.')
                       )
                     ),
                     e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'flex-end' } },
@@ -16899,7 +16900,7 @@
                       e('button', { type: 'button', onClick: function () { deleteBook(activeBook.id); }, 'aria-label': 'Delete Visual Pack ' + (activeBook.title || 'Untitled'), style: S.btn('#fee2e2', '#b91c1c', false) }, 'Delete Pack')
                     )
                   ),
-                  e('div', { style: { marginTop: '10px', padding: '8px 10px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', color: '#854d0e', fontSize: '11px', lineHeight: 1.5 } },
+                  e('div', { style: { marginTop: '10px', padding: '8px 10px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', color: '#854d0e', fontSize: '0.75rem', lineHeight: 1.5 } },
                     'Shareable exports omit profiles, goals, logs, review notes, generated speech, and voice recordings. Review titles, descriptions, labels, aliases, translated or spoken labels, attribution text, and images for identifying details before sharing.'
                   )
                 ),
@@ -16914,7 +16915,7 @@
                           var speechStatus = boardSpeechStatus(board, cells);
                           return e('article', { key: board.id, style: { border: '1px solid #dbeafe', borderRadius: '10px', padding: '10px', background: '#f8fbff' } },
                             e('div', { style: { fontWeight: 700, fontSize: '12px', color: '#1f2937' } }, board.title || 'Untitled Board'),
-                            e('div', { style: { fontSize: '10px', color: '#6b7280', margin: '3px 0 8px' } }, cells.length + ' cells · speech saved ' + speechStatus.ready + '/' + speechStatus.total),
+                            e('div', { style: { fontSize: '0.75rem', color: '#6b7280', margin: '3px 0 8px' } }, cells.length + ' cells · speech saved ' + speechStatus.ready + '/' + speechStatus.total),
                             e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
                               e('button', {
                                 type: 'button',
@@ -16937,10 +16938,10 @@
                         })
                       ),
                   savedBoards.some(function (board) { return activeBook.boardIds.indexOf(board.id) < 0; }) && e('div', null,
-                    e('div', { style: { fontSize: '11px', fontWeight: 700, color: '#6b7280', marginBottom: '6px' } }, 'Add saved boards'),
+                    e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#6b7280', marginBottom: '6px' } }, 'Add saved boards'),
                     e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                       savedBoards.filter(function (board) { return activeBook.boardIds.indexOf(board.id) < 0; }).map(function (board) {
-                        return e('button', { key: board.id, type: 'button', onClick: function () { toggleBoardInBook(activeBook.id, board.id); }, style: { padding: '6px 10px', border: '1px dashed #93c5fd', borderRadius: '18px', background: '#eff6ff', color: '#1d4ed8', cursor: 'pointer', fontSize: '11px' } }, '+ ' + (board.title || 'Untitled Board'));
+                        return e('button', { key: board.id, type: 'button', onClick: function () { toggleBoardInBook(activeBook.id, board.id); }, style: { padding: '6px 10px', border: '1px dashed #93c5fd', borderRadius: '18px', background: '#eff6ff', color: '#1d4ed8', cursor: 'pointer', fontSize: '0.75rem' } }, '+ ' + (board.title || 'Untitled Board'));
                       })
                     )
                   )
@@ -16954,7 +16955,7 @@
                         selectedSchedules.map(function (schedule, scheduleIndex) {
                           return e('article', { key: schedule.id, style: { width: '210px', border: '1px solid #ddd6fe', borderRadius: '10px', padding: '10px', background: '#faf5ff' } },
                             e('div', { style: { fontWeight: 700, fontSize: '12px' } }, schedule.title || 'Sequence'),
-                            e('div', { style: { fontSize: '10px', color: '#6b7280', margin: '3px 0 8px' } }, (schedule.items || []).length + ' steps'),
+                            e('div', { style: { fontSize: '0.75rem', color: '#6b7280', margin: '3px 0 8px' } }, (schedule.items || []).length + ' steps'),
                             e('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
                               e('button', { type: 'button', onClick: function () { loadSchedule(schedule); setTab('schedule'); }, style: S.btn(LIGHT_PURPLE, PURPLE, false) }, 'Open'),
                               e('button', { type: 'button', onClick: function () { movePackItem(activeBook.id, 'scheduleIds', schedule.id, -1); }, disabled: scheduleIndex === 0, 'aria-label': 'Move ' + (schedule.title || 'sequence') + ' earlier', style: S.btn('#f3f4f6', '#374151', scheduleIndex === 0) }, 'Earlier'),
@@ -16965,10 +16966,10 @@
                         })
                       ),
                   savedSchedules.some(function (schedule) { return activeBook.scheduleIds.indexOf(schedule.id) < 0; }) && e('div', null,
-                    e('div', { style: { fontSize: '11px', fontWeight: 700, color: '#6b7280', marginBottom: '6px' } }, 'Add saved sequences'),
+                    e('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#6b7280', marginBottom: '6px' } }, 'Add saved sequences'),
                     e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                       savedSchedules.filter(function (schedule) { return activeBook.scheduleIds.indexOf(schedule.id) < 0; }).map(function (schedule) {
-                        return e('button', { key: schedule.id, type: 'button', onClick: function () { toggleScheduleInBook(activeBook.id, schedule.id); }, style: { padding: '6px 10px', border: '1px dashed #c4b5fd', borderRadius: '18px', background: '#faf5ff', color: '#6d28d9', cursor: 'pointer', fontSize: '11px' } }, '+ ' + (schedule.title || 'Sequence'));
+                        return e('button', { key: schedule.id, type: 'button', onClick: function () { toggleScheduleInBook(activeBook.id, schedule.id); }, style: { padding: '6px 10px', border: '1px dashed #c4b5fd', borderRadius: '18px', background: '#faf5ff', color: '#6d28d9', cursor: 'pointer', fontSize: '0.75rem' } }, '+ ' + (schedule.title || 'Sequence'));
                       })
                     )
                   )
@@ -16982,8 +16983,8 @@
                         selectedAssets.map(function (asset) {
                           return e('article', { key: asset.id, style: { width: '132px', border: '1px solid #d1fae5', borderRadius: '10px', padding: '8px', background: '#f0fdf4' } },
                             asset.image && e('img', { src: asset.image, alt: '', style: { width: '100%', height: '76px', objectFit: 'contain', background: '#fff', borderRadius: '6px' } }),
-                            e('div', { style: { fontWeight: 700, fontSize: '11px', marginTop: '5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, asset.label),
-                            e('div', { style: { fontSize: '9px', color: asset.reviewStatus === 'approved' ? '#166534' : '#6b7280', margin: '2px 0 6px' } }, asset.reviewStatus === 'approved' ? 'Approved locally' : 'Review: ' + String(asset.reviewStatus || 'unreviewed').replace('_', ' ')),
+                            e('div', { style: { fontWeight: 700, fontSize: '0.75rem', marginTop: '5px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, asset.label),
+                            e('div', { style: { fontSize: '0.75rem', color: asset.reviewStatus === 'approved' ? '#166534' : '#6b7280', margin: '2px 0 6px' } }, asset.reviewStatus === 'approved' ? 'Approved locally' : 'Review: ' + String(asset.reviewStatus || 'unreviewed').replace('_', ' ')),
                             e('div', { style: { display: 'flex', gap: '3px' } },
                               e('button', { type: 'button', onClick: function () { setSelectedId(asset.id); setTab('symbols'); }, style: S.btn('#ecfdf5', '#065f46', false) }, 'View'),
                               e('button', { type: 'button', onClick: function () { toggleAssetInBook(activeBook.id, asset.id); }, 'aria-label': 'Remove ' + asset.label + ' from Visual Pack', style: S.btn('#fee2e2', '#b91c1c', false) }, 'Remove')
@@ -17002,7 +17003,7 @@
                       style: Object.assign({}, S.input, { marginBottom: '8px' })
                     }),
                     availableAssets.length === 0
-                      ? e('p', { style: { color: '#6b7280', fontSize: '11px' } }, 'No matching bank assets are available.')
+                      ? e('p', { style: { color: '#6b7280', fontSize: '0.75rem' } }, 'No matching bank assets are available.')
                       : e('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                           availableAssets.map(function (asset) {
                             return e('button', {
@@ -17010,7 +17011,7 @@
                               type: 'button',
                               onClick: function () { toggleAssetInBook(activeBook.id, asset.id); },
                               'aria-label': 'Add ' + asset.label + ' to Visual Pack',
-                              style: { display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 9px', border: '1px dashed #86efac', borderRadius: '18px', background: '#f0fdf4', color: '#166534', cursor: 'pointer', fontSize: '11px' }
+                              style: { display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 9px', border: '1px dashed #86efac', borderRadius: '18px', background: '#f0fdf4', color: '#166534', cursor: 'pointer', fontSize: '0.75rem' }
                             },
                               asset.image && e('img', { src: asset.image, alt: '', style: { width: '22px', height: '22px', objectFit: 'contain', borderRadius: '3px', background: '#fff' } }),
                               '+ ' + asset.label
@@ -17049,24 +17050,24 @@
           e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', marginBottom: '16px' } },
             e('div', { style: { background: '#f0fdf4', borderRadius: '12px', padding: '12px 16px', textAlign: 'center' } },
               e('div', { style: { fontSize: '28px', fontWeight: 800, color: '#047857' } }, db.totalTaps),
-              e('div', { style: { fontSize: '10px', color: '#6b7280' } }, 'taps')),
+              e('div', { style: { fontSize: '0.75rem', color: '#6b7280' } }, 'taps')),
             e('div', { style: { background: '#eff6ff', borderRadius: '12px', padding: '12px 16px', textAlign: 'center' } },
               e('div', { style: { fontSize: '28px', fontWeight: 800, color: '#2563eb' } }, db.uniqueCount),
-              e('div', { style: { fontSize: '10px', color: '#6b7280' } }, 'unique words')),
+              e('div', { style: { fontSize: '0.75rem', color: '#6b7280' } }, 'unique words')),
             db.newCount > 0 && e('div', { style: { background: '#fef9c3', borderRadius: '12px', padding: '12px 16px', textAlign: 'center' } },
               e('div', { style: { fontSize: '28px', fontWeight: 800, color: '#b45309' } }, db.newCount),
-              e('div', { style: { fontSize: '10px', color: '#6b7280' } }, 'new!')),
+              e('div', { style: { fontSize: '0.75rem', color: '#6b7280' } }, 'new!')),
             db.mlu !== null && e('div', { style: { background: '#faf5ff', borderRadius: '12px', padding: '12px 16px', textAlign: 'center' } },
               e('div', { style: { fontSize: '28px', fontWeight: 800, color: '#7c3aed' } }, (db.mlu || 0).toFixed(1)),
-              e('div', { style: { fontSize: '10px', color: '#6b7280' } }, 'symbols / message'))),
+              e('div', { style: { fontSize: '0.75rem', color: '#6b7280' } }, 'symbols / message'))),
           db.utteranceCount > 0 && e('p', { style: { fontSize: '12px', color: '#475569' } }, db.utteranceCount + ' speech request' + (db.utteranceCount === 1 ? '' : 's') + ' · playback not verified'),
           db.mostUsed.length > 0 && e('div', { style: { marginBottom: '12px' } },
-            e('div', { style: { fontSize: '11px', fontWeight: 600, color: '#6b7280', marginBottom: '4px' } }, 'Most used:'),
+            e('div', { style: { fontSize: '0.75rem', fontWeight: 600, color: '#6b7280', marginBottom: '4px' } }, 'Most used:'),
             e('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', justifyContent: 'center' } },
               db.mostUsed.map(function (w) { return e('span', { key: w, style: { padding: '3px 12px', background: '#ede9fe', borderRadius: '20px', fontSize: '13px', fontWeight: 700, color: '#7c3aed' } }, w); }))),
           db.wishCount > 0 && e('div', { style: { marginBottom: '10px', padding: '8px 14px', background: '#faf5ff', borderRadius: '10px', border: '1px solid #c4b5fd' } },
             e('div', { style: { fontSize: '12px', fontWeight: 700, color: '#7c3aed', marginBottom: '2px' } }, '💫 ' + db.wishCount + ' wish seed' + (db.wishCount !== 1 ? 's' : '') + ' planted'),
-            e('div', { style: { fontSize: '11px', color: '#6b7280' } }, db.wishLabels.join(', ') + ' — you noticed what they were reaching for')),
+            e('div', { style: { fontSize: '0.75rem', color: '#6b7280' } }, db.wishLabels.join(', ') + ' — you noticed what they were reaching for')),
           e('p', { style: { fontSize: '12px', color: '#047857', fontWeight: 600, fontStyle: 'italic', margin: 0 } }, db.wishCount > 0 ? 'The reaching is how the growing starts. 💫' : 'Every word waters the garden. 🌱'),
           e('p', { id: 'ss-session-summary-description', style: { fontSize: '12px', color: '#475569', marginTop: '12px', lineHeight: 1.5 } }, 'This summary describes activity in this session. It does not measure independent communication.'),
           e('button', { type: 'button', onClick: function () { setSessionDebrief(null); }, 'aria-label': t('symbol_studio.close_session_summary','Close session summary'), style: Object.assign({}, S.btn(PURPLE, '#fff', false), { minHeight: '44px', marginTop: '8px' }) }, 'Back to Studio')));
@@ -17274,7 +17275,7 @@
         // ── Header ──
         e('div', { style: { background: '#1e293b', padding: '10px 20px', display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, flexWrap: 'wrap' } },
           e('span', { style: { color: '#a78bfa', fontSize: '18px' } }, '▶'),
-          e('span', { id: 'ss-aac-use-title', style: { color: '#fff', fontWeight: 800, fontSize: '15px', marginRight: 'auto' } }, useBoard ? (useBoard.title || 'Communication Board') : 'Communication Board'),
+          e('span', { id: 'ss-aac-use-title', style: { color: '#fff', fontWeight: 800, fontSize: '15px', marginInlineEnd: 'auto' } }, useBoard ? (useBoard.title || 'Communication Board') : 'Communication Board'),
           // "Model These" hint — shows weekly focus words on this board
           (function () {
             var boardLabels = {};
@@ -17289,9 +17290,9 @@
             }
             if (focusOnBoard.length === 0) return null;
             return e('div', { style: { display: 'flex', alignItems: 'center', gap: '5px', padding: '4px 10px', background: '#1a1a2e', borderRadius: '7px', border: '1px solid #312e81' } },
-              e('span', { style: { color: '#a78bfa', fontSize: '10px', fontWeight: 600, whiteSpace: 'nowrap' } }, '🌱 Model:'),
+              e('span', { style: { color: '#a78bfa', fontSize: '0.75rem', fontWeight: 600, whiteSpace: 'nowrap' } }, '🌱 Model:'),
               focusOnBoard.map(function (w) {
-                return e('span', { key: w.key, style: { color: '#c4b5fd', fontSize: '11px', fontWeight: 700 } }, w.displayLabel);
+                return e('span', { key: w.key, style: { color: '#c4b5fd', fontSize: '0.75rem', fontWeight: 700 } }, w.displayLabel);
               }));
           })(),
           // 💫 Wish Seed — capture the moment a student reaches for a word that doesn't exist
@@ -17320,13 +17321,13 @@
                 title: t('symbol_studio.the_student_is_reaching_for_a_word_that_isn','The student is reaching for a word that isn\'t here. Capture it.'),
                 style: { background: '#1e1b4b', color: '#c4b5fd', border: '1px solid #4c1d95', borderRadius: '7px', padding: '6px 10px', cursor: 'pointer', fontWeight: 700, fontSize: '13px' }
               }, '💫'),
-          e('label', { style: { color: '#cbd5e1', fontSize: '11px', display: 'flex', alignItems: 'center', gap: '5px' } },
+          e('label', { style: { color: '#cbd5e1', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '5px' } },
             'Tap:',
             e('select', {
               value: tapBehavior,
               onChange: function (ev) { var value = ev.target.value; setTapBehavior(value); store('alloAACTapBehavior', value); },
               'aria-label': t('symbol_studio.choose_what_happens_when_a_communication_cel','Choose what happens when a communication cell is tapped'),
-              style: { background: '#334155', color: '#fff', border: '1px solid #475569', borderRadius: '6px', padding: '5px 7px', fontSize: '11px' }
+              style: { background: '#334155', color: '#fff', border: '1px solid #475569', borderRadius: '6px', padding: '5px 7px', fontSize: '0.75rem' }
             },
               e('option', { value: 'speak-compose' }, 'Speak + compose'),
               e('option', { value: 'compose-only' }, 'Compose only'),
@@ -17337,7 +17338,7 @@
             onClick: function () { prepareBoardSpeech(useBoard); },
             disabled: speechPreparing || useSpeechStatus.total === 0 || useSpeechStatus.ready === useSpeechStatus.total,
             'aria-label': speechPreparing ? 'Preparing saved board speech' : 'Prepare and save speech for every board cell',
-            style: { background: useSpeechStatus.ready === useSpeechStatus.total && useSpeechStatus.total > 0 ? '#166534' : '#0369a1', color: '#fff', border: 'none', borderRadius: '7px', padding: '6px 10px', cursor: speechPreparing ? 'wait' : 'pointer', fontWeight: 700, fontSize: '11px' }
+            style: { background: useSpeechStatus.ready === useSpeechStatus.total && useSpeechStatus.total > 0 ? '#166534' : '#0369a1', color: '#fff', border: 'none', borderRadius: '7px', padding: '6px 10px', cursor: speechPreparing ? 'wait' : 'pointer', fontWeight: 700, fontSize: '0.75rem' }
           }, speechPreparing ? ('Saving ' + speechProgress.ready + '/' + speechProgress.total) : ('🔊 Saved ' + useSpeechStatus.ready + '/' + useSpeechStatus.total)),
           e('button', {
             onClick: toggleAiPredict,
@@ -17393,20 +17394,20 @@
           ),
           e('label', { style: { display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 600 } },
             '🗣️ Speed:',
-            e('select', { value: aacVoiceRate, onChange: function (ev) { updateAacVoiceRate(Number(ev.target.value)); }, 'aria-label': t('symbol_studio.aac_speech_speed', 'AAC speech rate'), style: { background: '#0f172a', color: '#fff', border: '1px solid #475569', borderRadius: '6px', padding: '2px 6px', fontSize: '11px' } },
+            e('select', { value: aacVoiceRate, onChange: function (ev) { updateAacVoiceRate(Number(ev.target.value)); }, 'aria-label': t('symbol_studio.aac_speech_speed', 'AAC speech rate'), style: { background: '#0f172a', color: '#fff', border: '1px solid #475569', borderRadius: '6px', padding: '2px 6px', fontSize: '0.75rem' } },
               e('option', { value: 0.75 }, '🐢 0.75× (Slow)'),
               e('option', { value: 1 }, '1× (Normal)'),
               e('option', { value: 1.2 }, '🐇 1.2× (Fast)')
             )
           ),
-          e('span', { style: { fontSize: '11px', color: '#94a3b8', marginLeft: 'auto' } }, '⌨️ Arrows: move · Enter/Space: tap · Shift+Enter / Right-Click: word forms · Esc: exit')
+          e('span', { style: { fontSize: '0.75rem', color: '#94a3b8', marginInlineStart: 'auto' } }, '⌨️ Arrows: move · Enter/Space: tap · Shift+Enter / Right-Click: word forms · Esc: exit')
         ),
         // ── Offline Core-AAC Next-Word Prediction Bar ──
         aacPredictOn && (function () {
           var nextWords = getOfflineAACPredictions(strip, useCells);
           if (!nextWords.length) return null;
           return e('div', { 'data-aac-predict-bar': 'true', role: 'region', 'aria-label': t('symbol_studio.next_word_suggestions', 'Next-word suggestions'), style: { background: '#0c192c', borderBottom: '1px solid #1e3a5f', padding: '6px 18px', display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', flexShrink: 0 } },
-            e('span', { style: { fontSize: '11px', fontWeight: 700, color: '#7dd3fc' } }, '💡 Next:'),
+            e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#7dd3fc' } }, '💡 Next:'),
             nextWords.map(function (pw) {
               var pwLabel = pw.translatedLabel || pw.label;
               return e('button', {
@@ -17424,7 +17425,7 @@
         })(),
         // ── Optional Quick-Repair Phrases Bar (speaks immediately without clearing sentence strip) ──
         showQuickRepair && e('div', { 'data-quick-repair-bar': 'true', role: 'region', 'aria-label': t('symbol_studio.quick_repair_phrases', 'Quick repair phrases'), style: { background: '#064e3b', borderBottom: '1px solid #10b981', padding: '8px 18px', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', flexShrink: 0 } },
-          e('span', { style: { fontSize: '11px', fontWeight: 700, color: '#a7f3d0' } }, '⚡ Quick:'),
+          e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#a7f3d0' } }, '⚡ Quick:'),
           ['Yes', 'No', 'Wait', 'Help', 'I need a break', 'All done'].map(function (phrase) {
             return e('button', {
               key: phrase,
@@ -17499,10 +17500,10 @@
                 },
                   w.image && e('img', { src: w.image, alt: '', style: { width: '26px', height: '26px', objectFit: 'contain', borderRadius: '4px' } }),
                   e('span', { style: { color: '#e0e7ff', fontWeight: 700, fontSize: '13px' } }, w.label),
-                  e('span', { 'aria-hidden': 'true', style: { color: '#a5b4fc', fontSize: '10px' } }, '×')
+                  e('span', { 'aria-hidden': 'true', style: { color: '#a5b4fc', fontSize: '0.75rem' } }, '×')
                 );
               }),
-          e('div', { style: { marginLeft: 'auto', display: 'flex', gap: '6px', flexShrink: 0 } },
+          e('div', { style: { marginInlineStart: 'auto', display: 'flex', gap: '6px', flexShrink: 0 } },
             strip.length > 0 && e('button', {
               onClick: function () { speakPhraseFn(strip); },
               disabled: stripSpeaking,
@@ -17537,7 +17538,7 @@
         ),
         // ── Word prediction chips ──
         (predictions.length > 0 || predLoading) && e('div', { 'aria-live': 'polite', 'aria-label': t('symbol_studio.word_predictions','Word predictions'), style: { background: '#0f172a', borderBottom: '1px solid #1e293b', padding: '6px 16px', display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 } },
-          e('span', { style: { color: '#64748b', fontSize: '11px', fontWeight: 600, flexShrink: 0 } }, predLoading ? '🤖 Predicting…' : '💡 Next:'),
+          e('span', { style: { color: '#64748b', fontSize: '0.75rem', fontWeight: 600, flexShrink: 0 } }, predLoading ? '🤖 Predicting…' : '💡 Next:'),
           predictions.map(function (pred, pi) {
             var matchCell = useCells.find(function (c) { return c.label.toLowerCase() === pred.toLowerCase(); });
             return e('button', {
@@ -17558,11 +17559,11 @@
           var forms = getWordMorphologyForms(morphCell.translatedLabel || morphCell.label, morphCell.category);
           if (!forms || forms.length < 2) return null;
           return e('div', { 'data-morphology-bar': 'true', role: 'region', 'aria-label': 'Word forms for ' + (morphCell.label || ''), style: { background: '#312e81', borderBottom: '1px solid #6366f1', padding: '8px 18px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', flexShrink: 0 } },
-            e('span', { style: { fontSize: '11px', fontWeight: 700, color: '#c7d2fe' } }, '✨ Forms:'),
+            e('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#c7d2fe' } }, '✨ Forms:'),
             forms.map(function (form) {
               return e('button', { key: form, type: 'button', onClick: function () { tapCell(morphCell, form); setMorphCell(null); }, 'aria-label': 'Use word form ' + form, style: { background: '#eef2ff', color: '#312e81', border: 'none', borderRadius: '999px', padding: '5px 12px', fontWeight: 700, fontSize: '13px', cursor: 'pointer' } }, form);
             }),
-            e('button', { type: 'button', onClick: function () { setMorphCell(null); }, 'aria-label': __alloT('symbol_studio.close_word_forms_bar_aria', 'Close word forms bar'), style: { marginLeft: 'auto', background: 'transparent', color: '#c7d2fe', border: '1px solid #6366f1', borderRadius: '6px', padding: '3px 8px', fontSize: '11px', cursor: 'pointer' } }, '✕')
+            e('button', { type: 'button', onClick: function () { setMorphCell(null); }, 'aria-label': __alloT('symbol_studio.close_word_forms_bar_aria', 'Close word forms bar'), style: { marginInlineStart: 'auto', background: 'transparent', color: '#c7d2fe', border: '1px solid #6366f1', borderRadius: '6px', padding: '3px 8px', fontSize: '0.75rem', cursor: 'pointer' } }, '✕')
           );
         })(),
         // ── Body: cells + optional log panel ──
@@ -17633,12 +17634,12 @@
                     onTouchStart: function (ev) { ev.currentTarget.style.transform = 'scale(0.93)'; ev.currentTarget.style.background = '#293548'; startCellHold(cell); },
                     onTouchEnd: function (ev) { ev.currentTarget.style.transform = 'scale(1)'; ev.currentTarget.style.background = folderTarget ? '#1e1b4b' : '#1e293b'; cancelCellHold(); if (!motorAccess.holdMs) tapCell(cell); ev.preventDefault(); },
                   },
-                    folderTarget && e('span', { 'aria-hidden': 'true', style: { position: 'absolute', top: '6px', right: '8px', fontSize: '11px', color: '#a5b4fc', fontWeight: 700 } }, '📁'),
-                    !folderTarget && getWordMorphologyForms(cell.translatedLabel || cell.label, cell.category).length > 1 && e('button', { type: 'button', onClick: function (ev) { ev.stopPropagation(); setMorphCell(cell); }, 'aria-label': 'Grammar forms for ' + (cell.label || ''), title: __alloT('symbol_studio.show_word_forms_title', 'Show word forms (plurals, tenses)'), style: { position: 'absolute', top: '5px', left: '6px', fontSize: '9px', fontWeight: 800, padding: '1px 5px', borderRadius: '999px', border: '1px solid #475569', background: '#0f172a', color: '#cbd5e1', cursor: 'pointer' } }, 'Aa'),
+                    folderTarget && e('span', { 'aria-hidden': 'true', style: { position: 'absolute', top: '6px', right: '8px', fontSize: '0.75rem', color: '#a5b4fc', fontWeight: 700 } }, '📁'),
+                    !folderTarget && getWordMorphologyForms(cell.translatedLabel || cell.label, cell.category).length > 1 && e('button', { type: 'button', onClick: function (ev) { ev.stopPropagation(); setMorphCell(cell); }, 'aria-label': 'Grammar forms for ' + (cell.label || ''), title: __alloT('symbol_studio.show_word_forms_title', 'Show word forms (plurals, tenses)'), style: { position: 'absolute', top: '5px', left: '6px', fontSize: '0.75rem', fontWeight: 800, padding: '1px 5px', borderRadius: '999px', border: '1px solid #475569', background: '#0f172a', color: '#cbd5e1', cursor: 'pointer' } }, 'Aa'),
                     cell.image && e('img', { src: cell.image, alt: '', style: { width: '80px', height: '80px', objectFit: 'contain', borderRadius: '8px', pointerEvents: 'none' } }),
                     e('span', { style: { color: '#e2e8f0', fontWeight: 700, fontSize: '14px', textAlign: 'center', lineHeight: 1.3, pointerEvents: 'none' } },
                       cell.translatedLabel || cell.label,
-                      cell.translatedLabel && cell.originalLabel && e('span', { style: { display: 'block', fontSize: '11px', fontWeight: 400, color: '#94a3b8' } }, cell.originalLabel)
+                      cell.translatedLabel && cell.originalLabel && e('span', { style: { display: 'block', fontSize: '0.75rem', fontWeight: 400, color: '#94a3b8' } }, cell.originalLabel)
                     ),
                     holdingCellId === cell.id && motorAccess.holdMs > 0 && e('div', {
                       'data-dwell-progress': 'true',
@@ -17651,12 +17652,12 @@
                 })
           ),
           // Comm log side panel
-          showCommLog && e('div', { style: { width: '280px', background: '#0a0f1e', borderLeft: '2px solid #1e293b', display: 'flex', flexDirection: 'column', flexShrink: 0 } },
+          showCommLog && e('div', { style: { width: '280px', background: '#0a0f1e', borderInlineStart: '2px solid #1e293b', display: 'flex', flexDirection: 'column', flexShrink: 0 } },
             e('div', { style: { padding: '12px 16px', borderBottom: '1px solid #1e293b', display: 'flex', alignItems: 'center', justifyContent: 'space-between' } },
               e('span', { style: { color: '#a78bfa', fontWeight: 800, fontSize: '13px' } }, '\uD83D\uDCCB Session Log'),
               e('div', { style: { display: 'flex', gap: '6px' } },
-                commLog.length > 0 && e('button', { onClick: exportLog, 'aria-label': t('symbol_studio.export_communication_log','Export communication log'), style: { background: '#1e293b', color: '#94a3b8', border: 'none', borderRadius: '5px', padding: '3px 8px', cursor: 'pointer', fontSize: '11px' } }, '\uD83D\uDCBE CSV'),
-                commLog.length > 0 && e('button', { onClick: function () { setCommLog([]); }, 'aria-label': t('symbol_studio.clear_communication_log','Clear communication log'), style: { background: '#1e293b', color: '#f87171', border: 'none', borderRadius: '5px', padding: '3px 8px', cursor: 'pointer', fontSize: '11px' } }, '\uD83D\uDDD1 Clear')
+                commLog.length > 0 && e('button', { onClick: exportLog, 'aria-label': t('symbol_studio.export_communication_log','Export communication log'), style: { background: '#1e293b', color: '#94a3b8', border: 'none', borderRadius: '5px', padding: '3px 8px', cursor: 'pointer', fontSize: '0.75rem' } }, '\uD83D\uDCBE CSV'),
+                commLog.length > 0 && e('button', { onClick: function () { setCommLog([]); }, 'aria-label': t('symbol_studio.clear_communication_log','Clear communication log'), style: { background: '#1e293b', color: '#f87171', border: 'none', borderRadius: '5px', padding: '3px 8px', cursor: 'pointer', fontSize: '0.75rem' } }, '\uD83D\uDDD1 Clear')
               )
             ),
             e('div', { style: { flex: 1, overflowY: 'auto', padding: '8px' } },
@@ -17668,7 +17669,7 @@
                       en.image && e('img', { src: en.image, style: { width: '32px', height: '32px', objectFit: 'contain', borderRadius: '4px', flexShrink: 0 } }),
                       e('div', null,
                         e('div', { style: { color: '#e2e8f0', fontWeight: 700, fontSize: '13px' } }, en.label),
-                        e('div', { style: { color: '#475569', fontSize: '10px' } }, t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' \u00b7 ' + (en.boardTitle || ''))
+                        e('div', { style: { color: '#475569', fontSize: '0.75rem' } }, t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' \u00b7 ' + (en.boardTitle || ''))
                       )
                     );
                   })
@@ -17823,7 +17824,7 @@
             'aria-label': scanCompose ? 'Hide switch sentence strip' : 'Show switch sentence strip',
             style: { background: scanCompose ? '#047857' : '#334155', color: '#fff', border: 'none', borderRadius: '7px', padding: '6px 10px', cursor: 'pointer', fontWeight: 700, fontSize: '12px' }
           }, '💬 Strip'),
-          e('span', { id: 'ss-scan-help', style: { color: '#cbd5e1', fontSize: '12px', marginRight: 'auto' } },
+          e('span', { id: 'ss-scan-help', style: { color: '#cbd5e1', fontSize: '12px', marginInlineEnd: 'auto' } },
             scanPattern === 'row-col'
               ? (scanPhase === 'row' ? 'Row-Col: Space/Enter selects highlighted row.' : 'Row-Col: Space/Enter speaks cell; Backspace returns to rows.')
               : (scanManual ? 'Use Right or Down Arrow to advance; Space or Enter to select.' : 'Use Space or Enter to speak the highlighted cell.')
@@ -17863,7 +17864,7 @@
             : scanStrip.map(function (sw, si) {
                 return e('span', { key: si, style: { background: '#312e81', color: '#e0e7ff', borderRadius: '8px', padding: '4px 10px', fontSize: '13px', fontWeight: 700 } }, vocalLabelForCell(sw));
               }),
-          scanStrip.length > 0 && e('div', { style: { marginLeft: 'auto', display: 'flex', gap: '6px' } },
+          scanStrip.length > 0 && e('div', { style: { marginInlineStart: 'auto', display: 'flex', gap: '6px' } },
             e('button', { type: 'button', onClick: function () { speakScanStrip(scanStrip); }, 'aria-label': t('symbol_studio.speak_switch_sentence', 'Speak switch sentence'), style: { background: '#4f46e5', color: '#fff', border: 'none', borderRadius: '7px', padding: '6px 12px', cursor: 'pointer', fontWeight: 700, fontSize: '12px' } }, '🔊 Speak Message'),
             e('button', { type: 'button', onClick: function () { setScanStrip([]); }, 'aria-label': t('symbol_studio.clear_switch_sentence', 'Clear switch sentence'), style: { background: '#374151', color: '#e2e8f0', border: 'none', borderRadius: '7px', padding: '6px 10px', cursor: 'pointer', fontWeight: 700, fontSize: '12px' } }, '🗑️ Clear')
           )
@@ -17917,7 +17918,7 @@
             },
               cell.image && e('img', { src: cell.image, alt: '', style: { width: '80px', height: '80px', objectFit: 'contain', borderRadius: '8px' } }),
               e('span', { style: { color: isHighlighted ? '#facc15' : (isRowHighlighted ? '#bae6fd' : '#cbd5e1'), fontWeight: 700, fontSize: '14px', textAlign: 'center' } }, vocalLabelForCell(cell)),
-              scanBoard && scanBoard.pages && e('span', { style: { color: '#94a3b8', fontSize: '10px' } }, cell._speechPageTitle)
+              scanBoard && scanBoard.pages && e('span', { style: { color: '#94a3b8', fontSize: '0.75rem' } }, cell._speechPageTitle)
             );
           })
         )
@@ -17997,7 +17998,7 @@
                   type: 'button',
                   onClick: function () { if (!isPillarActive) setTab(pillar.defaultTab); },
                   'aria-pressed': isPillarActive ? 'true' : 'false',
-                  style: { padding: '4px 11px', borderRadius: '999px', border: 'none', background: isPillarActive ? '#fff' : 'transparent', color: isPillarActive ? '#312e81' : '#e0e7ff', fontWeight: 700, fontSize: '11px', cursor: 'pointer', minHeight: '28px' }
+                  style: { padding: '4px 11px', borderRadius: '999px', border: 'none', background: isPillarActive ? '#fff' : 'transparent', color: isPillarActive ? '#312e81' : '#e0e7ff', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer', minHeight: '28px' }
                 }, pillar.label);
               })
             ),
@@ -18006,7 +18007,7 @@
                 type: 'button',
                 onClick: toggleSetup,
                 'aria-label': t('symbol_studio.open_learner_profile_and_settings', 'Learner profile and settings'),
-                style: { color: '#fff', background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.28)', borderRadius: '999px', padding: '4px 10px', cursor: 'pointer', fontSize: '11px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '30px' }
+                style: { color: '#fff', background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.28)', borderRadius: '999px', padding: '4px 10px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '30px' }
               }, e('span', { 'aria-hidden': 'true' }, '👤'), activeProfile.name || 'Student'),
               e('button', { onClick: onClose, style: { color: '#fff', background: 'rgba(255,255,255,0.2)', border: 'none', borderRadius: '8px', padding: '5px 11px', cursor: 'pointer', fontSize: '20px', lineHeight: 1 }, 'aria-label': t('symbol_studio.close_symbol_studio','Close Symbol Studio') }, '×')
             )

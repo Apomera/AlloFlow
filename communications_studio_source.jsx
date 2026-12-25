@@ -108,7 +108,8 @@ function _ensureCommsStudioA11yCss() {
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-communications-studio="true"] button:hover:not(:disabled):not([aria-disabled="true"]){background-color:#00ff00!important;background-image:none!important;color:#000000!important;}' +
     ':is(.theme-contrast,[data-reading-theme="highContrast"]) [data-communications-studio="true"] button:hover:not(:disabled):not([aria-disabled="true"]) *{color:#000000!important;}' +
     '@media (forced-colors: active){[data-communications-studio="true"]{border:2px solid CanvasText!important;}[data-communications-studio="true"] button:focus-visible,[data-communications-studio="true"] a:focus-visible,[data-communications-studio="true"] input:focus-visible,[data-communications-studio="true"] select:focus-visible,[data-communications-studio="true"] textarea:focus-visible,[data-communications-studio="true"] summary:focus-visible{outline:2px solid Highlight;outline-offset:2px;}}' +
-    '@media (prefers-reduced-motion: reduce){[data-communications-studio="true"],[data-communications-studio="true"] *,[data-communications-studio="true"] *::before,[data-communications-studio="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}';
+    '@media (prefers-reduced-motion: reduce){[data-communications-studio="true"],[data-communications-studio="true"] *,[data-communications-studio="true"] *::before,[data-communications-studio="true"] *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}' +
+    '@media print{[data-communications-studio="true"]{display:none !important;}}';
   document.head.appendChild(st);
 }
 try { _ensureCommsStudioA11yCss(); } catch (_) {}

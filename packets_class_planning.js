@@ -18,7 +18,9 @@
     isolation: 1, blending: 1, segmentation: 1, rhyming: 1,
     syllable_counting: 1, missing_letter: 1, mapping: 1, spelling_bee: 1
   };
-  const isMathFocus = f => f === 'math_ccc' || f === 'math_rehearsal' || f === 'math_comp_practice' || f === 'missing_number';
+  const isMathFocus = f => (kit && typeof kit.isMathFocus === 'function')
+    ? kit.isMathFocus(f)
+    : (f === 'math_ccc' || f === 'math_rehearsal' || f === 'math_comp_practice' || f === 'missing_number' || f === 'math_visual_routine' || f === 'math_secondary');
   function mathDiLinks(focus, items) {
     const f = String(focus || '').trim();
     if (!isMathFocus(f)) return [];
@@ -32,6 +34,72 @@
       cleanItems.push(s);
     }
     const links = [];
+    if (f === 'math_secondary') {
+      links.push({
+        kind: 'math_secondary',
+        attr: 'data-class-di-math-secondary',
+        label: 'Open Grades 6\u201312 Interactive Math Studio',
+        href: cleanItems.length
+          ? 'packets-math-secondary.html#problems=' + encodeURIComponent(cleanItems.join('\n'))
+          : 'packets-math-secondary.html'
+      });
+      links.push({
+        kind: 'balance',
+        attr: 'data-class-di-math-balance',
+        label: 'Open Balance-Scale Equations Studio',
+        href: cleanItems.length
+          ? 'packets-balance-teach.html#problems=' + encodeURIComponent(cleanItems.join('\n'))
+          : 'packets-balance-teach.html'
+      });
+      links.push({
+        kind: 'number_line',
+        attr: 'data-class-di-math-numline',
+        label: 'Open Number-Line & Integers Studio',
+        href: cleanItems.length
+          ? 'packets-number-line-teach.html#problems=' + encodeURIComponent(cleanItems.join('\n'))
+          : 'packets-number-line-teach.html'
+      });
+      links.push({
+        kind: 'math_placement',
+        attr: 'data-class-di-math-placement',
+        label: 'Open 6\u201312 Math Placement Check',
+        href: 'packets-math-placement.html'
+      });
+      return links;
+    }
+    if (f === 'math_visual_routine') {
+      links.push({
+        kind: 'visual_math',
+        attr: 'data-class-di-visual-math',
+        label: 'Open Visual Math Lessons',
+        href: cleanItems.length
+          ? 'packets-math-routines.html#problems=' + encodeURIComponent(cleanItems.join('\n'))
+          : 'packets-math-routines.html'
+      });
+      links.push({
+        kind: 'math_studio',
+        attr: 'data-class-di-math-intervention-studio',
+        label: 'Open Math Intervention Studio',
+        href: 'packets-math-studio.html'
+      });
+      links.push({
+        kind: 'math_facts',
+        attr: 'data-class-di-math-facts',
+        label: 'Open Math Facts Studio',
+        href: cleanItems.length
+          ? 'packets-math-teach.html#rehearse=' + encodeURIComponent(cleanItems.join(','))
+          : 'packets-math-teach.html'
+      });
+      links.push({
+        kind: 'math_check',
+        attr: 'data-class-di-math-check',
+        label: 'Open Math Check',
+        href: cleanItems.length
+          ? 'packets-check.html#own=' + encodeURIComponent(cleanItems.join('\n'))
+          : 'packets-check.html'
+      });
+      return links;
+    }
     if (f === 'missing_number') {
       links.push({
         kind: 'balance',
@@ -173,6 +241,10 @@
         add(box, 'p', 'Practice multi-digit, signed, or secondary computation with immediate feedback.', 'small');
         button(box, 'Solve missing-number & algebra equations', () => choose('missing_number', 'medium')).className = 'bare';
         add(box, 'p', 'Find the missing operand in equations like __ + 8 = 14 or 7 × __ = 56.', 'small');
+        button(box, 'Practice visual math lessons', () => choose('math_visual_routine', 'medium')).className = 'bare';
+        add(box, 'p', 'Guided visual models with worked step cues and retrieval practice.', 'small');
+        button(box, 'Practice Grades 6\u201312 math (3 strands)', () => choose('math_secondary', 'medium')).className = 'bare';
+        add(box, 'p', 'Rational numbers, linear equations, and geometry/data with Bridge, Builder, and Stretch tracks.', 'small');
       }
       return box;
     }
@@ -260,7 +332,28 @@
         add(panel, 'p', 'The word bank can supply possible answers. Only the practice words become questions.', 'small');
       const draft = button(panel, 'Review group in a new tab', () => followup(idea, idea.items, chosen()));
       tools.onchange = () => { draft.disabled = !chosen().length; };
-      appendDiLinks(add, panel, literacyDiLinks(idea.focus, idea.items), 'data-class-group-di', kit.focus[idea.focus] || idea.focus);
+      const diBar = appendDiLinks(add, panel, literacyDiLinks(idea.focus, idea.items), 'data-class-group-di', kit.focus[idea.focus] || idea.focus);
+      if ((idea.focus === 'math_visual_routine' || idea.focus === 'math_secondary')
+        && w.AlloPacketClassBuild && typeof w.AlloPacketClassBuild.classMathCompanionDocxAsync === 'function') {
+        const docxHost = diBar || add(panel, 'div', '', 'actions');
+        const docxBtn = button(docxHost, 'Download companion handout (.docx)', async () => {
+          docxBtn.disabled = true;
+          try {
+            const docs = await w.AlloPacketClassBuild.classMathCompanionDocxAsync([{
+              profile: { focus: idea.focus, difficulty: 'medium', language: 'en' },
+              codes: chosen(),
+              items: idea.items
+            }], { zip: w.AlloPacketZip });
+            if (docs && docs[0] && w.AlloPacketDocx && typeof w.AlloPacketDocx.downloadDocx === 'function') {
+              w.AlloPacketDocx.downloadDocx(docs[0]);
+            }
+          } finally {
+            docxBtn.disabled = false;
+          }
+        });
+        docxBtn.className = 'bare';
+        docxBtn.setAttribute('data-class-math-plan-docx', '1');
+      }
       add(panel, 'p', 'Edit the items in the new tab. Your class stays the same.', 'small');
     }
     function overview(parent, week, rows, reveal) {

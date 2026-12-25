@@ -3,12 +3,12 @@
 .cycle-scene { display:block; width:100%; height:auto; border-radius:14px; margin-top:16px }
 .cycle-audio { display:block; width:100%; max-width:100%; margin-bottom:14px }
 .home-example-glossary { counter-reset:stage }
-.home-example-glossary dt::before { counter-increment:stage; content:counter(stage); display:inline-grid; place-items:center; width:1.65em; height:1.65em; border-radius:50%; color:white; background:#242960; margin-right:8px }
+.home-example-glossary dt::before { counter-increment:stage; content:counter(stage); display:inline-grid; place-items:center; width:1.65em; height:1.65em; border-radius:50%; color:white; background:#242960; margin-inline-end:8px }
 #bilingual-reading, .role-picker, #tutorials { scroll-margin-top:96px }
-.cycle-pairs p[lang] { border-left:3px solid #0f766e; padding-left:12px; font-weight:650; margin:4px 0 16px }
+.cycle-pairs p[lang] { border-inline-start:3px solid #0f766e; padding-inline-start:12px; font-weight:650; margin:4px 0 16px }
 .cycle-check { border:0; min-width:0; margin-bottom:18px }
 .cycle-check legend { font-weight:750; margin-bottom:6px }
-.cycle-check button { display:block; width:100%; text-align:left; font:inherit; padding:10px; margin-top:6px; color:inherit; background:transparent; border:1px solid currentColor; border-radius:9px; cursor:pointer }
+.cycle-check button { display:block; width:100%; text-align:start; font:inherit; padding:10px; margin-top:6px; color:inherit; background:transparent; border:1px solid currentColor; border-radius:9px; cursor:pointer }
 .cycle-check button[aria-pressed=true] { background:#312e81; color:white; font-weight:700 }
 .cycle-check p { margin-top:12px; font-weight:650 }
 .role-picker { padding:48px 24px; background:var(--site-surface-alt,#f2f6fd); color:var(--site-ink,#162440) }
@@ -28,4 +28,17 @@
 @media(prefers-reduced-motion:no-preference){
     .role-story:not([hidden]) { animation:role-in .22s ease-out }
     @keyframes role-in { from { opacity:.45; transform:translateY(5px) } }
+}
+@media(forced-colors:active){
+    .role-picker, .role-preview { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important; box-shadow:none !important }
+    .cycle-check button[aria-pressed=true] { background:Highlight !important; color:HighlightText !important; border-color:Highlight !important }
+    .role-picker :focus-visible, .cycle-check button:focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media print {
+    .cycle-audio, .role-heading label, .explore-links { display:none !important }
+    .role-picker { background:#ffffff !important; color:#0f172a !important; padding:16px 0 !important }
+    .role-preview { background:#ffffff !important; color:#0f172a !important; border:1px solid #94a3b8 !important; box-shadow:none !important }
 }

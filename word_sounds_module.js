@@ -298,8 +298,8 @@
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-feedback="retry"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-err, #b21f24) !important; color: var(--allo-rt-err, #b21f24) !important; }',
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-audio-notice="true"] { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-audio-notice="true"] button { background-color: var(--allo-rt-link, #1e4ed2) !important; color: #ffffff !important; border: 1px solid var(--allo-rt-link, #1e4ed2) !important; }',
-      ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-banner="true"]) { background-image: none !important; background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
-      ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-live-pace-bar="true"] :where(select, button:not([aria-pressed="true"])) { background-color: var(--allo-rt-control, #ffffff) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }',
+      ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-banner="true"], [data-ws-student-paced-reveal="true"]) { background-image: none !important; background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
+      ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-reveal="true"]) :where(select, button:not([aria-pressed="true"])) { background-color: var(--allo-rt-control, #ffffff) !important; color: var(--allo-rt-fg, #432714) !important; border-color: var(--allo-rt-border, #a85b2f) !important; }',
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-anchor-strip] { background-image: none !important; background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root [data-ws-anchor-strip] :where(.bg-white, .bg-amber-100, .bg-amber-200, [class*="bg-amber-100/"]) { background-color: var(--allo-rt-surface-muted, #f6dcc9) !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
       ':where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root[data-ws-session-complete="true"] :where([class*="bg-white/"], [data-ws-recap-word], textarea), :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"])) .word-sounds-root[data-ws-probe-results="true"] :where(.bg-violet-50, .bg-emerald-50, .bg-indigo-50, .bg-amber-50, .bg-slate-50) { background-color: var(--allo-rt-surface-raised, #fffaf5) !important; border: 1px solid var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }',
@@ -324,8 +324,8 @@
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-feedback="retry"] { background-color: #450a0a !important; border-color: #f87171 !important; color: #fecaca !important; }',
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-audio-notice="true"] { background-color: #451a03 !important; border-color: #f59e0b !important; color: #fde68a !important; }',
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-audio-notice="true"] button { background-color: #92400e !important; border: 1px solid #fcd34d !important; color: #ffffff !important; }',
-      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-banner="true"]) { background-image: none !important; background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }',
-      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-live-pace-bar="true"] :where(select, button:not([aria-pressed="true"])) { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-banner="true"], [data-ws-student-paced-reveal="true"]) { background-image: none !important; background-color: #1e293b !important; border-color: #64748b !important; color: #f8fafc !important; }',
+      ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-reveal="true"]) :where(select, button:not([aria-pressed="true"])) { background-color: #0f172a !important; color: #f8fafc !important; border-color: #64748b !important; }',
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-live-pace-bar="true"] button[aria-pressed="true"] { background-color: #047857 !important; color: #ffffff !important; border-color: #6ee7b7 !important; }',
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-anchor-strip] { background-image: none !important; background-color: #1e293b !important; border-color: #f59e0b !important; color: #f8fafc !important; }',
       ':is(.theme-dark, html.dark, [data-reading-theme="dark"]) .word-sounds-root.word-sounds-root [data-ws-anchor-strip] :where(.bg-white, .bg-amber-100, [class*="bg-amber-100/"]) { background-color: #0f172a !important; border-color: #64748b !important; color: #f8fafc !important; }',
@@ -365,8 +365,8 @@
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-task-area="true"] .ws-card[data-ws-card-state="correct"] { background-color: #000000 !important; color: #00ff00 !important; }',
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-task-area="true"] .ws-card[data-ws-card-state="wrong"] { background-color: #000000 !important; color: #cbd5e1 !important; opacity: 0.9; }',
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-task-area="true"] .ws-card-check:not(:disabled) { background-color: #ffff00 !important; border: 2px solid #ffff00 !important; color: #000000 !important; }',
-      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-banner="true"]) { background-image: none !important; background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
-      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-live-pace-bar="true"] :where(select, button) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-banner="true"], [data-ws-student-paced-reveal="true"]) { background-image: none !important; background-color: #000000 !important; border: 2px solid #ffff00 !important; color: #ffff00 !important; }',
+      ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root :where([data-ws-live-pace-bar="true"], [data-ws-student-paced-reveal="true"]) :where(select, button) { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-live-pace-bar="true"] button[aria-pressed="true"] { background-color: #ffff00 !important; color: #000000 !important; border: 2px solid #ffff00 !important; }',
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-task-area="true"] .ws-card-check:disabled { background-color: #000000 !important; border: 2px dashed #94a3b8 !important; color: #cbd5e1 !important; }',
       ':is(.theme-contrast, [data-reading-theme="highContrast"]) .word-sounds-root.word-sounds-root [data-ws-feedback="correct"] { background-color: #000000 !important; border: 2px solid #00ff00 !important; color: #00ff00 !important; }',
@@ -7882,7 +7882,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
               type: "button", ref: tapControlRef,
               onClick: () => { pendingFocusRef.current = null; onTap?.(); },
               className:
-                "w-32 h-32 rounded-full bg-amber-700 hover:bg-amber-700 active:scale-90 text-white text-5xl shadow-lg transition-all select-none",
+                "w-32 h-32 rounded-full bg-amber-700 hover:bg-amber-800 active:scale-90 motion-reduce:active:scale-100 motion-reduce:transition-none text-white text-5xl shadow-lg transition-all select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2",
               "aria-label": label("sr_tap_count_syllables", "Tap to count syllables"),
             },
             "\ud83d\udc4f",
@@ -7918,7 +7918,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                     }, onBlur: preserveChosenFocus,
                     disabled: tapCount < 1 || !canSubmit || isAudioBusy,
                     className:
-                      "px-8 py-3 bg-amber-700 hover:bg-amber-700 text-white rounded-xl font-bold shadow transition-all hover:scale-105 disabled:opacity-50",
+                      "min-h-11 px-8 py-3 bg-amber-700 hover:bg-amber-800 text-white rounded-xl font-bold shadow transition-all hover:scale-105 motion-reduce:hover:scale-100 motion-reduce:transition-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2",
                   },
                   label("submit", "Submit \u2713"),
                 ),
@@ -10365,6 +10365,8 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       if (target && (space || event.key === "Enter") && target.closest('button, a[href], summary, [role="button"]')) return null;
       if (event.key === "ArrowRight" || event.key === "PageDown" || space) return "next";
       if (event.key === "ArrowLeft" || event.key === "PageUp") return "prev";
+      if (event.key === "Home") return "first";
+      if (event.key === "End") return "last";
       // 1-9 pick that choice, by key position so other keyboard layouts work too.
       const digit = /^(?:Digit|Numpad)([1-9])$/.exec(event.code || "");
       const n = digit ? Number(digit[1]) : !event.code && /^[1-9]$/.test(event.key) ? Number(event.key) : 0;
@@ -10461,10 +10463,14 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             tr("word_sounds.present_picker_close", "Close"))));
     };
     const WordSoundsPresenter = ({ words, itemOptions, activities, initialActivity, startWord, ts, onPlay, onStop, onEnd,
-      fullscreenBlocked, reducedMotion, contentLang, contentDir, diLines, drawer, plan, speed, onSpeed, onDownload, lessonOnly }) => {
+      fullscreenBlocked, reducedMotion, contentLang, contentDir, diLines, drawer, plan, speed, onSpeed, onDownload, lessonOnly,
+      liveSessionActive, livePaceOn, livePaceStats, onLivePaceToggle, onLivePaceSync }) => {
       const [offlineNote, setOfflineNote] = React.useState("");
       const [offlineBusy, setOfflineBusy] = React.useState(false);
       const pickerButtonRef = React.useRef(null);
+      const lastPublishedPresentSigRef = React.useRef("");
+      const onLivePaceSyncRef = React.useRef(onLivePaceSync);
+      onLivePaceSyncRef.current = onLivePaceSync;
       const h = React.createElement;
       const tr = React.useMemo(() => wsPresentTr(ts), [ts]);
       React.useLayoutEffect(wsPresentStyles, []);
@@ -10488,7 +10494,11 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       });
       const position = items.length ? Math.min(index, items.length - 1) : 0;
       const item = items[position] || null;
-      const [revealed, setRevealed] = React.useState(false);
+      const itemKey = item ? item.key : "";
+      const revealToken = itemKey ? (itemKey + "|" + runSeed) : "";
+      const [revealedToken, setRevealedToken] = React.useState("");
+      const revealed = Boolean(revealToken && revealedToken === revealToken);
+      const setRevealed = React.useCallback((on) => setRevealedToken(on ? revealToken : ""), [revealToken]);
       const [selected, setSelected] = React.useState([]);
       const [drawerOpen, setDrawerOpen] = React.useState(false);
       const [think, setThink] = React.useState(5);
@@ -10644,9 +10654,8 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         setThinkLeft(null);
         Promise.resolve(item.audio.length ? playSteps(item.audio) : true).then((done) => { if (done !== false) startThink(); });
       };
-      const itemKey = item ? item.key : "";
       React.useEffect(() => {
-        setRevealed(false);
+        setRevealedToken("");
         setSelected([]);
         setThinkLeft(null);
         setCheer(0);
@@ -10656,6 +10665,22 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         playPrompt();
         return () => { playTokenRef.current++; };
       }, [itemKey, runSeed]);
+      React.useEffect(() => {
+        if (!liveSessionActive || !livePaceOn || !item || finished || typeof onLivePaceSyncRef.current !== "function") {
+          if (!livePaceOn) lastPublishedPresentSigRef.current = "";
+          return;
+        }
+        const sig = [activity, position, String(item.word || "").toLowerCase(), runSeed, revealed ? "1" : "0"].join("|");
+        if (lastPublishedPresentSigRef.current === sig) return;
+        lastPublishedPresentSigRef.current = sig;
+        onLivePaceSyncRef.current({
+          activityId: activity,
+          word: item.word,
+          itemIndex: position,
+          totalItems: items.length,
+          revealed: !!revealed,
+        });
+      }, [liveSessionActive, livePaceOn, activity, position, item, items.length, finished, runSeed, revealed]);
       React.useEffect(() => {
         if (!thinkLeft || revealed) return undefined;
         const id = wsTimerHost.setTimeout(() => setThinkLeft((n) => (n > 0 ? n - 1 : 0)), 1000);
@@ -10717,7 +10742,15 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         try { if (pickerButtonRef.current) pickerButtonRef.current.focus(); } catch (_) {}
       };
       const chooseNth = (n) => { const option = item && !finished ? item.choices[n - 1] : null; if (option) toggle(option.value); };
-      actionsRef.current = { next: () => go(1), prev: () => go(-1), reveal, play: () => { if (item && !finished) playPrompt(); },
+      const jumpTo = (targetIdx) => {
+        if (!items.length) return;
+        const clamped = Math.max(0, Math.min(items.length - 1, targetIdx));
+        cancelLeave();
+        setFinished(false);
+        setThinkLeft(null);
+        setIndex(clamped);
+      };
+      actionsRef.current = { next: () => go(1), prev: () => go(-1), first: () => jumpTo(0), last: () => jumpTo(items.length - 1), reveal, play: () => { if (item && !finished) playPrompt(); },
         end: () => (pickerOpen ? closePicker() : onEnd && onEnd()) };
       for (let n = 1; n <= 9; n++) actionsRef.current["choice" + n] = () => chooseNth(n);
       React.useEffect(() => {
@@ -10877,7 +10910,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           "--ws-ps": String(readerBase / 16), "--ws-pv": String(1 / textZoom),
           "--ws-pa": String(Math.min(1, 16 / textBase)) },
       },
-      h("div", { className: "ws-p-bar flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2",
+      h("div", { className: "ws-p-bar no-print print:hidden flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2",
         style: chromeZoom < 1 ? { zoom: chromeZoom } : undefined },
         // One-step switching: the activity name is a menu of every activity (those without ready items are listed, disabled).
         h("p", { className: "flex flex-wrap items-center text-lg font-bold" },
@@ -10890,6 +10923,30 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           items.length ? h("span", { className: "ws-p-muted ms-3 font-semibold" },
             tr("word_sounds.present_item_n_of_m", "Item {n} of {total}", { n: position + 1, total: items.length })) : null),
         h("div", { className: "flex flex-wrap items-center gap-2" },
+          liveSessionActive && typeof onLivePaceToggle === "function" ? h("button", {
+            type: "button",
+            "aria-pressed": !!livePaceOn,
+            "data-present-live-pace-toggle": "true",
+            onClick: () => onLivePaceToggle(!livePaceOn, item && !finished ? {
+              activityId: activity,
+              word: item.word,
+              itemIndex: position,
+              totalItems: items.length,
+              revealed: !!revealed,
+            } : null),
+            className: button + " " + (livePaceOn ? "ws-p-good" : "ws-p-btn border-2"),
+          }, h("span", { "aria-hidden": "true", className: "me-1" }, "📡"),
+            livePaceOn
+              ? tr("word_sounds.present_pace_on", "Pacing class: ON")
+              : tr("word_sounds.present_pace_start", "Pace class with board")) : null,
+          liveSessionActive && livePaceOn ? h("span", {
+            role: "status",
+            "aria-live": "polite",
+            "data-present-live-pace-count": "true",
+            className: "ws-p-btn inline-flex min-h-11 items-center rounded-xl border-2 px-3 text-sm font-bold tabular-nums",
+          }, livePaceStats && livePaceStats.total > 0
+            ? (livePaceStats.answered + " / " + livePaceStats.total + " " + tr("word_sounds.live_pace_answered", "answered"))
+            : tr("word_sounds.live_pace_synced", "Synced with class")) : null,
           // The panel opens in the full-screen element, outside the zoomed toolbar.
           h(WsReadingSettingsButton, { ts, container: () => (typeof document !== "undefined" && document.fullscreenElement) || (rootRef.current && rootRef.current.parentElement),
             className: button + " ws-p-btn min-w-11 border-2" }),
@@ -11036,15 +11093,15 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           fullscreenBlocked ? h("p", { className: "mb-4 text-sm text-slate-700" },
             tr("word_sounds.present_fullscreen_blocked", "Full screen is not available here. The presentation fills this window instead.")) : null,
           drawer || null) : null),
-      h("div", { className: "ws-p-bar flex flex-wrap items-center justify-center gap-3 border-t px-4 py-2",
+      h("div", { className: "ws-p-bar no-print print:hidden flex flex-wrap items-center justify-center gap-3 border-t px-4 py-2",
         style: chromeZoom < 1 ? { zoom: chromeZoom } : undefined },
-        h("button", { type: "button", onClick: () => go(-1), "aria-disabled": !item || (position === 0 && !finished), className: button + " ws-p-btn border-2 aria-disabled:opacity-50" },
+        h("button", { type: "button", onClick: () => go(-1), "data-present-prev": "true", "aria-disabled": !item || (position === 0 && !finished), className: button + " ws-p-btn border-2 aria-disabled:opacity-50" },
           tr("word_sounds.present_previous", "Previous")),
         item && !finished && item.audio.length ? h("button", { type: "button", onClick: playPrompt, className: button + " ws-p-accent" },
           tr("word_sounds.present_play", "Play")) : null,
         h("button", { type: "button", onClick: reveal, disabled: !item || finished, "data-present-reveal": "true", className: button + " ws-p-good disabled:opacity-50" },
           revealed ? tr("word_sounds.present_play_answer", "Play answer") : tr("word_sounds.present_reveal", "Reveal")),
-        h("button", { type: "button", onClick: () => go(1), "aria-disabled": !item || (finished && !nextActivity), className: button + " ws-p-btn border-2 aria-disabled:opacity-50" },
+        h("button", { type: "button", onClick: () => go(1), "data-present-next": "true", "aria-disabled": !item || (finished && !nextActivity), className: button + " ws-p-btn border-2 aria-disabled:opacity-50" },
           tr("word_sounds.present_next", "Next")),
         ring,
         h("p", { className: "ws-p-muted w-full text-center text-sm sm:w-auto" },
@@ -16751,18 +16808,21 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       const isStudentLivePacedRef = React.useRef(false);
       isStudentLivePacedRef.current = !!isStudentLivePaced;
       const lastAppliedLivePaceSigRef = React.useRef("");
+      const lastAnnouncedRevealSigRef = React.useRef("");
+      const isTeacherLivePaceRevealed = Boolean(isTeacherLivePaceOn && wordSoundsLivePace && wordSoundsLivePace.revealed);
+      const isStudentLivePaceRevealed = Boolean(isStudentLivePaced && wordSoundsLivePace && wordSoundsLivePace.revealed);
       const livePaceAnsweredStats = React.useMemo(() => {
         if (!isTeacherLivePaceOn || !liveSessionRoster || typeof liveSessionRoster !== "object") {
           return { answered: 0, total: 0 };
         }
         const entries = Object.values(liveSessionRoster).filter((r) => r && typeof r === "object");
-        const sinceAt = Number(wordSoundsLivePace?.updatedAt) || 0;
+        const sinceAt = Number(wordSoundsLivePace?.itemStartedAt || wordSoundsLivePace?.updatedAt) || 0;
         const answered = entries.filter((r) => {
           const p = r.wsProgress;
           return p && typeof p === "object" && Number(p.at) >= (sinceAt - 1000) && Number(p.total) > 0;
         }).length;
         return { answered, total: entries.length };
-      }, [isTeacherLivePaceOn, liveSessionRoster, wordSoundsLivePace?.updatedAt]);
+      }, [isTeacherLivePaceOn, liveSessionRoster, wordSoundsLivePace?.itemStartedAt, wordSoundsLivePace?.updatedAt]);
       const availableLanguages = React.useMemo(() => {
         const langs = new Set(["English"]);
         if (glossaryTerms && glossaryTerms.length > 0) {
@@ -21691,37 +21751,85 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
         }, 3000);
         return () => clearTimeout(advanceTimer);
       }, [showSessionComplete, isProbeMode, isStudentLivePaced, isTeacherLivePaceOn, nextSequenceActivityIndex, startNextSequenceActivity]);
-      const publishTeacherLivePace = React.useCallback((nextIndex, overrideActivityId) => {
+      const publishTeacherLivePace = React.useCallback((nextIndex, overrideActivityId, options = {}) => {
         if (!isTeacherMode || !activeSessionCode || isProbeMode || typeof onUpdateWordSoundsLivePace !== "function") return;
-        if (!wsPaceList.length) return;
-        const clamped = Math.max(0, Math.min(wsPaceList.length - 1, Number(nextIndex) || 0));
-        const item = wsPaceList[clamped];
+        const overrideWord = String(options.overrideWord || "").trim();
+        const overrideTotal = Math.max(0, Number(options.overrideTotal) || 0);
+        if (!wsPaceList.length && !overrideWord) return;
+        let clamped = wsPaceList.length
+          ? Math.max(0, Math.min(wsPaceList.length - 1, Number(nextIndex) || 0))
+          : Math.max(0, Number(nextIndex) || 0);
+        if (overrideWord && wsPaceList.length) {
+          const byWord = wsPaceList.findIndex((entry) => wsPaceWordLabel(entry).toLowerCase() === overrideWord.toLowerCase());
+          if (byWord >= 0) clamped = byWord;
+        }
+        const item = wsPaceList[clamped] || null;
         const fallbackAct = (activitySequence && activitySequence[0]) || (ACTIVITIES[0] && ACTIVITIES[0].id) || "counting";
         const targetAct = overrideActivityId
           || (wordSoundsActivity && wordSoundsActivity !== "word-sounds" ? wordSoundsActivity : fallbackAct);
-        const wordLabel = wsPaceWordLabel(item);
+        const wordLabel = overrideWord || wsPaceWordLabel(item);
+        const totalItems = overrideTotal || wsPaceList.length || 0;
+        const revealed = Boolean(options.revealed);
         setTeacherPaceIndex(clamped);
-        setShowReviewPanel(false);
-        setShowSessionComplete(false);
-        hasStartedFromReview.current = true;
-        startActivity(targetAct, item, null, 0, true);
+        if (!options.syncOnly) {
+          setShowReviewPanel(false);
+          setShowSessionComplete(false);
+          hasStartedFromReview.current = true;
+          if (item) startActivity(targetAct, item, null, 0, true);
+        }
+        const now = Date.now();
         onUpdateWordSoundsLivePace({
           active: true,
           resourceId: resourceId || null,
           activityId: targetAct,
           itemIndex: clamped,
           word: wordLabel,
-          totalItems: wsPaceList.length,
-          paceNonce: Date.now(),
+          totalItems,
+          revealed,
+          revealedAt: revealed ? now : 0,
+          paceNonce: now,
+        });
+        if (!options.silent) {
+          try {
+            window.alloAnnounce?.(
+              revealed
+                ? (ts("word_sounds.live_pace_revealed_announced", { word: wordLabel }) || ("Revealed answer to class" + (wordLabel ? ": " + wordLabel : "")))
+                : ((ts("word_sounds.live_pace_announced", { n: clamped + 1, total: totalItems }) ||
+                    ("Class paced to item " + (clamped + 1) + " of " + totalItems)) +
+                    (wordLabel ? ": " + wordLabel : "")),
+            );
+          } catch (_) {}
+        }
+      }, [isTeacherMode, activeSessionCode, isProbeMode, onUpdateWordSoundsLivePace, wsPaceList, activitySequence, ACTIVITIES, wordSoundsActivity, wsPaceWordLabel, startActivity, resourceId, t]);
+      const toggleTeacherLivePaceReveal = React.useCallback(() => {
+        if (!isTeacherLivePaceOn || typeof onUpdateWordSoundsLivePace !== "function") return;
+        const nextRevealed = !isTeacherLivePaceRevealed;
+        const curIdx = Number.isInteger(Number(wordSoundsLivePace?.itemIndex)) ? Number(wordSoundsLivePace.itemIndex) : teacherPaceIndex;
+        const curItem = wsPaceList[curIdx] || null;
+        const wordLabel = String(wordSoundsLivePace?.word || wsPaceWordLabel(curItem) || "").trim();
+        const actId = wordSoundsLivePace?.activityId || wordSoundsActivity || "counting";
+        const total = Number(wordSoundsLivePace?.totalItems) || wsPaceList.length || 0;
+        const now = Date.now();
+        onUpdateWordSoundsLivePace({
+          active: true,
+          resourceId: wordSoundsLivePace?.resourceId || resourceId || null,
+          activityId: actId,
+          itemIndex: curIdx,
+          word: wordLabel,
+          totalItems: total,
+          revealed: nextRevealed,
+          revealedAt: nextRevealed ? now : 0,
+          itemStartedAt: Number(wordSoundsLivePace?.itemStartedAt || wordSoundsLivePace?.updatedAt) || now,
+          paceNonce: Number(wordSoundsLivePace?.paceNonce) || now,
         });
         try {
           window.alloAnnounce?.(
-            (ts("word_sounds.live_pace_announced", { n: clamped + 1, total: wsPaceList.length }) ||
-              ("Class paced to item " + (clamped + 1) + " of " + wsPaceList.length)) +
-              (wordLabel ? ": " + wordLabel : ""),
+            nextRevealed
+              ? (ts("word_sounds.live_pace_revealed_announced", { word: wordLabel }) || ("Revealed answer to class" + (wordLabel ? ": " + wordLabel : "")))
+              : (ts("word_sounds.live_pace_hidden_announced") || "Hid answer on student screens."),
           );
         } catch (_) {}
-      }, [isTeacherMode, activeSessionCode, isProbeMode, onUpdateWordSoundsLivePace, wsPaceList, activitySequence, ACTIVITIES, wordSoundsActivity, wsPaceWordLabel, startActivity, resourceId, t]);
+      }, [isTeacherLivePaceOn, isTeacherLivePaceRevealed, onUpdateWordSoundsLivePace, wordSoundsLivePace, teacherPaceIndex, wsPaceList, wsPaceWordLabel, wordSoundsActivity, resourceId, t]);
       const stopTeacherLivePace = React.useCallback(() => {
         if (typeof onUpdateWordSoundsLivePace !== "function") return;
         onUpdateWordSoundsLivePace({ active: false });
@@ -21735,12 +21843,13 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
           setTeacherPaceIndex(idx);
         }
       }, [isTeacherLivePaceOn, wordSoundsLivePace?.itemIndex, wsPaceList.length]);
-      // Teacher keyboard shortcuts while Teacher-Paced is ON: Alt+ArrowRight / Alt+ArrowLeft
+      // Teacher keyboard shortcuts while Teacher-Paced is ON: Alt+ArrowRight / Alt+ArrowLeft / Alt+R
       React.useEffect(() => {
         if (!isTeacherLivePaceOn || !wsPaceList.length) return undefined;
         const onPaceKey = (event) => {
           if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
           if (event.isComposing || event.keyCode === 229) return;
+          if (typeof document !== "undefined" && document.querySelector('[data-ws-presenter="true"]')) return;
           const tag = event.target && event.target.tagName;
           if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (event.target && event.target.isContentEditable)) return;
           if (event.key === "ArrowRight" && teacherPaceIndex < wsPaceList.length - 1) {
@@ -21749,22 +21858,26 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
           } else if (event.key === "ArrowLeft" && teacherPaceIndex > 0) {
             event.preventDefault();
             publishTeacherLivePace(teacherPaceIndex - 1);
+          } else if (event.key === "r" || event.key === "R") {
+            event.preventDefault();
+            toggleTeacherLivePaceReveal();
           }
         };
         window.addEventListener("keydown", onPaceKey);
         return () => window.removeEventListener("keydown", onPaceKey);
-      }, [isTeacherLivePaceOn, teacherPaceIndex, wsPaceList.length, publishTeacherLivePace]);
-      // Student lockstep synchronization: follow teacher's exact activity + item
+      }, [isTeacherLivePaceOn, teacherPaceIndex, wsPaceList.length, publishTeacherLivePace, toggleTeacherLivePaceReveal]);
+      // Student lockstep synchronization: follow teacher's exact activity + item (without resetting when only `revealed` toggles)
       React.useEffect(() => {
         if (!isStudentLivePaced || !wordSoundsLivePace) {
           lastAppliedLivePaceSigRef.current = "";
+          lastAnnouncedRevealSigRef.current = "";
           setStudentPacedWaiting(false);
           return;
         }
         const targetAct = wordSoundsLivePace.activityId || wordSoundsActivity || "counting";
         const idx = Number.isInteger(Number(wordSoundsLivePace.itemIndex)) ? Number(wordSoundsLivePace.itemIndex) : 0;
         const targetWord = String(wordSoundsLivePace.word || "").trim();
-        const sig = [targetAct, idx, targetWord.toLowerCase(), Number(wordSoundsLivePace.paceNonce || wordSoundsLivePace.updatedAt || 0)].join("|");
+        const sig = [targetAct, idx, targetWord.toLowerCase(), Number(wordSoundsLivePace.itemStartedAt || wordSoundsLivePace.paceNonce || 0)].join("|");
         if (lastAppliedLivePaceSigRef.current === sig) return;
         lastAppliedLivePaceSigRef.current = sig;
         let matched = null;
@@ -21798,7 +21911,22 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               : (ts("word_sounds.student_paced_moved_short") || "Teacher moved to the next item"),
           );
         } catch (_) {}
-      }, [isStudentLivePaced, wordSoundsLivePace?.activityId, wordSoundsLivePace?.itemIndex, wordSoundsLivePace?.word, wordSoundsLivePace?.paceNonce, wordSoundsLivePace?.updatedAt, wordSoundsLivePace?.totalItems, wsPaceList, wsPaceWordLabel, startActivity, wordSoundsActivity, t]);
+      }, [isStudentLivePaced, wordSoundsLivePace?.activityId, wordSoundsLivePace?.itemIndex, wordSoundsLivePace?.word, wordSoundsLivePace?.itemStartedAt, wordSoundsLivePace?.paceNonce, wordSoundsLivePace?.totalItems, wsPaceList, wsPaceWordLabel, startActivity, wordSoundsActivity, t]);
+      // Announce synchronized teacher reveal on student screen without interrupting activity state
+      React.useEffect(() => {
+        if (!isStudentLivePaceRevealed || !wordSoundsLivePace) return;
+        const wordLabel = String(wordSoundsLivePace.word || currentWordSoundsWord || "").trim();
+        const revSig = [wordSoundsLivePace.activityId || "", Number(wordSoundsLivePace.itemIndex) || 0, wordLabel.toLowerCase(), Number(wordSoundsLivePace.revealedAt || 1)].join("|");
+        if (lastAnnouncedRevealSigRef.current === revSig) return;
+        lastAnnouncedRevealSigRef.current = revSig;
+        try {
+          window.alloAnnounce?.(
+            wordLabel
+              ? (ts("word_sounds.student_paced_revealed_sr", { word: wordLabel }) || ("Teacher revealed the answer: " + wordLabel))
+              : (ts("word_sounds.student_paced_revealed_sr_short") || "Teacher revealed the answer to check together."),
+          );
+        } catch (_) {}
+      }, [isStudentLivePaceRevealed, wordSoundsLivePace?.activityId, wordSoundsLivePace?.itemIndex, wordSoundsLivePace?.word, wordSoundsLivePace?.revealedAt, currentWordSoundsWord, t]);
       // Recovery for the "Loading your words… ⏳" dead end. startActivity arms
       // waitingForWordsRef when it finds no words; this runs the moment any
       // arrive. The flag is cleared BEFORE the retry, so a retry that also
@@ -25918,7 +26046,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                     "aria-label": ts("word_sounds.spelling_bee_check") || "Check Spelling",
                     onClick: checkSpellingBee,
                     disabled: submissionLockRef.current || !String(userAnswer || "").trim(),
-                    className: `px-8 py-3 rounded-xl font-bold shadow-lg transition-all ${userAnswer ? "bg-amber-700 hover:bg-amber-700 text-white hover:scale-105" : "bg-slate-200 text-slate-600 cursor-not-allowed"}`,
+                    className: `min-h-11 px-8 py-3 rounded-xl font-bold shadow-lg transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 ${userAnswer ? "bg-amber-700 hover:bg-amber-800 text-white hover:scale-105 motion-reduce:hover:scale-100" : "bg-slate-200 text-slate-600 cursor-not-allowed"}`,
                   },
                   ts("word_sounds.spelling_bee_check") || "Check Spelling ✓",
                 ),
@@ -25977,7 +26105,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                         recordSpellingSupport(vowelsShown ? "spelling_more_letters" : "spelling_vowels", next.toLowerCase() === word.toLowerCase());
                         editConstructionAnswer(next);
                       },
-                      className: "text-slate-600 hover:text-slate-600 underline",
+                      className: "min-h-11 inline-flex items-center px-2 rounded text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 underline",
                     },
                     userAnswer && userAnswer.includes("_")
                       ? ts("word_sounds.spelling_bee_hint_more") || "💡 Show More"
@@ -26252,7 +26380,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                     "aria-label": ts("word_sounds.check_answer") || "Check Answer",
                     onClick: checkMissingLetter,
                     disabled: submissionLockRef.current || useMicInput || !String(userAnswer || "").trim(),
-                    className: `px-8 py-3 rounded-xl font-bold shadow-lg transition-all ${userAnswer ? "bg-emerald-700 hover:bg-emerald-700 text-white hover:scale-105" : "bg-slate-200 text-slate-600 cursor-not-allowed"}`,
+                    className: `min-h-11 px-8 py-3 rounded-xl font-bold shadow-lg transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${userAnswer ? "bg-emerald-700 hover:bg-emerald-800 text-white hover:scale-105 motion-reduce:hover:scale-100" : "bg-slate-200 text-slate-600 cursor-not-allowed"}`,
                   },
                   ts("word_sounds.check_answer") || "Check Answer \u2713",
                 ),
@@ -26833,7 +26961,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                   disabled: submissionLockRef.current,
                   onClick: skipLowercaseTracing,
                   className:
-                    "text-sm text-slate-600 hover:text-slate-600 underline transition-colors",
+                    "min-h-11 inline-flex items-center px-2 rounded text-sm text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 underline transition-colors motion-reduce:transition-none",
                 },
                 ts("word_sounds.skip_lowercase") || "Skip lowercase \u2192",
               ),
@@ -31299,6 +31427,24 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                       ts("common.next") || "Next",
                       " ▶",
                     ),
+                    /*#__PURE__*/ React.createElement(
+                      "button",
+                      {
+                        type: "button",
+                        "data-ws-live-pace-reveal": "true",
+                        "aria-pressed": isTeacherLivePaceRevealed,
+                        onClick: toggleTeacherLivePaceReveal,
+                        className:
+                          "min-h-11 inline-flex items-center gap-1.5 rounded-lg border px-3 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 " +
+                          (isTeacherLivePaceRevealed
+                            ? "bg-amber-700 text-white border-amber-800 hover:bg-amber-800"
+                            : "bg-white text-indigo-900 border-indigo-300 hover:bg-indigo-100"),
+                      },
+                      /*#__PURE__*/ React.createElement("span", { "aria-hidden": "true" }, "👁️"),
+                      isTeacherLivePaceRevealed
+                        ? (ts("word_sounds.live_pace_revealed") || "Revealed to class")
+                        : (ts("word_sounds.live_pace_reveal") || "Reveal together"),
+                    ),
                   ),
               ),
               isTeacherLivePaceOn &&
@@ -31320,7 +31466,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                   /*#__PURE__*/ React.createElement(
                     "span",
                     { className: "hidden md:inline text-xs text-slate-600" },
-                    "Alt+← / Alt+→",
+                    "Alt+← / Alt+→ · Alt+R",
                   ),
                   /*#__PURE__*/ React.createElement(
                     "button",
@@ -31364,6 +31510,56 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                     })(),
               ),
             ),
+          isStudentLivePaceRevealed &&
+            (() => {
+              const revWord = String(wordSoundsLivePace?.word || currentWordSoundsWord || "").trim();
+              const matchedEntry = wsPaceList.find((entry) => wsPaceWordLabel(entry).toLowerCase() === revWord.toLowerCase()) || null;
+              const revPhonemes = matchedEntry && Array.isArray(matchedEntry.phonemes)
+                ? matchedEntry.phonemes.map((p) => String(typeof p === "string" ? p : (p && (p.phoneme || p.sound || p.grapheme)) || "").trim()).filter(Boolean)
+                : [];
+              return /*#__PURE__*/ React.createElement(
+                "div",
+                {
+                  "data-ws-student-paced-reveal": "true",
+                  role: "region",
+                  "aria-live": "polite",
+                  "aria-label": ts("word_sounds.student_paced_check_together_aria") || "Check answer together with your teacher",
+                  className:
+                    "no-print print:hidden border-b border-amber-300 bg-amber-50 px-4 py-2.5 text-amber-950 flex flex-wrap items-center justify-center gap-3",
+                },
+                /*#__PURE__*/ React.createElement(
+                  "span",
+                  { className: "inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-amber-900" },
+                  /*#__PURE__*/ React.createElement("span", { "aria-hidden": "true" }, "👁️"),
+                  ts("word_sounds.student_paced_check_together") || "Check together",
+                ),
+                revWord &&
+                  /*#__PURE__*/ React.createElement(
+                    "strong",
+                    { "data-ws-student-paced-reveal-word": "true", className: "text-lg font-black tracking-wide text-slate-900" },
+                    revWord,
+                  ),
+                revPhonemes.length > 0 &&
+                  /*#__PURE__*/ React.createElement(
+                    "span",
+                    { "data-ws-student-paced-reveal-sounds": "true", className: "text-sm font-bold text-amber-900" },
+                    revPhonemes.map((s) => "/" + s + "/").join(" · "),
+                  ),
+                revWord &&
+                  /*#__PURE__*/ React.createElement(
+                    "button",
+                    {
+                      type: "button",
+                      "data-ws-student-paced-reveal-audio": "true",
+                      onClick: () => handleAudio({ word: revWord }),
+                      className:
+                        "min-h-11 inline-flex items-center gap-1.5 rounded-lg border border-amber-400 bg-white px-3 text-xs font-bold text-amber-950 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700",
+                    },
+                    /*#__PURE__*/ React.createElement("span", { "aria-hidden": "true" }, "🔊"),
+                    ts("word_sounds.present_play_answer") || "Play answer",
+                  ),
+              );
+            })(),
           isProbeMode &&
             /*#__PURE__*/ React.createElement(
             "div",
@@ -31559,6 +31755,33 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
             speed: ttsSpeed,
             onSpeed: changeTtsSpeed,
             onDownload: downloadPresentOffline,
+            liveSessionActive: Boolean(isTeacherMode && activeSessionCode && !isProbeMode && typeof onUpdateWordSoundsLivePace === "function"),
+            livePaceOn: isTeacherLivePaceOn,
+            livePaceStats: livePaceAnsweredStats,
+            onLivePaceToggle: (nextOn, snapshot) => {
+              if (!nextOn) {
+                stopTeacherLivePace();
+              } else if (snapshot) {
+                publishTeacherLivePace(snapshot.itemIndex, snapshot.activityId, {
+                  revealed: !!snapshot.revealed,
+                  syncOnly: true,
+                  overrideWord: snapshot.word,
+                  overrideTotal: snapshot.totalItems,
+                });
+              } else {
+                publishTeacherLivePace(teacherPaceIndex, wordSoundsActivity, { syncOnly: true });
+              }
+            },
+            onLivePaceSync: (snapshot) => {
+              if (!snapshot) return;
+              publishTeacherLivePace(snapshot.itemIndex, snapshot.activityId, {
+                revealed: !!snapshot.revealed,
+                syncOnly: true,
+                overrideWord: snapshot.word,
+                overrideTotal: snapshot.totalItems,
+                silent: true,
+              });
+            },
           }),
         printMenuOpen && printAllowed && renderPrintMenu(),
         takeHomeOpen && takeHomeAllowed && renderTakeHome(),

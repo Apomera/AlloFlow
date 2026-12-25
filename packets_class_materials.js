@@ -3,8 +3,9 @@
   'use strict';
   const kit = w.AlloPacketClass, build = w.AlloPacketClassBuild, levels = w.AlloPacketClassLevels;
   const SOUND_FOCUSES = ['isolation', 'blending', 'segmentation', 'rhyming', 'syllable_counting', 'missing_letter', 'mapping', 'spelling_bee'];
-  const types = ['passage', 'words', 'facts'];
-  const nouns = { passage:'sentence', words:'word', facts:'fact' };
+  const MANIP_FOCUSES = ['manip_base_ten', 'manip_fraction_bars', 'manip_number_line', 'manip_balance_scale', 'manip_clock', 'manip_area_model'];
+  const types = ['passage', 'words', 'facts', 'manip'];
+  const nouns = { passage:'sentence', words:'word', facts:'fact', manip:'problem' };
   function foldCodeSearch(raw) {
     let s = String(raw || '').trim().toLowerCase();
     if (!s) return '';
@@ -31,9 +32,12 @@
       $('today').value = $('pick-search').value = '';
       if ($('guided-di-warmups')) $('guided-di-warmups').checked = false;
       if ($('guided-di-wrap')) show('guided-di-wrap', false);
+      if ($('math-docx-handout')) $('math-docx-handout').checked = false;
+      if ($('math-docx-wrap')) show('math-docx-wrap', false);
       $('lesson-students').open = false;
       show('draft-note', false);
       for (const type of types) {
+        if (!$(type)) continue;
         $(type).removeAttribute('aria-invalid');
         say(type + '-status', '');
       }
@@ -43,6 +47,7 @@
     }
     function inspect(type, submitted) {
       const el = $(type), status = $(type + '-status');
+      if (!el || !status) return;
       const students = state.shared.filter(s => kit.material(s.profile.focus) === type);
       const vocabulary = students.some(s => s.profile.focus === 'vocab_meaning');
       const extra = $('class-choices');
@@ -55,7 +60,8 @@
       status.classList.remove('warning');
       if (!students.length) { status.textContent = ''; return; }
       try {
-        const info = vocabulary ? personal.inspect(type,el.value,true,extra.value) : build.inspect(type,el.value);
+        const manipAct = type === 'manip' ? (students[0] && students[0].profile.focus) : '';
+        const info = vocabulary ? personal.inspect(type,el.value,true,extra.value) : build.inspect(type,el.value,false,manipAct);
         const messages = [many(info.count, nouns[type]) + ' for ' + many(students.length, 'student')];
         if (vocabulary) {
           show('class-choice-tools',!!info.targets);
@@ -85,15 +91,26 @@
     function refresh() {
       const group = getClass();
       const todayVal = $('today').value;
-      const canMultiSound = !personal.active() && SOUND_FOCUSES.includes(todayVal);
-      if (!canMultiSound) extraActivities.clear();
-      else extraActivities.delete(todayVal);
+      const multiPool = !personal.active()
+        ? (SOUND_FOCUSES.includes(todayVal) ? SOUND_FOCUSES : (MANIP_FOCUSES.includes(todayVal) ? MANIP_FOCUSES : null))
+        : null;
+      if (!multiPool) extraActivities.clear();
+      else {
+        for (const existing of Array.from(extraActivities)) {
+          if (existing === todayVal || !multiPool.includes(existing)) extraActivities.delete(existing);
+        }
+      }
       const multiBox = $('today-multi'), multiList = $('today-multi-list');
       if (multiBox && multiList) {
-        show('today-multi', canMultiSound);
-        if (canMultiSound) {
+        show('today-multi', !!multiPool);
+        if ($('today-multi-legend') && multiPool) {
+          $('today-multi-legend').textContent = multiPool === MANIP_FOCUSES
+            ? 'Also include in the same Visual Math Manipulatives packet (optional)'
+            : 'Also include in the same Word Sounds packet (optional)';
+        }
+        if (multiPool) {
           multiList.replaceChildren();
-          for (const id of SOUND_FOCUSES) {
+          for (const id of multiPool) {
             if (id === todayVal) continue;
             const lbl = add(multiList, 'label', undefined, 'today-multi-chip');
             const cb = add(lbl, 'input');
@@ -111,7 +128,7 @@
         }
       }
       state = kit.lesson(group, todayVal, excluded, overrides);
-      state.extraActivities = canMultiSound ? Array.from(extraActivities) : [];
+      state.extraActivities = multiPool ? Array.from(extraActivities) : [];
       state.targeted = targeted;
       state.trial = trial;
       const {rows, included} = state;
@@ -137,7 +154,7 @@
       show('today', !personal.active());
       const count = included.length + ' of ' + many(rows.length, 'student');
       const materials = [kinds.has('passage') && 'Passage', kinds.has('words') && 'English words',
-        kinds.has('facts') && 'Math facts'].filter(Boolean);
+        kinds.has('facts') && 'Math facts', kinds.has('manip') && 'Visual math problems'].filter(Boolean);
       const extraSuffix = state.extraActivities.length
         ? (' + ' + state.extraActivities.map(id => kit.focus[id] || id).join(' + ')) : '';
       const activities = counts.size > 3 ? [counts.size + ' activities', ...materials] :
@@ -174,6 +191,50 @@
       personal.refresh(rows);
       show('word-box', !individual && kinds.has('words'));
       show('fact-box', !individual && kinds.has('facts'));
+      const factBoxEl = $('fact-box');
+      if (factBoxEl) {
+        const hasVisualOrSecMath = !individual && included.some(s => s && s.profile && (s.profile.focus === 'math_visual_routine' || s.profile.focus === 'math_secondary'));
+        let docxWrap = $('math-docx-wrap');
+        if (!docxWrap && hasVisualOrSecMath) {
+          docxWrap = add(factBoxEl, 'label', '', 'ack');
+          docxWrap.id = 'math-docx-wrap';
+          const cb = add(docxWrap, 'input');
+          cb.type = 'checkbox';
+          cb.id = 'math-docx-handout';
+          cb.setAttribute('data-math-docx-handout', '1');
+          add(docxWrap, 'span', 'Include editable Word (.docx) companion handouts in class ZIP (Visual & 6\u201312 Math)');
+        }
+        if (docxWrap) docxWrap.hidden = !hasVisualOrSecMath;
+      }
+      if ($('manip-box')) {
+        const showManip = !individual && kinds.has('manip');
+        show('manip-box', showManip);
+        if (showManip && w.AlloPacketManipulatives) {
+          const manipStudent = shared.find(s => kit.material(s.profile.focus) === 'manip');
+          const act = manipStudent ? manipStudent.profile.focus : '';
+          const starterSel = $('manip-starter');
+          if (starterSel && starterSel.dataset.act !== act) {
+            starterSel.dataset.act = act;
+            starterSel.replaceChildren();
+            const sets = (w.AlloPacketManipulatives.STARTER_SETS || []).filter(st => st.activity === act);
+            for (const st of sets) starterSel.add(new Option(st.title + (st.gradeBand ? ' (' + st.gradeBand + ')' : ''), st.id));
+            const firstSet = sets[0] || w.AlloPacketManipulatives.defaultStarterFor(act);
+            if (firstSet && $('manip') && (!$('manip').value.trim() || $('manip').dataset.autoAct !== act)) {
+              $('manip').value = w.AlloPacketManipulatives.formatItemsText(act, firstSet.items);
+              $('manip').dataset.autoAct = act;
+            }
+            const manipHints = {
+              manip_base_ten: 'One per line: target | Prompt | exact (optional) | start=H,T,O (optional) — e.g. 235 | Regroup into 235 | exact | start=1,13,5',
+              manip_fraction_bars: 'One per line: build | 3/4, compare | 2/3 > 3/6, or add | 3/4 | Model 1/2 + 1/4 | 1/2+1/4',
+              manip_number_line: 'One per line: start | target | min..max(/denom) | Prompt — e.g. -4 | 3 | -10..10 | Start at -4 and add +7',
+              manip_balance_scale: 'One per line: equation | Prompt — e.g. 2x + 2 = 10 | Solve 2x + 2 = 10 on the balance scale',
+              manip_clock: 'One per line: read | 3:15, set | 4:40, or elapsed | 2:45 | 3:20 | 35 minutes after 2:45',
+              manip_area_model: 'One per line: array | 4x6, partial | 23x4, or partial2x2 | 14x23'
+            };
+            if ($('manip-hint') && manipHints[act]) $('manip-hint').textContent = manipHints[act];
+          }
+        }
+      }
       say('words-label', separate || mixed ? 'English words for the class' : 'English words');
       say('facts-label', separate || mixed ? 'Math facts for the class' : 'Math facts');
       show('from-passage', !individual && kinds.has('passage') && kinds.has('words') && $('lang').value === 'en');
@@ -192,7 +253,7 @@
         }
       }
       if ($('guided-di-wrap')) {
-        const guidedWarmupFocuses = new Set(['isolation', 'blending', 'segmentation', 'vocab_meaning', 'math_ccc', 'math_rehearsal', 'math_comp_practice', 'missing_number']);
+        const guidedWarmupFocuses = new Set(['isolation', 'blending', 'segmentation', 'vocab_meaning', 'math_ccc', 'math_rehearsal', 'math_comp_practice', 'missing_number', 'math_visual_routine', 'math_secondary']);
         const hasGuidedDi = included.some(s => {
           if (!s || !s.profile || !guidedWarmupFocuses.has(s.profile.focus)) return false;
           const eff = levels && typeof levels.effective === 'function' ? levels.effective(s.profile.focus, s.profile.difficulty) : s.profile.difficulty;
@@ -276,7 +337,7 @@
       function sync(current) {
         row = current;
         type = kit.material(row.profile.focus);
-        box.hidden = type === 'passage' || !row.included;
+        box.hidden = type === 'passage' || type === 'manip' || !row.included;
         if (box.hidden) return;
         const words = type === 'words';
         prompt.textContent = 'Use different ' + (words ? 'words' : 'math facts');
@@ -400,10 +461,15 @@
       const people = getClass().students.map(s => ({code:s.code, included:!excluded.has(s.code),
         profile:{...overrides.get(s.code)}, ...(lists.has(s.code) ? {materials:{...lists.get(s.code)}} : {})}));
       const todayVal = $('today').value;
-      const extras = !personal.active() && SOUND_FOCUSES.includes(todayVal)
-        ? Array.from(extraActivities).filter(id => id !== todayVal && SOUND_FOCUSES.includes(id)) : [];
+      const snapPool = !personal.active()
+        ? (SOUND_FOCUSES.includes(todayVal) ? SOUND_FOCUSES : (MANIP_FOCUSES.includes(todayVal) ? MANIP_FOCUSES : null))
+        : null;
+      const extras = snapPool
+        ? Array.from(extraActivities).filter(id => id !== todayVal && snapPool.includes(id)) : [];
+      const includeMathDocx = !!($('math-docx-handout') && $('math-docx-handout').checked && $('math-docx-wrap') && !$('math-docx-wrap').hidden);
       return {mode:trial ? 'trial' : targeted ? 'items' : personal.mixed() ? 'mixed' : 'regular', today:todayVal, people,
         ...(extras.length ? {extraActivities:extras} : {}),
+        ...(includeMathDocx ? {includeMathDocx:true} : {}),
         ...(personal.active() ? {lists:personal.snapshot()} : {})};
     }
     function restore(lesson, fromReview = false) {
@@ -411,9 +477,10 @@
       trial = lesson.mode === 'trial';
       targeted = lesson.mode === 'items';
       $('today').value = lesson.today;
-      if (SOUND_FOCUSES.includes(lesson.today) && Array.isArray(lesson.extraActivities)) {
+      const restPool = SOUND_FOCUSES.includes(lesson.today) ? SOUND_FOCUSES : (MANIP_FOCUSES.includes(lesson.today) ? MANIP_FOCUSES : null);
+      if (restPool && Array.isArray(lesson.extraActivities)) {
         for (const id of lesson.extraActivities) {
-          if (id !== lesson.today && SOUND_FOCUSES.includes(id)) extraActivities.add(id);
+          if (id !== lesson.today && restPool.includes(id)) extraActivities.add(id);
         }
       }
       for (const s of lesson.people) {
@@ -428,9 +495,15 @@
           'These are the lists you saved with this draft. Check them before sharing.');
       }
       open();
+      if (lesson.includeMathDocx && $('math-docx-handout')) {
+        $('math-docx-handout').checked = true;
+      }
     }
     function editStudent(code) {
       open();
+      if (lesson.includeMathDocx && $('math-docx-handout')) {
+        $('math-docx-handout').checked = true;
+      }
       $('lesson-students').open = true;
       const c = controls.get(code);
       if (!c) return;
@@ -452,6 +525,9 @@
       const row = state.rows.find(s => s.code === code);
       if (row && hasList(row)) return editList(code);
       open();
+      if (lesson.includeMathDocx && $('math-docx-handout')) {
+        $('math-docx-handout').checked = true;
+      }
       if (personal.active() && type !== 'passage' && personal.edit(code)) return;
       $(type).focus();
       $(type).scrollIntoView({block:'center'});
@@ -526,7 +602,18 @@
     $('today').onchange = drawRoster;
     $('lang').onchange = refresh;
     $('class-choices').oninput = () => { if (state) inspect('words',false); };
+    if ($('manip-starter')) {
+      $('manip-starter').onchange = () => {
+        if (!w.AlloPacketManipulatives || !$('manip')) return;
+        const found = w.AlloPacketManipulatives.findStarter($('manip-starter').value);
+        if (!found) return;
+        $('manip').value = w.AlloPacketManipulatives.formatItemsText(found.activity, found.items);
+        $('manip').dataset.autoAct = found.activity;
+        if (state) inspect('manip', false);
+      };
+    }
     for (const type of types) {
+      if (!$(type)) continue;
       // Avoid inserting an error on blur. That moves the next button between pointer down and up.
       $(type).oninput = event => {
         if (!state) return;

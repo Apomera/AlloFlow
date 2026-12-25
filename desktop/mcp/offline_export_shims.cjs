@@ -212,14 +212,21 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
         var altName = xmlEsc(alt.name != null && alt.name !== '' ? alt.name : 'image' + imgIdx);
         var altDesc = xmlEsc(alt.description != null ? alt.description : (alt.title != null ? alt.title : 'Image'));
         var altTitle = xmlEsc(alt.title != null ? alt.title : (alt.description != null ? alt.description : 'Image'));
+        var isDecorative = alt.decorative === true || (alt.description === '' && (alt.title == null || alt.title === ''));
+        var decorativeExtXml = isDecorative
+          ? '<a:extLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:ext uri="{C183D7F6-B498-43B3-948B-1728B52AA6E4}"><adec:decorative xmlns:adec="http://schemas.microsoft.com/office/drawing/2017/decorative" val="1"/></a:ext></a:extLst>'
+          : '';
         return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">'
           + '<wp:extent cx="' + cx + '" cy="' + cy + '"/>'
-          + '<wp:docPr id="' + imgIdx + '" name="' + altName + '" descr="' + altDesc + '" title="' + altTitle + '"/>'
+          + '<wp:docPr id="' + imgIdx + '" name="' + altName + '" descr="' + altDesc + '" title="' + altTitle + '"'
+          + (decorativeExtXml ? '>' + decorativeExtXml + '</wp:docPr>' : '/>')
           + '<wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>'
           + '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
           + '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
           + '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
-          + '<pic:nvPicPr><pic:cNvPr id="' + imgIdx + '" name="' + altName + '" descr="' + altDesc + '"/><pic:cNvPicPr/></pic:nvPicPr>'
+          + '<pic:nvPicPr><pic:cNvPr id="' + imgIdx + '" name="' + altName + '" descr="' + altDesc + '"'
+          + (decorativeExtXml ? '>' + decorativeExtXml + '</pic:cNvPr>' : '/>')
+          + '<pic:cNvPicPr/></pic:nvPicPr>'
           + '<pic:blipFill><a:blip r:embed="' + imgRelId + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
           + '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
           + '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
@@ -514,6 +521,8 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
     ];
     var numMappings = ['<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'];
     var totalOrdered = Math.max(numConfigs.length, 1);
+    var ALLOWED_NUM_FMTS = { decimal: 'decimal', lowerLetter: 'lowerLetter', upperLetter: 'upperLetter', lowerRoman: 'lowerRoman', upperRoman: 'upperRoman', bullet: 'bullet' };
+    var ALLOWED_LVL_JC = { left: 'left', right: 'right', center: 'center', start: 'left', end: 'right' };
     for (var oi = 0; oi < totalOrdered; oi++) {
       var absId = oi + 1;
       var nId = oi + 2;
@@ -521,7 +530,10 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
         var levels = (numConfigs[oi] && numConfigs[oi].levels) || [];
         var level = levels.find(function (item) { return item && item.level === l; });
         var start = level && Number.isSafeInteger(level.start) ? level.start : 1;
-        return '<w:lvl w:ilvl="' + l + '"><w:start w:val="' + start + '"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%' + (l + 1) + '."/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="' + ((l + 1) * 720) + '" w:hanging="360"/></w:pPr></w:lvl>';
+        var numFmt = (level && typeof level.format === 'string' && ALLOWED_NUM_FMTS[level.format]) ? ALLOWED_NUM_FMTS[level.format] : 'decimal';
+        var lvlText = (level && typeof level.text === 'string' && level.text.trim()) ? level.text.trim() : ('%' + (l + 1) + '.');
+        var lvlJc = (level && typeof level.alignment === 'string' && ALLOWED_LVL_JC[level.alignment]) ? ALLOWED_LVL_JC[level.alignment] : 'left';
+        return '<w:lvl w:ilvl="' + l + '"><w:start w:val="' + start + '"/><w:numFmt w:val="' + xmlEsc(numFmt) + '"/><w:lvlText w:val="' + xmlEsc(lvlText) + '"/><w:lvlJc w:val="' + xmlEsc(lvlJc) + '"/><w:pPr><w:ind w:left="' + ((l + 1) * 720) + '" w:hanging="360"/></w:pPr></w:lvl>';
       }).join('') + '</w:abstractNum>');
       numMappings.push('<w:num w:numId="' + nId + '"><w:abstractNumId w:val="' + absId + '"/></w:num>');
     }
@@ -630,7 +642,7 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
     AlignmentType: { CENTER: 'center', START: 'start', LEFT: 'left', RIGHT: 'right', BOTH: 'both' },
     BorderStyle: { SINGLE: 'single', DOUBLE: 'double', DOTTED: 'dotted', DASHED: 'dashed', NONE: 'none' },
     WidthType: { PERCENTAGE: 'pct', DXA: 'dxa', AUTO: 'auto' },
-    LevelFormat: { DECIMAL: 'decimal', BULLET: 'bullet' },
+    LevelFormat: { DECIMAL: 'decimal', BULLET: 'bullet', LOWER_LETTER: 'lowerLetter', UPPER_LETTER: 'upperLetter', LOWER_ROMAN: 'lowerRoman', UPPER_ROMAN: 'upperRoman' },
     LineRuleType: { AUTO: 'auto' },
     HighlightColor: { YELLOW: 'yellow' },
     ShadingType: { CLEAR: 'clear', SOLID: 'solid' },

@@ -6582,7 +6582,7 @@
                   React.createElement("circle", { cx: 20, cy: 20, r: 2.6, fill: isHostContrast ? "#ffff00" : "#fbbf24" })
                 )),
               React.createElement("div", { className: "flex-1", style: { minWidth: '180px' } },
-                React.createElement("div", { style: { fontSize: '10px', fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', color: isHostContrast ? '#00ff00' : '#c7d2fe', marginBottom: '1px' } },
+                React.createElement("div", { style: { fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.09em', textTransform: 'uppercase', color: isHostContrast ? '#00ff00' : '#c7d2fe', marginBottom: '1px' } },
                   t('stem.coding.badge_subject', 'Technology · Visual & Text Coding Studio')),
                 React.createElement("h2", { className: "text-white font-bold text-lg m-0", style: { color: isHostContrast ? '#ffff00' : '#ffffff', lineHeight: 1.2 } }, t('stem.coding.coding_playground', "Coding Playground")),
                 React.createElement("p", { className: "text-indigo-100 text-xs m-0 mt-0.5", style: { color: isHostContrast ? '#ffffff' : '#e0e7ff' } },
@@ -6637,7 +6637,7 @@
                 title: t('stem.coding.undo_ctrl_z', 'Undo (Ctrl+Z)'),
                 'aria-label': t('stem.coding.undo', 'Undo'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
-                  (undoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-white/30 cursor-not-allowed')
+                  (undoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-slate-300 cursor-not-allowed')
               }, "↩"),
               React.createElement("button", {
                 type: 'button',
@@ -6645,7 +6645,7 @@
                 title: t('stem.coding.redo_ctrl_y', 'Redo (Ctrl+Y)'),
                 'aria-label': t('stem.coding.redo', 'Redo'),
                 className: "px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all " +
-                  (redoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-white/30 cursor-not-allowed')
+                  (redoStack.length > 0 ? 'bg-white/15 text-white hover:bg-white/25' : 'bg-white/5 text-slate-300 cursor-not-allowed')
               }, "↪"),
               // Export PNG
               React.createElement("button", { type: 'button', "aria-label": t('stem.coding.png_aria', "PNG"),
@@ -6669,21 +6669,21 @@
                   disabled: aiLoading || (playgroundMode === 'robot' ? robotBlocks.length === 0 : (blocks.length === 0 && !(codeMode === 'text' && textCode.trim()))),
                   title: t('stem.coding.ai_explains_what_your_code_does', "AI explains what your code does"),
                   className: "px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all " +
-                    (aiLoading ? "bg-white/5 text-white/30 cursor-wait" : "bg-white/10 text-white/80 hover:bg-white/20")
+                    (aiLoading ? "bg-white/5 text-slate-300 cursor-wait" : "bg-white/10 text-white/80 hover:bg-white/20")
                 }, aiLoading ? "⏳" : "🤖 Explain"),
                 React.createElement("button", { type: "button", "aria-label": t('stem.coding.suggest', "Suggest"),
                   onClick: handleSuggestNext,
                   disabled: aiLoading,
                   title: t('stem.coding.ai_suggests_what_to_try_next', "AI suggests what to try next"),
                   className: "px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all border-l border-white/20 " +
-                    (aiLoading ? "bg-white/5 text-white/30" : "bg-white/10 text-white/80 hover:bg-white/20")
+                    (aiLoading ? "bg-white/5 text-slate-300" : "bg-white/10 text-white/80 hover:bg-white/20")
                 }, t('stem.coding.suggest_2', "💡 Suggest")),
                 React.createElement("button", { type: "button", "aria-label": t('stem.coding.debug', "Debug"),
                   onClick: handleDebugHelp,
                   disabled: aiLoading || (playgroundMode === 'robot' ? (robotChallengeIdx < 0 || robotChallengeIdx >= ROBOT_CHALLENGES.length) : (challengeIdx < 0 || challengeIdx >= CHALLENGES.length)),
                   title: t('stem.coding.ai_helps_debug_your_challenge_attempt', "AI helps debug your challenge attempt"),
                   className: "px-2.5 py-1.5 text-[0.6875rem] font-bold transition-all border-l border-white/20 " +
-                    (aiLoading || (playgroundMode === 'robot' ? (robotChallengeIdx < 0 || robotChallengeIdx >= ROBOT_CHALLENGES.length) : (challengeIdx < 0 || challengeIdx >= CHALLENGES.length)) ? "bg-white/5 text-white/30" : "bg-white/10 text-white/80 hover:bg-white/20")
+                    (aiLoading || (playgroundMode === 'robot' ? (robotChallengeIdx < 0 || robotChallengeIdx >= ROBOT_CHALLENGES.length) : (challengeIdx < 0 || challengeIdx >= CHALLENGES.length)) ? "bg-white/5 text-slate-300" : "bg-white/10 text-white/80 hover:bg-white/20")
                 }, t('stem.coding.debug_2', "🐛 Debug"))
               ),
               // SVG Export + Share
@@ -7371,7 +7371,7 @@
                   // Line numbers
                   React.createElement("div", {
                     'aria-hidden': 'true',
-                    style: { background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text-soft, #475569)', fontFamily: 'monospace', fontSize: '11px', padding: '12px 8px 12px 6px', textAlign: 'right', lineHeight: '1.5', userSelect: 'none', borderRight: '1px solid var(--allo-stem-border, #1e293b)', minWidth: '28px' }
+                    style: { background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text-soft, #475569)', fontFamily: 'monospace', fontSize: '0.75rem', padding: '12px 8px 12px 6px', textAlign: 'right', lineHeight: '1.5', userSelect: 'none', borderRight: '1px solid var(--allo-stem-border, #1e293b)', minWidth: '28px' }
                   }, (textCode || '').split('\n').map(function(_, i) { return React.createElement('div', { key: i }, i + 1); })),
                   React.createElement("textarea", {
                     'aria-label': t('stem.coding.code_editor_2', 'Code editor'),

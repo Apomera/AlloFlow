@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "Lekwasị anya n'akụkụ ikpeazụ -{rime} — okwu ezinụlọ nwere otu ụda ikpeazụ.",
     "take_home_player_word_families_di_sound_cue": "Gee ntị n'ụda ikpeazụ nke okwu nke ọ bụla tupu ị họrọ.",
     "take_home_player_word_scramble_slow": "Nụ ya nwayọọ",
-    "take_home_player_word_scramble_di_retry": "Igbe ndụ ndụ dị n'ebe ziri ezi. Kwuo okwu ahụ nwayọọ ka i tinye mkpụrụ edemede fọdụrụnụ."
+    "take_home_player_word_scramble_di_retry": "Igbe ndụ ndụ dị n'ebe ziri ezi. Kwuo okwu ahụ nwayọọ ka i tinye mkpụrụ edemede fọdụrụnụ.",
+    "live_pace_region_aria": "Ọsọ ihe mmụta nke nnọkọ ozugbo",
+    "live_pace_on": "Ọsọ Onye Nkuzi: AGBANYERE",
+    "live_pace_start": "Durụ klaasị n'otu ọsọ",
+    "live_pace_hint": "Debe nwa akwụkwọ ọ bụla jikọrọ n'otu ihe Ụda Okwu.",
+    "live_pace_prev_aria": "Ihe gara aga n'ọsọ",
+    "live_pace_select_aria": "Kpọga klaasị n'ihe okwu",
+    "live_pace_next_aria": "Ihe na-esote n'ọsọ",
+    "live_pace_answered": "azaala",
+    "live_pace_synced": "Ekwekọrịtala na klaasị",
+    "live_pace_release": "Hapụ ka ha rụọ n'ọsọ nke ha",
+    "live_pace_released": "Ahapụla klaasị ka ha mụọ n'ọsọ nke onwe ha.",
+    "live_pace_announced": "Edobela klaasị n'ihe {n} n'ime {total}",
+    "live_pace_reveal": "Kpughere ọnụ",
+    "live_pace_revealed": "Ekpugherela klaasị",
+    "live_pace_revealed_short": "Ekpugherela",
+    "live_pace_revealed_announced": "Ekpugherela klaasị azịza ahụ: {word}",
+    "live_pace_hidden_announced": "Ezorola azịza n'ihuenyo ụmụ akwụkwọ.",
+    "present_pace_on": "Ọsọ klaasị: AGBANYERE",
+    "present_pace_start": "Durụ klaasị na bọọdụ",
+    "student_paced_waiting": "Ezi ọrụ! Chere ka onye nkuzi gị gosi ihe na-esote…",
+    "student_paced_following": "Na-eso onye nkuzi gị · Ihe {n} n'ime {total}",
+    "student_paced_following_short": "Na-eso onye nkuzi gị",
+    "student_paced_moved": "Onye nkuzi agafeela n'ihe {n} n'ime {total} na {activity}",
+    "student_paced_moved_short": "Onye nkuzi agafeela n'ihe na-esote",
+    "student_paced_check_together": "Lelee ọnụ",
+    "student_paced_check_together_aria": "Lelee azịza gị na onye nkuzi gị ọnụ",
+    "student_paced_revealed_sr": "Onye nkuzi kpughere azịza: {word}",
+    "student_paced_revealed_sr_short": "Onye nkuzi kpughere azịza ka e lee ọnụ."
   },
   "common": {
     "audio_device_voice_no_file": "Olu ngwaọrụ na-agụpụta n'olu dara ụda, mana enweghị ike ịchekwa ya dị ka faịlụ. Iji budata ọdịyo, họrọ olu ịntanetị ma ọ bụ olu mpaghara n'ntọala onye nkọwa.",
@@ -11264,7 +11292,9 @@
     "simplified_reader_load_failed": "Ngwa ọgụgụ ederede e mere ka ọ dị mfe enweghị ike ibuba.",
     "video_transcript": "Ederede Vidiyo",
     "home": "Ụlọ",
-    "more": "Ọzọ"
+    "more": "Ọzọ",
+    "focus_mode": "Ụdị itinye uche",
+    "focus": "Itinye uche"
   },
   "meta": {
     "engagement_ideas": "Echiche Itinye Aka",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "Ehichapụla nsonaazụ ndị kacha ọhụrụ. Nchekwa nyocha, ọganihu otu na ibe, na faịlụ ndị ebupụtara dị iche iche.",
     "remediation_recent_clear_failed": "Enweghị ike iwepụ ụfọdụ nsonaazụ ndị kacha ọhụrụ. Lelee ohere nchekwa ma nwaa ọzọ.",
     "remediation_recent_deleted": "Ewepụla nsonaazụ a na Ọrụ ndị kacha ọhụrụ.",
-    "remediation_no_recovery_download": "«Naanị taabụ a» dị na ya. Enweghị faịlụ mgbake e budatara. Debe taabụ mepere emepe ka i nwaa ọzọ."
+    "remediation_no_recovery_download": "«Naanị taabụ a» dị na ya. Enweghị faịlụ mgbake e budatara. Debe taabụ mepere emepe ka i nwaa ọzọ.",
+    "pop_up_blocked_downloaded": "E gbochiri pop-up — ebudatala batch-remediation-dashboard.html ka ị nwee ike imeghe ya ma bipụta ya."
   },
   "large_file": {
     "modal_title": "Bubata Large olu faịlụ",
@@ -12920,7 +12951,23 @@
     "voice_diagnostics_copy_failed": "Enweghị ike idopụta nnyocha.",
     "voice_diagnostics_copy": "Dopụta nnyocha",
     "personal_ai_available": "AI nke onwe dị",
-    "ai_tools_off": "Agbanyụọla ngwaọrụ AI"
+    "ai_tools_off": "Agbanyụọla ngwaọrụ AI",
+    "quick_jump": "Gaa ngwa ngwa",
+    "audio_cache_cleared": "Ehichapụla nchekwa ọdịyo nwa oge. Edebere nkebi nkuzi echekwara na olu e budatara.",
+    "audio_cache_already_clear": "Ọ dịghị nchekwa ọdịyo nwa oge na-arụ ọrụ ugbu a.",
+    "audio_cache_ready": "Dị njikere",
+    "audio_cache_saved": "Echekwara na ngwaọrụ",
+    "audio_cache_not_downloaded": "E budatabeghị",
+    "audio_cache_title": "Olu na-anọghị n'ịntanetị na ọdịyo echekwara",
+    "audio_cache_lesson_clips": "Nkebi nkuzi echekwara",
+    "audio_cache_none": "Ọ dịbeghị",
+    "audio_cache_fast_voice": "Olu ngwa ngwa",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Olu Piper",
+    "audio_cache_saved_short": "echekwara",
+    "audio_cache_whisper": "Ntinye Whisper",
+    "audio_cache_storage": "Nchekwa ihe nchọgharị",
+    "audio_cache_clear_buffer": "Hichapụ nchekwa ọdịyo nwa oge"
   },
   "translate": {
     "target_label": "Tụgharịa gaa na",
@@ -19065,7 +19112,12 @@
     "live_need_two_sections_four_cards": "Tinye kaadị n'opekata mpe ngalaba abụọ, nwere ngụkọta kaadị ihe omume anọ, tupu ịmalite ihe omume ụmụ akwụkwọ.",
     "live_open_and_save": "Mepee ma chekwaa ngwa nhazi anya tupu ịmalite ihe omume ụmụ akwụkwọ ya.",
     "live_open_diagram_reflection": "Mepee eserese zuru ezu tupu ịmalite ntụgharị uche ya.",
-    "live_unsupported": "Ihe omume ngwa nhazi anya a na-akwadoghị."
+    "live_unsupported": "Ihe omume ngwa nhazi anya a na-akwadoghị.",
+    "add_step": "Tinye nzọụkwụ",
+    "flow_empty_hint": "Malite iwulite eserese usoro gị site n'itinye nzọụkwụ mbụ.",
+    "remove_step": "Wepụ nzọụkwụ",
+    "remove_detail": "Wepụ nkọwa",
+    "add_detail": "Tinye nkọwa"
   },
   "visuals": {
     "title": "ihu nkwado",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "Wepụ ederede/labels site na nke otu foto",
       "refine_placeholder": "e.g., make it cuter",
       "remove_image_aria": "Wepụ foto maka",
-      "upload_image_title": "Bulite foto site na ngwaọrụ"
+      "upload_image_title": "Bulite foto site na ngwaọrụ",
+      "read_error": "Enweghị ike ịgụ faịlụ onyonyo."
     },
     "progression_label_default": "Usoro n'otu n'otu",
     "order_by": "Hazie site na:",
@@ -27895,7 +27948,8 @@
     "resource_default": "Ngwa ọmụmụ",
     "assign_student_group_aria": "Họrọ otu maka",
     "student_offline": "Kwụsịrị njikọ:",
-    "student_online": "Ejikọrọ:"
+    "student_online": "Ejikọrọ:",
+    "group_fallback": "Òtù"
   },
   "roster": {
     "title": "klas Roster Key",
@@ -31431,7 +31485,8 @@
     "offline_note_placeholder": "Dee isi ihe ị mụtara ma hotaa nkọwa [¶1]...",
     "source_passage_aria": "Akụkụ ederede nkuzi",
     "teachback_panel_aria": "Nnyocha nghọta site n'ịkọwa azụ",
-    "teachback_placeholder": "N'okwu nke m, nke a na-arụ ọrụ n'ihi na..."
+    "teachback_placeholder": "N'okwu nke m, nke a na-arụ ọrụ n'ihi na...",
+    "teachback_input_label": "Kọwaa isi echiche ahụ n'okwu nke gị"
   },
   "hints": {
     "title": "Enyemakaful ihe ngosi & Ideas",
@@ -32492,6 +32547,9 @@
       "hint": "Gee ntị: pịa ma ọ bụ kụọ ederede na ngwá ọrụ iji nụ ya. Alt+R na-agụ nhọrọ ma ọ bụ ihe a na-elekwasị anya. Pịa Alt+R ọzọ ma ọ bụ Esc iji kwụsị.",
       "no_voice": "Enweghị olu maka asụsụ a na ngwaọrụ a",
       "sr_note": "Ị na-eji onye na-agụ ihuenyo? Hapụ Gee ntị ka ọ gbanyụọ."
+    },
+    "timeline": {
+      "blurb": "Mado ihe ọgụgụ — mpempe akụkọ ihe mere eme, akụkọ ndụ, akụkọ nchọpụta sayensị — AI ga-achọta ihe omume nwere ụbọchị ma tọọ ha dịka ahịrị oge mmekọrịta ị nwere ike ịpị na-agafe nzọụkwụ nzọụkwụ. Ọ dị mma maka ịgbanwe ederede gbara ọkpụrụkpụ ka ọ bụrụ usoro doro anya."
     }
   },
   "glossary_health": {
@@ -45753,7 +45811,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Ịdọ aka ná ntị, nnyefe, na mmelite",
     "weight_in_final_evaluation_1uba7pk": "Ibu na nyocha ikpeazụ: ",
     "weight_in_final_evaluation_c37rky": "Ibu na nyocha ikpeazụ",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "Ihe m ji eme ọnụ n'afọ a… ọnọdụ m chọrọ n'akụkụ ọkwa m…",
     "what_the_documentation_shows_5puljg": "Ihe ndekọ na-egosi",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "Gịnị rụrụ ọrụ, kedu ihe akaebe na-akwado nke ahụ, gịnịkwa ka ị ga-agbanwe?",
@@ -47254,7 +47312,27 @@
     "clear_student_signal": "Hichapụ akara sitere n'aka {name}",
     "session_count": "Ụmụ akwụkwọ na nnọkọ: {count}",
     "synced_seconds": "Mmekọrịta ikpeazụ: sekọnd {count} gara aga",
-    "synced_minutes": "Mmekọrịta ikpeazụ: nkeji {count} gara aga"
+    "synced_minutes": "Mmekọrịta ikpeazụ: nkeji {count} gara aga",
+    "code_copied": "E detuola koodu nnọkọ:",
+    "copy_code_aria": "Detuo koodu nnọkọ",
+    "copy_code_title": "Detuo koodu nnọkọ na-emechighị Bọọdụ Njikwa Ozugbo",
+    "connection_qr": "Njikọ na QR",
+    "resume_screens_title": "Malitegharia ihuenyo ụmụ akwụkwọ",
+    "eyes_up_title": "Kwụsịtụ ihuenyo ụmụ akwụkwọ na ọkwa Lelie anya n'ihu",
+    "unlock_room_title": "Kwe ka ụmụ akwụkwọ ọhụrụ bata",
+    "lock_room_title": "Kpọchie ụlọ ka ụmụ akwụkwọ ọhụrụ ghara ịbata",
+    "room_locked": "A kpọchiri",
+    "lock_room": "Kpọchie ụlọ",
+    "hand_chime_on_title": "Ụda mgbịrịgba dị nro na-akpọ mgbe nwa akwụkwọ weliri aka",
+    "hand_chime_off_title": "Gbanye ụda mgbịrịgba dị nro mgbe nwa akwụkwọ weliri aka",
+    "hand_chime": "Mgbịrịgba aka",
+    "forget_student_title": "Chefuo nwa akwụkwọ kwụsịrị njikọ na ndepụta klaasị",
+    "remove_student_title": "Wepụ nwa akwụkwọ na nnọkọ ozugbo a",
+    "forget_student": "Chefuo",
+    "remove_student": "Wepụ",
+    "ws_paced_active": "Ọsọ Onye Nkuzi nke Ụda Okwu",
+    "item_label": "Ihe",
+    "open_word_sounds": "Mepee Ụda Okwu"
   },
   "live_lesson": {
     "activity_pulse": "Ọgba obi ọrụ",
@@ -47407,7 +47485,16 @@
       "send_needs_time": "Zipu nye ụmụ akwụkwọ chọrọ oge ({count})",
       "groups_active_summary": "Otu {count} na-arụ ọrụ",
       "saved_presets_count": "Nhazi e chekwara {count}"
-    }
+    },
+    "debrief_saved_html": "Echekwara nchịkọta klaasị HTML na-echebe nzuzo.",
+    "debrief_save_failed": "Enweghị ike ichekwa nchịkọta klaasị HTML.",
+    "debrief_copied": "E detuola nchịkọta klaasị na-echebe nzuzo.",
+    "debrief_copy_failed": "Enweghị ike idetuo nchịkọta klaasị.",
+    "spoken_walkthrough": "Nlele Mbụ nke Nkọwa Olu (Nke Onwe)",
+    "save_debrief_html_aria": "Chekwaa nchịkọta klaasị HTML na-echebe nzuzo",
+    "save_debrief_html": "📄 Chekwaa Nchịkọta HTML",
+    "copy_debrief_aria": "Detuo nchịkọta klaasị na-echebe nzuzo",
+    "copy_debrief": "📋 Detuo Nchịkọta"
   },
   "live_signals": {
     "button": "✋ Mgbaama",
@@ -47550,7 +47637,9 @@
     "results": "Nsonaazụ",
     "run": "Gbaa nyocha ikpo okwu",
     "storage_probe": "Nwalee nchekwa ngwaọrụ",
-    "storage_probe_hint": "Nwalee nchekwa ngwaọrụ na-elele naanị ma ihe nchọgharị a nwere ike idobe data. Iji hụ, weghachite, ma ọ bụ hichapụ ngwugwu akụrụngwa gị echekwara, jiri Nchekwa mpaghara na nbudata dị n'elu."
+    "storage_probe_hint": "Nwalee nchekwa ngwaọrụ na-elele naanị ma ihe nchọgharị a nwere ike idobe data. Iji hụ, weghachite, ma ọ bụ hichapụ ngwugwu akụrụngwa gị echekwara, jiri Nchekwa mpaghara na nbudata dị n'elu.",
+    "copied": "Eṅomiela",
+    "copy_failed": "Ịṅomi adaghị"
   },
   "ptour": {
     "altformats_text": "Otu ọdịnaya dị mfe ịnweta dị ka ederede dị njikere maka braille, ePub maka ndị na-agụ e-book, ederede nkịtị, na Markdown.\n**Ihe kpatara o ji dị mkpa:** ohere nnweta abụghị otu ụdị — nwa akwụkwọ nwere obere ọhụụ nwere ike ịchọ ederede ePub na-agbanwe agbanwe, ebe onye ntụgharị braille mpaghara gị chọrọ faịlụ dị njikere maka braille dị ka ebe mmalite. Nke ahụ bụ njem ahụ — bọtịnụ ? na-enye enyemaka bọtịnụ ọ bụla ebe ọ bụla.",
@@ -48983,7 +49072,11 @@
     "owner_admin_token_placeholder": "Akara nchịkwa sitere na njirimara Apps Script",
     "owner_token_setup": "Detụọ \"admin\" site na Ntọala Ọrụ > Njirimara edemede tinye n'oghere akara nchịkwa dị n'okpuru. Debe ya na nzuzo. Arịrịọ weebụ ọha enweghị ike imepụta akara.",
     "update_v30_fixes": "Melite gaa na v33 maka ndozi nchekwa na nzuzo: nlele nbanye siri ike, ihichapụ ndebanye aha na ntuli aka ohere n'ụbọchị nhichapụ ha, na ngwa ọgụgụ ibe nke na-ajụ adreesị netwọk nzuzo. A na-edobe akara dị adị, faịlụ Drive na data klas. Debe otu URL mbugharị:",
-    "pack_shared": "Onye nkuzi gị kesara akụrụngwa {count} — chọpụta ha na ngwugwu gị."
+    "pack_shared": "Onye nkuzi gị kesara akụrụngwa {count} — chọpụta ha na ngwugwu gị.",
+    "forget_student_title": "Chefuo na ndepụta klaasị",
+    "remove_student_title": "Wepụ na nnọkọ ozugbo",
+    "forget_student": "Chefuo",
+    "remove_student": "Wepụ"
   },
   "standards_finder": {
     "ambiguous_framework": "Ọtụtụ ndakọrịta kpọmkwem. Họrọ usoro ị zubere.",

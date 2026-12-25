@@ -184,11 +184,43 @@ function removeFromCodexConfigToml(existingContent) {
   ]);
 }
 
+const MAX_HOST_CONFIG_BYTES = 4 * 1024 * 1024;
+
+function readBoundedUtf8NoFollow(filePath, maxBytes = MAX_HOST_CONFIG_BYTES) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error('Rejected symlink, non-file, or oversized host config: ' + path.basename(String(filePath)));
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error('Rejected non-file or oversized host config after open: ' + path.basename(String(filePath)));
+    }
+    return fs.readFileSync(fd, 'utf8');
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function backupFileIfExists(filePath) {
   if (!fs.existsSync(filePath)) return null;
+  const srcStat = fs.lstatSync(filePath);
+  if (srcStat.isSymbolicLink() || !srcStat.isFile()) {
+    throw new Error('Refusing to back up symlink or non-regular config file: ' + filePath);
+  }
   const backupPath = filePath + '.alloflow.bak';
   // Preserve the user's pre-AlloFlow backup on reruns instead of clobbering it.
-  if (!fs.existsSync(backupPath)) fs.copyFileSync(filePath, backupPath);
+  if (!fs.existsSync(backupPath)) {
+    const raw = readBoundedUtf8NoFollow(filePath);
+    const fd = fs.openSync(backupPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    try {
+      fs.writeFileSync(fd, raw, 'utf8');
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+  }
   return backupPath;
 }
 
@@ -213,7 +245,7 @@ function stripJsonc(text) {
       i += 1;
       while (i + 1 < text.length && text[i + 1] !== '\n') i += 1;
     } else if (ch === '/' && next === '*') {
-      i += 1;
+      i += 2;
       while (i + 1 < text.length && !(text[i] === '*' && text[i + 1] === '/')) i += 1;
       i += 1;
     } else {
@@ -250,7 +282,7 @@ function stripJsonc(text) {
 
 function readJsonObjectOrEmpty(filePath) {
   if (!fs.existsSync(filePath)) return {};
-  const raw = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '').trim();
+  const raw = readBoundedUtf8NoFollow(filePath).replace(/^\uFEFF/, '').trim();
   if (!raw) return {};
   const sanitized = stripJsonc(raw).trim();
   if (!sanitized) return {};
@@ -266,8 +298,14 @@ function writeFileSafe(filePath, content, { dryRun = false, backup = true } = {}
     return { path: filePath, action: fs.existsSync(filePath) ? 'would-update' : 'would-create' };
   }
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
-  const backupPath = backup ? backupFileIfExists(filePath) : null;
   const existed = fs.existsSync(filePath);
+  if (existed) {
+    const st = fs.lstatSync(filePath);
+    if (st.isSymbolicLink() || !st.isFile()) {
+      throw new Error('Refusing to overwrite symlink or non-regular config file: ' + filePath);
+    }
+  }
+  const backupPath = backup ? backupFileIfExists(filePath) : null;
   const tmpPath = filePath + '.alloflow-tmp-' + process.pid + '-' + crypto.randomUUID();
   try {
     const fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
@@ -295,7 +333,11 @@ function copySkillSafe(bundle, destSkillDir, { dryRun = false } = {}) {
   const existed = fs.existsSync(destSkillFile);
   fs.cpSync(srcSkillDir, destSkillDir, {
     recursive: true,
-    filter: (src) => !/(?:^|[/\\])(?:__pycache__|\.git)(?:$|[/\\])|\.pyc$/i.test(src),
+    filter: (src) => {
+      if (/(?:^|[/\\])(?:__pycache__|\.git)(?:$|[/\\])|\.pyc$/i.test(src)) return false;
+      try { if (fs.lstatSync(src).isSymbolicLink()) return false; } catch (_) { return false; }
+      return true;
+    },
   });
   return { path: destSkillFile, action: existed ? 'updated' : 'created' };
 }
@@ -366,7 +408,7 @@ function configureHost(host, bundle, {
 
   if (host === 'codex') {
     const codexConfigPath = path.join(homeDir, '.codex', 'config.toml');
-    const existing = fs.existsSync(codexConfigPath) ? fs.readFileSync(codexConfigPath, 'utf8') : '';
+    const existing = fs.existsSync(codexConfigPath) ? readBoundedUtf8NoFollow(codexConfigPath) : '';
     const updated = upsertCodexConfigToml(existing, bundle, { allowedRoots, toolsets, javaBin, nodeCommand });
     changes.push(writeFileSafe(codexConfigPath, updated, { dryRun, backup: true }));
     const skillDir = path.join(homeDir, '.agents', 'skills', SKILL_NAME);
@@ -474,7 +516,7 @@ function uninstallHost(host, { homeDir = os.homedir(), workspaceDir = null, dryR
   } else if (host === 'codex') {
     const codexConfigPath = path.join(homeDir, '.codex', 'config.toml');
     if (fs.existsSync(codexConfigPath)) {
-      const existing = fs.readFileSync(codexConfigPath, 'utf8');
+      const existing = readBoundedUtf8NoFollow(codexConfigPath);
       const cleaned = removeFromCodexConfigToml(existing);
       if (cleaned !== existing) {
         changes.push(writeFileSafe(codexConfigPath, cleaned, { dryRun, backup: true }));
@@ -569,7 +611,7 @@ function inspectConfiguredHosts(homeDir = os.homedir(), workspaceDir = null) {
   const hasCodexEntry = (filePath) => {
     try {
       if (!fs.existsSync(filePath)) return false;
-      const lines = fs.readFileSync(filePath, 'utf8').replace(/\r\n/g, '\n').split('\n');
+      const lines = readBoundedUtf8NoFollow(filePath).replace(/\r\n/g, '\n').split('\n');
       return lines.some((line) => {
         const parsed = parseTomlTableHeader(line);
         return !!(parsed && !parsed.isArrayTable && parsed.header === `mcp_servers.${SERVER_NAME}`);

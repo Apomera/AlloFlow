@@ -71,7 +71,12 @@ window.StemLab = window.StemLab || {
       '.theme-contrast .ang-bench-bar{background:#000000!important;border:2px solid #ffffff!important;color:#ffffff!important}',
       '.theme-contrast .ang-bench-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
       '.theme-contrast .ang-bench-chip[aria-pressed="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
-      '.theme-contrast [data-angles-root] button:focus-visible,.theme-contrast [data-angles-root] select:focus-visible,.theme-contrast [data-angles-root] input:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}'
+      '.theme-contrast [data-angles-root] button:focus-visible,.theme-contrast [data-angles-root] select:focus-visible,.theme-contrast [data-angles-root] input:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}',
+      '[data-angles-root][data-angles-theme="dark"]{color:#e2e8f0}',
+      '[data-angles-root][data-angles-theme="dark"] .bg-white,[data-angles-root][data-angles-theme="dark"] .bg-slate-50,[data-angles-root][data-angles-theme="dark"] .bg-purple-50,[data-angles-root][data-angles-theme="dark"] .bg-violet-50,[data-angles-root][data-angles-theme="dark"] .ang-bench-bar{background-color:#1e293b!important;background-image:none!important;border-color:#334155!important;color:#e2e8f0!important}',
+      '[data-angles-root][data-angles-theme="dark"] .text-slate-600,[data-angles-root][data-angles-theme="dark"] .text-slate-700,[data-angles-root][data-angles-theme="dark"] .text-slate-800,[data-angles-root][data-angles-theme="dark"] .text-purple-700,[data-angles-root][data-angles-theme="dark"] .text-purple-800,[data-angles-root][data-angles-theme="dark"] .text-purple-900{color:#e2e8f0!important}',
+      '[data-angles-root][data-angles-theme="dark"] .ang-bench-chip{background:#0f172a;color:#e2e8f0;border-color:#6366f1}',
+      '[data-angles-root][data-angles-theme="dark"] .ang-bench-chip[aria-pressed="true"]{background:#6d28d9;color:#ffffff;border-color:#a78bfa}'
     ].join('');
     document.head.appendChild(st);
   })();
@@ -1413,7 +1418,7 @@ window.StemLab = window.StemLab || {
   }
   function __anglesFill(s, o) { return __alloOneWord(String(s).replace(/\{(\w+)\}/g, function(m, k) { return Object.prototype.hasOwnProperty.call(o, k) ? String(o[k]) : m; })); }
   var angStudy = {
-      attr: 'data-angles-3d', rot: { x: 24, y: -20 }, fov: 32, fitSlack: 1.18,
+      attr: 'data-angles-3d', rot: { x: 24, y: -20 }, fov: 32, fitSlack: 1.18, maxDpr: 2.5, dprClamp: [1, 2.5],
       lights: function(T, scene) { window.StemLab.studyLights(T, scene, 1.0); },
       build: function(T, S, m) {
         var hc = !!m.hc;
@@ -1556,7 +1561,388 @@ window.StemLab = window.StemLab || {
         ];
       }
     };
+  // ── Wave 8 Pure Parallel-Transversal & Polygon Triangulation Engine ──
+  function _angPureClean(v) {
+    var n = Number(v);
+    if (!isFinite(n)) return 0;
+    var r = Math.round(n * 1e9) / 1e9;
+    return r === 0 ? 0 : r;
+  }
+  function computeTransversalAngles(acuteDeg) {
+    var raw = Number(acuteDeg);
+    var theta = isFinite(raw) ? Math.max(1, Math.min(179, raw)) : 55;
+    theta = _angPureClean(theta);
+    var supp = _angPureClean(180 - theta);
+    // Standard clockwise numbering at top intersection (1..4) and bottom intersection (5..8):
+    // 1: top-left (supp), 2: top-right (theta), 3: bottom-right (supp), 4: bottom-left (theta)
+    // 5: top-left (supp), 6: top-right (theta), 7: bottom-right (supp), 8: bottom-left (theta)
+    var angles = {
+      1: supp, 2: theta, 3: supp, 4: theta,
+      5: supp, 6: theta, 7: supp, 8: theta
+    };
+    var angleList = [1, 2, 3, 4, 5, 6, 7, 8].map(function(id) {
+      return { id: id, deg: angles[id], group: (id % 2 === 0) ? 'A' : 'B' };
+    });
+    return {
+      transversalDeg: theta,
+      acuteDeg: Math.min(theta, supp),
+      obtuseDeg: Math.max(theta, supp),
+      supplementaryDeg: supp,
+      isRight: Math.abs(theta - 90) < 1e-9,
+      angles: angles,
+      angleList: angleList,
+      pairs: {
+        vertical: [[1, 3], [2, 4], [5, 7], [6, 8]],
+        corresponding: [[1, 5], [2, 6], [3, 7], [4, 8]],
+        alternateInterior: [[3, 5], [4, 6]],
+        alternateExterior: [[1, 7], [2, 8]],
+        consecutiveInterior: [[3, 6], [4, 5]],
+        linearPairs: [[1, 2], [2, 3], [3, 4], [4, 1], [5, 6], [6, 7], [7, 8], [8, 5]]
+      }
+    };
+  }
+  var _ANG_POLY_NAMES = {
+    3: 'Triangle', 4: 'Quadrilateral', 5: 'Pentagon', 6: 'Hexagon',
+    7: 'Heptagon', 8: 'Octagon', 9: 'Nonagon', 10: 'Decagon',
+    11: 'Hendecagon', 12: 'Dodecagon'
+  };
+  function computePolygonAngleSum(sides) {
+    var raw = Number(sides);
+    var n = isFinite(raw) ? Math.max(3, Math.min(24, Math.round(raw))) : 5;
+    var triangleCount = n - 2;
+    var interiorSumDeg = triangleCount * 180;
+    var regularInteriorDeg = _angPureClean(interiorSumDeg / n);
+    var regularExteriorDeg = _angPureClean(360 / n);
+    var vertices = [];
+    for (var i = 0; i < n; i++) {
+      var rad = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+      vertices.push({ index: i, x: _angPureClean(Math.cos(rad)), y: _angPureClean(Math.sin(rad)) });
+    }
+    var triangles = [];
+    for (var ti = 1; ti <= n - 2; ti++) {
+      triangles.push([0, ti, ti + 1]);
+    }
+    return {
+      sides: n,
+      name: _ANG_POLY_NAMES[n] || (n + '-gon'),
+      triangleCount: triangleCount,
+      diagonalsFromVertex: n - 3,
+      totalDiagonals: (n * (n - 3)) / 2,
+      interiorSumDeg: interiorSumDeg,
+      exteriorSumDeg: 360,
+      regularInteriorDeg: regularInteriorDeg,
+      regularExteriorDeg: regularExteriorDeg,
+      interiorPlusExteriorDeg: _angPureClean(regularInteriorDeg + regularExteriorDeg),
+      vertices: vertices,
+      triangles: triangles
+    };
+  }
+  window.__alloAnglesPure = Object.freeze({
+    computeTransversalAngles: computeTransversalAngles,
+    computePolygonAngleSum: computePolygonAngleSum
+  });
+
+  // ── Wave 8 Safe ResizeObserver + Clamped DPR Wrapper for 3D StudyStage ──
+  var _ang3dWrapCache = { react: null, comp: null };
+  function getAngles3dResizeHost(React) {
+    if (_ang3dWrapCache.react === React && _ang3dWrapCache.comp) return _ang3dWrapCache.comp;
+    function Angles3dResizeHost(props) {
+      var h = React.createElement;
+      var hostRef = React.useRef(null);
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      React.useEffect(function() {
+        var el = hostRef.current;
+        if (!el) return;
+        function sync3dDpr() {
+          var curDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+          el.setAttribute('data-angles-3d-dpr', String(curDpr));
+          var canvases = el.querySelectorAll ? el.querySelectorAll('canvas') : [];
+          for (var i = 0; i < canvases.length; i++) {
+            var cv = canvases[i];
+            if (cv && cv.clientWidth > 0 && cv.clientHeight > 0) {
+              cv.setAttribute('data-angles-3d-dpr', String(curDpr));
+            }
+          }
+        }
+        sync3dDpr();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(sync3dDpr);
+          ro.observe(el);
+          return function() { ro.disconnect(); };
+        }
+      }, []);
+      return h('div', { ref: hostRef, 'data-angles-3d-resize-host': 'true', 'data-angles-3d-dpr': String(dpr), style: { width: '100%', minWidth: 0 } }, props.children);
+    }
+    _ang3dWrapCache = { react: React, comp: Angles3dResizeHost };
+    return Angles3dResizeHost;
+  }
+
+  // ── Wave 8 HiDPI Canvas2D: Parallel-Transversal & Polygon Triangulation Lab ──
+  var _angTheoremCanvasCache = { react: null, comp: null };
+  function getAnglesTheoremCanvas(React) {
+    if (_angTheoremCanvasCache.react === React && _angTheoremCanvasCache.comp) return _angTheoremCanvasCache.comp;
+    function AnglesTheoremCanvas(props) {
+      var h = React.createElement;
+      var t = typeof props.t === 'function' ? props.t : function(k, fb) { return fb != null ? fb : k; };
+      var isDark = !!props.isDark;
+      var isContrast = !!props.isContrast;
+      var degState = React.useState(58);
+      var transDeg = degState[0], setTransDeg = degState[1];
+      var pairState = React.useState('corresponding');
+      var pairMode = pairState[0], setPairMode = pairState[1];
+      var sidesState = React.useState(6);
+      var polySides = sidesState[0], setPolySides = sidesState[1];
+      var sizeState = React.useState({ w: 680, h: 272 });
+      var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+      var wrapRef = React.useRef(null);
+      var canvasRef = React.useRef(null);
+
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      var trans = React.useMemo(function() { return computeTransversalAngles(transDeg); }, [transDeg]);
+      var poly = React.useMemo(function() { return computePolygonAngleSum(polySides); }, [polySides]);
+
+      React.useEffect(function() {
+        var el = wrapRef.current;
+        if (!el) return;
+        function measure() {
+          var rect = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          var w = rect && rect.width > 120 ? Math.round(rect.width) : 680;
+          var hPx = w < 480 ? 300 : 272;
+          setCanvasSize(function(prev) { return (prev.w === w && prev.h === hPx) ? prev : { w: w, h: hPx }; });
+        }
+        measure();
+        if (typeof ResizeObserver === 'function') {
+          var ro = new ResizeObserver(measure);
+          ro.observe(el);
+          return function() { ro.disconnect(); };
+        }
+        if (typeof window !== 'undefined' && window.addEventListener) {
+          window.addEventListener('resize', measure);
+          return function() { window.removeEventListener('resize', measure); };
+        }
+      }, []);
+
+      React.useEffect(function() {
+        var canvas = canvasRef.current;
+        if (!canvas || typeof canvas.getContext !== 'function') return;
+        var ctx2d = canvas.getContext('2d');
+        if (!ctx2d || typeof ctx2d.fillRect !== 'function') return;
+        var W = canvasSize.w, H = canvasSize.h;
+        var curDpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+        canvas.width = Math.round(W * curDpr);
+        canvas.height = Math.round(H * curDpr);
+        if (typeof ctx2d.setTransform === 'function') ctx2d.setTransform(curDpr, 0, 0, curDpr, 0, 0);
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+        var bg = isContrast ? '#000000' : (ast ? ast.canvas : (isDark ? '#0f172a' : '#ffffff'));
+        var ink = isContrast ? '#ffffff' : (ast ? ast.ink : (isDark ? '#e2e8f0' : '#0f172a'));
+        var mutedInk = isContrast ? '#ffff00' : (ast ? ast.muted : (isDark ? '#94a3b8' : '#475569'));
+        var gridCol = isContrast ? '#444444' : (isDark ? '#334155' : '#cbd5e1');
+        var colA = isContrast ? '#00ffff' : (isDark ? '#38bdf8' : '#0284c7');
+        var colB = isContrast ? '#ffff00' : (isDark ? '#f59e0b' : '#d97706');
+        var colHi = isContrast ? '#00ff00' : (isDark ? '#a78bfa' : '#7c3aed');
+
+        ctx2d.fillStyle = bg;
+        ctx2d.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.54);
+        ctx2d.strokeStyle = gridCol; ctx2d.lineWidth = 1;
+        ctx2d.beginPath(); ctx2d.moveTo(splitX, 10); ctx2d.lineTo(splitX, H - 10); ctx2d.stroke();
+
+        // 1. Parallel lines + transversal (left half)
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.textAlign = 'left';
+        ctx2d.fillText('PARALLEL TRANSVERSAL · θ=' + trans.transversalDeg + '° · 180°-θ=' + trans.supplementaryDeg + '°', 12, 20);
+
+        var y1 = Math.round(H * 0.35), y2 = Math.round(H * 0.72);
+        var lx0 = 18, lx1 = splitX - 18;
+        ctx2d.strokeStyle = ink; ctx2d.lineWidth = 2.4;
+        ctx2d.beginPath(); ctx2d.moveTo(lx0, y1); ctx2d.lineTo(lx1, y1); ctx2d.stroke();
+        ctx2d.beginPath(); ctx2d.moveTo(lx0, y2); ctx2d.lineTo(lx1, y2); ctx2d.stroke();
+
+        // Parallel chevrons
+        [y1, y2].forEach(function(py) {
+          ctx2d.beginPath();
+          ctx2d.moveTo(lx0 + 18, py - 5); ctx2d.lineTo(lx0 + 25, py); ctx2d.lineTo(lx0 + 18, py + 5);
+          ctx2d.stroke();
+        });
+
+        var cxMid = (lx0 + lx1) / 2, cyMid = (y1 + y2) / 2;
+        var rad = (trans.transversalDeg * Math.PI) / 180;
+        var dx = Math.cos(rad), dy = -Math.sin(rad);
+        var t1 = (y1 - cyMid) / dy, t2 = (y2 - cyMid) / dy;
+        var ix1 = cxMid + t1 * dx, ix2 = cxMid + t2 * dx;
+        var ext = 52;
+        ctx2d.strokeStyle = colHi; ctx2d.lineWidth = 2.4;
+        ctx2d.beginPath();
+        ctx2d.moveTo(ix2 - dx * ext, y2 - dy * ext);
+        ctx2d.lineTo(ix1 + dx * ext, y1 + dy * ext);
+        ctx2d.stroke();
+
+        // Highlight active proof pair
+        var activePair = pairMode === 'alternateInterior' ? [4, 6]
+          : pairMode === 'consecutiveInterior' ? [4, 5]
+          : pairMode === 'vertical' ? [2, 4]
+          : [2, 6];
+        var drawArcAt = function(ix, iy, aStart, aEnd, isGroupA, id) {
+          var isHi = activePair.indexOf(id) >= 0;
+          var rArc = isHi ? 26 : 19;
+          ctx2d.strokeStyle = isHi ? colHi : (isGroupA ? colA : colB);
+          ctx2d.lineWidth = isHi ? 3.2 : 1.8;
+          ctx2d.beginPath();
+          ctx2d.arc(ix, iy, rArc, aStart, aEnd, true);
+          ctx2d.stroke();
+          if (!isGroupA) {
+            ctx2d.beginPath();
+            ctx2d.arc(ix, iy, rArc - 4, aStart, aEnd, true);
+            ctx2d.stroke();
+          }
+          var mid = (aStart + aEnd) / 2;
+          if (aEnd > aStart) mid -= Math.PI;
+          var lr = rArc + 13;
+          ctx2d.fillStyle = isHi ? colHi : (isGroupA ? colA : colB);
+          ctx2d.font = (isHi ? '800 11px ' : '700 10px ') + 'ui-monospace, monospace';
+          ctx2d.textAlign = 'center';
+          ctx2d.fillText('∠' + id, ix + Math.cos(mid) * lr, iy + Math.sin(mid) * lr + 3);
+        };
+        // Top intersection: 2 (top-right, 0..-rad), 1 (top-left, -rad..-PI), 4 (bottom-left, PI..PI-rad), 3 (bottom-right, PI-rad..0)
+        drawArcAt(ix1, y1, 0, -rad, true, 2);
+        drawArcAt(ix1, y1, -rad, -Math.PI, false, 1);
+        drawArcAt(ix1, y1, Math.PI, Math.PI - rad, true, 4);
+        drawArcAt(ix1, y1, Math.PI - rad, 0, false, 3);
+        // Bottom intersection: 6, 5, 8, 7
+        drawArcAt(ix2, y2, 0, -rad, true, 6);
+        drawArcAt(ix2, y2, -rad, -Math.PI, false, 5);
+        drawArcAt(ix2, y2, Math.PI, Math.PI - rad, true, 8);
+        drawArcAt(ix2, y2, Math.PI - rad, 0, false, 7);
+
+        // 2. Polygon Triangulation (right half)
+        var rx0 = splitX + 12, rW = W - splitX - 24;
+        var pcx = rx0 + rW / 2, pcy = Math.round(H * 0.54);
+        var pR = Math.max(36, Math.min(rW * 0.36, H * 0.34));
+        ctx2d.textAlign = 'left';
+        ctx2d.fillStyle = ink;
+        ctx2d.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx2d.fillText(poly.name.toUpperCase() + ' (n=' + poly.sides + ') · ' + poly.triangleCount + ' × 180° = ' + poly.interiorSumDeg + '°', rx0, 20);
+
+        var pts = poly.vertices.map(function(v) { return { x: pcx + v.x * pR, y: pcy + v.y * pR }; });
+        // Shaded fan triangles from vertex 0
+        poly.triangles.forEach(function(tri, tIdx) {
+          var a = pts[tri[0]], b = pts[tri[1]], c = pts[tri[2]];
+          ctx2d.beginPath();
+          ctx2d.moveTo(a.x, a.y); ctx2d.lineTo(b.x, b.y); ctx2d.lineTo(c.x, c.y); ctx2d.closePath();
+          ctx2d.fillStyle = isContrast
+            ? (tIdx % 2 === 0 ? '#111111' : '#000000')
+            : (tIdx % 2 === 0 ? (isDark ? 'rgba(56,189,248,0.22)' : 'rgba(14,165,233,0.16)') : (isDark ? 'rgba(167,139,250,0.22)' : 'rgba(124,58,237,0.15)'));
+          ctx2d.fill();
+        });
+        // Diagonals from vertex 0
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([4, 3]);
+        ctx2d.strokeStyle = colB; ctx2d.lineWidth = 1.6;
+        for (var di = 2; di < poly.sides - 1; di++) {
+          ctx2d.beginPath(); ctx2d.moveTo(pts[0].x, pts[0].y); ctx2d.lineTo(pts[di].x, pts[di].y); ctx2d.stroke();
+        }
+        if (typeof ctx2d.setLineDash === 'function') ctx2d.setLineDash([]);
+        // Polygon perimeter
+        ctx2d.strokeStyle = colA; ctx2d.lineWidth = 2.6;
+        ctx2d.beginPath();
+        pts.forEach(function(pt, idx) { if (idx === 0) ctx2d.moveTo(pt.x, pt.y); else ctx2d.lineTo(pt.x, pt.y); });
+        ctx2d.closePath();
+        ctx2d.stroke();
+        // Vertex dots
+        pts.forEach(function(pt, idx) {
+          ctx2d.fillStyle = idx === 0 ? colHi : colA;
+          ctx2d.beginPath(); ctx2d.arc(pt.x, pt.y, idx === 0 ? 5 : 3.5, 0, Math.PI * 2); ctx2d.fill();
+        });
+        ctx2d.fillStyle = mutedInk;
+        ctx2d.font = '700 10px ui-monospace, monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText('Interior ' + poly.regularInteriorDeg + '° · Exterior ' + poly.regularExteriorDeg + '° (Sum 360°)', pcx, H - 10);
+      }, [trans, pairMode, poly, canvasSize, isDark, isContrast]);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
+      var cardBg = isContrast ? '#000000' : (astPal ? astPal.panel : (isDark ? '#1e293b' : '#ffffff'));
+      var cardInk = isContrast ? '#ffffff' : (astPal ? astPal.ink : (isDark ? '#e2e8f0' : '#0f172a'));
+      var cardBorder = isContrast ? '#ffff00' : (astPal ? astPal.border : (isDark ? '#334155' : '#cbd5e1'));
+      var btnStyle = {
+        minHeight: 44, padding: '8px 11px', borderRadius: 10, cursor: 'pointer',
+        background: isContrast ? '#000000' : (astPal ? astPal.buttonBg : (isDark ? '#0f172a' : '#f1f5f9')),
+        color: isContrast ? '#ffff00' : (astPal ? astPal.buttonText : cardInk),
+        border: '1px solid ' + cardBorder,
+        fontSize: 12, fontWeight: 700
+      };
+      var pairSummary = pairMode === 'alternateInterior'
+        ? (t('stem.angles.rel_alt_interior', 'alternate interior') + ': ∠4 = ∠6 = ' + trans.angles[4] + '°')
+        : pairMode === 'consecutiveInterior'
+        ? (t('stem.angles.rel_co_interior', 'co-interior') + ': ∠4 + ∠5 = ' + trans.angles[4] + '° + ' + trans.angles[5] + '° = 180°')
+        : pairMode === 'vertical'
+        ? (t('stem.angles.rel_vertical', 'vertical') + ': ∠2 = ∠4 = ' + trans.angles[2] + '°')
+        : (t('stem.angles.rel_corresponding', 'corresponding') + ': ∠2 = ∠6 = ' + trans.angles[2] + '°');
+      var polyKeyMap = {
+        3: ['stem.angles.triangle', 'Triangle'],
+        4: ['stem.angles.quadrilateral', 'Quadrilateral'],
+        5: ['stem.angles.pentagon', 'Pentagon'],
+        6: ['stem.angles.hexagon', 'Hexagon'],
+        7: ['stem.angles.heptagon', 'Heptagon'],
+        8: ['stem.angles.octagon', 'Octagon'],
+        9: ['stem.angles.nonagon', 'Nonagon'],
+        10: ['stem.angles.decagon', 'Decagon'],
+        12: ['stem.angles.dodecagon', 'Dodecagon']
+      };
+      var pk = polyKeyMap[poly.sides];
+      var polyLabel = pk ? t(pk[0], pk[1]) : ('n = ' + poly.sides);
+      var polySumLine = t('stem.angles.pgps_sum', 'A polygon with {n} sides splits into {t} triangles, so its angles add to {t} × 180° = {s}°.')
+        .replace(/\{n\}/g, String(poly.sides))
+        .replace(/\{t\}/g, String(poly.triangleCount))
+        .replace(/\{s\}/g, String(poly.interiorSumDeg));
+
+      return h('section', {
+        'data-angles-theorem-lab': 'true',
+        'aria-labelledby': 'angles-theorem-heading',
+        className: 'rounded-xl p-4 space-y-3',
+        style: { background: cardBg, color: cardInk, border: '1px solid ' + cardBorder }
+      },
+        h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+          h('div', null,
+            h('h3', { id: 'angles-theorem-heading', className: 'text-sm font-black' },
+              t('stem.angles.kind_trans', 'Parallel lines') + ' · ' + t('stem.angles.lib_transversal', 'Transversal') + ' & ' + t('stem.angles.polygon_angle_sums', '\u2B21 Polygon angle sums')),
+            h('p', { id: 'angles-theorem-caption', className: 'text-xs', style: { color: isContrast ? '#ffff00' : (astPal ? astPal.muted : '#475569') } },
+              pairSummary + ' · ' + polyLabel + ' — ' + polySumLine)
+          ),
+          h('div', { className: 'flex flex-wrap gap-1.5' },
+            h('button', { type: 'button', 'data-angles-trans-dec': 'true', onClick: function() { setTransDeg(Math.max(15, transDeg - 5)); }, style: btnStyle }, '-5°'),
+            h('button', { type: 'button', 'data-angles-trans-inc': 'true', onClick: function() { setTransDeg(Math.min(165, transDeg + 5)); }, style: btnStyle }, '+5°'),
+            [35, 60, 90, 125].map(function(pDeg) {
+              return h('button', { key: 'p-' + pDeg, type: 'button', 'aria-pressed': transDeg === pDeg ? 'true' : 'false', onClick: function() { setTransDeg(pDeg); }, style: btnStyle }, 'θ = ' + pDeg + '°');
+            }),
+            h('button', { type: 'button', 'data-angles-pair-mode': 'corresponding', 'aria-pressed': pairMode === 'corresponding' ? 'true' : 'false', onClick: function() { setPairMode('corresponding'); }, style: btnStyle }, t('stem.angles.rel_corresponding', 'corresponding')),
+            h('button', { type: 'button', 'data-angles-pair-mode': 'alternateInterior', 'aria-pressed': pairMode === 'alternateInterior' ? 'true' : 'false', onClick: function() { setPairMode('alternateInterior'); }, style: btnStyle }, t('stem.angles.rel_alt_interior', 'alternate interior')),
+            h('button', { type: 'button', 'data-angles-pair-mode': 'consecutiveInterior', 'aria-pressed': pairMode === 'consecutiveInterior' ? 'true' : 'false', onClick: function() { setPairMode('consecutiveInterior'); }, style: btnStyle }, t('stem.angles.rel_co_interior', 'co-interior') + ' (180°)'),
+            h('button', { type: 'button', 'data-angles-poly-dec': 'true', onClick: function() { setPolySides(Math.max(3, polySides - 1)); }, style: btnStyle }, 'n − 1'),
+            h('button', { type: 'button', 'data-angles-poly-inc': 'true', onClick: function() { setPolySides(Math.min(12, polySides + 1)); }, style: btnStyle }, 'n + 1')
+          )
+        ),
+        h('div', { ref: wrapRef, style: { width: '100%', minWidth: 0 } },
+          h('canvas', {
+            ref: canvasRef,
+            role: 'img',
+            'aria-labelledby': 'angles-theorem-heading angles-theorem-caption',
+            'data-angles-theorem-canvas': 'true',
+            'data-angles-dpr': String(dpr),
+            style: { width: '100%', height: canvasSize.h + 'px', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+          })
+        )
+      );
+    }
+    _angTheoremCanvasCache = { react: React, comp: AnglesTheoremCanvas };
+    return AnglesTheoremCanvas;
+  }
+
   window.StemLab.registerTool('protractor', {
+    themeMode: 'native',
     icon: '📐', label: 'Angle Explorer',
     desc: 'Measure and construct angles. Classify acute, right, obtuse, and reflex.',
     color: 'purple', category: 'math',
@@ -2538,14 +2924,16 @@ window.StemLab = window.StemLab || {
       // ══════════════════════════════════════════════════════════════
       // ── Palette: SVG colours cannot use CSS vars; pick by theme ──
       // ══════════════════════════════════════════════════════════════
+      var _angAst = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDark ? 'dark' : 'light')) : null;
       var P = isContrast ? {
         panel: '#000000', ink: '#ffffff', muted: '#e2e8f0', base: '#ffffff', ray: '#ffff00', draw: '#00ff00', hint: '#fbbf24',
         protFill: 'rgba(0,0,0,0.85)', protStroke: '#00ff00', tick: '#ffffff', inner: '#00ffff', outer: '#ffff00', vertex: '#ffffff', arc: '#ffff00', given: '#fbbf24', unknown: '#00ff00', line: '#ffffff', snap: '#00ff00'
       } : isDark ? {
-        panel: '#0f172a', ink: '#e2e8f0', muted: '#cbd5e1', base: '#e2e8f0', ray: '#c4b5fd', draw: '#5eead4', hint: '#fbbf24',
+        panel: _angAst ? _angAst.canvas : '#0f172a', ink: _angAst ? _angAst.ink : '#e2e8f0', muted: _angAst ? _angAst.muted : '#cbd5e1', base: '#e2e8f0', ray: '#c4b5fd', draw: '#5eead4', hint: '#fbbf24',
         protFill: 'rgba(30,64,175,0.42)', protStroke: '#7dd3fc', tick: '#e2e8f0', inner: '#93c5fd', outer: '#fca5a5', vertex: '#f8fafc', arc: '#c4b5fd', given: '#fde68a', unknown: '#f9a8d4', line: '#cbd5e1', snap: '#86efac'
       } : {
-        panel: '#ffffff', ink: '#1e293b', muted: '#475569', base: '#334155', ray: '#6d28d9', draw: '#0f766e', hint: '#92400e',
+        panel: _angAst ? _angAst.canvas : '#ffffff', ink: _angAst ? _angAst.ink : '#1e293b', muted: _angAst ? _angAst.muted : '#475569', base: '#334155', ray: '#6d28d9', draw: '#0f766e', hint: '#92400e',
         protFill: 'rgba(224,242,254,0.62)', protStroke: '#0369a1', tick: '#0f172a', inner: '#1d4ed8', outer: '#b91c1c', vertex: '#0f172a', arc: '#6d28d9', given: '#92400e', unknown: '#be185d', line: '#334155', snap: '#15803d'
       };
       // ── Optical Glass & Luminous Geometry SVG defs/helpers (skipped in High-Contrast) ──
@@ -2990,7 +3378,7 @@ window.StemLab = window.StemLab || {
           drawMode: !!isDrawMode, reveal: angReveal, kind: angClass,
           onV: !!snapNow.onV, aligned: !!snapNow.aligned
         };
-        return h(window.StemLab.StudyStage, {
+        return h(getAngles3dResizeHost(React), null, h(window.StemLab.StudyStage, {
           React: React, t: t, name: 'angles', keepWidth: true, compareColumns: 400,
           cfg: angStudy, height: 'clamp(230px,30vw,320px)', contrast: isContrast,
           editorLabel: t('stem.angles.study_2d', '2D protractor'),
@@ -2999,7 +3387,7 @@ window.StemLab = window.StemLab || {
             { label: t('stem.angles.study_3d', '3D angle'), description: angCap, caption: angCap, legend: angLeg, model: angModel },
             { label: t('stem.angles.study_compare', 'Compare'), paired: true, description: angCap, caption: angCap, legend: angLeg, model: angModel }
           ]
-        }, angSvg2d);
+        }, angSvg2d));
       };
 
       var renderCompareSvg = function() {
@@ -6044,7 +6432,7 @@ window.StemLab = window.StemLab || {
 
       var buildMainView = function(libraryNode) {
         var hideRead = hideNumbers;
-        return h('div', { 'data-angles-root': 'true', 'data-reduce-motion': reduceMotion ? 'true' : undefined, className: reduceMotion ? 'space-y-3 max-w-5xl mx-auto ang-reduce-motion' : 'space-y-3 max-w-5xl mx-auto animate-in fade-in duration-200' },
+        return h('div', { 'data-angles-root': 'true', 'data-angles-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), 'data-reduce-motion': reduceMotion ? 'true' : undefined, className: reduceMotion ? 'space-y-3 max-w-5xl mx-auto ang-reduce-motion' : 'space-y-3 max-w-5xl mx-auto animate-in fade-in duration-200' },
 
         // ── Header ──
         h('section', { 'data-protractor-command': 'true', className: 'ang-hero-deck' },
@@ -6834,6 +7222,8 @@ window.StemLab = window.StemLab || {
             })
           )
         ),
+
+        h(getAnglesTheoremCanvas(React), { isDark: isDark, isContrast: isContrast, t: t }),
 
         h('div', {
           'data-angles-coach': 'true',

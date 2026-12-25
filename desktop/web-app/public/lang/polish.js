@@ -10477,7 +10477,35 @@
     "take_home_player_word_families_di_rime_cue": "Skup się na zakończeniu -{rime} — wyrazy z jednej rodziny mają ten sam dźwięk końcowy.",
     "take_home_player_word_families_di_sound_cue": "Posłuchaj końcowego dźwięku każdego wyrazu przed wyborem.",
     "take_home_player_word_scramble_slow": "Posłuchaj powoli",
-    "take_home_player_word_scramble_di_retry": "Zielone pola są na właściwym miejscu. Powiedz wyraz powoli, aby ułożyć pozostałe litery."
+    "take_home_player_word_scramble_di_retry": "Zielone pola są na właściwym miejscu. Powiedz wyraz powoli, aby ułożyć pozostałe litery.",
+    "live_pace_region_aria": "Tempo elementów sesji na żywo",
+    "live_pace_on": "Tempo nauczyciela: WŁ.",
+    "live_pace_start": "Prowadź klasę razem",
+    "live_pace_hint": "Utrzymuj każdego połączonego ucznia na tym samym elemencie Dźwięków słów.",
+    "live_pace_prev_aria": "Poprzedni element",
+    "live_pace_select_aria": "Przenieś klasę do elementu słowa",
+    "live_pace_next_aria": "Następny element",
+    "live_pace_answered": "odpowiedziano",
+    "live_pace_synced": "Zsynchronizowano z klasą",
+    "live_pace_release": "Przełącz na własne tempo",
+    "live_pace_released": "Przełączono klasę na ćwiczenia we własnym tempie.",
+    "live_pace_announced": "Klasa na elemencie {n} z {total}",
+    "live_pace_reveal": "Odsłoń razem",
+    "live_pace_revealed": "Odsłonięto dla klasy",
+    "live_pace_revealed_short": "Odsłonięto",
+    "live_pace_revealed_announced": "Odsłonięto odpowiedź dla klasy: {word}",
+    "live_pace_hidden_announced": "Ukryto odpowiedź na ekranach uczniów.",
+    "present_pace_on": "Prowadzenie klasy: WŁ.",
+    "present_pace_start": "Prowadź klasę z tablicą",
+    "student_paced_waiting": "Świetna robota! Poczekaj, aż nauczyciel pokaże następny element…",
+    "student_paced_following": "Zgodnie z nauczycielem · Element {n} z {total}",
+    "student_paced_following_short": "Zgodnie z nauczycielem",
+    "student_paced_moved": "Nauczyciel przeszedł do elementu {n} z {total} w {activity}",
+    "student_paced_moved_short": "Nauczyciel przeszedł do następnego elementu",
+    "student_paced_check_together": "Sprawdź razem",
+    "student_paced_check_together_aria": "Sprawdź odpowiedź razem z nauczycielem",
+    "student_paced_revealed_sr": "Nauczyciel odsłonił odpowiedź: {word}",
+    "student_paced_revealed_sr_short": "Nauczyciel odsłonił odpowiedź do wspólnego sprawdzenia."
   },
   "common": {
     "audio_device_voice_no_file": "Głos urządzenia czyta na głos, ale nie da się go zapisać jako pliku. Aby pobrać dźwięk, wybierz głos w chmurze lub głos lokalny w ustawieniach narratora.",
@@ -11263,7 +11291,9 @@
     "simplified_reader_load_failed": "Nie udało się wczytać czytnika tekstów dostosowanych do poziomu.",
     "video_transcript": "Transkrypcja wideo",
     "home": "Strona główna",
-    "more": "Więcej"
+    "more": "Więcej",
+    "focus_mode": "Tryb skupienia",
+    "focus": "Skupienie"
   },
   "meta": {
     "engagement_ideas": "Pomysły na zaangażowanie",
@@ -12575,7 +12605,8 @@
     "remediation_recent_cleared": "Wyczyszczono ostatnie wyniki. Pamięci podręczne audytu, postęp partii i stron oraz wyeksportowane pliki są osobne.",
     "remediation_recent_clear_failed": "Niektórych ostatnich wyników nie udało się usunąć. Sprawdź dostęp do pamięci i spróbuj ponownie.",
     "remediation_recent_deleted": "Usunięto ten wynik z Ostatnich prac.",
-    "remediation_no_recovery_download": "Tryb „Tylko ta karta” jest włączony. Nie pobrano pliku odzyskiwania. Zostaw kartę otwartą, aby spróbować ponownie."
+    "remediation_no_recovery_download": "Tryb „Tylko ta karta” jest włączony. Nie pobrano pliku odzyskiwania. Zostaw kartę otwartą, aby spróbować ponownie.",
+    "pop_up_blocked_downloaded": "Zablokowano wyskakujące okno — pobrano batch-remediation-dashboard.html, aby można go było otworzyć i wydrukować."
   },
   "large_file": {
     "modal_title": "Importuj duży plik audio",
@@ -12919,7 +12950,23 @@
     "voice_fast_model_preparing": "Trwa przygotowywanie szybkiego głosu na urządzeniu. To zajmie tylko chwilę.",
     "voice_fast_model_saved": "Szybki głos na urządzeniu jest zapisany na tym urządzeniu. Uruchomi się po rozpoczęciu czytania.",
     "voice_fast_model_missing": "Szybkie głosy na urządzeniu (~2.3–6.5 MB każdy) działają lokalnie i oszczędzają limit Gemini dla innych języków.",
-    "voice_fast_model_get": "Przygotuj szybki głos"
+    "voice_fast_model_get": "Przygotuj szybki głos",
+    "quick_jump": "Szybki skok",
+    "audio_cache_cleared": "Wyczyszczono tymczasową pamięć podręczną odtwarzania audio. Zapisane klipy lekcji i pobrane głosy zostały zachowane.",
+    "audio_cache_already_clear": "Obecnie nie ma aktywnej tymczasowej pamięci podręcznej audio.",
+    "audio_cache_ready": "Gotowe",
+    "audio_cache_saved": "Zapisano na urządzeniu",
+    "audio_cache_not_downloaded": "Nie pobrano",
+    "audio_cache_title": "Głosy offline i zapisane audio",
+    "audio_cache_lesson_clips": "Zapisane klipy lekcji",
+    "audio_cache_none": "Jeszcze brak",
+    "audio_cache_fast_voice": "Szybki głos",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Głosy Piper",
+    "audio_cache_saved_short": "zapisano",
+    "audio_cache_whisper": "Wejście Whisper",
+    "audio_cache_storage": "Pamięć przeglądarki",
+    "audio_cache_clear_buffer": "Wyczyść tymczasową pamięć odtwarzania"
   },
   "translate": {
     "target_label": "Przetłumacz na",
@@ -19064,7 +19111,12 @@
     "live_need_two_sections_four_cards": "Dodaj karty do co najmniej dwóch sekcji, łącznie cztery karty aktywności, przed rozpoczęciem aktywności ucznia.",
     "live_open_and_save": "Otwórz i zapisz organizer wizualny przed rozpoczęciem aktywności dla uczniów.",
     "live_open_diagram_reflection": "Otwórz kompletny diagram przed rozpoczęciem jego refleksji.",
-    "live_unsupported": "Nieobsługiwana aktywność organizera wizualnego."
+    "live_unsupported": "Nieobsługiwana aktywność organizera wizualnego.",
+    "add_step": "Dodaj krok",
+    "flow_empty_hint": "Zacznij tworzyć schemat blokowy, dodając pierwszy krok.",
+    "remove_step": "Usuń krok",
+    "remove_detail": "Usuń szczegół",
+    "add_detail": "Dodaj szczegół"
   },
   "visuals": {
     "title": "Wizualna wsparcie",
@@ -20117,7 +20169,8 @@
       "remove_text_tooltip": "Usuń tekst/etykiety z tego obrazy",
       "refine_placeholder": "np. spraw, by było bardziej urocze",
       "remove_image_aria": "Usuń obraz dla",
-      "upload_image_title": "Prześlij obraz z urządzenia"
+      "upload_image_title": "Prześlij obraz z urządzenia",
+      "read_error": "Nie udało się odczytać pliku obrazu."
     },
     "progression_label_default": "Kolejność sekwencyjna",
     "order_by": "Sortuj według:",
@@ -27802,7 +27855,8 @@
     "resource_default": "Zasób",
     "assign_student_group_aria": "Przypisz grupę dla",
     "student_offline": "Rozłączony:",
-    "student_online": "Połączony:"
+    "student_online": "Połączony:",
+    "group_fallback": "Grupa"
   },
   "roster": {
     "title": "Klucz listy klasy",
@@ -31338,7 +31392,8 @@
     "offline_note_placeholder": "Zapisz swój główny wniosek i przytocz szczegół z [¶1]...",
     "source_passage_aria": "Fragment źródłowy lekcji",
     "teachback_panel_aria": "Sprawdzenie opanowania własnymi słowami",
-    "teachback_placeholder": "Własnymi słowami: to działa, ponieważ..."
+    "teachback_placeholder": "Własnymi słowami: to działa, ponieważ...",
+    "teachback_input_label": "Wyjaśnij główną myśl własnymi słowami"
   },
   "hints": {
     "title": "Pomocne wskazówki i pomysły",
@@ -32360,6 +32415,9 @@
       "finish": "Rozumiem!",
       "replay": "Wskazówki",
       "replay_aria": "Pokaż samouczek"
+    },
+    "timeline": {
+      "blurb": "Wklej tekst — materiał z historii, biografię, opis odkrycia naukowego — a AI znajdzie wydarzenia z datami i ułoży je w interaktywną oś czasu, którą można przewijać i przechodzić krok po kroku. Świetne do zamiany gęstego tekstu w przejrzystą sekwencję."
     }
   },
   "glossary_health": {
@@ -47123,7 +47181,27 @@
     "clear_student_signal": "Usuń sygnał od {name}",
     "session_count": "Uczniowie w sesji: {count}",
     "synced_seconds": "Ostatnia synchronizacja: {count} s temu",
-    "synced_minutes": "Ostatnia synchronizacja: {count} min temu"
+    "synced_minutes": "Ostatnia synchronizacja: {count} min temu",
+    "code_copied": "Skopiowano kod sesji:",
+    "copy_code_aria": "Kopiuj kod sesji",
+    "copy_code_title": "Skopiuj kod sesji bez zamykania panelu na żywo",
+    "connection_qr": "Połączenie i QR",
+    "resume_screens_title": "Wznów ekrany uczniów",
+    "eyes_up_title": "Wstrzymaj ekrany uczniów komunikatem Spójrzcie tutaj",
+    "unlock_room_title": "Pozwól nowym uczniom dołączyć",
+    "lock_room_title": "Zablokuj pokój, aby nowi uczniowie nie mogli dołączyć",
+    "room_locked": "Zablokowany",
+    "lock_room": "Zablokuj pokój",
+    "hand_chime_on_title": "Cichy dźwięk odtwarza się, gdy uczeń podniesie rękę",
+    "hand_chime_off_title": "Włącz cichy dźwięk, gdy uczeń podniesie rękę",
+    "hand_chime": "Dźwięk ręki",
+    "forget_student_title": "Zapomnij rozłączonego ucznia z listy",
+    "remove_student_title": "Usuń ucznia z tej sesji na żywo",
+    "forget_student": "Zapomnij",
+    "remove_student": "Usuń",
+    "ws_paced_active": "Dźwięki słów w tempie nauczyciela",
+    "item_label": "Element",
+    "open_word_sounds": "Otwórz Dźwięki słów"
   },
   "live_lesson": {
     "activity_pulse": "Puls aktywności",
@@ -47276,7 +47354,16 @@
       "send_needs_time": "Wyślij do uczniów potrzebujących czasu ({count})",
       "groups_active_summary": "Aktywne grupy: {count}",
       "saved_presets_count": "Zapisane szablony: {count}"
-    }
+    },
+    "debrief_saved_html": "Zapisano bezpieczny dla prywatności plik HTML podsumowania lekcji.",
+    "debrief_save_failed": "Nie udało się zapisać pliku HTML podsumowania lekcji.",
+    "debrief_copied": "Skopiowano bezpieczne dla prywatności podsumowanie lekcji.",
+    "debrief_copy_failed": "Nie udało się skopiować podsumowania lekcji.",
+    "spoken_walkthrough": "Podgląd omówienia głosowego (prywatny)",
+    "save_debrief_html_aria": "Zapisz bezpieczny dla prywatności plik HTML podsumowania lekcji",
+    "save_debrief_html": "📄 Zapisz podsumowanie HTML",
+    "copy_debrief_aria": "Kopiuj bezpieczne dla prywatności podsumowanie lekcji",
+    "copy_debrief": "📋 Kopiuj podsumowanie"
   },
   "live_signals": {
     "button": "✋ Sygnał",
@@ -47419,7 +47506,9 @@
     "results": "Wyniki",
     "run": "Uruchom sprawdzanie platformy",
     "storage_probe": "Testuj pamięć urządzenia",
-    "storage_probe_hint": "Test pamięci urządzenia sprawdza jedynie, czy ta przeglądarka potrafi przechowywać dane. Aby przeglądać, przywracać lub usuwać zapisane pakiety materiałów, użyj opcji Pamięć lokalna i pobieranie powyżej."
+    "storage_probe_hint": "Test pamięci urządzenia sprawdza jedynie, czy ta przeglądarka potrafi przechowywać dane. Aby przeglądać, przywracać lub usuwać zapisane pakiety materiałów, użyj opcji Pamięć lokalna i pobieranie powyżej.",
+    "copied": "Skopiowano",
+    "copy_failed": "Kopiowanie nie powiodło się"
   },
   "ptour": {
     "altformats_text": "Ta sama dostępna treść w formie tekstu gotowego do brajla, ePub na czytniki, zwykłego tekstu oraz Markdown.\n**Dlaczego to ważne:** dostępność to nie jeden format — uczeń słabowidzący może potrzebować skalowanego tekstu ePub, a tyflopedagog w okręgu potrzebuje pliku gotowego do brajla jako punktu wyjścia. To już cała wycieczka — przycisk ? zapewnia pomoc dla każdego przycisku.",
@@ -48852,7 +48941,11 @@
     "owner_admin_token_placeholder": "Token administratora z właściwości Apps Script",
     "owner_token_setup": "Skopiuj wartość admin z Ustawienia projektu > Właściwości skryptu do pola Token administratora poniżej. Zachowaj ją w poufności. Publiczne żądania sieciowe nie mogą utworzyć tokenu.",
     "update_v30_fixes": "Zaktualizuj do wersji v33, aby uzyskać poprawki bezpieczeństwa i prywatności: bardziej rygorystyczne sprawdzanie logowania, automatyczne usuwanie ankiet zapisów i dostępności w dniu ich usunięcia oraz czytnik stron odrzucający adresy sieci prywatnych. Istniejące tokeny, pliki na Dysku i dane klasy zostaną zachowane. Zachowaj ten sam adres URL wdrożenia:",
-    "pack_shared": "Nauczyciel udostępnił {count} materiałów — odkryj je w swoim pakiecie."
+    "pack_shared": "Nauczyciel udostępnił {count} materiałów — odkryj je w swoim pakiecie.",
+    "forget_student_title": "Zapomnij z listy",
+    "remove_student_title": "Usuń z sesji na żywo",
+    "forget_student": "Zapomnij",
+    "remove_student": "Usuń"
   },
   "standards_finder": {
     "ambiguous_framework": "Wiele dokładnych dopasowań. Wybierz właściwe ramy standardów.",

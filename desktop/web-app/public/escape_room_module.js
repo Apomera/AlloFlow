@@ -23,6 +23,7 @@
       "[data-escape-room-surface] button, [data-escape-room-surface] input, [data-escape-room-surface] select, [data-escape-room-surface] textarea, [data-escape-room-surface] summary, [data-escape-room-surface] [role=\"button\"] { touch-action: manipulation; }",
       "[data-escape-room-surface] button:focus-visible, [data-escape-room-surface] input:focus-visible, [data-escape-room-surface] select:focus-visible, [data-escape-room-surface] textarea:focus-visible, [data-escape-room-surface] summary:focus-visible, [data-escape-room-surface] [tabindex]:focus-visible { outline: 2px solid #f59e0b !important; outline-offset: 2px !important; }",
       "@media (forced-colors: active) { [data-escape-room-surface] button:focus-visible, [data-escape-room-surface] input:focus-visible, [data-escape-room-surface] select:focus-visible, [data-escape-room-surface] textarea:focus-visible, [data-escape-room-surface] summary:focus-visible, [data-escape-room-surface] [tabindex]:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } [data-escape-room-surface] button, [data-escape-room-surface] input, [data-escape-room-surface] select, [data-escape-room-surface] textarea { border: 2px solid ButtonText !important; } }",
+      "@media print { [data-escape-room-surface] { display: none !important; } }",
       "@media screen {",
       _erRt + " " + _erSc + " { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }",
       _erRt + " " + _erSc + " :where(div, section, article, aside, header, footer, li, ul, details):is([class*=\"bg-\"], [style*=\"background\"]):not([class*=\"bg-indigo-6\"]):not([class*=\"bg-indigo-7\"]):not([class*=\"bg-emerald-6\"]):not([class*=\"bg-emerald-7\"]):not([class*=\"bg-amber-6\"]):not([class*=\"bg-amber-7\"]):not([class*=\"bg-red-6\"]):not([class*=\"bg-red-7\"]):not([class*=\"bg-slate-8\"]):not([class*=\"bg-slate-9\"]) { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }",
@@ -3167,7 +3168,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
       });
       return h('div', {
         'data-escape-room-surface': '',
-        className: 'fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4',
+        className: 'no-print print:hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4',
         onClick: function() { setEscapeRoomState(function(prev) { return Object.assign({}, prev, { showFinalDoor: false }); }); },
         role: 'dialog',
         'aria-modal': 'true',
@@ -3348,7 +3349,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
         // Selected object puzzle dialog
         escapeRoomState.selectedObject
           ? h('div', {
-              className: 'fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4',
+              className: 'no-print print:hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4',
               onClick: function() { setEscapeRoomState(rememberEscapeRoomDraft); }
             },
               h('div', {
@@ -3422,7 +3423,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
       var hasSaved = typeof handlers.hasSavedEscapeRoom === 'function' ? handlers.hasSavedEscapeRoom() : false;
       var hasDraft = typeof handlers.hasEscapeRoomDraft === 'function' ? !!handlers.hasEscapeRoomDraft() : false;
       settingsDialog = h('div', {
-        className: 'fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto py-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300',
+        className: 'no-print print:hidden fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto py-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300',
         onClick: function() { setEscapeRoomState(function(prev) { return Object.assign({}, prev, { showSettings: false }); }); }
       },
         h('div', {
@@ -3871,7 +3872,7 @@ ESCAPE_TYPE_CONTRACT + '\n' +
 
       var finalDoor = escapeRoomState.finalDoorPuzzle;
       previewDialog = h('div', {
-        className: 'fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-300',
+        className: 'no-print print:hidden fixed inset-0 z-[200] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-300',
         style: { overflowY: 'auto' }
       },
         h('div', {

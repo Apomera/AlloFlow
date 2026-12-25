@@ -139,6 +139,24 @@ async function makeFiles(dir) {
   // (a regular expression lost its backslashes on the way into the file), so the file opened blank.
   const scB = require(path.join(ROOT, 'packet_sound_check_builder.js'));
   put('sound-check-file', scB.buildOfflineHtml({ form: 'A', startLevel: 3, mode: 'student', studentCode: 'Amber Otter', homeLang: 'es' }), 'Sound Skills Check file (student, Spanish notes)');
+  // 2026-12-25 Wave 4: Grades 6-12 Interactive Secondary Math & 3-Strand Math Placement offline student files.
+  const mathRender = require(path.join(ROOT, 'packets_math_render.js'));
+  const stationBilingual = require(path.join(ROOT, 'packets_station_bilingual.js'));
+  const mathSecB = require(path.join(ROOT, 'packet_math_secondary_builder.js'));
+  put('math-secondary-practice', mathSecB.buildHtml({ unitId: 'ms_alg_u5', mode: 'practice', loader, mathRender }), 'Secondary Math Interactive Practice (2-step equations)');
+  const mathPlaceB = require(path.join(ROOT, 'packet_math_placement_builder.js'));
+  put('math-placement-check', mathPlaceB.buildHtml({ loader, mathRender }), 'Grades 6-12 3-Strand Informal Math Placement Check');
+  // 2026-12-25 Wave 6: Secondary Math Form B interactive SVG widgets, equation scratchpad, worked example & 14-lang glossary + Placement RTL glossary.
+  put('math-secondary-form-b-chips', mathSecB.buildHtml({ unitId: 'ms_rat_u1', form: 'B', mode: 'practice', homeLanguages: ['es'], loader, mathRender, stationBilingual }), 'Secondary Math Form B Zero-Pair Chips');
+  put('math-secondary-form-b-coord', mathSecB.buildHtml({ unitId: 'ms_geo_u2', form: 'B', mode: 'practice', homeLanguages: ['es'], loader, mathRender, stationBilingual }), 'Secondary Math Form B Coordinate Plane');
+  put('math-secondary-form-b-ineq', mathSecB.buildHtml({ unitId: 'ms_alg_u7', form: 'B', mode: 'practice', homeLanguages: ['es'], loader, mathRender, stationBilingual }), 'Secondary Math Form B Inequality Ray Plotter');
+  put('math-secondary-form-b-area', mathSecB.buildHtml({ unitId: 'ms_alg_u4', form: 'B', mode: 'practice', homeLanguages: ['es'], loader, mathRender, stationBilingual }), 'Secondary Math Form B Distributive Area Box');
+  put('math-secondary-form-b-scratch', mathSecB.buildHtml({ unitId: 'ms_alg_u5', form: 'B', mode: 'practice', homeLanguages: ['ar'], loader, mathRender, stationBilingual }), 'Secondary Math Form B Scratchpad & Arabic RTL Glossary');
+  put('math-placement-glossary', mathPlaceB.buildHtml({ homeLanguages: ['es', 'ar'], includeGlossary: true, loader, mathRender, stationBilingual }), 'Math Placement Check with 14-Language RTL Glossary');
+  // 2026-12-25 Wave 7: 3 new Secondary Math interactive SVG widgets (Ratio Multiplier, Pythagorean/Geometry Explorer, Dot-Plot Sorter).
+  put('math-secondary-w7-ratio', mathSecB.buildHtml({ unitId: 'ms_alg_u1', form: 'B', mode: 'practice', homeLanguages: ['es'], loader, mathRender, stationBilingual }), 'Secondary Math Form B Ratio Table Multiplier');
+  put('math-secondary-w7-pyth', mathSecB.buildHtml({ unitId: 'ms_geo_u7', form: 'B', mode: 'practice', homeLanguages: ['es'], loader, mathRender, stationBilingual }), 'Secondary Math Form B Pythagorean Formula Explorer');
+  put('math-secondary-w7-data', mathSecB.buildHtml({ unitId: 'ms_geo_u8', form: 'A', mode: 'practice', homeLanguages: ['es'], loader, mathRender, stationBilingual }), 'Secondary Math Dot-Plot & Median/IQR Sorter');
   return out;
 }
 
@@ -1076,6 +1094,111 @@ site('voice: meanings handed over', '/packets-voice.html#meanings=' + encodeURIC
     await p.waitForSelector('#main', { timeout: 15000 });
     await wait(p, 150);
   }, true);
+  // 2026-12-25 Wave 4: Math Packets WCAG 2.2 AA states (--only Math: covers every Wave 4 Math surface + Light/Dark).
+  site('Math: placement check', '/packets-math-placement.html', async (p) => {
+    await p.waitForSelector('#main h1', { timeout: 15000 });
+    await wait(p, 150);
+  }, true);
+  site('Math: secondary maker (rational)', '/packets-math-secondary.html', async (p) => {
+    await p.waitForSelector('#ms-unit-grid button', { timeout: 15000 });
+    await wait(p, 150);
+  }, true);
+  site('Math: secondary maker (algebra & custom)', '/packets-math-secondary.html', async (p) => {
+    await p.waitForSelector('#ms-tab-algebra', { timeout: 15000 });
+    await p.click('#ms-tab-algebra');
+    const sampleBtn = p.locator('.ms-sample-btn[data-sample="equations"]');
+    if (await sampleBtn.count()) await sampleBtn.click();
+    await wait(p, 200);
+  }, true);
+  site('Math: secondary maker (geometry)', '/packets-math-secondary.html', async (p) => {
+    await p.waitForSelector('#ms-tab-geometry', { timeout: 15000 });
+    await p.click('#ms-tab-geometry');
+    await wait(p, 150);
+  }, true);
+  site('Math: studio hub', '/packets-math-studio.html', async (p) => {
+    await p.waitForSelector('#main h1', { timeout: 15000 });
+    await wait(p, 150);
+  }, true);
+  site('Math: visual lessons (live)', '/packets-math-routines.html', async (p) => {
+    await p.waitForSelector('#mr-start', { timeout: 15000 });
+    await p.click('#mr-start');
+    await p.waitForSelector('#mr-board:not([hidden])', { timeout: 8000 });
+    await wait(p, 150);
+  }, true);
+  site('Math: my progress', '/packets-my-progress.html', async (p) => {
+    await p.waitForSelector('#main h1', { timeout: 15000 });
+    const vf = p.locator('#vault-fold > summary');
+    if (await vf.count()) await vf.click();
+    await wait(p, 150);
+  }, true);
+  // 2026-12-25 Wave 5: RTI Math, Extended Math Practice, Symbol Runner Secondary Math, and upgraded Math Teach Studios.
+  site('Math: rti', '/packets-rti.html', async (p) => {
+    await p.waitForSelector('#main h1', { timeout: 15000 });
+    await wait(p, 150);
+  }, true);
+  site('Math: practice extended', '/packets-math-practice.html', async (p) => {
+    await p.waitForSelector('#main h1', { timeout: 15000 });
+    const ext = p.locator('#f-allow-extended');
+    if (await ext.count() && await ext.isVisible()) await ext.check();
+    await wait(p, 150);
+  }, true);
+  site('Math: symbol runner secondary', '/packets-symbol-runner.html', async (p) => {
+    await p.waitForSelector('#sr-secondary-presets > summary', { timeout: 15000 });
+    await p.click('#sr-secondary-presets > summary');
+    const preset = p.locator('#sr-secondary-presets button').first();
+    if (await preset.count() && await preset.isVisible()) await preset.click();
+    await wait(p, 200);
+  }, true);
+  for (const [label, url, startSel, liveSel] of [
+    ['balance teach live', '/packets-balance-teach.html', '#bs-start', '#bs-live'],
+    ['number line teach live', '/packets-number-line-teach.html', '#nl-start', '#nl-live'],
+    ['math teach live', '/packets-math-teach.html', '#mt-start', '#mt-live'],
+    ['fraction teach live', '/packets-fraction-teach.html', '#fr-start', '#fr-live'],
+    // 2026-12-25 Wave 7: Complete 8/8 Math Teach Studios WCAG 2.2 AA Light + Dark coverage.
+    ['place value teach live', '/packets-place-value-teach.html', '#pv-start', '#pv-live'],
+    ['area model teach live', '/packets-area-model-teach.html', '#am-start', '#am-live'],
+    ['time teach live', '/packets-time-teach.html', '#tm-start', '#tm-live'],
+    ['word problem teach live', '/packets-word-problem-teach.html', '#wp-start', '#wp-live'],
+  ]) {
+    site('Math: ' + label, url, async (p) => {
+      await p.waitForSelector(startSel, { timeout: 15000 });
+      await p.click(startSel);
+      await p.waitForSelector(liveSel + ':not([hidden])', { timeout: 8000 });
+      await wait(p, 150);
+    }, true);
+  }
+  // 2026-12-25 Wave 6: Secondary Math Form B maker, Placement 14-lang glossary & Visual Math Routines Secondary Models drawer.
+  site('Math: secondary maker Form B', '/packets-math-secondary.html', async (p) => {
+    await p.waitForSelector('#ms-form', { timeout: 15000 });
+    await p.selectOption('#ms-form', 'B');
+    await wait(p, 200);
+  }, true);
+  site('Math: placement check glossary', '/packets-math-placement.html', async (p) => {
+    await p.waitForSelector('#mp-multi-lang-fold > summary', { timeout: 15000 });
+    await p.click('#mp-multi-lang-fold > summary');
+    const gl = p.locator('#mp-include-glossary');
+    if (await gl.count() && await gl.isVisible()) await gl.check();
+    await wait(p, 200);
+  }, true);
+  site('Math: visual lessons secondary models', '/packets-math-routines.html', async (p) => {
+    await p.waitForSelector('#mr-secondary-models > summary', { timeout: 15000 });
+    await p.click('#mr-secondary-models > summary');
+    await wait(p, 200);
+  }, true);
+  // 2026-12-25 Wave 7: Math Intervention Studio Hub 50-Skill Finder active search/filter state.
+  site('Math: studio hub 50-skill finder', '/packets-math-studio.html', async (p) => {
+    await p.waitForSelector('#ms-skill-search', { timeout: 15000 });
+    await p.fill('#ms-skill-search', 'fraction');
+    await wait(p, 200);
+  }, true);
+  // 2026-12-25 Wave 9: Secondary Math Live Classroom Board / Projector Mode.
+  site('Math: secondary live board', '/packets-math-secondary.html', async (p) => {
+    await p.waitForSelector('#ms-present-board', { timeout: 15000 });
+    await p.click('#ms-present-board');
+    await p.waitForSelector('#ms-board-panel:not([hidden])', { timeout: 8000 });
+    await p.click('#ms-board-step');
+    await wait(p, 200);
+  }, true);
   return S;
 }
 
@@ -1197,6 +1320,74 @@ function fileStates(gen) {
   simpleFile('aac-board', 'aac board');
   simpleFile('sel-toolkit', 'sel toolkit');
   simpleFile('compiled-quiz', 'compiled quiz');
+  // 2026-12-25 Wave 4: Secondary Math & 3-Strand Math Placement offline student files.
+  simpleFile('math-secondary-practice', 'Math: secondary student file');
+  simpleFile('math-placement-check', 'Math: placement student file');
+  // 2026-12-25 Wave 6: Secondary Math Form B interactive SVG widgets, scratchpad, worked example & RTL glossary + Placement RTL glossary.
+  f('Math: secondary Form B chips', 'math-secondary-form-b-chips', async (p) => {
+    await file.start(p);
+    await p.waitForSelector('[data-ms-chips-mat="1"]', { timeout: 8000 });
+    await wait(p, 150);
+  });
+  f('Math: secondary Form B coord', 'math-secondary-form-b-coord', async (p) => {
+    await file.start(p);
+    await p.waitForSelector('[data-coord-plane="1"]', { timeout: 8000 });
+    const tri = p.locator('[data-coord-toggle-tri="1"]');
+    if (await tri.count() && await tri.isVisible()) await tri.click();
+    await wait(p, 150);
+  });
+  f('Math: secondary Form B ineq', 'math-secondary-form-b-ineq', async (p) => {
+    await file.start(p);
+    await p.waitForSelector('[data-inequality-plotter="1"]', { timeout: 8000 });
+    await wait(p, 150);
+  });
+  f('Math: secondary Form B area', 'math-secondary-form-b-area', async (p) => {
+    await file.start(p);
+    await p.waitForSelector('[data-area-box="1"]', { timeout: 8000 });
+    await wait(p, 150);
+  });
+  f('Math: secondary Form B scratchpad & RTL glossary', 'math-secondary-form-b-scratch', async (p) => {
+    await file.start(p);
+    await p.waitForSelector('[data-ms-scratchpad="1"]', { timeout: 8000 });
+    const wt = p.locator('[data-ms-worked-toggle="1"]');
+    if (await wt.count() && await wt.isVisible()) await wt.click();
+    const gl = p.locator('[data-ms-glossary-drawer="1"] > summary');
+    if (await gl.count() && await gl.isVisible()) await gl.click();
+    await wait(p, 150);
+  });
+  f('Math: placement student RTL glossary', 'math-placement-glossary', async (p) => {
+    await file.start(p);
+    await wait(p, 150);
+  });
+  // 2026-12-25 Wave 7: 3 new Secondary Math interactive pure-DOM SVG widgets.
+  f('Math: secondary Form B ratio mult', 'math-secondary-w7-ratio', async (p) => {
+    await file.start(p);
+    await p.waitForSelector('[data-ms-ratio-mult="1"]', { timeout: 8000 });
+    const btn = p.locator('[data-ratio-scale]').first();
+    if (await btn.count() && await btn.isVisible()) await btn.click();
+    await wait(p, 150);
+  });
+  f('Math: secondary Form B pythagorean explorer', 'math-secondary-w7-pyth', async (p) => {
+    await file.start(p);
+    await p.waitForSelector('[data-ms-geo-explorer="1"]', { timeout: 8000 });
+    const modeBtn = p.locator('[data-pyth-mode]').first();
+    if (await modeBtn.count() && await modeBtn.isVisible()) await modeBtn.click();
+    await wait(p, 150);
+  });
+  f('Math: secondary dot-plot sorter', 'math-secondary-w7-data', async (p) => {
+    await file.start(p);
+    await p.waitForSelector('[data-ms-data-sorter="1"]', { timeout: 8000 });
+    const sortBtn = p.locator('[data-data-sort-toggle="1"]');
+    if (await sortBtn.count() && await sortBtn.isVisible()) await sortBtn.click();
+    await wait(p, 150);
+  });
+  // 2026-12-25 Wave 9: Secondary Math IES Worked-Example Error Analysis ("Spot the Mistake") panel.
+  f('Math: secondary error analysis', 'math-secondary-practice', async (p) => {
+    await file.start(p);
+    await p.waitForSelector('[data-ms-error-analysis="1"] > summary', { timeout: 8000 });
+    await p.click('[data-ms-error-analysis="1"] > summary');
+    await wait(p, 150);
+  });
   // 2026-11-29: the Adaptive Word Reading Check file has its own small player (no screen heading that takes the
   // focus, no reading tools), so it is walked the way a page is: its start, a question, and its end with the
   // teacher summary open.

@@ -575,6 +575,20 @@
             }
             .bl-root :focus:not(:focus-visible) { outline: none !important; }
             @media (forced-colors: active) {
+                .bl-root, .bl-root [role="dialog"] {
+                    background: Canvas !important;
+                    color: CanvasText !important;
+                    border-color: CanvasText !important;
+                }
+                .bl-root :where(button, input, select, textarea) {
+                    border-color: ButtonText !important;
+                }
+                .bl-root button:is([aria-pressed="true"], [aria-selected="true"]) {
+                    forced-color-adjust: none;
+                    background: Highlight !important;
+                    color: HighlightText !important;
+                    border-color: Highlight !important;
+                }
                 .bl-root button:focus-visible,
                 .bl-root input:focus-visible,
                 .bl-root select:focus-visible,
@@ -587,222 +601,223 @@
             }
             /* WCAG 1.4.3: Contrast fixes for low-contrast text classes */
             .bl-root .text-slate-600 { color: #475569 !important; }
-            /* WCAG 1.4.4: Minimum text size (override sub-10px text) */
-            .bl-root [class*="text-\\[9px\\]"] { font-size: 10px !important; }
-            .bl-root [class*="text-\\[8px\\]"] { font-size: 9px !important; }
+            /* WCAG 1.4.4: Minimum text size (scalable rem floor) */
+            .bl-root [class*="text-\\[9px\\]"] { font-size: 0.75rem !important; }
+            .bl-root [class*="text-\\[8px\\]"] { font-size: 0.75rem !important; }
             /* Screen reader only utility */
             .bl-sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0; }
-            /* ── AlloFlow Dark Mode, High Contrast & 7 Reading Themes ── */
-            html.theme-dark .bl-root {
+            /* ── AlloFlow Dark Mode, High Contrast & 7 Reading Themes (screen-only so printed reports stay light) ── */
+            @media screen {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root {
                 background-color: #0f172a !important;
                 color: #f1f5f9 !important;
             }
-            html.theme-dark .bl-root .bg-white,
-            html.theme-dark .bl-root .bg-white\\/80,
-            html.theme-dark .bl-root .bg-white\\/90,
-            html.theme-dark .bl-root .bg-white\\/95 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-white,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-white\\/80,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-white\\/90,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-white\\/95 {
                 background-color: #1e293b !important;
                 color: #f1f5f9;
             }
-            html.theme-dark .bl-root .bg-slate-50,
-            html.theme-dark .bl-root .bg-slate-50\\/30,
-            html.theme-dark .bl-root .bg-slate-50\\/70,
-            html.theme-dark .bl-root .bg-slate-50\\/80,
-            html.theme-dark .bl-root .bg-slate-50\\/90,
-            html.theme-dark .bl-root .bg-slate-100,
-            html.theme-dark .bl-root .bg-slate-100\\/90,
-            html.theme-dark .bl-root .bg-slate-200 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-50\\/30,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-50\\/70,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-50\\/80,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-50\\/90,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-100\\/90,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-slate-200 {
                 background-color: #0f172a !important;
                 color: #e2e8f0;
             }
-            html.theme-dark .bl-root .bg-indigo-50,
-            html.theme-dark .bl-root .bg-indigo-50\\/40,
-            html.theme-dark .bl-root .bg-indigo-50\\/50,
-            html.theme-dark .bl-root .bg-indigo-50\\/60,
-            html.theme-dark .bl-root .bg-indigo-50\\/70,
-            html.theme-dark .bl-root .bg-indigo-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-50\\/40,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-50\\/50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-50\\/60,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-50\\/70,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-indigo-100 {
                 background-color: #1e1b4b !important;
                 color: #e0e7ff !important;
             }
-            html.theme-dark .bl-root .bg-emerald-50,
-            html.theme-dark .bl-root .bg-emerald-50\\/50,
-            html.theme-dark .bl-root .bg-emerald-100,
-            html.theme-dark .bl-root .bg-green-50,
-            html.theme-dark .bl-root .bg-green-100,
-            html.theme-dark .bl-root .bg-teal-50,
-            html.theme-dark .bl-root .bg-teal-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-emerald-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-emerald-50\\/50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-emerald-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-green-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-green-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-teal-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-teal-100 {
                 background-color: #064e3b !important;
                 color: #d1fae5 !important;
             }
-            html.theme-dark .bl-root .bg-amber-50,
-            html.theme-dark .bl-root .bg-amber-50\\/70,
-            html.theme-dark .bl-root .bg-amber-100,
-            html.theme-dark .bl-root .bg-orange-50,
-            html.theme-dark .bl-root .bg-orange-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-amber-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-amber-50\\/70,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-amber-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-orange-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-orange-100 {
                 background-color: #451a03 !important;
                 color: #fde68a !important;
             }
-            html.theme-dark .bl-root .bg-rose-50,
-            html.theme-dark .bl-root .bg-rose-100,
-            html.theme-dark .bl-root .bg-red-50,
-            html.theme-dark .bl-root .bg-red-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-rose-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-rose-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-red-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-red-100 {
                 background-color: #4c0519 !important;
                 color: #ffe4e6 !important;
             }
-            html.theme-dark .bl-root .bg-purple-50,
-            html.theme-dark .bl-root .bg-purple-50\\/30,
-            html.theme-dark .bl-root .bg-purple-100,
-            html.theme-dark .bl-root .bg-violet-50,
-            html.theme-dark .bl-root .bg-violet-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-purple-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-purple-50\\/30,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-purple-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-violet-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-violet-100 {
                 background-color: #2e1065 !important;
                 color: #ede9fe !important;
             }
-            html.theme-dark .bl-root .bg-sky-50,
-            html.theme-dark .bl-root .bg-blue-50,
-            html.theme-dark .bl-root .bg-blue-100 {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-sky-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-blue-50,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bg-blue-100 {
                 background-color: #0c4a6e !important;
                 color: #e0f2fe !important;
             }
-            html.theme-dark .bl-root .text-slate-900,
-            html.theme-dark .bl-root .text-slate-800 { color: #f8fafc !important; }
-            html.theme-dark .bl-root .text-slate-700 { color: #e2e8f0 !important; }
-            html.theme-dark .bl-root :where(.text-slate-600, .text-slate-500) { color: #cbd5e1 !important; }
-            html.theme-dark .bl-root .text-indigo-950,
-            html.theme-dark .bl-root .text-indigo-900,
-            html.theme-dark .bl-root .text-indigo-800,
-            html.theme-dark .bl-root .text-indigo-700,
-            html.theme-dark .bl-root .text-indigo-600 { color: #c7d2fe !important; }
-            html.theme-dark .bl-root .text-emerald-950,
-            html.theme-dark .bl-root .text-emerald-900,
-            html.theme-dark .bl-root .text-emerald-800,
-            html.theme-dark .bl-root .text-emerald-700,
-            html.theme-dark .bl-root .text-green-900,
-            html.theme-dark .bl-root .text-green-800,
-            html.theme-dark .bl-root .text-green-700,
-            html.theme-dark .bl-root .text-green-600 { color: #6ee7b7 !important; }
-            html.theme-dark .bl-root .text-amber-950,
-            html.theme-dark .bl-root .text-amber-900,
-            html.theme-dark .bl-root .text-amber-800,
-            html.theme-dark .bl-root .text-amber-700,
-            html.theme-dark .bl-root .text-orange-900,
-            html.theme-dark .bl-root .text-orange-800,
-            html.theme-dark .bl-root .text-orange-700 { color: #fcd34d !important; }
-            html.theme-dark .bl-root .text-rose-900,
-            html.theme-dark .bl-root .text-rose-800,
-            html.theme-dark .bl-root .text-rose-700,
-            html.theme-dark .bl-root .text-red-950,
-            html.theme-dark .bl-root .text-red-900,
-            html.theme-dark .bl-root .text-red-800,
-            html.theme-dark .bl-root .text-red-700,
-            html.theme-dark .bl-root .text-red-600 { color: #fda4af !important; }
-            html.theme-dark .bl-root .text-purple-900,
-            html.theme-dark .bl-root .text-purple-800,
-            html.theme-dark .bl-root .text-purple-700,
-            html.theme-dark .bl-root .text-violet-950,
-            html.theme-dark .bl-root .text-violet-900,
-            html.theme-dark .bl-root .text-violet-800,
-            html.theme-dark .bl-root .text-violet-700 { color: #ddd6fe !important; }
-            html.theme-dark .bl-root .text-blue-900,
-            html.theme-dark .bl-root .text-blue-800,
-            html.theme-dark .bl-root .text-blue-700 { color: #93c5fd !important; }
-            html.theme-dark .bl-root .border-slate-100,
-            html.theme-dark .bl-root .border-slate-200,
-            html.theme-dark .bl-root .border-slate-300,
-            html.theme-dark .bl-root .border-slate-400 { border-color: #334155 !important; }
-            html.theme-dark .bl-root .border-indigo-200,
-            html.theme-dark .bl-root .border-indigo-300 { border-color: #4338ca !important; }
-            html.theme-dark .bl-root .border-emerald-200,
-            html.theme-dark .bl-root .border-emerald-300 { border-color: #059669 !important; }
-            html.theme-dark .bl-root .border-amber-200,
-            html.theme-dark .bl-root .border-amber-300 { border-color: #d97706 !important; }
-            html.theme-dark .bl-root .border-red-200,
-            html.theme-dark .bl-root .border-red-300 { border-color: #e11d48 !important; }
-            html.theme-dark .bl-root kbd {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-slate-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-slate-800 { color: #f8fafc !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-slate-700 { color: #e2e8f0 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root :where(.text-slate-600, .text-slate-500) { color: #cbd5e1 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-indigo-950,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-indigo-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-indigo-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-indigo-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-indigo-600 { color: #c7d2fe !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-emerald-950,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-emerald-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-emerald-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-emerald-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-green-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-green-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-green-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-green-600 { color: #6ee7b7 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-amber-950,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-amber-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-amber-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-amber-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-orange-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-orange-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-orange-700 { color: #fcd34d !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-rose-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-rose-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-rose-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-red-950,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-red-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-red-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-red-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-red-600 { color: #fda4af !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-purple-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-purple-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-purple-700,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-violet-950,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-violet-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-violet-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-violet-700 { color: #ddd6fe !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-blue-900,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-blue-800,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .text-blue-700 { color: #93c5fd !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-slate-100,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-slate-200,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-slate-300,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-slate-400 { border-color: #334155 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-indigo-200,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-indigo-300 { border-color: #4338ca !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-emerald-200,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-emerald-300 { border-color: #059669 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-amber-200,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-amber-300 { border-color: #d97706 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-red-200,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .border-red-300 { border-color: #e11d48 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root kbd {
                 background-color: #0f172a !important;
                 color: #cbd5e1 !important;
                 border-color: #475569 !important;
             }
-            html.theme-dark .bl-root .bl-chart-svg text { fill: #e2e8f0 !important; }
-            html.theme-dark .bl-root .bl-chart-svg .bl-chart-grid { stroke: #334155 !important; }
-            html.theme-dark .bl-root .bl-chart-svg .bl-chart-line { stroke: #818cf8 !important; }
-            html.theme-dark .bl-root .bl-chart-svg .bl-chart-dot { fill: #818cf8 !important; stroke: #0f172a !important; }
-            html.theme-dark .bl-root .bl-pocket-section,
-            html.theme-dark .bl-root .bl-hyp-step,
-            html.theme-dark .bl-root .bl-escalation-phase,
-            html.theme-dark .bl-root .bl-crisis-tier,
-            html.theme-dark .bl-root .bl-traffic-zone {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-chart-svg text { fill: #e2e8f0 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-chart-svg .bl-chart-grid { stroke: #334155 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-chart-svg .bl-chart-line { stroke: #818cf8 !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-chart-svg .bl-chart-dot { fill: #818cf8 !important; stroke: #0f172a !important; }
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-pocket-section,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-hyp-step,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-escalation-phase,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-crisis-tier,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-traffic-zone {
                 background-color: #1e293b !important;
                 color: #f1f5f9 !important;
             }
-            html.theme-dark .bl-root .bl-hyp-step textarea,
-            html.theme-dark .bl-root .bl-pocket-section textarea,
-            html.theme-dark .bl-root .bl-crisis-tier textarea,
-            html.theme-dark .bl-root .bl-traffic-zone textarea {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-hyp-step textarea,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-pocket-section textarea,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-crisis-tier textarea,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root .bl-traffic-zone textarea {
                 background-color: #0f172a !important;
                 color: #f8fafc !important;
             }
-            html.theme-dark .bl-root input,
-            html.theme-dark .bl-root select,
-            html.theme-dark .bl-root textarea {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root input,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root select,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root textarea {
                 background-color: #0f172a !important;
                 color: #f8fafc !important;
                 border-color: #475569 !important;
             }
-            html.theme-dark .bl-root button:focus-visible,
-            html.theme-dark .bl-root input:focus-visible,
-            html.theme-dark .bl-root select:focus-visible,
-            html.theme-dark .bl-root textarea:focus-visible {
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root button:focus-visible,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root input:focus-visible,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root select:focus-visible,
+            :is(html.theme-dark, html.dark, html[data-reading-theme="dark"]) .bl-root textarea:focus-visible {
                 outline-color: #818cf8 !important;
                 box-shadow: 0 0 0 2px #0f172a !important;
             }
-            html.high-contrast .bl-root,
-            html.high-contrast .bl-root .bg-white,
-            html.high-contrast .bl-root .bg-white\\/80,
-            html.high-contrast .bl-root .bg-slate-50,
-            html.high-contrast .bl-root .bg-slate-50\\/70,
-            html.high-contrast .bl-root .bg-slate-50\\/80,
-            html.high-contrast .bl-root .bg-slate-50\\/90,
-            html.high-contrast .bl-root .bg-slate-100,
-            html.high-contrast .bl-root .bg-slate-100\\/90,
-            html.high-contrast .bl-root .bg-slate-200,
-            html.high-contrast .bl-root .bg-indigo-50,
-            html.high-contrast .bl-root .bg-indigo-50\\/40,
-            html.high-contrast .bl-root .bg-indigo-50\\/50,
-            html.high-contrast .bl-root .bg-indigo-50\\/60,
-            html.high-contrast .bl-root .bg-indigo-50\\/70,
-            html.high-contrast .bl-root .bg-emerald-50,
-            html.high-contrast .bl-root .bg-emerald-50\\/50,
-            html.high-contrast .bl-root .bg-amber-50,
-            html.high-contrast .bl-root .bg-amber-50\\/70,
-            html.high-contrast .bl-root .bg-red-50,
-            html.high-contrast .bl-root .bg-violet-50,
-            html.high-contrast .bl-root .bg-orange-50 {
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-white,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-white\\/80,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-50\\/70,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-50\\/80,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-50\\/90,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-100,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-100\\/90,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-slate-200,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-indigo-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-indigo-50\\/40,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-indigo-50\\/50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-indigo-50\\/60,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-indigo-50\\/70,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-emerald-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-emerald-50\\/50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-amber-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-amber-50\\/70,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-red-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-violet-50,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bg-orange-50 {
                 background-color: #000000 !important;
                 color: #ffffff !important;
                 border-color: #ffffff !important;
             }
-            html.high-contrast .bl-root :where(.text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-indigo-950, .text-indigo-900, .text-indigo-800, .text-emerald-900, .text-amber-900, .text-red-900) { color: #ffffff !important; }
-            html.high-contrast .bl-root .bl-chart-svg text { fill: #ffffff !important; }
-            html.high-contrast .bl-root .bl-chart-svg .bl-chart-grid { stroke: #ffffff !important; }
-            html.high-contrast .bl-root .bl-chart-svg .bl-chart-line { stroke: #fde047 !important; }
-            html.high-contrast .bl-root .bl-chart-svg .bl-chart-dot { fill: #fde047 !important; stroke: #000000 !important; }
-            html.high-contrast .bl-root .bl-pocket-section,
-            html.high-contrast .bl-root .bl-hyp-step,
-            html.high-contrast .bl-root .bl-escalation-phase,
-            html.high-contrast .bl-root .bl-crisis-tier,
-            html.high-contrast .bl-root .bl-traffic-zone {
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root :where(.text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-indigo-950, .text-indigo-900, .text-indigo-800, .text-emerald-900, .text-amber-900, .text-red-900) { color: #ffffff !important; }
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-chart-svg text { fill: #ffffff !important; }
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-chart-svg .bl-chart-grid { stroke: #ffffff !important; }
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-chart-svg .bl-chart-line { stroke: #fde047 !important; }
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-chart-svg .bl-chart-dot { fill: #fde047 !important; stroke: #000000 !important; }
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-pocket-section,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-hyp-step,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-escalation-phase,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-crisis-tier,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root .bl-traffic-zone {
                 background-color: #000000 !important;
                 color: #ffffff !important;
                 border-color: #ffffff !important;
             }
-            html.high-contrast .bl-root input,
-            html.high-contrast .bl-root select,
-            html.high-contrast .bl-root textarea {
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root input,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root select,
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root textarea {
                 background-color: #000000 !important;
                 color: #ffffff !important;
                 border: 2px solid #ffffff !important;
             }
-            html.high-contrast .bl-root button:focus-visible {
+            :is(html.high-contrast, html.theme-contrast, html[data-reading-theme="highContrast"]) .bl-root button:focus-visible {
                 outline: 3px solid #fde047 !important;
                 box-shadow: 0 0 0 2px #000000 !important;
             }
@@ -866,6 +881,7 @@
             [data-reading-theme="dim"] .bl-root input,
             [data-reading-theme="dim"] .bl-root select,
             [data-reading-theme="dim"] .bl-root textarea { background-color: #1c1e24 !important; color: #e6e8ee !important; border-color: #4b5263 !important; }
+            }
         `;
         document.head.appendChild(a11yStyle);
     }
@@ -2279,7 +2295,7 @@ Return ONLY valid JSON:
                         type: 'button',
                         'data-bl-abc-modal-initial': 'true',
                         onClick: requestClose,
-                        className: 'p-1.5 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-600 transition-colors'
+                        className: 'min-w-11 min-h-11 inline-flex items-center justify-center p-1.5 rounded-full hover:bg-slate-100 text-slate-600 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-colors motion-reduce:transition-none'
                     }, h(X, { size: 18 }))
                 ),
                 !entry && onDraftChange && h('p', { className: 'px-6 pt-4 text-sm text-slate-700' }, 'For ' + studentName + '. Your draft is kept in this workspace and excluded from reports until you save.'),
@@ -3032,7 +3048,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         }, tt('common.cancel', 'Cancel'))
                     ),
                 h('button', { type: 'button', onClick: () => { pendingFocusRef.current = { kind: 'selectAll' }; setSelectedIds(new Set()); setConfirmBulkDelete(false); },
-                    className: 'ms-auto text-xs text-red-600 hover:text-red-600 font-bold transition-colors'
+                    className: 'ms-auto min-h-11 px-2.5 rounded-lg text-xs text-red-700 hover:text-red-900 hover:bg-red-50 font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600'
                 }, tt('behavior_lens.clear_selection', 'Clear selection'))
             ),
             // Entries table
@@ -3622,7 +3638,8 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
             if (typeof document === 'undefined' || !fieldId) return;
             const el = document.getElementById(fieldId);
             if (el) {
-                try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+                const _sb = typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function' ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+                try { el.scrollIntoView({ behavior: _sb, block: 'center' }); } catch (_) {}
                 try { el.focus(); } catch (_) {}
             }
         };
@@ -13268,9 +13285,9 @@ Rewrite each section to be warmer, more accessible, and family-friendly. Keep ev
         if (showPrint) {
             return h('div', { className: 'max-w-2xl mx-auto space-y-4' },
                 h('div', { className: 'bg-white rounded-xl border border-slate-400 p-6 shadow-sm space-y-4' },
-                    h('div', { className: 'flex items-center justify-between' },
+                    h('div', { className: 'no-print print:hidden flex items-center justify-between' },
                         h('h3', { className: 'text-sm font-black text-slate-800' }, '🖨️ Print Preview'),
-                        h('button', { type: 'button', "aria-label": "Back to Editor", onClick: () => setShowPrint(false), className: 'text-xs text-slate-600 hover:text-slate-600' }, '← Back to Editor')
+                        h('button', { type: 'button', "aria-label": "Back to Editor", onClick: () => setShowPrint(false), className: 'min-h-11 inline-flex items-center px-2 rounded-lg text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600' }, '← Back to Editor')
                     ),
                     h('div', { className: 'border border-slate-400 rounded-lg p-5 bg-slate-50 space-y-3 text-xs text-slate-700 leading-relaxed' },
                         h('h4', { className: 'text-center font-black text-sm text-slate-800 border-b border-cyan-300 pb-2' }, '📋 Consent for Behavioral Data Exchange'),
@@ -18682,7 +18699,8 @@ For each suggestion, rate the effort level (Low/Medium/High) and expected impact
 
         useEffect(() => {
             if (chatEndRef.current && typeof chatEndRef.current.scrollIntoView === 'function') {
-                chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+                const _sb = typeof window !== 'undefined' && typeof window.__alloScrollBehavior === 'function' ? window.__alloScrollBehavior() : (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+                chatEndRef.current.scrollIntoView({ behavior: _sb });
             }
         }, [messages]);
 
@@ -20709,7 +20727,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                                 'aria-label': 'Data collection type for ' + ((tgt.name || '').trim() || 'target behavior'),
                                 className: 'min-w-0 max-w-full text-xs border border-slate-400 rounded-lg px-2 py-1.5 bg-white font-medium'
                             }, DATA_TYPES.map(dt => h('option', { key: dt.id, value: dt.id }, `${dt.icon} ${dt.label}`))),
-                            targets.length > 1 && h('button', { type: 'button', onClick: () => removeTarget(tgt.id), title: 'Remove target', 'aria-label': 'Remove target ' + ((tgt.name || '').trim() || 'unnamed'), className: 'text-red-600 hover:text-red-600 text-sm' }, '✕')
+                            targets.length > 1 && h('button', { type: 'button', onClick: () => removeTarget(tgt.id), title: 'Remove target', 'aria-label': 'Remove target ' + ((tgt.name || '').trim() || 'unnamed'), className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                         )
                     )
                 ),
@@ -21398,7 +21416,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                                     h('span', { className: 'text-xs text-slate-600' }, 'Phase Δ at:'),
                                     h('input', { type: 'number', min: 2, value: tier.phaseChange, onChange: e => updateMbTier(idx, 'phaseChange', parseInt(e.target.value) || 2), 'aria-label': 'Phase change at session', className: 'w-12 text-xs border border-slate-400 rounded px-1 py-0.5 text-center' })
                                 ),
-                                mbTierData.length > 2 && h('button', { type: 'button', onClick: () => removeMbTier(idx), title: 'Remove tier', 'aria-label': 'Remove multiple-baseline tier', className: 'text-red-600 hover:text-red-600 text-sm ms-2' }, '✕')
+                                mbTierData.length > 2 && h('button', { type: 'button', onClick: () => removeMbTier(idx), title: 'Remove tier', 'aria-label': 'Remove multiple-baseline tier', className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm ms-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                             ),
                             // Quick add row
                             h('div', { className: 'flex gap-2 items-center' },
@@ -21410,7 +21428,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                                 tier.data.map((d, di) =>
                                     h('div', { key: di, className: 'px-2 py-0.5 bg-slate-50 border border-slate-400 rounded text-xs font-mono text-slate-600 flex items-center gap-1' },
                                         `S${d.session}: ${d.value}`,
-                                        h('button', { type: 'button', onClick: () => removeMbTierPoint(idx, di), title: 'Remove this point', 'aria-label': 'Remove session ' + d.session + ' from ' + tier.name, className: 'text-red-600 hover:text-red-600 text-xs ms-0.5' }, '✕')
+                                        h('button', { type: 'button', onClick: () => removeMbTierPoint(idx, di), title: 'Remove this point', 'aria-label': 'Remove session ' + d.session + ' from ' + tier.name, className: 'min-h-6 min-w-6 inline-flex items-center justify-center rounded text-red-700 hover:text-red-900 hover:bg-red-100 text-xs ms-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                                     )
                                 )
                             )
@@ -21519,7 +21537,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                             h('div', { className: 'flex items-center gap-2 mb-2' },
                                 h('div', { className: 'w-3 h-3 rounded-full', style: { backgroundColor: atColors[idx % atColors.length] } }),
                                 h('input', { value: cond.name, onChange: e => updateAtCondition(idx, 'name', e.target.value), className: 'text-sm font-bold text-slate-800 border-none bg-transparent focus:outline-none focus:ring-2 focus:ring-indigo-300 rounded flex-1', 'aria-label': `Condition ${idx + 1} name`, placeholder: `Condition ${idx + 1}` }),
-                                atConditions.length > 2 && h('button', { type: 'button', onClick: () => setAtConditions(prev => prev.filter((_, i) => i !== idx)), title: 'Remove condition', 'aria-label': 'Remove alternating-treatment condition', className: 'text-red-600 hover:text-red-600 text-sm ms-2' }, '✕')
+                                atConditions.length > 2 && h('button', { type: 'button', onClick: () => setAtConditions(prev => prev.filter((_, i) => i !== idx)), title: 'Remove condition', 'aria-label': 'Remove alternating-treatment condition', className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm ms-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                             ),
                             h('div', { className: 'flex gap-2 items-center' },
                                 h('input', { type: 'number', min: 0, step: 'any', value: cond.newVal, onChange: e => updateAtCondition(idx, 'newVal', e.target.value), onKeyDown: e => { if (!e || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') addAtPoint(idx); }, 'aria-label': 'New session value for condition ' + (idx + 1), placeholder: `Session ${cond.data.length + 1} value`, className: 'flex-1 text-xs border border-slate-400 rounded-lg px-2 py-1.5 bg-white' }),
@@ -21529,7 +21547,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                                 cond.data.map((d, di) =>
                                     h('div', { key: di, className: 'px-2 py-0.5 bg-slate-50 border border-slate-400 rounded text-xs font-mono text-slate-600 flex items-center gap-1' },
                                         `S${d.session}: ${d.value}`,
-                                        h('button', { type: 'button', onClick: () => removeAtPoint(idx, di), title: 'Remove this point', 'aria-label': 'Remove session ' + d.session + ' from ' + cond.name, className: 'text-red-600 hover:text-red-600 text-xs ms-0.5' }, '✕')
+                                        h('button', { type: 'button', onClick: () => removeAtPoint(idx, di), title: 'Remove this point', 'aria-label': 'Remove session ' + d.session + ' from ' + cond.name, className: 'min-h-6 min-w-6 inline-flex items-center justify-center rounded text-red-700 hover:text-red-900 hover:bg-red-100 text-xs ms-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                                     )
                                 )
                             )
@@ -21715,7 +21733,7 @@ Provide a brief (3-4 sentences) clinical interpretation with 2-3 specific interv
                                     h('td', { className: 'px-3 py-1 text-end' },
                                         h('button', { type: 'button',
                                             onClick: () => deleteManualPoint(i),
-                                            'aria-label': 'Close', className: 'text-red-600 hover:text-red-600 font-bold'
+                                            'aria-label': 'Remove data point', className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600'
                                         }, '✕')
                                     )
                                 )
@@ -24606,7 +24624,7 @@ Example format: ["Turn on water", "Pump soap in hands", "Rub hands together for 
                                 PROMPT_LEVELS.map(p => h('option', { key: p.id, value: p.id }, `${p.icon} ${p.label}`))
                             ),
                             mastered && h('span', { 'data-task-mastered': step.id, className: 'text-xs font-bold text-green-600' }, '✓ MAS'),
-                            steps.length > 1 && h('button', { type: 'button', onClick: () => removeStep(step.id), title: 'Remove step', 'aria-label': 'Remove task analysis step', className: 'text-red-600 hover:text-red-600 text-sm' }, '✕')
+                            steps.length > 1 && h('button', { type: 'button', onClick: () => removeStep(step.id), title: 'Remove step', 'aria-label': 'Remove task analysis step', className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                         );
                     })
                 ),
@@ -25680,7 +25698,7 @@ Keep the language professional but accessible.`;
                             h('label', { className: 'flex items-center gap-1 text-xs text-slate-600 cursor-pointer' },
                                 h('input', { type: 'checkbox', checked: ci.reverse, onChange: () => setCustomItems(prev => prev.map((c, j) => j === i ? { ...c, reverse: !c.reverse } : c)), className: 'accent-purple-600' }), 'Reverse'
                             ),
-                            h('button', { type: 'button', onClick: () => setCustomItems(prev => prev.filter((_, j) => j !== i)), title: 'Close', 'aria-label': 'Close', className: 'text-red-600 hover:text-red-600 text-xs font-bold' }, '×')
+                            h('button', { type: 'button', onClick: () => setCustomItems(prev => prev.filter((_, j) => j !== i)), title: 'Remove item', 'aria-label': 'Remove item', className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '×')
                         )
                     )
                 )
@@ -26237,7 +26255,7 @@ Keep the language professional but accessible.`;
                 h('button', { type: 'button', onClick: exportPNG, className: 'px-3 py-1.5 bg-indigo-50 text-indigo-700 border border-indigo-600 rounded-lg text-xs font-bold hover:bg-indigo-100 transition-all' }, '📷 Export PNG'),
                 h('button', { type: 'button', onClick: copyCSV, className: 'px-3 py-1.5 bg-slate-50 text-slate-700 border border-slate-400 rounded-lg text-xs font-bold hover:bg-slate-100 transition-all' }, '📋 Copy Data'),
                 ...phases.map((p, i) => h('span', { key: i, className: 'flex items-center gap-1 px-2 py-1 bg-red-50 border border-red-200 rounded-lg text-xs font-medium text-red-700' },
-                    `S${p.session}: ${p.label}`, h('button', { type: 'button', onClick: () => removePhase(i), title: 'Close', 'aria-label': 'Close', className: 'ms-1 text-red-600 hover:text-red-600' }, '×')
+                    `S${p.session}: ${p.label}`, h('button', { type: 'button', onClick: () => removePhase(i), title: 'Remove phase', 'aria-label': 'Remove phase ' + p.label, className: 'ms-1 min-h-6 min-w-6 inline-flex items-center justify-center rounded text-red-700 hover:text-red-900 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '×')
                 ))
             ),
             // Add phase form
@@ -26610,7 +26628,7 @@ Keep the language professional but accessible.`;
                                     className: `min-w-7 h-7 px-1 rounded-lg border-2 flex items-center justify-center font-bold text-xs transition-colors ${comp.status === value ? (value === 'done' ? 'bg-green-700 border-green-700 text-white' : value === 'missed' ? 'bg-red-700 border-red-700 text-white' : 'bg-slate-600 border-slate-600 text-white') : 'bg-white border-slate-300 text-slate-700'}`
                                 }, mark))),
                             h('input', { value: comp.desc, onChange: e => updateComponent(comp.id, 'desc', e.target.value), 'aria-label': 'Step ' + (i + 1) + ' description', placeholder: `Step ${i + 1}: e.g. "Deliver token within 5s of target behavior"`, className: 'flex-1 text-xs border border-slate-400 rounded-lg px-2 py-1.5' }),
-                            components.length > 1 && h('button', { type: 'button', onClick: () => removeComponent(comp.id), title: 'Remove step', 'aria-label': 'Remove step ' + (i + 1), className: 'text-red-600 hover:text-red-600 text-sm' }, '✕')
+                            components.length > 1 && h('button', { type: 'button', onClick: () => removeComponent(comp.id), title: 'Remove step', 'aria-label': 'Remove step ' + (i + 1), className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                         )
                     )
                 ),
@@ -27970,7 +27988,7 @@ Keep the language professional but accessible.`;
 
                 !graphExport && !hasPhaseData && setActivePanel && h('button', { type: 'button', "aria-label": "Open ABA Graph to enable auto-fill",
                     onClick: () => setActivePanel('abagraph'),
-                    className: 'w-full py-2 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-600 transition-all mb-2'
+                    className: 'w-full min-h-11 py-2 bg-slate-50 border border-dashed border-slate-300 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 transition-all motion-reduce:transition-none mb-2'
                 }, '📈 Open ABA Graph to enable auto-fill'),
 
                 h('div', null, h('label', { className: 'text-xs font-bold text-slate-600 uppercase tracking-wider' }, '📊 Baseline Phase (A)'), h('input', { value: baselineData, onChange: e => setBaselineData(e.target.value), 'aria-label': 'Baseline phase (A) data, separated by commas', placeholder: tt('behavior_lens.ph.eg_12_15_14_13_16', 'e.g. 12, 15, 14, 13, 16'), className: 'w-full mt-1 p-2 border border-slate-400 rounded-lg text-xs' })),
@@ -28303,7 +28321,7 @@ Keep the language professional but accessible.`;
                 }, '📂 Load Student Workspaces'),
                 h('input', { ref: compareFileInputRef, type: 'file', accept: '.json', multiple: true, onChange: handleLoadComparisonFiles, 'aria-label': 'Load BehaviorLens workspaces for comparison', className: 'hidden' }),
                 h('span', { className: 'text-xs text-slate-600' }, comparisonWorkspaces.length + ' student(s) loaded'),
-                comparisonWorkspaces.length > 0 && h('button', { type: 'button', "aria-label": "Clear All", onClick: () => setComparisonWorkspaces([]), className: 'text-xs text-red-600 hover:text-red-600 ms-auto' }, '✕ Clear All')
+                comparisonWorkspaces.length > 0 && h('button', { type: 'button', "aria-label": "Clear All", onClick: () => setComparisonWorkspaces([]), className: 'min-h-11 px-2.5 rounded-lg text-xs font-bold text-red-700 hover:text-red-900 hover:bg-red-50 ms-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕ Clear All')
             ),
 
             // Empty state
@@ -28808,7 +28826,7 @@ Keep the language professional but accessible.`;
                         h('input', { type: 'text', value: p.label, 'aria-label': 'Phase label', placeholder: tt('behavior_lens.ph.phase_label', 'Phase label'), onChange: e => setPhases(prev => prev.map((pp, j) => j === i ? { ...pp, label: e.target.value } : pp)), className: 'px-2 py-1.5 border border-slate-400 rounded text-xs flex-1' }),
                         h('input', { type: 'date', value: p.startDate, onChange: e => setPhases(prev => prev.map((pp, j) => j === i ? { ...pp, startDate: e.target.value } : pp)), 'aria-label': 'Phase start date', className: 'px-2 py-1.5 border border-slate-400 rounded text-xs' }),
                         h('input', { type: 'color', value: p.color, onChange: e => setPhases(prev => prev.map((pp, j) => j === i ? { ...pp, color: e.target.value } : pp)), 'aria-label': 'Phase color', className: 'w-8 h-8 border-0 rounded cursor-pointer' }),
-                        h('button', { type: 'button', onClick: () => setPhases(prev => prev.filter((_, j) => j !== i)), title: 'Close', className: 'text-red-600 hover:text-red-600 text-sm' }, '✕')
+                        h('button', { type: 'button', onClick: () => setPhases(prev => prev.filter((_, j) => j !== i)), title: 'Remove phase', 'aria-label': 'Remove phase ' + (p.label || (i + 1)), className: 'min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-red-700 hover:text-red-900 hover:bg-red-50 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕')
                     )),
                     h('button', { type: 'button', "aria-label": "+ Add Phase", onClick: () => setPhases(prev => [...prev, { label: `Phase ${prev.length + 1}`, startDate: '', color: '#ec4899' }]), className: 'px-3 py-1 bg-indigo-600 text-white rounded text-xs font-bold hover:bg-indigo-700' }, '+ Add Phase')
                 )
@@ -28956,7 +28974,7 @@ Keep the language professional but accessible.`;
             h('div', { className: 'bg-white rounded-xl border border-slate-400 p-4' },
                 h('div', { className: 'flex items-center justify-between mb-2' },
                     h('h4', { className: 'text-xs font-bold text-slate-700 uppercase' }, '📝 Transcript'),
-                    transcript && h('button', { type: 'button', "aria-label": "Clear", onClick: () => { setTranscript(''); setParsedEntries([]); }, className: 'text-xs text-red-600 hover:text-red-600' }, '✕ Clear')
+                    transcript && h('button', { type: 'button', "aria-label": "Clear", onClick: () => { setTranscript(''); setParsedEntries([]); }, className: 'min-h-11 px-2.5 rounded-lg text-xs font-bold text-red-700 hover:text-red-900 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600' }, '✕ Clear')
                 ),
                 h('textarea', { 'aria-label': 'Observation transcript', value: transcript, onChange: event => { setTranscript(event.target.value); setParsedEntries([]); }, rows: 4, className: 'w-full text-sm text-slate-700 border border-slate-400 rounded-lg p-3', placeholder: 'Type or paste the observation notes to review.' }),
                 interimText && h('p', { role: 'status', className: 'text-sm text-slate-600 italic' }, interimText)
@@ -35618,11 +35636,11 @@ Use professional language. Refer to "the student" (not the codename).`;
                                 onChange: (e) => setSearchQuery(e.target.value),
                                 placeholder: tt('behavior_lens.ph.search_tools_plain', 'Search {count} tools by name or problem (e.g., "how often", "two observers", "break card")…', { count: tools.length }),
                                 'aria-label': 'Search BehaviorLens tools',
-                                className: 'w-full px-4 py-3 ps-4 bg-white rounded-xl border border-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm'
+                                className: 'w-full px-4 py-3 ps-4 pe-12 bg-white rounded-xl border border-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 shadow-sm'
                             }),
                             searchQuery && h('button', { type: 'button',
                                 onClick: () => setSearchQuery(''),
-                                'aria-label': 'Close', className: 'absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600'
+                                'aria-label': 'Close', className: 'absolute end-1 top-1/2 -translate-y-1/2 min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600'
                             }, '✕')
                         ),
                         // ── Category, Offline & View Controls ──

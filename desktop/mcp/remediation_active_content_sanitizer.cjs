@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const HIGH_RISK_ACTION_SUBTYPES = new Set(['Launch', 'SubmitForm', 'ImportData', 'GoToE', 'RichMediaExecute']);
+const HIGH_RISK_ACTION_SUBTYPES = new Set(['Launch', 'SubmitForm', 'ImportData', 'GoToE', 'GoToR', 'RichMediaExecute']);
 const SANITIZABLE_ACTION_SUBTYPES = new Set(['JavaScript', 'Rendition', 'Movie', 'Sound']);
 const SANITIZABLE_ANNOT_SUBTYPES = new Set(['Screen', 'Movie', 'Sound']);
 const HIGH_RISK_ANNOT_SUBTYPES = new Set(['RichMedia', 'FileAttachment']);
@@ -434,8 +434,30 @@ async function sanitizePdfActiveContent(pdfBytes, opts = {}) {
   };
 }
 
+const MAX_PDF_SANITIZE_BYTES = 128 * 1024 * 1024;
+
+function readBoundedPdfNoFollow(filePath, maxBytes = MAX_PDF_SANITIZE_BYTES) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error('sanitizePdfFile rejected input (symlink, non-file, or exceeds 128 MiB limit).');
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error('sanitizePdfFile rejected input after open (non-file or exceeds 128 MiB limit).');
+    }
+    return fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 async function sanitizePdfFile(inputPath, outputPath, opts = {}) {
-  const inBytes = fs.readFileSync(inputPath);
+  const maxBytes = Number.isFinite(Number(opts.maxPdfBytes)) && Number(opts.maxPdfBytes) > 0
+    ? Number(opts.maxPdfBytes)
+    : MAX_PDF_SANITIZE_BYTES;
+  const inBytes = readBoundedPdfNoFollow(inputPath, maxBytes);
   const res = await sanitizePdfActiveContent(inBytes, opts);
   if (!res.ok || !res.bytes) return res;
   const resolvedIn = path.resolve(inputPath);
@@ -444,8 +466,14 @@ async function sanitizePdfFile(inputPath, outputPath, opts = {}) {
   let isSameFile = samePath(resolvedIn, resolvedOut);
   if (!isSameFile && fs.existsSync(resolvedOut)) {
     try {
+      const outStat = fs.lstatSync(resolvedOut);
+      if (outStat.isSymbolicLink()) {
+        throw new Error('sanitizePdfFile refuses to overwrite a symbolic link outputPath.');
+      }
       isSameFile = samePath(fs.realpathSync(resolvedIn), fs.realpathSync(resolvedOut));
-    } catch (_) { /* ignore */ }
+    } catch (err) {
+      if (err && /symbolic link/i.test(String(err.message))) throw err;
+    }
   }
   if (isSameFile) {
     throw new Error('sanitizePdfFile refuses to overwrite the original PDF in place; provide a distinct outputPath.');
@@ -453,7 +481,7 @@ async function sanitizePdfFile(inputPath, outputPath, opts = {}) {
   fs.mkdirSync(path.dirname(resolvedOut), { recursive: true });
   const tmp = resolvedOut + '.' + crypto.randomUUID() + '.tmp';
   try {
-    fs.writeFileSync(tmp, res.bytes);
+    fs.writeFileSync(tmp, res.bytes, { flag: 'wx', mode: 0o600 });
     fs.renameSync(tmp, resolvedOut);
   } finally {
     try { if (fs.existsSync(tmp)) fs.unlinkSync(tmp); } catch (_) {}

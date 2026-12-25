@@ -4225,7 +4225,7 @@
         return h('div', { className: 'cns-svg-stage', style: { background: chartBg, borderColor: C.border, marginTop: '14px' } },
           h('div', { className: 'cns-chart-header' },
             h('strong', { style: { color: C.text, fontSize: '12px' } }, simple ? 'Activity over time (14 steps)' : 'Temporal ignition & stage dynamics (' + ticks.length + ' steps)'),
-            h('span', { style: { color: C.muted, fontSize: '11px', fontWeight: 700 } },
+            h('span', { style: { color: C.muted, fontSize: '0.75rem', fontWeight: 700 } },
               run.markers.ignited ? 'Ignited at step ' + (run.markers.ignitionTick + 1) : 'Sub-threshold (no ignition)')
           ),
           h('svg', {

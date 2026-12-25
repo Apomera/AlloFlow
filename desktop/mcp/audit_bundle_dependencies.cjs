@@ -27,9 +27,23 @@ const level = arg('--level', 'high');
 const allowlistPath = path.resolve(arg('--allowlist', path.join(__dirname, 'audit_allowlist.json')));
 const threshold = LEVELS.indexOf(level);
 
-function loadAllowlist() {
-  if (!fs.existsSync(allowlistPath)) return [];
-  const parsed = JSON.parse(fs.readFileSync(allowlistPath, 'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+const MAX_ALLOWLIST_BYTES = 1024 * 1024;
+
+function loadAllowlist(targetPath = allowlistPath) {
+  if (!fs.existsSync(targetPath)) return [];
+  const ls = fs.lstatSync(targetPath);
+  if (ls.isSymbolicLink() || !ls.isFile()) throw new Error('audit_allowlist.json must be a regular file');
+  let raw;
+  const fd = fs.openSync(targetPath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) throw new Error('audit_allowlist.json must be a regular file');
+    if (st.size > MAX_ALLOWLIST_BYTES) throw new Error('audit_allowlist.json exceeds size limit (' + MAX_ALLOWLIST_BYTES + ' bytes)');
+    raw = fs.readFileSync(fd, 'utf8');
+  } finally {
+    fs.closeSync(fd);
+  }
+  const parsed = JSON.parse(raw, function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
   const entries = Array.isArray(parsed) ? parsed : parsed.accepted;
   if (!Array.isArray(entries)) throw new Error('audit_allowlist.json must be an array or {accepted:[...]}');
   for (const e of entries) {
@@ -157,7 +171,7 @@ function main() {
   console.log('[audit-bundle] gate passed: ' + accepted.length + ' accepted advisor' + (accepted.length === 1 ? 'y' : 'ies') + ' at or above ' + level + ', none unaccepted');
 }
 
-module.exports = { parseAuditResult, runAudit };
+module.exports = { parseAuditResult, runAudit, loadAllowlist };
 if (require.main === module) {
   try { main(); }
   catch (error) { console.error('[audit-bundle] INCOMPLETE: ' + error.message); process.exitCode = 2; }

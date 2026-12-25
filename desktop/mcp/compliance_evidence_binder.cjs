@@ -70,48 +70,176 @@ function sanitizeEmail(raw) {
 }
 
 function writeFileAtomic(targetPath, content) {
+  try {
+    const existing = fs.lstatSync(targetPath);
+    if (existing.isSymbolicLink() || existing.isDirectory()) {
+      throw new Error('Refusing to overwrite symlink or directory: ' + targetPath);
+    }
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') throw err;
+  }
   const dir = path.dirname(targetPath);
   fs.mkdirSync(dir, { recursive: true });
   const stamp = `${process.pid}-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
   const tmpPath = `${targetPath}.${stamp}.tmp`;
+  const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content), 'utf8');
+  let fd = null;
   let renamed = false;
   try {
-    fs.writeFileSync(tmpPath, content, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+    fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    let written = 0;
+    while (written < buf.length) {
+      written += fs.writeSync(fd, buf, written, buf.length - written);
+    }
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = null;
     fs.renameSync(tmpPath, targetPath);
     renamed = true;
   } finally {
+    if (fd !== null) { try { fs.closeSync(fd); } catch (_) {} }
     if (!renamed) {
       try { fs.unlinkSync(tmpPath); } catch (_) {}
     }
   }
 }
 
+function readBoundedFileNoFollow(filePath, maxBytes = 25 * 1024 * 1024) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error('File rejected (symlink, non-file, or exceeds size cap).');
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error('File rejected after open (non-file or exceeds size cap).');
+    }
+    return fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function readJsonSafe(filePath) {
   try {
     if (!fs.existsSync(filePath)) return null;
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'), safeReviver);
+    const buf = readBoundedFileNoFollow(filePath, 25 * 1024 * 1024);
+    return JSON.parse(buf.toString('utf8'), safeReviver);
   } catch (_) {
     return null;
   }
 }
 
-function inspectSha256Sums(packageDir) {
+function inspectSha256Sums(packageDir, opts = {}) {
   const sumsPath = path.join(packageDir, 'SHA256SUMS.txt');
   if (!fs.existsSync(sumsPath)) {
-    return { present: false, entryCount: 0, fileDigestSha256: null, bytes: 0, note: 'No root SHA256SUMS.txt found.' };
+    return { present: false, entryCount: 0, malformedLineCount: 0, duplicatePaths: 0, fileDigestSha256: null, bytes: 0, note: 'No root SHA256SUMS.txt found.' };
   }
-  const buf = fs.readFileSync(sumsPath);
+  const buf = readBoundedFileNoFollow(sumsPath, 25 * 1024 * 1024);
   const text = buf.toString('utf8');
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
-  const validLines = lines.filter((l) => /^[a-fA-F0-9]{64}\s+\*?(.+)$/.test(l));
-  return {
+  const entries = [];
+  let malformedLineCount = 0;
+  const seenPaths = new Set();
+  let duplicatePaths = 0;
+  for (const line of lines) {
+    const m = /^([a-fA-F0-9]{64})\s+\*?(.+)$/.exec(line);
+    if (!m) {
+      malformedLineCount += 1;
+      continue;
+    }
+    const digest = m[1].toLowerCase();
+    const rel = m[2].trim().replace(/^\.\//, '').replace(/\\/g, '/');
+    if (seenPaths.has(rel)) duplicatePaths += 1;
+    else seenPaths.add(rel);
+    entries.push({ digest, rel });
+  }
+  const result = {
     present: true,
-    entryCount: validLines.length,
+    entryCount: entries.length,
     totalNonEmptyLines: lines.length,
+    malformedLineCount,
+    duplicatePaths,
     fileDigestSha256: sha256Buffer(buf),
     bytes: buf.length,
-    note: `${validLines.length} cryptographic SHA-256 entry line(s) recorded.`,
+    note: `${entries.length} cryptographic SHA-256 entry line(s) recorded`
+      + (malformedLineCount > 0 ? ` (${malformedLineCount} malformed line(s) flagged)` : '')
+      + (duplicatePaths > 0 ? ` (${duplicatePaths} duplicate path(s) flagged)` : '')
+      + '.',
   };
+  if (opts && opts.verifyFiles === true) {
+    const rootReal = fs.realpathSync(packageDir);
+    const normCase = (p) => (process.platform === 'win32' ? p.toLowerCase() : p);
+    const rootNorm = normCase(rootReal);
+    let verifiedCount = 0;
+    let missingCount = 0;
+    let mismatchCount = 0;
+    let unsafePathCount = 0;
+    const issues = [];
+    for (const { digest, rel } of entries) {
+      if (!rel || rel.startsWith('/') || /^[A-Za-z]:/.test(rel) || rel.split('/').some((s) => s === '..')) {
+        unsafePathCount += 1;
+        if (issues.length < 15) issues.push(`unsafe path: ${rel}`);
+        continue;
+      }
+      const candidate = path.resolve(rootReal, rel);
+      const candNorm = normCase(candidate);
+      const sep = rootNorm.endsWith(path.sep) ? '' : path.sep;
+      if (candNorm !== rootNorm && !candNorm.startsWith(rootNorm + sep)) {
+        unsafePathCount += 1;
+        if (issues.length < 15) issues.push(`path escapes package root: ${rel}`);
+        continue;
+      }
+      if (!fs.existsSync(candidate)) {
+        missingCount += 1;
+        if (issues.length < 15) issues.push(`missing file: ${rel}`);
+        continue;
+      }
+      try {
+        const ls = fs.lstatSync(candidate);
+        if (ls.isSymbolicLink() || !ls.isFile()) {
+          unsafePathCount += 1;
+          if (issues.length < 15) issues.push(`symlink or non-file: ${rel}`);
+          continue;
+        }
+        const real = fs.realpathSync(candidate);
+        if (!normCase(real).startsWith(rootNorm + sep)) {
+          unsafePathCount += 1;
+          if (issues.length < 15) issues.push(`realpath escapes package root: ${rel}`);
+          continue;
+        }
+        const hash = crypto.createHash('sha256');
+        const fd = fs.openSync(candidate, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+        try {
+          const chunk = Buffer.allocUnsafe(65536);
+          let n;
+          while ((n = fs.readSync(fd, chunk, 0, chunk.length, null)) > 0) hash.update(chunk.subarray(0, n));
+        } finally {
+          fs.closeSync(fd);
+        }
+        const actual = hash.digest('hex');
+        if (actual === digest) verifiedCount += 1;
+        else {
+          mismatchCount += 1;
+          if (issues.length < 15) issues.push(`hash mismatch: ${rel}`);
+        }
+      } catch (err) {
+        unsafePathCount += 1;
+        if (issues.length < 15) issues.push(`unreadable (${rel}): ${(err && err.message) || err}`);
+      }
+    }
+    result.verification = {
+      checked: entries.length,
+      verifiedCount,
+      missingCount,
+      mismatchCount,
+      unsafePathCount,
+      ok: malformedLineCount === 0 && missingCount === 0 && mismatchCount === 0 && unsafePathCount === 0 && verifiedCount === entries.length,
+      issues,
+    };
+  }
+  return result;
 }
 
 function inspectPackageInventory(packageDir) {
@@ -194,7 +322,9 @@ function inspectPackageInventory(packageDir) {
 
 function inspectQueueEvidence(queueDir) {
   const absQueue = path.resolve(queueDir);
-  if (!fs.existsSync(absQueue) || !fs.statSync(absQueue).isDirectory()) {
+  let queueStat = null;
+  try { queueStat = fs.lstatSync(absQueue); } catch (_) { queueStat = null; }
+  if (!queueStat || queueStat.isSymbolicLink() || !queueStat.isDirectory()) {
     return { present: false, queueDirName: path.basename(absQueue), totalItems: 0, gateCounts: {}, approvedItems: [], auditChain: { valid: false, count: 0, tailSha256: null, note: 'Queue directory not found.' } };
   }
   const state = readJsonSafe(path.join(absQueue, 'queue_state.json'));
@@ -228,28 +358,36 @@ function inspectQueueEvidence(queueDir) {
   let auditChain = { valid: false, count: 0, tailSha256: null, note: 'No audit_log.jsonl found.' };
   const logPath = path.join(absQueue, 'audit_log.jsonl');
   if (fs.existsSync(logPath)) {
-    const rawLines = fs.readFileSync(logPath, 'utf8').split(/\r?\n/).filter((l) => l.trim());
-    let tailSha256 = null;
-    if (rawLines.length > 0) {
-      try {
-        const last = JSON.parse(rawLines[rawLines.length - 1], safeReviver);
-        tailSha256 = last && last.entrySha256 ? String(last.entrySha256) : null;
-      } catch (_) {}
+    let rawLines = [];
+    try {
+      rawLines = readBoundedFileNoFollow(logPath, 25 * 1024 * 1024).toString('utf8').split(/\r?\n/).filter((l) => l.trim());
+    } catch (err) {
+      auditChain = { valid: false, count: 0, tailSha256: null, note: `Audit log rejected: ${err.message}` };
+      rawLines = null;
     }
-    if (Day2Queue && typeof Day2Queue.verifyAuditLogChain === 'function') {
-      try {
-        const v = Day2Queue.verifyAuditLogChain(absQueue);
-        auditChain = {
-          valid: Boolean(v && v.valid),
-          count: Number((v && v.count) || rawLines.length),
-          tailSha256,
-          note: v && v.valid ? 'Hash-chained audit log verified intact.' : `Audit chain check reported failure: ${(v && v.error) || 'invalid chain'}`,
-        };
-      } catch (err) {
-        auditChain = { valid: false, count: rawLines.length, tailSha256, note: `Audit chain verification error: ${err.message}` };
+    if (rawLines !== null) {
+      let tailSha256 = null;
+      if (rawLines.length > 0) {
+        try {
+          const last = JSON.parse(rawLines[rawLines.length - 1], safeReviver);
+          tailSha256 = last && last.entrySha256 ? String(last.entrySha256) : null;
+        } catch (_) {}
       }
-    } else {
-      auditChain = { valid: false, count: rawLines.length, tailSha256, note: 'Queue verifier unavailable; raw line count recorded.' };
+      if (Day2Queue && typeof Day2Queue.verifyAuditLogChain === 'function') {
+        try {
+          const v = Day2Queue.verifyAuditLogChain(absQueue);
+          auditChain = {
+            valid: Boolean(v && v.valid),
+            count: Number((v && v.count) || rawLines.length),
+            tailSha256,
+            note: v && v.valid ? 'Hash-chained audit log verified intact.' : `Audit chain check reported failure: ${(v && v.error) || 'invalid chain'}`,
+          };
+        } catch (err) {
+          auditChain = { valid: false, count: rawLines.length, tailSha256, note: `Audit chain verification error: ${err.message}` };
+        }
+      } else {
+        auditChain = { valid: false, count: rawLines.length, tailSha256, note: 'Queue verifier unavailable; raw line count recorded.' };
+      }
     }
   }
 
@@ -325,7 +463,7 @@ function renderBinderHtml(manifest) {
   header h1{margin:0 0 0.35rem;font-size:clamp(1.45rem,3vw,2rem);line-height:1.2}
   header p{margin:0;color:#e2e8f0}
   main{max-width:980px;margin:0 auto;padding:1.25rem 1.25rem 2.5rem}
-  .notice{background:#fffbeb;border:1px solid #d97706;border-left:5px solid #b45309;border-radius:8px;padding:0.9rem 1rem;margin-bottom:1.1rem;color:#451a03}
+  .notice{background:#fffbeb;border:1px solid #d97706;border-inline-start:5px solid #b45309;border-radius:8px;padding:0.9rem 1rem;margin-bottom:1.1rem;color:#451a03}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:1rem;break-inside:avoid}
   .card h2{margin:0 0 0.65rem;font-size:1.2rem;color:var(--navy);border-bottom:1px solid #e2e8f0;padding-bottom:0.35rem}
   .card h3{margin:0.85rem 0 0.35rem;font-size:1rem;color:var(--navy)}
@@ -333,16 +471,17 @@ function renderBinderHtml(manifest) {
   .kpi{background:#f1f5f9;border:1px solid var(--border);border-radius:8px;padding:0.75rem 0.9rem}
   .kpi .val{display:block;font-size:1.35rem;font-weight:800;color:var(--navy);line-height:1.2}
   .kpi .lbl{display:block;font-size:0.82rem;color:var(--muted);margin-top:0.15rem}
+  .table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   table{width:100%;border-collapse:collapse;font-size:0.9rem;margin-top:0.4rem}
   caption{text-align:start;font-weight:700;color:var(--muted);margin-bottom:0.35rem;font-size:0.86rem}
-  th,td{border:1px solid var(--border);padding:0.45rem 0.6rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+  th,td{border:1px solid var(--border);padding:0.45rem 0.6rem;text-align:start;vertical-align:top;overflow-wrap:anywhere}
   thead th{background:#f1f5f9;color:var(--navy)}
   .badge{display:inline-block;padding:0.1rem 0.5rem;border-radius:999px;font-size:0.78rem;font-weight:700}
   .badge-ok{background:var(--ok-bg);color:var(--ok-fg)}
   .badge-warn{background:var(--warn-bg);color:var(--warn-fg)}
   .badge-info{background:var(--info-bg);color:var(--info-fg)}
   code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:0.82em;background:#e2e8f0;color:#0f172a;padding:0.08rem 0.3rem;border-radius:3px;word-break:break-all}
-  ul{margin:0.35rem 0 0;padding-left:1.2rem}
+  ul{margin:0.35rem 0 0;padding-inline-start:1.2rem}
   li{margin-bottom:0.25rem}
   footer{border-top:1px solid var(--border);background:#fff;padding:1rem 1.25rem;font-size:0.85rem;color:var(--muted)}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
@@ -393,23 +532,23 @@ function renderBinderHtml(manifest) {
     </div>
     ${(inv.activeEpubBrfCount !== null || inv.nativeHtmlDropInCount !== null) ? `<p style="margin:0.65rem 0 0;font-size:0.9rem">${inv.activeEpubBrfCount !== null ? `<strong>Active EPUB 3 / UEB Braille (.brf):</strong> ${escHtml(inv.activeEpubBrfCount.toLocaleString('en-US'))} &nbsp;&middot;&nbsp; ` : ''}${inv.nativeHtmlDropInCount !== null ? `<strong>Native HTML CMS Drop-Ins:</strong> ${escHtml(inv.nativeHtmlDropInCount.toLocaleString('en-US'))}` : ''}</p>` : ''}
     <h3>Triage Tiers (Vital Documents Prioritized)</h3>
-    <table>
+    <div class="table-wrap"><table>
       <caption>Document counts by triage tier</caption>
       <thead><tr><th scope="col">Triage Tier</th><th scope="col">Count</th></tr></thead>
       <tbody>${renderKeyValueRows(inv.tierCounts, 'No triage tier breakdown recorded.')}</tbody>
-    </table>
+    </table></div>
     <h3>Quality Gates</h3>
-    <table>
+    <div class="table-wrap"><table>
       <caption>Document counts by quality gate</caption>
       <thead><tr><th scope="col">Quality Gate</th><th scope="col">Count</th></tr></thead>
       <tbody>${renderKeyValueRows(inv.gateCounts, 'No quality gate breakdown recorded.')}</tbody>
-    </table>
+    </table></div>
     <h3>Transparent Holds &amp; Human Proofreading Queue</h3>
-    <table>
+    <div class="table-wrap"><table>
       <caption>Documents held for OCR proofreading or manual re-extraction</caption>
       <thead><tr><th scope="col">Document</th><th scope="col">Tier</th><th scope="col">Gate</th><th scope="col">Reason / Required Action</th></tr></thead>
       <tbody>${heldRows}</tbody>
-    </table>
+    </table></div>
     ` : '<p>No showcase package directory was supplied when generating this binder.</p>'}
   </section>
 
@@ -425,11 +564,11 @@ function renderBinderHtml(manifest) {
     <h2 id="sec-val">4. Live Pre-Deploy Package Validation Verdict</h2>
     ${val ? `
     <p><span class="badge ${val.ok ? 'badge-ok' : 'badge-warn'}">${val.ok ? 'PASS' : 'FAIL'}</span> <strong>${escHtml(val.dirName)}</strong> &mdash; ${escHtml(val.summary.totalFiles.toLocaleString('en-US'))} file(s), ${escHtml(val.summary.totalMiB)} MiB, ${escHtml(val.summary.linksChecked.toLocaleString('en-US'))} root hub link(s) checked, <strong>${escHtml(val.summary.blockerCount)}</strong> blocker(s), <strong>${escHtml(val.summary.warningCount)}</strong> warning(s).</p>
-    <table>
+    <div class="table-wrap"><table>
       <caption>Automated pre-deploy validation checks</caption>
       <thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Summary</th></tr></thead>
       <tbody>${valChecksRows}</tbody>
-    </table>
+    </table></div>
     ${blockersBlock}
     ${warningsBlock}
     ` : '<p>Live showcase validation was not executed (no showcase package directory supplied).</p>'}
@@ -440,11 +579,11 @@ function renderBinderHtml(manifest) {
     ${q && q.present ? `
     <p><span class="badge ${q.auditChain.valid ? 'badge-ok' : 'badge-warn'}">${q.auditChain.valid ? 'CHAIN VERIFIED' : 'CHAIN UNVERIFIED'}</span> ${escHtml(q.auditChain.note)} Entries: <strong>${escHtml(q.auditChain.count)}</strong>${q.auditChain.tailSha256 ? ` &middot; Tail SHA-256: <code>${escHtml(q.auditChain.tailSha256.slice(0, 16))}&hellip;</code>` : ''}</p>
     <p>Total queued items: <strong>${escHtml(q.totalItems)}</strong> &middot; Signed / reviewed records shown: <strong>${escHtml(q.approvedItems.length)}</strong> of ${escHtml(q.approvedCountTotal)}.</p>
-    <table>
+    <div class="table-wrap"><table>
       <caption>Recorded human sign-off receipts (source SHA-256 prefix)</caption>
       <thead><tr><th scope="col">Document</th><th scope="col">Gate</th><th scope="col">Rubric</th><th scope="col">Last Signer (Role)</th><th scope="col">SHA-256</th></tr></thead>
       <tbody>${receiptRows}</tbody>
-    </table>
+    </table></div>
     ` : '<p>No Day-2 human review queue directory was supplied; record AT, bilingual, and legal sign-offs via AlloFlow Studio before publication.</p>'}
   </section>
 
@@ -487,12 +626,14 @@ function generateTitleIIEvidenceBinder(opts = {}) {
   let inferredOrg = '';
   if (opts.packageDir) {
     const absPkg = path.resolve(String(opts.packageDir));
-    if (!fs.existsSync(absPkg) || !fs.statSync(absPkg).isDirectory()) {
+    let pkgStat = null;
+    try { pkgStat = fs.lstatSync(absPkg); } catch (_) { pkgStat = null; }
+    if (!pkgStat || pkgStat.isSymbolicLink() || !pkgStat.isDirectory()) {
       throw new Error(`Showcase package directory not found: ${opts.packageDir}`);
     }
     const inventory = inspectPackageInventory(absPkg);
     inferredOrg = inventory.orgName || path.basename(absPkg);
-    const sha256Sums = inspectSha256Sums(absPkg);
+    const sha256Sums = inspectSha256Sums(absPkg, { verifyFiles: opts.verifySha256Files === true });
     let validation = null;
     if (ValidateShowcasePackage && typeof ValidateShowcasePackage.validateShowcasePackage === 'function') {
       validation = ValidateShowcasePackage.validateShowcasePackage({ dir: absPkg });

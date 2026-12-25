@@ -101,6 +101,7 @@
       '#allo-ic-overlay :is(button,select,textarea,input):focus-visible{outline:2px solid #0f766e !important;outline-offset:2px !important;}' +
       '@media (prefers-reduced-motion: reduce){#allo-ic-overlay,#allo-ic-overlay *{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;}}' +
       '@media (forced-colors: active){#allo-ic-overlay > div{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}#allo-ic-overlay :is(button,select,textarea,input){background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important;}#allo-ic-overlay :focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important;}}' +
+      '@media print{#allo-ic-overlay{display:none !important;}}' +
       '@media screen{' +
       RT + ' #allo-ic-overlay > div{background:var(--allo-rt-surface,#faf5eb) !important;color:var(--allo-rt-fg,#1f2937) !important;border:1px solid var(--allo-rt-border,#cbd5e1) !important;}' +
       RT + ' #allo-ic-overlay > div div[style*="background"]{background:var(--allo-rt-surface-raised,#fffdf8) !important;color:var(--allo-rt-fg,#1f2937) !important;border-color:var(--allo-rt-border,#cbd5e1) !important;}' +

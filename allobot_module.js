@@ -230,6 +230,7 @@ const ALLOBOT_BUBBLE_CSS = `
   .allobot-speech-bubble[data-allobot-bubble-placement$="right"] .allobot-thought-dot[data-allobot-thought-dot="small"] { right: 20px; }
   .allobot-speech-bubble[data-allobot-bubble-placement$="left"] .allobot-thought-dot[data-allobot-thought-dot="large"] { left: 32px; }
   .allobot-speech-bubble[data-allobot-bubble-placement$="left"] .allobot-thought-dot[data-allobot-thought-dot="small"] { left: 20px; }
+  @media print { .allobot-speech-bubble { display: none !important; } }
 `;
 const SpeechBubble = React.memo(({ text, isVisible, isTruncated, onReadMore, onTyping, soundEnabled, variant = "speech", disableAnimations = false, isDocumentHidden = false, theme = "light", avoidSide = null, announce = true }) => {
   const { t } = useContext(LanguageContext);
@@ -4583,7 +4584,7 @@ const AlloBot = React.memo(React.forwardRef(({
   const clearedBaseTop = Math.min(restClearApplied ? effectiveRestTop : baseTop, bottomSafeMaxTop);
   const renderedTop = touchControlsVisible ? Math.min(Math.max(26, clearedBaseTop), Math.max(26, Math.min(safeViewportH - 94, bottomSafeMaxTop))) : clearedBaseTop;
   const renderedRight = touchControlsVisible ? Math.min(Math.max(26, baseRight), Math.max(26, safeViewportW - 94)) : baseRight;
-  return /* @__PURE__ */ React.createElement("aside", { "aria-label": t("bot.assistant_landmark") || "AlloBot assistant" }, /* @__PURE__ */ React.createElement("p", { id: moveInstructionsId, className: "sr-only" }, t("bot.move_instructions") || "Use the arrow keys to move AlloBot. Hold Shift with an arrow key for a larger step."), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, keyboardMoveStatus), /* @__PURE__ */ React.createElement("style", null, `
+  return /* @__PURE__ */ React.createElement("aside", { "data-allobot-assistant": "true", "aria-label": t("bot.assistant_landmark") || "AlloBot assistant" }, /* @__PURE__ */ React.createElement("p", { id: moveInstructionsId, className: "sr-only" }, t("bot.move_instructions") || "Use the arrow keys to move AlloBot. Hold Shift with an arrow key for a larger step."), /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite", "aria-atomic": "true", className: "sr-only" }, keyboardMoveStatus), /* @__PURE__ */ React.createElement("style", null, `
         /* Orbit controls own their essential geometry and state colors so the
            external Allobot module remains polished in desktop/embedded hosts
            that do not provide the app's Tailwind bundle. Tailwind utilities
@@ -5191,6 +5192,13 @@ const AlloBot = React.memo(React.forwardRef(({
     forced-color-adjust: auto;
   }
 }
+@media print {
+  [data-allobot-assistant="true"],
+  [data-allobot-control-surface="true"],
+  .allobot-speech-bubble {
+    display: none !important;
+  }
+}
 `), /* @__PURE__ */ React.createElement(
     "div",
     {
@@ -5348,7 +5356,7 @@ const AlloBot = React.memo(React.forwardRef(({
             onTouchStart: stopTouch,
             onPointerDown: (e) => e.stopPropagation(),
             onMouseDown: (e) => e.stopPropagation(),
-            className: `${satellitePos.tl} ${satelliteBase} bg-white hover:bg-indigo-50 text-indigo-700 hover:text-indigo-700 border-indigo-100 focus:ring-2 focus:ring-indigo-400`,
+            className: `${satellitePos.tl} ${satelliteBase} bg-white hover:bg-indigo-50 text-indigo-700 hover:text-indigo-900 border-indigo-100 focus:ring-2 focus:ring-indigo-400`,
             title: t("bot.chat_title"),
             "aria-label": t("bot.chat_aria")
           },
@@ -5368,7 +5376,7 @@ const AlloBot = React.memo(React.forwardRef(({
             onTouchStart: stopTouch,
             onPointerDown: (e) => e.stopPropagation(),
             onMouseDown: (e) => e.stopPropagation(),
-            className: `${satellitePos.br} ${satelliteBase} focus:ring-2 focus:ring-indigo-400 ${!soundEnabled ? "bg-slate-100 text-slate-600 border-slate-200" : "bg-white hover:bg-indigo-50 text-indigo-700 hover:text-indigo-700 border-indigo-100"}`,
+            className: `${satellitePos.br} ${satelliteBase} focus:ring-2 focus:ring-indigo-400 ${!soundEnabled ? "bg-slate-100 text-slate-600 border-slate-200" : "bg-white hover:bg-indigo-50 text-indigo-700 hover:text-indigo-900 border-indigo-100"}`,
             title: soundEnabled ? t("bot.mute_on_title") : t("bot.mute_off_title"),
             "aria-label": soundEnabled ? t("bot.mute_on_aria") : t("bot.mute_off_aria"),
             "aria-pressed": !soundEnabled

@@ -425,6 +425,268 @@ async function runStitchHtmlSections(withHtmlPage, opts) {
   }, { parts, opts: stitchOpts, src: fnSrc }), o);
 }
 
+const RTL_LANG_BASE_SET = new Set(['ar', 'fa', 'he', 'iw', 'ps', 'prs', 'sd', 'ug', 'ur', 'yi', 'ckb', 'dv', 'ks', 'ku']);
+
+/**
+ * Deterministic, zero-DOM-dependency structural HTML auto-repair (Wave E).
+ * Fixes structural accessibility defects flagged by Wave C/D Stage 1 & Stage 2 QA
+ * without altering a single word of visible prose:
+ *   1. Adds `dir="rtl"` onto `<html>` when `lang` is an RTL language and `dir` is absent.
+ *   2. Deduplicates colliding `id` attributes (renaming subsequent collisions to `<id>-2`, `<id>-3`, ...).
+ *   3. Heals broken `.skip-link` `#anchor` targets when `<main>` exists (points to `<main>`'s id or assigns one).
+ *   4. Prunes dangling `aria-labelledby` / `aria-describedby` IDREFs referencing nonexistent IDs.
+ *   5. Optionally wraps top-level unwrapped `<table>` elements in `<div class="table-wrap">` + responsive CSS
+ *      for WCAG 1.4.10 320px Reflow (`wrapTablesForReflow: true` by default).
+ */
+function repairAccessibleHtmlStructure(rawHtml, opts = {}) {
+  const src = String(rawHtml || '');
+  const o = opts && typeof opts === 'object' ? opts : {};
+  const fixes = {
+    rtlDirAdded: false,
+    duplicateIdsFixed: 0,
+    duplicateIdRenames: [],
+    brokenSkipLinkFixed: false,
+    danglingAriaCleaned: 0,
+    tablesWrappedForReflow: 0,
+  };
+  if (!src.trim()) return { html: src, changed: false, fixes };
+
+  let html = src;
+
+  // 1. RTL language dir="rtl" consistency on <html>
+  if (o.fixRtlDir !== false) {
+    html = html.replace(/<html\b([^>]*)>/i, (whole, attrs) => {
+      const langM = /\blang\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i.exec(attrs || '');
+      const lang = langM ? String(langM[1] || langM[2] || langM[3] || '').trim().toLowerCase() : '';
+      const base = lang.split(/[-_]/)[0] || '';
+      if (!base || !RTL_LANG_BASE_SET.has(base)) return whole;
+      if (/\bdir\s*=/i.test(attrs || '')) return whole;
+      fixes.rtlDirAdded = true;
+      return `<html${attrs} dir="rtl">`;
+    });
+  }
+
+  // Helper: tokenize HTML preserving <script>, <style>, <template>, and <!-- comments --> verbatim
+  const splitProtected = (doc) => {
+    const segs = [];
+    const re = /(<!--[\s\S]*?-->|<(script|style|template)\b[^>]*>[\s\S]*?<\/\2\s*>)/gi;
+    let last = 0;
+    let m;
+    while ((m = re.exec(doc)) !== null) {
+      if (m.index > last) segs.push({ raw: false, text: doc.slice(last, m.index) });
+      segs.push({ raw: true, text: m[0] });
+      last = re.lastIndex;
+    }
+    if (last < doc.length) segs.push({ raw: false, text: doc.slice(last) });
+    return segs;
+  };
+
+  // 2. Deduplicate colliding id attributes across unprotected markup
+  const allIds = new Set();
+  if (o.fixDuplicateIds !== false) {
+    const segs = splitProtected(html);
+    // Pre-collect every existing id so generated suffixes never collide with a later original id
+    for (const seg of segs) {
+      if (seg.raw) continue;
+      for (const m of seg.text.matchAll(/<[a-z][a-z0-9-]*\b([^>]*)>/gi)) {
+        const idM = /\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(m[1] || '');
+        const idVal = idM ? String(idM[1] || idM[2] || '').trim() : '';
+        if (idVal) allIds.add(idVal);
+      }
+    }
+    const seenIds = new Set();
+    for (const seg of segs) {
+      if (seg.raw) continue;
+      seg.text = seg.text.replace(/<([a-z][a-z0-9-]*)(\b[^>]*?)(\/?)>/gi, (whole, tag, attrs, selfClose) => {
+        if (!/\bid\s*=/i.test(attrs)) return whole;
+        const nextAttrs = attrs.replace(/(\bid\s*=\s*)(?:"([^"]+)"|'([^']+)')/i, (attrWhole, prefix, dq, sq) => {
+          const orig = String(dq !== undefined ? dq : sq).trim();
+          const quote = dq !== undefined ? '"' : "'";
+          if (!orig) return attrWhole;
+          if (!seenIds.has(orig)) {
+            seenIds.add(orig);
+            return attrWhole;
+          }
+          let n = 2;
+          let candidate = `${orig}-${n}`;
+          while (allIds.has(candidate) || seenIds.has(candidate)) {
+            n += 1;
+            candidate = `${orig}-${n}`;
+          }
+          allIds.add(candidate);
+          seenIds.add(candidate);
+          fixes.duplicateIdsFixed += 1;
+          if (fixes.duplicateIdRenames.length < 30) {
+            fixes.duplicateIdRenames.push({ original: orig, renamed: candidate });
+          }
+          return `${prefix}${quote}${candidate}${quote}`;
+        });
+        return `<${tag}${nextAttrs}${selfClose}>`;
+      });
+    }
+    html = segs.map((s) => s.text).join('');
+  } else {
+    for (const seg of splitProtected(html)) {
+      if (seg.raw) continue;
+      for (const m of seg.text.matchAll(/<[a-z][a-z0-9-]*\b([^>]*)>/gi)) {
+        const idM = /\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(m[1] || '');
+        const idVal = idM ? String(idM[1] || idM[2] || '').trim() : '';
+        if (idVal) allIds.add(idVal);
+      }
+    }
+  }
+
+  // 3. Heal broken skip-link #anchor targets when <main> is present (only in unprotected markup)
+  if (o.fixBrokenSkipLinks !== false) {
+    const segs = splitProtected(html);
+    let mainSegIdx = -1;
+    let mainId = '';
+    for (let i = 0; i < segs.length; i += 1) {
+      if (segs[i].raw) continue;
+      const mainM = /<main\b([^>]*)>/i.exec(segs[i].text);
+      if (mainM) {
+        mainSegIdx = i;
+        const mainIdM = /\bid\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(mainM[1] || '');
+        mainId = mainIdM ? String(mainIdM[1] || mainIdM[2] || '').trim() : '';
+        break;
+      }
+    }
+    if (mainSegIdx !== -1) {
+      let assignedMainId = null;
+      for (const seg of segs) {
+        if (seg.raw) continue;
+        seg.text = seg.text.replace(
+          /<a\b([^>]*\bclass\s*=\s*(?:"[^"]*\b(?:skip-link|skip-nav)\b[^"]*"|'[^']*\b(?:skip-link|skip-nav)\b[^']*')[^>]*)>/gi,
+          (whole, attrs) => {
+            const hrefM = /(\bhref\s*=\s*)(?:"#([^"]+)"|'#([^']+)')/i.exec(attrs);
+            if (!hrefM) return whole;
+            const target = String(hrefM[2] !== undefined ? hrefM[2] : hrefM[3]).trim();
+            if (!target || allIds.has(target)) return whole;
+            if (mainId) {
+              fixes.brokenSkipLinkFixed = true;
+              const nextAttrs = attrs.replace(/(\bhref\s*=\s*)(?:"#[^"]+"|'#[^']+')/i, (_m, prefix) => `${prefix}"#${mainId}"`);
+              return `<a${nextAttrs}>`;
+            }
+            const safeId = target.replace(/[^A-Za-z0-9_:-]/g, '') || 'main-content';
+            assignedMainId = safeId;
+            mainId = safeId;
+            allIds.add(safeId);
+            fixes.brokenSkipLinkFixed = true;
+            if (safeId !== target) {
+              const nextAttrs = attrs.replace(/(\bhref\s*=\s*)(?:"#[^"]+"|'#[^']+')/i, (_m, prefix) => `${prefix}"#${safeId}"`);
+              return `<a${nextAttrs}>`;
+            }
+            return whole;
+          },
+        );
+      }
+      if (assignedMainId) {
+        segs[mainSegIdx].text = segs[mainSegIdx].text.replace(
+          /<main\b([^>]*)>/i,
+          (_m, mainAttrs) => `<main${mainAttrs} id="${assignedMainId}">`,
+        );
+      }
+      html = segs.map((s) => s.text).join('');
+    }
+  }
+
+  // 4. Prune dangling aria-labelledby / aria-describedby IDREFs pointing to nonexistent IDs
+  if (o.fixDanglingAria !== false) {
+    const segs = splitProtected(html);
+    for (const seg of segs) {
+      if (seg.raw) continue;
+      seg.text = seg.text.replace(/<([a-z][a-z0-9-]*)(\b[^>]*?)(\/?)>/gi, (whole, tag, attrs, selfClose) => {
+        if (!/\baria-(?:labelledby|describedby)\s*=/i.test(attrs)) return whole;
+        const nextAttrs = attrs.replace(/\s+\b(aria-(?:labelledby|describedby))\s*=\s*(?:"([^"]*)"|'([^']*)')/gi, (attrWhole, attrName, dq, sq) => {
+          const raw = String(dq !== undefined ? dq : sq).trim();
+          const quote = dq !== undefined ? '"' : "'";
+          if (!raw) return attrWhole;
+          const tokens = raw.split(/\s+/).filter(Boolean);
+          const valid = tokens.filter((t) => allIds.has(t));
+          if (valid.length === tokens.length) return attrWhole;
+          fixes.danglingAriaCleaned += (tokens.length - valid.length);
+          if (!valid.length) return '';
+          return ` ${attrName}=${quote}${valid.join(' ')}${quote}`;
+        });
+        return `<${tag}${nextAttrs}${selfClose}>`;
+      });
+    }
+    html = segs.map((s) => s.text).join('');
+  }
+
+  // 5. Wrap unwrapped top-level <table> blocks in <div class="table-wrap"> for 320px Reflow
+  if (o.wrapTablesForReflow !== false && /<table\b/i.test(html)) {
+    const segs = splitProtected(html);
+    const hasTableWrapCss = /\.table-wrap\s*\{[^}]*overflow-x\s*:\s*(?:auto|scroll)/i.test(html);
+    for (const seg of segs) {
+      if (seg.raw || !/<table\b/i.test(seg.text)) continue;
+      const text = seg.text;
+      const tagRe = /<(\/?)(table|div)\b([^>]*)>/gi;
+      let out = '';
+      let pos = 0;
+      let tableDepth = 0;
+      let tableStart = -1;
+      const divStack = [];
+      let m;
+      while ((m = tagRe.exec(text)) !== null) {
+        const isClose = m[1] === '/';
+        const tag = m[2].toLowerCase();
+        const attrs = m[3] || '';
+        const selfClose = /\/\s*$/.test(attrs);
+        if (tag === 'div') {
+          if (!isClose && !selfClose) {
+            const isWrap = /\bclass\s*=\s*(?:"[^"]*\btable-wrap\b[^"]*"|'[^']*\btable-wrap\b[^']*')/i.test(attrs);
+            divStack.push(isWrap);
+          } else if (isClose && divStack.length) {
+            divStack.pop();
+          }
+          continue;
+        }
+        // tag === 'table'
+        if (!isClose && !selfClose) {
+          if (tableDepth === 0) {
+            const alreadyWrapped = divStack.length > 0 && divStack[divStack.length - 1] === true;
+            tableStart = alreadyWrapped ? -1 : m.index;
+          }
+          tableDepth += 1;
+        } else if (isClose && tableDepth > 0) {
+          tableDepth -= 1;
+          if (tableDepth === 0 && tableStart !== -1) {
+            const tableEnd = tagRe.lastIndex;
+            out += text.slice(pos, tableStart) + '<div class="table-wrap">' + text.slice(tableStart, tableEnd) + '</div>';
+            pos = tableEnd;
+            tableStart = -1;
+            fixes.tablesWrappedForReflow += 1;
+          }
+        }
+      }
+      if (pos > 0) {
+        seg.text = out + text.slice(pos);
+      }
+    }
+    html = segs.map((s) => s.text).join('');
+    if (fixes.tablesWrappedForReflow > 0 && !hasTableWrapCss) {
+      const cssTag = '<style data-allo-reflow-tables="1">.table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}</style>';
+      const headSegs = splitProtected(html);
+      let injected = false;
+      for (const seg of headSegs) {
+        if (!seg.raw && /<\/head>/i.test(seg.text)) {
+          seg.text = seg.text.replace(/<\/head>/i, () => `${cssTag}\n</head>`);
+          injected = true;
+          break;
+        }
+      }
+      html = injected ? headSegs.map((s) => s.text).join('') : `${cssTag}\n${html}`;
+    }
+  }
+
+  return {
+    html,
+    changed: html !== src,
+    fixes,
+  };
+}
+
 module.exports = {
   SELFTEST_MARKER,
   SELFTEST_BODY_LINE,
@@ -440,4 +702,5 @@ module.exports = {
   runExtractSourceVisualTheme,
   runApplySourceTheme,
   runStitchHtmlSections,
+  repairAccessibleHtmlStructure,
 };

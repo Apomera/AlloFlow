@@ -2,7 +2,7 @@
 body { margin:0; padding:0 18px 3rem; background:#eff6fa; color:#20314c; font:1.04rem/1.55 system-ui,sans-serif }
 nav,main { max-width:48rem; margin:auto }
 nav { display:flex; flex-wrap:wrap; gap:14px; align-items:center; padding:16px 0 }
-nav a:first-child { font-size:1.35rem; font-weight:850; text-decoration:none; margin-right:auto }
+nav a:first-child { font-size:1.35rem; font-weight:850; text-decoration:none; margin-inline-end:auto }
 a { color:#3730a3; font-weight:650; text-underline-offset:3px }
 button { font:inherit; font-weight:700; background:#3730a3; color:white; padding:10px 16px; border:0; border-radius:24px; cursor:pointer }
 :focus-visible { outline:3px solid #0369a1; outline-offset:4px }
@@ -17,7 +17,7 @@ h1 { font-size:clamp(1.9rem,5vw,2.65rem); line-height:1.1; letter-spacing:-.035e
 p { margin:0 }
 section { margin:24px 0 }
 h2 { font-size:1.23em; margin:0 0 4px; color:#312e81; line-height:1.25 }
-.example { padding:18px; background:#edfcf9; border-left:5px solid #0f766e; border-radius:0 14px 14px 0 }
+.example { padding:18px; background:#edfcf9; border-inline-start:5px solid #0f766e; border-start-end-radius:14px; border-end-end-radius:14px }
 .example h2 { color:#115e59 }
 label { display:flex; align-items:flex-start; gap:12px; padding:10px 0; cursor:pointer }
 label + label { border-top:1px solid #dbe4ed }
@@ -81,7 +81,7 @@ body.briefing-deck { background:#111b39; page:briefing }
 .part > h2 { font-size:1.5em; letter-spacing:-.02em; margin-bottom:8px }
 .part h3 { font-size:1.08em; margin:20px 0 4px; color:#312e81; line-height:1.25; scroll-margin-top:12px }
 .part p + p { margin-top:10px }
-.points { margin:8px 0 0; padding-left:1.3em }
+.points { margin:8px 0 0; padding-inline-start:1.3em }
 .points li { margin:5px 0 }
 .jump { margin-top:14px; font-size:.95em }
 .jump a { display:inline-block; margin:4px 0 4px 10px }
@@ -89,4 +89,16 @@ body.briefing-deck { background:#111b39; page:briefing }
 .kit { list-style:none; margin:10px 0 0; padding:0; display:grid; gap:10px }
 .kit li { padding:12px 14px; background:white; border:1px solid #99d8cf; border-radius:12px }
 .kit a { display:block; font-size:1.05em; font-weight:750 }
-@media print { .jump { display:none } .part { border-top:1px solid #94a3b8; margin-top:14pt; padding-top:8pt } }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important }
+}
+@media (forced-colors: active) {
+    main, header, .example, #teacher-note, .kit li { background:Canvas !important; color:CanvasText !important; border:1px solid CanvasText !important; box-shadow:none !important }
+    button { background:ButtonFace !important; color:ButtonText !important; border:1px solid ButtonText !important }
+    :focus-visible, main:focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important }
+}
+@media print {
+    .jump, .no-print, button { display:none !important }
+    .part { border-top:1px solid #94a3b8; margin-top:14pt; padding-top:8pt }
+    .kit li { background:white; border:1px solid #94a3b8; break-inside:avoid }
+}

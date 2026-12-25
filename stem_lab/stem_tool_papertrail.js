@@ -2386,7 +2386,683 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
     }
   };
 
+  // ── Pure Form Readiness, Privacy-Timing Risk & 30% Rent Affordability Engine ──
+  function _ptClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1;
+    if (!isFinite(raw) || raw <= 0) raw = 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function _ptIsReducedMotion(propRM) {
+    if (propRM) return true;
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _ptStemPalette(isDark, isContrast) {
+    var themeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+    var p = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    if (isContrast) {
+      return {
+        panel: (p && p.panel) || '#000000',
+        canvas: (p && p.canvas) || '#000000',
+        ink: (p && p.ink) || '#ffffff',
+        muted: (p && p.muted) || '#fde047',
+        border: (p && p.border) || '#ffff00',
+        buttonBg: (p && p.buttonBg) || '#000000',
+        buttonText: (p && p.buttonText) || '#ffff00',
+        activeBg: '#ffff00',
+        activeText: '#000000',
+        safeCol: '#00ff66',
+        warnCol: '#ffff00',
+        riskCol: '#ff6680',
+        taxCol: '#00ffff',
+        track: '#333333'
+      };
+    }
+    if (isDark) {
+      return {
+        panel: (p && p.panel) || '#111827',
+        canvas: (p && p.canvas) || '#020617',
+        ink: (p && p.ink) || '#f8fafc',
+        muted: (p && p.muted) || '#cbd5e1',
+        border: (p && p.border) || '#334155',
+        buttonBg: (p && p.buttonBg) || '#1e293b',
+        buttonText: (p && p.buttonText) || '#f8fafc',
+        activeBg: '#d97706',
+        activeText: '#ffffff',
+        safeCol: '#34d399',
+        warnCol: '#fbbf24',
+        riskCol: '#fb7185',
+        taxCol: '#38bdf8',
+        track: '#1e293b'
+      };
+    }
+    return {
+      panel: (p && p.panel) || '#ffffff',
+      canvas: (p && p.canvas) || '#fdfbf6',
+      ink: (p && p.ink) || '#0f172a',
+      muted: (p && p.muted) || '#475569',
+      border: (p && p.border) || '#cbd5e1',
+      buttonBg: (p && p.buttonBg) || '#f8f5ee',
+      buttonText: (p && p.buttonText) || '#0f172a',
+      activeBg: '#b45309',
+      activeText: '#ffffff',
+      safeCol: '#047857',
+      warnCol: '#b45309',
+      riskCol: '#be123c',
+      taxCol: '#0369a1',
+      track: '#e2e8f0'
+    };
+  }
+
+  var PAPERTRAIL_STAGE_PRESETS = [
+    { id: 'pre-offer', label: 'Pre-Offer Application', formType: 'jobapp', sensitiveFieldStage: 'pre-offer' },
+    { id: 'conditional-offer', label: 'Conditional Offer', formType: 'jobapp', sensitiveFieldStage: 'conditional-offer' },
+    { id: 'post-hire-onboarding', label: 'Post-Hire W-4 / Payroll', formType: 'w4', sensitiveFieldStage: 'post-hire-onboarding' },
+    { id: 'verified-lease', label: 'Verified Lease Screening', formType: 'lease', sensitiveFieldStage: 'verified-lease' }
+  ];
+
+  function analyzeFormDocumentReadiness(input) {
+    var opts = (input && typeof input === 'object') ? input : {};
+    var validForms = ['jobapp', 'w4', 'lease', 'medical', 'permit', 'iep'];
+    var rawForm = String(opts.formType || 'jobapp').toLowerCase().trim();
+    var formType = validForms.indexOf(rawForm) !== -1 ? rawForm : 'jobapp';
+
+    var rawTotal = Number(opts.totalFields);
+    var totalFields = isFinite(rawTotal) ? Math.max(1, Math.min(100, Math.round(rawTotal))) : 10;
+    var rawDone = Number(opts.fieldsCompleted);
+    var fieldsCompleted = isFinite(rawDone) ? Math.max(0, Math.min(totalFields, Math.round(rawDone))) : Math.min(totalFields, 7);
+
+    var rawStage = String(opts.sensitiveFieldStage || 'pre-offer').toLowerCase().trim();
+    var stage = 'pre-offer';
+    if (rawStage === 'pre-offer' || rawStage === 'pre_offer' || rawStage === 'application' || rawStage === 'interview' || rawStage === 'unverified-link') {
+      stage = 'pre-offer';
+    } else if (rawStage === 'conditional-offer' || rawStage === 'conditional_offer' || rawStage === 'offer') {
+      stage = 'conditional-offer';
+    } else if (rawStage === 'post-hire-onboarding' || rawStage === 'post_hire_onboarding' || rawStage === 'post-offer' || rawStage === 'post_hire' || rawStage === 'hired' || rawStage === 'onboarding') {
+      stage = 'post-hire-onboarding';
+    } else if (rawStage === 'verified-lease' || rawStage === 'verified_lease') {
+      stage = 'verified-lease';
+    } else if (rawStage === 'none') {
+      stage = 'none';
+    }
+
+    var rawHourly = Number(opts.grossHourly);
+    var grossHourly = isFinite(rawHourly) ? Math.max(0, Math.min(500, rawHourly)) : 18.5;
+    var rawHours = Number(opts.hoursPerWeek);
+    var hoursPerWeek = isFinite(rawHours) ? Math.max(0, Math.min(80, rawHours)) : 35;
+    var rawRent = Number(opts.monthlyRent);
+    var monthlyRent = isFinite(rawRent) ? Math.max(0, Math.min(20000, rawRent)) : 950;
+
+    // 1. Completion readiness & blank-line risk
+    var remainingFields = totalFields - fieldsCompleted;
+    var completionRatio = fieldsCompleted / totalFields;
+    var completionPct = Math.round(completionRatio * 1000) / 10;
+    var blankSignatureRisk = remainingFields > 0;
+
+    // 2. Pre-offer SSN / bank-info privacy risk detector
+    var preOfferRedFlag = stage === 'pre-offer';
+    var privacyLevel = 'none';
+    var privacyScore = 0;
+    var ssnSafeToShare = false;
+    var bankInfoSafeToShare = false;
+    var privacyAction = 'No sensitive SSN or bank fields requested at this stage.';
+    if (stage === 'pre-offer') {
+      privacyLevel = 'high';
+      privacyScore = 92;
+      ssnSafeToShare = false;
+      bankInfoSafeToShare = false;
+      privacyAction = 'Pre-offer privacy red flag: defer SSN and bank routing numbers ("available upon offer") until after a verified offer.';
+    } else if (stage === 'conditional-offer') {
+      privacyLevel = 'moderate';
+      privacyScore = 48;
+      ssnSafeToShare = false;
+      bankInfoSafeToShare = false;
+      privacyAction = 'Verify written offer details and confirm official HR channel before sharing tax or banking details.';
+    } else if (stage === 'post-hire-onboarding') {
+      privacyLevel = 'low';
+      privacyScore = 15;
+      ssnSafeToShare = true;
+      bankInfoSafeToShare = true;
+      privacyAction = 'Expected stage for official W-4 / I-9 / direct-deposit onboarding; confirm verified HR portal and keep copies.';
+    } else if (stage === 'verified-lease') {
+      privacyLevel = formType === 'lease' ? 'low' : 'moderate';
+      privacyScore = formType === 'lease' ? 22 : 55;
+      ssnSafeToShare = formType === 'lease';
+      bankInfoSafeToShare = false;
+      privacyAction = formType === 'lease'
+        ? 'Confirm verified landlord / screening agency and written lease terms; avoid sharing blank bank login credentials.'
+        : 'Confirm why screening details are requested for this document type before sharing.';
+    }
+
+    // 3. Illustrative gross & estimated-net paycheck breakdown (reuses progressive federal + FICA engine)
+    var weeklyGross = grossHourly * hoursPerWeek;
+    var annualGross = weeklyGross * 52;
+    var monthlyGross = annualGross / 12;
+    var biweeklyGross = annualGross / 26;
+    var paycheck = computePaycheckBreakdown(annualGross, 26);
+    var monthlyFederalTax = paycheck.federalTax / 12;
+    var monthlyFicaTax = paycheck.ficaTax / 12;
+    var monthlyEstNet = paycheck.annualNet / 12;
+    var biweeklyEstNet = paycheck.perPaycheckNet;
+
+    // 4. 30% rent-to-gross-income affordability ratio (HUD standard: >30% cost-burdened, >50% severely cost-burdened)
+    var rentToGrossRatio = monthlyGross > 0 ? (monthlyRent / monthlyGross) : (monthlyRent > 0 ? Infinity : 0);
+    var rentToGrossPct = isFinite(rentToGrossRatio) ? (Math.round(rentToGrossRatio * 1000) / 10) : 100;
+    var rentToNetRatio = monthlyEstNet > 0 ? (monthlyRent / monthlyEstNet) : (monthlyRent > 0 ? Infinity : 0);
+    var rentToNetPct = isFinite(rentToNetRatio) ? (Math.round(rentToNetRatio * 1000) / 10) : 100;
+    var maxRecommendedRent30Pct = monthlyGross * 0.30;
+    var exceeds30PctRule = rentToGrossRatio > 0.30 + 1e-9;
+    var severelyCostBurdened = rentToGrossRatio > 0.50 + 1e-9;
+    var affordabilityBand = severelyCostBurdened
+      ? 'severely-cost-burdened'
+      : (exceeds30PctRule ? 'cost-burdened' : 'affordable');
+    var monthlyAfterRentNet = monthlyEstNet - monthlyRent;
+
+    return {
+      educationalIllustrativeOnly: true,
+      formType: formType,
+      readiness: {
+        fieldsCompleted: fieldsCompleted,
+        totalFields: totalFields,
+        remainingFields: remainingFields,
+        completionRatio: Number(completionRatio.toFixed(4)),
+        completionPct: completionPct,
+        blankSignatureRisk: blankSignatureRisk
+      },
+      privacyRisk: {
+        stage: stage,
+        level: privacyLevel,
+        riskScore: privacyScore,
+        preOfferRedFlag: preOfferRedFlag,
+        ssnSafeToShare: ssnSafeToShare,
+        bankInfoSafeToShare: bankInfoSafeToShare,
+        action: privacyAction
+      },
+      paycheck: {
+        illustrative: true,
+        grossHourly: round2(grossHourly),
+        hoursPerWeek: round2(hoursPerWeek),
+        weeklyGross: round2(weeklyGross),
+        biweeklyGross: round2(biweeklyGross),
+        monthlyGross: round2(monthlyGross),
+        annualGross: round2(annualGross),
+        monthlyFederalTax: round2(monthlyFederalTax),
+        monthlyFicaTax: round2(monthlyFicaTax),
+        monthlyEstNet: round2(monthlyEstNet),
+        biweeklyEstNet: round2(biweeklyEstNet),
+        annualEstNet: round2(paycheck.annualNet),
+        effectiveFederalRatePct: paycheck.effectiveFederalRatePct,
+        marginalRatePct: paycheck.marginalRatePct
+      },
+      affordability: {
+        monthlyRent: round2(monthlyRent),
+        rentToGrossRatio: isFinite(rentToGrossRatio) ? Number(rentToGrossRatio.toFixed(4)) : Infinity,
+        rentToGrossPct: rentToGrossPct,
+        rentToNetPct: rentToNetPct,
+        maxRecommendedRent30Pct: round2(maxRecommendedRent30Pct),
+        exceeds30PctRule: exceeds30PctRule,
+        severelyCostBurdened: severelyCostBurdened,
+        affordabilityBand: affordabilityBand,
+        monthlyAfterRentNet: round2(monthlyAfterRentNet)
+      }
+    };
+  }
+
+  function PaperTrailBudgetRiskCanvas(props) {
+    var React = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!React) return null;
+    var h = React.createElement;
+    var __alloT = function (k, fb) { var v; try { v = (props && typeof props.t === 'function') ? props.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+    var isContrast = !!(props && props.isContrast);
+    var isDark = !isContrast && !!(props && props.isDark);
+    var propRM = !!(props && props.reduceMotion);
+    var pal = _ptStemPalette(isDark, isContrast);
+
+    var stStage = React.useState('pre-offer'), stage = stStage[0], setStage = stStage[1];
+    var stForm = React.useState('jobapp'), formType = stForm[0], setFormType = stForm[1];
+    var stWage = React.useState(18.5), grossHourly = stWage[0], setGrossHourly = stWage[1];
+    var stHours = React.useState(35), hoursPerWeek = stHours[0], setHoursPerWeek = stHours[1];
+    var stRent = React.useState(950), monthlyRent = stRent[0], setMonthlyRent = stRent[1];
+    var stDone = React.useState(7), fieldsCompleted = stDone[0], setFieldsCompleted = stDone[1];
+    var stWidth = React.useState(560), boxW = stWidth[0], setBoxW = stWidth[1];
+    var stDesc = React.useState(''), gaDesc = stDesc[0], setGaDesc = stDesc[1];
+    var stStep = React.useState(0), stepIdx = stStep[0], setStepIdx = stStep[1];
+    var stPlay = React.useState(false), isSonifying = stPlay[0], setIsSonifying = stPlay[1];
+    var stSweep = React.useState(1), sweepT = stSweep[0], setSweepT = stSweep[1];
+    var stAnim = React.useState(false), animating = stAnim[0], setAnimating = stAnim[1];
+
+    var wrapRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+
+    var analysis = analyzeFormDocumentReadiness({
+      formType: formType,
+      fieldsCompleted: fieldsCompleted,
+      totalFields: 10,
+      sensitiveFieldStage: stage,
+      grossHourly: grossHourly,
+      hoursPerWeek: hoursPerWeek,
+      monthlyRent: monthlyRent
+    });
+
+    var gaSamples = [
+      { x: 0, y: analysis.paycheck.monthlyGross, label: 'Monthly Gross ($' + Math.round(analysis.paycheck.monthlyGross) + ')' },
+      { x: 1, y: analysis.paycheck.monthlyEstNet, label: 'Est. Monthly Net ($' + Math.round(analysis.paycheck.monthlyEstNet) + ')' },
+      { x: 2, y: analysis.affordability.monthlyRent, label: 'Monthly Rent ($' + Math.round(analysis.affordability.monthlyRent) + ', ' + analysis.affordability.rentToGrossPct + '% gross)' },
+      { x: 3, y: Math.max(0, analysis.affordability.monthlyAfterRentNet), label: 'After-Rent Net ($' + Math.round(analysis.affordability.monthlyAfterRentNet) + ')' },
+      { x: 4, y: analysis.privacyRisk.riskScore, label: 'Privacy Timing Risk (' + analysis.privacyRisk.level + ', ' + analysis.privacyRisk.riskScore + '/100)' }
+    ];
+
+    React.useEffect(function() {
+      var el = wrapRef.current;
+      if (!el) return undefined;
+      var measure = function() {
+        var w = el.clientWidth || 560;
+        setBoxW(Math.max(280, Math.min(840, Math.round(w))));
+      };
+      measure();
+      var ro = (typeof ResizeObserver === 'function')
+        ? new ResizeObserver(measure)
+        : ((typeof window !== 'undefined' && typeof window.ResizeObserver === 'function') ? new window.ResizeObserver(measure) : null);
+      if (ro) {
+        ro.observe(el);
+        return function() { ro.disconnect(); };
+      }
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', measure);
+        return function() { window.removeEventListener('resize', measure); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function() {
+      if (!animating) return undefined;
+      if (_ptIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+        setSweepT(1);
+        setAnimating(false);
+        return undefined;
+      }
+      var rafId = null;
+      var t0 = null;
+      var tick = function(now) {
+        if (_ptIsReducedMotion(propRM) || (typeof document !== 'undefined' && document.hidden)) {
+          setSweepT(1);
+          setAnimating(false);
+          return;
+        }
+        if (t0 === null) t0 = now;
+        var prog = Math.min(1, (now - t0) / 950);
+        setSweepT(prog);
+        if (prog < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        } else {
+          setAnimating(false);
+        }
+      };
+      if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setSweepT(1);
+        setAnimating(false);
+      }
+      return function() {
+        if (rafId != null && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+          window.cancelAnimationFrame(rafId);
+        }
+      };
+    }, [animating, propRM]);
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(280, boxW);
+      var cssH = 250;
+      var dpr = _ptClampedDpr();
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      canvas.setAttribute('data-papertrail-budget-dpr', String(dpr));
+      var ctx2 = canvas.getContext && canvas.getContext('2d');
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function' || typeof ctx2.stroke !== 'function' || typeof ctx2.arc !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx2.fillStyle = pal.canvas;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var pad = 18;
+      var barW = Math.max(160, cssW - pad * 2);
+      var gross = Math.max(1, analysis.paycheck.monthlyGross);
+      var taxTotal = analysis.paycheck.monthlyFederalTax + analysis.paycheck.monthlyFicaTax;
+      var rentVal = analysis.affordability.monthlyRent;
+      var afterRent = Math.max(0, analysis.affordability.monthlyAfterRentNet);
+      var tMix = Math.max(0.1, Math.min(1, sweepT));
+
+      // Top section: Monthly Gross Paycheck & 30% Rent Rule Bar
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11.5px system-ui, sans-serif';
+        ctx2.fillText(
+          'Illustrative Monthly Paycheck ($' + Math.round(gross) + ' gross) & Rent Ratio (' + analysis.affordability.rentToGrossPct + '%)',
+          pad,
+          22
+        );
+      }
+
+      var barY = 34;
+      var barH = 28;
+      ctx2.fillStyle = pal.track;
+      ctx2.fillRect(pad, barY, barW, barH);
+
+      var rentFrac = Math.min(1, rentVal / gross);
+      var taxFrac = Math.min(1 - rentFrac, taxTotal / gross);
+      var netLeftFrac = Math.max(0, Math.min(1 - rentFrac - taxFrac, afterRent / gross));
+
+      var rentPx = Math.round(barW * rentFrac * tMix);
+      var taxPx = Math.round(barW * taxFrac * tMix);
+      var netPx = Math.round(barW * netLeftFrac * tMix);
+
+      var rentCol = analysis.affordability.severelyCostBurdened
+        ? pal.riskCol
+        : (analysis.affordability.exceeds30PctRule ? pal.warnCol : pal.safeCol);
+      ctx2.fillStyle = rentCol;
+      ctx2.fillRect(pad, barY, rentPx, barH);
+      ctx2.fillStyle = pal.taxCol;
+      ctx2.fillRect(pad + rentPx, barY, taxPx, barH);
+      ctx2.fillStyle = pal.activeBg;
+      ctx2.fillRect(pad + rentPx + taxPx, barY, netPx, barH);
+
+      // 30% Rent Guideline & 50% Severe Burden Vertical Markers
+      var x30 = pad + Math.round(barW * 0.30);
+      var x50 = pad + Math.round(barW * 0.50);
+      if (typeof ctx2.save === 'function') ctx2.save();
+      if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([4, 3]);
+      ctx2.strokeStyle = pal.ink;
+      ctx2.lineWidth = 1.6;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(x30, barY - 4);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(x30, barY + barH + 10);
+      ctx2.stroke();
+      ctx2.strokeStyle = pal.riskCol;
+      ctx2.beginPath();
+      if (typeof ctx2.moveTo === 'function') ctx2.moveTo(x50, barY - 4);
+      if (typeof ctx2.lineTo === 'function') ctx2.lineTo(x50, barY + barH + 10);
+      ctx2.stroke();
+      if (typeof ctx2.restore === 'function') ctx2.restore();
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 10px system-ui, sans-serif';
+        ctx2.fillText('30% cap ($' + Math.round(analysis.affordability.maxRecommendedRent30Pct) + ')', Math.max(pad, x30 - 30), barY + barH + 22);
+        ctx2.fillStyle = pal.riskCol;
+        ctx2.fillText('50% severe', Math.min(cssW - 68, x50 - 16), barY + barH + 22);
+      }
+
+      // Bottom left: Privacy-Timing Risk Semicircular Gauge
+      var gaugeCx = Math.round(cssW * 0.28);
+      var gaugeCy = 186;
+      var gaugeR = 52;
+      ctx2.strokeStyle = pal.track;
+      ctx2.lineWidth = 12;
+      ctx2.beginPath();
+      ctx2.arc(gaugeCx, gaugeCy, gaugeR, Math.PI, Math.PI * 2);
+      ctx2.stroke();
+
+      var riskAngle = Math.PI + Math.PI * (analysis.privacyRisk.riskScore / 100) * tMix;
+      var riskGaugeCol = analysis.privacyRisk.preOfferRedFlag
+        ? pal.riskCol
+        : (analysis.privacyRisk.level === 'moderate' ? pal.warnCol : pal.safeCol);
+      ctx2.strokeStyle = riskGaugeCol;
+      ctx2.lineWidth = 12;
+      ctx2.beginPath();
+      ctx2.arc(gaugeCx, gaugeCy, gaugeR, Math.PI, riskAngle);
+      ctx2.stroke();
+
+      // Gauge needle dot
+      var nx = gaugeCx + Math.cos(riskAngle) * gaugeR;
+      var ny = gaugeCy + Math.sin(riskAngle) * gaugeR;
+      ctx2.fillStyle = pal.ink;
+      ctx2.beginPath();
+      ctx2.arc(nx, ny, 5, 0, Math.PI * 2);
+      if (typeof ctx2.fill === 'function') ctx2.fill();
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Privacy-Timing Risk', gaugeCx - 54, 122);
+        ctx2.fillStyle = riskGaugeCol;
+        ctx2.font = 'bold 13px system-ui, sans-serif';
+        ctx2.fillText(analysis.privacyRisk.level.toUpperCase() + ' (' + analysis.privacyRisk.riskScore + ')', gaugeCx - 38, gaugeCy - 8);
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText(
+          analysis.privacyRisk.preOfferRedFlag ? 'SSN / Bank: DO NOT SHARE YET' : (analysis.privacyRisk.ssnSafeToShare ? 'Verified stage for SSN' : 'Verify before sharing'),
+          Math.max(10, gaugeCx - 74),
+          gaugeCy + 20
+        );
+      }
+
+      // Bottom right: Form Completion Readiness Ring
+      var ringCx = Math.round(cssW * 0.74);
+      var ringCy = 172;
+      var ringR = 40;
+      ctx2.strokeStyle = pal.track;
+      ctx2.lineWidth = 10;
+      ctx2.beginPath();
+      ctx2.arc(ringCx, ringCy, ringR, 0, Math.PI * 2);
+      ctx2.stroke();
+
+      var compEnd = -Math.PI / 2 + Math.PI * 2 * analysis.readiness.completionRatio * tMix;
+      ctx2.strokeStyle = analysis.readiness.blankSignatureRisk ? pal.warnCol : pal.safeCol;
+      ctx2.lineWidth = 10;
+      ctx2.beginPath();
+      ctx2.arc(ringCx, ringCy, ringR, -Math.PI / 2, compEnd);
+      ctx2.stroke();
+
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.ink;
+        ctx2.font = 'bold 11px system-ui, sans-serif';
+        ctx2.fillText('Form Completion', ringCx - 46, 122);
+        ctx2.font = 'bold 14px system-ui, sans-serif';
+        ctx2.fillText(Math.round(analysis.readiness.completionPct) + '%', ringCx - 16, ringCy + 5);
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText(
+          analysis.readiness.blankSignatureRisk ? (analysis.readiness.remainingFields + ' blank line(s) \u2014 strike N/A') : 'No unresolved blanks',
+          Math.max(cssW * 0.5, ringCx - 66),
+          ringCy + 56
+        );
+      }
+
+      // Stepper selection marker
+      var activeMetric = stepIdx % gaSamples.length;
+      if (typeof ctx2.fillText === 'function') {
+        ctx2.fillStyle = pal.muted;
+        ctx2.font = '10px system-ui, sans-serif';
+        ctx2.fillText('Focus: ' + gaSamples[activeMetric].label + ' \u00B7 Fictional practice estimate only', pad, cssH - 8);
+      }
+    }, [boxW, stage, formType, grossHourly, hoursPerWeek, monthlyRent, fieldsCompleted, sweepT, stepIdx, isDark, isContrast]);
+
+    var getGA = function() {
+      return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    };
+
+    var handleDescribe = function() {
+      var ga = getGA();
+      var summary = 'PaperTrail readiness: ' + analysis.readiness.completionPct + '% complete (' + analysis.readiness.remainingFields + ' blanks). '
+        + 'Privacy timing (' + analysis.privacyRisk.stage + '): ' + analysis.privacyRisk.level + ' risk. '
+        + 'Illustrative monthly gross $' + Math.round(analysis.paycheck.monthlyGross)
+        + ' \u2192 est. net $' + Math.round(analysis.paycheck.monthlyEstNet)
+        + '; rent $' + Math.round(analysis.affordability.monthlyRent) + ' is ' + analysis.affordability.rentToGrossPct
+        + '% of gross (' + analysis.affordability.affordabilityBand + ').';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var dRes = ga.describeGraph(gaSamples, { name: 'Paycheck Affordability & Privacy Risk Meter', xLabel: 'Metric', yLabel: 'Value' });
+        if (dRes && dRes.text) summary = dRes.text + ' ' + summary;
+      }
+      setGaDesc(summary);
+      if (ga && typeof ga.announceNow === 'function') ga.announceNow(summary, props && props.announceToSR);
+      else if (props && typeof props.announceToSR === 'function') props.announceToSR(summary);
+    };
+
+    var handleSonify = function() {
+      var ga = getGA();
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setGaDesc('Audio sonification helper unavailable in this environment.');
+        return;
+      }
+      if (isSonifying && typeof ga.stop === 'function') {
+        ga.stop();
+        setIsSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(gaSamples, { name: 'Paycheck & privacy risk metrics' });
+      ga.playPlan(plan, { key: 'papertrail-budget-risk' });
+      setIsSonifying(true);
+    };
+
+    var handleStepKeyDown = function(e) {
+      var ga = getGA();
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, {
+          points: gaSamples,
+          index: stepIdx,
+          onMove: function(nextIdx) {
+            setStepIdx(nextIdx);
+            var item = gaSamples[nextIdx];
+            var msg = item ? item.label : ('Metric ' + (nextIdx + 1));
+            setGaDesc(msg);
+            if (typeof ga.announceNow === 'function') ga.announceNow(msg, props && props.announceToSR);
+          }
+        });
+      }
+    };
+
+    var btnStyle = function(active) {
+      return {
+        minHeight: 44,
+        padding: '8px 12px',
+        borderRadius: 10,
+        border: '1px solid ' + (active ? pal.activeBg : pal.border),
+        background: active ? pal.activeBg : pal.buttonBg,
+        color: active ? pal.activeText : pal.buttonText,
+        fontWeight: 700,
+        fontSize: 12,
+        cursor: 'pointer'
+      };
+    };
+
+    return h('section', {
+      'data-papertrail-budget-risk-lab': 'true',
+      'aria-labelledby': 'pt-budget-risk-heading',
+      className: 'allo-pt-surface',
+      style: {
+        background: pal.panel,
+        color: pal.ink,
+        border: '1px solid ' + pal.border,
+        borderRadius: 14,
+        padding: 14,
+        marginTop: 16
+      }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10 } },
+        h('div', { style: { minWidth: 0, flex: '1 1 220px' } },
+          h('h3', { id: 'pt-budget-risk-heading', style: { margin: 0, fontSize: 15, fontWeight: 900, color: pal.ink } },
+            'Paycheck, 30% Rent Affordability & Privacy-Timing Risk Meter'),
+          h('p', { id: 'pt-budget-risk-caption', style: { margin: '3px 0 0', fontSize: 12, color: pal.muted } },
+            'Est. $' + Math.round(analysis.paycheck.monthlyGross) + '/mo gross \u2192 $' + Math.round(analysis.paycheck.monthlyEstNet) + '/mo net \u00B7 Rent ' + analysis.affordability.rentToGrossPct + '% gross (' + analysis.affordability.affordabilityBand + ') \u00B7 Privacy risk: ' + analysis.privacyRisk.level)
+        ),
+        h('button', { type: 'button', 'data-pt-budget-animate': 'true', style: btnStyle(animating), onClick: function() { setSweepT(0); setAnimating(true); } }, 'Sweep Meters')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 12, border: '1px solid ' + pal.border, background: pal.canvas } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-label': __alloT('stem.papertrail.tax_svg_aria', 'Annual paycheck tax breakdown'),
+          'aria-labelledby': 'pt-budget-risk-heading',
+          'aria-describedby': 'pt-budget-risk-caption',
+          'data-papertrail-budget-risk-canvas': 'true',
+          style: { display: 'block', width: '100%', height: 250 }
+        })
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 } },
+        PAPERTRAIL_STAGE_PRESETS.map(function(pr) {
+          var active = stage === pr.sensitiveFieldStage;
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            'data-pt-stage': pr.sensitiveFieldStage,
+            'aria-pressed': active ? 'true' : 'false',
+            style: btnStyle(active),
+            onClick: function() { setStage(pr.sensitiveFieldStage); setFormType(pr.formType); }
+          }, pr.label);
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: 10, marginTop: 10 } },
+        h('div', null,
+          h('label', { htmlFor: 'pt-br-wage', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Hourly Wage: $' + grossHourly.toFixed(2) + '/hr'),
+          h('input', { id: 'pt-br-wage', type: 'range', min: 7.5, max: 50, step: 0.5, value: grossHourly, style: { width: '100%' }, onChange: function(e) { setGrossHourly(Number(e.target.value)); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'pt-br-hours', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Hours / Week: ' + hoursPerWeek + ' hr'),
+          h('input', { id: 'pt-br-hours', type: 'range', min: 10, max: 50, step: 1, value: hoursPerWeek, style: { width: '100%' }, onChange: function(e) { setHoursPerWeek(Number(e.target.value)); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'pt-br-rent', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Monthly Rent: $' + Math.round(monthlyRent)),
+          h('input', { id: 'pt-br-rent', type: 'range', min: 300, max: 3000, step: 50, value: monthlyRent, style: { width: '100%' }, onChange: function(e) { setMonthlyRent(Number(e.target.value)); } })
+        ),
+        h('div', null,
+          h('label', { htmlFor: 'pt-br-fields', style: { display: 'block', fontSize: 12, fontWeight: 700, color: pal.ink, marginBottom: 4 } },
+            'Fields Completed: ' + fieldsCompleted + '/10'),
+          h('input', { id: 'pt-br-fields', type: 'range', min: 0, max: 10, step: 1, value: fieldsCompleted, style: { width: '100%' }, onChange: function(e) { setFieldsCompleted(Number(e.target.value)); } })
+        )
+      ),
+      h('p', { style: { margin: '10px 0 0', fontSize: 12, color: analysis.privacyRisk.preOfferRedFlag ? pal.riskCol : pal.ink, fontWeight: 700 } },
+        analysis.privacyRisk.action),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 } },
+        h('button', { type: 'button', 'data-pt-ga-describe': 'true', style: btnStyle(false), onClick: handleDescribe }, 'Describe Budget & Risk'),
+        h('button', { type: 'button', 'data-pt-ga-sonify': 'true', 'aria-pressed': isSonifying ? 'true' : 'false', style: btnStyle(isSonifying), onClick: handleSonify }, isSonifying ? 'Stop Audio' : 'Sonify Breakdown'),
+        h('button', {
+          type: 'button',
+          'data-pt-ga-step': 'true',
+          style: btnStyle(false),
+          onKeyDown: handleStepKeyDown,
+          onClick: function() {
+            var next = (stepIdx + 1) % gaSamples.length;
+            setStepIdx(next);
+            setGaDesc(gaSamples[next].label);
+          }
+        }, 'Step Metrics (Arrows)')
+      ),
+      gaDesc ? h('p', { 'data-pt-ga-description': 'true', role: 'status', 'aria-live': 'polite', style: { margin: '8px 0 0', fontSize: 12, color: pal.ink } }, gaDesc) : null
+    );
+  }
+
+  var _PAPERTRAIL_PURE_EXPORT = Object.freeze({
+    analyzeFormDocumentReadiness: analyzeFormDocumentReadiness,
+    PaperTrailBudgetRiskCanvas: PaperTrailBudgetRiskCanvas,
+    STAGE_PRESETS: PAPERTRAIL_STAGE_PRESETS
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloPaperTrailPure = _PAPERTRAIL_PURE_EXPORT;
+  }
+
   window.StemLab.registerTool('paperTrail', {
+    themeMode: 'native',
     icon: '\uD83D\uDDC4\uFE0F',
     label: 'PaperTrail: Official Documents',
     desc: 'Practice reading and completing the documents adult life runs on — job applications, W-4s, leases, medical intake, permits, and your own IEP meeting invitation. Every field is decoded in plain language, the boxes that can cost you are flagged, and all practice uses a fictional identity because you should never type real personal information into a practice tool.',
@@ -3490,7 +4166,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('paperTrail')))
               h('div', { style: { fontSize: 12, lineHeight: 1.45, color: pal.muted, marginBottom: 8 } }, __alloT('stem.paperTrail.work_sub', 'What replaces your school plan after graduation, how to ask for what you need, and whether to disclose at all.')),
               h('div', { style: { fontSize: 11, fontWeight: 800, color: pal.accent } }, workDoneCount + '/' + WORK_SCENARIOS.length + ' ' + __alloT('stem.paperTrail.cases_considered', 'cases considered'))
             )
-          )
+          ),
+          h(PaperTrailBudgetRiskCanvas, {
+            React: React,
+            t: ctx.t,
+            isDark: isDark,
+            isContrast: isContrast,
+            reduceMotion: reduceMotion,
+            announceToSR: announceToSR
+          })
           )
         );
       }

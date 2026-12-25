@@ -1488,7 +1488,7 @@ const ConceptQuestTeacherControls = React.memo(function ConceptQuestTeacherContr
     onClick: () => useSharedItem(index),
     className: "min-h-11 shrink-0 rounded-lg bg-indigo-700 px-3 font-bold text-white"
   }, tr('use', 'Use')))) : /*#__PURE__*/React.createElement("li", null, tr('no_items', 'No items yet.')))))), endConfirm && /*#__PURE__*/React.createElement("div", {
-    className: "fixed inset-0 z-[10000] grid place-items-center bg-black/60 p-4"
+    className: "no-print print:hidden fixed inset-0 z-[10000] grid place-items-center bg-black/60 p-4"
   }, /*#__PURE__*/React.createElement("div", {
     ref: endDialogRef,
     "data-concept-quest-teacher": "true",

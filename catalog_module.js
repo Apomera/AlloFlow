@@ -43,11 +43,36 @@ function _alloE2T(key, fallback, params) {
   if (typeof document !== 'undefined' && document.head && typeof document.createElement === 'function' && typeof document.getElementById === 'function' && !document.getElementById('allo-catalog-a11y-css')) {
     var catA11yStyle = document.createElement('style');
     catA11yStyle.id = 'allo-catalog-a11y-css';
+    var CAT = '[data-allo-catalog]';
+    var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+    var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]'];
+    var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]'];
+    var on = function (ps, suf) { return ps.map(function (p) { return p + ' ' + CAT + suf; }).join(', '); };
     catA11yStyle.textContent = [
-      '[data-allo-catalog] button, [data-allo-catalog] a, [data-allo-catalog] input, [data-allo-catalog] select, [data-allo-catalog] textarea, [data-allo-catalog] summary, [data-allo-catalog] [role="tab"], [data-allo-catalog] [role="button"] { touch-action: manipulation; }',
-      '[data-allo-catalog] button:focus-visible, [data-allo-catalog] a:focus-visible, [data-allo-catalog] input:focus-visible, [data-allo-catalog] select:focus-visible, [data-allo-catalog] textarea:focus-visible, [data-allo-catalog] summary:focus-visible, [data-allo-catalog] [tabindex]:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
-      '@media (forced-colors: active) { [data-allo-catalog] button:focus-visible, [data-allo-catalog] a:focus-visible, [data-allo-catalog] input:focus-visible, [data-allo-catalog] select:focus-visible, [data-allo-catalog] textarea:focus-visible, [data-allo-catalog] summary:focus-visible, [data-allo-catalog] [tabindex]:focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px !important; } }',
-      '@media (prefers-reduced-motion: reduce) { [data-allo-catalog], [data-allo-catalog] *, [data-allo-catalog] *::before, [data-allo-catalog] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }'
+      CAT + ' :where(button, a, input, select, textarea, summary, [role="tab"], [role="button"]) { touch-action: manipulation; }',
+      CAT + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }',
+      '@media (forced-colors: active) { ' + CAT + ' { background: Canvas !important; color: CanvasText !important; border: 2px solid CanvasText !important; } ' + CAT + ' :where(button, input, select, textarea) { background: ButtonFace !important; color: ButtonText !important; border: 2px solid ButtonText !important; } ' + CAT + ' :is([role="tab"][aria-selected="true"], button[aria-pressed="true"]) { forced-color-adjust: none; background: Highlight !important; color: HighlightText !important; border: 2px solid Highlight !important; } ' + CAT + ' :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px !important; } }',
+      '@media (prefers-reduced-motion: reduce) { ' + CAT + ', ' + CAT + ' *, ' + CAT + ' *::before, ' + CAT + ' *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }',
+      '@media print { [data-allo-catalog-backdrop="true"], ' + CAT + ' { display: none !important; } }',
+      '@media screen {',
+      RT + ' ' + CAT + ' { background-color: var(--allo-rt-surface, #faf5eb) !important; color: var(--allo-rt-fg, #1f2937) !important; border: 1px solid var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' ' + CAT + ' :where(div, section, article, aside, header, footer, li, details):is(.bg-white, .bg-slate-50, .bg-slate-100, .bg-indigo-50, .bg-amber-50, .bg-emerald-50, .bg-rose-50):not([role="dialog"]) { background-color: var(--allo-rt-surface-raised, #fffdf8) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #cbd5e1) !important; }',
+      RT + ' ' + CAT + ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white):not(.bg-indigo-600 *):not(.bg-indigo-700 *):not(.bg-emerald-700 *) { color: var(--allo-rt-fg, #1f2937) !important; }',
+      RT + ' ' + CAT + ' :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: var(--allo-rt-control, var(--allo-rt-surface-raised, #fffdf8)) !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #94a3b8) !important; }',
+      on(DARK, '') + ' { background-color: #0f172a !important; color: #f1f5f9 !important; border: 1px solid #334155 !important; color-scheme: dark; }',
+      on(DARK, ' :where(div, section, article, aside, header, footer, li, details):is(.bg-white, .bg-slate-50, .bg-slate-100, .bg-indigo-50, .bg-amber-50, .bg-emerald-50, .bg-rose-50):not([role="dialog"])') + ' { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: #475569 !important; }',
+      on(DARK, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div):not(.text-white)') + ' { color: #f1f5f9 !important; }',
+      on(DARK, ' :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea)') + ' { background-color: #020617 !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(DARK, ' button:not(.bg-indigo-600):not(.bg-indigo-700):not(.bg-emerald-600):not(.bg-emerald-700):not(.bg-rose-600):not(.bg-amber-700)') + ' { background-color: #1e293b !important; color: #f8fafc !important; border-color: #64748b !important; }',
+      on(HC, '') + ', ' + on(HC, ' :where(div, section, article, aside, header, footer, li, details):is(.bg-white, .bg-slate-50, .bg-slate-100, .bg-indigo-50, .bg-amber-50, .bg-emerald-50, .bg-rose-50)') + ' { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; color-scheme: dark; }',
+      on(HC, ' :where(h1, h2, h3, h4, p, span, label, li, strong, small, div)') + ' { color: #ffffff !important; }',
+      on(HC, ' :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea)') + ' { background-color: #000000 !important; color: #ffffff !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' button') + ' { background-color: #000000 !important; color: #ffff00 !important; border: 2px solid #ffff00 !important; }',
+      on(HC, ' button *') + ' { color: #ffff00 !important; }',
+      on(HC, ' :is([role="tab"][aria-selected="true"], button[aria-pressed="true"], button.bg-indigo-600, button.bg-indigo-700)') + ' { background-color: #ffff00 !important; color: #000000 !important; }',
+      on(HC, ' :is([role="tab"][aria-selected="true"], button[aria-pressed="true"], button.bg-indigo-600, button.bg-indigo-700) *') + ' { color: #000000 !important; }',
+      on(HC, ' :focus-visible') + ' { outline: 3px solid #ffff00 !important; outline-offset: 2px !important; }',
+      '}'
     ].join('\n');
     document.head.appendChild(catA11yStyle);
   }
@@ -4845,7 +4870,7 @@ function _alloE2T(key, fallback, params) {
                       prefill && prefill.lesson_payload ? JSON.stringify(prefill.lesson_payload, null, 2) : '';
     var initialTitle = (prefill && prefill.title) || '';
 
-    var modalClass = 'fixed inset-0 z-[260] bg-black/40 flex items-center justify-center p-2 sm:p-4';
+    var modalClass = 'fixed inset-0 z-[260] bg-black/40 flex items-center justify-center p-2 sm:p-4 no-print print:hidden';
     var contentClass = 'allo-docsuite bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden';
     var headerClass = 'flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-200';
     var bodyClass = 'flex-1 overflow-y-auto px-4 sm:px-5 py-4';
@@ -4855,6 +4880,7 @@ function _alloE2T(key, fallback, params) {
     };
 
     return e('div', {
+      'data-allo-catalog-backdrop': 'true',
       className: modalClass,
       onClick: function (ev) { if (ev.target === ev.currentTarget) props.onClose(); },
     },

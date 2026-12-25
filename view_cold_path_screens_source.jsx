@@ -35,6 +35,7 @@ function _ensureColdPathScreensA11yCss() {
     `[data-cold-step-badge]{inset-inline-start:-0.75rem}`,
     `@media (forced-colors: active){${root} :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}[data-session-start-dialog="true"],${root}[role="dialog"]{border:2px solid CanvasText !important}}`,
     `@media (prefers-reduced-motion: reduce){${root},${root} *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}`,
+    `@media print{${root}[role="dialog"],[data-session-start-dialog="true"],:has(> ${root}[role="dialog"]),:has(> [data-session-start-dialog="true"]){display:none !important}}`,
     /* Warm / Sepia / Dim reading-theme parity across all 6 cold-path screens */
     `html${warmSel} ${root}[role="dialog"],html${warmSel} ${root}.bg-white,html${warmSel} ${root}.allo-docsuite.bg-white,html${warmSel} [data-session-start-dialog="true"]{background-color:var(--allo-rt-bg,#fdf6ec) !important;color:var(--allo-rt-fg,#432714) !important;border:1px solid var(--allo-rt-border,#d4b895) !important}`,
     `html${warmSel} ${root} ${lightBg}{background-color:var(--allo-rt-surface,#fffaf5) !important;color:var(--allo-rt-fg,#432714) !important;border-color:var(--allo-rt-border,#d4b895) !important}`,
@@ -557,7 +558,7 @@ function StemArtworkHandoffView(props) { if (props && typeof props.t === 'functi
         return (
           <div
             role="presentation"
-            className="fixed inset-0 z-[9200] bg-black/70 flex items-center justify-center p-4"
+            className="no-print print:hidden fixed inset-0 z-[9200] bg-black/70 flex items-center justify-center p-4"
             onMouseDown={(event) => { backdropDownRef.current = event.target === event.currentTarget; }}
             onClick={(event) => {
               const allowClose = backdropDownRef.current !== false;
@@ -918,7 +919,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
         return (
         <div
             role="presentation"
-            className="fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-200"
+            className="no-print print:hidden fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-200"
             onMouseDown={(e) => { backdropDownRef.current = e.target === e.currentTarget; }}
             onClick={(e) => {
                 const allowClose = backdropDownRef.current !== false;

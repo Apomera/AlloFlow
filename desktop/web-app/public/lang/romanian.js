@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "Concentrează-te pe terminația -{rime} — cuvintele din familie împart același sunet final.",
     "take_home_player_word_families_di_sound_cue": "Ascultă sunetul final al fiecărui cuvânt înainte de a alege.",
     "take_home_player_word_scramble_slow": "Ascultă rar",
-    "take_home_player_word_scramble_di_retry": "Casetele verzi sunt la locul potrivit. Spune cuvântul rar pentru a așeza literele rămase."
+    "take_home_player_word_scramble_di_retry": "Casetele verzi sunt la locul potrivit. Spune cuvântul rar pentru a așeza literele rămase.",
+    "live_pace_region_aria": "Ritmul elementelor din sesiunea live",
+    "live_pace_on": "Ritm condus de profesor: PORNIT",
+    "live_pace_start": "Condu clasa împreună",
+    "live_pace_hint": "Păstrează fiecare elev conectat la același element din Sunetele cuvintelor.",
+    "live_pace_prev_aria": "Elementul anterior",
+    "live_pace_select_aria": "Sari cu clasa la elementul de cuvânt",
+    "live_pace_next_aria": "Elementul următor",
+    "live_pace_answered": "răspuns",
+    "live_pace_synced": "Sincronizat cu clasa",
+    "live_pace_release": "Treci la ritm propriu",
+    "live_pace_released": "Clasa a fost trecută la practică în ritm propriu.",
+    "live_pace_announced": "Clasa a trecut la elementul {n} din {total}",
+    "live_pace_reveal": "Afișează împreună",
+    "live_pace_revealed": "Afișat clasei",
+    "live_pace_revealed_short": "Afișat",
+    "live_pace_revealed_announced": "Răspuns afișat clasei: {word}",
+    "live_pace_hidden_announced": "Răspuns ascuns pe ecranele elevilor.",
+    "present_pace_on": "Ritm pentru clasă: PORNIT",
+    "present_pace_start": "Condu clasa cu tabla",
+    "student_paced_waiting": "Bravo! Așteptăm ca profesorul să afișeze următorul element…",
+    "student_paced_following": "Îți urmezi profesorul · Elementul {n} din {total}",
+    "student_paced_following_short": "Îți urmezi profesorul",
+    "student_paced_moved": "Profesorul a trecut la elementul {n} din {total} în {activity}",
+    "student_paced_moved_short": "Profesorul a trecut la următorul element",
+    "student_paced_check_together": "Verifică împreună",
+    "student_paced_check_together_aria": "Verifică răspunsul împreună cu profesorul",
+    "student_paced_revealed_sr": "Profesorul a afișat răspunsul: {word}",
+    "student_paced_revealed_sr_short": "Profesorul a afișat răspunsul pentru a verifica împreună."
   },
   "common": {
     "audio_device_voice_no_file": "Vocea dispozitivului citește cu voce tare, dar nu poate fi salvată ca fișier. Pentru a descărca audio, alegeți o voce cloud sau o voce locală în setările naratorului.",
@@ -11264,7 +11292,9 @@
     "simplified_reader_load_failed": "Cititorul de texte adaptate pe niveluri nu a putut fi încărcat.",
     "video_transcript": "Transcriere video",
     "home": "Acasă",
-    "more": "Mai mult"
+    "more": "Mai mult",
+    "focus_mode": "Mod concentrare",
+    "focus": "Concentrare"
   },
   "meta": {
     "engagement_ideas": "Idei de implicare",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "Rezultatele recente au fost șterse. Cache-urile de audit, progresul pe loturi și pagini și fișierele exportate sunt separate.",
     "remediation_recent_clear_failed": "Unele rezultate recente nu au putut fi șterse. Verifică accesul la stocare și încearcă din nou.",
     "remediation_recent_deleted": "Acest rezultat a fost eliminat din Lucrări recente.",
-    "remediation_no_recovery_download": "Modul „Doar această filă” este activ. Nu s-a descărcat niciun fișier de recuperare. Păstrează fila deschisă pentru a încerca din nou."
+    "remediation_no_recovery_download": "Modul „Doar această filă” este activ. Nu s-a descărcat niciun fișier de recuperare. Păstrează fila deschisă pentru a încerca din nou.",
+    "pop_up_blocked_downloaded": "Fereastra pop-up a fost blocată — batch-remediation-dashboard.html a fost descărcat ca să îl poți deschide și tipări."
   },
   "large_file": {
     "modal_title": "Importă Large audio fișier",
@@ -12920,7 +12951,23 @@
     "voice_diagnostics_copy_failed": "Nu s-a putut copia diagnosticarea.",
     "voice_diagnostics_copy": "Copiază diagnosticarea",
     "personal_ai_available": "AI personal disponibil",
-    "ai_tools_off": "Instrumente AI dezactivate"
+    "ai_tools_off": "Instrumente AI dezactivate",
+    "quick_jump": "Salt rapid",
+    "audio_cache_cleared": "Memoria cache temporară audio a fost golită. Clipurile lecțiilor salvate și vocile descărcate au fost păstrate.",
+    "audio_cache_already_clear": "Nicio memorie cache temporară audio nu este activă acum.",
+    "audio_cache_ready": "Gata",
+    "audio_cache_saved": "Salvat pe dispozitiv",
+    "audio_cache_not_downloaded": "Nedescărcat",
+    "audio_cache_title": "Voci offline și audio salvat",
+    "audio_cache_lesson_clips": "Clipuri salvate din lecții",
+    "audio_cache_none": "Niciunul încă",
+    "audio_cache_fast_voice": "Voce rapidă",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Voci Piper",
+    "audio_cache_saved_short": "salvate",
+    "audio_cache_whisper": "Intrare Whisper",
+    "audio_cache_storage": "Stocare browser",
+    "audio_cache_clear_buffer": "Golește memoria cache temporară"
   },
   "translate": {
     "target_label": "Traduce în",
@@ -19065,7 +19112,12 @@
     "live_need_two_sections_four_cards": "Adaugă carduri în cel puțin două secțiuni, cu patru carduri de activitate în total, înainte de a începe activitatea elevului.",
     "live_open_and_save": "Deschide și salvează organizatorul vizual înainte de a începe activitatea sa pentru elevi.",
     "live_open_diagram_reflection": "Deschide o diagramă completă înainte de a începe reflecția acesteia.",
-    "live_unsupported": "Activitate de organizator vizual neacceptată."
+    "live_unsupported": "Activitate de organizator vizual neacceptată.",
+    "add_step": "Adaugă pas",
+    "flow_empty_hint": "Începe să construiești diagrama de flux adăugând primul pas.",
+    "remove_step": "Elimină pasul",
+    "remove_detail": "Elimină detaliul",
+    "add_detail": "Adaugă detaliu"
   },
   "visuals": {
     "title": "vizual suport",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "Elimină textul/etichetele din această imagine",
       "refine_placeholder": "e.g., make it cuter",
       "remove_image_aria": "Elimină imaginea pentru",
-      "upload_image_title": "Încarcă imagine de pe dispozitiv"
+      "upload_image_title": "Încarcă imagine de pe dispozitiv",
+      "read_error": "Fișierul imagine nu a putut fi citit."
     },
     "progression_label_default": "Ordine secvențială",
     "order_by": "Ordonare:",
@@ -27781,7 +27834,8 @@
     "resource_default": "Resursă",
     "assign_student_group_aria": "Atribuie grup pentru",
     "student_offline": "Deconectat:",
-    "student_online": "Conectat:"
+    "student_online": "Conectat:",
+    "group_fallback": "Grup"
   },
   "roster": {
     "title": "clasă Roster Key",
@@ -31317,7 +31371,8 @@
     "offline_note_placeholder": "Scrie ideea ta principală și citează un detaliu din [¶1]...",
     "source_passage_aria": "Fragment sursă al lecției",
     "teachback_panel_aria": "Verificare a stăpânirii prin explicare",
-    "teachback_placeholder": "Cu propriile mele cuvinte, aceasta funcționează deoarece..."
+    "teachback_placeholder": "Cu propriile mele cuvinte, aceasta funcționează deoarece...",
+    "teachback_input_label": "Explică ideea principală cu propriile cuvinte"
   },
   "hints": {
     "title": "Ajutorful indiciu & Ideas",
@@ -32198,7 +32253,15 @@
       "mixed_recovery": "Refacere mixtă",
       "some_wins_some_gaps_real_watershed_wor": "Unele reușite, unele lipsuri. Munca reală de bazin este rareori uniformă; unele părți s-au îmbunătățit în timp ce altele au stagnat.",
       "slipping_watershed": "Bazin în declin",
-      "average_quality_is_low_and_few_compone": "Calitatea medie este scăzută și puține componente au atins pragurile de refacere. Așa se degradează bazinele în tăcere când gestionarea nu poate ține pasul cu presiunile."
+      "average_quality_is_low_and_few_compone": "Calitatea medie este scăzută și puține componente au atins pragurile de refacere. Așa se degradează bazinele în tăcere când gestionarea nu poate ține pasul cu presiunile.",
+      "steward_decision_begin_year": "Începe un an de campanie pentru a folosi această acțiune.",
+      "steward_decision_insufficient": "Nu mai sunt suficiente ore de administrare.",
+      "steward_decision_choose_component": "Alege o componentă eligibilă a bazinului hidrografic.",
+      "steward_decision_after_actions": "După acțiunile tale",
+      "steward_decision_routine": "Schimbare anuală de rutină",
+      "steward_decision_event": "Eveniment anual",
+      "steward_decision_difficulty": "Ajustare dificultate",
+      "steward_decision_connected": "Efecte conectate în bazin"
     },
     "optics": {
       "optics_lab": "Laborator de Optică"
@@ -32331,6 +32394,9 @@
       "finish": "Am înțeles!",
       "replay": "Sfaturi",
       "replay_aria": "Arată tutorialul"
+    },
+    "timeline": {
+      "blurb": "Lipește o lectură — o fișă de istorie, o biografie, povestea unei descoperiri științifice — iar IA găsește evenimentele cu dată și le așază într-o cronologie interactivă pe care o poți parcurge pas cu pas. Excelent pentru a transforma un text dens într-o succesiune clară."
     }
   },
   "glossary_health": {
@@ -47093,7 +47159,27 @@
     "clear_student_signal": "Șterge semnalul de la {name}",
     "session_count": "Elevi în sesiune: {count}",
     "synced_seconds": "Ultima sincronizare: acum {count} s",
-    "synced_minutes": "Ultima sincronizare: acum {count} min"
+    "synced_minutes": "Ultima sincronizare: acum {count} min",
+    "code_copied": "Codul sesiunii a fost copiat:",
+    "copy_code_aria": "Copiază codul sesiunii",
+    "copy_code_title": "Copiază codul sesiunii fără a închide Panoul Live",
+    "connection_qr": "Conexiune și QR",
+    "resume_screens_title": "Reia ecranele elevilor",
+    "eyes_up_title": "Pune ecranele elevilor în pauză cu mesajul Ochi sus",
+    "unlock_room_title": "Permite elevilor noi să se alăture",
+    "lock_room_title": "Blochează camera astfel încât elevii noi să nu se poată alătura",
+    "room_locked": "Blocată",
+    "lock_room": "Blochează camera",
+    "hand_chime_on_title": "Se redă un sunet discret când un elev ridică mâna",
+    "hand_chime_off_title": "Pornește un sunet discret când un elev ridică mâna",
+    "hand_chime": "Sunet mână",
+    "forget_student_title": "Elimină elevul deconectat din listă",
+    "remove_student_title": "Elimină elevul din această sesiune live",
+    "forget_student": "Elimină din listă",
+    "remove_student": "Elimină",
+    "ws_paced_active": "Sunetele cuvintelor ghidat de profesor",
+    "item_label": "Element",
+    "open_word_sounds": "Deschide Sunetele cuvintelor"
   },
   "live_lesson": {
     "activity_pulse": "Pulsul activității",
@@ -47246,7 +47332,16 @@
       "send_needs_time": "Trimite elevilor care au nevoie de timp ({count})",
       "groups_active_summary": "{count} grupuri active",
       "saved_presets_count": "{count} presetări salvate"
-    }
+    },
+    "debrief_saved_html": "S-a salvat HTML-ul sigur pentru confidențialitate cu rezumatul clasei.",
+    "debrief_save_failed": "Nu s-a putut salva HTML-ul cu rezumatul clasei.",
+    "debrief_copied": "S-a copiat rezumatul clasei sigur pentru confidențialitate.",
+    "debrief_copy_failed": "Nu s-a putut copia rezumatul clasei.",
+    "spoken_walkthrough": "Previzualizare ghid vocal (Privat)",
+    "save_debrief_html_aria": "Salvează HTML-ul sigur pentru confidențialitate cu rezumatul clasei",
+    "save_debrief_html": "📄 Salvează rezumatul HTML",
+    "copy_debrief_aria": "Copiază rezumatul clasei sigur pentru confidențialitate",
+    "copy_debrief": "📋 Copiază rezumatul"
   },
   "live_signals": {
     "button": "✋ Semnal",
@@ -47389,7 +47484,9 @@
     "results": "Rezultate",
     "run": "Rulează verificarea platformei",
     "storage_probe": "Testează stocarea dispozitivului",
-    "storage_probe_hint": "Testează stocarea dispozitivului verifică doar dacă acest browser poate păstra date. Pentru a vedea, restaura sau șterge pachetele tale de resurse salvate, folosește Stocare locală și descărcări de mai sus."
+    "storage_probe_hint": "Testează stocarea dispozitivului verifică doar dacă acest browser poate păstra date. Pentru a vedea, restaura sau șterge pachetele tale de resurse salvate, folosește Stocare locală și descărcări de mai sus.",
+    "copied": "Copiat",
+    "copy_failed": "Copierea a eșuat"
   },
   "ptour": {
     "altformats_text": "Același conținut accesibil ca text pregătit pentru braille, ePub pentru e-readere, text simplu și Markdown.\n**De ce contează:** accesibilitatea nu înseamnă un singur format — un elev cu vedere slabă poate prefera textul adaptabil ePub, în timp ce specialistul braille al școlii are nevoie de fișierul pregătit pentru braille ca punct de plecare. Acesta este turul — butonul ? oferă ajutor pe fiecare buton oriunde.",
@@ -48822,7 +48919,11 @@
     "owner_admin_token_placeholder": "Token de administrator din proprietățile Apps Script",
     "owner_token_setup": "Copiază admin din Setări proiect > Proprietăți script în câmpul Token de administrator de mai jos. Păstrează-l confidențial. Solicitările web publice nu pot crea un token.",
     "update_v30_fixes": "Actualizează la v33 pentru îmbunătățiri de securitate și confidențialitate: verificări mai stricte la conectare, sondaje de înscriere și disponibilitate șterse la data lor de expirare și un cititor de pagini care respinge adresele de rețea privată. Tokenurile existente, fișierele Drive și datele clasei sunt păstrate. Păstrează același URL de implementare:",
-    "pack_shared": "Profesorul tău a distribuit {count} resurse — explorează-le în pachetul tău."
+    "pack_shared": "Profesorul tău a distribuit {count} resurse — explorează-le în pachetul tău.",
+    "forget_student_title": "Șterge din listă",
+    "remove_student_title": "Elimină din sesiunea live",
+    "forget_student": "Șterge",
+    "remove_student": "Elimină"
   },
   "standards_finder": {
     "ambiguous_framework": "Mai multe potriviri exacte. Alege cadrul dorit.",

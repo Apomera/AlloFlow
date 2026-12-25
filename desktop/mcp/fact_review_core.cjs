@@ -235,11 +235,28 @@
       el.hasAttribute('data-allo-review-chrome') ||
       el.hasAttribute('data-allo-latex-src') ||
       el.hasAttribute('data-allo-low-vision-bar') ||
+      el.hasAttribute('data-allo-udl-bar') ||
+      el.hasAttribute('data-allo-udl-mask') ||
+      el.hasAttribute('data-allo-karaoke') ||
+      el.hasAttribute('data-allo-nocost-qa') ||
+      el.hasAttribute('data-allo-advisory-banner') ||
+      el.hasAttribute('data-allo-review-banner') ||
+      el.hasAttribute('data-allo-framing-banner') ||
+      el.hasAttribute('data-allo-hotspot-overlay') ||
       el.hasAttribute('data-allo-lang-switcher') ||
       el.hasAttribute('data-allo-bilingual-review') ||
       el.hasAttribute('data-allo-bi-en-pane')
     )) return true;
-    if (el.id === 'allo-reader-bar' || el.id === 'allo-reader-ruler' || el.id === 'allo-lv-bar') return true;
+    if (el.id === 'allo-reader-bar' || el.id === 'allo-reader-ruler' || el.id === 'allo-lv-bar' || el.id === 'allo-udl-mask') return true;
+    if (el.classList && (
+      el.classList.contains('skip-link') ||
+      el.classList.contains('allo-skip-link') ||
+      el.classList.contains('allo-translation-draft-banner') ||
+      el.classList.contains('allo-advisory-banner') ||
+      el.classList.contains('allo-qa-banner') ||
+      el.classList.contains('allo-review-banner') ||
+      el.classList.contains('allo-draft-banner')
+    )) return true;
     if (excludeFooter && tag === 'FOOTER' && (el.getAttribute('role') || '').toLowerCase() === 'contentinfo') {
       return true;
     }

@@ -1490,6 +1490,126 @@
     createCompletionReport: createCompletionReport
   });
 
+  // ── Pure RK4 2D Polar Orbital Re-Entry Corridor Solver (Wave 7) ──
+  var REENTRY_EARTH_R_M = 6371000;
+  var REENTRY_MU = 3.986004418e14;
+  var REENTRY_G0 = 9.80665;
+  var REENTRY_RHO0 = 1.225;
+  var REENTRY_SCALE_H_M = 8500;
+  var REENTRY_AREA_PER_MASS = 0.0020; // m^2/kg -> beta ~ 417 kg/m^2 at Cd=1.2
+  var REENTRY_LIFT_TO_DRAG = 0.16;    // Blunt capsule trim L/D (Apollo-class corridor)
+  var REENTRY_PRESETS = Object.freeze([
+    Object.freeze({ id: 'skip', label: 'Skip-Out (2.0 deg)', entryAngleDeg: 2.0, speedKmS: 10.6, altKm: 120, dragCoeff: 1.2 }),
+    Object.freeze({ id: 'corridor', label: 'Safe Corridor (6.2 deg)', entryAngleDeg: 6.2, speedKmS: 10.6, altKm: 120, dragCoeff: 1.2 }),
+    Object.freeze({ id: 'steep', label: 'Steep Burn-Up (13.0 deg)', entryAngleDeg: 13.0, speedKmS: 10.6, altKm: 120, dragCoeff: 1.2 })
+  ]);
+
+  function simulateReentryTrajectory(input) {
+    var cfg = input && typeof input === 'object' ? input : {};
+    var angleIn = Number(cfg.entryAngleDeg);
+    var entryAngleDeg = Number.isFinite(angleIn) ? Math.max(0.2, Math.min(45, Math.abs(angleIn))) : 6.2;
+    var speedIn = Number(cfg.speedKmS);
+    var speedKmS = Number.isFinite(speedIn) ? Math.max(4.0, Math.min(14.5, speedIn)) : 10.6;
+    var altIn = Number(cfg.altKm);
+    var altKm = Number.isFinite(altIn) ? Math.max(60, Math.min(240, altIn)) : 120;
+    var cdIn = Number(cfg.dragCoeff);
+    var dragCoeff = Number.isFinite(cdIn) ? Math.max(0.2, Math.min(3.5, cdIn)) : 1.2;
+    var ldIn = Number(cfg.liftToDrag);
+    var liftToDrag = Number.isFinite(ldIn) ? Math.max(0, Math.min(0.6, ldIn)) : REENTRY_LIFT_TO_DRAG;
+
+    var gamma = -entryAngleDeg * Math.PI / 180;
+    var r = REENTRY_EARTH_R_M + altKm * 1000;
+    var theta = 0;
+    var v0 = speedKmS * 1000;
+    var vr = v0 * Math.sin(gamma);
+    var vt = v0 * Math.cos(gamma);
+
+    function deriv(rr, vrr, vtt) {
+      var h = Math.max(0, rr - REENTRY_EARTH_R_M);
+      var rho = REENTRY_RHO0 * Math.exp(-h / REENTRY_SCALE_H_M);
+      var v = Math.sqrt(vrr * vrr + vtt * vtt) || 1e-6;
+      var aD = 0.5 * rho * v * v * dragCoeff * REENTRY_AREA_PER_MASS;
+      var aL = liftToDrag * aD;
+      var ar = (vtt * vtt) / rr - REENTRY_MU / (rr * rr) - aD * (vrr / v) + aL * (vtt / v);
+      var at = -(vrr * vtt) / rr - aD * (vtt / v) - aL * (vrr / v);
+      return [vrr, vtt / rr, ar, at, aD, rho, v];
+    }
+
+    var dt = 0.5;
+    var t = 0;
+    var peakG = 0;
+    var maxHeatingWcm2 = 0;
+    var minAltKm = altKm;
+    var outcome = 'safe-corridor';
+    var samples = [];
+    var maxSteps = 3200;
+
+    for (var i = 0; i <= maxSteps; i++) {
+      var k1 = deriv(r, vr, vt);
+      var hKm = (r - REENTRY_EARTH_R_M) / 1000;
+      var gLoad = (k1[4] * Math.sqrt(1 + liftToDrag * liftToDrag)) / REENTRY_G0;
+      var heatingWcm2 = 1.7415e-8 * Math.sqrt(k1[5] / 2.0) * Math.pow(k1[6], 3);
+      if (gLoad > peakG) peakG = gLoad;
+      if (heatingWcm2 > maxHeatingWcm2) maxHeatingWcm2 = heatingWcm2;
+      if (hKm < minAltKm) minAltKm = hKm;
+
+      if (i % 4 === 0 || hKm <= 0.2) {
+        samples.push({
+          t: Math.round(t * 10) / 10,
+          altKm: Math.round(Math.max(0, hKm) * 100) / 100,
+          downrangeKm: Math.round((theta * REENTRY_EARTH_R_M / 1000) * 10) / 10,
+          speedKmS: Math.round((k1[6] / 1000) * 1000) / 1000,
+          gLoad: Math.round(gLoad * 100) / 100,
+          heatingWcm2: Math.round(heatingWcm2 * 10) / 10,
+          thetaRad: theta
+        });
+      }
+
+      if (hKm <= 0.1) break;
+      if (t > 20 && hKm > altKm + 4 && vr > 0) {
+        outcome = 'skip-out';
+        break;
+      }
+
+      var k2 = deriv(r + 0.5 * dt * k1[0], vr + 0.5 * dt * k1[2], vt + 0.5 * dt * k1[3]);
+      var k3 = deriv(r + 0.5 * dt * k2[0], vr + 0.5 * dt * k2[2], vt + 0.5 * dt * k2[3]);
+      var k4 = deriv(r + dt * k3[0], vr + dt * k3[2], vt + dt * k3[3]);
+      r += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+      theta += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      vr += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+      vt += (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+      t += dt;
+    }
+
+    if (outcome !== 'skip-out') {
+      if (peakG > 12 || maxHeatingWcm2 > 420) outcome = 'steep-burnup';
+      else outcome = 'safe-corridor';
+    }
+
+    var outcomeLabel = outcome === 'skip-out'
+      ? 'Skip-Out'
+      : (outcome === 'steep-burnup' ? 'Steep High-G Burn-Up' : 'Safe Splashdown Corridor');
+
+    return {
+      params: { entryAngleDeg: entryAngleDeg, speedKmS: speedKmS, altKm: altKm, dragCoeff: dragCoeff, liftToDrag: liftToDrag },
+      outcome: outcome,
+      outcomeLabel: outcomeLabel,
+      peakG: Math.round(peakG * 100) / 100,
+      maxHeatingProxy: Math.round(maxHeatingWcm2 * 10) / 10,
+      minAltKm: Math.round(Math.max(0, minAltKm) * 100) / 100,
+      downrangeKm: Math.round((theta * REENTRY_EARTH_R_M / 1000) * 10) / 10,
+      durationS: Math.round(t * 10) / 10,
+      samples: samples
+    };
+  }
+
+  window.__alloTrajectoryPure = Object.freeze({
+    EARTH_RADIUS_KM: REENTRY_EARTH_R_M / 1000,
+    SCALE_HEIGHT_KM: REENTRY_SCALE_H_M / 1000,
+    REENTRY_PRESETS: REENTRY_PRESETS,
+    simulateReentryTrajectory: simulateReentryTrajectory
+  });
+
   if (typeof document !== 'undefined' && !document.getElementById('trajectory-computing-styles')) {
     var style = document.createElement('style');
     style.id = 'trajectory-computing-styles';
@@ -1743,6 +1863,18 @@
       '[data-trajectory-lab] .tc-zone-pulse{animation:tcZonePulse 3.6s ease-in-out infinite}',
       '.theme-contrast [data-trajectory-lab] svg *,.theme-contrast [data-trajectory-lab] .tc-light.on,[data-trajectory-lab][data-low-distraction=true] svg *,[data-trajectory-lab][data-low-distraction=true] .tc-light.on{animation:none!important;transform:none!important}',
       '.theme-contrast [data-trajectory-lab] .tc-briefing-more{background:#000!important;border-color:#ffff00!important;color:#ffff00!important}.theme-contrast [data-trajectory-lab] .tc-briefing-more>summary{color:#ffff00!important}',
+      '[data-trajectory-lab][data-tc-theme=dark]{--tc-ink:var(--allo-stem-text,#e2e8f0);--tc-paper:var(--allo-stem-panel,#0f172a);--tc-paper2:#1e293b;--tc-line:var(--allo-stem-border,#334155);color:var(--tc-ink);background:var(--allo-stem-canvas,#020617)}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-shell{background:linear-gradient(135deg,#0b2520 0,#0b2520 29%,#09131d 29%,#020617 100%)}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-paper,[data-trajectory-lab][data-tc-theme=dark] .tc-side{background:var(--allo-stem-panel,#0f172a);background-image:none;border-color:var(--allo-stem-border,#334155);color:var(--allo-stem-text,#e2e8f0)}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-heading,[data-trajectory-lab][data-tc-theme=dark] .tc-side h3,[data-trajectory-lab][data-tc-theme=dark] .tc-orientation h3,[data-trajectory-lab][data-tc-theme=dark] .tc-format-box h3,[data-trajectory-lab][data-tc-theme=dark] .tc-readback-box h3,[data-trajectory-lab][data-tc-theme=dark] .tc-extension h3{color:#9ad7c0}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-note,[data-trajectory-lab][data-tc-theme=dark] .tc-next-cue,[data-trajectory-lab][data-tc-theme=dark] .tc-orientation,[data-trajectory-lab][data-tc-theme=dark] .tc-orientation-steps li,[data-trajectory-lab][data-tc-theme=dark] .tc-card,[data-trajectory-lab][data-tc-theme=dark] .tc-diagnostic-desk,[data-trajectory-lab][data-tc-theme=dark] .tc-diagnostic-card,[data-trajectory-lab][data-tc-theme=dark] .tc-format-box,[data-trajectory-lab][data-tc-theme=dark] .tc-readback-box,[data-trajectory-lab][data-tc-theme=dark] .tc-extension,[data-trajectory-lab][data-tc-theme=dark] .tc-role-box,[data-trajectory-lab][data-tc-theme=dark] .tc-repro-box,[data-trajectory-lab][data-tc-theme=dark] .tc-history-checkpoint,[data-trajectory-lab][data-tc-theme=dark] .tc-evidence-file,[data-trajectory-lab][data-tc-theme=dark] .tc-distraction-toggle,[data-trajectory-lab][data-tc-theme=dark] .tc-briefing-more,[data-trajectory-lab][data-tc-theme=dark] .tc-control-box,[data-trajectory-lab][data-tc-theme=dark] .tc-reference-table,[data-trajectory-lab][data-tc-theme=dark] .tc-ledger-wrap,[data-trajectory-lab][data-tc-theme=dark] .tc-replay-table-wrap,[data-trajectory-lab][data-tc-theme=dark] .tc-report,[data-trajectory-lab][data-tc-theme=dark] .tc-certificate{background:#111c2d;border-color:#334155;color:#e2e8f0}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-field input,[data-trajectory-lab][data-tc-theme=dark] select,[data-trajectory-lab][data-tc-theme=dark] textarea{background:#0b1220;border-color:#475569;color:#f1f5f9}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-tab{background:#1e293b;border-color:#475569;color:#e2e8f0}[data-trajectory-lab][data-tc-theme=dark] .tc-tab[aria-selected=true]{background:#c2410c;color:#ffffff}[data-trajectory-lab][data-tc-theme=dark] .tc-tab.is-complete{background:#12372c;color:#a7f3d0;border-color:#34d399}',
+      '[data-trajectory-lab][data-tc-theme=dark] .tc-side dt{color:#94a3b8}[data-trajectory-lab][data-tc-theme=dark] .tc-sources a{color:#7dd3fc}[data-trajectory-lab][data-tc-theme=dark] .tc-briefing-more>summary{color:#9ad7c0}',
+      '[data-trajectory-lab] .tc-orbit-card{margin-top:20px;padding:16px;border-radius:12px;border:2px solid var(--tc-line);background:var(--tc-paper)}',
+      '[data-trajectory-lab] .tc-orbit-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}',
+      '[data-trajectory-lab] .tc-orbit-btn{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid var(--tc-line);background:var(--tc-green);color:#fff;font-weight:800;cursor:pointer}',
+      '[data-trajectory-lab] .tc-orbit-btn.is-active{background:#a64220;border-color:#ffbf47}',
       '@media(prefers-reduced-motion:reduce){[data-trajectory-lab] *{scroll-behavior:auto!important;animation:none!important;transition:none!important;transform:none!important}}',
       '@media(forced-colors:active){[data-trajectory-lab] .tc-paper,[data-trajectory-lab] .tc-side,[data-trajectory-lab] .tc-machine{border:2px solid CanvasText}[data-trajectory-lab] .tc-action,[data-trajectory-lab] .tc-tab{forced-color-adjust:auto}[data-trajectory-lab] .tc-replay-evidence-key li.is-current{outline:3px solid Highlight;outline-offset:2px}}',
       '@media print{[data-trajectory-lab] .tc-top,[data-trajectory-lab] .tc-tabs-region,[data-trajectory-lab] .tc-desk-brief-block,[data-trajectory-lab] .tc-revision-alert,[data-trajectory-lab] .tc-side,[data-trajectory-lab] .tc-paper>section>*:not(.tc-completion-surfaces),[data-trajectory-lab] .tc-completion-surfaces>*:not(.tc-report){display:none!important}[data-trajectory-lab] .tc-shell{background:#fff;padding:0}[data-trajectory-lab] .tc-grid{display:block}[data-trajectory-lab] .tc-paper{border:0;box-shadow:none;background:#fff;padding:0;min-height:0}[data-trajectory-lab] .tc-completion-surfaces,[data-trajectory-lab] .tc-report{display:block!important}[data-trajectory-lab] .tc-report{border:1px solid #000;margin:0}[data-trajectory-lab] .tc-report .tc-action{display:none!important}}'
@@ -1868,6 +2000,270 @@
     }
   };
 
+  function TrajectoryOrbitCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var isDark = !!props.isDark;
+    var isContrast = !!props.isContrast;
+    var reduceMotion = !!props.reduceMotion;
+
+    var angleState = React.useState(6.2);
+    var entryAngleDeg = angleState[0], setEntryAngleDeg = angleState[1];
+    var speedState = React.useState(10.6);
+    var speedKmS = speedState[0], setSpeedKmS = speedState[1];
+    var altState = React.useState(120);
+    var altKm = altState[0], setAltKm = altState[1];
+    var dragState = React.useState(1.2);
+    var dragCoeff = dragState[0], setDragCoeff = dragState[1];
+    var playState = React.useState(!reduceMotion);
+    var playing = playState[0], setPlaying = playState[1];
+    var phaseState = React.useState(1);
+    var phase = phaseState[0], setPhase = phaseState[1];
+    var sizeState = React.useState({ w: 620, h: 300 });
+    var canvasSize = sizeState[0], setCanvasSize = sizeState[1];
+
+    var hostRef = React.useRef(null);
+    var canvasRef = React.useRef(null);
+    var sim = React.useMemo(function () {
+      return simulateReentryTrajectory({ entryAngleDeg: entryAngleDeg, speedKmS: speedKmS, altKm: altKm, dragCoeff: dragCoeff });
+    }, [entryAngleDeg, speedKmS, altKm, dragCoeff]);
+
+    React.useEffect(function () {
+      var host = hostRef.current;
+      if (!host) return undefined;
+      var measure = function () {
+        var cw = Math.max(280, Math.min(820, Math.round(host.clientWidth || 620)));
+        var ch = Math.max(250, Math.min(340, Math.round(cw * 0.48)));
+        setCanvasSize(function (prev) { return (prev.w === cw && prev.h === ch) ? prev : { w: cw, h: ch }; });
+      };
+      measure();
+      if (typeof ResizeObserver === 'function') {
+        var ro = new ResizeObserver(measure);
+        ro.observe(host);
+        return function () { ro.disconnect(); };
+      }
+      window.addEventListener('resize', measure);
+      return function () { window.removeEventListener('resize', measure); };
+    }, []);
+
+    React.useEffect(function () {
+      if (!playing || reduceMotion) return undefined;
+      var raf = 0, last = 0;
+      var tick = function (ts) {
+        if (!last) last = ts;
+        var dt = Math.min(0.05, (ts - last) / 1000);
+        last = ts;
+        setPhase(function (p) { var np = p + dt * 0.24; return np > 1.08 ? 0 : np; });
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      return function () { cancelAnimationFrame(raf); };
+    }, [playing, reduceMotion]);
+
+    React.useEffect(function () {
+      var cvs = canvasRef.current;
+      if (!cvs) return;
+      var ctx2d = cvs.getContext ? cvs.getContext('2d') : null;
+      if (!ctx2d) return;
+      var dpr = Math.max(1, Math.min(2.5, Number(window.devicePixelRatio) || 1));
+      var W = canvasSize.w, H = canvasSize.h;
+      cvs.width = Math.round(W * dpr);
+      cvs.height = Math.round(H * dpr);
+      cvs.setAttribute('data-tc-orbit-dpr', String(dpr));
+      if (ctx2d.setTransform) ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var topH = Math.round(H * 0.68);
+      var profTop = topH + 10;
+      var profH = H - profTop - 16;
+
+      // Space backdrop
+      ctx2d.fillStyle = isContrast ? '#000000' : '#06131c';
+      ctx2d.fillRect(0, 0, W, H);
+
+      // Curved Earth limb + atmospheric shell
+      var earthCx = W * 0.5;
+      var earthR = W * 1.45;
+      var surfY = topH - 18;
+      var earthCy = surfY + earthR;
+      var maxAltPlot = Math.max(145, altKm + 25);
+      var pxPerKm = (surfY - 22) / maxAltPlot;
+
+      // Atmospheric shell glow (0..120 km)
+      var atmoR = earthR + 120 * pxPerKm;
+      ctx2d.save();
+      ctx2d.beginPath();
+      ctx2d.rect(0, 0, W, topH);
+      ctx2d.clip();
+      if (!isContrast) {
+        var atmoGrad = ctx2d.createRadialGradient(earthCx, earthCy, earthR, earthCx, earthCy, atmoR);
+        atmoGrad.addColorStop(0, 'rgba(56,189,248,0.42)');
+        atmoGrad.addColorStop(0.55, 'rgba(14,165,233,0.16)');
+        atmoGrad.addColorStop(1, 'rgba(14,165,233,0)');
+        ctx2d.fillStyle = atmoGrad;
+        ctx2d.beginPath(); ctx2d.arc(earthCx, earthCy, atmoR, Math.PI * 1.1, Math.PI * 1.9); ctx2d.fill();
+      }
+      // 120 km entry interface arc
+      ctx2d.strokeStyle = isContrast ? '#ffff00' : 'rgba(125,211,252,0.55)';
+      ctx2d.lineWidth = 1.2;
+      ctx2d.setLineDash([5, 4]);
+      ctx2d.beginPath(); ctx2d.arc(earthCx, earthCy, atmoR, Math.PI * 1.15, Math.PI * 1.85); ctx2d.stroke();
+      ctx2d.setLineDash([]);
+
+      // Earth limb disc
+      ctx2d.fillStyle = isContrast ? '#000000' : '#123d34';
+      ctx2d.strokeStyle = isContrast ? '#00ff00' : '#34d399';
+      ctx2d.lineWidth = 2.2;
+      ctx2d.beginPath(); ctx2d.arc(earthCx, earthCy, earthR, Math.PI * 1.15, Math.PI * 1.85); ctx2d.lineTo(W, topH); ctx2d.lineTo(0, topH); ctx2d.closePath();
+      ctx2d.fill(); ctx2d.stroke();
+
+      // Safe corridor wedge guide at entry point (left side)
+      var maxRange = Math.max(1200, sim.downrangeKm * 1.12);
+      var padL = 36, padR = 24;
+      var plotW = W - padL - padR;
+      function ptXY(downrangeKm, aKm) {
+        var frac = Math.min(1, Math.max(0, downrangeKm / maxRange));
+        var x = padL + frac * plotW;
+        var dx = x - earthCx;
+        var limbY = earthCy - Math.sqrt(Math.max(1, earthR * earthR - dx * dx));
+        var y = limbY - Math.min(maxAltPlot + 15, aKm) * pxPerKm;
+        return { x: x, y: y };
+      }
+
+      // Draw trajectory curve
+      var pts = sim.samples || [];
+      var activeCount = Math.max(2, Math.min(pts.length, Math.round(pts.length * Math.min(1, phase))));
+      var strokeCol = sim.outcome === 'safe-corridor'
+        ? (isContrast ? '#00ff00' : '#34d399')
+        : (sim.outcome === 'skip-out' ? (isContrast ? '#ffff00' : '#38bdf8') : (isContrast ? '#ff00ff' : '#fb7185'));
+
+      if (pts.length > 1) {
+        ctx2d.strokeStyle = strokeCol;
+        ctx2d.lineWidth = 2.8;
+        ctx2d.beginPath();
+        for (var i = 0; i < activeCount; i++) {
+          var p = ptXY(pts[i].downrangeKm, pts[i].altKm);
+          if (i === 0) ctx2d.moveTo(p.x, p.y); else ctx2d.lineTo(p.x, p.y);
+        }
+        ctx2d.stroke();
+
+        // Capsule marker + plasma heating glow at head
+        var head = pts[activeCount - 1];
+        var hp = ptXY(head.downrangeKm, head.altKm);
+        if (!isContrast && head.heatingWcm2 > 20) {
+          var glowR = Math.min(20, 6 + head.heatingWcm2 * 0.035);
+          var gGrad = ctx2d.createRadialGradient(hp.x, hp.y, 1, hp.x, hp.y, glowR);
+          gGrad.addColorStop(0, 'rgba(255,240,180,0.95)');
+          gGrad.addColorStop(0.5, 'rgba(251,146,60,0.55)');
+          gGrad.addColorStop(1, 'rgba(251,113,133,0)');
+          ctx2d.fillStyle = gGrad;
+          ctx2d.beginPath(); ctx2d.arc(hp.x, hp.y, glowR, 0, Math.PI * 2); ctx2d.fill();
+        }
+        ctx2d.fillStyle = isContrast ? '#ffff00' : '#ffffff';
+        ctx2d.beginPath(); ctx2d.arc(hp.x, hp.y, 4.2, 0, Math.PI * 2); ctx2d.fill();
+      }
+      ctx2d.restore();
+
+      // Top HUD text
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#9ad7c0';
+      ctx2d.font = '700 10px ui-monospace, monospace';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('ORBITAL RE-ENTRY CORRIDOR (RK4 POLAR EARTH GRAVITY + DRAG)', 12, 16);
+      ctx2d.textAlign = 'right';
+      ctx2d.fillStyle = strokeCol;
+      ctx2d.fillText(sim.outcomeLabel.toUpperCase() + ' · PEAK ' + sim.peakG.toFixed(1) + ' G', W - 12, 16);
+
+      // Bottom G-Load profile panel
+      ctx2d.fillStyle = isContrast ? '#000000' : '#0b1e29';
+      ctx2d.fillRect(padL, profTop, plotW, profH);
+      ctx2d.strokeStyle = isContrast ? '#ffff00' : '#264f61';
+      ctx2d.lineWidth = 1;
+      ctx2d.strokeRect(padL, profTop, plotW, profH);
+
+      var maxGScale = Math.max(15, Math.ceil(sim.peakG * 1.15));
+      var g12Y = profTop + profH - (12 / maxGScale) * profH;
+      ctx2d.strokeStyle = isContrast ? '#ff00ff' : 'rgba(251,113,133,0.72)';
+      ctx2d.setLineDash([4, 3]);
+      ctx2d.beginPath(); ctx2d.moveTo(padL, g12Y); ctx2d.lineTo(padL + plotW, g12Y); ctx2d.stroke();
+      ctx2d.setLineDash([]);
+      ctx2d.fillStyle = isContrast ? '#ff00ff' : '#fda4af';
+      ctx2d.font = '700 9px ui-monospace, monospace';
+      ctx2d.textAlign = 'right';
+      ctx2d.fillText('12 G LIMIT', padL + plotW - 4, Math.max(profTop + 10, g12Y - 3));
+
+      if (pts.length > 1) {
+        var tMax = Math.max(1, sim.durationS);
+        ctx2d.strokeStyle = isContrast ? '#00ff00' : '#fbbf24';
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath();
+        for (var j = 0; j < activeCount; j++) {
+          var gx = padL + (pts[j].t / tMax) * plotW;
+          var gy = profTop + profH - Math.min(1, pts[j].gLoad / maxGScale) * profH;
+          if (j === 0) ctx2d.moveTo(gx, gy); else ctx2d.lineTo(gx, gy);
+        }
+        ctx2d.stroke();
+      }
+      ctx2d.fillStyle = isContrast ? '#ffff00' : '#cbd5e1';
+      ctx2d.textAlign = 'left';
+      ctx2d.fillText('G-LOAD PROFILE (0..' + maxGScale + ' G) · MAX HEAT ' + sim.maxHeatingProxy.toFixed(0) + ' W/cm²', padL + 6, profTop + 12);
+    }, [sim, phase, canvasSize, isDark, isContrast, altKm]);
+
+    return h('section', { className: 'tc-orbit-card', 'data-tc-orbit-plotter': 'true', 'aria-labelledby': 'tc-orbit-heading' },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' } },
+        h('div', null,
+          h('h3', { id: 'tc-orbit-heading', style: { margin: 0, fontSize: 18 } }, 'Orbital Re-Entry Corridor Plotter'),
+          h('p', { id: 'tc-orbit-caption', style: { margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.45 } }, '2D polar RK4 integration of Earth gravity and exponential atmospheric drag. Compare Skip-Out, Safe Splashdown Corridor, and Steep High-G Burn-Up.')
+        ),
+        h('strong', { 'data-tc-orbit-outcome': sim.outcome, style: { padding: '5px 10px', borderRadius: 999, border: '1px solid currentColor', fontSize: 12 } }, sim.outcomeLabel)
+      ),
+      h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 } },
+        REENTRY_PRESETS.map(function (pr) {
+          var active = Math.abs(entryAngleDeg - pr.entryAngleDeg) < 0.15 && Math.abs(speedKmS - pr.speedKmS) < 0.2;
+          return h('button', {
+            key: pr.id,
+            type: 'button',
+            className: 'tc-orbit-btn' + (active ? ' is-active' : ''),
+            style: { minHeight: 44 },
+            onClick: function () { setEntryAngleDeg(pr.entryAngleDeg); setSpeedKmS(pr.speedKmS); setAltKm(pr.altKm); setDragCoeff(pr.dragCoeff); setPhase(0.05); }
+          }, pr.label);
+        }),
+        h('button', {
+          type: 'button',
+          className: 'tc-orbit-btn',
+          style: { minHeight: 44 },
+          onClick: function () { setPlaying(function (v) { return !v; }); }
+        }, playing ? 'Pause Capsule' : 'Animate Capsule')
+      ),
+      h('div', { ref: hostRef, style: { width: '100%', marginTop: 10 } },
+        h('canvas', {
+          ref: canvasRef,
+          'data-tc-orbit-canvas': 'true',
+          role: 'img',
+          'aria-labelledby': 'tc-orbit-heading tc-orbit-caption',
+          style: { display: 'block', width: '100%', height: canvasSize.h + 'px', borderRadius: 10 }
+        })
+      ),
+      h('div', { className: 'tc-orbit-controls' },
+        h('label', { className: 'tc-field' }, 'Entry Angle (' + entryAngleDeg.toFixed(1) + ' deg)',
+          h('input', { type: 'range', min: 1.0, max: 18.0, step: 0.2, value: entryAngleDeg, onChange: function (e) { setEntryAngleDeg(parseFloat(e.target.value)); setPhase(1); }, style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'tc-field' }, 'Entry Speed (' + speedKmS.toFixed(1) + ' km/s)',
+          h('input', { type: 'range', min: 7.4, max: 11.4, step: 0.1, value: speedKmS, onChange: function (e) { setSpeedKmS(parseFloat(e.target.value)); setPhase(1); }, style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'tc-field' }, 'Entry Altitude (' + altKm + ' km)',
+          h('input', { type: 'range', min: 95, max: 160, step: 5, value: altKm, onChange: function (e) { setAltKm(parseInt(e.target.value, 10)); setPhase(1); }, style: { minHeight: 44 } })
+        ),
+        h('label', { className: 'tc-field' }, 'Drag Coeff Cd (' + dragCoeff.toFixed(2) + ')',
+          h('input', { type: 'range', min: 0.6, max: 2.2, step: 0.05, value: dragCoeff, onChange: function (e) { setDragCoeff(parseFloat(e.target.value)); setPhase(1); }, style: { minHeight: 44 } })
+        )
+      ),
+      h('div', { className: 'tc-result-grid', role: 'status' },
+        h('div', null, h('b', null, sim.peakG.toFixed(2) + ' G'), 'Peak deceleration'),
+        h('div', null, h('b', null, sim.maxHeatingProxy.toFixed(0) + ' W/cm²'), 'Max heating proxy'),
+        h('div', null, h('b', null, sim.downrangeKm.toFixed(0) + ' km'), 'Downrange (' + sim.durationS.toFixed(0) + ' s)')
+      )
+    );
+  }
+
   window.StemLab.registerTool('trajectoryComputing', {
     icon: '\uD83D\uDDA5\uFE0F',
     label: 'Trajectory Computing Lab',
@@ -1875,6 +2271,7 @@
     color: 'emerald',
     category: 'coding',
     gradeRange: '7-12',
+    themeMode: 'native',
     aliases: ['human computers', 'fortran', 'punch cards', 'trajectory', 'coding history', 'women in STEM'],
     questHooks: [
       {
@@ -1962,6 +2359,11 @@
       var React = ctx.React;
       var h = React.createElement;
       var isContrast = !!ctx.isContrast;
+      var isDark = !isContrast && !!ctx.isDark;
+      var tcThemeMode = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+      var tcThemePal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(tcThemeMode)
+        : null;
       var _tcPlainObj = function (v) { return !!v && typeof v === 'object' && !Array.isArray(v); };
       var d = (ctx.toolData && _tcPlainObj(ctx.toolData[STATE_KEY])) ? ctx.toolData[STATE_KEY] : {};
       var stage = safeStage(d.stage);
@@ -3957,7 +4359,7 @@
         return renderBriefing();
       }
 
-      return h('div', { 'data-trajectory-lab': 'true', 'data-stem-tool-shell': 'true', 'data-low-distraction': lowDistraction ? 'true' : 'false' },
+      return h('div', { 'data-trajectory-lab': 'true', 'data-stem-tool-shell': 'true', 'data-tc-theme': tcThemeMode, 'data-low-distraction': lowDistraction ? 'true' : 'false' },
         h('div', { className: 'tc-shell' },
           h('a', { className: 'tc-skip-link', href: '#tc-main-content' }, t('stem.trajectorycomputing.skip_to_station_content', 'Skip to station content')),
           h('header', { className: 'tc-top' },
@@ -4070,7 +4472,10 @@
             h('span', null, t('stem.trajectorycomputing.affected_stations', 'Affected stations: ') + ((Array.isArray(d.revisionNotice.affectedStations) ? d.revisionNotice.affectedStations : []).map(stageLabel).join(', ') || currentStation[1]) + '.')
           ),
           h('div', { className: 'tc-grid' },
-            h('main', { id: 'tc-main-content', className: 'tc-paper', tabIndex: -1 }, renderStage()),
+            h('main', { id: 'tc-main-content', className: 'tc-paper', tabIndex: -1 },
+              renderStage(),
+              h(TrajectoryOrbitCanvas, { React: React, isDark: isDark, isContrast: isContrast, themePal: tcThemePal, reduceMotion: !!ctx.reduceMotion })
+            ),
             h('aside', { className: 'tc-side', 'aria-label': t('stem.trajectorycomputing.desk_references_and_historical_context', 'Desk references and historical context') },
               h('h3', null, t('stem.trajectorycomputing.desk_card', 'Desk card')),
               h('dl', null,

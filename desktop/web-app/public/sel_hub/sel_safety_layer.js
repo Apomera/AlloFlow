@@ -191,7 +191,7 @@
         'aria-label': _sT('sel.safety.consent_aria', 'I understand the safety guidelines'),
         style: { minHeight: '44px', padding: '12px 32px', background: _isContrast ? '#ffff00' : '#2563eb', color: _isContrast ? '#000000' : '#fff', border: _isContrast ? '2px solid #ffff00' : 'none', borderRadius: '10px', fontWeight: 700, fontSize: '14px', cursor: 'pointer', touchAction: 'manipulation', boxShadow: _isContrast ? 'none' : '0 2px 8px rgba(37,99,235,0.3)' }
       }, isYoung ? _sT('sel.safety.consent_btn_young', 'I Understand \u2014 Let\u2019s Talk') : _sT('sel.safety.consent_btn', 'I Understand the Guidelines')),
-      h('p', { style: { fontSize: '11px', color: _isContrast ? '#ffff00' : '#475569', marginTop: '10px' } }, _sT('sel.safety.consent_once', 'This appears once per session for your awareness.'))
+      h('p', { style: { fontSize: '0.75rem', color: _isContrast ? '#ffff00' : '#475569', marginTop: '10px' } }, _sT('sel.safety.consent_once', 'This appears once per session for your awareness.'))
     );
   };
 
@@ -670,7 +670,7 @@
     var flags = (window.SelHub && window.SelHub._themeFlags) || {};
     var ink = flags.isContrast ? '#ffff00' : (flags.isDark !== false ? '#cbd5e1' : '#475569');   // shell is dark by default
     return h('p', {
-      style: { fontSize: '11px', color: ink, margin: '4px 0 0', lineHeight: 1.5 }
+      style: { fontSize: '0.75rem', color: ink, margin: '4px 0 0', lineHeight: 1.5 }
     }, body);
   };
 

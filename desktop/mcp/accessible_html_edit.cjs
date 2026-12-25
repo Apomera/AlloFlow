@@ -1301,11 +1301,34 @@ function polishAccessibleHtml(html, opts, DOMParserCtor) {
     }
   }
 
+  const ALLO_CHROME_ANCESTOR = [
+    '[data-allo-udl-bar]',
+    '[data-allo-udl-mask]',
+    '#allo-udl-mask',
+    '[data-allo-low-vision-bar]',
+    '#allo-lv-bar',
+    '[data-allo-karaoke]',
+    '[data-allo-nocost-qa]',
+    '[data-allo-advisory-banner]',
+    '[data-allo-review-chrome]',
+    '[data-allo-review-banner]',
+    '[data-allo-framing-banner]',
+    '[data-allo-hotspot-overlay]',
+    '[data-allo-lang-switcher]',
+    '[data-allo-bilingual-review]',
+    '[data-allo-bi-en-pane]',
+    '.allo-translation-draft-banner',
+    '.allo-advisory-banner',
+    '.allo-qa-banner',
+    '.allo-review-banner',
+    '.allo-draft-banner',
+  ].join(', ');
+
   // 2. Auto-tag unmarked inline Arabic/Hebrew RTL blocks
   if (o.autoTagRtl !== false) {
     const candidates = Array.from(body.querySelectorAll('p, li, td, th, blockquote, figcaption, section, article, div'));
     for (const el of candidates) {
-      if (el.closest('[dir="rtl"]')) continue;
+      if (el.closest('[dir="rtl"]') || el.closest(ALLO_CHROME_ANCESTOR)) continue;
       const directText = Array.from(el.childNodes)
         .filter((n) => n.nodeType === 3)
         .map((n) => n.nodeValue || '')
@@ -1322,7 +1345,7 @@ function polishAccessibleHtml(html, opts, DOMParserCtor) {
 
   // 3. Auto-link plain-text phone numbers and emails in prose text nodes
   if (o.autoLinkContacts !== false) {
-    const SKIP_ANCESTOR = 'a, button, summary, label, code, pre, script, style, textarea, math, svg, title, option';
+    const SKIP_ANCESTOR = 'a, button, summary, label, code, pre, script, style, textarea, math, svg, title, option, ' + ALLO_CHROME_ANCESTOR;
     const CONTACT_RE = /\b([A-Za-z0-9][A-Za-z0-9._%+-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,})\b|(?<!\d)((?:\+1[-.\s]?)?(?:\(\d{3}\)\s*|\b\d{3}[-.])\d{3}[-.]\d{4})(?!\d)/g;
     const textNodes = [];
     const walker = doc.createTreeWalker(body, 4);
@@ -1437,11 +1460,45 @@ function extractDocumentBuilderBlocks(html, DOMParserCtor) {
     return true;
   };
 
+  const isAlloChromeEl = (el) => {
+    if (!el || !el.hasAttribute) return false;
+    if (el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true') return true;
+    const tName = tag(el);
+    if (tName === 'SCRIPT' || tName === 'STYLE' || tName === 'TEMPLATE' || tName === 'NOSCRIPT') return true;
+    if (
+      el.hasAttribute('data-allo-udl-bar') ||
+      el.hasAttribute('data-allo-udl-mask') ||
+      el.hasAttribute('data-allo-low-vision-bar') ||
+      el.hasAttribute('data-allo-karaoke') ||
+      el.hasAttribute('data-allo-nocost-qa') ||
+      el.hasAttribute('data-allo-advisory-banner') ||
+      el.hasAttribute('data-allo-review-chrome') ||
+      el.hasAttribute('data-allo-review-banner') ||
+      el.hasAttribute('data-allo-framing-banner') ||
+      el.hasAttribute('data-allo-hotspot-overlay') ||
+      el.hasAttribute('data-allo-lang-switcher') ||
+      el.hasAttribute('data-allo-bilingual-review') ||
+      el.hasAttribute('data-allo-bi-en-pane')
+    ) return true;
+    const elId = el.getAttribute('id') || '';
+    if (elId === 'allo-lv-bar' || elId === 'allo-udl-mask' || elId === 'allo-reader-bar' || elId === 'allo-reader-ruler') return true;
+    if (el.classList && (
+      el.classList.contains('skip-link') ||
+      el.classList.contains('skip-nav') ||
+      el.classList.contains('allo-skip-link') ||
+      el.classList.contains('allo-translation-draft-banner') ||
+      el.classList.contains('allo-advisory-banner') ||
+      el.classList.contains('allo-qa-banner') ||
+      el.classList.contains('allo-review-banner') ||
+      el.classList.contains('allo-draft-banner')
+    )) return true;
+    return false;
+  };
+
   const visitChildren = (parentEl, depth) => {
     for (const el of Array.from(parentEl.children || [])) {
       const t = tag(el);
-      if (!t || el.getAttribute('aria-hidden') === 'true') continue;
-      if (el.classList && (el.classList.contains('skip-link') || el.classList.contains('skip-nav'))) continue;
+      if (!t || isAlloChromeEl(el)) continue;
       if (t === 'NAV' && el.children && el.children.length === 1 && el.querySelector && el.querySelector('a.skip-link')) continue;
       const id = el.getAttribute('id') || undefined;
       const withId = (obj) => (id ? Object.assign({ id }, obj) : obj);
@@ -1564,7 +1621,8 @@ function extractTableGridFromHtml(html, selectorOrIndex = 0, DOMParserCtor) {
   const Parser = DOMParserCtor || (typeof DOMParser !== 'undefined' ? DOMParser : null);
   if (!Parser) throw new Error('docbuilder_dom_parser_unavailable');
   const doc = new Parser().parseFromString(String(html || ''), 'text/html');
-  const tables = Array.from(doc.querySelectorAll('table'));
+  const CHROME_TABLE_ANCESTOR = '[data-allo-hotspot-overlay],[data-allo-review-chrome],[data-allo-bilingual-review],[data-allo-bi-en-pane],[data-allo-karaoke],[data-allo-udl-bar],[data-allo-nocost-qa]';
+  const tables = Array.from(doc.querySelectorAll('table')).filter((tbl) => !tbl.closest || !tbl.closest(CHROME_TABLE_ANCESTOR));
   let table = null;
   if (typeof selectorOrIndex === 'number') {
     table = tables[selectorOrIndex] || null;

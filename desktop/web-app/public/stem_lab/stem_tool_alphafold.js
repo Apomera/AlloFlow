@@ -443,6 +443,585 @@
   function afPaeGroup(level) { return level === 1 ? 'intra' : (level === 4 ? 'inter' : 'boundary'); }
   window.__alloAlphaFoldPreview = { data: AF_PREVIEW_DATA, bandForScore: afBandForScore, bandPercents: afBandPercents, predictionBucket: afPredictionBucket, paeLevel: afPaeLevel, paeGroup: afPaeGroup };
 
+  // ── Wave 9: Protein Structure Confidence, Ramachandran (phi, psi) & PAE Matrix Pure Engine + Canvas2D ──
+  function _afClamp(v, lo, hi, fb) {
+    var n = (typeof v === 'number') ? v : Number(v);
+    if (typeof v === 'boolean' || v === null || v === '' || !isFinite(n)) return fb;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  function _afWrapDeg(deg) {
+    var n = (typeof deg === 'number') ? deg : Number(deg);
+    if (!isFinite(n)) return 0;
+    var w = ((n + 180) % 360 + 360) % 360 - 180;
+    return w === -180 && n > 0 ? 180 : w;
+  }
+
+  function classifyRamachandran(phiDeg, psiDeg) {
+    var phi = _afWrapDeg(phiDeg);
+    var psi = _afWrapDeg(psiDeg);
+    // Core right-handed alpha-helix around (-63, -43)
+    if (phi >= -105 && phi <= -28 && psi >= -75 && psi <= -5) {
+      return { region: 'alpha-helix', label: 'Right-handed \u03B1-helix', favored: true, outlier: false, phi: phi, psi: psi };
+    }
+    // Core beta-sheet around (-120, +130), including upper-edge wrap near -180
+    if (phi >= -178 && phi <= -55 && (psi >= 80 || psi <= -165)) {
+      return { region: 'beta-sheet', label: '\u03B2-sheet', favored: true, outlier: false, phi: phi, psi: psi };
+    }
+    // Left-handed alpha-helix (Glycine-rich) around (+57, +47)
+    if (phi >= 28 && phi <= 102 && psi >= 8 && psi <= 80) {
+      return { region: 'left-handed-alpha', label: 'Left-handed \u03B1-helix', favored: true, outlier: false, phi: phi, psi: psi };
+    }
+    // Allowed connecting loop / bridge region
+    if (phi >= -165 && phi <= -35 && psi > -5 && psi < 80) {
+      return { region: 'allowed-loop', label: 'Allowed bridge / loop', favored: false, outlier: false, phi: phi, psi: psi };
+    }
+    // Steric-clash disallowed outlier
+    return { region: 'outlier', label: 'Steric-clash outlier', favored: false, outlier: true, phi: phi, psi: psi };
+  }
+
+  function _afBuildPreset(id) {
+    var residues = [];
+    var domains = [];
+    var i;
+    if (id === 'calmodulin') {
+      // 2-domain flexible linker: N-lobe EF-hand helices (0..10), flexible central linker (11..14), C-lobe EF-hand helices (15..25)
+      domains = [
+        { id: 'N-lobe', name: 'N-terminal EF-hand lobe', start: 0, end: 10, rigid: true },
+        { id: 'linker', name: 'Flexible central linker', start: 11, end: 14, rigid: false },
+        { id: 'C-lobe', name: 'C-terminal EF-hand lobe', start: 15, end: 25, rigid: true }
+      ];
+      for (i = 0; i < 26; i++) {
+        if (i <= 10) {
+          residues.push({ index: i + 1, plddt: 92 + (i % 4) * 1.6, phi: -64 + ((i % 3) - 1) * 7, psi: -42 + ((i % 4) - 1.5) * 6, domainId: 'N-lobe' });
+        } else if (i <= 14) {
+          residues.push({ index: i + 1, plddt: 56 + (i - 11) * 2.5, phi: -92 + (i - 11) * 14, psi: 28 + (i - 11) * 11, domainId: 'linker' });
+        } else {
+          residues.push({ index: i + 1, plddt: 91 + (i % 5) * 1.4, phi: -61 + ((i % 3) - 1) * 8, psi: -44 + ((i % 4) - 1.5) * 5, domainId: 'C-lobe' });
+        }
+      }
+      return { id: 'calmodulin', name: 'Calmodulin (2-domain flexible linker)', residues: residues, domains: domains };
+    }
+    if (id === 'idp') {
+      // Intrinsically Disordered Protein: majority pLDDT < 50, broad conformational ensemble + steric outliers
+      domains = [{ id: 'idr', name: 'Disordered ensemble', start: 0, end: 23, rigid: false }];
+      var idpAngles = [
+        [-115, 140], [-75, 22], [72, -88], [-145, 55], [115, -110], [-65, -35],
+        [58, 46], [-132, 128], [95, -45], [-85, 35], [130, -135], [-102, 62],
+        [15, -15], [-70, 145], [84, -96], [-120, 48], [62, 52], [-150, 118],
+        [105, -75], [-90, 18], [45, -120], [-110, 134], [122, -62], [-80, 42]
+      ];
+      for (i = 0; i < 24; i++) {
+        var score = (i === 6 || i === 16) ? 62 : (32 + ((i * 7) % 16));
+        residues.push({ index: i + 1, plddt: score, phi: idpAngles[i][0], psi: idpAngles[i][1], domainId: 'idr' });
+      }
+      return { id: 'idp', name: 'Intrinsically Disordered Protein', residues: residues, domains: domains };
+    }
+    // Default: Ubiquitin globular single rigid domain (mixed alpha-helix + beta-sheet + glycine left-handed turn)
+    domains = [{ id: 'ubq-core', name: 'Globular ubiquitin core', start: 0, end: 23, rigid: true }];
+    for (i = 0; i < 24; i++) {
+      var phi, psi, pl;
+      if (i < 8) {
+        phi = -122 + ((i % 4) - 1.5) * 10; psi = 132 + ((i % 3) - 1) * 11; pl = 94.5 + (i % 3) * 1.4;
+      } else if (i < 16) {
+        phi = -63 + ((i % 3) - 1) * 6; psi = -43 + ((i % 4) - 1.5) * 6; pl = 96.2 + (i % 2) * 1.5;
+      } else if (i === 16 || i === 17) {
+        phi = 58 + (i - 16) * 5; psi = 45 + (i - 16) * 4; pl = 86.0 + (i - 16) * 2.0;
+      } else {
+        phi = -118 + ((i % 3) - 1) * 12; psi = 126 + ((i % 3) - 1) * 10; pl = i >= 22 ? 82.0 : 93.8;
+      }
+      residues.push({ index: i + 1, plddt: pl, phi: phi, psi: psi, domainId: 'ubq-core' });
+    }
+    return { id: 'ubiquitin', name: 'Ubiquitin (globular)', residues: residues, domains: domains };
+  }
+
+  var ALPHAFOLD_PRESETS = Object.freeze({
+    ubiquitin: Object.freeze(_afBuildPreset('ubiquitin')),
+    calmodulin: Object.freeze(_afBuildPreset('calmodulin')),
+    idp: Object.freeze(_afBuildPreset('idp'))
+  });
+
+  function analyzeProteinStructureConfidence(input) {
+    var o = (input && typeof input === 'object') ? input : {};
+    var rawResidues = Array.isArray(o.residues) && o.residues.length ? o.residues : ALPHAFOLD_PRESETS.ubiquitin.residues;
+    var rawDomains = Array.isArray(o.domains) ? o.domains : null;
+
+    function domainForIndex(idx, res) {
+      if (res && typeof res.domainId === 'string' && res.domainId) return res.domainId;
+      if (rawDomains) {
+        for (var di = 0; di < rawDomains.length; di++) {
+          var dom = rawDomains[di];
+          if (dom && idx >= (Number(dom.start) || 0) && idx <= (Number(dom.end) || 0)) {
+            return String(dom.id || ('D' + (di + 1)));
+          }
+        }
+      }
+      return 'D1';
+    }
+
+    var bandCounts = { veryHigh: 0, confident: 0, low: 0, veryLow: 0 };
+    var ramaCounts = { alphaHelix: 0, betaSheet: 0, leftHandedAlpha: 0, allowedLoop: 0, outlier: 0 };
+    var outlierIndices = [];
+    var sumPlddt = 0;
+    var analyzed = [];
+
+    for (var i = 0; i < rawResidues.length; i++) {
+      var item = rawResidues[i] && typeof rawResidues[i] === 'object' ? rawResidues[i] : {};
+      var plddt = _afClamp(item.plddt, 0, 100, 75);
+      var band = afBandForScore(plddt);
+      if (band === 'very-high') bandCounts.veryHigh += 1;
+      else if (band === 'confident') bandCounts.confident += 1;
+      else if (band === 'low') bandCounts.low += 1;
+      else bandCounts.veryLow += 1;
+      sumPlddt += plddt;
+
+      var rama = classifyRamachandran(item.phi != null ? item.phi : -63, item.psi != null ? item.psi : -43);
+      if (rama.region === 'alpha-helix') ramaCounts.alphaHelix += 1;
+      else if (rama.region === 'beta-sheet') ramaCounts.betaSheet += 1;
+      else if (rama.region === 'left-handed-alpha') ramaCounts.leftHandedAlpha += 1;
+      else if (rama.region === 'allowed-loop') ramaCounts.allowedLoop += 1;
+      else {
+        ramaCounts.outlier += 1;
+        outlierIndices.push(i);
+      }
+
+      analyzed.push({
+        index: item.index != null ? Number(item.index) : (i + 1),
+        plddt: plddt,
+        plddtBand: band,
+        phi: rama.phi,
+        psi: rama.psi,
+        ramaRegion: rama.region,
+        ramaLabel: rama.label,
+        isFavored: rama.favored,
+        isOutlier: rama.outlier,
+        domainId: domainForIndex(i, item)
+      });
+    }
+
+    var n = analyzed.length;
+    var meanPlddt = n > 0 ? sumPlddt / n : 0;
+    var bandFractions = {
+      veryHigh: n > 0 ? bandCounts.veryHigh / n : 0,
+      confident: n > 0 ? bandCounts.confident / n : 0,
+      low: n > 0 ? bandCounts.low / n : 0,
+      veryLow: n > 0 ? bandCounts.veryLow / n : 0
+    };
+
+    var rigidByDomain = {};
+    if (rawDomains) {
+      for (var dIdx = 0; dIdx < rawDomains.length; dIdx++) {
+        var dm = rawDomains[dIdx];
+        if (dm && dm.id) rigidByDomain[String(dm.id)] = dm.rigid !== false;
+      }
+    }
+
+    // Build or normalize PAE matrix (Angstroms, [0, 31.75])
+    var matrix = [];
+    var intraSum = 0, intraN = 0, interSum = 0, interN = 0;
+    var hasInputPae = Array.isArray(o.pae) && o.pae.length === n && Array.isArray(o.pae[0]);
+    for (var r = 0; r < n; r++) {
+      var row = [];
+      var ra = analyzed[r];
+      var raRigid = (Object.prototype.hasOwnProperty.call(rigidByDomain, ra.domainId) ? rigidByDomain[ra.domainId] : true) && ra.plddt >= 70;
+      for (var c = 0; c < n; c++) {
+        var val;
+        if (hasInputPae) {
+          val = _afClamp(o.pae[r][c], 0, 31.75, 10);
+        } else if (r === c) {
+          val = ra.plddt >= 70 ? 0.8 : (ra.plddt >= 50 ? 3.2 : 6.5);
+        } else {
+          var rb = analyzed[c];
+          var rbRigid = (Object.prototype.hasOwnProperty.call(rigidByDomain, rb.domainId) ? rigidByDomain[rb.domainId] : true) && rb.plddt >= 70;
+          var sep = Math.abs(r - c) / Math.max(1, n - 1);
+          var sameDom = ra.domainId === rb.domainId;
+          if (!raRigid || !rbRigid) {
+            var lowConf = 1 - Math.min(ra.plddt, rb.plddt) / 100;
+            val = Math.min(31.75, 12.0 + 16.5 * lowConf + 4.0 * sep);
+          } else if (sameDom) {
+            var avgConf = (ra.plddt + rb.plddt) * 0.5;
+            val = Math.max(0.8, Math.min(6.0, 1.2 + (100 - avgConf) * 0.12 + 2.4 * sep));
+          } else {
+            // Two distinct rigid domains separated by linker/interface -> high inter-domain relative error
+            val = Math.min(31.75, 19.5 + 7.5 * sep);
+          }
+        }
+        val = Math.round(val * 100) / 100;
+        row.push(val);
+        if (r !== c) {
+          var same = ra.domainId === analyzed[c].domainId;
+          if (same) { intraSum += val; intraN += 1; }
+          else { interSum += val; interN += 1; }
+        }
+      }
+      matrix.push(row);
+    }
+
+    // Check PAE matrix symmetry RMSD
+    var symSq = 0, symN = 0;
+    for (var sr = 0; sr < n; sr++) {
+      for (var sc = sr + 1; sc < n; sc++) {
+        var diff = matrix[sr][sc] - matrix[sc][sr];
+        symSq += diff * diff;
+        symN += 1;
+      }
+    }
+    var symmetryRmsd = symN > 0 ? Math.sqrt(symSq / symN) : 0;
+    var meanIntraDomainPae = intraN > 0 ? intraSum / intraN : 0;
+    var meanInterDomainPae = interN > 0 ? interSum / interN : null;
+
+    var packingAssessment = bandFractions.veryLow >= 0.45
+      ? 'disordered'
+      : (meanInterDomainPae !== null && meanInterDomainPae > meanIntraDomainPae + 6
+        ? 'multi-domain-flexible'
+        : 'single-domain-rigid');
+
+    var favoredCount = ramaCounts.alphaHelix + ramaCounts.betaSheet + ramaCounts.leftHandedAlpha;
+
+    return {
+      residueCount: n,
+      meanPlddt: meanPlddt,
+      plddtBands: {
+        counts: bandCounts,
+        fractions: bandFractions,
+        percentages: {
+          veryHigh: Math.round(bandFractions.veryHigh * 100),
+          confident: Math.round(bandFractions.confident * 100),
+          low: Math.round(bandFractions.low * 100),
+          veryLow: Math.round(bandFractions.veryLow * 100)
+        }
+      },
+      disorderedFraction: bandFractions.veryLow,
+      ramachandran: {
+        counts: ramaCounts,
+        favoredPct: n > 0 ? (favoredCount / n) * 100 : 0,
+        outlierPct: n > 0 ? (ramaCounts.outlier / n) * 100 : 0,
+        outlierIndices: outlierIndices
+      },
+      pae: {
+        size: n,
+        matrix: matrix,
+        meanIntraDomainPae: meanIntraDomainPae,
+        meanInterDomainPae: meanInterDomainPae,
+        symmetryRmsd: symmetryRmsd,
+        packingAssessment: packingAssessment
+      },
+      residues: analyzed
+    };
+  }
+
+  function AlphaFoldPaeRamachandranCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React) || null;
+    if (!R || typeof R.createElement !== 'function') return null;
+    var h = R.createElement;
+    var useState = typeof R.useState === 'function' ? R.useState : function (v) { return [v, function () {}]; };
+    var useRef = typeof R.useRef === 'function' ? R.useRef : function (v) { return { current: v }; };
+    var useEffect = typeof R.useEffect === 'function' ? R.useEffect : function () {};
+    var uid = typeof R.useId === 'function' ? R.useId().replace(/[^A-Za-z0-9_-]/g, '') : 'aframa';
+
+    var themeName = (props && props.isContrast) || (props && props.theme === 'contrast')
+      ? 'contrast'
+      : (((props && props.isDark) || (props && props.theme === 'dark')) ? 'dark' : 'light');
+    var isContrast = themeName === 'contrast';
+    var isDark = themeName === 'dark';
+    var announce = props && typeof props.announceToSR === 'function' ? props.announceToSR : null;
+
+    var stPreset = useState(props && props.initialPreset && ALPHAFOLD_PRESETS[props.initialPreset] ? props.initialPreset : 'ubiquitin');
+    var presetId = stPreset[0], setPresetId = stPreset[1];
+    var stSelIdx = useState(0), selIdx = stSelIdx[0], setSelIdx = stSelIdx[1];
+    var stDesc = useState(''), descText = stDesc[0], setDescText = stDesc[1];
+    var stSonifying = useState(false), sonifying = stSonifying[0], setSonifying = stSonifying[1];
+    var stWidth = useState(680), cssWidth = stWidth[0], setCssWidth = stWidth[1];
+
+    var wrapRef = useRef(null);
+    var canvasRef = useRef(null);
+
+    var preset = ALPHAFOLD_PRESETS[presetId] || ALPHAFOLD_PRESETS.ubiquitin;
+    var analysis = analyzeProteinStructureConfidence({ residues: preset.residues, domains: preset.domains });
+    var activeIdx = Math.max(0, Math.min(analysis.residueCount - 1, selIdx));
+    var activeRes = analysis.residues[activeIdx];
+
+    function selectPreset(nextId) {
+      if (!ALPHAFOLD_PRESETS[nextId]) return;
+      setPresetId(nextId);
+      setSelIdx(0);
+    }
+
+    function getGraphAccess() {
+      if (typeof window === 'undefined') return null;
+      return (window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess || null;
+    }
+
+    function plddtSamples() {
+      return analysis.residues.map(function (r) { return { x: r.index, y: Number(r.plddt.toFixed(1)) }; });
+    }
+
+    function handleDescribeGraph() {
+      var ga = getGraphAccess();
+      var samples = plddtSamples();
+      var text = '';
+      if (ga && typeof ga.describeGraph === 'function') {
+        var out = ga.describeGraph(samples, { name: preset.name + ' pLDDT confidence profile', xLabel: 'residue', yLabel: 'pLDDT' });
+        text = (out && out.text) ? String(out.text) : '';
+        if (text && typeof ga.announceNow === 'function') ga.announceNow(text, announce);
+      }
+      if (!text) {
+        text = preset.name + ': mean pLDDT ' + analysis.meanPlddt.toFixed(1) + ', Ramachandran favored ' + analysis.ramachandran.favoredPct.toFixed(0) + '%, steric outliers ' + analysis.ramachandran.counts.outlier + ', intra-domain PAE ' + analysis.pae.meanIntraDomainPae.toFixed(1) + ' A.';
+        if (announce) announce(text);
+      }
+      setDescText(text);
+    }
+
+    function handleSonifyGraph() {
+      var ga = getGraphAccess();
+      if (!ga || typeof ga.sonifyPlan !== 'function') {
+        setDescText('Audio graph sonification engine is unavailable in this environment.');
+        return;
+      }
+      var key = 'alphafold-rama-pae';
+      if (typeof ga.isPlaying === 'function' && ga.isPlaying(key) && typeof ga.stop === 'function') {
+        ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(plddtSamples(), { duration: 2.0 });
+      if (typeof ga.playPlan === 'function') {
+        ga.playPlan(plan, { key: key, onEnd: function () { setSonifying(false); } });
+        setSonifying(true);
+      }
+    }
+
+    useEffect(function () {
+      var wrap = wrapRef.current;
+      if (!wrap) return;
+      function syncWidth() {
+        var rect = typeof wrap.getBoundingClientRect === 'function' ? wrap.getBoundingClientRect() : null;
+        var w = Math.round((rect && rect.width) || wrap.clientWidth || 680);
+        if (w >= 240) setCssWidth(Math.min(960, w));
+      }
+      syncWidth();
+      if (typeof ResizeObserver !== 'undefined') {
+        var ro = new ResizeObserver(syncWidth);
+        ro.observe(wrap);
+        return function () { ro.disconnect(); };
+      }
+      return undefined;
+    }, []);
+
+    useEffect(function () {
+      var canvas = canvasRef.current;
+      if (!canvas) return;
+      var cssW = Math.max(280, cssWidth);
+      var cssH = 292;
+      var dpr = Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.setAttribute('data-hidpi-dpr', String(dpr));
+      var ctx2 = null;
+      try { ctx2 = canvas.getContext('2d'); } catch (_) { ctx2 = null; }
+      if (!ctx2 || typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+      if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(themeName)
+        : null;
+      var bg = isContrast ? '#000000' : (isDark ? ((astPal && astPal.canvas) || '#07111f') : ((astPal && astPal.canvas) || '#ffffff'));
+      var panelBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#f8fafc');
+      var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+      var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+      var muted = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+
+      ctx2.fillStyle = bg;
+      ctx2.fillRect(0, 0, cssW, cssH);
+
+      var pad = 16;
+      var topY = 28;
+      var gap = 18;
+      var plotSide = Math.max(110, Math.min(cssH - topY - 38, Math.floor((cssW - pad * 2 - gap) / 2)));
+
+      // Left panel: Ramachandran (phi, psi) steric plot
+      var rx0 = pad + 20;
+      var ry0 = topY;
+      ctx2.fillStyle = panelBg;
+      ctx2.fillRect(rx0, ry0, plotSide, plotSide);
+
+      function mapPhi(deg) { return rx0 + ((deg + 180) / 360) * plotSide; }
+      function mapPsi(deg) { return ry0 + ((180 - deg) / 360) * plotSide; }
+
+      // Favored Ramachandran basins (beta-sheet, right-handed alpha, left-handed alpha)
+      var alphaFill = isContrast ? 'rgba(0,255,255,0.22)' : 'rgba(56,189,248,0.24)';
+      var betaFill = isContrast ? 'rgba(0,255,0,0.22)' : 'rgba(52,211,153,0.22)';
+      var leftFill = isContrast ? 'rgba(255,255,0,0.22)' : 'rgba(167,139,250,0.24)';
+      ctx2.fillStyle = betaFill;
+      ctx2.fillRect(mapPhi(-178), mapPsi(180), mapPhi(-55) - mapPhi(-178), mapPsi(80) - mapPsi(180));
+      ctx2.fillStyle = alphaFill;
+      ctx2.fillRect(mapPhi(-105), mapPsi(-5), mapPhi(-28) - mapPhi(-105), mapPsi(-75) - mapPsi(-5));
+      ctx2.fillStyle = leftFill;
+      ctx2.fillRect(mapPhi(28), mapPsi(80), mapPhi(102) - mapPhi(28), mapPsi(8) - mapPsi(80));
+
+      // Zero axes (phi = 0, psi = 0)
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1;
+      ctx2.beginPath();
+      ctx2.moveTo(mapPhi(0), ry0); ctx2.lineTo(mapPhi(0), ry0 + plotSide);
+      ctx2.moveTo(rx0, mapPsi(0)); ctx2.lineTo(rx0 + plotSide, mapPsi(0));
+      ctx2.stroke();
+      ctx2.strokeRect(rx0, ry0, plotSide, plotSide);
+
+      function bandHex(band) {
+        if (isContrast) return band === 'very-high' ? '#00ffff' : (band === 'confident' ? '#00ff00' : (band === 'low' ? '#ffff00' : '#ff4dff'));
+        if (band === 'very-high') return '#2563eb';
+        if (band === 'confident') return '#38bdf8';
+        if (band === 'low') return '#facc15';
+        return '#f97316';
+      }
+
+      // Plot residues on Ramachandran diagram
+      for (var ri = 0; ri < analysis.residues.length; ri++) {
+        var rItem = analysis.residues[ri];
+        var px = mapPhi(rItem.phi);
+        var py = mapPsi(rItem.psi);
+        ctx2.fillStyle = bandHex(rItem.plddtBand);
+        ctx2.beginPath();
+        ctx2.arc(px, py, ri === activeIdx ? 6 : 3.8, 0, Math.PI * 2);
+        ctx2.fill();
+        if (rItem.isOutlier || ri === activeIdx) {
+          ctx2.strokeStyle = ri === activeIdx ? ink : (isContrast ? '#ffff00' : '#ef4444');
+          ctx2.lineWidth = ri === activeIdx ? 2 : 1.4;
+          ctx2.stroke();
+        }
+      }
+
+      ctx2.fillStyle = ink;
+      ctx2.font = 'bold 12px sans-serif';
+      ctx2.fillText('Ramachandran (\u03C6, \u03C8) | Favored ' + analysis.ramachandran.favoredPct.toFixed(0) + '%', rx0, topY - 8);
+      ctx2.fillStyle = muted;
+      ctx2.font = '12px sans-serif';
+      ctx2.fillText('\u03C6 (-180\u00B0 to +180\u00B0) | Outliers: ' + analysis.ramachandran.counts.outlier, rx0, ry0 + plotSide + 18);
+
+      // Right panel: PAE Confidence Heatmap
+      var px0 = rx0 + plotSide + gap + 12;
+      var py0 = topY;
+      var n = analysis.pae.size;
+      var cell = plotSide / Math.max(1, n);
+      ctx2.fillStyle = panelBg;
+      ctx2.fillRect(px0, py0, plotSide, plotSide);
+
+      for (var mr = 0; mr < n; mr++) {
+        for (var mc = 0; mc < n; mc++) {
+          var err = analysis.pae.matrix[mr][mc];
+          var frac = Math.max(0, Math.min(1, err / 30));
+          if (isContrast) {
+            ctx2.fillStyle = err < 5 ? '#00ff00' : (err < 12 ? '#00ffff' : (err < 20 ? '#ffff00' : '#000000'));
+          } else {
+            var gR = Math.round(4 + frac * 238);
+            var gG = Math.round(120 + frac * 128);
+            var gB = Math.round(87 + frac * 160);
+            ctx2.fillStyle = 'rgb(' + gR + ',' + gG + ',' + gB + ')';
+          }
+          ctx2.fillRect(px0 + mc * cell, py0 + mr * cell, Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+
+      // Highlight selected residue row/column on PAE heatmap
+      ctx2.strokeStyle = isContrast ? '#ff4dff' : '#f97316';
+      ctx2.lineWidth = 1.6;
+      ctx2.strokeRect(px0, py0 + activeIdx * cell, plotSide, Math.max(2, cell));
+      ctx2.strokeRect(px0 + activeIdx * cell, py0, Math.max(2, cell), plotSide);
+      ctx2.strokeStyle = borderCol;
+      ctx2.lineWidth = 1.2;
+      ctx2.strokeRect(px0, py0, plotSide, plotSide);
+
+      ctx2.fillStyle = ink;
+      ctx2.font = 'bold 12px sans-serif';
+      var interTxt = analysis.pae.meanInterDomainPae != null ? (' | Inter ' + analysis.pae.meanInterDomainPae.toFixed(1) + ' \u00C5') : '';
+      ctx2.fillText('PAE Heatmap | Intra ' + analysis.pae.meanIntraDomainPae.toFixed(1) + ' \u00C5' + interTxt, px0, topY - 8);
+      ctx2.fillStyle = muted;
+      ctx2.font = '12px sans-serif';
+      ctx2.fillText('Dark green = low error (<5 \u00C5) | Light = high (>20 \u00C5)', px0, py0 + plotSide + 18);
+    }, [cssWidth, presetId, activeIdx, themeName]);
+
+    var astPanel = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette(themeName)
+      : null;
+    var cardBg = isContrast ? '#000000' : (isDark ? ((astPanel && astPanel.panel) || '#0f172a') : '#ffffff');
+    var borderCol = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+    var ink = isContrast ? '#ffffff' : (isDark ? '#f8fafc' : '#0f172a');
+    var muted = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#475569');
+    var btnCss = {
+      minHeight: 44, padding: '8px 12px', borderRadius: 10, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+      background: isContrast ? '#000000' : (isDark ? '#1e293b' : '#f1f5f9'), color: ink, border: '1px solid ' + borderCol
+    };
+    var btnOn = Object.assign({}, btnCss, {
+      background: isContrast ? '#00ff00' : '#0f766e', color: isContrast ? '#000000' : '#ffffff', border: '2px solid ' + (isContrast ? '#00ff00' : '#5eead4')
+    });
+
+    var headingId = uid + '-af-rama-heading';
+    var summaryId = uid + '-af-rama-summary';
+
+    return h('section', {
+      'data-alphafold-rama-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { padding: 16, borderRadius: 16, background: cardBg, color: ink, border: '1px solid ' + borderCol }
+    },
+      h('h3', { id: headingId, style: { margin: '0 0 6px', fontSize: 16, fontWeight: 800, color: ink } }, 'Linked Ramachandran (\u03C6, \u03C8) Plot & PAE Confidence Heatmap'),
+      h('p', { id: summaryId, style: { margin: '0 0 10px', fontSize: 13, lineHeight: 1.5, color: muted } },
+        preset.name + ' \u2014 Mean pLDDT ' + analysis.meanPlddt.toFixed(1) + ' (Very high ' + analysis.plddtBands.percentages.veryHigh + '%, Disordered ' + analysis.plddtBands.percentages.veryLow + '%), favored ' + analysis.ramachandran.favoredPct.toFixed(0) + '%, steric outliers ' + analysis.ramachandran.counts.outlier + ', packing: ' + analysis.pae.packingAssessment + '.'
+      ),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 } },
+        [
+          { id: 'ubiquitin', label: 'Ubiquitin globular' },
+          { id: 'calmodulin', label: 'Calmodulin 2-domain' },
+          { id: 'idp', label: 'Disordered IDP' }
+        ].map(function (item) {
+          var on = presetId === item.id;
+          return h('button', {
+            key: item.id,
+            type: 'button',
+            'aria-pressed': on ? 'true' : 'false',
+            'data-alphafold-rama-preset': item.id,
+            onClick: function () { selectPreset(item.id); },
+            style: on ? btnOn : btnCss
+          }, item.label);
+        }),
+        h('button', { type: 'button', 'data-alphafold-rama-describe': 'true', onClick: handleDescribeGraph, style: btnCss }, 'Describe pLDDT Profile'),
+        h('button', { type: 'button', 'aria-pressed': sonifying ? 'true' : 'false', 'data-alphafold-rama-sonify': 'true', onClick: handleSonifyGraph, style: sonifying ? btnOn : btnCss }, sonifying ? 'Stop Audio Graph' : 'Sonify Confidence')
+      ),
+      h('div', { ref: wrapRef, style: { width: '100%', overflow: 'hidden', borderRadius: 10 } },
+        h('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-alphafold-rama-canvas': 'true',
+          style: { display: 'block', width: '100%', maxWidth: '100%', borderRadius: 10 }
+        })
+      ),
+      h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginTop: 10, alignItems: 'center' } },
+        h('div', null,
+          h('label', { htmlFor: uid + '-af-res-slider', style: { display: 'block', fontSize: 12, fontWeight: 700, color: ink } }, 'Inspect residue #' + (activeRes ? activeRes.index : 1) + ' of ' + analysis.residueCount),
+          h('input', { id: uid + '-af-res-slider', type: 'range', min: 0, max: Math.max(0, analysis.residueCount - 1), step: 1, value: activeIdx, onChange: function (e) { setSelIdx(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        activeRes ? h('p', { style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: muted } },
+          'Residue #' + activeRes.index + ' (' + activeRes.domainId + '): pLDDT ' + activeRes.plddt.toFixed(1) + ' (' + activeRes.plddtBand + '), \u03C6 = ' + activeRes.phi.toFixed(0) + '\u00B0, \u03C8 = ' + activeRes.psi.toFixed(0) + '\u00B0 \u2192 ' + activeRes.ramaLabel + '.'
+        ) : null
+      ),
+      descText ? h('p', { role: 'status', 'data-alphafold-rama-description': 'true', style: { margin: '10px 0 0', padding: 8, borderRadius: 8, fontSize: 12, border: '1px solid ' + borderCol, color: ink } }, descText) : null
+    );
+  }
+
+  var __alloAlphaFoldPureApi = Object.freeze({
+    ALPHAFOLD_PRESETS: ALPHAFOLD_PRESETS,
+    classifyRamachandran: classifyRamachandran,
+    analyzeProteinStructureConfidence: analyzeProteinStructureConfidence,
+    AlphaFoldPaeRamachandranCanvas: AlphaFoldPaeRamachandranCanvas
+  });
+  if (typeof window !== 'undefined') {
+    try { window.__alloAlphaFoldPure = __alloAlphaFoldPureApi; } catch (_) {}
+  }
+
   var AF_RIBBON_STUDY_CFG = {
     attr: 'data-alphafold-ribbon-3d', rot: { x: 22, y: -18 }, fov: 33, fitSlack: 1.2,
     lights: function (T, sc) { window.StemLab.studyLights(T, sc, 0.72); },
@@ -578,6 +1157,7 @@
   };
 
   window.StemLab.registerTool('alphaFoldExplorer', {
+    themeMode: 'native',
     icon: '\u03b1',
     label: 'AlphaFold Explorer',
     desc: 'Look up public AlphaFold DB protein structures by UniProt/accession, view them in Mol*, import downloaded AlphaFold result files, prepare AlphaFold Server or AlphaFold 3 local-code JSON, and guide students through classroom presets, grade-leveled lessons, biology-context investigation briefs, LMS-ready assignment packets, learner-support scaffolds, confidence/PAE interpretation, accessible claim-evidence-limit reasoning, local claim review, rubric feedback, and no automatic submission.',
@@ -1816,6 +2396,8 @@
               prefillAccession ? __alloT('stem.alphaFold.handoff_ready_prefix', 'Cell Atlas handoff ready:') + ' ' + (prefillLabel || __alloT('stem.alphaFold.public_protein', 'public protein')) + ' (' + prefillAccession + '). ' + __alloT('stem.alphaFold.handoff_ready_suffix', 'The public accession will load automatically.') : __alloT('stem.alphaFold.action_note', 'Opens a companion window. Keep AlloFlow open for progress and optional guidance.')))),
 
         renderCellAtlasBridge(),
+
+        h(AlphaFoldPaeRamachandranCanvas, { React: React, theme: afTheme, isDark: afTheme === 'dark', isContrast: afTheme === 'contrast', announceToSR: announceToSR }),
 
         popupState === 'blocked' && h('div', { className: 'af-alert', role: 'alert' },
           __alloT('stem.alphaFold.blocked_note', 'Pop-up blocked - allow pop-ups for this page and try again. '),

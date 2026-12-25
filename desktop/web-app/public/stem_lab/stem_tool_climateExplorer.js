@@ -1243,6 +1243,129 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
 
   function pathwayClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
+  function ClimateGraphAccessBar(props) {
+    var R = props.React, el = R.createElement;
+    var primary = Array.isArray(props.primary) ? props.primary : [];
+    var secondary = Array.isArray(props.secondary) ? props.secondary : [];
+    var scopeId = String(props.scopeId || 'climate');
+    var pal = props.pal || {};
+    var stepState = R.useState(-1); var stepIdx = stepState[0], setStepIdx = stepState[1];
+    var openState = R.useState(false); var descOpen = openState[0], setDescOpen = openState[1];
+    var playState = R.useState(''); var playKey = playState[0], setPlayKey = playState[1];
+
+    R.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && (g.isPlaying('ce-ga-' + scopeId + '-1') || g.isPlaying('ce-ga-' + scopeId + '-2')) && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, [scopeId]);
+
+    if (primary.length < 2) return null;
+    var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(primary, { name: props.primaryName || 'Climate series' })
+      : { text: props.summary || '', points: [] };
+    var fullDesc = (props.summary ? props.summary + ' ' : '') + (descObj && descObj.text ? descObj.text : '');
+    var explorePts = primary.map(function (p) {
+      return { x: p.x, y: p.y, kind: '', feature: p.label ? String(p.label) : '' };
+    });
+    var activePt = stepIdx >= 0 && stepIdx < explorePts.length ? explorePts[stepIdx] : null;
+    var activeLabel = activePt
+      ? ((activePt.feature ? activePt.feature + ': ' : '') + (ga && typeof ga.pointText === 'function' ? ga.pointText(activePt) : ('x=' + activePt.x + ', y=' + activePt.y)))
+      : 'Focus & use Left/Right arrows';
+
+    var mkStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? (pal.accent || '#0ea5e9') : (pal.raised || '#1e293b'),
+        color: on ? '#0f172a' : (pal.text || '#f8fafc'),
+        border: '1px solid ' + (pal.border || '#475569')
+      };
+    };
+
+    var togglePlay = function (tag, pts) {
+      var k = 'ce-ga-' + scopeId + '-' + tag;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function' || pts.length < 2) {
+        if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+        else if (props.announce) props.announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(k)) {
+        if (ga.stop) ga.stop();
+        setPlayKey('');
+        return;
+      }
+      var plan = ga.sonifyPlan(pts, {});
+      if (plan) {
+        setPlayKey(tag);
+        var hd = ga.playPlan(plan, { key: k, onEnd: function () { setPlayKey(''); } });
+        if (!hd) setPlayKey('');
+      }
+    };
+
+    var onStepKey = function (e) {
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, { points: explorePts, index: stepIdx, announce: props.announce, onMove: function (idx) { setStepIdx(idx); } });
+        return;
+      }
+      if (!explorePts.length) return;
+      var next = stepIdx;
+      if (e.key === 'ArrowRight') next = Math.min(explorePts.length - 1, stepIdx + 1);
+      else if (e.key === 'ArrowLeft') next = stepIdx < 0 ? 0 : Math.max(0, stepIdx - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = explorePts.length - 1;
+      else return;
+      e.preventDefault();
+      setStepIdx(next);
+      if (props.announce) props.announce(explorePts[next].feature || ('x=' + explorePts[next].x + ', y=' + explorePts[next].y));
+    };
+
+    return el('div', {
+      'data-climate-graph-access': scopeId,
+      style: { marginTop: 10, padding: '8px 10px', borderRadius: 10, border: '1px solid ' + (pal.border || '#475569'), background: pal.panel || '#0f172a', display: 'flex', flexDirection: 'column', gap: 6 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
+        el('button', {
+          type: 'button', 'data-climate-ga-describe': scopeId, 'aria-expanded': descOpen ? 'true' : 'false',
+          style: mkStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+            else if (props.announce) props.announce(fullDesc);
+            if (next && ga && typeof ga.speak === 'function') ga.speak(fullDesc, props.callTTS);
+          }
+        }, descOpen ? 'Hide graph summary' : ('Describe ' + (props.describeLabel || 'trajectory'))),
+        el('button', {
+          type: 'button', 'data-climate-ga-sonify': scopeId + '-primary', 'aria-pressed': playKey === '1' ? 'true' : 'false',
+          style: mkStyle(playKey === '1'),
+          onClick: function () { togglePlay('1', primary); }
+        }, playKey === '1' ? 'Stop audio' : ('Hear ' + (props.primaryBtnLabel || 'primary curve'))),
+        secondary.length >= 2 && el('button', {
+          type: 'button', 'data-climate-ga-sonify': scopeId + '-secondary', 'aria-pressed': playKey === '2' ? 'true' : 'false',
+          style: mkStyle(playKey === '2'),
+          onClick: function () { togglePlay('2', secondary); }
+        }, playKey === '2' ? 'Stop audio' : ('Hear ' + (props.secondaryBtnLabel || 'comparison curve'))),
+        el('button', {
+          type: 'button', 'data-climate-ga-step': scopeId, style: mkStyle(stepIdx >= 0),
+          onKeyDown: onStepKey,
+          onClick: function () {
+            if (!explorePts.length) return;
+            var next = (stepIdx + 1) % explorePts.length;
+            setStepIdx(next);
+            var p = explorePts[next];
+            var msg = (p.feature ? p.feature + ': ' : '') + (ga && typeof ga.pointText === 'function' ? ga.pointText(p) : ('x=' + p.x + ', y=' + p.y));
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg, props.announce);
+            else if (props.announce) props.announce(msg);
+          }
+        }, (props.stepLabel || 'Step points') + ' (' + (stepIdx >= 0 ? (stepIdx + 1) + '/' + explorePts.length : explorePts.length) + '): ' + activeLabel)
+      ),
+      descOpen ? el('p', { 'data-climate-ga-summary': scopeId, style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: pal.text || '#f8fafc' } }, fullDesc) : null
+    );
+  }
+
   function pathwayYearLabel(year) {
     var startYear = 2025 + (year - 1) * 5;
     return startYear + '-' + (startYear + 4);
@@ -4266,7 +4389,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
                   el('div', { style: { fontSize: 12, color: pal.muted, marginTop: 2 } }, card.s)
                 );
               })
-            )
+            ),
+            Array.isArray(eb.transient.series) && eb.transient.series.length >= 2 && el(ClimateGraphAccessBar, {
+              React: React,
+              scopeId: 'twobox',
+              pal: pal,
+              describeLabel: '2-box warming',
+              primaryName: '2-box surface warming trajectory (°C)',
+              primaryBtnLabel: 'surface warming',
+              secondaryBtnLabel: 'deep ocean warming',
+              stepLabel: 'Step years',
+              primary: eb.transient.series.filter(function(_, idx) { return idx % 5 === 0 || idx === eb.transient.series.length - 1; }).map(function(pt) { return { x: pt.year, y: pt.ts, label: 'Year ' + pt.year + ': surface +' + pt.ts.toFixed(2) + '°C, deep +' + pt.td.toFixed(2) + '°C' }; }),
+              secondary: eb.transient.series.filter(function(_, idx) { return idx % 5 === 0 || idx === eb.transient.series.length - 1; }).map(function(pt) { return { x: pt.year, y: pt.td, label: 'Year ' + pt.year + ': deep +' + pt.td.toFixed(2) + '°C' }; }),
+              summary: '2-box ocean ODE trajectory over ' + eb.transient.years + ' years: TCR +' + eb.transient.tcr.toFixed(2) + '°C, ECS +' + eb.transient.ecs.toFixed(2) + '°C, surface reaches +' + eb.transient.finalTs.toFixed(2) + '°C, deep ocean +' + eb.transient.finalTd.toFixed(2) + '°C.',
+              announce: ctx && ctx.announceToSR,
+              callTTS: ctx && ctx.callTTS
+            })
           ),
 
           el('h5', { style: { fontSize: 14, fontWeight: 800, margin: '0 0 8px', color: pal.accent } },
@@ -6012,7 +6150,22 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('climateExplore
                     { label: __alloT('stem.climateExplorer.study_compare', 'Compare'), paired: true, description: kcCap, caption: kcCap, legend: kcLeg, model: kcModel }
                   ]
                 }, kcCanvas2d);
-              })()
+              })(),
+              el(ClimateGraphAccessBar, {
+                React: React,
+                scopeId: 'keeling',
+                pal: quizColors,
+                describeLabel: 'Keeling curve',
+                primaryName: 'Mauna Loa CO₂ Keeling Curve (ppm, 1958–2024)',
+                primaryBtnLabel: 'CO₂ curve',
+                secondaryBtnLabel: 'Temp anomaly',
+                stepLabel: 'Step years',
+                primary: KEELING_DATA.map(function(p) { return { x: p.y, y: p.ppm, label: p.y + ': ' + p.ppm.toFixed(1) + ' ppm CO₂' }; }),
+                secondary: GLOBAL_TEMP.map(function(p) { return { x: p.y, y: p.t, label: p.y + ': ' + (p.t >= 0 ? '+' : '') + p.t.toFixed(2) + '°C' }; }),
+                summary: 'Mauna Loa CO₂ rises from ' + KEELING_DATA[0].ppm.toFixed(1) + ' ppm in ' + KEELING_DATA[0].y + ' to ' + KEELING_DATA[KEELING_DATA.length - 1].ppm.toFixed(1) + ' ppm in ' + KEELING_DATA[KEELING_DATA.length - 1].y + ', alongside global surface temperature anomaly from +' + GLOBAL_TEMP[0].t.toFixed(2) + '°C to +' + GLOBAL_TEMP[GLOBAL_TEMP.length - 1].t.toFixed(2) + '°C.',
+                announce: ctx && ctx.announceToSR,
+                callTTS: ctx && ctx.callTTS
+              })
             ),
             (function() {
               var last = KEELING_DATA[KEELING_DATA.length - 1], prev = KEELING_DATA[KEELING_DATA.length - 2];

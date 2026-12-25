@@ -318,7 +318,7 @@
 .manuals-note {
     margin-top: 26px;
     padding: 16px 18px;
-    border-left: 4px solid #14b8a6;
+    border-inline-start: 4px solid #14b8a6;
     background: #f0fdfa;
     color: #334155;
     line-height: 1.65;

@@ -26116,7 +26116,7 @@ function CircuitActiveLessonLab(props) {
                 // Specular highlight & metallic band on battery
                 h('rect', { x: 17, y: 42, width: 11, height: 56, fill: 'rgba(255,255,255,0.16)', rx: 3 }),
                 h('rect', { x: 15, y: 48, width: 40, height: 4, fill: 'rgba(15,23,42,0.34)', 'aria-hidden': 'true' }),
-                h('text', { x: 35, y: 74, textAnchor: 'middle', style: { fontSize: '11px', fontWeight: '900', fontFamily: 'system-ui' }, fill: '#ffffff' }, voltage + 'V'),
+                h('text', { x: 35, y: 74, textAnchor: 'middle', style: { fontSize: '0.75rem', fontWeight: '900', fontFamily: 'system-ui' }, fill: '#ffffff' }, voltage + 'V'),
                 h('text', { x: 35, y: 30, textAnchor: 'middle', style: { fontSize: '12px' } }, '\uD83D\uDD0B'),
                 h('text', { x: 20, y: 38, fill: '#ef4444', style: { fontSize: '12px', fontWeight: 'bold' } }, '+'),
                 h('text', { x: 20, y: 110, fill: '#3b82f6', style: { fontSize: '12px', fontWeight: 'bold' } }, '\u2212'),
@@ -26242,7 +26242,7 @@ function CircuitActiveLessonLab(props) {
                 // Current direction arrow
                 !isShort && current > 0.01 && h('g', null,
                   h('polygon', { 'data-circuit-current-direction':'source',points: '66,12 59,8 59,16', fill: '#06b6d4', filter: 'drop-shadow(0 0 2px #06b6d4)' }),
-                  h('text', { x: 75, y: 15, fill: '#22d3ee', style: { fontSize: '10px', fontWeight: 'bold', fontFamily: 'monospace', paintOrder: 'stroke' }, stroke: '#081921', strokeWidth: 3, strokeLinejoin: 'round' }, 'I = ' + circuitCurrentText(current))
+                  h('text', { x: 75, y: 15, fill: '#22d3ee', style: { fontSize: '0.75rem', fontWeight: 'bold', fontFamily: 'monospace', paintOrder: 'stroke' }, stroke: '#081921', strokeWidth: 3, strokeLinejoin: 'round' }, 'I = ' + circuitCurrentText(current))
                 ),
 
                 // ── Components: Series layout ──
@@ -26343,10 +26343,10 @@ function CircuitActiveLessonLab(props) {
                               h('text', { x: cx, y: 64, textAnchor: 'middle', style: { fontSize: '6px', fontWeight: 'bold' }, fill: '#38bdf8' }, 'C'),
                               // Charge accumulation signs (+ / -)
                               current > 0.001 && h('g', { opacity: chargeLvl },
-                                h('text', { x: cx - 10, y: 70, fill: '#ef4444', style: { fontSize: '8px', fontWeight: 'bold' } }, '+'),
-                                h('text', { x: cx + 5, y: 70, fill: '#ef4444', style: { fontSize: '8px', fontWeight: 'bold' } }, '+'),
-                                h('text', { x: cx - 10, y: 88, fill: '#3b82f6', style: { fontSize: '8px', fontWeight: 'bold' } }, '\u2212'),
-                                h('text', { x: cx + 5, y: 88, fill: '#3b82f6', style: { fontSize: '8px', fontWeight: 'bold' } }, '\u2212')
+                                h('text', { x: cx - 10, y: 70, fill: '#ef4444', style: { fontSize: '0.75rem', fontWeight: 'bold' } }, '+'),
+                                h('text', { x: cx + 5, y: 70, fill: '#ef4444', style: { fontSize: '0.75rem', fontWeight: 'bold' } }, '+'),
+                                h('text', { x: cx - 10, y: 88, fill: '#3b82f6', style: { fontSize: '0.75rem', fontWeight: 'bold' } }, '\u2212'),
+                                h('text', { x: cx + 5, y: 88, fill: '#3b82f6', style: { fontSize: '0.75rem', fontWeight: 'bold' } }, '\u2212')
                               )
                             )
 
@@ -26368,7 +26368,7 @@ function CircuitActiveLessonLab(props) {
                             x: cx,
                             y: comp.type === 'resistor' ? 113 : (comp.type === 'led' ? 104 : (comp.type === 'capacitor' ? 113 : 105)),
                             textAnchor: 'middle',
-                            style: { fontSize: '10px', fontWeight: 'bold', fontFamily: 'monospace', paintOrder: 'stroke' }, stroke: '#081921', strokeWidth: 3, strokeLinejoin: 'round',
+                            style: { fontSize: '0.75rem', fontWeight: 'bold', fontFamily: 'monospace', paintOrder: 'stroke' }, stroke: '#081921', strokeWidth: 3, strokeLinejoin: 'round',
                             fill: '#e2e8f0'
                           }, comp.type === 'led' ? circuitForwardVoltage(comp) + 'V LED' : (comp.type === 'capacitor' ? comp.value + '\u00B5F' : comp.value + '\u03A9')),
 
@@ -26463,14 +26463,14 @@ function CircuitActiveLessonLab(props) {
                           ? h('g', null,
                               h('circle', { cx: 220, cy: cy, r: 10, fill: '#0b1628', stroke: '#22d3ee', strokeWidth: 1.6 }),
                               h('path', { d: 'M 213 ' + (cy - 4) + ' A 8 8 0 0 1 224 ' + (cy - 7), fill: 'none', stroke: '#ffffff', strokeWidth: 0.9, opacity: 0.25, 'aria-hidden': 'true' }),
-                              h('text', { x: 220, y: cy + 3.5, textAnchor: 'middle', style: { fontSize: '10px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#22d3ee' }, 'A')
+                              h('text', { x: 220, y: cy + 3.5, textAnchor: 'middle', style: { fontSize: '0.75rem', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#22d3ee' }, 'A')
                             )
 
                           : comp.type === 'voltmeter'
                           ? h('g', null,
                               h('circle', { cx: 220, cy: cy, r: 10, fill: '#0b1628', stroke: '#f59e0b', strokeWidth: 1.6 }),
                               h('path', { d: 'M 213 ' + (cy - 4) + ' A 8 8 0 0 1 224 ' + (cy - 7), fill: 'none', stroke: '#ffffff', strokeWidth: 0.9, opacity: 0.25, 'aria-hidden': 'true' }),
-                              h('text', { x: 220, y: cy + 3.5, textAnchor: 'middle', style: { fontSize: '10px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#f59e0b' }, 'V')
+                              h('text', { x: 220, y: cy + 3.5, textAnchor: 'middle', style: { fontSize: '0.75rem', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#f59e0b' }, 'V')
                             )
 
                           : comp.type === 'capacitor'
@@ -26495,7 +26495,7 @@ function CircuitActiveLessonLab(props) {
 
                         // Value/reading labels (parallel)
                         comp.type !== 'switch' && comp.type !== 'ammeter' && comp.type !== 'voltmeter'
-                          && h('text', { x: 220, y: cy - 11, textAnchor: 'middle', style: { fontSize: '9px', fontWeight: 'bold', fontFamily: 'monospace', paintOrder: 'stroke' }, stroke: '#081921', strokeWidth: 3, strokeLinejoin: 'round', fill: '#e2e8f0' }, comp.type === 'led' ? circuitForwardVoltage(comp) + 'V LED' : (comp.type === 'capacitor' ? comp.value + '\u00B5F' : comp.value + '\u03A9')),
+                          && h('text', { x: 220, y: cy - 11, textAnchor: 'middle', style: { fontSize: '0.75rem', fontWeight: 'bold', fontFamily: 'monospace', paintOrder: 'stroke' }, stroke: '#081921', strokeWidth: 3, strokeLinejoin: 'round', fill: '#e2e8f0' }, comp.type === 'led' ? circuitForwardVoltage(comp) + 'V LED' : (comp.type === 'capacitor' ? comp.value + '\u00B5F' : comp.value + '\u03A9')),
 
                         comp.type === 'ammeter' && h('text', { x: 272, y: cy + 3.5, style: { fontSize: '9.5px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#22d3ee' }, isIdealParallelBranch2 ? __alloT('stem.circuit.meter_reading_short', 'short') : circuitCurrentText(compI2)),
                         comp.type === 'voltmeter' && h('text', { x: 272, y: cy + 3.5, style: { fontSize: '9.5px', fontWeight: 'bold', fontFamily: 'monospace' }, fill: '#fbbf24' }, voltage.toFixed(1) + 'V'),
@@ -26517,7 +26517,7 @@ function CircuitActiveLessonLab(props) {
                   h('path', { d: 'M91 48 L85 55 L92 61 L84 69', fill: 'none', stroke: '#fda4af', strokeWidth: 2, strokeLinecap: 'round' }),
                   h('path', { d: 'M48 83 L42 89 L49 95', fill: 'none', stroke: '#fda4af', strokeWidth: 2, strokeLinecap: 'round' }),
                   h('rect', { x: 105, y: 50, width: 130, height: 34, rx: 8, fill: '#450a0a', stroke: '#fb7185', strokeWidth: 1.2, opacity: 0.96 }),
-                  h('text', { x: 170, y: 64, textAnchor: 'middle', fill: '#fecaca', style: { fontSize: '9px', fontWeight: '900', fontFamily: 'system-ui' } }, __alloT('stem.circuit.short_circuit_label', 'SHORT CIRCUIT')),
+                  h('text', { x: 170, y: 64, textAnchor: 'middle', fill: '#fecaca', style: { fontSize: '0.75rem', fontWeight: '900', fontFamily: 'system-ui' } }, __alloT('stem.circuit.short_circuit_label', 'SHORT CIRCUIT')),
                   h('text', { x: 170, y: 76, textAnchor: 'middle', fill: '#fda4af', style: { fontSize: '7px', fontWeight: 'bold', fontFamily: 'monospace' } }, __alloT('stem.circuit.short_circuit_detail', 'near-zero resistance • current surge'))
                 ),
                 // Empty state

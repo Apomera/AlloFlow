@@ -2146,6 +2146,124 @@ window.StemLab = window.StemLab || {
       ];
     }
   };
+  function IneqGraphAccessBar(props) {
+    var React = props.React, h = React.createElement;
+    var samples = Array.isArray(props.samples) ? props.samples : [];
+    var scopeId = String(props.scopeId || '1d');
+    var stepState = React.useState(-1); var stepIdx = stepState[0], setStepIdx = stepState[1];
+    var openState = React.useState(false); var descOpen = openState[0], setDescOpen = openState[1];
+    var playState = React.useState(false); var playing = playState[0], setPlaying = playState[1];
+
+    React.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && g.isPlaying('ineq-ga-' + scopeId) && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, [scopeId]);
+
+    if (samples.length < 2) return null;
+    var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(samples, { name: props.name || 'Inequality graph' })
+      : { text: props.summary || '', points: [] };
+    var fullDesc = (props.summary ? props.summary + ' ' : '') + (descObj && descObj.text ? descObj.text : '');
+    var explorePts = samples.map(function (p) {
+      return { x: p.x, y: p.y, kind: p.kind || '', feature: p.label ? String(p.label) : '' };
+    });
+    var activePt = stepIdx >= 0 && stepIdx < explorePts.length ? explorePts[stepIdx] : null;
+    var activeLabel = activePt
+      ? ((activePt.feature ? activePt.feature : (ga && typeof ga.pointText === 'function' ? ga.pointText(activePt) : ('x=' + activePt.x + ', y=' + activePt.y))))
+      : 'Focus & press Left/Right arrows';
+
+    var isContrast = !!props.isContrast, isDark = !!props.isDark;
+    var btnBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
+    var btnInk = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#1e293b');
+    var btnBorder = isContrast ? '#ffff00' : (isDark ? '#a21caf' : '#d946ef');
+    var mkStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? (isContrast ? '#ffff00' : '#a21caf') : btnBg,
+        color: on ? (isContrast ? '#000000' : '#ffffff') : btnInk,
+        border: '1px solid ' + btnBorder
+      };
+    };
+
+    var togglePlay = function () {
+      var k = 'ineq-ga-' + scopeId;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        if (props.announce) props.announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(k)) {
+        if (ga.stop) ga.stop();
+        setPlaying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(samples, props.sonifyOpts || {});
+      if (plan) {
+        setPlaying(true);
+        var hd = ga.playPlan(plan, { key: k, onEnd: function () { setPlaying(false); } });
+        if (!hd) setPlaying(false);
+      }
+    };
+
+    var onStepKey = function (e) {
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, { points: explorePts, index: stepIdx, announce: props.announce, onMove: function (idx) { setStepIdx(idx); } });
+        return;
+      }
+      if (!explorePts.length) return;
+      var next = stepIdx;
+      if (e.key === 'ArrowRight') next = Math.min(explorePts.length - 1, stepIdx + 1);
+      else if (e.key === 'ArrowLeft') next = stepIdx < 0 ? 0 : Math.max(0, stepIdx - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = explorePts.length - 1;
+      else return;
+      e.preventDefault();
+      setStepIdx(next);
+      if (props.announce) props.announce(explorePts[next].feature || ('x=' + explorePts[next].x + ', y=' + explorePts[next].y));
+    };
+
+    return h('div', {
+      'data-inequality-graph-access': scopeId,
+      style: { marginTop: 8, padding: '8px 10px', borderRadius: 10, border: '1px solid ' + btnBorder, background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#fdf4ff'), display: 'flex', flexDirection: 'column', gap: 6 }
+    },
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
+        h('button', {
+          type: 'button', 'data-ineq-ga-describe': scopeId, 'aria-expanded': descOpen ? 'true' : 'false',
+          style: mkStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+            else if (props.announce) props.announce(fullDesc);
+            if (next && ga && typeof ga.speak === 'function') ga.speak(fullDesc, props.callTTS);
+          }
+        }, descOpen ? 'Hide region summary' : 'Describe solution region'),
+        h('button', {
+          type: 'button', 'data-ineq-ga-sonify': scopeId, 'aria-pressed': playing ? 'true' : 'false',
+          style: mkStyle(playing),
+          onClick: togglePlay
+        }, playing ? 'Stop audio' : 'Hear solution curve'),
+        h('button', {
+          type: 'button', 'data-ineq-ga-step': scopeId, style: mkStyle(stepIdx >= 0),
+          onKeyDown: onStepKey,
+          onClick: function () {
+            if (!explorePts.length) return;
+            var next = (stepIdx + 1) % explorePts.length;
+            setStepIdx(next);
+            var msg = explorePts[next].feature || (ga && typeof ga.pointText === 'function' ? ga.pointText(explorePts[next]) : ('x=' + explorePts[next].x + ', y=' + explorePts[next].y));
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg, props.announce);
+            else if (props.announce) props.announce(msg);
+          }
+        }, 'Step values (' + (stepIdx >= 0 ? (stepIdx + 1) + '/' + explorePts.length : explorePts.length) + '): ' + activeLabel)
+      ),
+      descOpen ? h('p', { 'data-ineq-ga-summary': scopeId, style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: btnInk } }, fullDesc) : null
+    );
+  }
+
   window.StemLab.registerTool('inequality', {
     icon: '\u2265', label: 'Inequality Grapher',
     desc: 'Visualize inequalities on a number line with notation, quiz, solver, badges & AI tutor.',
@@ -4010,7 +4128,23 @@ window.StemLab = window.StemLab || {
               onClick: function() { setIqSweep(null); setIqTrail(null); if (testVal !== '') upd('testVal', ''); } }, __alloT('stem.inequality.vis_clear_marks', 'Clear marks')),
             sweepOn && h('p', { key: 'sw' + iqSweep.run, 'data-iq-sweep-summary': 'true', className: 'text-xs font-semibold ' + hostText + (sweepDelay ? ' iq-sweep-reveal' : ''),
               style: { flex: '1 1 14rem', minWidth: 0, animationDelay: sweepDelay ? sweepDelay + 'ms' : undefined } }, sweepText)),
-          readBlock(readSentence, 'main'));
+          readBlock(readSentence, 'main'),
+          ineq && h(IneqGraphAccessBar, {
+            React: React, scopeId: '1d', name: '1D inequality number line (' + (d.expr || '') + ')',
+            summary: readSentence,
+            samples: (function() {
+              var out = [];
+              var steps = 20, span = (range.max - range.min) || 1;
+              for (var si = 0; si <= steps; si++) {
+                var xv = Math.round((range.min + (span * si) / steps) * 100) / 100;
+                var holds = iqTestOne(ineq, xv) === true;
+                out.push({ x: xv, y: holds ? 1 : 0, label: 'x = ' + iqNumFmt(xv) + ': ' + (holds ? 'in solution set (shaded)' : 'outside solution set') });
+              }
+              return out;
+            })(),
+            sonifyOpts: { ymin: -0.2, ymax: 1.2 },
+            announce: iqAnnounce, callTTS: ctx.callTTS, isDark: isDark, isContrast: isContrast
+          }));
       };
 
       // ── Build the graph (keyboard: the number box, the step buttons and the toggles) ──
@@ -4188,7 +4322,26 @@ window.StemLab = window.StemLab || {
             label: ineq2d ? iqFill(__alloT('stem.inequality.aria_plane_described', 'Coordinate plane graph of {expr}. {desc}'), { expr: d.expr, desc: read2D }) : __alloT('stem.inequality.a11y_2d_inequality_graph', '2D inequality graph'),
             points: test2d ? [{ x: tp2d.x, y: tp2d.y, ok: test2d.holds, label: pt2(tp2d.x, tp2d.y) + (test2d.holds ? ' ✓' : ' ✗') }] : []
           }),
-          readBlock(read2D, 'plane'));
+          readBlock(read2D, 'plane'),
+          ineq2d && h(IneqGraphAccessBar, {
+            React: React, scopeId: '2d', name: '2D half-plane boundary (' + (d.expr || '') + ')',
+            summary: read2D,
+            samples: (function() {
+              var out = [];
+              if (ineq2d.vertical) {
+                var vx = qVal(ineq2d.qx);
+                for (var yi = -10; yi <= 10; yi += 2) out.push({ x: yi, y: vx, label: 'Boundary x = ' + iqNumFmt(vx) + ' at y = ' + yi });
+              } else {
+                var m2 = qVal(ineq2d.qm), k2 = qVal(ineq2d.qk);
+                for (var xi = -10; xi <= 10; xi += 1) {
+                  var yv = Math.round((m2 * xi + k2) * 100) / 100;
+                  out.push({ x: xi, y: yv, label: 'Boundary (' + xi + ', ' + iqNumFmt(yv) + '), shaded ' + sideText2D(ineq2d) });
+                }
+              }
+              return out;
+            })(),
+            announce: iqAnnounce, callTTS: ctx.callTTS, isDark: isDark, isContrast: isContrast
+          }));
       };
 
       // ── Systems: feasible region, corners, objective, point tests ──
@@ -4336,6 +4489,33 @@ window.StemLab = window.StemLab || {
           render2DPlane(cons, { id: 'system', label: svgLabel, labels: labels, corners: corners,
             points: tested.map(function(r) { return { x: r.x, y: r.y, ok: r.ok }; }),
             onPick: function(x, y) { testPoint(String(x), String(y)); } }),
+          cons.length > 0 && h(IneqGraphAccessBar, {
+            React: React, scopeId: 'system', name: '2D feasible region system',
+            summary: regionText,
+            samples: (function() {
+              var pts = [];
+              if (corners && corners.length >= 2) {
+                var sc = corners.slice().sort(function(a, b) { return qVal(a.qx) - qVal(b.qx); });
+                for (var ci = 0; ci < sc.length; ci++) {
+                  var cx = qVal(sc[ci].qx), cy = qVal(sc[ci].qy);
+                  if (!pts.length || cx > pts[pts.length - 1].x) {
+                    pts.push({ x: Math.round(cx * 100) / 100, y: Math.round(cy * 100) / 100, label: 'Corner ' + cornerName(sc[ci], ci) });
+                  }
+                }
+              }
+              if (pts.length < 2 && cons[0]) {
+                pts = [];
+                var c0 = cons[0];
+                var m0 = c0.vertical ? 0 : qVal(c0.qm), k0 = c0.vertical ? qVal(c0.qx) : qVal(c0.qk);
+                for (var xi = -10; xi <= 10; xi += 2) {
+                  var yv = Math.round((m0 * xi + k0) * 100) / 100;
+                  pts.push({ x: xi, y: yv, label: 'Constraint 1 boundary (' + xi + ', ' + iqNumFmt(yv) + ')' });
+                }
+              }
+              return pts;
+            })(),
+            announce: iqAnnounce, callTTS: ctx.callTTS, isDark: isDark, isContrast: isContrast
+          }),
           h('div', { className: 'flex flex-wrap items-end gap-2' },
             h('div', null,
               h('label', { htmlFor: 'iq-sys-px', className: 'block text-[0.6875rem] font-bold ' + sysHostCls }, 'x'),

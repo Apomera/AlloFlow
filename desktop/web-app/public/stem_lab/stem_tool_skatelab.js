@@ -4118,6 +4118,648 @@ window.StemLab = window.StemLab || {
 
   installStyles();
 
+  function _skClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  function computeTrackEnergyAndGForce(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var massKg = Number.isFinite(Number(cfg.massKg)) ? Math.max(10, Math.min(250, Number(cfg.massKg))) : 60;
+    var g = Number.isFinite(Number(cfg.gravity)) ? Math.max(0.5, Math.min(30, Number(cfg.gravity))) : 9.81;
+    var startHeightM = Number.isFinite(Number(cfg.startHeightM)) ? Math.max(0, Math.min(80, Number(cfg.startHeightM))) : 4.0;
+    var currentHeightM = Number.isFinite(Number(cfg.currentHeightM)) ? Math.max(0, Math.min(80, Number(cfg.currentHeightM))) : 0;
+    var radiusM = Number.isFinite(Number(cfg.radiusOfCurvatureM)) ? Math.max(0.5, Math.min(100, Number(cfg.radiusOfCurvatureM))) : 3.0;
+    var frictionMu = Number.isFinite(Number(cfg.frictionMu)) ? Math.max(0, Math.min(0.6, Number(cfg.frictionMu))) : 0;
+    var arcLengthM = Number.isFinite(Number(cfg.arcLengthM)) ? Math.max(0, Math.min(1000, Number(cfg.arcLengthM))) : 0;
+    var beta = Number.isFinite(Number(cfg.wheelInertiaFactor)) ? Math.max(0, Math.min(1.0, Number(cfg.wheelInertiaFactor))) : 0.05;
+
+    var initialEnergyJ = massKg * g * startHeightM;
+    var potentialEnergyJ = massKg * g * currentHeightM;
+    var rawThermal = frictionMu * massKg * g * arcLengthM;
+    var availableDrop = Math.max(0, initialEnergyJ - potentialEnergyJ);
+    var thermalLossJ = Math.min(availableDrop, rawThermal);
+    var totalKineticEnergyJ = Math.max(0, initialEnergyJ - potentialEnergyJ - thermalLossJ);
+    var translationalKeJ = totalKineticEnergyJ / (1 + beta);
+    var rotationalKeJ = totalKineticEnergyJ - translationalKeJ;
+    var speedMs = Math.sqrt(Math.max(0, (2 * translationalKeJ) / massKg));
+
+    var centripetalAccelMs2 = (speedMs * speedMs) / radiusM;
+    var normalForceG = 1 + centripetalAccelMs2 / g;
+    var normalForceN = normalForceG * massKg * g;
+    var loopTopNormalG = centripetalAccelMs2 / g - 1;
+
+    // Minimum entry height to clear a vertical circular loop of radius R:
+    // At top (h = 2R): v_top^2 >= gR => E_k,top = 0.5*(1+beta)*m*g*R => h_min,ideal = ((5 + beta)/2)*R
+    var hMinNoFrictionM = ((5 + beta) / 2) * radiusM;
+    var hMinM = hMinNoFrictionM + frictionMu * Math.PI * radiusM;
+    var clearsLoop = startHeightM >= hMinM - 1e-9;
+
+    var totalAccountedEnergyJ = potentialEnergyJ + totalKineticEnergyJ + thermalLossJ;
+    var energyResidualJ = currentHeightM <= startHeightM ? Math.abs(totalAccountedEnergyJ - initialEnergyJ) : 0;
+
+    return {
+      massKg: massKg,
+      gravity: g,
+      startHeightM: startHeightM,
+      currentHeightM: currentHeightM,
+      radiusOfCurvatureM: radiusM,
+      frictionMu: frictionMu,
+      arcLengthM: arcLengthM,
+      wheelInertiaFactor: beta,
+      initialEnergyJ: initialEnergyJ,
+      potentialEnergyJ: potentialEnergyJ,
+      totalKineticEnergyJ: totalKineticEnergyJ,
+      translationalKeJ: translationalKeJ,
+      rotationalKeJ: rotationalKeJ,
+      thermalLossJ: thermalLossJ,
+      totalAccountedEnergyJ: totalAccountedEnergyJ,
+      energyResidualJ: energyResidualJ,
+      speedMs: speedMs,
+      centripetalAccelMs2: centripetalAccelMs2,
+      normalForceN: normalForceN,
+      normalForceG: normalForceG,
+      loopTopNormalG: loopTopNormalG,
+      hMinM: hMinM,
+      hMinNoFrictionM: hMinNoFrictionM,
+      clearsLoop: clearsLoop
+    };
+  }
+
+  function _skTrackProfile(trackType) {
+    var kind = String(trackType || 'halfpipe').toLowerCase().trim();
+    if (kind === 'w-track' || kind === 'wtrack') {
+      return {
+        id: 'w-track',
+        y: function (x) { return 0.015 * x * x * x * x - 0.18 * x * x + 0.54; },
+        dy: function (x) { return 0.06 * x * x * x - 0.36 * x; },
+        d2y: function (x) { return 0.18 * x * x - 0.36; },
+        startXForHeight: function (h0) {
+          var target = Math.max(0.6, h0);
+          var lo = 2.45, hi = 12;
+          for (var i = 0; i < 40; i++) {
+            var mid = 0.5 * (lo + hi);
+            var val = 0.015 * mid * mid * mid * mid - 0.18 * mid * mid + 0.54;
+            if (val < target) lo = mid; else hi = mid;
+          }
+          return -0.5 * (lo + hi);
+        }
+      };
+    }
+    if (kind === 'ramp') {
+      return {
+        id: 'ramp',
+        y: function (x) { return 0.08 * x * x + 0.003 * x * x * x * x; },
+        dy: function (x) { return 0.16 * x + 0.012 * x * x * x; },
+        d2y: function (x) { return 0.16 + 0.036 * x * x; },
+        startXForHeight: function (h0) {
+          var lo = 0, hi = 15;
+          for (var i = 0; i < 40; i++) {
+            var mid = 0.5 * (lo + hi);
+            if (0.08 * mid * mid + 0.003 * mid * mid * mid * mid < h0) lo = mid; else hi = mid;
+          }
+          return -0.5 * (lo + hi);
+        }
+      };
+    }
+    // Smooth parabolic halfpipe bowl y(x) = x^2 / (2 * R0), R0 = 4 m
+    var R0 = 4.0;
+    return {
+      id: kind === 'parabola' ? 'parabola' : 'halfpipe',
+      y: function (x) { return (x * x) / (2 * R0); },
+      dy: function (x) { return x / R0; },
+      d2y: function () { return 1 / R0; },
+      startXForHeight: function (h0) { return -Math.sqrt(Math.max(0, 2 * R0 * h0)); }
+    };
+  }
+
+  function simulateHalfPipePass(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var profile = _skTrackProfile(cfg.trackType);
+    var startHeightM = Number.isFinite(Number(cfg.startHeightM)) ? Math.max(0.2, Math.min(20, Number(cfg.startHeightM))) : 3.2;
+    var massKg = Number.isFinite(Number(cfg.massKg)) ? Math.max(10, Math.min(250, Number(cfg.massKg))) : 62;
+    var frictionMu = Number.isFinite(Number(cfg.frictionMu)) ? Math.max(0, Math.min(0.4, Number(cfg.frictionMu))) : 0;
+    var g = Number.isFinite(Number(cfg.gravity)) ? Math.max(0.5, Math.min(30, Number(cfg.gravity))) : 9.81;
+    var durationSec = Number.isFinite(Number(cfg.durationSec)) ? Math.max(0.5, Math.min(20, Number(cfg.durationSec))) : 6.0;
+
+    var x = profile.startXForHeight(startHeightM);
+    var y0 = profile.y(x);
+    var v = 0;
+    var s = 0;
+    var thermal = 0;
+    var initialEnergyJ = massKg * g * y0;
+
+    function geom(px) {
+      var yp = profile.dy(px);
+      var ypp = profile.d2y(px);
+      var invNorm = 1 / Math.sqrt(1 + yp * yp);
+      var sinT = yp * invNorm;
+      var cosT = invNorm;
+      var kappa = ypp * invNorm * invNorm * invNorm;
+      return { sinT: sinT, cosT: cosT, kappa: kappa };
+    }
+
+    function deriv(px, pv, dirSign) {
+      var gm = geom(px);
+      var nPerKg = Math.max(0, g * gm.cosT + gm.kappa * pv * pv);
+      var fricAccel = frictionMu * nPerKg * dirSign;
+      var at = -g * gm.sinT - fricAccel;
+      var dx = pv * gm.cosT;
+      var ds = Math.abs(pv);
+      var dEth = frictionMu * massKg * nPerKg * Math.abs(pv);
+      return { dx: dx, dv: at, ds: ds, dEth: dEth };
+    }
+
+    function rk4Step(st, h, dirSign) {
+      var k1 = deriv(st.x, st.v, dirSign);
+      var k2 = deriv(st.x + 0.5 * h * k1.dx, st.v + 0.5 * h * k1.dv, dirSign);
+      var k3 = deriv(st.x + 0.5 * h * k2.dx, st.v + 0.5 * h * k2.dv, dirSign);
+      var k4 = deriv(st.x + h * k3.dx, st.v + h * k3.dv, dirSign);
+      return {
+        x: st.x + (h / 6) * (k1.dx + 2 * k2.dx + 2 * k3.dx + k4.dx),
+        v: st.v + (h / 6) * (k1.dv + 2 * k2.dv + 2 * k3.dv + k4.dv),
+        s: st.s + (h / 6) * (k1.ds + 2 * k2.ds + 2 * k3.ds + k4.ds),
+        thermal: st.thermal + (h / 6) * (k1.dEth + 2 * k2.dEth + 2 * k3.dEth + k4.dEth)
+      };
+    }
+
+    var dt = 0.004;
+    var totalSteps = Math.round(durationSec / dt);
+    var sampleStride = Math.max(1, Math.floor(totalSteps / 150));
+    var samples = [];
+    var maxDrift = 0;
+    var peakSpeedMs = 0;
+    var peakNormalForceG = 1;
+    var stuck = false;
+
+    function record(tNow) {
+      var py = profile.y(x);
+      var gm = geom(x);
+      var ke = 0.5 * massKg * v * v;
+      var pe = massKg * g * py;
+      var totalE = ke + pe + thermal;
+      var drift = Math.abs(totalE - initialEnergyJ);
+      if (drift > maxDrift) maxDrift = drift;
+      if (Math.abs(v) > peakSpeedMs) peakSpeedMs = Math.abs(v);
+      var ng = Math.max(0, (g * gm.cosT + gm.kappa * v * v) / g);
+      if (ng > peakNormalForceG) peakNormalForceG = ng;
+      samples.push({
+        t: Number(tNow.toFixed(4)),
+        s: s,
+        x: x,
+        y: py,
+        v: v,
+        ke: ke,
+        pe: pe,
+        thermal: thermal,
+        totalEnergy: totalE,
+        normalForceG: ng
+      });
+    }
+
+    record(0);
+    for (var step = 1; step <= totalSteps; step++) {
+      if (!stuck) {
+        var cur = { x: x, v: v, s: s, thermal: thermal };
+        var sign;
+        if (Math.abs(v) > 1e-10) {
+          sign = v > 0 ? 1 : -1;
+        } else {
+          var gm0 = geom(x);
+          if (Math.abs(gm0.sinT) <= frictionMu * gm0.cosT + 1e-12) {
+            stuck = true;
+            v = 0;
+          }
+          sign = gm0.sinT > 0 ? -1 : 1;
+        }
+        if (!stuck) {
+          var nxt = rk4Step(cur, dt, sign);
+          // Handle exact turning point when velocity crosses zero under friction
+          if (v !== 0 && ((v > 0 && nxt.v < 0) || (v < 0 && nxt.v > 0))) {
+            var lo = 0, hi = dt;
+            var midState = cur;
+            for (var it = 0; it < 12; it++) {
+              var mid = 0.5 * (lo + hi);
+              var ms = rk4Step(cur, mid, sign);
+              if ((v > 0 && ms.v > 0) || (v < 0 && ms.v < 0)) { lo = mid; midState = ms; }
+              else { hi = mid; }
+            }
+            var hStop = 0.5 * (lo + hi);
+            var atStop = rk4Step(cur, hStop, sign);
+            atStop.v = 0;
+            var rem = dt - hStop;
+            var gmStop = geom(atStop.x);
+            if (Math.abs(gmStop.sinT) <= frictionMu * gmStop.cosT + 1e-12) {
+              x = atStop.x; v = 0; s = atStop.s; thermal = atStop.thermal;
+              stuck = true;
+            } else {
+              var nextSign = gmStop.sinT > 0 ? -1 : 1;
+              var after = rk4Step(atStop, rem, nextSign);
+              x = after.x; v = after.v; s = after.s; thermal = after.thermal;
+            }
+          } else {
+            x = nxt.x; v = nxt.v; s = nxt.s; thermal = nxt.thermal;
+          }
+        }
+      }
+      if (step % sampleStride === 0 || step === totalSteps) {
+        record(step * dt);
+      }
+    }
+
+    return {
+      trackType: profile.id,
+      startHeightM: y0,
+      massKg: massKg,
+      frictionMu: frictionMu,
+      gravity: g,
+      durationSec: durationSec,
+      initialEnergyJ: initialEnergyJ,
+      maxEnergyDriftJ: maxDrift,
+      energyConserved: maxDrift < 1e-3,
+      peakSpeedMs: peakSpeedMs,
+      peakNormalForceG: peakNormalForceG,
+      finalThermalJ: thermal,
+      finalHeightM: profile.y(x),
+      samples: samples
+    };
+  }
+
+  function SkateEnergyPhaseCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!R) return null;
+    var el = R.createElement;
+    var look = (props && props.look) || ((props && props.isContrast) ? 'contrast' : ((props && props.isDark === false) ? 'day' : 'night'));
+    var isContrast = look === 'contrast';
+    var isDay = look === 'day';
+
+    var trackState = R.useState((props && props.initialTrackType) || 'halfpipe');
+    var trackType = trackState[0], setTrackType = trackState[1];
+    var hState = R.useState((props && props.initialStartHeightM != null) ? props.initialStartHeightM : 3.2);
+    var startHeightM = hState[0], setStartHeightM = hState[1];
+    var muState = R.useState((props && props.initialFrictionMu != null) ? props.initialFrictionMu : 0.02);
+    var frictionMu = muState[0], setFrictionMu = muState[1];
+    var playState = R.useState(true);
+    var playing = playState[0], setPlaying = playState[1];
+    var descOpenState = R.useState(false);
+    var descOpen = descOpenState[0], setDescOpen = descOpenState[1];
+    var sonifyState = R.useState(false);
+    var sonifying = sonifyState[0], setSonifying = sonifyState[1];
+
+    var canvasRef = R.useRef(null);
+    var wrapRef = R.useRef(null);
+
+    var pass = R.useMemo(function () {
+      return simulateHalfPipePass({
+        trackType: trackType,
+        startHeightM: startHeightM,
+        massKg: (props && props.massKg) || 62,
+        frictionMu: frictionMu,
+        gravity: (props && props.gravity) || 9.81,
+        durationSec: 6.0
+      });
+    }, [trackType, startHeightM, frictionMu, props && props.massKg, props && props.gravity]);
+
+    var loopCheck = R.useMemo(function () {
+      return computeTrackEnergyAndGForce({
+        massKg: pass.massKg,
+        startHeightM: startHeightM,
+        currentHeightM: 0,
+        radiusOfCurvatureM: 1.5,
+        frictionMu: frictionMu,
+        arcLengthM: 0,
+        wheelInertiaFactor: 0.05
+      });
+    }, [pass.massKg, startHeightM, frictionMu]);
+
+    // Wire to window.__alloGraphAccess (describeGraph / sonifyPlan)
+    var graphSeries = R.useMemo(function () {
+      return pass.samples.map(function (pt) { return { x: pt.t, y: pt.normalForceG }; });
+    }, [pass]);
+
+    var graphAccess = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var graphDesc = R.useMemo(function () {
+      if (graphAccess && typeof graphAccess.describeGraph === 'function' && graphSeries.length >= 2) {
+        try {
+          var d = graphAccess.describeGraph(graphSeries, { name: 'Normal force G-load over time' });
+          if (d && d.text) return d.text;
+        } catch (_) {}
+      }
+      return 'Peak normal force ' + pass.peakNormalForceG.toFixed(2) + ' g, peak speed ' + pass.peakSpeedMs.toFixed(2) + ' m/s, max energy drift ' + pass.maxEnergyDriftJ.toExponential(2) + ' J.';
+    }, [graphAccess, graphSeries, pass]);
+
+    R.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && g.isPlaying('sk-phase-g') && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, []);
+
+    var headingId = 'sk-energy-phase-heading';
+    var summaryId = 'sk-energy-phase-summary';
+    var heightId = 'sk-energy-phase-height';
+
+    R.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+      var rafId = null;
+      var disposed = false;
+      var animIdx = 0;
+      var lastTs = 0;
+      var reduced = !!(props && props.reduceMotion === true);
+      if (!reduced) {
+        try {
+          if (cv && typeof cv.closest === 'function' && cv.closest('.reduce-motion')) reduced = true;
+          else if (typeof document !== 'undefined' && document.querySelector && document.querySelector('.reduce-motion')) reduced = true;
+        } catch (_) {}
+      }
+      if (!reduced) {
+        try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) {}
+      }
+
+      function draw(cursorFrac) {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 660);
+        var W = Math.max(300, Math.min(920, Math.round(rectW)));
+        var H = Math.round(Math.max(220, Math.min(285, W * 0.36)));
+        var dpr = _skClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+        var safeStrokeRect = function (rx, ry, rw, rh) {
+          if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(rx, ry, rw, rh);
+          else if (typeof ctx2.moveTo === 'function' && typeof ctx2.lineTo === 'function' && typeof ctx2.stroke === 'function') {
+            ctx2.beginPath(); ctx2.moveTo(rx, ry); ctx2.lineTo(rx + rw, ry); ctx2.lineTo(rx + rw, ry + rh); ctx2.lineTo(rx, ry + rh);
+            if (typeof ctx2.closePath === 'function') ctx2.closePath();
+            ctx2.stroke();
+          }
+        };
+        var safeFillText = function (txt, tx, ty) { if (typeof ctx2.fillText === 'function') ctx2.fillText(txt, tx, ty); };
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(isContrast ? 'contrast' : (isDay ? 'light' : 'dark')) : null;
+        var bg = isContrast ? '#000000' : (isDay ? ((ast && ast.canvas) || '#f8fafc') : ((ast && ast.canvas) || '#0b1220'));
+        var panelBg = isContrast ? '#000000' : (isDay ? '#ffffff' : '#111b2e');
+        var ink = isContrast ? '#ffffff' : (isDay ? '#0f172a' : '#f1f5f9');
+        var muted = isContrast ? '#ffff00' : (isDay ? '#334155' : '#cbd5e1');
+        var border = isContrast ? '#ffff00' : (isDay ? '#94a3b8' : '#334155');
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var gap = 10;
+        var colW = Math.floor((W - gap * 4) / 3);
+        var pT = 26, pH = H - 46;
+        var samples = pass.samples;
+        var curI = Math.min(samples.length - 1, Math.max(0, Math.floor(cursorFrac * (samples.length - 1))));
+        var cur = samples[curI] || samples[0];
+        var E0 = Math.max(1, pass.initialEnergyJ);
+
+        // Panel 1: Energy Budget Bars (KE, PE, Thermal vs E0)
+        var x1 = gap;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(x1, pT, colW, pH);
+        ctx2.strokeStyle = border;
+        safeStrokeRect(x1, pT, colW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        safeFillText('Energy Budget (J)', x1 + 4, 17);
+
+        var bars = [
+          { label: 'KE', val: cur.ke, col: isContrast ? '#00ffff' : '#06b6d4' },
+          { label: 'PE', val: cur.pe, col: isContrast ? '#ff66ff' : '#6366f1' },
+          { label: 'Th', val: cur.thermal, col: isContrast ? '#ffff00' : '#f59e0b' },
+          { label: 'Tot', val: cur.totalEnergy, col: isContrast ? '#00ff66' : '#10b981' }
+        ];
+        var bw = Math.max(12, Math.floor((colW - 24) / 4) - 6);
+        bars.forEach(function (b, idx) {
+          var bx = x1 + 12 + idx * (bw + 6);
+          var bh = Math.max(2, Math.round((Math.min(E0 * 1.05, b.val) / (E0 * 1.05)) * (pH - 26)));
+          ctx2.fillStyle = b.col;
+          ctx2.fillRect(bx, pT + pH - 18 - bh, bw, bh);
+          ctx2.fillStyle = muted;
+          ctx2.font = '700 9.5px system-ui, sans-serif';
+          safeFillText(b.label, bx, pT + pH - 5);
+        });
+
+        // Panel 2: Phase-Space Portrait (x vs v)
+        var x2 = gap * 2 + colW;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(x2, pT, colW, pH);
+        ctx2.strokeStyle = border;
+        safeStrokeRect(x2, pT, colW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        safeFillText('Phase Space (x vs v)', x2 + 4, 17);
+
+        var maxX = 1, maxV = 1;
+        samples.forEach(function (pt) {
+          if (Math.abs(pt.x) > maxX) maxX = Math.abs(pt.x);
+          if (Math.abs(pt.v) > maxV) maxV = Math.abs(pt.v);
+        });
+        var cx2 = x2 + colW / 2, cy2 = pT + pH / 2;
+        ctx2.strokeStyle = isContrast ? 'rgba(255,255,0,0.4)' : 'rgba(148,163,184,0.35)';
+        ctx2.beginPath();
+        ctx2.moveTo(x2 + 6, cy2); ctx2.lineTo(x2 + colW - 6, cy2);
+        ctx2.moveTo(cx2, pT + 6); ctx2.lineTo(cx2, pT + pH - 6);
+        ctx2.stroke();
+
+        ctx2.strokeStyle = isContrast ? '#00ffff' : '#38bdf8';
+        ctx2.lineWidth = 1.8;
+        ctx2.beginPath();
+        samples.forEach(function (pt, idx) {
+          var px = cx2 + (pt.x / (maxX * 1.15)) * (colW * 0.45);
+          var py = cy2 - (pt.v / (maxV * 1.15)) * (pH * 0.42);
+          if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+        });
+        ctx2.stroke();
+        var curPx = cx2 + (cur.x / (maxX * 1.15)) * (colW * 0.45);
+        var curPy = cy2 - (cur.v / (maxV * 1.15)) * (pH * 0.42);
+        ctx2.beginPath();
+        ctx2.arc(curPx, curPy, 4.5, 0, Math.PI * 2);
+        ctx2.fillStyle = isContrast ? '#ffff00' : '#f43f5e';
+        ctx2.fill();
+
+        // Panel 3: Normal Force N/mg (G-Load) vs Time
+        var x3 = gap * 3 + colW * 2;
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(x3, pT, colW, pH);
+        ctx2.strokeStyle = border;
+        safeStrokeRect(x3, pT, colW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        safeFillText('Normal Force N/mg (G)', x3 + 4, 17);
+
+        var maxG = Math.max(2.5, pass.peakNormalForceG * 1.12);
+        var y1g = pT + pH - 14 - (1 / maxG) * (pH - 26);
+        ctx2.strokeStyle = isContrast ? 'rgba(255,255,0,0.45)' : 'rgba(148,163,184,0.45)';
+        ctx2.beginPath();
+        ctx2.moveTo(x3 + 6, y1g); ctx2.lineTo(x3 + colW - 6, y1g);
+        ctx2.stroke();
+
+        ctx2.strokeStyle = isContrast ? '#00ff66' : '#22c55e';
+        ctx2.lineWidth = 2;
+        ctx2.beginPath();
+        samples.forEach(function (pt, idx) {
+          var gx = x3 + 8 + (pt.t / Math.max(0.1, pass.durationSec)) * (colW - 16);
+          var gy = pT + pH - 14 - (pt.normalForceG / maxG) * (pH - 26);
+          if (idx === 0) ctx2.moveTo(gx, gy); else ctx2.lineTo(gx, gy);
+        });
+        ctx2.stroke();
+        var cgx = x3 + 8 + (cur.t / Math.max(0.1, pass.durationSec)) * (colW - 16);
+        var cgy = pT + pH - 14 - (cur.normalForceG / maxG) * (pH - 26);
+        ctx2.beginPath();
+        ctx2.arc(cgx, cgy, 4.5, 0, Math.PI * 2);
+        ctx2.fillStyle = isContrast ? '#ffff00' : '#f59e0b';
+        ctx2.fill();
+
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 10px system-ui, sans-serif';
+        safeFillText('t=' + cur.t.toFixed(2) + 's | N=' + cur.normalForceG.toFixed(2) + 'g | Drift=' + pass.maxEnergyDriftJ.toExponential(1) + 'J | Loop h_min=' + loopCheck.hMinM.toFixed(2) + 'm', gap, H - 5);
+      }
+
+      draw(0.35);
+
+      function tick(ts) {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.hidden) {
+          lastTs = 0;
+          rafId = requestAnimationFrame(tick);
+          return;
+        }
+        if (!lastTs) lastTs = ts;
+        var dtSec = Math.min(0.08, (ts - lastTs) / 1000);
+        lastTs = ts;
+        animIdx = (animIdx + dtSec * 0.16) % 1;
+        draw(animIdx);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      if (playing && !reduced && typeof requestAnimationFrame === 'function') {
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function onVis() {
+        if (typeof document !== 'undefined' && document.hidden) lastTs = 0;
+      }
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('visibilitychange', onVis);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function () { draw(animIdx || 0.35); });
+        ro.observe(wrap || cv);
+      } else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        var onR = function () { draw(animIdx || 0.35); };
+        window.addEventListener('resize', onR);
+      }
+
+      return function () {
+        disposed = true;
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('visibilitychange', onVis);
+        }
+        if (ro) ro.disconnect();
+      };
+    }, [pass, loopCheck, playing, look, isContrast, isDay, !!(props && props.reduceMotion)]);
+
+    var toggleSonify = function () {
+      var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        setDescOpen(true);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying('sk-phase-g')) {
+        if (ga.stop) ga.stop();
+        setSonifying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(graphSeries, {});
+      if (plan) {
+        setSonifying(true);
+        var hd = ga.playPlan(plan, { key: 'sk-phase-g', onEnd: function () { setSonifying(false); } });
+        if (!hd) setSonifying(false);
+      }
+    };
+
+    // High-contrast accessible palette (>= 7:1 in day, night, and contrast)
+    var cardBg = isContrast ? '#000000' : (isDay ? '#ffffff' : '#131d31');
+    var cardBorder = isContrast ? '#ffff00' : (isDay ? '#64748b' : '#475569');
+    var textCol = isContrast ? '#ffffff' : (isDay ? '#0f172a' : '#f1f5f9');
+    var subCol = isContrast ? '#ffff00' : (isDay ? '#334155' : '#cbd5e1');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? '#ffff00' : (active ? '#0284c7' : '#64748b')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#0369a1' : (isDay ? '#f1f5f9' : '#1e293b')),
+        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#ffffff' : textCol)
+      };
+    };
+
+    return el('section', {
+      'data-skate-energy-phase-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 14, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 14, marginTop: 14 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h3', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 800, color: textCol } }, 'Energy Budget, Phase-Space & Normal-Force Telemetry'),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          'Peak ' + pass.peakNormalForceG.toFixed(2) + ' g · v_max ' + pass.peakSpeedMs.toFixed(2) + ' m/s · Loop h_min ' + loopCheck.hMinM.toFixed(2) + ' m')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        [{ id: 'halfpipe', label: 'Halfpipe' }, { id: 'w-track', label: 'W-Track' }, { id: 'ramp', label: 'Bowl Ramp' }].map(function (tr) {
+          var on = trackType === tr.id;
+          return el('button', { key: tr.id, type: 'button', 'aria-pressed': on ? 'true' : 'false', style: btnStyle(on), onClick: function () { setTrackType(tr.id); } }, tr.label);
+        }),
+        [{ mu: 0, label: 'Ice (μ=0)' }, { mu: 0.02, label: 'Wood (μ=0.02)' }, { mu: 0.08, label: 'Rough (μ=0.08)' }].map(function (fr) {
+          var on = Math.abs(frictionMu - fr.mu) < 0.005;
+          return el('button', { key: String(fr.mu), type: 'button', 'aria-pressed': on ? 'true' : 'false', style: btnStyle(on), onClick: function () { setFrictionMu(fr.mu); } }, fr.label);
+        }),
+        el('button', { type: 'button', style: btnStyle(playing), onClick: function () { setPlaying(function (p) { return !p; }); } }, playing ? 'Pause Strip' : 'Play Strip'),
+        el('button', { type: 'button', 'aria-pressed': descOpen ? 'true' : 'false', style: btnStyle(descOpen), onClick: function () { setDescOpen(function (o) { return !o; }); } }, descOpen ? 'Hide Graph Summary' : 'Describe Graph'),
+        el('button', { type: 'button', 'aria-pressed': sonifying ? 'true' : 'false', style: btnStyle(sonifying), onClick: toggleSonify }, sonifying ? 'Stop Audio Curve' : 'Sonify G-Load')
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-skate-energy-phase-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { marginTop: 10 } },
+        el('label', { htmlFor: heightId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Drop-In Start Height: ' + startHeightM.toFixed(1) + ' m'),
+        el('input', { id: heightId, type: 'range', min: 0.8, max: 8.0, step: 0.2, value: startHeightM, onChange: function (e) { setStartHeightM(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+      ),
+      el('p', { id: summaryId, style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        'RK4 Conservation: max |Ek + Ep + Eth - E0| = ' + pass.maxEnergyDriftJ.toExponential(2) + ' J (< 1e-3 J). ' +
+        'Rotational KE share: ' + (loopCheck.wheelInertiaFactor / (1 + loopCheck.wheelInertiaFactor) * 100).toFixed(1) + '%. ' +
+        (descOpen ? ('Graph summary: ' + graphDesc) : '')
+      )
+    );
+  }
+
+  var __alloSkateLabPure = Object.freeze({
+    computeTrackEnergyAndGForce: computeTrackEnergyAndGForce,
+    simulateHalfPipePass: simulateHalfPipePass,
+    SkateEnergyPhaseCanvas: SkateEnergyPhaseCanvas,
+    clampedDpr: _skClampedDpr
+  });
+  if (typeof window !== 'undefined') {
+    window.__alloSkateLabPure = __alloSkateLabPure;
+  }
+
   function canvasFrame(canvas) {
     if (!canvas || typeof canvas.getContext !== 'function') return null;
     var rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
@@ -4125,14 +4767,15 @@ window.StemLab = window.StemLab || {
     var measuredHeight = Math.round((rect && rect.height) || 0);
     var width = measuredWidth > 0 ? measuredWidth : 960;
     var height = measuredHeight > 0 ? measuredHeight : Math.round(width * 0.5625);
-    var dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+    var dpr = _skClampedDpr();
     if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
     }
+    if (typeof canvas.setAttribute === 'function') canvas.setAttribute('data-hidpi-dpr', String(dpr));
     var ctx = canvas.getContext('2d');
     if (!ctx) return null;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (typeof ctx.setTransform === 'function') ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { ctx: ctx, width: width, height: height };
   }
 
@@ -14722,6 +15365,16 @@ window.StemLab = window.StemLab || {
 
           return h('div', { className: 'sk-w34-wrap' }, dragLabSection, brakeLabSection, coachSection);
         })(),
+
+        h(SkateEnergyPhaseCanvas, {
+          React: React,
+          look: skLook,
+          isDark: skLook === 'night',
+          isContrast: skLook === 'contrast',
+          reduceMotion: ctx.reduceMotion === true,
+          massKg: d.riderMassKg || 62,
+          gravity: d.gravity || 9.81
+        }),
 
         h('p', { className: 'sk-footer-note' },
           fillTemplate(__alloT('stem.skatelab.footer_model', 'This is a simplified educational model: rigid surfaces, constant gravity, a point-mass rider, optional quadratic drag without aerodynamic lift, and an impulse-matched half-sine landing-force pulse estimated from the selected absorption distance (currently {absorption} m in gap mode). '), {

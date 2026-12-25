@@ -1658,10 +1658,27 @@ function canonicalLedgerPayload(entry) {
   });
 }
 
+function readBoundedFileNoFollow(filePath, maxBytes = 25 * 1024 * 1024) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error('Rejected symlink, non-file, or oversized file: ' + path.basename(String(filePath)));
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error('Rejected non-file or oversized file: ' + path.basename(String(filePath)));
+    }
+    return fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function writeRollbackLedgerEntry(ledgerPath, entry = {}) {
   const absLedger = sanitizeLedgerPath(ledgerPath);
   const existing = fs.existsSync(absLedger)
-    ? fs.readFileSync(absLedger, 'utf8').split(/\r?\n/).filter(Boolean)
+    ? readBoundedFileNoFollow(absLedger, 25 * 1024 * 1024).toString('utf8').split(/\r?\n/).filter(Boolean)
     : [];
   let seq = 1;
   let prevEntrySha256 = 'GENESIS';
@@ -1696,7 +1713,7 @@ function verifyRollbackLedger(ledgerPath) {
   if (!fs.existsSync(absLedger)) {
     return { valid: true, count: 0, brokenAtSeq: null, reason: null, entries: [] };
   }
-  const lines = fs.readFileSync(absLedger, 'utf8').split(/\r?\n/).filter(Boolean);
+  const lines = readBoundedFileNoFollow(absLedger, 25 * 1024 * 1024).toString('utf8').split(/\r?\n/).filter(Boolean);
   let expectedPrev = 'GENESIS';
   const entries = [];
   for (let i = 0; i < lines.length; i += 1) {
@@ -2148,14 +2165,14 @@ function builtinValidateStaticPackage(packageDir, maxFileBytes = CLOUDFLARE_MAX_
   const startPath = path.join(absDir, '00_START_HERE.html');
   if (!fs.existsSync(indexPath) || !fs.existsSync(startPath)) {
     blockers.push('Missing index.html or 00_START_HERE.html');
-  } else if (!fs.readFileSync(indexPath).equals(fs.readFileSync(startPath))) {
+  } else if (!readBoundedFileNoFollow(indexPath, maxFileBytes).equals(readBoundedFileNoFollow(startPath, maxFileBytes))) {
     blockers.push('index.html and 00_START_HERE.html do not match byte-for-byte');
   }
   const headersPath = path.join(absDir, '_headers');
   if (!fs.existsSync(headersPath)) {
     blockers.push('Missing _headers file');
   } else {
-    const hdr = fs.readFileSync(headersPath, 'utf8');
+    const hdr = readBoundedFileNoFollow(headersPath, 1024 * 1024).toString('utf8');
     if (!/X-Robots-Tag\s*:\s*[^\r\n]*noindex/i.test(hdr) || !/nofollow/i.test(hdr)) {
       blockers.push('_headers missing X-Robots-Tag: noindex, nofollow');
     }
@@ -2164,7 +2181,7 @@ function builtinValidateStaticPackage(packageDir, maxFileBytes = CLOUDFLARE_MAX_
     }
   }
   const robotsPath = path.join(absDir, 'robots.txt');
-  if (!fs.existsSync(robotsPath) || !/Disallow\s*:\s*\//i.test(fs.readFileSync(robotsPath, 'utf8'))) {
+  if (!fs.existsSync(robotsPath) || !/Disallow\s*:\s*\//i.test(readBoundedFileNoFollow(robotsPath, 1024 * 1024).toString('utf8'))) {
     blockers.push('robots.txt missing Disallow: /');
   }
   const leakRe = /(?:[A-Za-z]:[\\/]+Users[\\/]+[A-Za-z0-9._-]+|file:\/\/\/[A-Za-z]:[\\/]|(?:^|[\s"'(=:])\/Users\/[A-Za-z0-9._-]+\/)/i;
@@ -2179,12 +2196,13 @@ function builtinValidateStaticPackage(packageDir, maxFileBytes = CLOUDFLARE_MAX_
         if (ent.name === '.git' || ent.name === 'node_modules') continue;
         stack.push(full);
       } else if (ent.isFile()) {
-        const st = fs.statSync(full);
+        const st = fs.lstatSync(full);
+        if (st.isSymbolicLink()) continue;
         if (st.size > maxFileBytes) {
           blockers.push(`Oversized file (> ${maxFileBytes} B): ${path.relative(absDir, full)}`);
         }
         if (textExts.has(path.extname(ent.name).toLowerCase()) && st.size <= 10 * 1024 * 1024) {
-          if (leakRe.test(fs.readFileSync(full, 'utf8'))) {
+          if (leakRe.test(readBoundedFileNoFollow(full, 10 * 1024 * 1024).toString('utf8'))) {
             blockers.push(`Host path leak detected in: ${path.relative(absDir, full)}`);
           }
         }
@@ -2203,13 +2221,19 @@ function runPreDeployPackageValidator(packageDir, opts = {}) {
   if (typeof opts.validatePackageFn === 'function') {
     return opts.validatePackageFn({ dir: packageDir, maxFileBytes: CLOUDFLARE_MAX_FILE_BYTES });
   }
-  try {
-    const validatorMod = require(path.join(__dirname, '..', '..', 'dev-tools', 'validate_showcase_package.cjs'));
-    if (validatorMod && typeof validatorMod.validateShowcasePackage === 'function') {
-      return validatorMod.validateShowcasePackage({ dir: packageDir, maxFileBytes: CLOUDFLARE_MAX_FILE_BYTES });
+  for (const cand of [
+    path.join(__dirname, 'validate_showcase_package.cjs'),
+    path.join(__dirname, '..', '..', 'dev-tools', 'validate_showcase_package.cjs'),
+  ]) {
+    try {
+      if (!fs.existsSync(cand)) continue;
+      const validatorMod = require(cand);
+      if (validatorMod && typeof validatorMod.validateShowcasePackage === 'function') {
+        return validatorMod.validateShowcasePackage({ dir: packageDir, maxFileBytes: CLOUDFLARE_MAX_FILE_BYTES });
+      }
+    } catch (_) {
+      // Try next candidate / fallback
     }
-  } catch (_) {
-    // Fallback when executing inside bundled .mcpb without dev-tools/.
   }
   return builtinValidateStaticPackage(packageDir, CLOUDFLARE_MAX_FILE_BYTES);
 }
@@ -2287,7 +2311,7 @@ async function applyStaticHubDeploy(plan, opts = {}) {
   const nowIso = o.nowIso || new Date().toISOString();
   const indexPath = path.join(path.resolve(packageDir), 'index.html');
   const localSha256 = fs.existsSync(indexPath)
-    ? crypto.createHash('sha256').update(fs.readFileSync(indexPath)).digest('hex')
+    ? crypto.createHash('sha256').update(readBoundedFileNoFollow(indexPath, CLOUDFLARE_MAX_FILE_BYTES)).digest('hex')
     : null;
 
   writeRollbackLedgerEntry(ledgerPath, {

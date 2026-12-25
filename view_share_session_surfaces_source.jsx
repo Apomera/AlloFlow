@@ -37,6 +37,7 @@ function _ensureShareSessionA11yCss() {
     `@media (prefers-contrast: more){${S}:not(${DKHC},[data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="dim"]) *) :is(button,input,select,textarea){border-width:2px !important;border-color:#0f172a !important}${S}:not(${DKHC},[data-reading-theme="warm"],[data-reading-theme="sepia"],[data-reading-theme="dim"]) *) :is(p,span,label,li,small){color:#0f172a !important}}`,
     `@media (forced-colors: active){${S}{border:2px solid CanvasText !important}${S} :focus-visible{outline:2px solid Highlight !important;outline-offset:2px !important}}`,
     `@media (prefers-reduced-motion: reduce){${S},${S} *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;scroll-behavior:auto !important}}`,
+    `@media print{${S},:has(> ${S}){display:none !important}}`,
     '@media screen {',
     `  ${RT} ${S}, ${RT} ${S}.bg-white { background-color: var(--allo-rt-surface-raised, var(--allo-rt-bg, #fffaf5)) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }`,
     `  ${RT} ${S} :where(div,section,article,aside,header,footer,details,p,code,kbd,label,span,li)[class*="bg-"]:not([data-allo-qr-preserve="true"])${notPrim} { background-color: var(--allo-rt-surface, var(--allo-rt-surface-muted, #f6dcc9)) !important; background-image: none !important; border-color: var(--allo-rt-border, #a85b2f) !important; color: var(--allo-rt-fg, #432714) !important; }`,

@@ -2,6 +2,45 @@
 const fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto'),{spawn}=require('child_process');
 const archive=require('./remediation_epub_archive.cjs');
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
+function readBoundedRegularFile(filePath, maxBytes, encoding) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile()) throw new Error('Expected a regular file: ' + filePath);
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) throw new Error('Expected a regular file: ' + filePath);
+    if (maxBytes && st.size > maxBytes) throw new Error('File exceeded size limit (' + maxBytes + ' bytes): ' + filePath);
+    return encoding ? fs.readFileSync(fd, encoding) : fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+function writeFileAtomicNoFollow(destPath, data) {
+  try {
+    const existing = fs.lstatSync(destPath);
+    if (existing.isSymbolicLink() || existing.isDirectory()) throw new Error('Refusing to overwrite symlink or directory: ' + destPath);
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') throw err;
+  }
+  const buf = Buffer.isBuffer(data) ? data : Buffer.from(String(data), 'utf8');
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+  const tmpPath = destPath + '.tmp-' + process.pid + '-' + crypto.randomBytes(6).toString('hex');
+  let fd = null;
+  let renamed = false;
+  try {
+    fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    let written = 0;
+    while (written < buf.length) written += fs.writeSync(fd, buf, written, buf.length - written);
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    fd = null;
+    fs.renameSync(tmpPath, destPath);
+    renamed = true;
+  } finally {
+    if (fd !== null) { try { fs.closeSync(fd); } catch (_) {} }
+    if (!renamed) { try { fs.unlinkSync(tmpPath); } catch (_) {} }
+  }
+}
 const fileDigest=p=>new Promise((resolve,reject)=>{
   try{
     const ls=fs.lstatSync(p);
@@ -184,10 +223,10 @@ function fingerprint() {
   return digest(JSON.stringify({
     node: process.versions.node,
     auditEngine: String(process.env.ALLOFLOW_MCP_EPUB_AUDIT_ENGINE || ''),
-    files: parts.map(p => fs.existsSync(p) ? digest(fs.readFileSync(p)) : null),
-    jar: fs.existsSync(jar) ? digest(fs.readFileSync(jar)) : null,
-    ace: ace ? digest(fs.readFileSync(ace)) : null,
-    axe: axePath ? digest(fs.readFileSync(axePath)) : null,
+    files: parts.map(p => fs.existsSync(p) ? digest(readBoundedRegularFile(p, 64 * 1024 * 1024)) : null),
+    jar: fs.existsSync(jar) ? digest(readBoundedRegularFile(jar, 64 * 1024 * 1024)) : null,
+    ace: ace ? digest(readBoundedRegularFile(ace, 16 * 1024 * 1024)) : null,
+    axe: axePath ? digest(readBoundedRegularFile(axePath, 16 * 1024 * 1024)) : null,
   }));
 }
 function parseEpubcheck(report) {
@@ -332,6 +371,7 @@ function inspectEpubAccessibilityMetadata(opfXml) {
   const accessibilityFeature = valuesOf('schema:accessibilityFeature');
   const accessibilityHazard = valuesOf('schema:accessibilityHazard');
   const accessibilitySummary = valuesOf('schema:accessibilitySummary');
+  const certifiedBy = valuesOf('a11y:certifiedBy');
   const conformsToLinks = linkMatches
     .filter((l) => l.rel.toLowerCase().split(/\s+/).includes('dcterms:conformsto'))
     .map((l) => l.href)
@@ -345,21 +385,40 @@ function inspectEpubAccessibilityMetadata(opfXml) {
   if (!accessibilityHazard.length) findings.push({ severity: 'fail', code: 'missing-accessibility-hazard', detail: 'OPF missing required schema:accessibilityHazard metadata (e.g., none or unknown).' });
   if (!accessibilitySummary.length) findings.push({ severity: 'warn', code: 'missing-accessibility-summary', detail: 'OPF missing recommended schema:accessibilitySummary description.' });
   if (!conformsTo.length) findings.push({ severity: 'warn', code: 'missing-conforms-to', detail: 'OPF missing dcterms:conformsTo link declaration.' });
+  const VALID_ACCESS_MODES = new Set(['auditory', 'tactile', 'textual', 'visual', 'chartOnVisual', 'chemOnVisual', 'colorDependent', 'diagramOnVisual', 'mathOnVisual', 'musicOnVisual', 'textOnVisual']);
+  for (const modeVal of accessMode) {
+    if (!VALID_ACCESS_MODES.has(modeVal)) findings.push({ severity: 'warn', code: 'unrecognized-access-mode', detail: `Unrecognized schema:accessMode value: "${modeVal}".` });
+  }
   const VALID_HAZARDS = new Set(['none', 'noFlashingHazard', 'noMotionSimulationHazard', 'noSoundHazard', 'flashing', 'motionSimulation', 'sound', 'unknown']);
   for (const h of accessibilityHazard) {
     if (!VALID_HAZARDS.has(h)) findings.push({ severity: 'warn', code: 'unrecognized-accessibility-hazard', detail: `Unrecognized schema:accessibilityHazard value: "${h}".` });
+  }
+  for (const cert of certifiedBy) {
+    if (/\b(?:alloflow|automated|auto[- ]?generated|ai\b|bot\b)/i.test(cert)) {
+      findings.push({ severity: 'warn', code: 'unverified-automated-a11y-certification', detail: `a11y:certifiedBy="${cert}" appears to claim automated certification; legal EPUB Accessibility 1.1 certification requires qualified human/AT review.` });
+    }
   }
   const hasFail = findings.some((f) => f.severity === 'fail');
   return {
     standard: 'EPUB Accessibility 1.1 (schema.org)',
     status: hasFail ? 'failed' : (findings.length ? 'review-required' : 'passed'),
-    metadata: { accessMode, accessModeSufficient, accessibilityFeature, accessibilityHazard, accessibilitySummary, conformsTo },
+    metadata: { accessMode, accessModeSufficient, accessibilityFeature, accessibilityHazard, accessibilitySummary, conformsTo, ...(certifiedBy.length ? { certifiedBy } : {}) },
     findings,
   };
 }
 function readZipEntryTextBounded(zipPath, targetName, maxBytes = 2 * 1024 * 1024) {
   const zlib = require('zlib');
-  const buf = fs.readFileSync(zipPath);
+  const ls = fs.lstatSync(zipPath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > archive.LIMITS.archiveBytes) return null;
+  let buf;
+  const fd = fs.openSync(zipPath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > archive.LIMITS.archiveBytes) return null;
+    buf = fs.readFileSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
   if (buf.length < 22) return null;
   let eocd = -1;
   for (let p = buf.length - 22; p >= Math.max(0, buf.length - 65557); p -= 1) {
@@ -454,10 +513,11 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
     const cssFiles = [];
     const walk = (dir) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (entry.isSymbolicLink()) continue;
         const full = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(full);
-        else if (/\.(?:xhtml|html|htm)$/i.test(entry.name)) xhtmlFiles.push(full);
-        else if (/\.css$/i.test(entry.name)) cssFiles.push(full);
+        else if (entry.isFile() && /\.(?:xhtml|html|htm)$/i.test(entry.name)) xhtmlFiles.push(full);
+        else if (entry.isFile() && /\.css$/i.test(entry.name)) cssFiles.push(full);
       }
     };
     walk(extractDir);
@@ -472,10 +532,8 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
       try {
         const real = fs.realpathSync(cssPath);
         if (!real.startsWith(extractReal + path.sep)) continue;
-        const st = fs.statSync(real);
-        if (!st.isFile() || st.size > 2 * 1024 * 1024) continue;
         const rel = path.relative(extractDir, cssPath).replace(/\\/g, '/');
-        cssByUrl.set(AUDIT_ORIGIN + '/' + encodeVirtualPath(rel), sanitizeEpubCssForAudit(fs.readFileSync(real, 'utf8')));
+        cssByUrl.set(AUDIT_ORIGIN + '/' + encodeVirtualPath(rel), sanitizeEpubCssForAudit(readBoundedRegularFile(real, 2 * 1024 * 1024, 'utf8')));
       } catch (_) {}
     }
     xhtmlFiles.sort((a, b) => {
@@ -510,7 +568,7 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
       signal.addEventListener('abort', onAbort, { once: true });
     }
     try {
-      const axeSrc = fs.readFileSync(axePath, 'utf8');
+      const axeSrc = readBoundedRegularFile(axePath, 16 * 1024 * 1024, 'utf8');
       const AXE_URL = AUDIT_ORIGIN + '/__alloflow_axe__.js';
       const AUDIT_CSP = "default-src 'none'; script-src 'self'; script-src-attr 'none'; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'self' 'unsafe-inline'; media-src 'none'";
       const currentDocs = new Map();
@@ -551,6 +609,7 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
         return route.abort('blockedbyclient');
       });
       const raceDoc = (promise, ms, label) => {
+        Promise.resolve(promise).catch(() => {});
         let tmr = null;
         return Promise.race([
           promise,
@@ -569,7 +628,7 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
         if (signal && signal.aborted) throw Object.assign(Error('EPUB validation cancelled'), { code: 'ALLOFLOW_VALIDATION_CANCELLED' });
         const remainingMs = deadline - Date.now();
         if (remainingMs <= 0) throw Error('EPUB accessibility fallback timed out after ' + Math.round((Number(timeoutMs) || 180000) / 1000) + 's.');
-        const html = sanitizeEpubHtmlForAudit(fs.readFileSync(docPath, 'utf8'));
+        const html = sanitizeEpubHtmlForAudit(readBoundedRegularFile(docPath, 16 * 1024 * 1024, 'utf8'));
         const relPosix = path.relative(extractDir, docPath).replace(/\\/g, '/');
         const docUrl = AUDIT_ORIGIN + '/' + encodeVirtualPath(relPosix);
         currentDocs.set(docUrl, html);
@@ -615,7 +674,7 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
         reviewFindings,
         assertions,
       };
-      if (outPath) fs.writeFileSync(outPath, JSON.stringify(reportPayload, null, 2), 'utf8');
+      if (outPath) writeFileAtomicNoFollow(outPath, JSON.stringify(reportPayload, null, 2));
       return {
         status: failures > 0 ? 'failed' : ((reviewFindings > 0 || truncated) ? 'review-required' : 'passed'),
         engine: 'playwright-axe-fallback',
@@ -650,14 +709,14 @@ async function validate(filePath,options={}) {
   const env={...process.env};
   for(const key of Object.keys(env)){if(/(?:API_KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|PRIVATE_KEY)/i.test(key)||['NODE_OPTIONS','JAVA_TOOL_OPTIONS','_JAVA_OPTIONS','JDK_JAVA_OPTIONS'].includes(key.toUpperCase()))delete env[key];}
   const signal=o.signal,log=o.onLog||(()=>{});
-  const readJson=p=>{if(fs.statSync(p).size>64*1024*1024)throw Error('Validator report exceeded 64 MB.');return JSON.parse(fs.readFileSync(p,'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });};
-  const save=(role,name,source)=>{if(o.claimPath&&fs.existsSync(source)){const dest=o.claimPath(name);fs.copyFileSync(source,dest);files[role]=dest;}};
+  const readJson=p=>JSON.parse(readBoundedRegularFile(p,64*1024*1024,'utf8'), function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; });
+  const save=(role,name,source)=>{if(o.claimPath&&fs.existsSync(source)){const dest=o.claimPath(name);writeFileAtomicNoFollow(dest,readBoundedRegularFile(source,64*1024*1024));files[role]=dest;}};
   const stage=async(name,fn)=>{try{checks[name]=await fn();}catch(e){if(signal?.aborted||e.code==='ALLOFLOW_VALIDATION_CANCELLED')throw e;checks[name]={status:'unavailable',error:String(e.message||e).slice(0,1000)+(/timed out/.test(String(e.message))?' (budget '+timeoutMs+' ms; raise ALLOFLOW_MCP_EPUB_VALIDATION_TIMEOUT_MS on a slow host)':'')};}log(name+': '+checks[name].status);};
   try{
     const before=fs.lstatSync(filePath);
-    if(!before.isFile()||before.size>archive.LIMITS.archiveBytes)throw Object.assign(Error('EPUB archive rejected: input must be a bounded regular file.'),{code:'ALLOFLOW_EPUB_ARCHIVE_UNSAFE'});
-    archive.snapshot(filePath,snapshot);const after=fs.statSync(filePath);
-    if(before.size!==after.size||before.mtimeMs!==after.mtimeMs)throw Error('EPUB changed during validation snapshot.');
+    if(before.isSymbolicLink()||!before.isFile()||before.size>archive.LIMITS.archiveBytes)throw Object.assign(Error('EPUB archive rejected: input must be a bounded regular file.'),{code:'ALLOFLOW_EPUB_ARCHIVE_UNSAFE'});
+    archive.snapshot(filePath,snapshot);const after=fs.lstatSync(filePath);
+    if(after.isSymbolicLink()||!after.isFile()||before.size!==after.size||before.mtimeMs!==after.mtimeMs)throw Error('EPUB changed during validation snapshot.');
     // Fail closed before Java, Chromium, or any third-party archive reader runs.
     checks.archive=await archive.inspect(snapshot,{signal});log('archive: '+checks.archive.status);
     // Advisory EPUB Accessibility 1.1 OPF discovery check (non-blocking for legacy EPUBs).

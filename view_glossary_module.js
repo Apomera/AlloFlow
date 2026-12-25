@@ -8910,7 +8910,22 @@ function GlossaryView(props) {
     }, /*#__PURE__*/React.createElement(Copy, {
       size: 16,
       "aria-hidden": "true"
-    }), " ", glossaryText('glossary.copy_word_list', 'Copy word list'))), studyOptionsOpen && activityWords.length > 0 && /*#__PURE__*/React.createElement("fieldset", {
+    }), " ", glossaryText('glossary.copy_word_list', 'Copy word list')), isTeacherMode && activityWords.length > 0 && /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-glossary-open-packets": "true",
+      onClick: () => {
+        const wordsOnly = activityWords.map(w => String(w?.word || w?.term || '').trim()).filter(Boolean).slice(0, 40);
+        const listText = wordsOnly.join(', ');
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && listText) navigator.clipboard.writeText(listText).catch(() => {});
+        } catch (_) {}
+        const base = typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || '') ? './packets-vocab.html' : 'https://alloflow-cdn.pages.dev/packets-vocab.html';
+        const targetUrl = listText ? base + '#words=' + encodeURIComponent(listText) + '&from=alloflow' : base;
+        if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(targetUrl, '_blank', 'noopener,noreferrer');
+        if (typeof addToast === 'function') addToast(glossaryText('glossary.packets_opened', 'Opened Offline Vocabulary Packet Maker pre-loaded with your glossary words (zero AI, Mailbox Lite ready).'), 'info');
+      },
+      className: toolButton + ' bg-white text-teal-800 border-teal-300 hover:bg-teal-50'
+    }, glossaryText('glossary.open_packets', 'Offline Packet / Mailbox'))), studyOptionsOpen && activityWords.length > 0 && /*#__PURE__*/React.createElement("fieldset", {
       id: "glossary-study-options",
       "data-glossary-study-options": true,
       className: "mt-3 min-w-0 rounded-lg border border-sky-200 bg-sky-50 px-3 pb-2"

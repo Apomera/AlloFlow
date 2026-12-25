@@ -11519,7 +11519,8 @@
     "remediation_recent_cleared": "Recent results cleared. Audit caches, batch and page progress, and exported files are separate.",
     "remediation_recent_clear_failed": "Some recent results could not be removed. Check storage access and try again.",
     "remediation_recent_deleted": "Removed this result from Recent work.",
-    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry."
+    "remediation_no_recovery_download": "This tab only is on. No recovery file was downloaded. Keep the tab open to retry.",
+    "pop_up_blocked_downloaded": "Pop-up waa la xannibay — batch-remediation-dashboard.html waa la soo dejiyey si aad u furto oo u daabacdo."
   },
   "large_file": {
     "modal_title": "Import Large Audio fayl",
@@ -26888,6 +26889,9 @@
       "skip": "Ka bood",
       "back": "Dib u noqo",
       "next": "Ku xigta"
+    },
+    "timeline": {
+      "blurb": "Ku dheji akhris — warqad taariikh, taariikh nololeed, ama sheeko daahfur cilmiyeed — AI-na waxay heli doontaa dhacdooyinka taariikhda leh oo u dhigi doontaa jaantus waqti oo la falgali karo, oo aad tallaabo tallaabo u dhex mari karto. Aad ugu wanaagsan in qoraal culus loo beddelo isku xigxig cad."
     }
   },
   "glossary_health": {
@@ -37289,7 +37293,9 @@
     "results": "Natiijooyinka",
     "run": "Orodsii hubinta madasha",
     "storage_probe": "Tijaabi kaydka qalabka",
-    "storage_probe_hint": "Tijaabinta kaydka qalabku wahay hubisaa keliya haddii biraawsarkani kaydin karo xog. Si aad u aragto, u soo celiso, ama u tirtirto xirmooyinkaaga agabka ee la kaydiyay, adeegso Kaydka maxalliga ah iyo soo-degsashada sare."
+    "storage_probe_hint": "Tijaabinta kaydka qalabku wahay hubisaa keliya haddii biraawsarkani kaydin karo xog. Si aad u aragto, u soo celiso, ama u tirtirto xirmooyinkaaga agabka ee la kaydiyay, adeegso Kaydka maxalliga ah iyo soo-degsashada sare.",
+    "copied": "La koobiyee",
+    "copy_failed": "Koobiyeynta ma suurtogalin"
   },
   "ptour": {
     "altformats_text": "Isla nuxurka helitaan-fudud oo ah qoraal braille-diyaar ah, ePub ee akhriyeyaasha elektaroonigga, qoraal caadi ah, iyo Markdown.\n**Sababta ay muhiim u tahay:** helitaan-fudud ma aha hal qaab — arday aragti yar wuhuu rabi karaa qoraalka dib-u-qulqulaya ee ePub, halka qoraaga braille ee degmadaadu rabo faylka braille-diyaarka ah bar bilow ahaan. Kaasi waa socdaalka — badhanka ? wuhuu bixiyaa caawimo badhan kasta meel kasta.",

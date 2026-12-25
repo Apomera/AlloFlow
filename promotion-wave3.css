@@ -204,7 +204,7 @@
 .feedback-guardrails {
     background: #fff7ed;
     border: 1px solid #fdba74;
-    border-left: 6px solid #c2410c;
+    border-inline-start: 6px solid #c2410c;
     border-radius: 9px;
     color: #7c2d12;
     margin-top: 28px;
@@ -225,7 +225,7 @@
     display: grid;
     gap: 5px;
     margin-top: 10px;
-    padding-left: 22px;
+    padding-inline-start: 22px;
 }
 
 .feedback-context {

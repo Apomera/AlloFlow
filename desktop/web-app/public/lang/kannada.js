@@ -10477,7 +10477,35 @@
     "take_home_player_word_families_di_rime_cue": "ಕೊನೆಯ ಭಾಗ -{rime} ಮೇಲೆ ಗಮನ ಹರಿಸಿ — ಒಂದೇ ಕುಟುಂಬದ ಪದಗಳು ಅದೇ ಕೊನೆಯ ಧ್ವನಿಯನ್ನು ಹಂಚಿಕೊಳ್ಳುತ್ತವೆ.",
     "take_home_player_word_families_di_sound_cue": "ಆಯ್ಕೆ ಮಾಡುವ ಮೊದಲು ಪ್ರತಿ ಪದದ ಕೊನೆಯ ಧ್ವನಿಯನ್ನು ಕೇಳಿ.",
     "take_home_player_word_scramble_slow": "ನಿಧಾನವಾಗಿ ಕೇಳಿ",
-    "take_home_player_word_scramble_di_retry": "ಹಸಿರು ಪೆಟ್ಟಿಗೆಗಳು ಸರಿಯಾದ ಸ್ಥಳದಲ್ಲಿವೆ. ಉಳಿದ ಅಕ್ಷರಗಳನ್ನು ಇರಿಸಲು ಪದವನ್ನು ನಿಧಾನವಾಗಿ ಹೇಳಿ."
+    "take_home_player_word_scramble_di_retry": "ಹಸಿರು ಪೆಟ್ಟಿಗೆಗಳು ಸರಿಯಾದ ಸ್ಥಳದಲ್ಲಿವೆ. ಉಳಿದ ಅಕ್ಷರಗಳನ್ನು ಇರಿಸಲು ಪದವನ್ನು ನಿಧಾನವಾಗಿ ಹೇಳಿ.",
+    "live_pace_region_aria": "ನೇರ ಅವಧಿಯ ಪ್ರಶ್ನೆಗಳ ವೇಗ ನಿಯಂತ್ರಣ",
+    "live_pace_on": "ಶಿಕ್ಷಕರ ವೇಗ: ಚಾಲನೆಯಲ್ಲಿದೆ",
+    "live_pace_start": "ತರಗತಿಯನ್ನು ಒಟ್ಟಾಗಿ ನಡೆಸು",
+    "live_pace_hint": "ಸಂಪರ್ಕಗೊಂಡಿರುವ ಪ್ರತಿಯೊಬ್ಬ ವಿದ್ಯಾರ್ಥಿಯನ್ನೂ ಒಂದೇ ಶಬ್ದಗಳ ಧ್ವನಿ ಪ್ರಶ್ನೆಯಲ್ಲಿ ಇರಿಸಿ.",
+    "live_pace_prev_aria": "ಹಿಂದಿನ ಪ್ರಶ್ನೆ",
+    "live_pace_select_aria": "ತರಗತಿಯನ್ನು ಪದದ ಪ್ರಶ್ನೆಗೆ ಕರೆದೊಯ್ಯಿರಿ",
+    "live_pace_next_aria": "ಮುಂದಿನ ಪ್ರಶ್ನೆ",
+    "live_pace_answered": "ಉತ್ತರಿಸಲಾಗಿದೆ",
+    "live_pace_synced": "ತರಗತಿಯೊಂದಿಗೆ ಹೊಂದಿಕೆಯಾಗಿದೆ",
+    "live_pace_release": "ಸ್ವಯಂ-ವೇಗಕ್ಕೆ ಬಿಡಿ",
+    "live_pace_released": "ತರಗತಿಯನ್ನು ಸ್ವಯಂ-ವೇಗದ ಅಭ್ಯಾಸಕ್ಕೆ ಬಿಡಲಾಗಿದೆ.",
+    "live_pace_announced": "ತರಗತಿಯನ್ನು {total} ರಲ್ಲಿ {n} ನೇ ಪ್ರಶ್ನೆಗೆ ನಡೆಸಲಾಗಿದೆ",
+    "live_pace_reveal": "ಒಟ್ಟಾಗಿ ತೋರಿಸಿ",
+    "live_pace_revealed": "ತರಗತಿಗೆ ತೋರಿಸಲಾಗಿದೆ",
+    "live_pace_revealed_short": "ತೋರಿಸಲಾಗಿದೆ",
+    "live_pace_revealed_announced": "ತರಗತಿಗೆ ಉತ್ತರ ತೋರಿಸಲಾಗಿದೆ: {word}",
+    "live_pace_hidden_announced": "ವಿದ್ಯಾರ್ಥಿಗಳ ಪರದೆಗಳಲ್ಲಿ ಉತ್ತರವನ್ನು ಮರೆಮಾಡಲಾಗಿದೆ.",
+    "present_pace_on": "ತರಗತಿ ವೇಗ: ಚಾಲನೆಯಲ್ಲಿದೆ",
+    "present_pace_start": "ಬೋರ್ಡ್‌ನೊಂದಿಗೆ ತರಗತಿಯನ್ನು ನಡೆಸು",
+    "student_paced_waiting": "ಉತ್ತಮ ಕೆಲಸ! ನಿಮ್ಮ ಶಿಕ್ಷಕರು ಮುಂದಿನ ಪ್ರಶ್ನೆಯನ್ನು ತೋರಿಸಲು ಕಾಯಲಾಗುತ್ತಿದೆ…",
+    "student_paced_following": "ನಿಮ್ಮ ಶಿಕ್ಷಕರನ್ನು ಅನುಸರಿಸುತ್ತಿದ್ದೀರಿ · {total} ರಲ್ಲಿ ಪ್ರಶ್ನೆ {n}",
+    "student_paced_following_short": "ನಿಮ್ಮ ಶಿಕ್ಷಕರನ್ನು ಅನುಸರಿಸುತ್ತಿದ್ದೀರಿ",
+    "student_paced_moved": "{activity} ನಲ್ಲಿ ಶಿಕ್ಷಕರು {total} ರಲ್ಲಿ {n} ನೇ ಪ್ರಶ್ನೆಗೆ ಹೋಗಿದ್ದಾರೆ",
+    "student_paced_moved_short": "ಶಿಕ್ಷಕರು ಮುಂದಿನ ಪ್ರಶ್ನೆಗೆ ಹೋಗಿದ್ದಾರೆ",
+    "student_paced_check_together": "ಒಟ್ಟಾಗಿ ಪರಿಶೀಲಿಸಿ",
+    "student_paced_check_together_aria": "ನಿಮ್ಮ ಶಿಕ್ಷಕರೊಂದಿಗೆ ಉತ್ತರವನ್ನು ಒಟ್ಟಾಗಿ ಪರಿಶೀಲಿಸಿ",
+    "student_paced_revealed_sr": "ಶಿಕ್ಷಕರು ಉತ್ತರವನ್ನು ತೋರಿಸಿದ್ದಾರೆ: {word}",
+    "student_paced_revealed_sr_short": "ಒಟ್ಟಾಗಿ ಪರಿಶೀಲಿಸಲು ಶಿಕ್ಷಕರು ಉತ್ತರವನ್ನು ತೋರಿಸಿದ್ದಾರೆ."
   },
   "common": {
     "audio_device_voice_no_file": "ಸಾಧನದ ಧ್ವನಿ ಗಟ್ಟಿಯಾಗಿ ಓದುತ್ತದೆ, ಆದರೆ ಅದನ್ನು ಫೈಲ್ ಆಗಿ ಉಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಆಡಿಯೊ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ನಿರೂಪಕನ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಕ್ಲೌಡ್ ಧ್ವನಿ ಅಥವಾ ಸ್ಥಳೀಯ ಧ್ವನಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
@@ -11263,7 +11291,9 @@
     "simplified_reader_load_failed": "ಹಂತ-ಪಠ್ಯ ಓದುಗ ಲೋಡ್ ಆಗಲಿಲ್ಲ.",
     "video_transcript": "ವೀಡಿಯೊ ಪಠ್ಯ",
     "home": "ಮುಖಪುಟ",
-    "more": "ಇನ್ನಷ್ಟು"
+    "more": "ಇನ್ನಷ್ಟು",
+    "focus_mode": "ಏಕಾಗ್ರತೆ ಮೋಡ್",
+    "focus": "ಏಕಾಗ್ರತೆ"
   },
   "meta": {
     "engagement_ideas": "ತೊಡಗಿಸಿಕೊಳ್ಳುವ ಕಲ್ಪನೆಗಳು",
@@ -12575,7 +12605,8 @@
     "remediation_recent_cleared": "ಇತ್ತೀಚಿನ ಫಲಿತಾಂಶಗಳನ್ನು ತೆರವುಗೊಳಿಸಲಾಗಿದೆ. ಆಡಿಟ್ ಕ್ಯಾಶ್‌ಗಳು, ಬ್ಯಾಚ್ ಮತ್ತು ಪುಟದ ಪ್ರಗತಿ ಹಾಗೂ ರಫ್ತು ಮಾಡಿದ ಫೈಲ್‌ಗಳು ಪ್ರತ್ಯೇಕವಾಗಿವೆ.",
     "remediation_recent_clear_failed": "ಕೆಲವು ಇತ್ತೀಚಿನ ಫಲಿತಾಂಶಗಳನ್ನು ತೆಗೆದುಹಾಕಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಸ್ಟೋರೇಜ್ ಪ್ರವೇಶವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     "remediation_recent_deleted": "ಈ ಫಲಿತಾಂಶವನ್ನು ಇತ್ತೀಚಿನ ಕೆಲಸದಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.",
-    "remediation_no_recovery_download": "«ಈ ಟ್ಯಾಬ್ ಮಾತ್ರ» ಆನ್ ಆಗಿದೆ. ಯಾವುದೇ ಮರುಪಡೆಯುವಿಕೆ ಫೈಲ್ ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಟ್ಯಾಬ್ ತೆರೆದಿಡಿ."
+    "remediation_no_recovery_download": "«ಈ ಟ್ಯಾಬ್ ಮಾತ್ರ» ಆನ್ ಆಗಿದೆ. ಯಾವುದೇ ಮರುಪಡೆಯುವಿಕೆ ಫೈಲ್ ಡೌನ್‌ಲೋಡ್ ಆಗಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ಟ್ಯಾಬ್ ತೆರೆದಿಡಿ.",
+    "pop_up_blocked_downloaded": "ಪಾಪ್-ಅಪ್ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ — ತೆರೆದು ಮುದ್ರಿಸಲು batch-remediation-dashboard.html ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿದೆ."
   },
   "large_file": {
     "modal_title": "ದೊಡ್ಡ ಆಡಿಯೊ ಫೈಲ್ ಆಮದು ಮಾಡಿ",
@@ -12945,7 +12976,23 @@
     "voice_diagnostics_copy_failed": "ರೋಗನಿರ್ಣಯವನ್ನು ನಕಲಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
     "voice_diagnostics_copy": "ರೋಗನಿರ್ಣಯ ನಕಲಿಸಿ",
     "personal_ai_available": "ವೈಯಕ್ತಿಕ AI ಲಭ್ಯವಿದೆ",
-    "ai_tools_off": "AI ಪರಿಕರಗಳು ಆಫ್"
+    "ai_tools_off": "AI ಪರಿಕರಗಳು ಆಫ್",
+    "quick_jump": "ತ್ವರಿತ ಜಂಪ್",
+    "audio_cache_cleared": "ತಾತ್ಕಾಲಿಕ ಆಡಿಯೋ ಪ್ಲೇಬ್ಯಾಕ್ ಕ್ಯಾಶ್ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ. ಉಳಿಸಿದ ಪಾಠದ ಕ್ಲಿಪ್‌ಗಳು ಮತ್ತು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಧ್ವನಿಗಳನ್ನು ಉಳಿಸಿಕೊಳ್ಳಲಾಗಿದೆ.",
+    "audio_cache_already_clear": "ಪ್ರಸ್ತುತ ಯಾವುದೇ ತಾತ್ಕಾಲಿಕ ಆಡಿಯೋ ಪ್ಲೇಬ್ಯಾಕ್ ಕ್ಯಾಶ್ ಸಕ್ರಿಯವಾಗಿಲ್ಲ.",
+    "audio_cache_ready": "ಸಿದ್ಧ",
+    "audio_cache_saved": "ಸಾಧನದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ",
+    "audio_cache_not_downloaded": "ಡೌನ್‌ಲೋಡ್ ಮಾಡಲಾಗಿಲ್ಲ",
+    "audio_cache_title": "ಆಫ್‌ಲೈನ್ ಧ್ವನಿಗಳು ಮತ್ತು ಉಳಿಸಿದ ಆಡಿಯೋ",
+    "audio_cache_lesson_clips": "ಉಳಿಸಿದ ಪಾಠದ ಕ್ಲಿಪ್‌ಗಳು",
+    "audio_cache_none": "ಇನ್ನೂ ಯಾವುದೂ ಇಲ್ಲ",
+    "audio_cache_fast_voice": "ವೇಗದ ಧ್ವನಿ",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper ಧ್ವನಿಗಳು",
+    "audio_cache_saved_short": "ಉಳಿಸಲಾಗಿದೆ",
+    "audio_cache_whisper": "Whisper ಇನ್‌ಪುಟ್",
+    "audio_cache_storage": "ಬ್ರೌಸರ್ ಸಂಗ್ರಹಣೆ",
+    "audio_cache_clear_buffer": "ತಾತ್ಕಾಲಿಕ ಪ್ಲೇಬ್ಯಾಕ್ ಕ್ಯಾಶ್ ತೆರವುಗೊಳಿಸಿ"
   },
   "translate": {
     "target_label": "ಈ ಭಾಷೆಗೆ ಅನುವಾದಿಸಿ",
@@ -19254,7 +19301,12 @@
     "live_need_two_sections_four_cards": "ವಿದ್ಯಾರ್ಥಿ ಚಟುವಟಿಕೆ ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ಕನಿಷ್ಠ ಎರಡು ವಿಭಾಗಗಳಿಗೆ ಒಟ್ಟು ನಾಲ್ಕು ಚಟುವಟಿಕೆ ಕಾರ್ಡ್‌ಗಳನ್ನು ಸೇರಿಸಿ.",
     "live_open_and_save": "ಅದರ ವಿದ್ಯಾರ್ಥಿ ಚಟುವಟಿಕೆ ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ದೃಶ್ಯ ಸಂಘಟಕವನ್ನು ತೆರೆಯಿರಿ ಮತ್ತು ಉಳಿಸಿ.",
     "live_open_diagram_reflection": "ಅದರ ಚಿಂತನೆ ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ಪೂರ್ಣ ರೇಖಾಚಿತ್ರವನ್ನು ತೆರೆಯಿರಿ.",
-    "live_unsupported": "ಬೆಂಬಲಿತವಲ್ಲದ ದೃಶ್ಯ-ಸಂಘಟಕ ಚಟುವಟಿಕೆ."
+    "live_unsupported": "ಬೆಂಬಲಿತವಲ್ಲದ ದೃಶ್ಯ-ಸಂಘಟಕ ಚಟುವಟಿಕೆ.",
+    "add_step": "ಹಂತ ಸೇರಿಸಿ",
+    "flow_empty_hint": "ಮೊದಲ ಹಂತವನ್ನು ಸೇರಿಸುವ ಮೂಲಕ ನಿಮ್ಮ ಫ್ಲೋ ಚಾರ್ಟ್ ನಿರ್ಮಿಸಲು ಪ್ರಾರಂಭಿಸಿ.",
+    "remove_step": "ಹಂತ ತೆಗೆದುಹಾಕಿ",
+    "remove_detail": "ವಿವರ ತೆಗೆದುಹಾಕಿ",
+    "add_detail": "ವಿವರ ಸೇರಿಸಿ"
   },
   "visuals": {
     "title": "ದೃಶ್ಯ ಬೆಂಬಲ",
@@ -20307,7 +20359,8 @@
       "remove_text_tooltip": "ಈ ಚಿತ್ರದಿಂದ ಪಠ್ಯ/ಲೇಬಲ್‌ಗಳನ್ನು ತೆಗೆದುಹಾಕಿ",
       "refine_placeholder": "ಉದಾ., ಇದನ್ನು ಹೆಚ್ಚು ಮುದ್ದಾಗಿ ಮಾಡಿ",
       "remove_image_aria": "ಇದಕ್ಕಾಗಿ ಚಿತ್ರ ತೆಗೆದುಹಾಕಿ",
-      "upload_image_title": "ಸಾಧನದಿಂದ ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ"
+      "upload_image_title": "ಸಾಧನದಿಂದ ಚಿತ್ರ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+      "read_error": "ಚಿತ್ರ ಫೈಲ್ ಓದಲಾಗಲಿಲ್ಲ."
     },
     "progression_label_default": "ಅನುಕ್ರಮಿಕ ಕ್ರಮ",
     "order_by": "ಇದರ ಪ್ರಕಾರ ಕ್ರಮಗೊಳಿಸಿ:",
@@ -29475,7 +29528,8 @@
     "resource_default": "ಸಂಪನ್ಮೂಲ",
     "assign_student_group_aria": "ಗುಂಪು ನಿಯೋಜಿಸಿ ಇವರಿಗೆ",
     "student_offline": "ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡಿದೆ:",
-    "student_online": "ಸಂಪರ್ಕದಲ್ಲಿದೆ:"
+    "student_online": "ಸಂಪರ್ಕದಲ್ಲಿದೆ:",
+    "group_fallback": "ಗುಂಪು"
   },
   "roster": {
     "title": "ತರಗತಿ ರೋಸ್ಟರ್ ಕೀ",
@@ -33011,7 +33065,8 @@
     "offline_note_placeholder": "ನಿಮ್ಮ ಮುಖ್ಯ ಅಂಶವನ್ನು ಬರೆಯಿರಿ ಮತ್ತು [¶1] ವಿವರವನ್ನು ಉಲ್ಲೇಖಿಸಿ...",
     "source_passage_aria": "ಪಾಠದ ಮೂಲ ಪಠ್ಯಭಾಗ",
     "teachback_panel_aria": "ಮರಳಿ ವಿವರಿಸುವ ಪ್ರಾವೀಣ್ಯತೆ ತಪಾಸಣೆ",
-    "teachback_placeholder": "ನನ್ನ ಸ್ವಂತ ಪದಗಳಲ್ಲಿ, ಇದು ಹೀಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ ಏಕೆಂದರೆ..."
+    "teachback_placeholder": "ನನ್ನ ಸ್ವಂತ ಪದಗಳಲ್ಲಿ, ಇದು ಹೀಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ ಏಕೆಂದರೆ...",
+    "teachback_input_label": "ಮುಖ್ಯ ಕಲ್ಪನೆಯನ್ನು ನಿಮ್ಮ ಸ್ವಂತ ಪದಗಳಲ್ಲಿ ವಿವರಿಸಿ"
   },
   "hints": {
     "title": "ಸಹಾಯಕ ಸುಳಿವುಗಳು ಮತ್ತು ಆಲೋಚನೆಗಳು",
@@ -33892,7 +33947,15 @@
       "ws_suburbanEdges_desc": "Subdivisions, parking lots, lawns. Impervious surfaces deliver pulses of warm polluted water to streams during storms. Lawn fertilizer and pet waste are the modern eutrophication inputs. Green stormwater infrastructure can offset the impact.",
       "ws_suburbanEdges_knowledge": "Impervious surface (roads, roofs, parking lots, driveways) shapes urban and suburban hydrology more than any other variable. Above 10 percent watershed-wide impervious cover, stream biology measurably degrades; above 25 percent, most native fish populations are gone. Stormwater pulses are warm, fast, and pollutant-laden: lawn fertilizer, dog waste, vehicle drip, road salt, sediment from construction. Conventional drainage (curb, gutter, pipe) delivers all of it directly to streams.",
       "ws_suburbanEdges_moderncontext": "Most suburban watershed work in Maine happens at municipal scale through MS4 permits, town stormwater ordinances, and watershed-association advocacy. Climate-resilience funding under the Infrastructure Investment and Jobs Act has dramatically increased available capital for retrofit. The biggest challenge is older developments built before stormwater regulation that have no easy retrofit path.",
-      "ws_suburbanEdges_role": "Stormwater + impervious surface"
+      "ws_suburbanEdges_role": "Stormwater + impervious surface",
+      "steward_decision_begin_year": "ಈ ಕ್ರಿಯೆಯನ್ನು ಬಳಸಲು ಅಭಿಯಾನದ ವರ್ಷವನ್ನು ಪ್ರಾರಂಭಿಸಿ.",
+      "steward_decision_insufficient": "ಸಾಕಷ್ಟು ಸಂರಕ್ಷಣಾ ಗಂಟೆಗಳು ಉಳಿದಿಲ್ಲ.",
+      "steward_decision_choose_component": "ಅರ್ಹ ಜಲಾನಯನ ಭಾಗವನ್ನು ಆರಿಸಿ.",
+      "steward_decision_after_actions": "ನಿಮ್ಮ ಕ್ರಿಯೆಗಳ ನಂತರ",
+      "steward_decision_routine": "ಸಾಮಾನ್ಯ ವಾರ್ಷಿಕ ಬದಲಾವಣೆ",
+      "steward_decision_event": "ವಾರ್ಷಿಕ ಘಟನೆ",
+      "steward_decision_difficulty": "ಕಷ್ಟದ ಮಟ್ಟದ ಹೊಂದಾಣಿಕೆ",
+      "steward_decision_connected": "ಸಂಪರ್ಕಿತ ಜಲಾನಯನ ಪರಿಣಾಮಗಳು"
     },
     "optics": {
       "optics_lab": "ದೃಗ್ವಿಜ್ಞಾನ ಪ್ರಯೋಗಾಲಯ"
@@ -34025,6 +34088,9 @@
       "finish": "ಅರ್ಥವಾಯಿತು!",
       "replay": "ಸಲಹೆಗಳು",
       "replay_aria": "ಟ್ಯುಟೋರಿಯಲ್ ತೋರಿಸಿ"
+    },
+    "timeline": {
+      "blurb": "ಒಂದು ಓದನ್ನು ಅಂಟಿಸಿ — ಇತಿಹಾಸದ ಹಾಳೆ, ಜೀವನಚರಿತ್ರೆ, ಒಂದು ವೈಜ್ಞಾನಿಕ ಆವಿಷ್ಕಾರದ ಕಥೆ — ಮತ್ತು AI ದಿನಾಂಕವಿರುವ ಘಟನೆಗಳನ್ನು ಕಂಡುಹಿಡಿದು, ನೀವು ಸ್ಕ್ರಾಲ್ ಮಾಡಿ ಹಂತ ಹಂತವಾಗಿ ನೋಡಬಹುದಾದ ಸಂವಾದಾತ್ಮಕ ಕಾಲರೇಖೆಯಾಗಿ ಜೋಡಿಸುತ್ತದೆ. ದಟ್ಟವಾದ ಪಠ್ಯವನ್ನು ಸ್ಪಷ್ಟ ಅನುಕ್ರಮವಾಗಿ ಪರಿವರ್ತಿಸಲು ಉತ್ತಮ."
     }
   },
   "glossary_health": {
@@ -46892,7 +46958,27 @@
     "clear_student_signal": "{name} ಅವರ ಸಂಕೇತ ಅಳಿಸಿ",
     "session_count": "ಸೆಷನ್‌ನಲ್ಲಿರುವ ವಿದ್ಯಾರ್ಥಿಗಳು: {count}",
     "synced_seconds": "ಕೊನೆಯ ಸಿಂಕ್ {count} ಸೆಕೆಂಡುಗಳ ಹಿಂದೆ",
-    "synced_minutes": "ಕೊನೆಯ ಸಿಂಕ್ {count} ನಿಮಿಷಗಳ ಹಿಂದೆ"
+    "synced_minutes": "ಕೊನೆಯ ಸಿಂಕ್ {count} ನಿಮಿಷಗಳ ಹಿಂದೆ",
+    "code_copied": "ಅವಧಿ ಕೋಡ್ ನಕಲಿಸಲಾಗಿದೆ:",
+    "copy_code_aria": "ಅವಧಿ ಕೋಡ್ ನಕಲಿಸಿ",
+    "copy_code_title": "ಲೈವ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮುಚ್ಚದೆಯೇ ಅವಧಿ ಕೋಡ್ ನಕಲಿಸಿ",
+    "connection_qr": "ಸಂಪರ್ಕ ಮತ್ತು QR",
+    "resume_screens_title": "ವಿದ್ಯಾರ್ಥಿಗಳ ಪರದೆಗಳನ್ನು ಪುನರಾರಂಭಿಸಿ",
+    "eyes_up_title": "ಮುಂದೆ ನೋಡಿ ಸೂಚನೆಯೊಂದಿಗೆ ವಿದ್ಯಾರ್ಥಿಗಳ ಪರದೆಗಳನ್ನು ವಿರಾಮಗೊಳಿಸಿ",
+    "unlock_room_title": "ಹೊಸ ವಿದ್ಯಾರ್ಥಿಗಳು ಸೇರಲು ಅನುಮತಿಸಿ",
+    "lock_room_title": "ಹೊಸ ವಿದ್ಯಾರ್ಥಿಗಳು ಸೇರದಂತೆ ಕೊಠಡಿಯನ್ನು ಲಾಕ್ ಮಾಡಿ",
+    "room_locked": "ಲಾಕ್ ಮಾಡಲಾಗಿದೆ",
+    "lock_room": "ಕೊಠಡಿ ಲಾಕ್ ಮಾಡಿ",
+    "hand_chime_on_title": "ವಿದ್ಯಾರ್ಥಿ ಕೈ ಎತ್ತಿದಾಗ ಮೃದು ಗಂಟೆ ಮೊಳಗುತ್ತದೆ",
+    "hand_chime_off_title": "ವಿದ್ಯಾರ್ಥಿ ಕೈ ಎತ್ತಿದಾಗ ಮೃದು ಗಂಟೆಯನ್ನು ಆನ್ ಮಾಡಿ",
+    "hand_chime": "ಕೈ ಗಂಟೆ",
+    "forget_student_title": "ಸಂಪರ್ಕ ಕಡಿತಗೊಂಡ ವಿದ್ಯಾರ್ಥಿಯನ್ನು ಪಟ್ಟಿಯಿಂದ ಮರೆತುಬಿಡಿ",
+    "remove_student_title": "ಈ ನೇರ ಅವಧಿಯಿಂದ ವಿದ್ಯಾರ್ಥಿಯನ್ನು ತೆಗೆದುಹಾಕಿ",
+    "forget_student": "ಮರೆತುಬಿಡಿ",
+    "remove_student": "ತೆಗೆದುಹಾಕಿ",
+    "ws_paced_active": "ಶಬ್ದಗಳ ಧ್ವನಿ ಶಿಕ್ಷಕರ ವೇಗ",
+    "item_label": "ಪ್ರಶ್ನೆ",
+    "open_word_sounds": "ಶಬ್ದಗಳ ಧ್ವನಿ ತೆರೆಯಿರಿ"
   },
   "live_lesson": {
     "activity_pulse": "ಚಟುವಟಿಕೆ ಪಲ್ಸ್",
@@ -47045,7 +47131,16 @@
       "send_needs_time": "ಹೆಚ್ಚು ಸಮಯ ಬೇಕಾದ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಕಳುಹಿಸಿ ({count})",
       "groups_active_summary": "{count} ಗುಂಪುಗಳು ಸಕ್ರಿಯವಾಗಿವೆ",
       "saved_presets_count": "{count} ಉಳಿಸಿದ ಪೂರ್ವನಿಗದಿಗಳು"
-    }
+    },
+    "debrief_saved_html": "ಗೌಪ್ಯತೆ-ಸುರಕ್ಷಿತ ತರಗತಿ ಸಾರಾಂಶ HTML ಉಳಿಸಲಾಗಿದೆ.",
+    "debrief_save_failed": "ತರಗತಿ ಸಾರಾಂಶ HTML ಉಳಿಸಲಾಗಲಿಲ್ಲ.",
+    "debrief_copied": "ಗೌಪ್ಯತೆ-ಸುರಕ್ಷಿತ ತರಗತಿ ಸಾರಾಂಶವನ್ನು ನಕಲಿಸಲಾಗಿದೆ.",
+    "debrief_copy_failed": "ತರಗತಿ ಸಾರಾಂಶವನ್ನು ನಕಲಿಸಲಾಗಲಿಲ್ಲ.",
+    "spoken_walkthrough": "ಮಾತಿನ ಮಾರ್ಗದರ್ಶನ ಪೂರ್ವವೀಕ್ಷಣೆ (ಖಾಸಗಿ)",
+    "save_debrief_html_aria": "ಗೌಪ್ಯತೆ-ಸುರಕ್ಷಿತ ತರಗತಿ ಸಾರಾಂಶ HTML ಉಳಿಸಿ",
+    "save_debrief_html": "📄 ಸಾರಾಂಶ HTML ಉಳಿಸಿ",
+    "copy_debrief_aria": "ಗೌಪ್ಯತೆ-ಸುರಕ್ಷಿತ ತರಗತಿ ಸಾರಾಂಶ ನಕಲಿಸಿ",
+    "copy_debrief": "📋 ಸಾರಾಂಶ ನಕಲಿಸಿ"
   },
   "live_signals": {
     "button": "✋ ಸಂಜ್ಞೆ",
@@ -47188,7 +47283,9 @@
     "results": "ಫಲಿತಾಂಶಗಳು",
     "run": "ಪ್ಲಾಟ್‌ಫಾರ್ಮ್ ಪರಿಶೀಲನೆ ನಡೆಸಿ",
     "storage_probe": "ಸಾಧನದ ಸಂಗ್ರಹಣೆ ಪರೀಕ್ಷಿಸಿ",
-    "storage_probe_hint": "ಸಾಧನದ ಸಂಗ್ರಹಣೆ ಪರೀಕ್ಷೆಯು ಈ ಬ್ರೌಸರ್ ಡೇಟಾವನ್ನು ಇಟ್ಟುಕೊಳ್ಳಬಹುದೇ ಎಂದು ಮಾತ್ರ ಪರಿಶೀಲಿಸುತ್ತದೆ. ನಿಮ್ಮ ಉಳಿಸಿದ ಸಂಪನ್ಮೂಲ ಪ್ಯಾಕ್‌ಗಳನ್ನು ನೋಡಲು, ಮರುಸ್ಥಾಪಿಸಲು ಅಥವಾ ಅಳಿಸಲು, ಮೇಲಿನ ಸ್ಥಳೀಯ ಸಂಗ್ರಹಣೆ ಮತ್ತು ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ಬಳಸಿ."
+    "storage_probe_hint": "ಸಾಧನದ ಸಂಗ್ರಹಣೆ ಪರೀಕ್ಷೆಯು ಈ ಬ್ರೌಸರ್ ಡೇಟಾವನ್ನು ಇಟ್ಟುಕೊಳ್ಳಬಹುದೇ ಎಂದು ಮಾತ್ರ ಪರಿಶೀಲಿಸುತ್ತದೆ. ನಿಮ್ಮ ಉಳಿಸಿದ ಸಂಪನ್ಮೂಲ ಪ್ಯಾಕ್‌ಗಳನ್ನು ನೋಡಲು, ಮರುಸ್ಥಾಪಿಸಲು ಅಥವಾ ಅಳಿಸಲು, ಮೇಲಿನ ಸ್ಥಳೀಯ ಸಂಗ್ರಹಣೆ ಮತ್ತು ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ಬಳಸಿ.",
+    "copied": "ನಕಲಿಸಲಾಗಿದೆ",
+    "copy_failed": "ನಕಲು ವಿಫಲವಾಗಿದೆ"
   },
   "ptour": {
     "altformats_text": "ಅದೇ ಸುಲಭಲಭ್ಯ ವಿಷಯವು ಬ್ರೈಲ್-ಸಿದ್ಧ ಪಠ್ಯ, ಇ-ರೀಡರ್‌ಗಳಿಗಾಗಿ ePub, ಸರಳ ಪಠ್ಯ ಮತ್ತು Markdown ರೂಪದಲ್ಲಿ ಲಭ್ಯವಿದೆ.\n**ಇದು ಏಕೆ ಮುಖ್ಯ:** ಸುಲಭಲಭ್ಯತೆ ಒಂದೇ ಸ್ವರೂಪವಲ್ಲ — ಕಡಿಮೆ ದೃಷ್ಟಿ ಇರುವ ವಿದ್ಯಾರ್ಥಿಗೆ ePub ನ ಹೊಂದಿಕೊಳ್ಳುವ ಪಠ್ಯ ಬೇಕಾಗಬಹುದು, ನಿಮ್ಮ ಜಿಲ್ಲೆಯ ಬ್ರೈಲ್ ಲಿಪಿಕಾರರಿಗೆ ಬ್ರೈಲ್-ಸಿದ್ಧ ಫೈಲ್ ಆರಂಭಿಕ ಹಂತವಾಗಿ ಬೇಕಾಗಬಹುದು. ಪ್ರವಾಸ ಇಷ್ಟೇ — ? ಬಟನ್ ಎಲ್ಲಿಯಾದರೂ ಪ್ರತಿ ಬಟನ್‌ಗೆ ಸಹಾಯ ನೀಡುತ್ತದೆ.",
@@ -48621,7 +48718,11 @@
     "owner_admin_token_placeholder": "ಆ್ಯಪ್ಸ್ ಸ್ಕ್ರಿಪ್ಟ್ ಗುಣಲಕ್ಷಣಗಳಿಂದ ನಿರ್ವಾಹಕ ಟೋಕನ್",
     "owner_token_setup": "ಪ್ರಾಜೆಕ್ಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು > ಸ್ಕ್ರಿಪ್ಟ್ ಗುಣಲಕ್ಷಣಗಳಿಂದ ನಿರ್ವಾಹಕವನ್ನು ಕೆಳಗಿನ ನಿರ್ವಾಹಕ ಟೋಕನ್ ಕ್ಷೇತ್ರಕ್ಕೆ ನಕಲಿಸಿ. ಅದನ್ನು ಖಾಸಗಿಯಾಗಿ ಇರಿಸಿ. ಸಾರ್ವಜನಿಕ ವೆಬ್ ವಿನಂತಿಗಳು ಟೋಕನ್ ರಚಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.",
     "update_v30_fixes": "ಭದ್ರತೆ ಮತ್ತು ಗೌಪ್ಯತೆ ಸರಿಪಡಿಸುವಿಕೆಗಳಿಗಾಗಿ v33 ಗೆ ನವೀಕರಿಸಿ: ಕಠಿಣ ಸೈನ್-ಇನ್ ತಪಾಸಣೆಗಳು, ನೋಂದಣಿ ಮತ್ತು ಲಭ್ಯತೆ ಮತದಾನಗಳು ಅವುಗಳ ಅಳಿಸುವ ದಿನಾಂಕದಂದು ಅಳಿಸಲ್ಪಡುತ್ತವೆ, ಮತ್ತು ಖಾಸಗಿ ನೆಟ್‌ವರ್ಕ್ ವಿಳಾಸಗಳನ್ನು ನಿರಾಕರಿಸುವ ಪುಟ ಓದುಗ. ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ಟೋಕನ್‌ಗಳು, Drive ಫೈಲ್‌ಗಳು ಮತ್ತು ತರಗತಿ ಡೇಟಾ ಉಳಿಸಿಕೊಳ್ಳಲಾಗುತ್ತದೆ. ಅದೇ ಡಿಪ್ಲಾಯ್‌ಮೆಂಟ್ URL ಉಳಿಸಿಕೊಳ್ಳಿ:",
-    "pack_shared": "ನಿಮ್ಮ ಶಿಕ್ಷಕರು {count} ಸಂಪನ್ಮೂಲಗಳನ್ನು ಹಂಚಿಕೊಂಡಿದ್ದಾರೆ — ನಿಮ್ಮ ಪ್ಯಾಕ್‌ನಲ್ಲಿ ಅವುಗಳನ್ನು ಅನ್ವೇಷಿಸಿ."
+    "pack_shared": "ನಿಮ್ಮ ಶಿಕ್ಷಕರು {count} ಸಂಪನ್ಮೂಲಗಳನ್ನು ಹಂಚಿಕೊಂಡಿದ್ದಾರೆ — ನಿಮ್ಮ ಪ್ಯಾಕ್‌ನಲ್ಲಿ ಅವುಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.",
+    "forget_student_title": "ಹಾಜರಾತಿ ಪಟ್ಟಿಯಿಂದ ಮರೆತುಬಿಡಿ",
+    "remove_student_title": "ನೇರ ಅವಧಿಯಿಂದ ತೆಗೆದುಹಾಕಿ",
+    "forget_student": "ಮರೆತುಬಿಡಿ",
+    "remove_student": "ತೆಗೆದುಹಾಕಿ"
   },
   "standards_finder": {
     "ambiguous_framework": "ಬಹು ನಿಖರ ಹೊಂದಾಣಿಕೆಗಳು. ಉದ್ದೇಶಿತ ಚೌಕಟ್ಟನ್ನು ಆರಿಸಿ.",

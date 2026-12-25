@@ -2908,6 +2908,49 @@
     });
   }
 
+  function applyManipHash() {
+    var raw = (window.location && window.location.hash) ? String(window.location.hash) : '';
+    if (!raw || raw.charAt(0) !== '#') return false;
+    var parts = {};
+    raw.slice(1).split('&').forEach(function (seg) {
+      var eq = seg.indexOf('=');
+      if (eq <= 0) return;
+      var k = seg.slice(0, eq).trim().toLowerCase();
+      var v = seg.slice(eq + 1).trim();
+      try { v = decodeURIComponent(v); } catch (_) {}
+      if (k) parts[k] = v;
+    });
+    var changed = false;
+    if (parts.activity && builder && Array.isArray(builder.ACTIVITIES) && builder.ACTIVITIES.indexOf(parts.activity) >= 0) {
+      var act = parts.activity;
+      state.activity = act;
+      var matchedStarter = (builder.STARTER_SETS || []).filter(function (s) { return s.activity === act; })[0]
+        || (typeof builder.defaultStarterFor === 'function' ? builder.defaultStarterFor(act) : null);
+      if (matchedStarter) {
+        state.starterId = matchedStarter.id;
+        state.title = matchedStarter.title;
+        if (!state.itemsByActivity[act] || !String(state.itemsByActivity[act]).trim()) {
+          state.itemsByActivity[act] = builder.formatItemsText(act, matchedStarter.items);
+        }
+      }
+      changed = true;
+    }
+    if (parts.mode === 'practice' || parts.mode === 'probe') {
+      state.mode = parts.mode;
+      changed = true;
+    }
+    if (parts.labels === 'after' || parts.labels === 'always' || parts.labels === 'never') {
+      if (state.activity === 'manip_fraction_bars') state.fractionLabelMode = parts.labels;
+      else state.manipLabelMode = parts.labels;
+      changed = true;
+    }
+    if (changed) {
+      remember();
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) {}
+    }
+    return changed;
+  }
+
   var started = false;
   function start() {
     if (started) return;
@@ -2924,6 +2967,7 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    applyManipHash();
     if ($('f-ws-form')) $('f-ws-form').value = wsNormalizeForm(state.wsForm);
     if ($('f-ws-font')) $('f-ws-font').value = wsNormalizeFontFamily(state.wsFont);
     if ($('f-ws-page-size')) $('f-ws-page-size').value = wsNormalizePageSize(state.wsPageSize);

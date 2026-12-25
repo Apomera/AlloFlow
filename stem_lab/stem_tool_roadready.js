@@ -12454,10 +12454,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           style: { position: 'absolute', top: 8, right: 8, zIndex: 30, width: 34, height: 34, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(15,23,42,0.88)', border: '1px solid rgba(148,163,184,0.55)', color: '#e2e8f0', fontSize: 16, fontWeight: 700, cursor: 'pointer' }
         }, h('span', { 'aria-hidden': 'true' }, '⛶')),
         h('div', { style: { fontSize: '15px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', marginBottom: '4px' } }, scn.label + ' · ' + scn.difficulty),
-        h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '10px' } }, feedbackText),
+        h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '10px' } }, feedbackText),
         h('canvas', { ref: canvasRef, role: 'img', 'aria-label': __alloRRT('stem.roadready.a11y_top_down_2d_driving_scenario_your_car_obstacles', 'Top-down 2D driving scenario: your car, obstacles (cones, parked cars, or boundary lines), and the dashed practice boundary. The scene updates as you drive with WASD or arrow keys.'), style: { width: '100%', height: 'auto', aspectRatio: scn.curb.x > 0 ? '420 / 480' : '700 / 560', borderRadius: '8px', background: 'var(--allo-stem-panel, #1e293b)', display: 'block' } }),
         scn.curb.x > 0 ? h(ParkingClearanceToggle, { h: h, React: React, guidesRef: guidesRef }) : null,
-        h('div', { style: { marginTop: '8px', fontSize: '11px', color: 'var(--allo-stem-text, #cbd5e1)' } },
+        h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text, #cbd5e1)' } },
           'WASD or arrows: maneuver. Space: brake. Use Park + parking brake to finish curb parking. The training car starts stationary.'
         )
       )
@@ -13046,9 +13046,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, label: __alloRRT('stem.roadready.drill_driving_controls', 'Driving controls'), hideReset: true, showStatus: true, t: tr }),
       h(RoadReadyControlSettings, { React: React, t: tr }),
       h('div', { role: 'region', 'aria-label': tr('stem.roadready.driving_instructor',"Driving instructor"), style: { marginTop: '10px', padding: '12px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-        h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '6px' } }, '👨‍🏫 Instructor'),
+        h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '6px' } }, '👨‍🏫 Instructor'),
         h('div', { style: { fontSize: '14px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.55' } }, fbText),
-        h('div', { style: { marginTop: '8px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Practice on this empty training road. Check for traffic before each move, stop before changing direction, and keep the whole car clear of both curbs.')
+        h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Practice on this empty training road. Check for traffic before each move, stop before changing direction, and keep the whole car clear of both curbs.')
       )
     );
   }
@@ -13328,9 +13328,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
       h(ParkingPracticeControls, { h: h, React: React, keysRef: keysRef, carRef: carRef, doneRef: doneRef, onReset: resetCar, label: __alloRRT('stem.roadready.drill_driving_controls', 'Driving controls'), hideReset: true, showStatus: true, t: tr }),
       h(RoadReadyControlSettings, { React: React, t: tr }),
       h('div', { role: 'region', 'aria-label': tr('stem.roadready.driving_instructor_2',__alloRRT('stem.roadready.drill_driving_instructor', 'Driving instructor')), style: { marginTop: '10px', padding: '12px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-        h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a3a3a3))', textTransform: 'uppercase', marginBottom: '6px' } }, '👨‍🏫 Instructor'),
+        h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a3a3a3))', textTransform: 'uppercase', marginBottom: '6px' } }, '👨‍🏫 Instructor'),
         h('div', { style: { fontSize: '14px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.55' } }, fbText),
-        h('div', { style: { marginTop: '6px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, // Name the controls, as the parking drills do. This tip mentioned only R, so a
+        h('div', { style: { marginTop: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, // Name the controls, as the parking drills do. This tip mentioned only R, so a
         // student had no way to learn the drill accepts arrows as well as WASD.
         'WASD or arrows to drive. SHIFT or down arrow = reverse. Space = brake. Stop in the green target zone to finish. R = reset. Check around and behind before moving. Use mirrors as part of the scan, make small steering corrections, and stop if the path is unclear.')
       )
@@ -38120,7 +38120,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('button', { type: 'button',
               onClick: function() { updMulti({ tourCompleted: true, tourStep: 0, view: 'menu' }); },
-              style: { marginTop: '16px', padding: '6px 10px', borderRadius: '5px', border: 'none', background: 'transparent', color: '#cbd5e1', fontSize: '11px', cursor: 'pointer', textDecoration: 'underline' }
+              style: { marginTop: '16px', padding: '6px 10px', borderRadius: '5px', border: 'none', background: 'transparent', color: '#cbd5e1', fontSize: '0.75rem', cursor: 'pointer', textDecoration: 'underline' }
             }, __alloT('stem.roadready.skip_tour', 'Skip tour'))
           )
         );
@@ -38214,7 +38214,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               h('h2', { style: { fontSize: '26px', fontWeight: 900, marginBottom: '4px', color: 'var(--allo-stem-text, #e2e8f0)', letterSpacing: '-0.02em' } }, 'RoadReady'),
               h('div', { style: { fontSize: '13px', color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 600 } }, __alloT('stem.roadready.driver_s_ed_automotive_science_maine_e', "Driver's Ed & Automotive Science — Maine edition")),
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', marginTop: '4px' } }, __alloT('stem.roadready.learn_the_physics_pass_the_test_drive_', "Learn the physics. Pass the test. Drive safer.")),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', marginTop: '4px' } }, __alloT('stem.roadready.learn_the_physics_pass_the_test_drive_', "Learn the physics. Pass the test. Drive safer.")),
               h('div', { className: 'rr-physics-strip' },
                 h('div', { className: 'rr-physics-head' },
                   h('span', { className: 'rr-physics-title' }, __alloT('stem.roadready.stopping_ref_title', 'Stopping Distance Physics Reference')),
@@ -38266,9 +38266,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             },
               h('div', { style: { fontSize: '28px', flexShrink: 0, lineHeight: 1 } }, '💬'),
               h('div', { style: { flex: 1 } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '4px' } }, __alloT('stem.roadready.today_s_driving_thought', "Today's Driving Thought")),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '4px' } }, __alloT('stem.roadready.today_s_driving_thought', "Today's Driving Thought")),
                 h('div', { style: { fontSize: '13px', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: '1.5', fontStyle: 'italic', marginBottom: '4px' } }, '"' + q.t + '"'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', textAlign: 'right' } }, '— ' + q.a)
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', textAlign: 'right' } }, '— ' + q.a)
               )
             );
           })(),
@@ -38299,10 +38299,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               : __alloT('stem.roadready.next_continue_learning', 'Continue learning');
             return h('section', { 'aria-label': __alloT('stem.roadready.a11y_recommended_next_step', 'Recommended next step'), style: { background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--rr-cyan, #22d3ee)', borderRadius: '12px', padding: '14px 16px', marginBottom: '14px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', justifyContent: 'space-between' } },
               h('div', { style: { flex: '1 1 320px', minWidth: 0 } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' } }, eyebrow),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '4px' } }, eyebrow),
                 h('div', { style: { fontSize: '15px', fontWeight: 850, marginBottom: '3px' } }, copy.title),
-                h('div', { style: { fontSize: '11px', lineHeight: 1.5, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, copy.detail),
-                step.kind === 'coach' ? h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '4px', fontStyle: 'italic' } }, (step.evidenceCount === 1 ? __alloT('stem.roadready.next_seen_one', 'Seen {n} time on your last drive.') : __alloT('stem.roadready.next_seen_n_times', 'Seen {n} times on your last drive.')).replace('{n}', String(step.evidenceCount))) : null
+                h('div', { style: { fontSize: '0.75rem', lineHeight: 1.5, color: 'var(--allo-stem-text-soft, #94a3b8)' } }, copy.detail),
+                step.kind === 'coach' ? h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '4px', fontStyle: 'italic' } }, (step.evidenceCount === 1 ? __alloT('stem.roadready.next_seen_one', 'Seen {n} time on your last drive.') : __alloT('stem.roadready.next_seen_n_times', 'Seen {n} times on your last drive.')).replace('{n}', String(step.evidenceCount))) : null
               ),
               h('button', { type: 'button', onClick: go, style: { minHeight: '42px', padding: '10px 18px', borderRadius: '9px', border: 'none', background: 'var(--rr-cyan, #22d3ee)', color: 'var(--rr-cyan-ink, #ffffff)', fontSize: '12px', fontWeight: 900, cursor: 'pointer' } }, cta)
             );
@@ -38330,7 +38330,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', null,
               h('div', { style: { fontSize: '16px', fontWeight: 900 } }, __alloT('stem.roadready.free_explore', 'Free Explore')),
               h('div', { style: { fontSize: '12px', color: 'var(--rr-violet, #a78bfa)', marginTop: '2px' } }, __alloT('stem.roadready.open_sandbox_no_objectives_toggle_weat', 'Open sandbox. No objectives. Toggle weather, time, traffic live. Practice anything. Earn achievements.')),
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', marginTop: '4px' } }, __alloT('stem.roadready.achievements_earned_count', '{n}/{m} achievements earned').replace('{n}', String(Object.keys(earnedBadges).length)).replace('{m}', String(ACHIEVEMENTS.length)))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', marginTop: '4px' } }, __alloT('stem.roadready.achievements_earned_count', '{n}/{m} achievements earned').replace('{n}', String(Object.keys(earnedBadges).length)).replace('{m}', String(ACHIEVEMENTS.length)))
             )
           ),
           // ── Tool catalog, grouped by learner goal ──
@@ -38356,7 +38356,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('section', { key: goalId, 'aria-labelledby': headingId, style: { marginBottom: '18px' } },
                   h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '8px', marginBottom: '8px', paddingBottom: '4px', borderBottom: '1px solid var(--allo-stem-border, #334155)' } },
                     h('h3', { id: headingId, style: { margin: 0, fontSize: '13px', fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--rr-cyan, #22d3ee)' } }, goal.icon + ' ' + goal.label),
-                    h('span', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, list.length)
+                    h('span', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, list.length)
                   ),
                   h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 200px), 1fr))', gap: '10px' } },
                     list.map(function(f) {
@@ -38370,10 +38370,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         h('span', { 'aria-hidden': 'true', style: { fontSize: '22px', lineHeight: 1, flexShrink: 0 } }, f.icon),
                         h('span', { style: { minWidth: 0 } },
                           h('span', { style: { display: 'block', fontSize: '13px', fontWeight: 800, lineHeight: 1.25 } }, f.name),
-                          h('span', { style: { display: 'block', fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '3px', lineHeight: 1.4 } }, f.desc),
-                          note ? h('span', { style: { display: 'block', fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', marginTop: '4px' } }, note) : null
+                          h('span', { style: { display: 'block', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '3px', lineHeight: 1.4 } }, f.desc),
+                          note ? h('span', { style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', marginTop: '4px' } }, note) : null
                         ),
-                        f.view === 'dailyChallenge' && streak >= 3 ? h('span', { style: { position: 'absolute', top: '6px', right: '6px', background: 'var(--rr-red, #fca5a5)', color: '#0f172a', borderRadius: '10px', padding: '2px 6px', fontSize: '11px', fontWeight: 900 } }, '🔥 ' + streak) : null
+                        f.view === 'dailyChallenge' && streak >= 3 ? h('span', { style: { position: 'absolute', top: '6px', right: '6px', background: 'var(--rr-red, #fca5a5)', color: '#0f172a', borderRadius: '10px', padding: '2px 6px', fontSize: '0.75rem', fontWeight: 900 } }, '🔥 ' + streak) : null
                       );
                     })
                   )
@@ -38389,11 +38389,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           })(),
           // Maine facts strip (progressive disclosure)
           h('details', { 'data-roadready-maine-facts': 'true', style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '12px 14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase' } },
+            h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase' } },
               h('span', null, __alloT('stem.roadready.maine_state_rules_at_a_glance', '🌲 Maine state rules at a glance') + ' (7 rules)'),
-              h('span', { style: { fontSize: '11px', opacity: 0.85 } }, '▾')
+              h('span', { style: { fontSize: '0.75rem', opacity: 0.85 } }, '▾')
             ),
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '10px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '10px' } },
               h('div', null, __alloT('stem.roadready.permit_age', '• Permit age: '), h('b', null, MAINE_RULES.permitAge)),
               h('div', null, __alloT('stem.roadready.supervised_hours', '• Supervised hours: '), h('b', null, MAINE_RULES.supervisedHours)),
               h('div', null, __alloT('stem.roadready.bac_limit_21', '• BAC limit (21+): '), h('b', null, '0.08%')),
@@ -38407,7 +38407,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('details', { 'data-roadready-progress-summary': 'true', className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0f172a, #1e1b4b)', borderRadius: '12px', padding: '12px 14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
             h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
               h('span', { style: { fontSize: '12px', fontWeight: 800, color: '#fff' } }, __alloT('stem.roadready.your_progress', '📊 Your Progress')),
-              h('span', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, (d.totalDrives || 0) + ' drives · ' + Object.keys(scenariosDriven).length + '/' + SCENARIOS.length + ' scenarios ▾')
+              h('span', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, (d.totalDrives || 0) + ' drives · ' + Object.keys(scenariosDriven).length + '/' + SCENARIOS.length + ' scenarios ▾')
             ),
             // Progress bars
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '8px', marginTop: '10px' } },
@@ -38422,7 +38422,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { style: { height: '100%', background: '#22d3ee', borderRadius: '2px', width: pct + '%', transition: 'width 0.8s ease-out' } })
                   ),
                   h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)' } }, h(CountUp, { value: pct, suffix: '%' })),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.scenarios', 'Scenarios'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.scenarios', 'Scenarios'))
                 );
               })(),
               // Achievements
@@ -38433,7 +38433,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { style: { height: '100%', background: '#fbbf24', borderRadius: '2px', width: pct + '%', transition: 'width 0.8s ease-out' } })
                   ),
                   h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)' } }, h(CountUp, { value: pct, suffix: '%' })),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.badges', 'Badges'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.badges', 'Badges'))
                 );
               })(),
               // Permit readiness (based on last permit score)
@@ -38446,7 +38446,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { style: { height: '100%', background: pct >= 80 ? '#4ade80' : '#f59e0b', borderRadius: '2px', width: pct + '%' } })
                   ),
                   h('div', { style: { fontSize: '14px', fontWeight: 800, color: pct >= 80 ? '#4ade80' : '#f59e0b' } }, pct ? pct + '%' : '—'),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.permit', 'Permit'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.permit', 'Permit'))
                 );
               })(),
               // Best safety score
@@ -38461,7 +38461,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { style: { height: '100%', background: best >= 80 ? '#4ade80' : '#f59e0b', borderRadius: '2px', width: best + '%' } })
                   ),
                   h('div', { style: { fontSize: '14px', fontWeight: 800, color: best >= 80 ? '#4ade80' : '#f59e0b' } }, best || '—'),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.safety', 'Safety'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.safety', 'Safety'))
                 );
               })()
             )
@@ -38478,8 +38478,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             className: 'rr-dk', style: { width: '100%', background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '12px', padding: '14px', border: '1px solid #fbbf24', marginBottom: '12px', cursor: 'pointer', textAlign: 'left', color: '#fff' }
           },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase' } }, __alloT('stem.roadready.achievements', '🏆 Achievements')),
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)' } }, Object.keys(earnedBadges).length + ' / ' + ACHIEVEMENTS.length + ' →')
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase' } }, __alloT('stem.roadready.achievements', '🏆 Achievements')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)' } }, Object.keys(earnedBadges).length + ' / ' + ACHIEVEMENTS.length + ' →')
             ),
             // Preview strip of most-recent 10 earned + a few unearned
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
@@ -38500,7 +38500,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           // Stats
-          drivingStats ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+          drivingStats ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
             // Every field is optional: an interrupted drive, or a project file
             // saved by an older version, can leave any of them unset, and raw
             // concatenation printed "undefined" straight to the learner. Show
@@ -38537,7 +38537,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               }),
               h('span', null, __alloT('stem.roadready.reduced_motion', 'Reduced motion')),
-              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px' } }, __alloT('stem.roadready.stops_cloud_drift_camera_bob_and_skid_', '— stops cloud drift, camera bob, and skid-shake'))
+              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem' } }, __alloT('stem.roadready.stops_cloud_drift_camera_bob_and_skid_', '— stops cloud drift, camera bob, and skid-shake'))
             ),
             h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', cursor: 'pointer', marginBottom: '8px' } },
               h('input', { type: 'checkbox', checked: !!calmDriveRef.current,
@@ -38557,14 +38557,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               }),
               h('span', null, __alloT('stem.roadready.calm_drive', 'Calm Drive')),
-              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px' } }, __alloT('stem.roadready.quieter_engine_and_ambient_layers_no', '— quieter engine/ambient layers; no celebration bursts; safety cues stay on'))
+              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem' } }, __alloT('stem.roadready.quieter_engine_and_ambient_layers_no', '— quieter engine/ambient layers; no celebration bursts; safety cues stay on'))
             ),
             h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', cursor: 'pointer', marginBottom: '8px' } },
               h('input', { type: 'checkbox', checked: d.instructorVoice !== false, 'data-rr-instructor-voice': 'true',
                 onChange: function(e) { setInstructorVoice(!!e.target.checked); }
               }),
               h('span', null, __alloT('stem.roadready.instructor_voice', '🗣️ Instructor voice')),
-              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px' } }, __alloT('stem.roadready.instructor_voice_hint', '— reads driving tips and warnings aloud; the on-screen messages stay'))
+              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem' } }, __alloT('stem.roadready.instructor_voice_hint', '— reads driving tips and warnings aloud; the on-screen messages stay'))
             ),
             h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', color: 'var(--allo-stem-text, #cbd5e1)', fontSize: '12px', flexWrap: 'wrap' } },
               h('span', { style: { minWidth: '86px', fontWeight: 800 } }, 'Driving HUD'),
@@ -38583,7 +38583,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px', color: 'var(--allo-stem-text, #cbd5e1)', fontSize: '12px', cursor: 'pointer' } },
               h('input', { type: 'checkbox', checked: d.realMirrors !== false, onChange: function(e) { upd('realMirrors', e.target.checked); } }),
-              h('span', null, 'Real scene mirrors ', h('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px' } }, '— turn off for a lower-cost schematic view'))
+              h('span', null, 'Real scene mirrors ', h('span', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem' } }, '— turn off for a lower-cost schematic view'))
             ),
             // Graphics level: Auto = device profile + frame-time governor (RR_GFX_LEVELS).
             h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px', color: 'var(--allo-stem-text, #cbd5e1)', fontSize: '12px', flexWrap: 'wrap' } },
@@ -38595,7 +38595,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('option', { value: 'low' }, __alloT('stem.roadready.gfx_level_low', 'Low'))
               )
             ),
-            h('div', { id: 'rr-gfx-quality-note', 'data-rr-gfx-note': 'true', style: { marginBottom: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px', lineHeight: 1.45 } },
+            h('div', { id: 'rr-gfx-quality-note', 'data-rr-gfx-note': 'true', style: { marginBottom: '8px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', lineHeight: 1.45 } },
               __alloT('stem.roadready.gfx_hint', 'Lower levels run more smoothly on slower computers. The road and the rules stay the same.'), ' ',
               h('span', { 'data-rr-gfx-status': 'true' }, rrGfxStatusLine(d.gfxQuality, rrGfxReadDevice(), null))
             ),
@@ -38607,14 +38607,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }
               }),
               h('span', null, __alloT('stem.roadready.ride_along_mode', '🎧 Ride-Along mode')),
-              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px' } }, __alloT('stem.roadready.ride_along_automatic_scope', '— automatic steering, braking, and narration on road scenarios; parking and roundabout courses stay hands-on'))
+              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem' } }, __alloT('stem.roadready.ride_along_automatic_scope', '— automatic steering, braking, and narration on road scenarios; parking and roundabout courses stay hands-on'))
             ),
             aiHintsEnabled && callGemini && h('label', { style: { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', cursor: 'pointer', marginTop: '8px' } },
               h('input', { type: 'checkbox', checked: !!d.coachMode,
                 onChange: function(e) { upd('coachMode', e.target.checked); }
               }),
               h('span', null, __alloT('stem.roadready.coach_mode', '🧑‍🏫 Coach Mode')),
-              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px' } }, __alloT('stem.roadready.a_calm_ai_coach_gives_one_specific_tip', '— a calm AI coach gives one specific tip every ~30s during drives'))
+              h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem' } }, __alloT('stem.roadready.a_calm_ai_coach_gives_one_specific_tip', '— a calm AI coach gives one specific tip every ~30s during drives'))
             )
           ),
           // ── Progress Save/Load panel ──
@@ -38623,7 +38623,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // School Box and a home install — no account required (zero-PII by design).
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '12px' } },
             h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', marginBottom: '8px' } }, __alloT('stem.roadready.progress', '💾 Progress')),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', lineHeight: '1.5' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', lineHeight: '1.5' } },
               __alloT('stem.roadready.save_progress_about', 'Save a file of your progress. Load it on another device to pick up where you left off. No account needed.')),
             h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
               h('button', { type: 'button',
@@ -38737,7 +38737,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('input', {
                   id: 'rr-load-progress-file', type: 'file', accept: 'application/json,.json',
                   'aria-label': __alloT('stem.roadready.load_progress_file', 'Load RoadReady progress file'),
-                  style: { display: 'block', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', fontSize: '11px', color: 'inherit', cursor: 'pointer' },
+                  style: { display: 'block', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box', fontSize: '0.75rem', color: 'inherit', cursor: 'pointer' },
                   onChange: function(e) {
                     var file = e.target.files && e.target.files[0];
                     if (!file) return;
@@ -38775,14 +38775,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })
               )
             ),
-            h('p', { id: 'rr-save-kept-note', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '8px 0 0', lineHeight: '1.5' } },
+            h('p', { id: 'rr-save-kept-note', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '8px 0 0', lineHeight: '1.5' } },
               !rrStorageKeeps ? __alloT('stem.roadready.save_not_kept_blocked', 'This browser is not letting Road Ready keep your progress on this device. When you close the page, it is gone. Use Save Progress to keep it in a file.')
               : (typeof window !== 'undefined' && window.__alloStemSavesRoadReady === true)
                 ? __alloT('stem.roadready.save_kept_on_device', 'This device keeps your progress and settings by itself: badges, drive counts, logbook scores and your display choices. It does not keep your name, plate or dates. Those are only in the file you save.')
                 : __alloT('stem.roadready.save_kept_permit_only', 'This device keeps your permit practice and parking scores by itself. It does not keep badges, drives, the logbook or settings after you close the page. Save a file to keep them.')),
-            rrStorageKeeps ? h('p', { id: 'rr-save-private-note', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '4px 0 0', lineHeight: '1.5' } },
+            rrStorageKeeps ? h('p', { id: 'rr-save-private-note', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '4px 0 0', lineHeight: '1.5' } },
               __alloT('stem.roadready.save_private_window_note', 'In a private or guest window, all of this is gone when you close the window.')) : null,
-            h('p', { id: 'rr-save-privacy-note', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '8px 0 0', lineHeight: '1.5' } },
+            h('p', { id: 'rr-save-privacy-note', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', margin: '8px 0 0', lineHeight: '1.5' } },
               __alloT('stem.roadready.save_privacy_note', 'This file includes the name and dates you typed. Keep it private.')),
             // Shared devices: the next student should not see the last student's name,
             // pledge, dates and logbook. Two steps (ask, then confirm), all real buttons.
@@ -38801,7 +38801,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     style: { minHeight: '36px', padding: '8px 14px', borderRadius: '8px', border: '1px solid #64748b', background: 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' } }, __alloT('stem.roadready.start_fresh_no', 'Keep my progress'))
                 )
               ),
-              h('div', { id: 'rr-start-fresh-hint', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '6px', lineHeight: '1.5' } },
+              h('div', { id: 'rr-start-fresh-hint', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '6px', lineHeight: '1.5' } },
                 __alloT('stem.roadready.start_fresh_hint', 'On a shared device, use Start fresh before the next student.'))
             )
           )
@@ -38821,16 +38821,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🌎'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900, marginBottom: '4px' } }, __alloT('stem.roadready.free_explore_2', 'Free Explore')),
             h('div', { style: { fontSize: '12px', color: '#c4b5fd' } }, __alloT('stem.roadready.no_timer_no_score_pressure_just_drive_', 'No timer. No score pressure. Just drive, explore, and learn at your own pace.')),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.all_conditions_are_changeable_mid_driv', 'All conditions are changeable mid-drive via the toolbar.'))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.all_conditions_are_changeable_mid_driv', 'All conditions are changeable mid-drive via the toolbar.'))
           ),
           // Vehicle
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.vehicle', 'Vehicle')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.vehicle', 'Vehicle')),
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
               VEHICLES.map(function(v) {
                 var sel = v.id === selectedVehicle;
                 return h('button', { key: v.id, type: 'button', onClick: function() { upd('vehicle', v.id); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                   v.icon + ' ' + v.name);
               })
             )
@@ -38839,28 +38839,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
             // Map type
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.road_type', 'Road Type')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.road_type', 'Road Type')),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
                 [['residential','🏘️ Residential'],['suburban','🏙️ Suburban'],['highway','🛣️ Highway'],['rural','🌲 Rural'],['roundabout','🔄 Roundabout']].map(function(m) {
                   var sel = m[0] === feMap;
                   return h('button', { key: m[0], type: 'button', onClick: function() { upd('feMap', m[0]); },
-                    'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700, textAlign: 'left' } }, m[1]);
+                    'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, textAlign: 'left' } }, m[1]);
                 })
               )
             ),
             // Right column: weather + time + traffic
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px' } },
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.weather', 'Weather')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.weather', 'Weather')),
                 h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
                   [['clear','☀️'],['rain','🌧️'],['snow','❄️'],['fog','🌫️']].map(function(w) {
                     var sel = w[0] === feWeather;
                     return h('button', { key: w[0], type: 'button', onClick: function() { upd('feWeather', w[0]); },
-                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, w[1]);
+                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, w[1]);
                   })
                 ),
                 // Dynamic weather toggle — schedules realistic weather chains during the drive.
-                h('label', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', cursor: 'pointer' } },
+                h('label', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginTop: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', cursor: 'pointer' } },
                   h('input', { type: 'checkbox', checked: !!d.dynamicWeather,
                     onChange: function(e) { upd('dynamicWeather', e.target.checked); }
                   }),
@@ -38868,22 +38868,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               ),
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.time', 'Time')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.time', 'Time')),
                 h('div', { style: { display: 'flex', gap: '4px' } },
                   [['day','☀️ Day'],['night','🌙 Night']].map(function(_rrItem) {
                     var sel = _rrItem[0] === feTime;
                     return h('button', { key: _rrItem[0], type: 'button', onClick: function() { upd('feTime', _rrItem[0]); },
-                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
+                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, _rrItem[1]);
                   })
                 )
               ),
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.traffic', 'Traffic')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.traffic', 'Traffic')),
                 h('div', { style: { display: 'flex', gap: '4px' } },
                   [['light','🚗 Light'],['medium','🚗🚗 Medium'],['heavy','🚗🚗🚗 Heavy']].map(function(_rrItem) {
                     var sel = _rrItem[0] === feTraffic;
                     return h('button', { key: _rrItem[0], type: 'button', onClick: function() { upd('feTraffic', _rrItem[0]); },
-                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
+                      'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#a78bfa' : '#334155'), background: sel ? '#2e1065' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, _rrItem[1]);
                   })
                 )
               )
@@ -38893,19 +38893,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Optional: attach a curated multi-stop trip. The quest system will auto-target
           // each landmark in order and issue a completion badge at the end.
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.road_trip_optional', '🗺️ Road Trip (optional)')),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, __alloT('stem.roadready.pick_a_curated_chain_of_stops_or_leave', 'Pick a curated chain of stops, or leave blank for open exploration.')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.road_trip_optional', '🗺️ Road Trip (optional)')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, __alloT('stem.roadready.pick_a_curated_chain_of_stops_or_leave', 'Pick a curated chain of stops, or leave blank for open exploration.')),
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' } },
               [{ id: null, icon: '❌', name: __alloT('stem.roadready.no_trip', 'No trip'), desc: __alloT('stem.roadready.open_exploration', 'Open exploration') }].concat(TRIPS).map(function(trip) {
                 var sel = (trip.id || null) === (d.freeExploreTrip || null);
                 var done = trip.id && d.completedTrips && d.completedTrips[trip.id];
                 return h('button', { key: trip.id || 'none', type: 'button',
                   onClick: function() { upd('freeExploreTrip', trip.id); },
-                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '8px', borderRadius: '6px', border: '1px solid ' + (sel ? '#f59e0b' : '#334155'), background: sel ? 'rgba(245,158,11,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', textAlign: 'left' }
+                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '8px', borderRadius: '6px', border: '1px solid ' + (sel ? '#f59e0b' : '#334155'), background: sel ? 'rgba(245,158,11,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', textAlign: 'left' }
                 },
                   h('div', { style: { fontWeight: 800, marginBottom: '2px' } }, trip.icon + ' ' + trip.name + (done ? ' ✓' : '')),
-                  h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', lineHeight: '1.3' } }, trip.desc || ''),
-                  trip.goals ? h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', marginTop: '3px' } }, trip.goals.length + ' stops') : null
+                  h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', lineHeight: '1.3' } }, trip.desc || ''),
+                  trip.goals ? h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', marginTop: '3px' } }, trip.goals.length + ' stops') : null
                 );
               })
             )
@@ -38916,17 +38916,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Lyft economics so the lesson lands.
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid ' + (d.rideshareMode ? '#fbbf24' : '#334155'), marginBottom: '10px' } },
             h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.rideshare_mode', '🚕 Rideshare Mode')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.rideshare_mode', '🚕 Rideshare Mode')),
               h('button', { type: 'button', onClick: function() { upd('rideshareMode', !d.rideshareMode); },
-                'aria-pressed': !!d.rideshareMode, className: 'rr-opt', style: { padding: '4px 12px', borderRadius: '6px', border: '1px solid ' + (d.rideshareMode ? '#fbbf24' : '#334155'), background: d.rideshareMode ? 'rgba(251,191,36,0.2)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontWeight: 800, cursor: 'pointer' }
+                'aria-pressed': !!d.rideshareMode, className: 'rr-opt', style: { padding: '4px 12px', borderRadius: '6px', border: '1px solid ' + (d.rideshareMode ? '#fbbf24' : '#334155'), background: d.rideshareMode ? 'rgba(251,191,36,0.2)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }
               }, d.rideshareMode ? 'ON' : 'OFF')
             ),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } },
               __alloT('stem.roadready.pick_up_passengers_and_drive_them_wher', 'Pick up passengers and drive them where they need to go. '),
               h('b', { style: { color: 'var(--rr-amber, #fbbf24)' } }, __alloT('stem.roadready.comfort_safety_beat_speed', 'Comfort + safety beat speed.')),
               __alloT('stem.roadready.tips_scale_with_smoothness_hard_brakes', ' Tips scale with smoothness — hard brakes, jackrabbits, and skids cost stars.')
             ),
-            d.rideshareTotal ? h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', marginTop: '6px' } },
+            d.rideshareTotal ? h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', marginTop: '6px' } },
               'Lifetime: ' + d.rideshareTotal.rides + ' rides · $' + (d.rideshareTotal.earnings || 0).toFixed(2) + ' earned'
             ) : null
           ),
@@ -38946,16 +38946,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }, d.rideshareMode ? '🚕 Start Driving (Rideshare)' : '🌎 Start Exploring'),
           // Seed input
           h('div', { style: { marginTop: '10px', display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'center' } },
-            h('label', { htmlFor: 'rr-world-seed', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.world_seed', 'World Seed:')),
+            h('label', { htmlFor: 'rr-world-seed', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.world_seed', 'World Seed:')),
             h('input', { id: 'rr-world-seed', type: 'number', value: d.worldSeed || '', placeholder: __alloT('stem.roadready.random', 'Random'),
               onChange: function(e) { upd('worldSeed', e.target.value ? parseInt(e.target.value, 10) : null); },
               style: { width: '100px', padding: '4px 8px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, #334155)', background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '12px', fontFamily: 'monospace', textAlign: 'center' }
             }),
             h('button', { type: 'button', onClick: function() { upd('worldSeed', Math.floor(Math.random() * 100000)); },
-              style: { padding: '4px 10px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+              style: { padding: '4px 10px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
             }, __alloT('stem.roadready.random_2', '🎲 Random'))
           ),
-          h('div', { style: { marginTop: '10px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } },
+          h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } },
             __alloT('stem.roadready.achievements_still_count_in_free_explo', 'Achievements still count in Free Explore. Practice stop signs, lane changes, moose dodging, and more — without the score stress.')
           )
         );
@@ -39067,7 +39067,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { className: 'rr-briefing-facts' },
                 briefingFacts.map(function(item) {
                   return h('div', { key: item[0], style: { padding: '10px 12px', borderRadius: '10px', background: 'var(--allo-stem-canvas, #0f172a)', border: '1px solid var(--allo-stem-border, #334155)' } },
-                    h('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px', fontWeight: 800, textTransform: 'uppercase' } }, item[0]),
+                    h('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase' } }, item[0]),
                     h('div', { style: { marginTop: '3px', fontSize: '13px', fontWeight: 800, textTransform: item[0] === 'Traffic' ? 'capitalize' : 'none' } }, item[1])
                   );
                 })
@@ -39081,7 +39081,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     { cue: 'MIRROR → SIGNAL → CHECK', title: 'Make your intention clear', text: 'Signal at least 100 feet before turning. Check mirrors and the blind spot before changing lanes; move only when clear.', color: '#115e59' }
                   ].map(function(rule, index) {
                     return h('article', { key: index },
-                      h('span', { style: { display: 'inline-block', padding: '5px 8px', borderRadius: index === 0 ? '4px' : '6px', fontSize: '11px', fontWeight: 900, letterSpacing: '.035em', background: rule.color, color: '#ffffff' } }, rule.cue),
+                      h('span', { style: { display: 'inline-block', padding: '5px 8px', borderRadius: index === 0 ? '4px' : '6px', fontSize: '0.75rem', fontWeight: 900, letterSpacing: '.035em', background: rule.color, color: '#ffffff' } }, rule.cue),
                       h('h4', null, __alloT('stem.roadready.brief_rule_' + index + '_title', rule.title)),
                       h('p', null, __alloT('stem.roadready.brief_rule_' + index + '_text', rule.text))
                     );
@@ -39093,7 +39093,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('h3', { style: { margin: '0 0 8px', fontSize: '14px' } }, 'Three success checks'),
                 briefingChecks.map(function(label, index) {
                   return h('div', { key: index, style: { display: 'flex', gap: '9px', alignItems: 'flex-start', margin: '7px 0', fontSize: '13px', lineHeight: 1.45 } },
-                    h('span', { 'aria-hidden': 'true', style: { flex: '0 0 22px', height: '22px', borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'rgba(34,211,238,0.15)', color: 'var(--rr-cyan, #22d3ee)', fontSize: '11px', fontWeight: 900 } }, index + 1),
+                    h('span', { 'aria-hidden': 'true', style: { flex: '0 0 22px', height: '22px', borderRadius: '50%', display: 'grid', placeItems: 'center', background: 'rgba(34,211,238,0.15)', color: 'var(--rr-cyan, #22d3ee)', fontSize: '0.75rem', fontWeight: 900 } }, index + 1),
                     h('span', null, label)
                   );
                 })
@@ -39106,7 +39106,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   : rideAlongNotReady(briefingScenario.id) ? __alloT('stem.roadready.ra33_not_ready_long', 'Ride-Along is not ready for this road yet. You drive this one. The car stays in Park until you use the controls.')
                   : 'Ride-Along cannot safely follow this bounded maneuver. Starting here keeps the car in Park for manual control; choose a road scenario for automatic driving.'
               ) : null,
-              previousBriefingRecord ? h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Previous best safety: ' + previousBriefingRecord.bestSafety + ' · ' + (previousBriefingRecord.driveCount || 1) + ' qualifying drive' + ((previousBriefingRecord.driveCount || 1) === 1 ? '' : 's')) : null,
+              previousBriefingRecord ? h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Previous best safety: ' + previousBriefingRecord.bestSafety + ' · ' + (previousBriefingRecord.driveCount || 1) + ' qualifying drive' + ((previousBriefingRecord.driveCount || 1) === 1 ? '' : 's')) : null,
               h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap' } },
                 h('button', { type: 'button', onClick: function() { startDriving(briefingScenario.id, selectedVehicle); }, style: { flex: '1 1 220px', minHeight: '46px', border: 'none', borderRadius: '11px', background: 'linear-gradient(135deg, #0e7490, #1d4ed8)', color: '#fff', fontSize: '14px', fontWeight: 900, cursor: 'pointer' } },
                   (d.rideAlong && briefingRideAlongSupported ? 'Start Ride-Along · ' : d.rideAlong ? 'Start hands-on · ' : 'Start ') + briefingScenario.name),
@@ -39271,11 +39271,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // mirror unobstructed. Secondary controls disclose on demand.
           (function() {
             var preset = rrText(d.hudPreset) || (d.calmDrive ? 'calm' : 'driver');
-            var dockButton = { minHeight: '36px', padding: '6px 10px', borderRadius: '8px', background: 'rgba(2,6,23,0.84)', color: '#fff', border: '1px solid rgba(255,255,255,0.28)', fontSize: '11px', fontWeight: 800, cursor: 'pointer', backdropFilter: 'blur(6px)' };
+            var dockButton = { minHeight: '36px', padding: '6px 10px', borderRadius: '8px', background: 'rgba(2,6,23,0.84)', color: '#fff', border: '1px solid rgba(255,255,255,0.28)', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer', backdropFilter: 'blur(6px)' };
             return [
               h('div', { key: 'dock', className: 'rr-drive-dock', style: { position: 'absolute', bottom: 'calc(104px + env(safe-area-inset-bottom, 0px))', left: '50%', transform: 'translateX(-50%)', display: 'flex', gap: '5px', zIndex: 21, whiteSpace: 'nowrap' } },
                 h('button', { type: 'button', onClick: exitDriving, 'aria-label': __alloT('stem.roadready.a11y_end_drive_and_open_debrief', 'End drive and open debrief'), 'aria-keyshortcuts': 'Escape', 'data-rr-focusable': 'true', style: Object.assign({}, dockButton, { background: 'rgba(185,28,28,0.9)', borderColor: '#fca5a5' }) }, 'End'),
-                rideAlongActiveUi ? h('span', { className: 'rr-ridealong-state' + (driveControlsOpen ? ' rr-more-open' : ''), role: 'status', 'aria-label': rideAlongEmergencyUi ? __alloT('stem.roadready.a11y_ridealong_emergency', 'Ride-Along yielding to an emergency vehicle') : rideAlongPreparingUi ? __alloT('stem.roadready.a11y_ridealong_preparing', 'Ride-Along active; safety scan in progress') : __alloT('stem.roadready.a11y_ridealong_auto', 'Ride-Along active; automatic driving in progress'), style: { minHeight: '34px', padding: '0 9px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', background: rideAlongEmergencyUi ? 'rgba(185,28,28,0.94)' : rideAlongPreparingUi ? 'rgba(30,64,175,0.9)' : 'rgba(21,128,61,0.9)', color: '#fff', border: '1px solid ' + (rideAlongEmergencyUi ? '#fca5a5' : rideAlongPreparingUi ? '#93c5fd' : '#86efac'), fontSize: '11px', fontWeight: 900, letterSpacing: '0.02em' } },
+                rideAlongActiveUi ? h('span', { className: 'rr-ridealong-state' + (driveControlsOpen ? ' rr-more-open' : ''), role: 'status', 'aria-label': rideAlongEmergencyUi ? __alloT('stem.roadready.a11y_ridealong_emergency', 'Ride-Along yielding to an emergency vehicle') : rideAlongPreparingUi ? __alloT('stem.roadready.a11y_ridealong_preparing', 'Ride-Along active; safety scan in progress') : __alloT('stem.roadready.a11y_ridealong_auto', 'Ride-Along active; automatic driving in progress'), style: { minHeight: '34px', padding: '0 9px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', background: rideAlongEmergencyUi ? 'rgba(185,28,28,0.94)' : rideAlongPreparingUi ? 'rgba(30,64,175,0.9)' : 'rgba(21,128,61,0.9)', color: '#fff', border: '1px solid ' + (rideAlongEmergencyUi ? '#fca5a5' : rideAlongPreparingUi ? '#93c5fd' : '#86efac'), fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.02em' } },
                   rideAlongEmergencyUi ? '🚨 Yield' : rideAlongPreparingUi ? '🎧 Scan' : '🎧 Auto') : null,
                 h('button', { type: 'button', onClick: function() { togglePause(); }, 'aria-label': isPaused ? 'Resume drive' : 'Pause drive', 'aria-pressed': !!isPaused, 'aria-keyshortcuts': 'Space', 'data-rr-focusable': 'true', style: dockButton }, isPaused ? '▶ Resume' : '⏸ Pause'),
                 h('button', { type: 'button', onClick: function() {
@@ -39295,7 +39295,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     d.instructorVoice !== false ? __alloT('stem.roadready.instructor_voice_on', 'Instructor voice: On') : __alloT('stem.roadready.instructor_voice_off', 'Instructor voice: Off')),
                   d.freeExplore ? h('button', { type: 'button', onClick: function() { setWorldControlsOpen(!worldControlsOpen); }, 'aria-expanded': !!worldControlsOpen, 'aria-controls': 'rr-world-controls', 'data-rr-focusable': 'true', style: dockButton }, worldControlsOpen ? 'Hide world' : 'World settings') : null
                 ),
-                h('div', { style: { fontSize: '11px', lineHeight: 1.55, color: '#cbd5e1' } },
+                h('div', { style: { fontSize: '0.75rem', lineHeight: 1.55, color: '#cbd5e1' } },
                   isTouchDeviceRef.current && !rideAlongActiveUi ? h('span', { 'data-rr-touch-help': 'true' }, __alloT('stem.roadready.more_touch_help', 'Hold GO to speed up and BRAKE to slow down. Hold an arrow to steer. P, D and R change gear.')) : rideAlongActiveUi
                     ? h('span', null,
                         h('strong', { style: { color: '#86efac' } }, 'Ride-Along: '),
@@ -39307,7 +39307,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         h('strong', { style: { color: '#fff' } }, 'Observe: '), 'E/V signal · Z/X shoulder check · Q horn · Space pause')
                 ),
                 // Graphics level in use right now (read when the panel renders; never announced while driving).
-                h('div', { 'data-rr-gfx-live': 'true', style: { marginTop: '6px', fontSize: '11px', lineHeight: 1.45, color: '#94a3b8' } },
+                h('div', { 'data-rr-gfx-live': 'true', style: { marginTop: '6px', fontSize: '0.75rem', lineHeight: 1.45, color: '#94a3b8' } },
                   h('strong', { style: { color: '#fff' } }, __alloT('stem.roadready.gfx_label', 'Graphics'), ': '),
                   rrGfxStatusLine(d.gfxQuality, rrGfxReadDevice(), threeRef.current && threeRef.current._gfx),
                   (threeRef.current && threeRef.current.renderer && threeRef.current._gfxLevel === 'high' && threeRef.current.renderer._rrGfxAntialias === false)
@@ -39320,7 +39320,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             style: { position: 'absolute', inset: 0, background: 'rgba(2,6,23,0.8)', zIndex: 32, display: 'grid', placeItems: 'center', padding: '18px', backdropFilter: 'blur(5px)' }
           },
             h('div', { className: 'rr-mission-dialog-card', tabIndex: 0, style: { width: 'min(460px, 100%)', maxHeight: 'calc(100% - 12px)', overflowY: 'auto', boxSizing: 'border-box', borderRadius: '16px', padding: '22px', background: 'var(--allo-stem-panel, #0f172a)', border: '2px solid ' + (missionComplete.passed ? '#4ade80' : '#fbbf24'), boxShadow: '0 20px 60px rgba(0,0,0,0.45)' } },
-              h('div', { style: { color: missionComplete.passed ? 'var(--rr-green, #4ade80)' : 'var(--rr-amber, #fbbf24)', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em' } }, missionComplete.passed ? 'Mission passed' : 'Segment complete · review needed'),
+              h('div', { style: { color: missionComplete.passed ? 'var(--rr-green, #4ade80)' : 'var(--rr-amber, #fbbf24)', fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.1em' } }, missionComplete.passed ? 'Mission passed' : 'Segment complete · review needed'),
               h('h2', { id: 'rr-mission-complete-title', style: { margin: '5px 0 4px', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '22px' } }, missionComplete.mission.title),
               h('p', { id: 'rr-mission-complete-desc', style: { margin: '0 0 13px', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '12px', lineHeight: 1.5 } }, 'The car is safely paused. Your debrief will show one strength and the best next practice focus.'),
               h('div', { style: { display: 'grid', gap: '6px', marginBottom: '16px' } },
@@ -39407,10 +39407,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'aria-keyshortcuts': 'B', 'data-rr-focusable': 'true',
                 style: { marginTop: '10px', minWidth: '160px', minHeight: '44px', padding: '10px 16px', borderRadius: '10px', border: '2px solid #fef2f2', background: '#fff', color: '#991b1b', fontSize: '13px', fontWeight: 900, cursor: 'pointer' }
               }, '✓ Fasten seatbelt'),
-              !isTouchDeviceRef.current ? h('div', { style: { marginTop: '8px', fontSize: '11px', color: '#fecaca' } }, 'Keyboard: B to buckle up')
+              !isTouchDeviceRef.current ? h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: '#fecaca' } }, 'Keyboard: B to buckle up')
                 : (!driveFsOn ? h('button', { type: 'button', onClick: toggleDriveFullscreen, 'data-rr-fullscreen-offer': 'true', 'data-rr-focusable': 'true', style: { display: 'block', margin: '8px auto 0', minWidth: '160px', minHeight: '44px', padding: '8px 14px', borderRadius: '10px', border: '2px solid #fecaca', background: 'transparent', color: '#fff', fontSize: '13px', fontWeight: 800, cursor: 'pointer' } }, __alloT('stem.roadready.drive_fs_offer', 'Use the full screen')) : null)
             ),
-            formalRideAlongPausedUi ? h('div', { style: { marginTop: '7px', fontSize: '11px', fontWeight: 800, color: '#fef3c7' } }, '🎧 Ride-Along is paused for evaluated drives. You are in control.') : null
+            formalRideAlongPausedUi ? h('div', { style: { marginTop: '7px', fontSize: '0.75rem', fontWeight: 800, color: '#fef3c7' } }, '🎧 Ride-Along is paused for evaluated drives. You are in control.') : null
           ) :
           // ── Grace period banner: follows the simulation-time safety scan ──
           (rideAlongActiveUi ? rideAlongPreparingUi : graceVisible) ? h('div', {
@@ -39420,10 +39420,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '13px', fontWeight: 700, marginBottom: '4px' } }, rideAlongActiveUi
               ? 'Automatic driving begins in ' + Math.max(1, Math.ceil((graceRef.current.until || 0) - driveUiSeconds)) + '…'
               : __alloT('stem.roadready.glance_at_each_mirror_before_you_pull_', 'Glance at each mirror before you pull out')),
-            h('div', { style: { fontSize: '11px', color: '#bbf7d0', lineHeight: '1.4' } }, rideAlongActiveUi
+            h('div', { style: { fontSize: '0.75rem', color: '#bbf7d0', lineHeight: '1.4' } }, rideAlongActiveUi
               ? 'Rearview · left mirror · right mirror. The car stays in Park until this safety scan finishes.'
               : __alloT('stem.roadready.rearview_top_center_left_mirror_top_le', 'Rearview (top center) · Left mirror (top left) · Right mirror (top right). Driving controls unlock after the scan.')),
-            formalRideAlongPausedUi ? h('div', { style: { marginTop: '5px', fontSize: '11px', fontWeight: 800, color: '#fef3c7' } }, 'Evaluated drive · manual control') : null
+            formalRideAlongPausedUi ? h('div', { style: { marginTop: '5px', fontSize: '0.75rem', fontWeight: 800, color: '#fef3c7' } }, 'Evaluated drive · manual control') : null
           ) : null,
           startupReleasePending && !graceVisible && !rideAlongPreparingUi ? h('div', {
             style: { position: 'absolute', top: '100px', left: '50%', transform: 'translateX(-50%)', padding: '12px 20px', borderRadius: '12px', background: 'linear-gradient(135deg, rgba(120,53,15,0.97), rgba(146,64,14,0.97))', border: '2px solid #fbbf24', color: 'var(--allo-stem-text, #e2e8f0)', zIndex: 27, textAlign: 'center', maxWidth: '420px', boxShadow: '0 6px 20px rgba(251,191,36,0.3)' },
@@ -39442,12 +39442,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             dir: rrPhysDir(), // steering, pedals: physical sides in every language
             'data-rr-controls-locked': touchControlsLockedUi ? 'true' : 'false'
           },
-            touchControlsLockedUi ? h('div', { 'aria-hidden': 'true', style: { alignSelf: 'center', padding: '3px 7px', borderRadius: '999px', background: 'rgba(15,23,42,0.92)', border: '1px solid #cbd5e1', color: '#fff', fontSize: '11px', fontWeight: 900, letterSpacing: '0.08em' } }, '🔒 SCAN') : null,
+            touchControlsLockedUi ? h('div', { 'aria-hidden': 'true', style: { alignSelf: 'center', padding: '3px 7px', borderRadius: '999px', background: 'rgba(15,23,42,0.92)', border: '1px solid #cbd5e1', color: '#fff', fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.08em' } }, '🔒 SCAN') : null,
             h('button', Object.assign({ type: 'button' }, drivingHoldProps('w', __alloT('stem.roadready.accelerate_touch_and_hold', 'Accelerate (touch and hold)'), 'Space Enter'), {
               style: { width: '60px', height: '60px', borderRadius: '50%', border: '2px solid #4ade80', background: 'rgba(34,197,94,0.3)', color: '#fff', cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer', touchAction: 'none', userSelect: 'none' }
             }), h('span', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: '1' } },
               h('span', { style: { fontSize: '17px' } }, '▲'),
-              h('span', { style: { marginTop: '3px', fontSize: '11px', fontWeight: 900, letterSpacing: '0.04em' } }, 'GO')
+              h('span', { style: { marginTop: '3px', fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.04em' } }, 'GO')
             )),
             h('div', { style: { display: 'flex', gap: '6px', justifyContent: 'center' } },
               // Steer left
@@ -39464,7 +39464,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { width: '60px', height: '60px', borderRadius: '50%', border: '2px solid #ef4444', background: 'rgba(239,68,68,0.3)', color: '#fff', cursor: 'pointer', touchAction: 'none', userSelect: 'none' }
             }), h('span', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: '1' } },
               h('span', { style: { fontSize: '17px' } }, '▼'),
-              h('span', { style: { marginTop: '3px', fontSize: '11px', fontWeight: 900, letterSpacing: '0.04em' } }, 'BRAKE')
+              h('span', { style: { marginTop: '3px', fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.04em' } }, 'BRAKE')
             ))
           ) : null,
           // Left side touch: gear + signals (same touch-only guard)
@@ -39493,22 +39493,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               'aria-pressed': turnSignalUi === -1,
               disabled: touchControlsLockedUi,
               'data-rr-focusable': 'true',
-              style: { minWidth: '66px', minHeight: '44px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #22c55e', background: turnSignalUi === -1 ? 'rgba(34,197,94,0.4)' : 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '11px', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer' }
+              style: { minWidth: '66px', minHeight: '44px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #22c55e', background: turnSignalUi === -1 ? 'rgba(34,197,94,0.4)' : 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.75rem', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer' }
             }, __alloT('stem.roadready.signal', '◄ Signal')),
             h('button', { type: 'button', onClick: function() { applyTurnSignal(blinkerRef.current === 1 ? 0 : 1, true); },
               'aria-label': __alloT('stem.roadready.toggle_right_turn_signal', 'Toggle right turn signal'),
               'aria-pressed': turnSignalUi === 1,
               disabled: touchControlsLockedUi,
               'data-rr-focusable': 'true',
-              style: { minWidth: '66px', minHeight: '44px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #22c55e', background: turnSignalUi === 1 ? 'rgba(34,197,94,0.4)' : 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '11px', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer' }
+              style: { minWidth: '66px', minHeight: '44px', padding: '6px 8px', borderRadius: '6px', border: '1px solid #22c55e', background: turnSignalUi === 1 ? 'rgba(34,197,94,0.4)' : 'rgba(0,0,0,0.4)', color: '#fff', fontSize: '0.75rem', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer' }
             }, __alloT('stem.roadready.signal_2', 'Signal ►'))
             ),
             h('div', { role: 'group', 'aria-label': __alloT('stem.roadready.a11y_shoulder_checks', 'Shoulder checks'), style: { display: 'flex', gap: '4px' } },
               h('button', Object.assign({ type: 'button' }, drivingHoldProps('z', 'Look over left shoulder (touch and hold)', 'Space Enter'), {
-                style: { minWidth: '66px', minHeight: '44px', padding: '5px 7px', borderRadius: '7px', border: '1px solid #38bdf8', background: 'rgba(14,116,144,0.32)', color: '#fff', fontSize: '11px', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer', touchAction: 'none', userSelect: 'none' }
+                style: { minWidth: '66px', minHeight: '44px', padding: '5px 7px', borderRadius: '7px', border: '1px solid #38bdf8', background: 'rgba(14,116,144,0.32)', color: '#fff', fontSize: '0.75rem', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer', touchAction: 'none', userSelect: 'none' }
               }), '👀 Look L'),
               h('button', Object.assign({ type: 'button' }, drivingHoldProps('x', 'Look over right shoulder (touch and hold)', 'Space Enter'), {
-                style: { minWidth: '66px', minHeight: '44px', padding: '5px 7px', borderRadius: '7px', border: '1px solid #38bdf8', background: 'rgba(14,116,144,0.32)', color: '#fff', fontSize: '11px', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer', touchAction: 'none', userSelect: 'none' }
+                style: { minWidth: '66px', minHeight: '44px', padding: '5px 7px', borderRadius: '7px', border: '1px solid #38bdf8', background: 'rgba(14,116,144,0.32)', color: '#fff', fontSize: '0.75rem', fontWeight: 800, cursor: touchControlsLockedUi ? 'not-allowed' : 'pointer', touchAction: 'none', userSelect: 'none' }
               }), 'Look R 👀')
             )
           ) : null,
@@ -39525,7 +39525,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var remaining = Math.max(0, roadTestRef.current.durationSec - elapsed);
               var curScore = Math.max(0, roadTestRef.current.score);
               return h('div', null,
-                h('div', { className: 'rr-road-test-label', style: { fontSize: '11px', fontWeight: 800, color: '#bbf7d0', textTransform: 'uppercase', letterSpacing: '0.08em' } }, '🪪 Road Test · ' + Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0')),
+                h('div', { className: 'rr-road-test-label', style: { fontSize: '0.75rem', fontWeight: 800, color: '#bbf7d0', textTransform: 'uppercase', letterSpacing: '0.08em' } }, '🪪 Road Test · ' + Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0')),
                 h('div', { className: 'rr-road-test-score', style: { fontSize: '24px', fontWeight: 900, color: curScore >= 90 ? '#4ade80' : curScore >= 75 ? '#fbbf24' : '#ef4444' } }, curScore + ' / 100')
               );
             })()
@@ -39540,7 +39540,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var elapsed = Math.min(parentRef.current.durationSec,
                 Math.floor(evaluationElapsedSeconds(parentRef.current, driveUiSeconds)));
               var remaining = Math.max(0, parentRef.current.durationSec - elapsed);
-              return h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#fbcfe8', textTransform: 'uppercase', marginBottom: '4px', textAlign: 'center' } },
+              return h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#fbcfe8', textTransform: 'uppercase', marginBottom: '4px', textAlign: 'center' } },
                 '👨‍👧 ' + Math.floor(remaining / 60) + ':' + String(remaining % 60).padStart(2, '0') + ' · ' + parentRef.current.errors.length + ' marked'
               );
             })(),
@@ -39551,7 +39551,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     parentRef.current.errors.push({ cat: c[0], t: evaluationElapsedSeconds(parentRef.current, timeRef.current), speedMph: Math.abs(carRef.current.speed) * MS_TO_MPH });
                     addToast(c[1] + ' Marked: ' + c[0]);
                   },
-                  style: { padding: '5px 4px', borderRadius: '5px', border: '1px solid #f472b6', background: 'rgba(244,114,182,0.2)', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                  style: { padding: '5px 4px', borderRadius: '5px', border: '1px solid #f472b6', background: 'rgba(244,114,182,0.2)', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                 }, c[1] + ' ' + c[0]);
               })
             )
@@ -39565,7 +39565,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             style: { position: 'absolute', top: 'clamp(78px, 24%, 172px)', left: '10px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(30,41,59,0.95)', border: '2px solid #38bdf8', zIndex: 24, color: '#fff', maxWidth: '260px', fontSize: '12px', lineHeight: '1.4', boxShadow: '0 4px 12px rgba(0,0,0,0.6)', animation: 'rr-fade-in 0.4s ease-out' },
             role: 'status', 'aria-live': 'polite'
           },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' } }, __alloT('stem.roadready.coach', '🧑‍🏫 Coach')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '4px' } }, __alloT('stem.roadready.coach', '🧑‍🏫 Coach')),
             h('div', null, coachRef.current.lastTip)
           ) : null,
           // ── Free Explore: Road Trip progress HUD ──
@@ -39579,7 +39579,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { position: 'absolute', top: 'clamp(78px, 24%, 172px)', left: '10px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(0,0,0,0.88)', border: '2px solid #f59e0b', zIndex: 24, color: '#fff', minWidth: '180px', maxWidth: '240px' },
               role: 'region', 'aria-label': __alloT('stem.roadready.a11y_road_trip_progress', 'Road trip progress')
             },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '3px' } }, tr.def.icon + ' ' + tr.def.name),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#f59e0b', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '3px' } }, tr.def.icon + ' ' + tr.def.name),
               // Progress dots — filled for completed, outline for remaining, current with ring.
               h('div', { style: { display: 'flex', gap: '5px', margin: '4px 0 6px 0' } },
                 tr.def.goals.map(function(g, idx) {
@@ -39589,7 +39589,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   });
                 })
               ),
-              cur ? h('div', { style: { fontSize: '11px', color: '#fde68a' } }, 'Next: ' + cur.label) : null,
+              cur ? h('div', { style: { fontSize: '0.75rem', color: '#fde68a' } }, 'Next: ' + cur.label) : null,
               // Abandon button
               h('button', { type: 'button',
                 onClick: function() {
@@ -39597,7 +39597,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   addToast('Trip abandoned.');
                   journalLog('trip_abandon', '🚪', 'Trip abandoned');
                 },
-                style: { marginTop: '6px', padding: '3px 8px', borderRadius: '5px', border: '1px solid #64748b', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '6px', padding: '3px 8px', borderRadius: '5px', border: '1px solid #64748b', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, __alloT('stem.roadready.abandon_trip', 'Abandon trip'))
             );
           })() : null,
@@ -39614,20 +39614,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               if (ch.active) {
                 var pct = Math.round((ch.active.progress || 0) * 100);
                 return [
-                  h('div', { key: 'h', style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, __alloT('stem.roadready.active_challenge', '🎯 Active Challenge')),
+                  h('div', { key: 'h', style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, __alloT('stem.roadready.active_challenge', '🎯 Active Challenge')),
                   h('div', { key: 't', style: { fontSize: '14px', fontWeight: 800 } }, ch.active.def.icon + ' ' + ch.active.def.title),
-                  h('div', { key: 'd', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '3px', lineHeight: '1.4' } }, ch.active.def.desc),
+                  h('div', { key: 'd', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '3px', lineHeight: '1.4' } }, ch.active.def.desc),
                   h('div', { key: 'pb', style: { height: '6px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', borderRadius: '3px', marginTop: '8px', overflow: 'hidden' } },
                     h('div', { style: { height: '100%', width: pct + '%', background: 'linear-gradient(90deg, #22d3ee, #10b981)', transition: 'width 0.2s' } })
                   ),
-                  h('div', { key: 'pt', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px', textAlign: 'right' } }, pct + '% · ' + Math.max(0, Math.ceil((ch.active.def.duration || 30) - ch.active.elapsed)) + 's left')
+                  h('div', { key: 'pt', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px', textAlign: 'right' } }, pct + '% · ' + Math.max(0, Math.ceil((ch.active.def.duration || 30) - ch.active.elapsed)) + 's left')
                 ];
               }
               if (ch.offered) {
                 return [
-                  h('div', { key: 'h', style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, __alloT('stem.roadready.challenge_offered', '🎯 Challenge Offered')),
+                  h('div', { key: 'h', style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' } }, __alloT('stem.roadready.challenge_offered', '🎯 Challenge Offered')),
                   h('div', { key: 't', style: { fontSize: '14px', fontWeight: 800 } }, ch.offered.def.icon + ' ' + ch.offered.def.title),
-                  h('div', { key: 'd', style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '3px', lineHeight: '1.4' } }, ch.offered.def.desc),
+                  h('div', { key: 'd', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '3px', lineHeight: '1.4' } }, ch.offered.def.desc),
                   h('div', { key: 'btns', style: { display: 'flex', gap: '8px', marginTop: '10px' } },
                     h('button', { type: 'button',
                       onClick: function() {
@@ -39662,7 +39662,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ) : null,
           d.freeExplore && worldControlsOpen ? h('div', { id: 'rr-world-controls', className: 'rr-world-controls' + (isTouchDeviceRef.current && !rideAlongActiveUi ? ' rr-more-touch' : ''), role: 'region', 'aria-label': __alloT('stem.roadready.a11y_free_explore_world_settings', 'Free Explore world settings'), style: { position: 'absolute', bottom: 'calc(110px + env(safe-area-inset-bottom, 0px))', right: '10px', padding: '10px', borderRadius: '10px', background: 'rgba(0,0,0,0.88)', border: '1px solid #a78bfa', zIndex: 23, minWidth: '160px', maxWidth: 'calc(100% - 20px)', boxSizing: 'border-box', boxShadow: '0 10px 28px rgba(0,0,0,0.35)' } },
             h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '6px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase' } }, __alloT('stem.roadready.free_explore_4', '🌎 FREE EXPLORE')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase' } }, __alloT('stem.roadready.free_explore_4', '🌎 FREE EXPLORE')),
               h('button', { type: 'button', onClick: function() { setWorldControlsOpen(false); }, 'aria-label': __alloT('stem.roadready.a11y_close_world_settings', 'Close world settings'), 'data-rr-focusable': 'true', style: { width: '44px', height: '44px', borderRadius: '6px', border: '1px solid #64748b', background: 'rgba(15,23,42,0.8)', color: '#fff', cursor: 'pointer', fontSize: '18px', lineHeight: 1 } }, '×')
             ),
             // Weather row
@@ -39695,7 +39695,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   var feNext = Object.assign({}, d.freeExploreScenario || {}, { time: _rrItem[0] });
                   updMulti({ freeExploreScenario: feNext });
                 },
-                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
+                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, _rrItem[1]);
               })
             ),
             // Traffic row
@@ -39713,7 +39713,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     infiniteWorldRef.current, trafficRef.current, currentScenario,
                     _rrItem[0], carRef.current);
                 },
-                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
+                  style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (active ? '#a78bfa' : '#334155'), background: active ? '#2e1065' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, _rrItem[1]);
               })
             ),
             // ── Radio station picker ──
@@ -39723,19 +39723,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var on = (radioRef.current.station || null) === stId;
                 return h('button', { key: rb[0], type: 'button', 'aria-pressed': on, 'data-rr-focusable': 'true',
                   onClick: function() { tuneRadio(stId); },
-                  style: { padding: '3px 6px', borderRadius: '4px', border: '1px solid ' + (on ? '#22d3ee' : '#334155'), background: on ? 'rgba(34,211,238,0.2)' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, h('span', { 'aria-hidden': 'true' }, rb[1] + ' '), rb[2]);
+                  style: { padding: '3px 6px', borderRadius: '4px', border: '1px solid ' + (on ? '#22d3ee' : '#334155'), background: on ? 'rgba(34,211,238,0.2)' : 'transparent', color: '#fff', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, h('span', { 'aria-hidden': 'true' }, rb[1] + ' '), rb[2]);
               })
             ),
             // Speed limit display
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginTop: '4px' } }, 'Limit: ' + currentScenario.speedLimit + ' mph'),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginTop: '4px' } }, 'Limit: ' + currentScenario.speedLimit + ' mph'),
             // Distance driven
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginTop: '2px' } }, 'Dist: ' + (statsRef.current.distance / METERS_PER_MILE).toFixed(2) + ' mi'),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginTop: '2px' } }, 'Dist: ' + (statsRef.current.distance / METERS_PER_MILE).toFixed(2) + ' mi'),
             // Infinite world info + current town
             infiniteWorldRef.current ? h('div', null,
-              challengeRef.current && challengeRef.current.currentTown ? h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', textAlign: 'center', marginTop: '3px', fontWeight: 700 } },
+              challengeRef.current && challengeRef.current.currentTown ? h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', textAlign: 'center', marginTop: '3px', fontWeight: 700 } },
                 '📍 ' + challengeRef.current.currentTown.name + ' · ' + challengeRef.current.currentTown.pop
               ) : null,
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', textAlign: 'center', marginTop: '2px' } },
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', textAlign: 'center', marginTop: '2px' } },
                 '🌍 Seed: ' + (d.worldSeed || '?') + (infiniteWorldRef.current.chunks[Math.floor(playerRoadStation(infiniteWorldRef.current, carRef.current) / CHUNK_SIZE)] ? ' · ' + infiniteWorldRef.current.chunks[Math.floor(playerRoadStation(infiniteWorldRef.current, carRef.current) / CHUNK_SIZE)].biome : '')
               )
             ) : null
@@ -39748,7 +39748,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         return h('div', { style: { padding: '20px', maxWidth: '900px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
           h('button', { type: 'button', onClick: function() { upd('view', 'menu'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_menu', 'Menu'))),
           h('h3', { style: { fontSize: '18px', fontWeight: 900, marginBottom: '4px' } }, __alloT('stem.roadready.automotive_science_lessons', 'Automotive Science Lessons')),
-          h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '14px' } }, __alloT('stem.roadready.real_physics_behind_every_driving_deci', 'Real physics behind every driving decision.')),
+          h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '14px' } }, __alloT('stem.roadready.real_physics_behind_every_driving_deci', 'Real physics behind every driving decision.')),
           h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' } },
             Object.keys(LESSONS).map(function(key) {
               var les = LESSONS[key];
@@ -39756,7 +39756,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 className: 'rr-dk', style: { padding: '14px', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'linear-gradient(135deg, #1e1b4b, #0f172a)', color: '#fff', cursor: 'pointer', textAlign: 'left' } },
                 h('div', { style: { fontSize: '28px' } }, les.icon),
                 h('div', { style: { fontSize: '13px', fontWeight: 800, marginTop: '4px' } }, les.title),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, les.formula)
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, les.formula)
               );
             })
           )
@@ -39773,9 +39773,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900, textAlign: 'center', marginBottom: '14px' } }, les.title),
             h('p', { style: { fontSize: '13px', lineHeight: '1.7', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '14px' } }, __alloT('stem.roadready.' + (selectedLesson) + '_content', les.content)),
             h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.formula', 'Formula')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.formula', 'Formula')),
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', fontFamily: 'monospace', marginBottom: '6px' } }, les.formula),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, les.variables)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, les.variables)
             ),
             // Stopping-distance-vs-speed chart — makes the v² growth (and the friction effect) visible.
             selectedLesson === 'stopping' && (function() {
@@ -39787,7 +39787,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var sy = function(ft) { return pt + (1 - Math.min(ft, yMax) / yMax) * (H - pt - pb); };
               var curve = function(mu) { var pts = []; for (var s = 0; s <= xMax; s += 5) pts.push(sx(s).toFixed(1) + ',' + sy(distFt(s, mu)).toFixed(1)); return pts.join(' '); };
               return h('div', { style: { background: 'var(--allo-stem-deeper, #020617)', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, #334155)', marginBottom: '10px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.total_stopping_distance_vs_speed_the_v', 'Total stopping distance vs speed (the v² curve)')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.total_stopping_distance_vs_speed_the_v', 'Total stopping distance vs speed (the v² curve)')),
                 h('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Stopping distance grows with the square of speed; at 60 mph about ' + Math.round(distFt(60, muDry)) + ' feet dry and ' + Math.round(distFt(60, muWet)) + ' feet wet.' },
                   [0, 0.25, 0.5, 0.75, 1].map(function(_rrItem, i) { var ft = yMax * _rrItem, y = sy(ft); return h('g', { key: i }, h('line', { x1: pl, y1: y, x2: W - pr, y2: y, stroke: '#1e293b', strokeWidth: 1 }), h('text', { x: pl - 3, y: y + 3, textAnchor: 'end', fontSize: 7, fill: '#64748b' }, Math.round(ft) + 'ft')); }),
                   [20, 40, 60, 80].map(function(s) { return h('text', { key: s, x: sx(s), y: H - pb + 10, textAnchor: 'middle', fontSize: 7, fill: '#64748b' }, s); }),
@@ -39806,8 +39806,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               );
             })(),
             h('div', { style: { background: 'rgba(251,191,36,0.08)', borderRadius: '10px', padding: '12px', border: '1px solid rgba(251,191,36,0.3)' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.practice', 'Practice')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, #fcd34d)' } }, les.practice)
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.practice', 'Practice')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #fcd34d)' } }, les.practice)
             )
           )
         );
@@ -39895,13 +39895,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // Mode toggle
             h('div', { style: { display: 'flex', justifyContent: 'center', gap: '8px', marginTop: '10px' } },
               h('button', { type: 'button', onClick: function() { upd('signsQuizMode', false); },
-                'aria-pressed': !quizMode, className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: !quizMode ? '#14532d' : 'transparent', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                'aria-pressed': !quizMode, className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: !quizMode ? '#14532d' : 'transparent', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
               }, __alloT('stem.roadready.browse', '📚 Browse')),
               h('button', { type: 'button', onClick: function() { updMulti({ signsQuizMode: true, signsQuizReverse: false, signsQuizIdx: 0, signsQuizScore: 0, signsQuizAnswered: null, signsQuizQuestions: null }); },
-                'aria-pressed': !!(quizMode && !quizReverse), className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: (quizMode && !quizReverse) ? '#14532d' : 'transparent', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                'aria-pressed': !!(quizMode && !quizReverse), className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: (quizMode && !quizReverse) ? '#14532d' : 'transparent', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
               }, __alloT('stem.roadready.name_the_sign', '🎯 Name the sign')),
               h('button', { type: 'button', onClick: function() { updMulti({ signsQuizMode: true, signsQuizReverse: true, signsQuizIdx: 0, signsQuizScore: 0, signsQuizAnswered: null, signsQuizQuestions: null }); },
-                'aria-pressed': !!(quizMode && quizReverse), className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: (quizMode && quizReverse) ? '#14532d' : 'transparent', color: '#fff', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                'aria-pressed': !!(quizMode && quizReverse), className: 'rr-opt', style: { padding: '6px 16px', borderRadius: '8px', border: '1px solid #4ade80', background: (quizMode && quizReverse) ? '#14532d' : 'transparent', color: '#fff', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
               }, __alloT('stem.roadready.pick_the_sign', '🔁 Pick the sign'))
             )
           ),
@@ -39911,7 +39911,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               cats.map(function(c) {
                 var sel = c.id === selCat;
                 return h('button', { key: c.id, type: 'button', onClick: function() { upd('signsCat', c.id); },
-                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '6px 14px', borderRadius: '6px', border: '1px solid ' + (sel ? c.color : '#334155'), background: sel ? 'rgba(74,222,128,0.15)' : 'var(--allo-stem-panel, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '6px 14px', borderRadius: '6px', border: '1px solid ' + (sel ? c.color : '#334155'), background: sel ? 'rgba(74,222,128,0.15)' : 'var(--allo-stem-panel, #0f172a)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                 }, c.label);
               })
             ),
@@ -39923,8 +39923,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('div', { role: 'img', 'aria-label': sign.name, style: { flexShrink: 0, padding: '6px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px' } }, sign.svg()),
                     h('div', { style: { flex: 1 } },
                       h('div', { style: { fontSize: '13px', fontWeight: 800, marginBottom: '4px' } }, sign.name),
-                      h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '6px' } }, sign.meaning),
-                      h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, (rrIsRtl() ? '← ' : '→ ') + sign.when)
+                      h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '6px' } }, sign.meaning),
+                      h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, (rrIsRtl() ? '← ' : '→ ') + sign.when)
                     )
                   )
                 );
@@ -39940,7 +39940,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { fontSize: '56px' } }, passed ? '🎉' : '📝'),
                 h('h3', { style: { fontSize: '20px', fontWeight: 900, marginTop: '8px' } }, __alloT('stem.roadready.quiz_complete', 'Quiz Complete!')),
                 h('div', { style: { fontSize: '36px', fontWeight: 900, color: passed ? 'var(--rr-green, #4ade80)' : 'var(--rr-amber, #fbbf24)', margin: '8px 0' } }, quizScore + ' / ' + totalQs),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, quizReverse ? '🔁 Pick-the-sign mode' : '🎯 Name-the-sign mode'),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, quizReverse ? '🔁 Pick-the-sign mode' : '🎯 Name-the-sign mode'),
                 h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, quizScore >= 9 ? 'Excellent!' : passed ? 'Good work — ready for the permit test.' : 'Keep studying. Switch to Browse mode to review.'),
                 h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'center', marginTop: '16px', flexWrap: 'wrap' } },
                   h('button', { type: 'button', onClick: function() { updMulti({ signsQuizIdx: 0, signsQuizScore: 0, signsQuizAnswered: null, signsQuizQuestions: null }); },
@@ -39960,7 +39960,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var answered = quizAnswered !== null && quizAnswered !== undefined;
             var isReverse = currentQ.reverse;
             return h('div', null,
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '11px' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '0.75rem' } },
                 h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Question ' + (quizIdx + 1) + ' / ' + totalQs + ' · ' + (isReverse ? '🔁 Pick-the-sign' : '🎯 Name-the-sign')),
                 h('span', { style: { color: 'var(--rr-green, #4ade80)', fontWeight: 700 } }, 'Score: ' + quizScore)
               ),
@@ -39992,7 +39992,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         'aria-label': __alloT('stem.roadready.a11y_option_letter_name', 'Option {letter}: {name}').replace('{letter}', String.fromCharCode(65 + ci)).replace('{name}', signLibrary[idx].name)
                       },
                         h('div', null, signLibrary[idx].svg()),
-                        h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, String.fromCharCode(65 + ci))
+                        h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, String.fromCharCode(65 + ci))
                       );
                     })
                   )
@@ -40009,11 +40009,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                           var correct = ci === correctPos;
                           updMulti({ signsQuizAnswered: ci, signsQuizScore: quizScore + (correct ? 1 : 0) });
                         },
-                        style: { padding: '10px 14px', borderRadius: '8px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', cursor: answered ? 'default' : 'pointer', textAlign: 'left', lineHeight: '1.5' }
+                        style: { padding: '10px 14px', borderRadius: '8px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', cursor: answered ? 'default' : 'pointer', textAlign: 'left', lineHeight: '1.5' }
                       }, String.fromCharCode(65 + ci) + '. ' + signLibrary[idx].meaning);
                     })
                   ),
-              answered ? h('div', { style: { marginTop: '12px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid #4ade80', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
+              answered ? h('div', { style: { marginTop: '12px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid #4ade80', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
                 h('b', null, qSign.name + ': '), qSign.when
               ) : null,
               answered ? h('button', { type: 'button', onClick: function() { updMulti({ signsQuizIdx: quizIdx + 1, signsQuizAnswered: null }); },
@@ -40088,7 +40088,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('div', { style: { fontSize: '20px', marginBottom: '4px' } }, '🎲'),
                 __alloT('stem.roadready.standard_test', 'Quick Practice'),
-                h('div', { style: { fontSize: '11px', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, __alloT('stem.roadready.mixed_20_qs', '20 mixed questions'))
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, __alloT('stem.roadready.mixed_20_qs', '20 mixed questions'))
               ),
               h('button', { type: 'button',
                 onClick: function() { upd('view', 'permitCategory'); },
@@ -40098,7 +40098,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('div', { style: { fontSize: '20px', marginBottom: '4px' } }, '📚'),
                 __alloT('stem.roadready.by_category', 'By Category'),
-                h('div', { style: { fontSize: '11px', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, __alloT('stem.roadready.pick_1_topic', 'Pick 1 topic'))
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, __alloT('stem.roadready.pick_1_topic', 'Pick 1 topic'))
               ),
               h('button', { type: 'button',
                 onClick: function() { startTest(buildWeakTest(permitStats, __alloT), 'weak'); },
@@ -40109,7 +40109,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('div', { style: { fontSize: '20px', marginBottom: '4px' } }, '🎯'),
                 __alloT('stem.roadready.weak_areas', 'Weak Areas'),
-                h('div', { style: { fontSize: '11px', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, weakCats.length === 0 ? 'Need 4+ Qs/category' : weakCats.length + ' below 70%')
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 600, marginTop: '2px', opacity: 0.85 } }, weakCats.length === 0 ? 'Need 4+ Qs/category' : weakCats.length + ' below 70%')
               ),
               // Review my misses: questions missed in past tests (saved on the device as bank indexes).
               h('button', { type: 'button',
@@ -40120,10 +40120,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('div', { 'aria-hidden': 'true', style: { fontSize: '20px', marginBottom: '4px' } }, '🔁'),
                 __alloT('stem.roadready.permit_review_misses', 'Review my misses'),
-                h('div', { style: { fontSize: '11px', fontWeight: 600, marginTop: '2px' } }, _missCount === 0 ? __alloT('stem.roadready.permit_review_misses_none', 'No missed questions saved') : __alloT('stem.roadready.permit_review_misses_count', '{n} to review').replace('{n}', String(_missCount)))
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 600, marginTop: '2px' } }, _missCount === 0 ? __alloT('stem.roadready.permit_review_misses_none', 'No missed questions saved') : __alloT('stem.roadready.permit_review_misses_count', '{n} to review').replace('{n}', String(_missCount)))
               )
             ),
-            h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '12px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', textAlign: 'left' } },
+            h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '12px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', textAlign: 'left' } },
               h('div', { style: { marginBottom: '4px' } }, __alloT('stem.roadready.wrong_answers_pause_3s_on_explanation_', '• Wrong answers pause 3s on explanation — read it')),
               h('div', { 'data-rr-permit-kept': rrStorageKeeps ? 'yes' : 'no' }, rrStorageKeeps ? __alloT('stem.roadready.per_category_mastery_is_saved_across_s', '• Per-category mastery is saved across sessions') : __alloT('stem.roadready.permit_stats_not_kept', '• This browser is not keeping your scores. They are gone when you close the page.')),
               h('div', { style: { marginTop: '4px' } }, rrStorageKeeps ? __alloT('stem.roadready.permit_misses_saved_note', '• Questions you miss are saved on this device (question numbers and dates only), so you can review them later') : __alloT('stem.roadready.permit_misses_not_kept', '• Questions you miss are listed for review until you close the page. This browser does not keep them after that.'))
@@ -40137,11 +40137,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 var s = permitStats[cat.id] || { correct: 0, total: 0 };
                 var pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : null;
                 var color = pct === null ? '#64748b' : (pct >= 80 ? '#4ade80' : pct >= 70 ? '#fbbf24' : '#ef4444');
-                return h('div', { key: cat.id, style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '8px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', borderRadius: '6px', fontSize: '11px' } },
+                return h('div', { key: cat.id, style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '8px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', borderRadius: '6px', fontSize: '0.75rem' } },
                   h('span', { style: { fontSize: '14px' } }, cat.icon),
                   h('div', { style: { flex: 1, color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', fontWeight: 600 } }, cat.label),
                   h('div', { style: { color: color, fontWeight: 800, fontVariantNumeric: 'tabular-nums' } }, pct === null ? '—' : pct + '%'),
-                  h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', fontSize: '11px', minWidth: '32px', textAlign: 'right' } }, s.total + ' Qs')
+                  h('div', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', fontSize: '0.75rem', minWidth: '32px', textAlign: 'right' } }, s.total + ' Qs')
                 );
               })
             )
@@ -40156,7 +40156,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('button', { type: 'button', onClick: function() { upd('view', 'permitStart'); }, style: { marginBottom: '12px', fontSize: '12px', color: 'var(--rr-blue, #60a5fa)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 } }, ('← ' + __alloT('stem.roadready.nav_permit_start', 'Permit Start'))),
           h('div', { style: { background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #fbbf24' } },
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900, marginBottom: '6px', textAlign: 'center' } }, __alloT('stem.roadready.practice_by_category', '📚 Practice by Category')),
-            h('div', { style: { fontSize: '11px', color: '#fcd34d', marginBottom: '14px', textAlign: 'center' } }, __alloT('stem.roadready.each_category_is_padded_to_a_20_questi', 'Each test has questions from that category only: up to 20 at a time.')),
+            h('div', { style: { fontSize: '0.75rem', color: '#fcd34d', marginBottom: '14px', textAlign: 'center' } }, __alloT('stem.roadready.each_category_is_padded_to_a_20_questi', 'Each test has questions from that category only: up to 20 at a time.')),
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
               PERMIT_CATEGORIES.map(function(cat) {
                 var s = permitStats2[cat.id] || { correct: 0, total: 0 };
@@ -40175,7 +40175,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { style: { fontSize: '20px' } }, cat.icon),
                   h('div', { style: { flex: 1 } },
                     h('div', { style: { fontWeight: 800, marginBottom: '2px' } }, cat.label),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.permit_cat_count', 'Test: {n} questions · {m} in this category').replace('{n}', String(testCount)).replace('{m}', String(bankCount)) + (pct !== null ? ' · ' + pct + '% mastery' : ''))
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.permit_cat_count', 'Test: {n} questions · {m} in this category').replace('{n}', String(testCount)).replace('{m}', String(bankCount)) + (pct !== null ? ' · ' + pct + '% mastery' : ''))
                   )
                 );
               })
@@ -40273,17 +40273,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 missedReviews.map(function(mr) {
                   var qm = mr.q;
                   return h('div', { key: mr.idx, style: { padding: '12px', borderRadius: '10px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '4px' } }, 'Question ' + (mr.idx + 1)),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '4px' } }, 'Question ' + (mr.idx + 1)),
                     h('div', { style: { fontSize: '13px', fontWeight: 700, lineHeight: '1.5', marginBottom: '10px' } }, qm.q),
-                    h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', marginBottom: '4px', lineHeight: '1.5' } },
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', marginBottom: '4px', lineHeight: '1.5' } },
                       h('span', { style: { fontWeight: 700 } }, __alloT('stem.roadready.your_answer', '✗ Your answer: ')),
                       String.fromCharCode(65 + mr.chosen) + '. ' + (qm.a[mr.chosen] || '')
                     ),
-                    h('div', { style: { fontSize: '11px', color: 'var(--rr-green, #4ade80)', marginBottom: '8px', lineHeight: '1.5' } },
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', marginBottom: '8px', lineHeight: '1.5' } },
                       h('span', { style: { fontWeight: 700 } }, __alloT('stem.roadready.correct_answer', '✓ Correct answer: ')),
                       String.fromCharCode(65 + qm.correct) + '. ' + (qm.a[qm.correct] || '')
                     ),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.55', padding: '8px 10px', background: 'rgba(251,191,36,0.08)', borderLeft: '3px solid #fbbf24', borderRadius: '4px' } },
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.55', padding: '8px 10px', background: 'rgba(251,191,36,0.08)', borderLeft: '3px solid #fbbf24', borderRadius: '4px' } },
                       h('span', { style: { fontWeight: 700, color: 'var(--rr-amber, #fbbf24)' } }, 'Why: '), qm.exp
                     )
                   );
@@ -40315,8 +40315,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Question ' + (permitState.index + 1) + ' of ' + permitState.questions.length),
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700 } }, '✓ ' + permitState.score + '  ✗ ' + (permitState.answers.filter(function(a) { return a !== null && a.correct === false; }).length))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Question ' + (permitState.index + 1) + ' of ' + permitState.questions.length),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700 } }, '✓ ' + permitState.score + '  ✗ ' + (permitState.answers.filter(function(a) { return a !== null && a.correct === false; }).length))
           ),
           // Leave the test: one confirm step. The test gets no score; nothing is shown as a result.
           permitState.leaveAsk
@@ -40410,7 +40410,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 style: { display: 'block', width: '100%', padding: '10px 14px', marginBottom: '6px', borderRadius: '8px', border: '1px solid ' + border, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: showResult ? 'default' : 'pointer', textAlign: 'left', fontSize: '12px' }
               }, String.fromCharCode(65 + i) + '. ' + opt,
                 // Right and wrong in words, not only in colour.
-                showResult && (chosen || correct) ? h('span', { 'data-rr-permit-mark': correct ? 'correct' : 'wrong', style: { display: 'block', marginTop: '3px', fontSize: '11px', fontWeight: 800 } },
+                showResult && (chosen || correct) ? h('span', { 'data-rr-permit-mark': correct ? 'correct' : 'wrong', style: { display: 'block', marginTop: '3px', fontSize: '0.75rem', fontWeight: 800 } },
                   (correct ? '✓ ' : '✗ ') + (chosen && correct ? __alloT('stem.roadready.permit_mark_yours_correct', 'Your answer. Correct')
                     : chosen ? __alloT('stem.roadready.permit_mark_yours', 'Your answer')
                     : __alloT('stem.roadready.permit_mark_correct', 'Correct answer'))) : null);
@@ -40420,13 +40420,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             lastAns ? h('div', {
               role: 'status', 'aria-live': 'polite', 'data-rr-permit-result-line': 'true',
               style: lastAns.correct
-                ? { marginTop: '10px', padding: '10px', borderRadius: '8px', background: 'rgba(34,211,238,0.1)', border: '1px solid var(--rr-cyan, #22d3ee)', fontSize: '11px', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: '1.5' }
+                ? { marginTop: '10px', padding: '10px', borderRadius: '8px', background: 'rgba(34,211,238,0.1)', border: '1px solid var(--rr-cyan, #22d3ee)', fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: '1.5' }
                 : { marginTop: '10px', padding: '12px', borderRadius: '8px', background: 'rgba(239,68,68,0.12)', border: '2px solid #ef4444', fontSize: '12px', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: '1.55' }
             },
               lastAns.correct
                 ? h('span', null, h('b', null, __alloT('stem.roadready.correct', '✓ Correct. ')), q.exp)
                 : h('div', null,
-                    h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-red, #fca5a5)', marginBottom: '6px', letterSpacing: '0.05em' } }, __alloT('stem.roadready.incorrect_why_this_matters', '✗ INCORRECT — WHY THIS MATTERS')),
+                    h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-red, #fca5a5)', marginBottom: '6px', letterSpacing: '0.05em' } }, __alloT('stem.roadready.incorrect_why_this_matters', '✗ INCORRECT — WHY THIS MATTERS')),
                     h('div', null, q.exp)
                   )
             ) : null
@@ -40574,7 +40574,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '48px' } }, '🚗'),
               h('h2', { style: { fontSize: '20px', fontWeight: 900, color: '#f8fafc' } }, __alloT('stem.roadready.drive_debrief', 'Drive Debrief')),
               h('div', { style: { fontSize: '14px', color: gradeColor, fontWeight: 800, marginTop: '4px' } }, gradeLabel),
-              h('div', { style: { fontSize: '11px', color: '#cbd5e1', marginTop: '2px' } }, drivingStats.scenario + ' · ' + drivingStats.vehicle),
+              h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', marginTop: '2px' } }, drivingStats.scenario + ' · ' + drivingStats.vehicle),
               h('div', { style: { display: 'inline-flex', gap: '12px', marginTop: '8px' } },
                 h('span', { style: { padding: '4px 14px', borderRadius: '8px', background: gradeColor + '22', border: '2px solid ' + gradeColor, fontSize: '18px', fontWeight: 900, color: gradeColor } }, gradeLetter),
                 gradeXP > 0 ? h('span', { style: { padding: '4px 12px', borderRadius: '8px', background: '#1e3a5f', border: '1px solid #3b82f6', fontSize: '12px', fontWeight: 700, color: '#dbeafe' } }, '+' + gradeXP + ' XP') : null
@@ -40596,26 +40596,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '3px' } }, debriefPredictText.detail)
             ) : null,
             h('section', { 'aria-label': __alloT('stem.roadready.a11y_drive_result_and_next_step', 'Drive result and next step'), style: { background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', border: '1px solid ' + gradeColor, borderRadius: '12px', padding: '14px', marginBottom: '14px' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.5, marginBottom: '10px' } },
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #e2e8f0)', lineHeight: 1.5, marginBottom: '10px' } },
                 isFreeExplore ? 'Exploration runs are ungraded. The evidence below can still guide your next practice.' : driveOutcome.detail
               ),
-              drivingStats.logbookAdded === false ? h('div', { role: 'status', 'data-rr-logbook-note': 'true', style: { padding: '8px 10px', borderRadius: '7px', background: 'rgba(148,163,184,0.12)', color: 'var(--allo-stem-text-soft, #cbd5e1)', fontSize: '11px', lineHeight: 1.5, marginBottom: '10px' } },
+              drivingStats.logbookAdded === false ? h('div', { role: 'status', 'data-rr-logbook-note': 'true', style: { padding: '8px 10px', borderRadius: '7px', background: 'rgba(148,163,184,0.12)', color: 'var(--allo-stem-text-soft, #cbd5e1)', fontSize: '0.75rem', lineHeight: 1.5, marginBottom: '10px' } },
                 __alloT('stem.roadready.db31_logbook_short', 'Too short to add to the logbook. A drive is logged after the car has moved for 30 seconds.')) : null,
-              !debriefEvidence.qualifying && !isFreeExplore && String(driveOutcome.detail || '').indexOf(debriefEvidence.reason) === -1 ? h('div', { role: 'status', style: { padding: '8px 10px', borderRadius: '7px', background: 'rgba(148,163,184,0.12)', color: 'var(--allo-stem-text-soft, #cbd5e1)', fontSize: '11px', lineHeight: 1.5, marginBottom: '10px' } }, debriefEvidence.reason) : null,
+              !debriefEvidence.qualifying && !isFreeExplore && String(driveOutcome.detail || '').indexOf(debriefEvidence.reason) === -1 ? h('div', { role: 'status', style: { padding: '8px 10px', borderRadius: '7px', background: 'rgba(148,163,184,0.12)', color: 'var(--allo-stem-text-soft, #cbd5e1)', fontSize: '0.75rem', lineHeight: 1.5, marginBottom: '10px' } }, debriefEvidence.reason) : null,
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '8px', marginBottom: '12px' } },
                 h('div', { style: { padding: '10px', borderRadius: '8px', background: 'var(--allo-stem-deeper, #020617)', borderTop: '3px solid var(--rr-green, #4ade80)' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Strength'),
-                  h('div', { style: { fontSize: '11px', fontWeight: 750, marginTop: '4px', lineHeight: 1.4 } }, debriefStrength)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Strength'),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 750, marginTop: '4px', lineHeight: 1.4 } }, debriefStrength)
                 ),
                 h('div', { style: { padding: '10px', borderRadius: '8px', background: 'var(--allo-stem-deeper, #020617)', borderTop: '3px solid var(--rr-amber, #fbbf24)' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Next focus'),
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginTop: '4px' } }, debriefFocus.label),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '3px', lineHeight: 1.4 } }, debriefFocus.rule)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase', letterSpacing: '0.06em' } }, 'Next focus'),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginTop: '4px' } }, debriefFocus.label),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '3px', lineHeight: 1.4 } }, debriefFocus.rule)
                 )
               ),
               h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
-                h('button', { type: 'button', onClick: function() { updMulti({ view: 'scenarioBriefing', pendingScenario: retryScenarioId, freeExplore: false, freeExploreScenario: null }); }, style: { minHeight: '40px', padding: '9px 15px', borderRadius: '8px', border: 'none', background: 'var(--rr-cyan, #22d3ee)', color: 'var(--rr-cyan-ink, #ffffff)', fontSize: '11px', fontWeight: 900, cursor: 'pointer' } }, 'Practice this now'),
-                h('button', { type: 'button', onClick: function() { setDebriefDetailsOpen(!debriefDetailsOpen); }, 'aria-expanded': debriefDetailsOpen, style: { minHeight: '40px', padding: '9px 15px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, #475569)', background: 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontWeight: 750, cursor: 'pointer' } }, debriefDetailsOpen ? 'Hide drive details' : 'Show drive details')
+                h('button', { type: 'button', onClick: function() { updMulti({ view: 'scenarioBriefing', pendingScenario: retryScenarioId, freeExplore: false, freeExploreScenario: null }); }, style: { minHeight: '40px', padding: '9px 15px', borderRadius: '8px', border: 'none', background: 'var(--rr-cyan, #22d3ee)', color: 'var(--rr-cyan-ink, #ffffff)', fontSize: '0.75rem', fontWeight: 900, cursor: 'pointer' } }, 'Practice this now'),
+                h('button', { type: 'button', onClick: function() { setDebriefDetailsOpen(!debriefDetailsOpen); }, 'aria-expanded': debriefDetailsOpen, style: { minHeight: '40px', padding: '9px 15px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, #475569)', background: 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontWeight: 750, cursor: 'pointer' } }, debriefDetailsOpen ? 'Hide drive details' : 'Show drive details')
               )
             ),
             // Keep the score tiles readable on phones/tablets instead of
@@ -40636,7 +40636,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('div', { key: stat[2], style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', color: 'var(--allo-stem-text, #e2e8f0)', borderRadius: '8px', padding: '10px', textAlign: 'center', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
                   h('div', { style: { fontSize: '16px' } }, stat[0]),
                   h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', marginTop: '2px' } }, stat[1]),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, stat[2])
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, stat[2])
                 );
               })
             ) : null,
@@ -40683,8 +40683,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     '@keyframes rrCineFadeIn { from{opacity:0;transform:scale(0)} to{opacity:1;transform:scale(1)} }'
                   ),
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' } },
-                    h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase' } }, __alloT('stem.roadready.cinematic_replay', '🎬 Cinematic Replay')),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.debrief_events_count', '{n} events').replace('{n}', String(events.length)))
+                    h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text, #e2e8f0)', textTransform: 'uppercase' } }, __alloT('stem.roadready.cinematic_replay', '🎬 Cinematic Replay')),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.debrief_events_count', '{n} events').replace('{n}', String(events.length)))
                   ),
                   h('svg', {
                     role: 'img', focusable: 'false',
@@ -40730,12 +40730,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       style: { offsetPath: 'path("' + pathD + '")', offsetRotate: 'auto', animation: 'rrCineCar 4s linear forwards', filter: 'drop-shadow(0 0 3px #fff)' }
                     })
                   ),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px', textAlign: 'center' } }, __alloT('stem.roadready.start_end_events', '● START · ● END · 🏅 events'))
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px', textAlign: 'center' } }, __alloT('stem.roadready.start_end_events', '● START · ● END · 🏅 events'))
                 );
-              })() : h('div', { role: 'status', style: { marginBottom: '12px', padding: '10px', borderRadius: '8px', background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '11px', lineHeight: 1.5 } }, 'Drive a little farther to unlock the route replay.'),
+              })() : h('div', { role: 'status', style: { marginBottom: '12px', padding: '10px', borderRadius: '8px', background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text-soft, #94a3b8)', fontSize: '0.75rem', lineHeight: 1.5 } }, 'Drive a little farther to unlock the route replay.'),
               // Legacy canvas path kept for users who want a static view
               false && drivingStats.drivePath && drivingStats.drivePath.length > 5 ? h('div', { style: { marginBottom: '14px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.your_drive_path', '🗺️ Your Drive Path')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.your_drive_path', '🗺️ Your Drive Path')),
                 h('canvas', {
                   'aria-hidden': true,
                   ref: function(c) {
@@ -40793,8 +40793,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   style: { width: '100%', height: '140px', display: 'block', borderRadius: '8px', background: '#0a1628' }
                 })
               ) : null,
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.coach_s_feedback', '💡 Coach\'s Feedback')),
-              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } },
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.coach_s_feedback', '💡 Coach\'s Feedback')),
+              h('div', { style: { display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } },
                 drivingStats.jackrabbits > 2 ? h('div', { style: { paddingLeft: '8px', borderLeft: '2px solid #f59e0b' } }, __alloT('stem.roadready.debrief_jackrabbits', '🚀 {n} jackrabbit starts — every hard acceleration wastes fuel. Imagine an egg between your foot and the pedal.').replace('{n}', String(drivingStats.jackrabbits))) : null,
                 drivingStats.hardBrakes > 2 ? h('div', { style: { paddingLeft: '8px', borderLeft: '2px solid #ef4444' } }, __alloT('stem.roadready.debrief_hard_brakes', '🛑 {n} hard brakes — hard braking means you were not reading the road ahead. Look 20 to 30 seconds down the road, not at the car in front of you.').replace('{n}', String(drivingStats.hardBrakes))) : null,
                 drivingStats.secondsOverLimit > 2 ? h('div', { style: { paddingLeft: '8px', borderLeft: '2px solid #ef4444' } }, (drivingStats.speedViolations === 1
@@ -40833,7 +40833,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // ── AI Drive Reflection: personalized coaching essay from callGemini ──
             debriefDetailsOpen && callGemini ? h('div', { style: { background: 'var(--allo-stem-panel, #1e293b)', borderRadius: '10px', padding: '14px', border: '1px solid #38bdf8', marginTop: '12px', marginBottom: '14px' } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.ai_reflection', '🧑‍🏫 AI Reflection')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.ai_reflection', '🧑‍🏫 AI Reflection')),
                 !d.lastReflection && !reflectionRef.current.inFlight ? h('button', { type: 'button',
                   onClick: function() {
                     if (reflectionRef.current.inFlight) return;
@@ -40912,14 +40912,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         });
                     }
                   },
-                  style: { padding: '6px 12px', borderRadius: '6px', border: '1px solid #38bdf8', background: 'rgba(56,189,248,0.2)', color: 'var(--rr-cyan, #22d3ee)', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                  style: { padding: '6px 12px', borderRadius: '6px', border: '1px solid #38bdf8', background: 'rgba(56,189,248,0.2)', color: 'var(--rr-cyan, #22d3ee)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                 }, __alloT('stem.roadready.generate', '✨ Generate')) : null,
                 d.lastReflection ? h('button', { type: 'button', onClick: function() { upd('lastReflection', null); },
-                  style: { padding: '4px 8px', borderRadius: '5px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                  style: { padding: '4px 8px', borderRadius: '5px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
                 }, ('↺ ' + __alloT('stem.roadready.nav_new', 'New'))) : null
               ),
               reflectionRef.current.inFlight ? h('div', null,
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic', marginBottom: '8px' } }, __alloT('stem.roadready.your_coach_is_thinking', '✨ Your coach is thinking...')),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic', marginBottom: '8px' } }, __alloT('stem.roadready.your_coach_is_thinking', '✨ Your coach is thinking...')),
                 h('div', { className: 'rr-shimmer', style: { height: '10px', marginBottom: '5px' } }),
                 h('div', { className: 'rr-shimmer', style: { height: '10px', marginBottom: '5px', width: '92%' } }),
                 h('div', { className: 'rr-shimmer', style: { height: '10px', marginBottom: '5px', width: '88%' } }),
@@ -40927,7 +40927,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { className: 'rr-shimmer', style: { height: '10px', marginBottom: '5px', width: '70%' } })
               ) :
               d.lastReflection ? h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7', whiteSpace: 'pre-wrap' } }, d.lastReflection.text) :
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, __alloT('stem.roadready.tap_generate_for_a_personalized_coachi', 'Tap Generate for a personalized coaching reflection based on this drive.'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, __alloT('stem.roadready.tap_generate_for_a_personalized_coachi', 'Tap Generate for a personalized coaching reflection based on this drive.'))
             ) : null,
             (function() {
               // One short question, answered by the student. The choices come from this
@@ -40936,7 +40936,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               var reflectChoices = rrReflectionChoicesFor(rrList(drivingStats.events));
               return h('section', { 'data-rr-reflect': 'true', 'aria-labelledby': 'rr-reflect-question', style: { background: 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: '12px', padding: '14px', marginBottom: '14px' } },
                 h('div', { id: 'rr-reflect-question', style: { fontSize: '14px', fontWeight: 900, marginBottom: '2px' } }, __alloT('stem.roadready.db31_reflect_q', 'What will you do differently next time?')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '8px' } }, __alloT('stem.roadready.db31_reflect_hint', 'Pick one. It is your plan.')),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '8px' } }, __alloT('stem.roadready.db31_reflect_hint', 'Pick one. It is your plan.')),
                 h('div', { role: 'group', 'aria-labelledby': 'rr-reflect-question', style: { display: 'grid', gap: '6px' } },
                   reflectChoices.map(function(choice) {
                     var chosen = debriefSession.plan === choice.id;
@@ -40946,12 +40946,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       (chosen ? '✓ ' : '') + choice.text);
                   })
                 ),
-                h('label', { htmlFor: 'rr-reflect-note', style: { display: 'block', fontSize: '11px', fontWeight: 700, marginTop: '10px', marginBottom: '4px' } }, __alloT('stem.roadready.db31_reflect_note_label', 'In your own words (you can skip this)')),
+                h('label', { htmlFor: 'rr-reflect-note', style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, marginTop: '10px', marginBottom: '4px' } }, __alloT('stem.roadready.db31_reflect_note_label', 'In your own words (you can skip this)')),
                 h('input', { id: 'rr-reflect-note', type: 'text', maxLength: 200, autoComplete: 'off', 'aria-describedby': 'rr-reflect-privacy',
                   value: debriefSession.note || '',
                   onChange: function(e) { setDebriefSession(Object.assign({}, debriefSession, { note: e.target.value })); },
                   style: { width: '100%', boxSizing: 'border-box', minHeight: '40px', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, #475569)', background: 'var(--allo-stem-deeper, #020617)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '13px' } }),
-                h('div', { id: 'rr-reflect-privacy', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '5px', lineHeight: 1.45 } }, __alloT('stem.roadready.db31_reflect_privacy', 'Only you see this. It is not saved and not exported. It is cleared when you start another drive or close Road Ready.'))
+                h('div', { id: 'rr-reflect-privacy', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '5px', lineHeight: 1.45 } }, __alloT('stem.roadready.db31_reflect_privacy', 'Only you see this. It is not saved and not exported. It is cleared when you start another drive or close Road Ready.'))
               );
             })(),
             h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' } },
@@ -40997,13 +40997,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '36px' } }, '🎓'),
               h('div', null,
                 h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900, marginBottom: '2px' } }, __alloT('stem.roadready.coaching_debrief', 'Coaching Debrief')),
-                h('div', { style: { fontSize: '11px', color: '#67e8f9' } }, drivingStats.scenario + ' · ' + drivingStats.vehicle + ' · ' + drivingStats.time)
+                h('div', { style: { fontSize: '0.75rem', color: '#67e8f9' } }, drivingStats.scenario + ' · ' + drivingStats.vehicle + ' · ' + drivingStats.time)
               )
             ),
             // Type summary chips
             events.length > 0 ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px' } },
               Object.keys(byType).map(function(_rrItem) {
-                return h('span', { key: _rrItem, style: { padding: '3px 10px', borderRadius: '12px', background: 'rgba(34,211,238,0.2)', border: '1px solid rgba(34,211,238,0.4)', fontSize: '11px', fontWeight: 700, color: '#67e8f9' } },
+                return h('span', { key: _rrItem, style: { padding: '3px 10px', borderRadius: '12px', background: 'rgba(34,211,238,0.2)', border: '1px solid rgba(34,211,238,0.4)', fontSize: '0.75rem', fontWeight: 700, color: '#67e8f9' } },
                   byType[_rrItem] + ' × ' + rrCoachCardFor(sampleByType[_rrItem]).title
                 );
               })
@@ -41016,9 +41016,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px' } },
               h('div', null,
                 h('div', { id: 'rr-rule-outcomes-title', style: { fontSize: '12px', fontWeight: 900, color: 'var(--rr-blue, #60a5fa)' } }, 'Rule outcomes'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '3px', lineHeight: '1.45' } }, 'Evidence from this drive’s recorded rule counters — not a guess based on the grade.')
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '3px', lineHeight: '1.45' } }, 'Evidence from this drive’s recorded rule counters — not a guess based on the grade.')
               ),
-              h('span', { style: { fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em', color: 'var(--rr-blue, #60a5fa)', whiteSpace: 'nowrap' } }, 'RULE EVIDENCE')
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.08em', color: 'var(--rr-blue, #60a5fa)', whiteSpace: 'nowrap' } }, 'RULE EVIDENCE')
             ),
             h('div', { style: { display: 'grid', gap: '6px', marginTop: '11px' } },
               ruleOutcomes.map(function(outcome) {
@@ -41027,12 +41027,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'aria-label': outcome.label + ': ' + outcome.statusLabel + '. ' + outcome.evidence,
                   style: { display: 'grid', gridTemplateColumns: '1fr auto', gap: '3px 10px', padding: '8px 9px', borderRadius: '8px', background: 'var(--allo-stem-deeper, rgba(2,6,23,0.42))', borderLeft: '3px solid ' + outcome.color }
                 },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)' } }, outcome.label),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)' } }, outcome.label),
                   h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '7px', whiteSpace: 'nowrap' } },
-                    outcome.verified > 0 ? h('span', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)' } }, '✓ ' + outcome.verified + ' verified') : null,
-                    h('span', { style: { fontSize: '11px', fontWeight: 900, color: 'var(--allo-stem-text, #e2e8f0)' } }, outcome.statusLabel)
+                    outcome.verified > 0 ? h('span', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)' } }, '✓ ' + outcome.verified + ' verified') : null,
+                    h('span', { style: { fontSize: '0.75rem', fontWeight: 900, color: 'var(--allo-stem-text, #e2e8f0)' } }, outcome.statusLabel)
                   ),
-                  h('div', { style: { gridColumn: '1 / -1', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #cbd5e1))', lineHeight: '1.45' } },
+                  h('div', { style: { gridColumn: '1 / -1', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #cbd5e1))', lineHeight: '1.45' } },
                     outcome.evidence + ' · ' + outcome.action)
                 );
               })
@@ -41043,17 +41043,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             style: { background: 'linear-gradient(135deg, rgba(16,185,129,0.14), rgba(34,211,238,0.08))', borderRadius: '12px', padding: '14px', border: '1px solid rgba(52,211,153,0.45)', marginBottom: '14px' }
           },
             h('div', { id: 'rr-practice-focus-title', style: { fontSize: '12px', fontWeight: 900, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, 'Next practice focus'),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a7f3d0))', marginBottom: '10px', lineHeight: '1.5' } }, __alloT('stem.roadready.db31_focus_intro', 'Start with number 1. It cost the most safety points, and it happened most recently. One clear focus is easier to remember on your next drive.')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a7f3d0))', marginBottom: '10px', lineHeight: '1.5' } }, __alloT('stem.roadready.db31_focus_intro', 'Start with number 1. It cost the most safety points, and it happened most recently. One clear focus is easier to remember on your next drive.')),
             h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
               practiceFocus.map(function(focus, focusIdx) {
                 return h('div', { key: focus.type, style: { display: 'grid', gridTemplateColumns: '26px 1fr auto', gap: '9px', alignItems: 'start', padding: '9px 10px', borderRadius: '9px', background: 'var(--allo-stem-deeper, rgba(15,23,42,0.45))', border: '1px solid rgba(52,211,153,0.2)' } },
-                  h('div', { style: { width: '22px', height: '22px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: focusIdx === 0 ? '#34d399' : 'rgba(52,211,153,0.22)', color: focusIdx === 0 ? '#052e16' : 'var(--rr-green, #4ade80)', fontSize: '11px', fontWeight: 900 } }, String(focusIdx + 1)),
+                  h('div', { style: { width: '22px', height: '22px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: focusIdx === 0 ? '#34d399' : 'rgba(52,211,153,0.22)', color: focusIdx === 0 ? '#052e16' : 'var(--rr-green, #4ade80)', fontSize: '0.75rem', fontWeight: 900 } }, String(focusIdx + 1)),
                   h('div', null,
                     h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--allo-stem-text, var(--allo-stem-text, #d1fae5))' } }, focus.label),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a7f3d0))', lineHeight: '1.45', marginTop: '2px' } }, focus.rule),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.45', marginTop: '3px' } }, focus.advice)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a7f3d0))', lineHeight: '1.45', marginTop: '2px' } }, focus.rule),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.45', marginTop: '3px' } }, focus.advice)
                   ),
-                  h('span', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', whiteSpace: 'nowrap' } }, focus.count + (focus.count === 1 ? ' moment' : ' moments'))
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', whiteSpace: 'nowrap' } }, focus.count + (focus.count === 1 ? ' moment' : ' moments'))
                 );
               })
             )
@@ -41084,11 +41084,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { flex: 1, minWidth: 0 } },
                     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' } },
                       h('div', { style: { fontSize: '13px', fontWeight: 800, color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } }, card.title),
-                      h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } },
+                      h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' } },
                         (card.points > 0 ? __alloT('stem.roadready.db31_card_points', '-{n} safety').replace('{n}', String(Math.round(card.points))) + ' · ' : '') + mins + ':' + String(secs).padStart(2, '0'))
                     ),
                     // Physics readout: speed, conditions, distance for tailgates
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', fontFamily: 'monospace' } },
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', fontFamily: 'monospace' } },
                       ev.speedMph + ' mph' +
                       (ev.postedLimitMph ? ' · limit ' + ev.postedLimitMph : '') +
                       (conditions ? ' · ' + conditions + ' (μ=' + ev.mu + ')' : '') +
@@ -41106,7 +41106,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         },
                         style: { minHeight: '40px', padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, #475569)', background: 'var(--allo-stem-deeper, #020617)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '12px', fontWeight: 800, cursor: 'pointer' } },
                         __alloT('stem.roadready.db31_retry', 'Try this part again')),
-                      h('span', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.roadready.db31_retry_hint', 'Starts on the same road, a short way before this spot.'))
+                      h('span', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)' } }, __alloT('stem.roadready.db31_retry_hint', 'Starts on the same road, a short way before this spot.'))
                     ) : null
                   )
                 )
@@ -41123,13 +41123,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0c4a6e, #1e3a5f)', borderRadius: '14px', padding: '20px', border: '1px solid #38bdf8', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '❄️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.maine_winter_driving_survival_guide', 'Maine Winter Driving Survival Guide')),
-            h('div', { style: { fontSize: '11px', color: '#bae6fd' } }, __alloT('stem.roadready.the_skills_that_keep_mainers_alive_fro', 'The skills that keep Mainers alive from November to April.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#bae6fd' } }, __alloT('stem.roadready.the_skills_that_keep_mainers_alive_fro', 'The skills that keep Mainers alive from November to April.'))
           ),
           // Winter prep
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.before_you_drive', '🧊 Before You Drive')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.before_you_drive', '🧊 Before You Drive')),
             MAINE_RULES.winterRules.map(function(rule, i) {
-              return h('div', { key: i, style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #22d3ee', marginBottom: '6px' } }, rule);
+              return h('div', { key: i, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #22d3ee', marginBottom: '6px' } }, rule);
             })
           ),
           // Moose + deer
@@ -41140,12 +41140,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '28px', textAlign: 'center', marginBottom: '4px' } }, '🫎'),
               h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textAlign: 'center', marginBottom: '6px' } }, __alloT('stem.roadready.moose', 'Moose')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.mooseWarning)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.mooseWarning)
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '28px', textAlign: 'center', marginBottom: '4px' } }, '🦌'),
               h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textAlign: 'center', marginBottom: '6px' } }, __alloT('stem.roadready.deer', 'Deer')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.deerWarning)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.deerWarning)
             )
           ),
           // Fog + tires
@@ -41153,17 +41153,17 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '28px', textAlign: 'center', marginBottom: '4px' } }, '🌫️'),
               h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginBottom: '6px' } }, __alloT('stem.roadready.coastal_fog', 'Coastal Fog')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.coastalFog)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.coastalFog)
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
               h('div', { style: { fontSize: '28px', textAlign: 'center', marginBottom: '4px' } }, '🛞'),
               h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center', marginBottom: '6px' } }, __alloT('stem.roadready.studded_snow_tires', 'Studded/Snow Tires')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.studSnowTires)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, MAINE_RULES.studSnowTires)
             )
           ),
           // Physics box
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.the_physics_of_winter', '🔬 The Physics of Winter')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.the_physics_of_winter', '🔬 The Physics of Winter')),
             h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
               __alloT('stem.roadready.dry_road_friction_0_72_snow_0_22_ice_0', 'Dry road friction μ ≈ 0.72. Snow ≈ 0.22. Ice ≈ 0.10. '),
               __alloT('stem.roadready.that_means_your_braking_distance_on_ic', 'That means your braking distance on ice is '), h('b', null, __alloT('stem.roadready.7_longer', '7× longer')), __alloT('stem.roadready.than_on_dry_pavement', ' than on dry pavement. '),
@@ -41304,7 +41304,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { fontSize: '15px', fontWeight: 800, color: sec.color } }, sec.title)
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', marginBottom: '10px' } }, sec.challenges),
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, __alloT('stem.roadready.concrete_strategies', 'Concrete strategies')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '6px' } }, __alloT('stem.roadready.concrete_strategies', 'Concrete strategies')),
               h('ul', { style: { margin: 0, paddingLeft: '18px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', fontSize: '12px', lineHeight: '1.7' } },
                 sec.strategies.map(function(s, i) {
                   return h('li', { key: 'nd-' + sec.id + '-s-' + i, style: { marginBottom: '4px' } }, s);
@@ -41342,7 +41342,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('li', { key: 'rt-acc-' + i, style: { marginBottom: '4px' } }, a);
               })
             ),
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontStyle: 'italic', marginTop: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontStyle: 'italic', marginTop: '8px' } },
               __alloT('stem.roadready.call_ahead_ask_what_documentation_they', 'Call ahead. Ask what documentation they need. Going in with a script and a request beats showing up unprepared.'))
           ),
           // Disclosure guidance
@@ -41385,7 +41385,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 __alloT('stem.roadready.generally_not_required_and_can_affect_', 'Generally not required and can affect rates. Most disability advocates say disclose only if a specific incident, accommodation, or claim makes it relevant.')))
           ),
           // Sources
-          h('div', { style: { marginTop: '14px', padding: '10px 12px', background: 'var(--allo-stem-deeper, rgba(15,23,42,0.6))', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', lineHeight: '1.6' } },
+          h('div', { style: { marginTop: '14px', padding: '10px 12px', background: 'var(--allo-stem-deeper, rgba(15,23,42,0.6))', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', lineHeight: '1.6' } },
             h('b', { style: { color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, __alloT('stem.roadready.sources', '📚 Sources: ')),
             __alloT('stem.roadready.drexel_autism_driving_project_peer_rev', 'Drexel Autism Driving Project (peer-reviewed research on autistic driver outcomes); ADDitude Magazine + Russell Barkley\'s ADHD-and-driving research summaries; CHADD position statements on stimulant medication and driving safety; Autism Self Advocacy Network disclosure guidance. Identity-first language follows community-consensus norms (Kenny 2016, Bury 2020).')
           )
@@ -41448,14 +41448,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.choose_scenario', 'Choose scenario')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.choose_scenario', 'Choose scenario')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '6px' } },
               ['residential', 'suburban', 'highway', 'rural', 'school_zone'].map(function(sid) {
                 var sObj = SCENARIOS.find(function(x) { return x.id === sid; });
                 if (!sObj) return null;
                 var sel = sid === prScenario;
                 return h('button', { key: sid, type: 'button', onClick: function() { upd('parentRideScenario', sid); },
-                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '10px', borderRadius: '8px', border: '1px solid ' + (sel ? '#f472b6' : '#334155'), background: sel ? 'rgba(244,114,182,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700, textAlign: 'left' } },
+                  'aria-pressed': sel, className: 'rr-opt', style: { padding: '10px', borderRadius: '8px', border: '1px solid ' + (sel ? '#f472b6' : '#334155'), background: sel ? 'rgba(244,114,182,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, textAlign: 'left' } },
                   sObj.icon + ' ' + sObj.name
                 );
               })
@@ -41491,12 +41491,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Category breakdown bars
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.errors_by_category', 'Errors by Category')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.errors_by_category', 'Errors by Category')),
             Object.keys(catLabels).map(function(cat) {
               var n = byCategory[cat] || 0;
               var pct = totalErrs > 0 ? Math.round(n / totalErrs * 100) : 0;
               return h('div', { key: cat, style: { marginBottom: '6px' } },
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '2px' } },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '2px' } },
                   h('span', { style: { color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, catLabels[cat]),
                   h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, n)
                 ),
@@ -41508,9 +41508,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Coaching priority
           totalErrs > 0 ? h('div', { style: { background: 'rgba(244,114,182,0.1)', borderRadius: '12px', padding: '16px', border: '1px solid #f472b6', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', marginBottom: '6px' } }, __alloT('stem.roadready.coaching_priority', '🎯 COACHING PRIORITY')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', marginBottom: '6px' } }, __alloT('stem.roadready.coaching_priority', '🎯 COACHING PRIORITY')),
             h('div', { style: { fontSize: '13px', color: 'var(--rr-pink, #f9a8d4)', fontWeight: 700, marginBottom: '6px' } }, catLabels[topCat] + ' (' + byCategory[topCat] + ' events)'),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
               topCat === 'speed' ? 'Practice short drives where the only goal is speed-limit awareness. Cover the speedometer for 30-second stretches and have them estimate.' :
               topCat === 'signal' ? 'Drill signaling on every turn AND every lane change. Make it a verbal rule: "signal-mirror-blind spot."' :
               topCat === 'following' ? 'Use the 4-second rule out loud at every fixed object. Repeat until automatic, especially in rain (5 sec) and snow (6 sec).' :
@@ -41524,10 +41524,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Timeline
           rrList(pr.errors).length > 0 ? h('div', { tabIndex: 0, style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', maxHeight: '200px', overflowY: 'auto' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, 'TIMELINE'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, 'TIMELINE'),
             rrList(pr.errors).map(function(e, i) {
               var mm = Math.floor(e.t / 60); var ss = Math.floor(e.t % 60);
-              return h('div', { key: i, style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '3px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
+              return h('div', { key: i, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '3px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
                 h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontFamily: 'monospace', marginRight: '8px' } }, (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss),
                 h('span', null, catLabels[e.cat] || e.cat),
                 h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', float: 'right' } }, Math.round(e.speedMph) + ' mph')
@@ -41573,7 +41573,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
               h('div', null,
                 h('div', { style: { fontSize: '13px', fontWeight: 800, color: rtPretripOk ? 'var(--rr-green, #4ade80)' : 'var(--allo-stem-text, #e2e8f0)' } }, '1. Pre-Trip Inspection' + (rtPretripOk ? ' ✓' : '')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.walk_around_vehicle_check_20_items_che', 'Walk-around vehicle check. 20+ items checked required.'))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.walk_around_vehicle_check_20_items_che', 'Walk-around vehicle check. 20+ items checked required.'))
               ),
               h('button', { type: 'button', onClick: function() { updMulti({ view: 'preTrip', roadTestStage: 'pretrip' }); },
                 style: { padding: '8px 14px', borderRadius: '8px', border: '1px solid #4ade80', background: rtPretripOk ? 'transparent' : 'rgba(74,222,128,0.15)', color: 'var(--rr-green, #4ade80)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
@@ -41585,7 +41585,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
               h('div', null,
                 h('div', { style: { fontSize: '13px', fontWeight: 800 } }, __alloT('stem.roadready.2_scored_driving_4_minutes', '2. Scored Driving (4 minutes)')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.suburban_scenario_follow_speed_limits_', 'Suburban scenario. Follow speed limits, signal all turns, full stops, keep lane.'))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.suburban_scenario_follow_speed_limits_', 'Suburban scenario. Follow speed limits, signal all turns, full stops, keep lane.'))
               ),
               h('button', { type: 'button',
                 disabled: !rtPretripOk,
@@ -41598,7 +41598,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             )
           ),
           // Scoring rubric
-          h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '6px' } }, __alloT('stem.roadready.scoring_rubric_maine_bmv_style', '📋 Scoring Rubric (Maine BMV style)')),
             h('div', null, __alloT('stem.roadready.starts_at_100_90_pass', '• Starts at 100. 90+ = PASS.')),
             h('div', null, __alloT('stem.roadready.speeding_5_15_over_1_per_second_max_10', '• Speeding 5-15 over: -1 per second (max -10).')),
@@ -41641,11 +41641,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   : rtrInsufficientEvidence
                     ? 'The timer finished, but a valid attempt needs at least 0.19 mi of evaluated driving. This attempt recorded ' + rtrDistanceMi.toFixed(2) + ' mi.'
                     : 'Need 90+ to pass. Review the deductions below and try again.'),
-            rtr.distanceMeters != null ? h('div', { style: { marginTop: '8px', fontSize: '11px', color: 'var(--rr-red, #fca5a5)' } }, 'Evaluated distance: ' + rtrDistanceMi.toFixed(2) + ' mi · minimum 0.19 mi') : null
+            rtr.distanceMeters != null ? h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)' } }, 'Evaluated distance: ' + rtrDistanceMi.toFixed(2) + ' mi · minimum 0.19 mi') : null
           ),
           // Deductions breakdown
           ded.length > 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '10px' } }, 'Deductions — ' + ded.length + ' event' + (ded.length === 1 ? '' : 's')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '10px' } }, 'Deductions — ' + ded.length + ' event' + (ded.length === 1 ? '' : 's')),
             Object.keys(byType).map(function(_rrItem) {
               var label = { speed: '5-15 mph over', severe_speed: '15+ mph over', no_signal: 'Unsignaled lane change', crash: 'Crash' }[_rrItem] || _rrItem;
               return h('div', { key: _rrItem, style: { display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '4px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
@@ -41661,10 +41661,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Timeline
           ded.length > 0 ? h('div', { tabIndex: 0, style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', maxHeight: '220px', overflowY: 'auto' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, 'TIMELINE'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, 'TIMELINE'),
             ded.map(function(e, i) {
               var mm = Math.floor(e.t / 60); var ss = Math.floor(e.t % 60);
-              return h('div', { key: i, style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '3px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', display: 'flex', justifyContent: 'space-between' } },
+              return h('div', { key: i, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '3px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', display: 'flex', justifyContent: 'space-between' } },
                 h('span', { style: { fontFamily: 'monospace', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '')),
                 h('span', { style: { flex: 1, marginLeft: '10px' } }, e.detail),
                 h('span', { style: { color: 'var(--rr-red, #fca5a5)', fontWeight: 700 } }, '-' + e.pts)
@@ -41697,7 +41697,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // hours are real behind-the-wheel time with a licensed adult, and no amount
             // of simulator practice counts toward them.
             h('div', { style: { fontSize: '12px', color: '#fde68a' } }, __alloT('stem.roadready.logbook_sessions_hours', '{n} sessions · {h} hours in the simulator').replace('{n}', String(logbook.length)).replace('{h}', String(totalHrs))),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginTop: '2px' } },
               'Maine separately requires 70 hours of real supervised driving (10 at night). Simulator time does not count toward that.'),
             // Print logbook for parent / instructor signature.
             logbook.length > 0 && window.SelHub && window.SelHub.printDoc && h('button', { type: 'button',
@@ -41722,7 +41722,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   ]
                 });
               },
-              style: { marginTop: '10px', padding: '6px 14px', borderRadius: '8px', border: 'none', background: '#10b981', color: '#052e16', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+              style: { marginTop: '10px', padding: '6px 14px', borderRadius: '8px', border: 'none', background: '#10b981', color: '#052e16', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
             }, __alloT('stem.roadready.print_log_for_parent_instructor', '🖨 Print log for parent / instructor'))
           ),
           // Simulator time only. There used to be a progress bar here titled
@@ -41730,7 +41730,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // divided by 70. A progress bar is a stronger claim than any caption,
           // and simulator time counts for zero of those hours, so the control
           // itself is gone: no bar, no denominator, no percentage.
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
             totalHrs + ' hours logged in the simulator'
           ),
           logbook.length === 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '40px', textAlign: 'center', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '12px' } },
@@ -41744,9 +41744,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // (it is a document for a parent or instructor); this is the
                 // on-screen title, so its fallback translates.
                 h('div', { style: { fontSize: '13px', fontWeight: 800 } }, [j.scenario || __alloT('stem.roadready.logbook_untitled_drive', 'Drive'), j.vehicle].filter(Boolean).join(' · ')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, dt.toLocaleDateString() + (j.dayOnly ? '' : ' ' + dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, dt.toLocaleDateString() + (j.dayOnly ? '' : ' ' + dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })))
               ),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, __alloT('stem.roadready.logbook_duration_ms', '{m}m {s}s').replace('{m}', String(mm)).replace('{s}', String(ss)) +
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, __alloT('stem.roadready.logbook_duration_ms', '{m}m {s}s').replace('{m}', String(mm)).replace('{s}', String(ss)) +
                 (j.conditions ? ' · ' + j.conditions.weather + ' · ' + j.conditions.time : '') +
                 (j.dayOnly ? '' : ' · ' + ((j.entries || []).length) + ' events')
               )
@@ -41826,20 +41826,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, cfg.icon),
             h('h2', { style: { fontSize: '22px', fontWeight: 900 } }, cfg.title),
             h('div', { style: { fontSize: '12px', color: cfg.subtitleColor || '#cbd5e1' } }, cfg.subtitle + ' · ' + __alloT('stem.roadready.drill_passed_count', '{n} / {m} passed').replace('{n}', String(passed)).replace('{m}', String(cfg.scenarios.length))),
-            allDone && passed === cfg.scenarios.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 700 } }, '✓ ' + (cfg.winMessage || 'All correct.')) : null
+            allDone && passed === cfg.scenarios.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 700 } }, '✓ ' + (cfg.winMessage || 'All correct.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, cfg.factsTitle || 'Key rules'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, cfg.factsTitle || 'Key rules'),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               cfg.facts.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_2', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_2', 'Scenarios')),
           cfg.scenarios.map(rrRotateScenario).map(function(sc) {
             var scState = state[sc.id] || {};
             var answered = scState.answered !== undefined;
@@ -41847,7 +41847,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                scState.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_2', '✗ RETRY')) : null
+                scState.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_2', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -41860,16 +41860,16 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     key: ci, type: 'button',
                     disabled: answered,
                     onClick: function() { if (!answered) commit(sc, ci); },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid ' + (cfg.accentBorder || '#60a5fa'), lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid ' + (cfg.accentBorder || '#60a5fa'), lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
                 onClick: function() { retryOne(sc); },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -42083,7 +42083,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_2', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_4', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_2', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_4', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42110,11 +42110,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #60a5fa', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #60a5fa', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42123,7 +42123,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('defensiveState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -42238,24 +42238,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🫎'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.moose_encounter_drill', 'Moose Encounter Drill')),
             h('div', { style: { fontSize: '12px', color: '#fcd34d' } }, 'Maine-specific · ' + moosePassed + ' / ' + MOOSE_SCENARIOS.length + ' passed'),
-            allDone ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } },
+            allDone ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } },
               moosePassed === MOOSE_SCENARIOS.length ? '✓ All correct — drive safe out there.' : 'Complete. Review the red ones and retry.'
             ) : null
           ),
           // Quick-facts carousel
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_six_things_to_know', 'Before the drill: six things to know')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_six_things_to_know', 'Before the drill: six things to know')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               MOOSE_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
           // Scenarios
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_3', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_3', 'Scenarios')),
           MOOSE_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = mooseState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -42263,7 +42263,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_3', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_6', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_3', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_6', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42290,11 +42290,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f59e0b', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f59e0b', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42303,7 +42303,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('mooseState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -42415,20 +42415,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🚨'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.emergency_vehicle_drill', 'Emergency Vehicle Drill')),
             h('div', { style: { fontSize: '12px', color: '#fca5a5' } }, 'Yield + Move Over · ' + emgPassed + ' / ' + EMG_SCENARIOS.length + ' passed'),
-            emgAllDone && emgPassed === EMG_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_rules', '✓ All correct — you know the rules.')) : null
+            emgAllDone && emgPassed === EMG_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_rules', '✓ All correct — you know the rules.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules', 'Key rules')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules', 'Key rules')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               EMG_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_4', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_4', 'Scenarios')),
           EMG_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = emgState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -42436,7 +42436,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_4', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_8', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_4', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_8', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42463,11 +42463,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #ef4444', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #ef4444', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42476,7 +42476,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('emgState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -42574,20 +42574,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🚌'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.school_bus_stop_drill', 'School Bus Stop Drill')),
             h('div', { style: { fontSize: '12px', color: '#fde68a' } }, 'Maine §2308 · ' + busPassed + ' / ' + BUS_SCENARIOS.length + ' passed'),
-            busAllDone && busPassed === BUS_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_ll_stop_when_it_counts', '✓ All correct — you\'ll stop when it counts.')) : null
+            busAllDone && busPassed === BUS_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_ll_stop_when_it_counts', '✓ All correct — you\'ll stop when it counts.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules_2', 'Key rules')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules_2', 'Key rules')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               BUS_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_5', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_5', 'Scenarios')),
           BUS_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = busState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -42595,7 +42595,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_5', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_10', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_5', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_10', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42622,11 +42622,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #fbbf24', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #fbbf24', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42635,7 +42635,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('busState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -42747,20 +42747,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🚂'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.railroad_crossing_drill', 'Railroad Crossing Drill')),
             h('div', { style: { fontSize: '12px', color: '#bfdbfe' } }, 'FRA + Maine rules · ' + rrPassed + ' / ' + RR_SCENARIOS.length + ' passed'),
-            rrAllDone && rrPassed === RR_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_rules_that_sa', '✓ All correct — you know the rules that save lives at crossings.')) : null
+            rrAllDone && rrPassed === RR_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_rules_that_sa', '✓ All correct — you know the rules that save lives at crossings.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_four_things_to_know', 'Before the drill: four things to know')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_four_things_to_know', 'Before the drill: four things to know')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               RR_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_6', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_6', 'Scenarios')),
           RR_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = rrState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -42768,7 +42768,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_6', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_12', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_6', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_12', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42795,11 +42795,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #60a5fa', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #60a5fa', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42808,7 +42808,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('rrState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -42922,20 +42922,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '❄️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.winter_driving_drill', 'Winter Driving Drill')),
             h('div', { style: { fontSize: '12px', color: '#a5f3fc' } }, 'Ice · snow · skid recovery · ' + winterPassed + ' / ' + WINTER_SCENARIOS.length + ' passed'),
-            winterAllDone && winterPassed === WINTER_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_ready_for_your_first_maine', '✓ All correct — ready for your first Maine January.')) : null
+            winterAllDone && winterPassed === WINTER_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_ready_for_your_first_maine', '✓ All correct — ready for your first Maine January.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_six_things_to_know_2', 'Before the drill: six things to know')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.before_the_drill_six_things_to_know_2', 'Before the drill: six things to know')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               WINTER_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_7', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_7', 'Scenarios')),
           WINTER_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = winterState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -42943,7 +42943,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_7', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_14', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_7', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_14', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -42970,11 +42970,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #22d3ee', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #22d3ee', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -42983,7 +42983,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('winterState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -43095,20 +43095,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '🚧'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.construction_zone_drill', 'Construction Zone Drill')),
             h('div', { style: { fontSize: '12px', color: '#fed7aa' } }, 'Flaggers · merges · Move Over · ' + constrPassed + ' / ' + CONSTR_SCENARIOS.length + ' passed'),
-            constrAllDone && constrPassed === CONSTR_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_safe_in_any_work_zone', '✓ All correct — safe in any work zone.')) : null
+            constrAllDone && constrPassed === CONSTR_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_safe_in_any_work_zone', '✓ All correct — safe in any work zone.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules_3', 'Key rules')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.key_rules_3', 'Key rules')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               CONSTR_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_8', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_8', 'Scenarios')),
           CONSTR_SCENARIOS.map(rrRotateScenario).map(function(sc) {
             var state = constrState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -43116,7 +43116,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_8', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_16', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_8', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_16', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -43143,11 +43143,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f97316', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f97316', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -43156,7 +43156,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('constrState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -43268,20 +43268,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '48px' } }, '📘'),
             h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900 } }, __alloT('stem.roadready.teen_gdl_drill', 'Teen GDL Drill')),
             h('div', { style: { fontSize: '12px', color: '#a7f3d0' } }, 'Maine Graduated License rules · ' + gdlPassed + ' / ' + GDL_SCENARIOS.length + ' passed'),
-            gdlAllDone && gdlPassed === GDL_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '11px', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_gdl_rules_col', '✓ All correct — you know the GDL rules cold.')) : null
+            gdlAllDone && gdlPassed === GDL_SCENARIOS.length ? h('div', { style: { marginTop: '10px', fontSize: '0.75rem', color: '#4ade80', fontWeight: 700 } }, __alloT('stem.roadready.all_correct_you_know_the_gdl_rules_col', '✓ All correct — you know the GDL rules cold.')) : null
           ),
           h('div', { style: { marginBottom: '16px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.the_maine_gdl_system', 'The Maine GDL system')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.the_maine_gdl_system', 'The Maine GDL system')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%,260px), 1fr))', gap: '8px' } },
               GDL_FACTS.map(function(f, i) {
                 return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, marginBottom: '4px' } }, f.icon + ' ' + f.title),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } }, f.body)
                 );
               })
             )
           ),
-          h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_9', 'Scenarios')),
+          h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.scenarios_9', 'Scenarios')),
           GDL_SCENARIOS.map(function(sc) {
             var state = gdlState[sc.id] || {};
             var answered = state.answered !== undefined;
@@ -43289,7 +43289,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '24px' } }, sc.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sc.title),
-                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_9', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_18', '✗ RETRY')) : null
+                state.correct ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 800 } }, __alloT('stem.roadready.passed_9', '✓ PASSED')) : answered ? h('span', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', fontWeight: 800 } }, __alloT('stem.roadready.retry_18', '✗ RETRY')) : null
               ),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginBottom: '10px', lineHeight: '1.5' } }, sc.q),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '4px' } },
@@ -43316,11 +43316,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         addToast('Not quite — see explanation');
                       }
                     },
-                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '8px 10px', borderRadius: '6px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + ch);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #34d399', lineHeight: '1.5' } },
+              answered ? h('div', { style: { marginTop: '10px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #34d399', lineHeight: '1.5' } },
                 h('b', null, 'Why: '), sc.exp
               ) : null,
               answered ? h('button', { type: 'button',
@@ -43329,7 +43329,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   delete ns[sc.id];
                   upd('gdlState', ns);
                 },
-                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '8px', padding: '4px 10px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -43397,31 +43397,31 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 className: 'rr-dk', style: { padding: '16px', borderRadius: '10px', border: '1px solid #7f1d1d', background: 'linear-gradient(135deg, #450a0a, #1e293b)', color: '#fff', cursor: 'pointer', textAlign: 'left' } },
                 h('div', { style: { fontSize: '32px' } }, ct.icon),
                 h('div', { style: { fontSize: '13px', fontWeight: 800, marginTop: '4px' } }, ct.title),
-                h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', marginTop: '4px', lineHeight: '1.4' } }, ct.desc)
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', marginTop: '4px', lineHeight: '1.4' } }, ct.desc)
               );
             })
           ) : h('div', null,
-            h('button', { type: 'button', onClick: function() { upd('crashLabPicked', null); }, style: { marginBottom: '10px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', background: 'none', border: 'none', cursor: 'pointer' } }, ('← ' + __alloT('stem.roadready.nav_all_crash_types', 'All crash types'))),
+            h('button', { type: 'button', onClick: function() { upd('crashLabPicked', null); }, style: { marginBottom: '10px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', background: 'none', border: 'none', cursor: 'pointer' } }, ('← ' + __alloT('stem.roadready.nav_all_crash_types', 'All crash types'))),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '18px', border: '1px solid #7f1d1d', marginBottom: '10px' } },
               h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' } },
                 h('div', { style: { fontSize: '42px' } }, pickedType.icon),
                 h('div', null,
                   h('div', { style: { fontSize: '16px', fontWeight: 900 } }, pickedType.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', marginTop: '2px', lineHeight: '1.4' } }, pickedType.desc)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', marginTop: '2px', lineHeight: '1.4' } }, pickedType.desc)
                 )
               )
             ),
             h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '10px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.the_physics', '🔬 The Physics')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.the_physics', '🔬 The Physics')),
               pickedType.physics.map(function(p, pi) {
-                return h('div', { key: pi, style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '4px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
+                return h('div', { key: pi, style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', padding: '4px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
                   h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, p.label),
                   h('span', { style: { fontWeight: 700, textAlign: 'right' } }, p.val)
                 );
               })
             ),
             h('div', { style: { background: 'rgba(74,222,128,0.1)', borderRadius: '10px', padding: '14px', border: '1px solid #4ade80' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.prevention', '🛡️ Prevention')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.prevention', '🛡️ Prevention')),
               h('div', { style: { fontSize: '12px', color: 'var(--rr-green, #4ade80)', lineHeight: '1.6' } }, pickedType.prevention)
             )
           )
@@ -43466,8 +43466,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { fontSize: '32px', width: '40px', textAlign: 'center' } }, unlocked ? les.icon : '🔒'),
                 h('div', { style: { flex: 1 } },
                   h('div', { style: { fontSize: '13px', fontWeight: 800 } }, 'Lesson ' + les.n + ' · ' + les.title + (passed ? ' ✓' : '')),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px', lineHeight: '1.4' } }, les.desc),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, 'Goal: safety ' + les.minSafety + '+ · Best: ' + myBest)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px', lineHeight: '1.4' } }, les.desc),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, 'Goal: safety ' + les.minSafety + '+ · Best: ' + myBest)
                 ),
                 h('button', { type: 'button',
                   disabled: !unlocked,
@@ -43522,9 +43522,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '8px' } },
                 h('span', { style: { fontSize: '24px' } }, wl.icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, wl.name),
-                wl.urgent ? h('span', { className: 'rr-dk', style: { marginLeft: 'auto', fontSize: '11px', padding: '2px 6px', borderRadius: '3px', background: '#7f1d1d', color: '#fecaca', fontWeight: 800 } }, 'URGENT') : null
+                wl.urgent ? h('span', { className: 'rr-dk', style: { marginLeft: 'auto', fontSize: '0.75rem', padding: '2px 6px', borderRadius: '3px', background: '#7f1d1d', color: '#fecaca', fontWeight: 800 } }, 'URGENT') : null
               ),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, __alloT('stem.roadready.what_do_you_do', 'What do you do?')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } }, __alloT('stem.roadready.what_do_you_do', 'What do you do?')),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px' } },
                 wl.choices.map(function(c, ci) {
                   var picked = st.answered === ci;
@@ -43547,18 +43547,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         }
                       }
                     },
-                    style: { padding: '6px 10px', borderRadius: '5px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '11px' }
+                    style: { padding: '6px 10px', borderRadius: '5px', border: '1px solid ' + bd, background: bg, color: 'var(--allo-stem-text, #e2e8f0)', cursor: answered ? 'default' : 'pointer', textAlign: 'left', fontSize: '0.75rem' }
                   }, String.fromCharCode(65 + ci) + '. ' + c);
                 })
               ),
-              answered ? h('div', { style: { marginTop: '8px', padding: '8px 10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '5px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f97316', lineHeight: '1.5' } }, wl.correct) : null,
+              answered ? h('div', { style: { marginTop: '8px', padding: '8px 10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '5px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', borderLeft: '3px solid #f97316', lineHeight: '1.5' } }, wl.correct) : null,
               answered ? h('button', { type: 'button',
                 onClick: function() {
                   var ns = Object.assign({}, mgState);
                   delete ns[wl.id];
                   upd('maintenanceGame', ns);
                 },
-                style: { marginTop: '6px', padding: '3px 8px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '6px', padding: '3px 8px', borderRadius: '4px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, ('↺ ' + __alloT('stem.roadready.nav_retry', 'Retry'))) : null
             );
           })
@@ -43720,19 +43720,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { flex: 1 } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
                       h('span', { style: { fontSize: '13px', fontWeight: 800 } }, em.title),
-                      h('span', { className: 'rr-dk', style: { fontSize: '11px', padding: '2px 6px', borderRadius: '3px', background: em.urgency === 'critical' ? '#7f1d1d' : '#78350f', color: em.urgency === 'critical' ? '#fecaca' : '#fde68a', fontWeight: 800, textTransform: 'uppercase' } }, em.urgency)
+                      h('span', { className: 'rr-dk', style: { fontSize: '0.75rem', padding: '2px 6px', borderRadius: '3px', background: em.urgency === 'critical' ? '#7f1d1d' : '#78350f', color: em.urgency === 'critical' ? '#fecaca' : '#fde68a', fontWeight: 800, textTransform: 'uppercase' } }, em.urgency)
                     ),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, em.scenario)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, em.scenario)
                   ),
                   h('span', { style: { fontSize: '16px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, isOpen ? '▾' : '▸')
                 )
               ),
               isOpen ? h('div', { style: { padding: '0 14px 14px', borderTop: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', margin: '12px 0 6px 0' } }, __alloT('stem.roadready.what_to_do', '✓ What to do:')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', margin: '12px 0 6px 0' } }, __alloT('stem.roadready.what_to_do', '✓ What to do:')),
                 h('ol', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7', paddingLeft: '18px', margin: 0 } },
                   em.steps.map(function(s, si) { return h('li', { key: si, style: { marginBottom: '4px' } }, s); })
                 ),
-                h('div', { style: { marginTop: '12px', padding: '10px', borderRadius: '6px', background: 'rgba(127,29,29,0.3)', border: '1px solid #7f1d1d', fontSize: '11px', color: 'var(--rr-red, #fca5a5)', lineHeight: '1.5' } },
+                h('div', { style: { marginTop: '12px', padding: '10px', borderRadius: '6px', background: 'rgba(127,29,29,0.3)', border: '1px solid #7f1d1d', fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', lineHeight: '1.5' } },
                   h('span', { style: { fontWeight: 800 } }, __alloT('stem.roadready.never', '✗ Never: ')),
                   em.never
                 )
@@ -43741,9 +43741,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           }),
           // 911 reminder
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #14532d, #0f172a)', borderRadius: '10px', padding: '14px', border: '1px solid #22c55e', marginTop: '14px', textAlign: 'center' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#4ade80', marginBottom: '4px' } }, __alloT('stem.roadready.in_any_real_emergency', '📞 In any real emergency')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#4ade80', marginBottom: '4px' } }, __alloT('stem.roadready.in_any_real_emergency', '📞 In any real emergency')),
             h('div', { style: { fontSize: '24px', fontWeight: 900, color: '#4ade80', letterSpacing: '0.1em' } }, __alloT('stem.roadready.call_911', 'CALL 911')),
-            h('div', { style: { fontSize: '11px', color: '#bbf7d0', marginTop: '4px' } }, __alloT('stem.roadready.state_your_location_first_then_the_sit', 'State your location first, then the situation. 911 dispatchers are trained — they\'ll help you think clearly.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#bbf7d0', marginTop: '4px' } }, __alloT('stem.roadready.state_your_location_first_then_the_sit', 'State your location first, then the situation. 911 dispatchers are trained — they\'ll help you think clearly.'))
           )
         );
       }
@@ -43777,7 +43777,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '32px', marginBottom: '6px' } }, '✅'),
             h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.pledge_signed', 'Pledge Signed')),
             h('div', { style: { fontSize: '12px', color: 'var(--rr-green, #4ade80)' } }, 'Signed by ' + (d.driverName || 'you') + ' on ' + pledgeDate),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', fontStyle: 'italic' } }, __alloT('stem.roadready.keep_your_commitment_read_it_again_any', 'Keep your commitment. Read it again any time — revisit before a long drive, or after a close call.'))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', fontStyle: 'italic' } }, __alloT('stem.roadready.keep_your_commitment_read_it_again_any', 'Keep your commitment. Read it again any time — revisit before a long drive, or after a close call.'))
           ) : null,
           // Pledge text
           h('div', { className: 'rr-lt', style: { background: '#fefce8', borderRadius: '12px', padding: '24px', border: '3px double #84cc16', color: '#1e293b', marginBottom: '14px' } },
@@ -43788,8 +43788,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { color: '#1e293b' } }, p.text)
               );
             }),
-            h('div', { style: { textAlign: 'center', marginTop: '16px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.because_my_life_my_passengers_lives_an', 'Because my life, my passengers\' lives, and the lives of everyone on the road with me matter.')),
-            h('div', { style: { display: 'flex', justifyContent: 'space-around', marginTop: '20px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+            h('div', { style: { textAlign: 'center', marginTop: '16px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.because_my_life_my_passengers_lives_an', 'Because my life, my passengers\' lives, and the lives of everyone on the road with me matter.')),
+            h('div', { style: { display: 'flex', justifyContent: 'space-around', marginTop: '20px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
               h('div', { style: { textAlign: 'center' } },
                 h('div', { style: { borderTop: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', width: '180px', marginBottom: '4px' } }),
                 h('div', null, 'Signature (' + (d.driverName || 'name') + ')')
@@ -43830,7 +43830,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             }, __alloT('stem.roadready.export_as_markdown', '📄 Export as Markdown')),
             h('button', { type: 'button',
               onClick: function() { upd('pledgeSigned', null); },
-              style: { padding: '12px 14px', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+              style: { padding: '12px 14px', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
             }, ('↺ ' + __alloT('stem.roadready.nav_reset', 'Reset')))
           )
         );
@@ -43913,13 +43913,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               marginBottom: '16px'
             }
           }, a11yClick(function() { upd('permitFlashFlipped', !fcFlipped); })),
-            h('div', { style: { fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '12px', color: fcFlipped ? '#67e8f9' : '#92400e', textAlign: 'center' } }, fcFlipped ? 'Answer' : 'Question ' + (fcIdx + 1)),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '12px', color: fcFlipped ? '#67e8f9' : '#92400e', textAlign: 'center' } }, fcFlipped ? 'Answer' : 'Question ' + (fcIdx + 1)),
             !fcFlipped ? h('div', { style: { fontSize: '16px', fontWeight: 700, lineHeight: '1.5', textAlign: 'center' } }, curCard.q.q) :
               h('div', null,
                 h('div', { style: { fontSize: '17px', fontWeight: 800, marginBottom: '12px', color: '#86efac', textAlign: 'center' } }, '✓ ' + curCard.q.a[curCard.q.correct]),
                 h('div', { style: { fontSize: '12px', color: '#e2e8f0', lineHeight: '1.6', padding: '12px', background: 'rgba(0,0,0,0.3)', borderRadius: '6px', borderLeft: '3px solid #38bdf8' } }, curCard.q.exp)
               ),
-            h('div', { style: { fontSize: '11px', textAlign: 'center', marginTop: '20px', color: fcFlipped ? '#cbd5e1' : '#57534e' } }, fcFlipped ? 'Tap to flip back' : 'Tap to reveal answer')
+            h('div', { style: { fontSize: '0.75rem', textAlign: 'center', marginTop: '20px', color: fcFlipped ? '#cbd5e1' : '#57534e' } }, fcFlipped ? 'Tap to flip back' : 'Tap to reveal answer')
           ),
           // Action buttons (only when flipped)
           fcFlipped ? h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' } },
@@ -43940,13 +43940,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Utility row
           h('div', { style: { display: 'flex', gap: '8px', justifyContent: 'space-between', marginTop: '12px' } },
             h('button', { type: 'button', onClick: function() { updMulti({ permitFlashIdx: Math.max(0, fcIdx - 1), permitFlashFlipped: false }); },
-              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
             }, ('← ' + __alloT('stem.roadready.nav_prev', 'Prev'))),
             h('button', { type: 'button', onClick: function() { var fcCleared = { misses: fcStudy.misses, cards: {} }; lsSet(RR_PERMIT_STUDY_KEY, fcCleared); updMulti({ permitFlashHistory: {}, permitStudy: fcCleared, permitFlashAhead: false, permitFlashIdx: 0, permitFlashFlipped: false }); addToast('Progress reset'); },
-              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
             }, ('↺ ' + __alloT('stem.roadready.nav_reset_all', 'Reset All'))),
             h('button', { type: 'button', onClick: function() { updMulti({ permitFlashIdx: fcIdx + 1, permitFlashFlipped: false }); },
-              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+              style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
             }, (__alloT('stem.roadready.nav_skip', 'Skip') + ' →'))
           )
         );
@@ -43979,7 +43979,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   border: '1px solid ' + (isActive ? '#818cf8' : '#334155'),
                   background: isActive ? 'rgba(129,140,248,0.25)' : 'var(--allo-stem-panel, #1e293b)',
                   color: isActive ? 'var(--allo-stem-text, #e2e8f0)' : 'var(--allo-stem-text-soft, #94a3b8)',
-                  fontSize: '11px', fontWeight: isActive ? 800 : 600,
+                  fontSize: '0.75rem', fontWeight: isActive ? 800 : 600,
                   cursor: 'pointer', whiteSpace: 'nowrap'
                 }
               }, p.icon + ' ' + p.title);
@@ -43991,7 +43991,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '36px' } }, activePillar.icon),
               h('div', null,
                 h('div', { style: { fontSize: '17px', fontWeight: 900 } }, activePillar.title),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.' + (activePillarKey) + '_summary', activePillar.summary))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.' + (activePillarKey) + '_summary', activePillar.summary))
               )
             ),
             // If this pillar has a ranked ladder (right-of-way), render it numbered
@@ -44005,7 +44005,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('div', { style: { minWidth: '28px', fontSize: '20px', fontWeight: 900, color: 'var(--rr-violet, #a78bfa)' } }, item.rank),
                   h('div', { style: { flex: 1 } },
                     h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, item.who),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: '1.55' } }, item.rule)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #cbd5e1)', lineHeight: '1.55' } }, item.rule)
                   )
                 );
               })
@@ -44026,14 +44026,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Footer: cross-reference to Maine overrides + right-of-way quiz
           h('div', { style: { marginTop: '14px', padding: '12px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', borderRadius: '10px', border: '1px dashed var(--allo-stem-border, var(--allo-stem-border, #475569))' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '8px' } },
               __alloT('stem.roadready.state_rules_layer_on_top_maine_has_spe', '↪ State rules layer on top. Maine has specific overrides for BAC, phone use, school buses, move-over fines, and winter driving.')),
             h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
               h('button', { type: 'button', onClick: function() { updMulti({ view: 'rightOfWay', rowIdx: 0, rowAnswered: null, rowScore: 0 }); },
-                style: { padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#f59e0b', color: '#0f172a', fontSize: '11px', fontWeight: 800, cursor: 'pointer' }
+                style: { padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#f59e0b', color: '#0f172a', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }
               }, (__alloT('stem.roadready.nav_practice_right_of_way_quiz', 'Practice: Right-of-Way Quiz') + ' →')),
               h('button', { type: 'button', onClick: function() { updMulti({ view: 'permitStart' }); },
-                style: { padding: '8px 14px', borderRadius: '8px', border: '1px solid #60a5fa', background: 'transparent', color: 'var(--rr-blue, #60a5fa)', fontSize: '11px', fontWeight: 800, cursor: 'pointer' }
+                style: { padding: '8px 14px', borderRadius: '8px', border: '1px solid #60a5fa', background: 'transparent', color: 'var(--rr-blue, #60a5fa)', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer' }
               }, (__alloT('stem.roadready.nav_take_the_permit_test', 'Take the Permit Test') + ' →'))
             )
           )
@@ -44210,7 +44210,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '14px', padding: '20px', textAlign: 'center', marginBottom: '14px', border: '1px solid #f59e0b' } },
             h('div', { style: { fontSize: '36px' } }, '↔️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '18px', fontWeight: 900 } }, __alloT('stem.roadready.right_of_way_scenarios', 'Right-of-Way Scenarios')),
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: '10px', fontSize: '11px' } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: '10px', fontSize: '0.75rem' } },
               h('span', { style: { color: '#fed7aa' } }, 'Scenario ' + (rIdx + 1) + ' / ' + rowScenarios.length),
               h('span', { style: { color: '#4ade80', fontWeight: 700 } }, 'Score: ' + rScore)
             )
@@ -44235,7 +44235,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 }, String.fromCharCode(65 + ci) + '. ' + c);
               })
             ),
-            answered ? h('div', { style: { marginTop: '12px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid #f59e0b', fontSize: '11px', color: 'var(--rr-orange, #fdba74)', lineHeight: '1.6' } },
+            answered ? h('div', { style: { marginTop: '12px', padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid #f59e0b', fontSize: '0.75rem', color: 'var(--rr-orange, #fdba74)', lineHeight: '1.6' } },
               h('b', null, __alloT('stem.roadready.explanation', '✓ Explanation: ')), cur.exp
             ) : null,
             answered ? h('button', { type: 'button', onClick: function() { updMulti({ rowIdx: rIdx + 1, rowAnswered: null }); },
@@ -44320,10 +44320,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Input form
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.your_dates_not_kept_heading', 'Your Dates (not kept after you close the page; Save Progress keeps them in a file)')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.your_dates_not_kept_heading', 'Your Dates (not kept after you close the page; Save Progress keeps them in a file)')),
             // auto-fit, not three fixed columns: three date inputs with their
             // native picker buttons ran 44px past the tool edge at 390px.
-            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: '10px', fontSize: '11px' } },
+            h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: '10px', fontSize: '0.75rem' } },
               h('div', null,
                 h('label', { htmlFor: 'rr-gdl-birth-date', style: { display: 'block', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '4px' } }, __alloT('stem.roadready.birth_date', 'Birth date')),
                 h('input', { id: 'rr-gdl-birth-date', type: 'date', value: gdlBirth,
@@ -44349,12 +44349,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Current stage card
           h('div', { style: { background: 'linear-gradient(135deg, ' + stageInfo.color + '15, transparent)', borderRadius: '14px', padding: '20px', border: '2px solid ' + stageInfo.color, marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', color: stageInfo.color, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.current_stage', 'Current stage')),
+            h('div', { style: { fontSize: '0.75rem', color: stageInfo.color, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.current_stage', 'Current stage')),
             h('div', { style: { display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '10px' } },
               h('div', { style: { fontSize: '42px' } }, stageInfo.icon),
               h('div', null,
                 h('div', { style: { fontSize: '18px', fontWeight: 900, color: stageInfo.color } }, stageInfo.title),
-                birth ? h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, 'Age: ' + age.toFixed(1) + ' years' + (permitHeld !== null ? ' · Permit held ' + permitHeld.toFixed(1) + ' yrs' : '')) : null
+                birth ? h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, 'Age: ' + age.toFixed(1) + ' years' + (permitHeld !== null ? ' · Permit held ' + permitHeld.toFixed(1) + ' yrs' : '')) : null
               )
             ),
             h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, stageInfo.desc)
@@ -44375,10 +44375,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Restrictions
           birth ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.your_current_restrictions', '⚠️ Your current restrictions')),
-            restrictions.filter(function(r) { return r.active; }).length === 0 ? h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.no_active_restrictions_at_this_stage', 'No active restrictions at this stage.')) :
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.your_current_restrictions', '⚠️ Your current restrictions')),
+            restrictions.filter(function(r) { return r.active; }).length === 0 ? h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontStyle: 'italic' } }, __alloT('stem.roadready.no_active_restrictions_at_this_stage', 'No active restrictions at this stage.')) :
             restrictions.filter(function(r) { return r.active; }).map(function(r, ri) {
-              return h('div', { key: ri, style: { display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '6px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
+              return h('div', { key: ri, style: { display: 'flex', gap: '10px', alignItems: 'flex-start', padding: '6px 0', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
                 h('span', { style: { fontSize: '16px' } }, r.icon),
                 h('span', null, r.label)
               );
@@ -44393,9 +44393,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // it told a student they were N% of the way to a legal requirement that
             // simulator time cannot advance at all. The bar is gone; the requirement is
             // still taught, as a separate fact rather than as a score.
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-green, #4ade80)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.70_hour_supervised_driving_progress_fr', '📔 Simulator practice logged')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-green, #4ade80)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.70_hour_supervised_driving_progress_fr', '📔 Simulator practice logged')),
             h('div', { style: { fontSize: '20px', fontWeight: 800, color: 'var(--rr-green, #4ade80)' } }, totalHrs.toFixed(1) + ' hours'),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', lineHeight: 1.5 } }, __alloT('stem.roadready.note_the_70_hour_maine_requirement_is_', 'Maine separately requires 70 hours of real supervised driving, 10 of them at night, before the road test. Simulator hours do not count toward those 70 — that log is kept with a licensed adult in a real car.'))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', lineHeight: 1.5 } }, __alloT('stem.roadready.note_the_70_hour_maine_requirement_is_', 'Maine separately requires 70 hours of real supervised driving, 10 of them at night, before the road test. Simulator hours do not count toward those 70 — that log is kept with a licensed adult in a real car.'))
           ) : null
         );
       }
@@ -44561,12 +44561,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'flex', gap: '16px', alignItems: 'center', marginBottom: '12px' } },
               h('div', { style: { fontSize: '56px' } }, todayChallenge.icon),
               h('div', { style: { flex: 1 } },
-                h('div', { style: { fontSize: '11px', color: doneToday ? 'var(--rr-green, #4ade80)' : 'var(--rr-amber, #fbbf24)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' } }, doneToday ? '✓ Completed' : "Today's Challenge"),
+                h('div', { style: { fontSize: '0.75rem', color: doneToday ? 'var(--rr-green, #4ade80)' : 'var(--rr-amber, #fbbf24)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '4px' } }, doneToday ? '✓ Completed' : "Today's Challenge"),
                 h('div', { style: { fontSize: '18px', fontWeight: 900 } }, todayChallenge.title)
               )
             ),
             h('div', { style: { fontSize: '13px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', marginBottom: '10px' } }, todayChallenge.desc),
-            h('div', { style: { padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', borderLeft: '3px solid #a78bfa' } },
+            h('div', { style: { padding: '10px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', borderLeft: '3px solid #a78bfa' } },
               h('b', null, __alloT('stem.roadready.goal', '🎯 Goal: ')), todayChallenge.goal
             ),
             // Action buttons
@@ -44601,7 +44601,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   if (dAwarded) upd('badges', daily);
                   addToast('✅ Challenge marked complete!');
                 },
-                style: { padding: '12px', borderRadius: '8px', border: '1px solid #4ade80', background: 'transparent', color: 'var(--rr-green, #4ade80)', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                style: { padding: '12px', borderRadius: '8px', border: '1px solid #4ade80', background: 'transparent', color: 'var(--rr-green, #4ade80)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
               }, __alloT('stem.roadready.mark_done', '✓ Mark Done'))
             ) : h('div', { style: { marginTop: '14px', padding: '12px', background: 'rgba(74,222,128,0.1)', borderRadius: '8px', textAlign: 'center', fontSize: '12px', color: 'var(--rr-green, #4ade80)' } },
               __alloT('stem.roadready.you_re_done_for_today_come_back_tomorr', '🎉 You\'re done for today! Come back tomorrow for a new challenge.')
@@ -44609,7 +44609,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Streak calendar / history (last 7 days placeholder)
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.why_streaks_matter', '🔥 Why streaks matter')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.why_streaks_matter', '🔥 Why streaks matter')),
             __alloT('stem.roadready.daily_practice_beats_cramming_15_minut', 'Daily practice beats cramming. 15 minutes a day for 30 days = 7.5 hours of spaced repetition — far more effective for passing the permit test than one 7-hour session.'),
             h('br'), h('br'),
             __alloT('stem.roadready.the_streak_also_builds_the_habit_of', 'The streak also builds the habit of '), h('b', null, __alloT('stem.roadready.thinking_about_driving_before_you_have', 'thinking about driving before you have to do it for real')), __alloT('stem.roadready.which_is_exactly_what_good_drivers_do', ' — which is exactly what good drivers do.')
@@ -44704,10 +44704,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('h3', { style: { fontSize: '16px', fontWeight: 900, margin: 0 } }, curStep.title)
             ),
             h('div', { role: 'img', 'aria-label': curStep.title + '. ' + curStep.goal, style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '8px', padding: '12px', marginBottom: '12px' } }, curStep.svg()),
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.goal_2', '🎯 Goal')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.goal_2', '🎯 Goal')),
             h('div', { style: { fontSize: '13px', color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 700, marginBottom: '10px' } }, curStep.goal),
             h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', marginBottom: '10px' } }, curStep.detail),
-            h('div', { style: { padding: '10px', background: 'rgba(168,139,250,0.1)', borderRadius: '6px', borderLeft: '3px solid #8b5cf6', fontSize: '11px', color: 'var(--rr-violet, #a78bfa)', lineHeight: '1.5' } },
+            h('div', { style: { padding: '10px', background: 'rgba(168,139,250,0.1)', borderRadius: '6px', borderLeft: '3px solid #8b5cf6', fontSize: '0.75rem', color: 'var(--rr-violet, #a78bfa)', lineHeight: '1.5' } },
               h('b', { style: { color: 'var(--rr-violet, #a78bfa)' } }, __alloT('stem.roadready.why_it_matters_2', '🔬 Why it matters: ')), curStep.why
             )
           ),
@@ -44823,7 +44823,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' } },
                 h('span', { style: { fontSize: '28px' } }, p.icon),
                 h('div', { style: { flex: 1 } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: p.urgent ? 'var(--rr-red, #fca5a5)' : 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', letterSpacing: '0.1em' } }, p.time),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: p.urgent ? 'var(--rr-red, #fca5a5)' : 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', letterSpacing: '0.1em' } }, p.time),
                   h('div', { style: { fontSize: '14px', fontWeight: 900 } }, p.title)
                 )
               ),
@@ -44867,7 +44867,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // 3-foot law card
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #14532d, #065f46)', borderRadius: '12px', padding: '18px', border: '2px solid #22c55e', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#bbf7d0', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.maine_law_29_a_m_r_s_2070', '⚖️ Maine Law: 29-A M.R.S. §2070')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#bbf7d0', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.maine_law_29_a_m_r_s_2070', '⚖️ Maine Law: 29-A M.R.S. §2070')),
             h('h3', { style: { fontSize: '18px', fontWeight: 900, color: '#fff', margin: '0 0 8px 0' } }, __alloT('stem.roadready.3_foot_passing_law', '3-Foot Passing Law')),
             h('div', { style: { fontSize: '12px', color: '#d1fae5', lineHeight: '1.6' } },
               __alloT('stem.roadready.when_passing_a_bicyclist_maine_law_req', 'When passing a bicyclist or roller skier, Maine law requires AT LEAST 3 FEET of clearance. '),
@@ -44911,7 +44911,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { style: { fontSize: '28px' } }, c.icon),
                   h('div', null,
                     h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, c.title),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, c.body)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, c.body)
                   )
                 )
               );
@@ -44919,7 +44919,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Right-hook danger illustration
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '16px', border: '1px solid #ef4444' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.the_right_hook_practice_avoiding_this', '⚠️ The Right-Hook — practice avoiding this')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.the_right_hook_practice_avoiding_this', '⚠️ The Right-Hook — practice avoiding this')),
             h('svg', { role: 'img', focusable: 'false', 'aria-label': __alloT('stem.roadready.right_hook_diagram_label', 'Diagram showing a car turning right across a cyclist traveling straight in the bike lane'), viewBox: '0 0 400 160', width: '100%', height: 160 },
               // Road
               h('rect', { x: 0, y: 40, width: 400, height: 80, fill: '#334155' }),
@@ -45012,7 +45012,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Legend
           h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center', marginBottom: '16px' } },
             legend.map(function(lg) {
-              return h('div', { key: lg.group, style: { display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
+              return h('div', { key: lg.group, style: { display: 'flex', alignItems: 'center', gap: '5px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } },
                 h('div', { style: { width: '12px', height: '12px', borderRadius: '2px', background: lg.color } }),
                 h('span', null, lg.label)
               );
@@ -45047,10 +45047,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             legend.map(function(lg) {
               var keys = Object.keys(keyMap).filter(function(k) { return keyMap[k].group === lg.group; });
               return h('div', { key: lg.group, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', borderTop: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderRight: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderLeft: '4px solid ' + lg.color } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'color-mix(in srgb, ' + lg.color + ' 55%, var(--allo-stem-text, #e2e8f0))', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' } }, lg.label),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'color-mix(in srgb, ' + lg.color + ' 55%, var(--allo-stem-text, #e2e8f0))', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' } }, lg.label),
                 keys.map(function(k) {
-                  return h('div', { key: k, style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '3px 0', fontSize: '11px' } },
-                    h('kbd', { style: { padding: '2px 8px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', border: '1px solid ' + lg.color, borderRadius: '4px', fontSize: '11px', fontWeight: 800, color: 'color-mix(in srgb, ' + lg.color + ' 55%, var(--allo-stem-text, #e2e8f0))', fontFamily: 'monospace', minWidth: '24px', textAlign: 'center' } }, k === 'space' ? 'SPC' : k.toUpperCase()),
+                  return h('div', { key: k, style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '3px 0', fontSize: '0.75rem' } },
+                    h('kbd', { style: { padding: '2px 8px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', border: '1px solid ' + lg.color, borderRadius: '4px', fontSize: '0.75rem', fontWeight: 800, color: 'color-mix(in srgb, ' + lg.color + ' 55%, var(--allo-stem-text, #e2e8f0))', fontFamily: 'monospace', minWidth: '24px', textAlign: 'center' } }, k === 'space' ? 'SPC' : k.toUpperCase()),
                     h('span', { style: { color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, keyMap[k].label)
                   );
                 })
@@ -45059,20 +45059,20 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Keys that are not on the letter rows above.
           h('div', { 'data-rr-kb-more': 'true', style: { background: 'var(--allo-stem-canvas, #0f172a)', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, #334155)', marginTop: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloT('stem.roadready.kb_more_keys', 'More keys')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px', color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloT('stem.roadready.kb_more_keys', 'More keys')),
             [['↑', __alloT('stem.roadready.kb_arrow_up', 'Up arrow: speed up (same as W)')],
              ['↓', __alloT('stem.roadready.kb_arrow_down', 'Down arrow: brake (same as S). Tap for a light brake. Hold for full braking.')],
              ['← →', __alloT('stem.roadready.kb_arrow_sides', 'Left and right arrows: steer (same as A and D)')],
              ['B', __alloT('stem.roadready.kb_fasten_seatbelt', 'Fasten seatbelt')],
              ['Esc', __alloT('stem.roadready.kb_escape', 'End the drive and open the debrief')]].map(function(row) {
-              return h('div', { key: row[0], style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '3px 0', fontSize: '11px' } },
-                h('kbd', { style: { padding: '2px 8px', background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #64748b)', borderRadius: '4px', fontSize: '11px', fontWeight: 800, fontFamily: 'monospace', minWidth: '24px', textAlign: 'center', color: 'var(--allo-stem-text, #e2e8f0)' } }, row[0]),
+              return h('div', { key: row[0], style: { display: 'flex', alignItems: 'center', gap: '8px', padding: '3px 0', fontSize: '0.75rem' } },
+                h('kbd', { style: { padding: '2px 8px', background: 'var(--allo-stem-panel, #1e293b)', border: '1px solid var(--allo-stem-border, #64748b)', borderRadius: '4px', fontSize: '0.75rem', fontWeight: 800, fontFamily: 'monospace', minWidth: '24px', textAlign: 'center', color: 'var(--allo-stem-text, #e2e8f0)' } }, row[0]),
                 h('span', { style: { color: 'var(--allo-stem-text, #cbd5e1)' } }, row[1])
               );
             })
           ),
           // Tip
-          h('div', { style: { background: 'rgba(34,211,238,0.08)', borderRadius: '8px', padding: '12px', border: '1px solid #22d3ee', marginTop: '14px', fontSize: '11px', color: 'var(--rr-cyan, #22d3ee)', lineHeight: '1.5' } },
+          h('div', { style: { background: 'rgba(34,211,238,0.08)', borderRadius: '8px', padding: '12px', border: '1px solid #22d3ee', marginTop: '14px', fontSize: '0.75rem', color: 'var(--rr-cyan, #22d3ee)', lineHeight: '1.5' } },
             h('b', null, __alloT('stem.roadready.gamepad_support', '💡 Gamepad support: ')), __alloT('stem.roadready.roadready_auto_detects_a_connected_gam', 'Default gamepad controls: left stick steers, right stick checks shoulders, RT accelerates, LT brakes, A sounds the horn, B changes cameras, D-pad up/down selects Drive/Reverse, D-pad left/right signals, Back/View selects Park, and Start pauses. Use Controls to view or change your bindings.')
           )
         );
@@ -45107,12 +45107,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             goals.map(function(g) {
               var sel = g.id === helpGoal;
               return h('button', { key: g.id, type: 'button', onClick: function() { upd('helpGoal', g.id); },
-                'aria-pressed': sel, className: 'rr-opt', style: { padding: '6px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? 'var(--rr-cyan, #06b6d4)' : 'var(--allo-stem-border, #334155)'), background: sel ? 'rgba(6,182,212,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                'aria-pressed': sel, className: 'rr-opt', style: { padding: '6px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? 'var(--rr-cyan, #06b6d4)' : 'var(--allo-stem-border, #334155)'), background: sel ? 'rgba(6,182,212,0.15)' : 'var(--allo-stem-panel, #1e293b)', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
               }, g.icon + ' ' + g.label);
             })
           ),
           // Results count
-          h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px' } }, filtered.length + ' feature' + (filtered.length === 1 ? '' : 's')),
+          h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px' } }, filtered.length + ' feature' + (filtered.length === 1 ? '' : 's')),
           // Results
           filtered.length === 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '8px', padding: '28px', textAlign: 'center', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '12px' } },
             __alloT('stem.roadready.no_matches_try_different_keywords_or_s', 'No matches. Try different keywords or switch to "All".')
@@ -45124,7 +45124,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { width: '32px', height: '32px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', lineHeight: 1, flexShrink: 0 } }, f.icon),
                 h('div', { style: { flex: 1, minWidth: 0 } },
                   h('div', { style: { fontSize: '12px', fontWeight: 800, marginBottom: '3px', lineHeight: '1.25', overflowWrap: 'anywhere' } }, f.name),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5', overflowWrap: 'anywhere' } }, f.desc)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5', overflowWrap: 'anywhere' } }, f.desc)
                 )
               );
             })
@@ -45217,18 +45217,18 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #831843, #0f172a)', borderRadius: '14px', padding: '20px', textAlign: 'center', marginBottom: '14px', border: '1px solid #f472b6' } },
             h('div', { style: { fontSize: '40px' } }, '🙅'),
             h('h2', { style: { color: '#f8fafc', fontSize: '18px', fontWeight: 900 } }, __alloT('stem.roadready.peer_pressure_practice_2', 'Peer Pressure Practice')),
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: '10px', fontSize: '11px' } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', marginTop: '10px', fontSize: '0.75rem' } },
               h('span', { style: { color: '#fbcfe8' } }, 'Scenario ' + (ppIdx + 1) + ' / ' + ppScenarios.length),
               h('span', { style: { color: '#4ade80', fontWeight: 700 } }, 'Safe choices: ' + ppScore)
             )
           ),
           // Friend speech bubble
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', fontStyle: 'italic' } }, cur.context),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', fontStyle: 'italic' } }, cur.context),
             h('div', { style: { display: 'flex', gap: '12px', alignItems: 'flex-start' } },
               h('div', { className: 'rr-dk', style: { width: '48px', height: '48px', borderRadius: '50%', background: 'linear-gradient(135deg, #be185d, #9d174d)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', flexShrink: 0 } }, '😐'),
               h('div', { style: { flex: 1, padding: '12px 14px', background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', borderRadius: '12px', borderTopLeftRadius: '2px', position: 'relative' } },
-                h('div', { style: { fontSize: '11px', color: 'var(--rr-pink, #f9a8d4)', fontWeight: 800, marginBottom: '4px' } }, cur.friend + ' says:'),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-pink, #f9a8d4)', fontWeight: 800, marginBottom: '4px' } }, cur.friend + ' says:'),
                 h('div', { style: { fontSize: '13px', color: 'var(--rr-pink, #f9a8d4)', lineHeight: '1.5' } }, cur.text)
               )
             )
@@ -45250,7 +45250,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, String.fromCharCode(65 + ci) + '. ' + c.text);
             })
           ),
-          answered ? h('div', { style: { marginTop: '12px', padding: '12px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid ' + (pickedChoice.safe ? '#4ade80' : '#ef4444'), fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
+          answered ? h('div', { style: { marginTop: '12px', padding: '12px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', borderLeft: '3px solid ' + (pickedChoice.safe ? '#4ade80' : '#ef4444'), fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
             h('b', { style: { color: pickedChoice.safe ? 'var(--rr-green, #4ade80)' : 'var(--rr-red, #fca5a5)' } }, (pickedChoice.safe ? '✓ Safe choice. ' : '✗ Risky choice. ')), pickedChoice.reply
           ) : null,
           answered ? h('button', { type: 'button', onClick: function() {
@@ -45288,7 +45288,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '56px' } }, '⚡'),
               h('h2', { style: { color: '#f8fafc', fontSize: '22px', fontWeight: 900, margin: '6px 0' } }, __alloT('stem.roadready.reaction_time_test_3', 'Reaction Time Test')),
               h('div', { style: { fontSize: '12px', color: '#a5f3fc', marginBottom: '16px', lineHeight: '1.6' } }, __alloT('stem.roadready.tap_the_colored_circle_as_fast_as_you_', 'Tap the colored circle as fast as you can when it appears. 5 trials baseline, then 5 with a teaching-model impairment lag. See how seconds change stopping distance.')),
-              h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', textAlign: 'left', marginBottom: '16px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
+              h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', textAlign: 'left', marginBottom: '16px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
                 h('b', { style: { color: 'var(--rr-cyan, #22d3ee)' } }, __alloT('stem.roadready.why_this_matters', 'Why this matters: ')),
                 __alloT('stem.roadready.a_0_08_bac_legal_limit_for_adults_adds', 'This simulator adds ~280 ms as a teaching model for impaired reaction. NHTSA lists reaction-time impairment at .08 BAC; at 55 mph, even a few tenths of a second can add car lengths before braking starts.')
               ),
@@ -45310,7 +45310,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '12px', color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } },
               (isBaseline ? '🧠 BASELINE TEST' : '🍺 SIMULATED IMPAIRED') + ' · Trial ' + (trialsDone + 1) + ' / 5'
             ),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '20px' } }, isBaseline ? 'Sober reaction' : 'Teaching model: +280ms lag'),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '20px' } }, isBaseline ? 'Sober reaction' : 'Teaching model: +280ms lag'),
             h('div', { className: 'rr-dk', style: { background: '#0a1628', borderRadius: '16px', padding: '40px 20px', border: '1px solid #1e3a5f', minHeight: '280px', display: 'flex', alignItems: 'center', justifyContent: 'center' } },
               rtPhase === 'waiting' ? h('div', { style: { fontSize: '18px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.wait_for_the_colored_circle', 'Wait for the colored circle...')) :
               rtPhase === 'react' ? h('button', { type: 'button',
@@ -45333,7 +45333,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               }, h('div', { style: { fontSize: '16px', fontWeight: 900, color: '#fff' } }, 'TAP!')) :
               null
             ),
-            rtTrials.length > 0 ? h('div', { style: { marginTop: '16px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Times: ' + rtTrials.map(function(_rrItem) { return _rrItem + 'ms'; }).join(', ')) : null
+            rtTrials.length > 0 ? h('div', { style: { marginTop: '16px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Times: ' + rtTrials.map(function(_rrItem) { return _rrItem + 'ms'; }).join(', ')) : null
           );
         }
         if (rtPhase === 'intro_impaired') {
@@ -45368,19 +45368,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
               h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #14532d, #0f172a)', borderRadius: '12px', padding: '18px', textAlign: 'center', border: '2px solid #4ade80' } },
                 h('div', { style: { fontSize: '28px' } }, '🧠'),
-                h('div', { style: { fontSize: '11px', color: '#bbf7d0', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.baseline_sober', 'Baseline (sober)')),
+                h('div', { style: { fontSize: '0.75rem', color: '#bbf7d0', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.baseline_sober', 'Baseline (sober)')),
                 h('div', { style: { fontSize: '36px', fontWeight: 900, color: '#4ade80' } }, baseline + 'ms')
               ),
               h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #7c2d12, #0f172a)', borderRadius: '12px', padding: '18px', textAlign: 'center', border: '2px solid #f59e0b' } },
                 h('div', { style: { fontSize: '28px' } }, '🍺'),
-                h('div', { style: { fontSize: '11px', color: '#fde68a', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.impaired_0_08_bac', 'Modeled impairment')),
+                h('div', { style: { fontSize: '0.75rem', color: '#fde68a', fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' } }, __alloT('stem.roadready.impaired_0_08_bac', 'Modeled impairment')),
                 h('div', { style: { fontSize: '36px', fontWeight: 900, color: '#f59e0b' } }, impaired + 'ms')
               )
             ),
             h('div', { style: { background: 'linear-gradient(135deg, rgba(127,29,29,0.3), rgba(239,68,68,0.1))', borderRadius: '14px', padding: '20px', border: '2px solid #ef4444', marginBottom: '14px', textAlign: 'center' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.difference_in_stopping_distance_at_55_', 'Difference in stopping distance at 55 mph')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.difference_in_stopping_distance_at_55_', 'Difference in stopping distance at 55 mph')),
               h('div', { style: { fontSize: '48px', fontWeight: 900, color: 'var(--rr-red, #fca5a5)' } }, '+' + extraFt + ' ft'),
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', marginTop: '4px' } }, __alloT('stem.roadready.that_s_how_much_further_your_car_trave', 'That\'s how much FURTHER your car travels before you even start braking.'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', marginTop: '4px' } }, __alloT('stem.roadready.that_s_how_much_further_your_car_trave', 'That\'s how much FURTHER your car travels before you even start braking.'))
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7' } },
               h('div', { style: { fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '6px' } }, __alloT('stem.roadready.what_you_just_felt', '🎯 What you just felt:')),
@@ -45410,11 +45410,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { padding: '8px 16px', borderRadius: '8px', border: '1px solid #e5e7eb', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
             }, __alloT('stem.roadready.print', '🖨️ Print'))
           ),
-          h('div', { className: 'rr-lt', id: 'rr-cheatsheet', style: { background: '#fff', color: '#000', padding: '28px', borderRadius: '8px', fontSize: '11px', lineHeight: '1.5', fontFamily: '"Georgia", "Times New Roman", serif', border: '1px solid #e5e7eb' } },
+          h('div', { className: 'rr-lt', id: 'rr-cheatsheet', style: { background: '#fff', color: '#000', padding: '28px', borderRadius: '8px', fontSize: '0.75rem', lineHeight: '1.5', fontFamily: '"Georgia", "Times New Roman", serif', border: '1px solid #e5e7eb' } },
             // Header
             h('div', { style: { borderBottom: '3px double #000', paddingBottom: '8px', marginBottom: '14px' } },
               h('h1', { style: { fontSize: '22px', margin: 0, textAlign: 'center', fontWeight: 900 } }, __alloT('stem.roadready.roadready_study_cheat_sheet', 'RoadReady Study Cheat Sheet')),
-              h('div', { style: { textAlign: 'center', fontSize: '11px', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.maine_bmv_permit_test_condensed_key_po', 'Maine BMV Permit Test · Condensed key points'))
+              h('div', { style: { textAlign: 'center', fontSize: '0.75rem', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.maine_bmv_permit_test_condensed_key_po', 'Maine BMV Permit Test · Condensed key points'))
             ),
             // 3-column layout
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' } },
@@ -45450,7 +45450,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('li', null, __alloT('stem.roadready.count_after_front_car_passes_a_fixed_p', 'Count after front car passes a fixed point'))
                 ),
                 h('h3', { style: { fontSize: '13px', fontWeight: 900, margin: '0 0 6px 0', borderBottom: '1px solid #000' } }, __alloT('stem.roadready.stopping_distance_typical', 'STOPPING DISTANCE (typical)')),
-                h('table', { 'aria-label': __alloT('stem.roadready.stopping_distance_table_label', 'Typical stopping distance by road condition'), style: { width: '100%', fontSize: '11px', borderCollapse: 'collapse' } },
+                h('table', { 'aria-label': __alloT('stem.roadready.stopping_distance_table_label', 'Typical stopping distance by road condition'), style: { width: '100%', fontSize: '0.75rem', borderCollapse: 'collapse' } },
                   h('thead', null, h('tr', null,
                     h('th', { scope: 'col', style: { borderBottom: '1px solid #000', padding: '2px 4px', textAlign: 'left' } }, __alloT('stem.roadready.speed', 'Speed')),
                     h('th', { scope: 'col', style: { borderBottom: '1px solid #000', padding: '2px 4px', textAlign: 'right' } }, __alloT('stem.roadready.cheat_col_dry', 'Dry')),
@@ -45464,8 +45464,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     h('tr', null, h('th', { scope: 'row', style: { textAlign: 'left', fontWeight: 700 } }, __alloT('stem.roadready.65_mph', '65 mph')), h('td', { style: { textAlign: 'right' } }, __alloT('stem.roadready.cheat_stop_ft', '{n} ft').replace('{n}', String(Math.round(stoppingDistance(65, 'clear', 1.5).total_ft)))), h('td', { style: { textAlign: 'right' } }, __alloT('stem.roadready.cheat_stop_ft', '{n} ft').replace('{n}', String(Math.round(stoppingDistance(65, 'rain', 1.5).total_ft)))), h('td', { style: { textAlign: 'right' } }, __alloT('stem.roadready.cheat_stop_ft', '{n} ft').replace('{n}', String(Math.round(stoppingDistance(65, 'ice', 1.5).total_ft)))))
                   )
                 ),
-                h('div', { style: { fontSize: '11px', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.1_5s_reaction_time_braking_doubles_eac', 'Road Ready\'s model with a 1.5 s reaction time. Braking distance grows with speed squared: double the speed, about four times the braking distance.')),
-                h('div', { style: { fontSize: '11px', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.cheat_manual_stopping', 'Maine driver\'s manual table (dry, level road): 20 mph 45 ft, 30 mph 78 ft, 40 mph 125 ft, 50 mph 188 ft, 60 mph 272 ft, 70 mph 381 ft. The manual uses a shorter reaction time. Learn the manual\'s numbers for the permit test.'))
+                h('div', { style: { fontSize: '0.75rem', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.1_5s_reaction_time_braking_doubles_eac', 'Road Ready\'s model with a 1.5 s reaction time. Braking distance grows with speed squared: double the speed, about four times the braking distance.')),
+                h('div', { style: { fontSize: '0.75rem', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.cheat_manual_stopping', 'Maine driver\'s manual table (dry, level road): 20 mph 45 ft, 30 mph 78 ft, 40 mph 125 ft, 50 mph 188 ft, 60 mph 272 ft, 70 mph 381 ft. The manual uses a shorter reaction time. Learn the manual\'s numbers for the permit test.'))
               ),
               // Right column
               h('div', null,
@@ -45508,7 +45508,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             // Footer
-            h('div', { style: { borderTop: '2px double #000', paddingTop: '6px', marginTop: '12px', textAlign: 'center', fontSize: '11px', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+            h('div', { style: { borderTop: '2px double #000', paddingTop: '6px', marginTop: '12px', textAlign: 'center', fontSize: '0.75rem', fontStyle: 'italic', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
               'RoadReady · AlloFlow · Printed ' + new Date().toLocaleDateString() + ' · Study the official Maine Driver\'s Manual for complete rules.'
             )
           )
@@ -45546,7 +45546,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         var maxWeekdayMin = Math.max.apply(null, weekdayMin) || 1;
         // Renders a simple SVG line chart given values 0-100
         var drawLineChart = function(values, color, label) {
-          if (values.length < 2) return h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', padding: '20px', textAlign: 'center' } }, __alloT('stem.roadready.need_2_drives', 'Need 2+ drives'));
+          if (values.length < 2) return h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', padding: '20px', textAlign: 'center' } }, __alloT('stem.roadready.need_2_drives', 'Need 2+ drives'));
           var W = 600, H = 120, pad = 20;
           var stepX = (W - pad * 2) / (values.length - 1);
           var pathD = values.map(function(v, i) {
@@ -45587,19 +45587,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ) : h('div', null,
             // Trend charts
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.safety_score_trend', '🛡️ Safety Score Trend')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.safety_score_trend', '🛡️ Safety Score Trend')),
               drawLineChart(safetyTrend, '#4ade80', 'Safety'),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px', textAlign: 'right' } }, 'Latest: ' + safetyTrend[safetyTrend.length - 1] + ' · Best: ' + Math.max.apply(null, safetyTrend))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px', textAlign: 'right' } }, 'Latest: ' + safetyTrend[safetyTrend.length - 1] + ' · Best: ' + Math.max.apply(null, safetyTrend))
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.eco_score_trend', '🌿 Eco Score Trend')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.eco_score_trend', '🌿 Eco Score Trend')),
               drawLineChart(ecoTrend, '#fbbf24', 'Eco'),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px', textAlign: 'right' } }, 'Latest: ' + ecoTrend[ecoTrend.length - 1] + ' · Best: ' + Math.max.apply(null, ecoTrend))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px', textAlign: 'right' } }, 'Latest: ' + ecoTrend[ecoTrend.length - 1] + ' · Best: ' + Math.max.apply(null, ecoTrend))
             ),
             // Scenario donut + bests side by side
             h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' } },
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.favorite_scenarios', '🎯 Favorite Scenarios')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.favorite_scenarios', '🎯 Favorite Scenarios')),
                 (function() {
                   var total = anaLog.length || 1;
                   var colors = ['#22d3ee', '#fbbf24', '#4ade80', '#f472b6', '#a78bfa', '#f97316', '#60a5fa', '#ef4444'];
@@ -45622,7 +45622,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                       h('circle', { cx: 50, cy: 50, r: 22, fill: '#0f172a' }),
                       h('text', { x: 50, y: 55, textAnchor: 'middle', fontSize: '12', fontWeight: 'bold', fill: '#fff' }, total)
                     ),
-                    h('div', { style: { flex: 1, fontSize: '11px' } },
+                    h('div', { style: { flex: 1, fontSize: '0.75rem' } },
                       scenEntries.slice(0, 6).map(function(e, ei) {
                         return h('div', { key: ei, style: { display: 'flex', alignItems: 'center', gap: '6px', padding: '2px 0' } },
                           h('div', { style: { width: '10px', height: '10px', borderRadius: '3px', background: colors[ei % colors.length] } }),
@@ -45635,8 +45635,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 })()
               ),
               h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.personal_bests', '🏆 Personal Bests')),
-                h('div', { style: { fontSize: '11px' } },
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-cyan, #22d3ee)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.personal_bests', '🏆 Personal Bests')),
+                h('div', { style: { fontSize: '0.75rem' } },
                   bestsEntries.slice(0, 8).map(function(b, bi) {
                     return h('div', { key: bi, style: { marginBottom: '6px' } },
                       h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '2px' } },
@@ -45653,26 +45653,26 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             // Hours by weekday
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.when_you_practice', '📅 When You Practice')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.when_you_practice', '📅 When You Practice')),
               h('div', { style: { display: 'flex', alignItems: 'flex-end', gap: '6px', height: '100px' } },
                 ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(function(day, di) {
                   var mins = weekdayMin[di];
                   var pct = mins / maxWeekdayMin;
                   return h('div', { key: di, style: { flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' } },
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '2px' } }, Math.round(mins) + 'm'),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '2px' } }, Math.round(mins) + 'm'),
                     h('div', { style: { width: '100%', height: Math.max(4, pct * 60) + 'px', background: 'linear-gradient(0deg, #f472b6, #ec4899)', borderRadius: '4px 4px 0 0' } }),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, day)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, day)
                   );
                 })
               )
             ),
             // Achievement unlock timeline — most recent 10
             Object.keys(earnedBadges).length > 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.achievement_timeline', '🏅 Achievement Timeline')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.achievement_timeline', '🏅 Achievement Timeline')),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } },
                 ACHIEVEMENTS.filter(function(a) { return earnedBadges[a.id]; }).map(function(a, ai) {
                   return h('div', { key: a.id,
-                    style: { padding: '6px 10px', borderRadius: '6px', background: 'linear-gradient(135deg, rgba(251,191,36,0.2), rgba(245,158,11,0.2))', border: '1px solid #fbbf24', fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', display: 'flex', alignItems: 'center', gap: '4px' }
+                    style: { padding: '6px 10px', borderRadius: '6px', background: 'linear-gradient(135deg, rgba(251,191,36,0.2), rgba(245,158,11,0.2))', border: '1px solid #fbbf24', fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', display: 'flex', alignItems: 'center', gap: '4px' }
                   },
                     h('span', { style: { fontSize: '14px' } }, a.icon),
                     h('span', null, a.name)
@@ -45709,7 +45709,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Sliders
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '18px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
             h('div', { style: { marginBottom: '14px' } },
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '6px' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '6px' } },
                 h('span', { style: { color: 'var(--rr-red, #fca5a5)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.your_speed', '🚗 Your speed')),
                 h('span', { style: { color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 900 } }, dlSpeed + ' mph')
               ),
@@ -45720,7 +45720,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 onChange: function(e) { upd('distractedSpeed', parseInt(e.target.value)); },
                 style: { width: '100%' }
               }),
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
                 h('span', null, __alloT('stem.roadready.15_school_zone', '15 (school zone)')),
                 h('span', null, __alloT('stem.roadready.35_city', '35 (city)')),
                 h('span', null, '55'),
@@ -45728,7 +45728,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             ),
             h('div', null,
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '6px' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '6px' } },
                 h('span', { style: { color: 'var(--rr-red, #fca5a5)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' } }, __alloT('stem.roadready.glance_duration', '📱 Glance duration')),
                 h('span', { style: { color: 'var(--allo-stem-text, #e2e8f0)', fontWeight: 900 } }, __alloT('stem.roadready.n_seconds', '{n} seconds').replace('{n}', String(dlGlance)))
               ),
@@ -45739,7 +45739,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 onChange: function(e) { upd('distractedGlance', parseFloat(e.target.value)); },
                 style: { width: '100%' }
               }),
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
                 h('span', null, __alloT('stem.roadready.1s_check_mirror', '1s (check mirror)')),
                 h('span', null, __alloT('stem.roadready.3s_read_a_text', '3s (read a text)')),
                 h('span', null, '5s'),
@@ -45749,13 +45749,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Big result
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #7f1d1d, #450a0a)', borderRadius: '14px', padding: '20px', border: '2px solid #ef4444', marginBottom: '14px', textAlign: 'center' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.you_drove_blind_for', 'You drove BLIND for')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '6px' } }, __alloT('stem.roadready.you_drove_blind_for', 'You drove BLIND for')),
             h('div', { style: { fontSize: '56px', fontWeight: 900, color: 'var(--rr-red, #fca5a5)', lineHeight: 1, marginBottom: '4px' } }, distFt + ' ft'),
             h('div', { style: { fontSize: '13px', color: 'var(--rr-red, #fca5a5)' } }, '= ' + (distFt / 5280).toFixed(3) + ' miles with eyes off the road')
           ),
           // Visual to-scale road
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.to_scale_comparison', '📏 To-scale comparison')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.to_scale_comparison', '📏 To-scale comparison')),
             // SVG road with scale markers
             (function() {
               var maxFt = Math.max(distFt, 540);
@@ -45799,12 +45799,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Context / stats
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.nhtsa_data', '⚠️ NHTSA data')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, __alloT('stem.roadready.texting_while_driving', 'Texting while driving: '), h('b', null, __alloT('stem.roadready.6_crash_risk', '5 seconds eyes-off')), __alloT('stem.roadready.3_142_distracted_driving_deaths_in_the', '. At 55 mph, NHTSA compares that to driving a football-field length blind. Talking on a handheld phone roughly quadruples your crash risk — but TEXTING is in a different category again: a Virginia Tech study of truck drivers put it near 23×, because it takes your eyes, hands, and attention at the same time. NHTSA also reports 3,208 distracted-driving deaths and 315,167 injuries in 2024.'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.nhtsa_data', '⚠️ NHTSA data')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, __alloT('stem.roadready.texting_while_driving', 'Texting while driving: '), h('b', null, __alloT('stem.roadready.6_crash_risk', '5 seconds eyes-off')), __alloT('stem.roadready.3_142_distracted_driving_deaths_in_the', '. At 55 mph, NHTSA compares that to driving a football-field length blind. Talking on a handheld phone roughly quadruples your crash risk — but TEXTING is in a different category again: a Virginia Tech study of truck drivers put it near 23×, because it takes your eyes, hands, and attention at the same time. NHTSA also reports 3,208 distracted-driving deaths and 315,167 injuries in 2024.'))
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.maine_law_2', '⚖️ Maine law')),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, __alloT('stem.roadready.all_handheld_phone_use_banned_while_dr', 'Maine §2121: handheld phone/device interaction is banned while operating, including when temporarily stopped in traffic. Texting: '), h('b', null, __alloT('stem.roadready.250_fine', '$250 fine')), __alloT('stem.roadready.first_offense_primary_enforcement_unde', ' minimum first offense under §2119. Hands-free is allowed only for drivers 18+ who are not on a learner\'s permit or intermediate license.'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.maine_law_2', '⚖️ Maine law')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } }, __alloT('stem.roadready.all_handheld_phone_use_banned_while_dr', 'Maine §2121: handheld phone/device interaction is banned while operating, including when temporarily stopped in traffic. Texting: '), h('b', null, __alloT('stem.roadready.250_fine', '$250 fine')), __alloT('stem.roadready.first_offense_primary_enforcement_unde', ' minimum first offense under §2119. Hands-free is allowed only for drivers 18+ who are not on a learner\'s permit or intermediate license.'))
             )
           ),
           // Interpretations
@@ -45817,7 +45817,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Challenge
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #14532d, #0f172a)', borderRadius: '10px', padding: '14px', border: '1px solid #22c55e', marginTop: '14px', textAlign: 'center' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#4ade80', marginBottom: '4px' } }, __alloT('stem.roadready.the_habit_that_saves_lives', '💚 The habit that saves lives')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#4ade80', marginBottom: '4px' } }, __alloT('stem.roadready.the_habit_that_saves_lives', '💚 The habit that saves lives')),
             h('div', { style: { fontSize: '12px', color: '#bbf7d0', lineHeight: '1.6' } }, __alloT('stem.roadready.every_notification_silence_the_phone_o', 'Every notification: silence the phone or put it in Do Not Disturb + Driving mode (automatic on most phones). The text can wait. The deer can\'t.'))
           )
         );
@@ -45877,7 +45877,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Color picker
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.paint_color', 'Paint Color')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.paint_color', 'Paint Color')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))', gap: '8px' } },
               paintOptions.map(function(po) {
                 var sel = po.color === curColor;
@@ -45885,43 +45885,43 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   'aria-pressed': sel, className: 'rr-opt', style: { padding: '8px', borderRadius: '8px', border: '2px solid ' + (sel ? '#ec4899' : '#334155'), background: sel ? 'rgba(236,72,153,0.15)' : 'var(--allo-stem-panel, #1e293b)', cursor: 'pointer', textAlign: 'center' }
                 },
                   h('div', { style: { width: '100%', height: '28px', borderRadius: '4px', background: po.color, marginBottom: '4px', border: '1px solid rgba(0,0,0,0.3)' } }),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, po.name)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, po.name)
                 );
               })
             ),
             // Custom color input
             h('div', { style: { marginTop: '10px', display: 'flex', alignItems: 'center', gap: '8px' } },
-              h('label', { htmlFor: 'rr-custom-car-color', style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.custom_car_color', 'Custom car color:')),
+              h('label', { htmlFor: 'rr-custom-car-color', style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.custom_car_color', 'Custom car color:')),
               h('input', { id: 'rr-custom-car-color', type: 'color', value: curColor,
                 onChange: function(e) { upd('carColor', e.target.value); },
                 style: { width: '40px', height: '28px', border: 'none', background: 'transparent', cursor: 'pointer' }
               }),
-              h('code', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, curColor.toUpperCase())
+              h('code', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, curColor.toUpperCase())
             )
           ),
           // Driver name
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.driver_name_optional', 'Driver Name (optional)')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.driver_name_optional', 'Driver Name (optional)')),
             h('input', { type: 'text', 'aria-label': __alloT('stem.roadready.driver_first_name_optional_stays_on_de', 'Driver first name (optional, stays on device only)'), value: curDriverName, placeholder: __alloT('stem.roadready.your_first_name', 'Your first name'),
               maxLength: 20,
               onChange: function(e) { upd('driverName', e.target.value); },
               style: { width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', color: 'var(--allo-stem-text, #e2e8f0)', fontSize: '13px' }
             }),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.shows_up_on_your_debrief_certificates_', 'Shows up on your debrief certificates and journal exports. Stays on your device only — no cloud.'))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.shows_up_on_your_debrief_certificates_', 'Shows up on your debrief certificates and journal exports. Stays on your device only — no cloud.'))
           ),
           // License plate
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.license_plate', 'License Plate')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', textTransform: 'uppercase', marginBottom: '10px' } }, __alloT('stem.roadready.license_plate', 'License Plate')),
             h('input', { type: 'text', 'aria-label': __alloT('stem.roadready.custom_license_plate_up_to_7_letters_o', 'Custom license plate (up to 7 letters or numbers)'), value: curPlate, placeholder: __alloT('stem.roadready.e_g_maine07', 'e.g. MAINE07'),
               maxLength: 7,
               onChange: function(e) { upd('licensePlate', e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g, '')); },
               className: 'rr-lt', style: { width: '140px', padding: '10px 12px', borderRadius: '6px', border: '2px solid #000', background: '#fff', color: '#000', fontSize: '16px', fontWeight: 900, fontFamily: 'monospace', textAlign: 'center', letterSpacing: '0.1em' }
             }),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.7_characters_max_letters_numbers_only_', '7 characters max. Letters + numbers only. Pure personalization — no lookups or real data.'))
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, __alloT('stem.roadready.7_characters_max_letters_numbers_only_', '7 characters max. Letters + numbers only. Pure personalization — no lookups or real data.'))
           ),
           // Reset
           h('button', { type: 'button', onClick: function() { updMulti({ carColor: null, driverName: '', licensePlate: '' }); },
-            style: { padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+            style: { padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
           }, ('↺ ' + __alloT('stem.roadready.nav_reset_to_default', 'Reset to Default')))
         );
       }
@@ -45976,7 +45976,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 // c.ring is the badge ring colour (data, also used as a border); as a
                 // heading ink on the canvas it needs the theme-aware accent instead.
                 h('div', { style: { fontSize: '14px', fontWeight: 900, color: tier === 'bronze' ? 'var(--rr-orange, #fdba74)' : tier === 'silver' ? 'var(--allo-stem-text-soft, #94a3b8)' : 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', letterSpacing: '0.1em' } }, (tier === 'bronze' ? '🥉 ' : tier === 'silver' ? '🥈 ' : '🥇 ') + tier + ' Tier'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, tierEarned + ' / ' + list.length)
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, tierEarned + ' / ' + list.length)
               ),
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '10px' } },
                 list.map(function(ach) {
@@ -46025,14 +46025,14 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     }
                   },
                     // Rarity badge — top-right corner
-                    h('div', { style: { position: 'absolute', top: '6px', right: '6px', padding: '2px 6px', borderRadius: '3px', fontSize: '11px', fontWeight: 900, letterSpacing: '0.08em', color: rarityColors[rarity], border: '1px solid ' + rarityColors[rarity], background: 'rgba(0,0,0,0.4)', opacity: 0.95 } }, rarity),
+                    h('div', { style: { position: 'absolute', top: '6px', right: '6px', padding: '2px 6px', borderRadius: '3px', fontSize: '0.75rem', fontWeight: 900, letterSpacing: '0.08em', color: rarityColors[rarity], border: '1px solid ' + rarityColors[rarity], background: 'rgba(0,0,0,0.4)', opacity: 0.95 } }, rarity),
                     // Badge icon with tier ring
                     h('div', { style: { position: 'relative', width: '56px', height: '56px', margin: '8px auto 8px' } },
                       h('div', { style: { position: 'absolute', inset: 0, borderRadius: '50%', background: earned ? c.bg : '#1e293b', animation: earned ? 'rrGalGlow 2.5s ease-in-out infinite' : 'none', color: c.ring } }),
                       h('div', { style: { position: 'relative', width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '28px', filter: earned ? 'none' : 'grayscale(1)' } }, earned ? ach.icon : '🔒')
                     ),
-                    h('div', { style: { fontSize: '11px', fontWeight: 800, color: earned ? '#f8fafc' : '#cbd5e1', marginBottom: '3px' } }, earned ? ach.name : '???'),
-                    h('div', { style: { fontSize: '11px', color: '#cbd5e1', lineHeight: '1.4' } }, ach.desc)
+                    h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: earned ? '#f8fafc' : '#cbd5e1', marginBottom: '3px' } }, earned ? ach.name : '???'),
+                    h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', lineHeight: '1.4' } }, ach.desc)
                   );
                 })
               )
@@ -46056,15 +46056,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #f59e0b', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔄'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.roundabout_tutorial_3', 'Roundabout Tutorial')),
-            h('div', { style: { fontSize: '11px', color: '#fde68a' } }, __alloT('stem.roadready.roundabouts_reduce_fatal_crashes_by_90', 'Roundabouts are safer than signals: U.S. studies found 72% to 80% fewer injury crashes (IIHS). Here is how to use them.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fde68a' } }, __alloT('stem.roadready.roundabouts_reduce_fatal_crashes_by_90', 'Roundabouts are safer than signals: U.S. studies found 72% to 80% fewer injury crashes (IIHS). Here is how to use them.'))
           ),
           roundSteps.map(function(rs) {
             return h('div', { key: rs.step, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px', display: 'flex', gap: '14px', alignItems: 'flex-start' } },
               h('div', { style: { fontSize: '32px', flexShrink: 0 } }, rs.icon),
               h('div', null,
                 h('div', { style: { fontSize: '12px', fontWeight: 800, marginBottom: '4px' } }, 'Step ' + rs.step + ': ' + rs.title),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '4px' } }, rs.desc),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, #fde68a)', lineHeight: '1.4' } }, '💡 ' + rs.tip)
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '4px' } }, rs.desc),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #fde68a)', lineHeight: '1.4' } }, '💡 ' + rs.tip)
               )
             );
           }),
@@ -46181,7 +46181,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #134e4a, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #14b8a6', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🚦'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.intersection_right_of_way_guide', 'Intersection Right-of-Way Guide')),
-            h('div', { style: { fontSize: '11px', color: '#99f6e4' } }, __alloT('stem.roadready.who_goes_first_the_answer_for_every_ty', 'Who goes first? The answer for every type.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#99f6e4' } }, __alloT('stem.roadready.who_goes_first_the_answer_for_every_ty', 'Who goes first? The answer for every type.'))
           ),
           intTypes.map(function(it) {
             return h('div', { key: it.type, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px' } },
@@ -46192,9 +46192,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { display: 'flex', gap: '14px', alignItems: 'flex-start', flexWrap: 'wrap' } },
                 h('div', { style: { flex: '1 1 260px', minWidth: 0 } },
                   it.rules.map(function(r, ri) {
-                return h('div', { key: ri, style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #14b8a6', marginBottom: '4px' } }, '• ' + r);
+                return h('div', { key: ri, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #14b8a6', marginBottom: '4px' } }, '• ' + r);
               }),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, #fde68a)', marginTop: '6px' } }, '💡 ' + it.tip)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, #fde68a)', marginTop: '6px' } }, '💡 ' + it.tip)
                 ),
                 INT_DIAGRAMS[it.type] ? h('svg', { viewBox: '0 0 120 120', width: '120', height: '120', 'aria-hidden': 'true', focusable: 'false',
                   className: 'rr-dk', style: { display: 'block', flexShrink: 0, borderRadius: '8px', background: '#0f172a', border: '1px solid var(--allo-stem-border, #334155)' } },
@@ -46224,7 +46224,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #881337, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #f43f5e', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔧'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.dashboard_warning_lights', 'Dashboard Warning Lights')),
-            h('div', { style: { fontSize: '11px', color: '#fda4af' } }, __alloT('stem.roadready.what_each_light_means_how_serious_it_i', 'What each light means, how serious it is, and exactly what to do.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fda4af' } }, __alloT('stem.roadready.what_each_light_means_how_serious_it_i', 'What each light means, how serious it is, and exactly what to do.'))
           ),
           lights.map(function(lt, i) {
             return h('div', { key: i, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', borderTop: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderRight: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', borderLeft: '4px solid ' + lt.color, marginBottom: '8px' } },
@@ -46233,10 +46233,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { style: { fontSize: '18px' } }, lt.icon),
                   h('span', { style: { fontSize: '13px', fontWeight: 800 } }, lt.name)
                 ),
-                h('span', { className: 'rr-dk', style: { fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '4px', background: lt.severity === 'CRITICAL' ? '#7f1d1d' : lt.severity === 'MODERATE' ? '#78350f' : '#1e293b', color: lt.severity === 'CRITICAL' ? '#fca5a5' : lt.severity === 'MODERATE' ? '#fde68a' : '#94a3b8' } }, lt.severity)
+                h('span', { className: 'rr-dk', style: { fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '4px', background: lt.severity === 'CRITICAL' ? '#7f1d1d' : lt.severity === 'MODERATE' ? '#78350f' : '#1e293b', color: lt.severity === 'CRITICAL' ? '#fca5a5' : lt.severity === 'MODERATE' ? '#fde68a' : '#94a3b8' } }, lt.severity)
               ),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '6px' } }, lt.desc),
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-cyan, #22d3ee)', lineHeight: '1.4', paddingLeft: '8px', borderLeft: '2px solid #22d3ee' } }, '🔧 ' + lt.action)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5', marginBottom: '6px' } }, lt.desc),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-cyan, #22d3ee)', lineHeight: '1.4', paddingLeft: '8px', borderLeft: '2px solid #22d3ee' } }, '🔧 ' + lt.action)
             );
           })
         );
@@ -46297,12 +46297,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #3f6212, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #84cc16', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '✅'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.pre_trip_vehicle_inspection', 'Pre-Trip Vehicle Inspection')),
-            h('div', { style: { fontSize: '11px', color: '#d9f99d', marginBottom: '8px' } }, __alloT('stem.roadready.tap_each_item_as_you_complete_the_walk', 'Tap each item as you complete the walk-around. Pros do this every time.')),
+            h('div', { style: { fontSize: '0.75rem', color: '#d9f99d', marginBottom: '8px' } }, __alloT('stem.roadready.tap_each_item_as_you_complete_the_walk', 'Tap each item as you complete the walk-around. Pros do this every time.')),
             // Progress bar
             h('div', { style: { height: '8px', background: 'rgba(0,0,0,0.4)', borderRadius: '4px', overflow: 'hidden', marginTop: '8px' } },
               h('div', { style: { height: '100%', width: pctDone + '%', background: pctDone === 100 ? '#22c55e' : '#84cc16', transition: 'width 0.3s' } })
             ),
-            h('div', { style: { fontSize: '11px', color: '#d9f99d', marginTop: '4px', fontWeight: 700 } }, checkedCount + ' / ' + totalItems + ' completed (' + pctDone + '%)')
+            h('div', { style: { fontSize: '0.75rem', color: '#d9f99d', marginTop: '4px', fontWeight: 700 } }, checkedCount + ' / ' + totalItems + ' completed (' + pctDone + '%)')
           ),
           checks.map(function(ch) {
             return h('div', { key: ch.area, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px' } },
@@ -46318,7 +46318,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     next[item.id] = !done;
                     upd('preTripChecks', next);
                   },
-                  style: { display: 'flex', alignItems: 'flex-start', gap: '8px', width: '100%', textAlign: 'left', padding: '6px 8px', borderRadius: '6px', border: 'none', background: done ? 'rgba(132,204,22,0.1)' : 'transparent', cursor: 'pointer', fontSize: '11px', color: done ? 'var(--rr-green, #4ade80)' : 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: '1.5', marginBottom: '2px' }
+                  style: { display: 'flex', alignItems: 'flex-start', gap: '8px', width: '100%', textAlign: 'left', padding: '6px 8px', borderRadius: '6px', border: 'none', background: done ? 'rgba(132,204,22,0.1)' : 'transparent', cursor: 'pointer', fontSize: '0.75rem', color: done ? 'var(--rr-green, #4ade80)' : 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: '1.5', marginBottom: '2px' }
                 },
                   h('span', { style: { color: done ? 'var(--rr-green, #4ade80)' : 'var(--allo-stem-text-soft, #94a3b8)', fontWeight: 700, flexShrink: 0, fontSize: '14px' } }, done ? '✅' : '☐'),
                   h('span', { style: { textDecoration: done ? 'line-through' : 'none' } }, item.t)
@@ -46350,7 +46350,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               style: { padding: '12px 16px', borderRadius: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #475569))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }
             }, ('↺ ' + __alloT('stem.roadready.nav_reset', 'Reset')))
           ),
-          h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '12px' } },
+          h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '12px' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.why_this_matters_2', '💡 Why this matters:')),
             __alloT('stem.roadready.maine_bmv_road_test_starts_with_a_brie', 'Maine BMV road test starts with a brief vehicle inspection. Examiners will check that signals, brakes, horn, wipers, and seat belts work. Failing this means the test is over before you even drive. Build the habit now.')
           )
@@ -46364,12 +46364,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #4c1d95, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #8b5cf6', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔬'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.vehicle_science_comparison', 'Vehicle Science Comparison')),
-            h('div', { style: { fontSize: '11px', color: '#ddd6fe' } }, __alloT('stem.roadready.mass_drag_area_mpg_why_these_numbers_m', 'Mass, drag, area, MPG — why these numbers matter'))
+            h('div', { style: { fontSize: '0.75rem', color: '#ddd6fe' } }, __alloT('stem.roadready.mass_drag_area_mpg_why_these_numbers_m', 'Mass, drag, area, MPG — why these numbers matter'))
           ),
           h('div', { style: { overflowX: 'auto' } },
-            h('table', { 'aria-label': __alloT('stem.roadready.vehicle_science_comparison_table_label', 'Vehicle science comparison'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '11px' } },
+            h('table', { 'aria-label': __alloT('stem.roadready.vehicle_science_comparison_table_label', 'Vehicle science comparison'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' } },
               h('thead', null,
-                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontWeight: 700, textTransform: 'uppercase', fontSize: '11px' } },
+                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontWeight: 700, textTransform: 'uppercase', fontSize: '0.75rem' } },
                   ['', 'Vehicle', 'Mass (kg)', 'Cd', 'A (m²)', 'Cd×A', 'City MPG', 'Hwy MPG', 'Type'].map(function(col, ci) {
                     return h('th', { key: ci, scope: 'col', style: { padding: '8px', textAlign: 'left', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } }, col);
                   })
@@ -46392,8 +46392,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             )
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '10px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.key_insights', '🔑 Key Insights')),
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '10px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.key_insights', '🔑 Key Insights')),
             h('div', null, '• ', h('b', null, __alloT('stem.roadready.cd_a', 'Cd × A')), __alloT('stem.roadready.is_the_single_number_that_determines_d', ' is the single number that determines drag. Lower = less fuel wasted. The EV (0.53) beats the truck (1.34) by 2.5×.')),
             h('div', null, '• ', h('b', null, __alloT('stem.roadready.mass', 'Mass')), __alloT('stem.roadready.determines_braking_distance_heavier_sl', ' determines braking distance (heavier = slower to stop) and rolling resistance. The school bus is 7.6× heavier than the sedan.')),
             h('div', null, '• ', h('b', null, __alloT('stem.roadready.stopping_distance', 'Stopping distance')), __alloT('stem.roadready.example_at_55_mph_sedan_200_ft_school_', ' example at 55 mph on dry pavement: a sedan needs about 260 ft to stop — 120 ft of that is just reacting — while a loaded bus or truck needs closer to 390 ft. Physics is non-negotiable.')),
@@ -46414,7 +46414,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // The protocol
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.the_protocol_all_50_states', 'Emergency Vehicle Protocol')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.the_protocol_all_50_states', 'Emergency Vehicle Protocol')),
             [
               { step: '1. CHECK', desc: __alloT('stem.roadready.check_mirrors_to_identify_the_emergenc', 'Check mirrors to identify the emergency vehicle\'s position and direction.'), icon: '👀' },
               { step: '2. SIGNAL', desc: __alloT('stem.roadready.signal_right_to_indicate_your_intent_t', 'Signal RIGHT to indicate your intent to move over.'), icon: '➡️' },
@@ -46427,15 +46427,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: '18px', flexShrink: 0 } }, s.icon),
                 h('div', null,
                   h('div', { style: { fontSize: '12px', fontWeight: 800, color: 'var(--rr-red, #fca5a5)' } }, s.step),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, s.desc)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))' } }, s.desc)
                 )
               );
             })
           ),
           // Special rules
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.special_situations', '⚠️ Special situations')),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.special_situations', '⚠️ Special situations')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
               h('div', { style: { marginBottom: '4px' } }, '• ', h('b', null, __alloT('stem.roadready.at_an_intersection', 'At an intersection:')), ' If already inside the intersection, clear it first, then move right. If stopped before the line, stay clear of cross traffic.'),
               h('div', { style: { marginBottom: '4px' } }, '• ', h('b', null, __alloT('stem.roadready.divided_highway', 'Divided highway:')), __alloT('stem.roadready.if_the_emergency_vehicle_is_on_the_oth', ' Maine §2054 does not list a median exception; move right when safe, stay clear of intersections, and stop until it passes.')),
               h('div', { style: { marginBottom: '4px' } }, '• ', h('b', null, __alloT('stem.roadready.cannot_move_right', 'Cannot move right:')), __alloT('stem.roadready.if_right_shoulder_is_blocked_stop_wher', ' If the right shoulder is blocked, signal and move as far right as practicable, stay clear of intersections, and stop where the lane stays clearest.')),
@@ -46445,8 +46445,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Consequences
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, __alloT('stem.roadready.why_this_matters_3', 'Why this matters')),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '6px' } }, __alloT('stem.roadready.why_this_matters_3', 'Why this matters')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
               __alloT('stem.roadready.every_second_counts_for_emergency_resp', 'Every second counts for emergency responders. A 1-minute delay reaching a cardiac arrest patient reduces survival by 10%. In Maine, failure to yield to an emergency vehicle is a Class E crime with at least a $250 fine for a first offense; repeat offenses can trigger license suspension.')
             )
           ),
@@ -46457,7 +46457,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           },
             className: 'rr-dk', style: { width: '100%', padding: '14px', borderRadius: '10px', border: 'none', background: '#b91c1c', color: '#fff', fontSize: '15px', fontWeight: 900, cursor: 'pointer' }
           }, __alloT('stem.roadready.start_emergency_drill_sirens_will_be_f', '🚨 Start Emergency Drill — Sirens Will Be Frequent')),
-          h('div', { style: { marginTop: '8px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } },
+          h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } },
             __alloT('stem.roadready.emergency_vehicles_will_spawn_every_20', 'Emergency vehicles will spawn every 20-30 seconds. Practice until the response is automatic. Earns the "First Responder" achievement.')
           )
         );
@@ -46495,22 +46495,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0f172a, #7f1d1d)', borderRadius: '14px', padding: '20px', border: '1px solid #ef4444', marginBottom: '14px' } },
             h('div', { style: { fontSize: '36px', textAlign: 'center' } }, '🛑'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900, textAlign: 'center' } }, __alloT('stem.roadready.stopping_distance_lab_3', 'Stopping Distance Lab')),
-            h('div', { style: { fontSize: '11px', color: '#fecaca', textAlign: 'center', marginBottom: '14px' } }, __alloT('stem.roadready.play_with_speed_weather_and_reaction_t', 'Play with speed, weather, and reaction time. Watch the physics.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fecaca', textAlign: 'center', marginBottom: '14px' } }, __alloT('stem.roadready.play_with_speed_weather_and_reaction_t', 'Play with speed, weather, and reaction time. Watch the physics.'))
           ),
           // Vehicle chip — with an honesty note: the lab's stopping model is the
           // ideal-friction formula d = v²/(2μg), which is MASS-INDEPENDENT, so
           // switching vehicles doesn't change the numbers. Without the note the
           // chip reads like an input and quietly contradicts the Vehicle
           // Comparison screen's "heavier = longer stops" teaching.
-          h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', textAlign: 'center' } },
+          h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px', textAlign: 'center' } },
             'Vehicle: ' + currentVehicle.icon + ' ' + currentVehicle.name + ' (' + currentVehicle.mass + ' kg, Cd ' + currentVehicle.cd + ')',
-            h('div', { style: { fontSize: '11px', marginTop: '3px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))' } },
+            h('div', { style: { fontSize: '0.75rem', marginTop: '3px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))' } },
               __alloT('stem.roadready.ideal_tire_model_note', 'Ideal-tire model: braking distance here depends on speed and friction only. Real heavy vehicles stop longer (brake fade, tire loading) — see Vehicle Comparison.'))
           ),
           // Speed slider
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '6px' } },
-              h('span', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)' } }, 'SPEED'),
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)' } }, 'SPEED'),
               h('span', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', fontFamily: 'monospace' } }, labSpeed + ' mph')
             ),
             h('input', { type: 'range', min: 15, max: 90, step: 5, value: labSpeed,
@@ -46524,7 +46524,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           // Reaction time slider
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: '6px' } },
-              h('span', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)' } }, __alloT('stem.roadready.reaction_time', 'REACTION TIME')),
+              h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)' } }, __alloT('stem.roadready.reaction_time', 'REACTION TIME')),
               h('span', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', fontFamily: 'monospace' } }, labReaction.toFixed(1) + ' s')
             ),
             h('input', { type: 'range', min: 0.5, max: 3, step: 0.1, value: labReaction,
@@ -46534,7 +46534,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               onChange: function(e) { upd('labReaction', parseFloat(e.target.value)); },
               style: { width: '100%', accentColor: '#22d3ee' }
             }),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } },
               labReaction < 1.0 ? 'Race car driver / formula 1 fit.'
                 : labReaction < 1.3 ? 'Sharp teen driver, alert.'
                 : labReaction < 1.7 ? 'Normal alert adult (~1.5 s is DMV standard).'
@@ -46544,45 +46544,45 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Weather selector
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, __alloT('stem.roadready.road_condition', 'ROAD CONDITION')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, __alloT('stem.roadready.road_condition', 'ROAD CONDITION')),
             h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
               weatherOpts.map(function(w) {
                 var sel = w.id === labWeather;
                 return h('button', { key: w.id, type: 'button', onClick: function() { upd('labWeather', w.id); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#22d3ee' : '#334155'), background: sel ? '#0c4a6e' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#22d3ee' : '#334155'), background: sel ? '#0c4a6e' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                   w.label + ' (μ=' + w.mu + ')');
               })
             )
           ),
           // Tires selector — worn tread shaves ~25% off available grip.
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, 'TIRES'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, 'TIRES'),
             h('div', { style: { display: 'flex', gap: '6px' } },
               [['good', '✓ Good tread'], ['worn', '⚠️ Worn (-25% grip)']].map(function(_rrItem) {
                 var sel = _rrItem[0] === labTires;
                 return h('button', { key: _rrItem[0], type: 'button', onClick: function() { upd('labTires', _rrItem[0]); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#22d3ee' : '#334155'), background: sel ? '#0c4a6e' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, _rrItem[1]);
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '8px 12px', borderRadius: '8px', border: '1px solid ' + (sel ? '#22d3ee' : '#334155'), background: sel ? '#0c4a6e' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, _rrItem[1]);
               })
             )
           ),
           // Results
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', textAlign: 'center' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', fontWeight: 700 } }, __alloT('stem.roadready.reaction_distance', 'Reaction Distance')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', fontWeight: 700 } }, __alloT('stem.roadready.reaction_distance', 'Reaction Distance')),
               h('div', { style: { fontSize: '24px', fontWeight: 900, color: 'var(--rr-amber, #fbbf24)', fontFamily: 'monospace', marginTop: '4px' } }, Math.round(sd.reaction_ft) + ' ft'),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.v_t_distance_covered_before_brakes_tou', 'v × t = distance covered before brakes touch'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.v_t_distance_covered_before_brakes_tou', 'v × t = distance covered before brakes touch'))
             ),
             h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', textAlign: 'center' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', fontWeight: 700 } }, __alloT('stem.roadready.braking_distance', 'Braking Distance')),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', fontWeight: 700 } }, __alloT('stem.roadready.braking_distance', 'Braking Distance')),
               h('div', { style: { fontSize: '24px', fontWeight: 900, color: 'var(--rr-red, #fca5a5)', fontFamily: 'monospace', marginTop: '4px' } }, Math.round(sd.braking_ft) + ' ft'),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.v_2_g_grows_with_v_squared', 'v² / (2·μ·g) — grows with v squared'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, __alloT('stem.roadready.v_2_g_grows_with_v_squared', 'v² / (2·μ·g) — grows with v squared'))
             )
           ),
           // Total bar
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #450a0a, #7f1d1d)', borderRadius: '10px', padding: '16px', border: '2px solid #ef4444', textAlign: 'center', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: '#fecaca', textTransform: 'uppercase' } }, __alloT('stem.roadready.total_stopping_distance', 'Total Stopping Distance')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: '#fecaca', textTransform: 'uppercase' } }, __alloT('stem.roadready.total_stopping_distance', 'Total Stopping Distance')),
             h('div', { style: { fontSize: '42px', fontWeight: 900, color: '#fff', fontFamily: 'monospace', marginTop: '4px' } }, Math.round(sd.total_ft) + ' ft'),
-            h('div', { style: { fontSize: '11px', color: '#fca5a5', marginTop: '4px' } },
+            h('div', { style: { fontSize: '0.75rem', color: '#fca5a5', marginTop: '4px' } },
               sd.total_ft > 360 ? '⚠️ That is longer than a football field with its end zones (360 ft).' :
               sd.total_ft > 240 ? '⚠️ That is longer than a Boeing 747 (231 ft).' :
               sd.total_ft > 120 ? 'That is longer than a blue whale (100 ft).' :
@@ -46591,8 +46591,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Physics details panel
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.live_physics', '🔬 Live Physics')),
-            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '11px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.live_physics', '🔬 Live Physics')),
+            h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '0.75rem' } },
               h('div', null, h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.friction', 'Friction μ: ')), h('b', { style: { color: 'var(--rr-cyan, #22d3ee)' } }, sd.mu.toFixed(2))),
               h('div', null, h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.total_resist', 'Total resist: ')), h('b', { style: { color: 'var(--rr-cyan, #22d3ee)' } }, Math.round(resist) + ' N')),
               h('div', null, h('span', { style: { color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.safe_follow', 'Safe follow: ')), h('b', { style: { color: 'var(--rr-green, #4ade80)' } }, Math.round(followFt) + ' ft')),
@@ -46608,7 +46608,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             var labReactPct = Math.min(100, sd.reaction_ft / labAxisMax * 100);
             var labBrakePct = Math.min(100 - labReactPct, sd.braking_ft / labAxisMax * 100);
             return h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.visual_scale', 'Visual Scale')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.visual_scale', 'Visual Scale')),
             h('div', { dir: rrPhysDir(), style: { position: 'relative', height: '32px', background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '6px', overflow: 'hidden' } },
               h('div', { style: { position: 'absolute', left: 0, top: 0, height: '100%', width: labReactPct + '%', background: '#fbbf24' } }),
               h('div', { style: { position: 'absolute', left: labReactPct + '%', top: 0, height: '100%', width: labBrakePct + '%', background: '#ef4444' } }),
@@ -46617,12 +46617,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             // The midpoint label used to hang 14px BELOW the bar while the bar
             // clipped its overflow, so "200 ft" was never visible. It lives on
             // the axis row now, between the two end labels.
-            h('div', { dir: rrPhysDir(), style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } },
+            h('div', { dir: rrPhysDir(), style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } },
               h('span', null, '0'),
               h('span', null, Math.round(labAxisMax / 2) + ' ft'),
               h('span', null, labAxisMax + ' ft')
             ),
-            h('div', { style: { display: 'flex', gap: '14px', fontSize: '11px', marginTop: '6px' } },
+            h('div', { style: { display: 'flex', gap: '14px', fontSize: '0.75rem', marginTop: '6px' } },
               h('span', null, h('span', { style: { color: 'var(--rr-amber, #fbbf24)' } }, '█ '), 'reaction'),
               h('span', null, h('span', { style: { color: 'var(--rr-red, #fca5a5)' } }, '█ '), 'braking')
             )
@@ -46668,7 +46668,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Sliders
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '12px' } },
                 h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
-                  h('label', { htmlFor: 'rr-lab-grade-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                  h('label', { htmlFor: 'rr-lab-grade-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
                     h('span', null, tr('stem.roadready.grade_slider_label', 'Road Grade (-10% downhill to +10% uphill)')),
                     h('span', { style: { color: '#fde68a', fontFamily: 'monospace' } }, (gradePct > 0 ? '+' : '') + gradePct + '%')
                   ),
@@ -46681,7 +46681,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })
                 ),
                 h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
-                  h('label', { htmlFor: 'rr-lab-obstacle-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                  h('label', { htmlFor: 'rr-lab-obstacle-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
                     h('span', null, tr('stem.roadready.obstacle_slider_label', 'Available Distance to Obstacle')),
                     h('span', { style: { color: '#7dd3fc', fontFamily: 'monospace' } }, availDistFt + ' ft')
                   ),
@@ -46697,24 +46697,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Live physics readout cards
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: '8px', marginBottom: '12px' } },
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.grade_eff_decel', 'Effective Decel')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.grade_eff_decel', 'Effective Decel')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#7dd3fc', fontFamily: 'monospace' } }, gs.effectiveDecelMs2 + ' m/s²'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, 'mu = ' + gs.mu + ' (' + labTires + ')')
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, 'mu = ' + gs.mu + ' (' + labTires + ')')
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.grade_total_stop', 'Graded Stop Dist')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.grade_total_stop', 'Graded Stop Dist')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#fde68a', fontFamily: 'monospace' } }, gs.cannotStopOnGrade ? 'Unstoppable' : (Math.round(gs.totalFt) + ' ft')),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, 'Level: ' + Math.round(gs.levelTotalFt) + ' ft')
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, 'Level: ' + Math.round(gs.levelTotalFt) + ' ft')
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (gs.stoppedBeforeObstacle ? '#22c55e' : '#ef4444'), textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.residual_impact_speed', 'Impact at Obstacle')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.residual_impact_speed', 'Impact at Obstacle')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: gs.stoppedBeforeObstacle ? '#86efac' : '#fecaca', fontFamily: 'monospace' } }, gs.impactMph + ' mph'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, gs.stoppedBeforeObstacle ? ('Stopped ' + Math.round(gs.marginFt) + ' ft early') : (gs.impactEnergyPct + '% KE remaining'))
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, gs.stoppedBeforeObstacle ? ('Stopped ' + Math.round(gs.marginFt) + ' ft early') : (gs.impactEnergyPct + '% KE remaining'))
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.maine_follow_ref', 'Maine Rule Gap')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.maine_follow_ref', 'Maine Rule Gap')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#86efac', fontFamily: 'monospace' } }, gs.maineFollowSec + ' s'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, Math.round(gs.maineFollowFt) + ' ft (4s dry min)')
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, Math.round(gs.maineFollowFt) + ' ft (4s dry min)')
                 )
               ),
               // Accessible SVG v(x) deceleration curve (rendered via React.createElement)
@@ -46803,22 +46803,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   revealed ? h('button', {
                     type: 'button',
                     onClick: function() { updMulti({ rrGradeForecastPick: '', rrGradeForecastRevealed: false }); },
-                    style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                    style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                   }, tr('stem.roadready.forecast_try_again', 'Reset Choice')) : null,
-                  xpLocked ? h('span', { style: { fontSize: '11px', color: '#86efac', fontWeight: 700 } }, tr('stem.roadready.forecast_xp_locked', 'First-reveal XP locked for this profile')) : null
+                  xpLocked ? h('span', { style: { fontSize: '0.75rem', color: '#86efac', fontWeight: 700 } }, tr('stem.roadready.forecast_xp_locked', 'First-reveal XP locked for this profile')) : null
                 ),
                 revealed ? h('div', { role: 'status', style: { marginTop: '8px', padding: '10px', borderRadius: '6px', background: '#020617', border: '1px solid ' + (picked === ch.correctId ? '#22c55e' : '#f59e0b'), fontSize: '12px', color: '#f8fafc', lineHeight: '1.5' } },
                   h('div', { style: { fontWeight: 800, color: picked === ch.correctId ? '#86efac' : '#fde68a', marginBottom: '4px' } },
                     picked === ch.correctId ? tr('stem.roadready.forecast_correct', 'Forecast matched the physics!') : tr('stem.roadready.forecast_why_not', 'Why not? Misconception check:')),
                   h('div', { style: { marginBottom: '4px' } }, ch.whyNot[picked] || ch.revealSummary),
-                  h('div', { style: { color: '#cbd5e1', fontSize: '11px' } }, ch.revealSummary)
+                  h('div', { style: { color: '#cbd5e1', fontSize: '0.75rem' } }, ch.revealSummary)
                 ) : null
               ),
               // Deterministic Offline Driving Physics Coach (0 AI calls, 4-layer crisis-screened)
               h('div', { style: { background: '#1e293b', borderRadius: '10px', padding: '12px', border: '1px solid #38bdf8' } },
                 h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#7dd3fc', marginBottom: '4px' } },
                   tr('stem.roadready.offline_coach_title', 'Deterministic Offline Driving Physics Coach (Works 100% Offline)')),
-                h('label', { htmlFor: 'rr-offline-coach-stop-input', style: { display: 'block', fontSize: '11px', color: '#e2e8f0', marginBottom: '6px' } },
+                h('label', { htmlFor: 'rr-offline-coach-stop-input', style: { display: 'block', fontSize: '0.75rem', color: '#e2e8f0', marginBottom: '6px' } },
                   tr('stem.roadready.offline_coach_stop_label', 'Ask about grade, residual impact speed, tire wear, or Maine\'s 4-second dry following rule:')),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
                   h('input', {
@@ -46849,7 +46849,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         var res = offlinePhysicsCoach(prItem[1], { lab: 'stopping', labSpeed: labSpeed, labWeather: labWeather, labReaction: labReaction, labTires: labTires, gradePct: gradePct, availDistFt: availDistFt });
                         updMulti({ rrCoachStopQ: prItem[1], rrCoachStopAns: res.text });
                       },
-                      style: { padding: '5px 9px', borderRadius: '999px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }
+                      style: { padding: '5px 9px', borderRadius: '999px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }
                     }, prItem[1]);
                   })
                 ),
@@ -47067,10 +47067,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: '24px' } }, icon),
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, label)
               ),
-              h('span', { style: { padding: '2px 8px', borderRadius: '8px', background: diffWash(difficulty), border: '1px solid ' + diffColor(difficulty), fontSize: '11px', fontWeight: 800, color: diffColor(difficulty), textTransform: 'uppercase' } }, difficulty)
+              h('span', { style: { padding: '2px 8px', borderRadius: '8px', background: diffWash(difficulty), border: '1px solid ' + diffColor(difficulty), fontSize: '0.75rem', fontWeight: 800, color: diffColor(difficulty), textTransform: 'uppercase' } }, difficulty)
             ),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } }, hint),
-            best !== null ? h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700 } }, '🏅 Personal best: ' + best + '/100') : null
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } }, hint),
+            best !== null ? h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', fontWeight: 700 } }, '🏅 Personal best: ' + best + '/100') : null
           );
         };
         return h('div', { style: { padding: '20px', maxWidth: '760px', margin: '0 auto', background: 'var(--allo-stem-canvas, #ffffff)', borderRadius: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #e2e8f0))' } },
@@ -47103,12 +47103,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #7c2d12, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #f97316', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '36px' } }, '💰'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.fuel_cost_calculator_3', 'Fuel Cost Calculator')),
-            h('div', { style: { fontSize: '11px', color: '#fed7aa' } }, __alloT('stem.roadready.see_what_driving_really_costs_by_vehic', 'See what driving really costs — by vehicle, habits, and fuel type.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fed7aa' } }, __alloT('stem.roadready.see_what_driving_really_costs_by_vehic', 'See what driving really costs — by vehicle, habits, and fuel type.'))
           ),
           // Inputs
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.annual_miles', 'ANNUAL MILES')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.annual_miles', 'ANNUAL MILES')),
               h('input', { type: 'range', min: 3000, max: 30000, step: 1000, value: fcMiles,
                 'aria-label': __alloT('stem.roadready.annual_miles_driven', 'Annual miles driven'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_year', '{miles} miles per year').replace('{miles}', fcMiles),
                 'data-rr-focusable': 'true',
@@ -47116,7 +47116,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center', fontFamily: 'monospace' } }, fcMiles.toLocaleString())
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.gas_gal', 'GAS $/GAL')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.gas_gal', 'GAS $/GAL')),
               h('input', { type: 'range', min: 2, max: 6, step: 0.10, value: fcGasPrice,
                 'aria-label': __alloT('stem.roadready.gas_price_per_gallon_in_dollars', 'Gas price per gallon in dollars'), 'aria-valuetext': __alloT('stem.roadready.a11y_dollars_per_gallon', '${price} per gallon').replace('{price}', fcGasPrice.toFixed(2)),
                 'data-rr-focusable': 'true',
@@ -47124,7 +47124,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center', fontFamily: 'monospace' } }, '$' + fcGasPrice.toFixed(2))
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.electricity_kwh', 'ELECTRICITY $/kWh')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', marginBottom: '4px' } }, __alloT('stem.roadready.electricity_kwh', 'ELECTRICITY $/kWh')),
               h('input', { type: 'range', min: 0.08, max: 0.35, step: 0.01, value: fcElecPrice,
                 'aria-label': __alloT('stem.roadready.electricity_price_per_kilowatt_hour_in', 'Electricity price per kilowatt-hour in dollars'), 'aria-valuetext': '$' + fcElecPrice.toFixed(2) + ' per kilowatt-hour',
                 'data-rr-focusable': 'true',
@@ -47134,9 +47134,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Results table
           h('div', { style: { overflowX: 'auto' } },
-            h('table', { 'aria-label': __alloT('stem.roadready.fuel_cost_comparison', 'Fuel cost comparison by vehicle'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '11px' } },
+            h('table', { 'aria-label': __alloT('stem.roadready.fuel_cost_comparison', 'Fuel cost comparison by vehicle'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' } },
               h('thead', null,
-                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontWeight: 700, fontSize: '11px' } },
+                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontWeight: 700, fontSize: '0.75rem' } },
                   ['', 'Vehicle', 'AVG MPG', 'GAL/yr', '$/year', '$/mile', 'vs Sedan'].map(function(col, ci) {
                     return h('th', { key: ci, scope: 'col', style: { padding: '8px', textAlign: 'left', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } }, col);
                   })
@@ -47166,8 +47166,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               )
             )
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '12px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.insights', '💡 Insights')),
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '12px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.insights', '💡 Insights')),
             h('div', null, __alloT('stem.roadready.the_average_american_drives_12_000_mi_', '• The average American drives ~12,000 mi/yr. At $3.50/gal in a 37-MPG sedan, that is ~$1,135/yr in fuel.')),
             h('div', null, __alloT('stem.roadready.switching_from_a_pickup_21_mpg_avg_to_', '• Switching from a pickup (21 MPG avg) to a hybrid (53 MPG avg) saves ~$'), Math.round((fcMiles / 21 - fcMiles / 53) * fcGasPrice), '/yr.'),
             h('div', null, __alloT('stem.roadready.the_ev_at', '• The EV at $'), fcElecPrice.toFixed(2), '/kWh costs ~$', Math.round(fcMiles / ((130 + 115) / 2 / 33.7) * fcElecPrice), '/yr — ', Math.round((1 - (fcMiles / ((130 + 115) / 2 / 33.7) * fcElecPrice) / ((fcMiles / 37) * fcGasPrice)) * 100), __alloT('stem.roadready.less_than_a_sedan', '% less than a sedan.')),
@@ -47210,54 +47210,54 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #064e3b, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #10b981', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '36px' } }, '🌿'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.hypermiling_lab_3', 'Hypermiling Lab')),
-            h('div', { style: { fontSize: '11px', color: '#86efac', marginTop: '4px' } }, __alloT('stem.roadready.see_how_speed_kills_your_mpg_find_your', 'See how speed kills your MPG. Find your sweet spot.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#86efac', marginTop: '4px' } }, __alloT('stem.roadready.see_how_speed_kills_your_mpg_find_your', 'See how speed kills your MPG. Find your sweet spot.'))
           ),
           // Vehicle picker
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.vehicle_3', 'Vehicle')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.vehicle_3', 'Vehicle')),
             h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
               VEHICLES.map(function(v) {
                 var sel = v.id === selectedVehicle;
                 return h('button', { key: v.id, type: 'button', onClick: function() { upd('vehicle', v.id); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#10b981' : '#334155'), background: sel ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, v.icon + ' ' + v.name);
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#10b981' : '#334155'), background: sel ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, v.icon + ' ' + v.name);
               })
             )
           ),
           // Weather picker
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.conditions', 'Conditions')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.conditions', 'Conditions')),
             h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
               [['dry','☀️ Dry'],['rain','🌧️ Rain'],['snow','❄️ Snow']].map(function(w) {
                 var sel = w[0] === weatherChoice;
                 return h('button', { key: w[0], type: 'button', onClick: function() { upd('hyperWeather', w[0]); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#10b981' : '#334155'), background: sel ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, w[1]);
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (sel ? '#10b981' : '#334155'), background: sel ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, w[1]);
               })
             ),
             h('div', { style: { display: 'flex', gap: '6px', marginTop: '8px', flexWrap: 'wrap' } },
               h('button', { type: 'button', onClick: function() { upd('hyperWinter', !hyperWinter); },
                 'aria-pressed': hyperWinter ? 'true' : 'false',
-                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperWinter ? '#10b981' : '#334155'), background: hyperWinter ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperWinter ? '#10b981' : '#334155'), background: hyperWinter ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                 (hyperWinter ? '✓ ' : '') + '🌨 Maine winter (−5%)'),
               h('button', { type: 'button', onClick: function() { upd('hyperColdStart', !hyperColdStart); },
                 'aria-pressed': hyperColdStart ? 'true' : 'false',
-                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperColdStart ? '#10b981' : '#334155'), background: hyperColdStart ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperColdStart ? '#10b981' : '#334155'), background: hyperColdStart ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                 (hyperColdStart ? '✓ ' : '') + '🥶 Cold start (−15%)'),
               // Tire pressure: 10% rolling-coef bump models badly underinflated tires (about -3% MPG on a gas car)
               h('button', { type: 'button', onClick: function() { upd('hyperTireLow', !hyperTireLow); },
                 'aria-pressed': hyperTireLow ? 'true' : 'false',
                 title: __alloT('stem.roadready.underinflated_tires_3_psi_low_across_a', 'Badly underinflated tires (about 25% low on all 4) cost a gas car roughly 3% MPG. Rule of thumb from fueleconomy.gov: about 0.2% for each 1 PSI low.'),
-                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperTireLow ? '#10b981' : '#334155'), background: hyperTireLow ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperTireLow ? '#10b981' : '#334155'), background: hyperTireLow ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                 (hyperTireLow ? '✓ ' : '') + '🛞 Low tires (~−3%)'),
               // AC load: ~2.5 kW parasitic draw on the engine — bigger impact at low speed
               h('button', { type: 'button', onClick: function() { upd('hyperAcOn', !hyperAcOn); },
                 'aria-pressed': hyperAcOn ? 'true' : 'false',
                 title: __alloT('stem.roadready.air_conditioning_compressor_pulls_2_5_', 'Air conditioning compressor pulls ~2.5 kW. Hits hardest in city driving (10–15% MPG); tiny on the highway (~3%).'),
-                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperAcOn ? '#10b981' : '#334155'), background: hyperAcOn ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } },
+                className: 'rr-dk', style: { padding: '6px 10px', borderRadius: '6px', border: '1px solid ' + (hyperAcOn ? '#10b981' : '#334155'), background: hyperAcOn ? '#064e3b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } },
                 (hyperAcOn ? '✓ ' : '') + '❄️ A/C on (−10% city, −3% hwy)')
             ),
             // Headwind / tailwind slider
             h('div', { className: 'rr-dk', style: { marginTop: '8px', padding: '8px 10px', background: '#0b1220', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
-              h('label', { htmlFor: 'rr-hyper-wind', style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+              h('label', { htmlFor: 'rr-hyper-wind', style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
                 h('span', null, __alloT('stem.roadready.wind_mph_relative_to_your_direction', '💨 Wind (mph relative to your direction)')),
                 h('span', { style: { color: hyperHeadwind > 0 ? '#fca5a5' : hyperHeadwind < 0 ? '#86efac' : '#94a3b8', fontWeight: 800 } }, (hyperHeadwind > 0 ? '+' : '') + hyperHeadwind + (hyperHeadwind > 0 ? ' headwind' : hyperHeadwind < 0 ? ' tailwind' : ' calm'))
               ),
@@ -47269,9 +47269,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 'aria-valuetext': __alloT('stem.roadready.wind_mph_relative_to_your_direction', '💨 Wind (mph relative to your direction)') + ': ' + (hyperHeadwind > 0 ? '+' : '') + hyperHeadwind,
                 style: { width: '100%', minHeight: 44, marginTop: '4px' }
               }),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', marginTop: '2px' } }, __alloT('stem.roadready.drag_scales_with_relative_airspeed_squ', 'Drag scales with relative airspeed squared — a 20 mph headwind at 60 mph cruise is the same drag as an 80 mph car in still air.'))
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #64748b))', marginTop: '2px' } }, __alloT('stem.roadready.drag_scales_with_relative_airspeed_squ', 'Drag scales with relative airspeed squared — a 20 mph headwind at 60 mph cruise is the same drag as an 80 mph car in still air.'))
             ),
-            h('div', { style: { marginTop: '8px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } },
+            h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } },
               'Idle burn for ' + currentVehicle.name + ': ',
               h('b', { style: { color: 'var(--rr-amber, #fbbf24)' } }, hyperIdleGph.toFixed(2) + ' gal/hr'),
               hyperIdleGph > 0 ? ' (drive-thrus, long red lights, idling to warm the cabin all add up).' : ' (EVs use ~0 fuel at idle).'
@@ -47279,7 +47279,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // The chart
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.mpg_vs_speed_steady_cruise', 'MPG vs Speed (steady cruise)')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.mpg_vs_speed_steady_cruise', 'MPG vs Speed (steady cruise)')),
             h('canvas', {
               role: 'img',
               'aria-label': __alloT('stem.roadready.mpg_by_speed_chart_label', 'Miles per gallon by speed chart') + ': ' + currentVehicle.name + ' on ' + weatherChoice + ', best ' + maxMpg.toFixed(1) + ' miles per gallon at ' + bestSpeed + ' miles per hour',
@@ -47351,8 +47351,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             })
           ),
           // Insights
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.key_insights_2', '🔬 Key Insights')),
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.key_insights_2', '🔬 Key Insights')),
             h('div', null, '• ', h('b', null, __alloT('stem.roadready.hypermiling_sweet_spot', 'Sweet spot: {n} mph').replace('{n}', String(bestSpeed))), ' for the ' + currentVehicle.name + ' on ' + weatherChoice + '. Drive at this speed when you can.'),
             h('div', null, __alloT('stem.roadready.at_65_mph', '• At 65 mph, '), h('b', null, Math.round(dragShare * 100) + '%'), __alloT('stem.roadready.of_your_fuel_goes_to_fighting_air_not_', ' of your fuel goes to fighting AIR, not rolling friction. That share grows with v².')),
             h('div', null, __alloT('stem.roadready.going_75_mph_instead_of_65_mph_drag_is', '• Going 75 mph instead of 65 mph: drag is '), h('b', null, ((75 / 65) * (75 / 65)).toFixed(2) + '×'), __alloT('stem.roadready.higher_most_cars_lose_15_20_mpg', ' higher. Most cars lose 15-20% MPG.')),
@@ -47370,11 +47370,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #7f1d1d, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #ef4444', textAlign: 'center', marginBottom: '14px' } },
             h('div', { style: { fontSize: '42px' } }, '🔄'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.crash_replay_black_box_data', 'Crash Replay — Black Box Data')),
-            h('div', { style: { fontSize: '11px', color: '#fca5a5' } }, 'Last ' + (replay.length / 60).toFixed(1) + ' seconds before impact. Speed + steering trace.')
+            h('div', { style: { fontSize: '0.75rem', color: '#fca5a5' } }, 'Last ' + (replay.length / 60).toFixed(1) + ' seconds before impact. Speed + steering trace.')
           ),
           // Speed graph
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.speed_mph_over_time', 'Speed (mph) over time')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-red, #fca5a5)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.speed_mph_over_time', 'Speed (mph) over time')),
             h('canvas', {
               role: 'img',
               'aria-label': __alloT('stem.roadready.crash_replay_chart_label', 'Crash replay speed and steering chart') + ': final ' + (replay.length / 60).toFixed(1) + ' seconds before impact, peak speed ' + Math.max.apply(null, replay.map(function(r) { return Math.abs(r.speed) * MS_TO_MPH; })).toFixed(1) + ' miles per hour',
@@ -47423,7 +47423,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             })
           ),
           // Analysis
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-red, #fca5a5)', marginBottom: '4px' } }, __alloT('stem.roadready.what_the_black_box_shows', '🔍 What the black box shows:')),
             replay.length > 20 ? h('div', null, __alloT('stem.roadready.speed_at_impact', '• Speed at impact: '), h('b', null, Math.round(Math.abs(replay[replay.length - 1].speed) * MS_TO_MPH) + ' mph')) : null,
             replay.length > 20 ? h('div', null, __alloT('stem.roadready.speed_2_seconds_before', '• Speed 2 seconds before: '), h('b', null, Math.round(Math.abs(replay[Math.max(0, replay.length - 120)].speed) * MS_TO_MPH) + ' mph')) : null,
@@ -47478,7 +47478,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return h('div', { key: pi, style: styles }, '✦');
             }),
             // Header
-            h('div', { style: { fontSize: '11px', letterSpacing: '5px', color: '#7c5b18', fontWeight: 800, marginBottom: '4px' } }, __alloT('stem.roadready.safe_practice_achievement', 'SAFE PRACTICE ACHIEVEMENT')),
+            h('div', { style: { fontSize: '0.75rem', letterSpacing: '5px', color: '#7c5b18', fontWeight: 800, marginBottom: '4px' } }, __alloT('stem.roadready.safe_practice_achievement', 'SAFE PRACTICE ACHIEVEMENT')),
             // Custom SVG car illustration with user's color + plate
             h('svg', { 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 200 70', width: '160', height: '56', style: { margin: '4px auto 0' } },
               h('rect', { x: 30, y: 22, width: 140, height: 28, rx: 6, fill: certColor, stroke: '#422006', strokeWidth: 1 }),
@@ -47494,12 +47494,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '24px', fontWeight: 900, color: '#1e293b', marginBottom: '4px' } }, 'RoadReady'),
             h('div', { style: { fontSize: '12px', color: '#475569', marginBottom: '14px', fontStyle: 'italic' } }, __alloT('stem.roadready.driver_s_education_automotive_science', "Driver's Education & Automotive Science")),
             h('div', { style: { width: '60%', height: '1px', background: 'linear-gradient(90deg, transparent, #d4a843, transparent)', margin: '0 auto 16px' } }),
-            h('div', { style: { fontSize: '11px', color: '#475569', marginBottom: '2px' } }, __alloT('stem.roadready.this_recognizes_that', 'This recognizes that')),
+            h('div', { style: { fontSize: '0.75rem', color: '#475569', marginBottom: '2px' } }, __alloT('stem.roadready.this_recognizes_that', 'This recognizes that')),
             h('div', { style: { fontSize: '28px', fontWeight: 800, color: '#1e293b', marginBottom: '12px', fontFamily: '"Georgia", "Times New Roman", serif', fontStyle: 'italic' } }, certName),
-            h('div', { style: { fontSize: '11px', color: '#475569', marginBottom: '14px', maxWidth: '500px', margin: '0 auto 14px', lineHeight: '1.6' } },
+            h('div', { style: { fontSize: '0.75rem', color: '#475569', marginBottom: '14px', maxWidth: '500px', margin: '0 auto 14px', lineHeight: '1.6' } },
               'completed a qualifying RoadReady simulation with a safety-weighted score of ' + certOutcome.score + '. Their RoadReady log contains ' + certHours + ' hours of qualifying simulated practice.'
             ),
-            h('div', { style: { fontSize: '11px', color: '#a07830', fontWeight: 700, letterSpacing: '2px', marginBottom: '4px' } }, __alloT('stem.roadready.final_grade', 'FINAL GRADE')),
+            h('div', { style: { fontSize: '0.75rem', color: '#a07830', fontWeight: 700, letterSpacing: '2px', marginBottom: '4px' } }, __alloT('stem.roadready.final_grade', 'FINAL GRADE')),
             // Computed HERE — the debrief's local gradeLetter is unassigned in
             // this view branch and rendered as a blank grade on the certificate.
             h('div', { style: { fontSize: '48px', fontWeight: 900, color: '#a07830', marginBottom: '12px', lineHeight: '1' } },
@@ -47514,12 +47514,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 return h('div', { key: si, style: { textAlign: 'center', padding: '6px', background: 'rgba(212,168,67,0.1)', borderRadius: '6px', border: '1px solid #d4a843' } },
                   h('div', { style: { fontSize: '14px' } }, s[0]),
                   h('div', { style: { fontSize: '15px', fontWeight: 800, color: '#422006' } }, s[1]),
-                   h('div', { style: { fontSize: '11px', color: '#475569', textTransform: 'uppercase', fontWeight: 700 } }, s[2])
+                   h('div', { style: { fontSize: '0.75rem', color: '#475569', textTransform: 'uppercase', fontWeight: 700 } }, s[2])
                 );
               })
             ),
             // Seals row
-            h('div', { style: { display: 'flex', justifyContent: 'center', gap: '20px', margin: '14px 0', fontSize: '11px' } },
+            h('div', { style: { display: 'flex', justifyContent: 'center', gap: '20px', margin: '14px 0', fontSize: '0.75rem' } },
               h('div', { style: { textAlign: 'center', opacity: permitPassed ? 1 : 0.68 } },
                 h('div', { style: { fontSize: '24px' } }, '📝'),
                 h('div', { style: { color: permitPassed ? '#15803d' : '#475569', fontWeight: 700 } }, permitPassed ? 'PERMIT PASSED' : 'permit pending')
@@ -47538,7 +47538,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             h('div', { style: { width: '60%', height: '1px', background: 'linear-gradient(90deg, transparent, #d4a843, transparent)', margin: '14px auto' } }),
             // Signature lines
-            h('div', { style: { display: 'flex', justifyContent: 'space-around', gap: '16px', flexWrap: 'wrap', fontSize: '11px', color: '#475569', marginTop: '10px' } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-around', gap: '16px', flexWrap: 'wrap', fontSize: '0.75rem', color: '#475569', marginTop: '10px' } },
               h('div', { style: { textAlign: 'center' } },
                 h('div', { style: { borderTop: '1px solid #422006', width: '180px', marginBottom: '4px' } }),
                 h('div', null, __alloT('stem.roadready.optional_coach_acknowledgement', 'Optional Coach Acknowledgement'))
@@ -47548,12 +47548,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', null, __alloT('stem.roadready.date_2', 'Date'))
               )
             ),
-            h('div', { style: { fontSize: '11px', color: '#475569', marginTop: '18px' } }, 'Issued ' + certDate + ' · AlloFlow RoadReady · Portland, Maine'),
+            h('div', { style: { fontSize: '0.75rem', color: '#475569', marginTop: '18px' } }, 'Issued ' + certDate + ' · AlloFlow RoadReady · Portland, Maine'),
             // Was 8px italic muted — the smallest text on a document whose whole visual
             // language (double gold border, seals, letterspaced caps, a parent signature
             // line, "Portland, Maine") says "official". A disclaimer that quiet does not
             // do the job the rest of the layout makes necessary.
-            h('div', { style: { fontSize: '11px', color: '#7c2d12', background: 'rgba(251,191,36,0.18)', border: '1px solid #d4a843', borderRadius: '6px', padding: '8px 10px', marginTop: '14px', fontWeight: 700, lineHeight: 1.5 } },
+            h('div', { style: { fontSize: '0.75rem', color: '#7c2d12', background: 'rgba(251,191,36,0.18)', border: '1px solid #d4a843', borderRadius: '6px', padding: '8px 10px', marginTop: '14px', fontWeight: 700, lineHeight: 1.5 } },
               __alloT('stem.roadready.simulation_based_does_not_replace_stat', 'Simulation-based practice record. This is not a state document and confers nothing: it does not replace driver\'s education, the BMV knowledge test, the road test, or the 70 hours of real supervised driving Maine requires.'))
           ),
           h('button', { type: 'button', onClick: function() {
@@ -47685,8 +47685,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ) : h('div', null,
                 h('div', { style: { fontSize: '48px', marginBottom: '8px' } }, htState.passed ? '✅' : '⏱️'),
                 h('div', { style: { fontSize: '18px', fontWeight: 800, color: htState.passed ? 'var(--rr-green, #4ade80)' : 'var(--rr-red, #fca5a5)' } }, htState.passed ? 'GOOD — ' + htState.reactionTime.toFixed(2) + 's' : 'TOO SLOW — ' + htState.reactionTime.toFixed(2) + 's'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, 'Required: under ' + htState.hazard.reactionLimit + ' seconds'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '8px', lineHeight: '1.5' } },
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px' } }, 'Required: under ' + htState.hazard.reactionLimit + ' seconds'),
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', marginTop: '8px', lineHeight: '1.5' } },
                   htState.hazard.type === 'child' ? 'Children are unpredictable. In residential areas, always scan between parked cars.' :
                   htState.hazard.type === 'headOn' ? 'Head-on collisions are the deadliest. Move RIGHT immediately — never swerve left.' :
                   htState.hazard.type === 'ice' ? 'On ice: ease off gas, steer gently, do NOT brake hard. Let the car slow naturally.' :
@@ -47735,49 +47735,49 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #164e63, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #06b6d4', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🛡️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.insurance_cost_estimator', 'Insurance Cost Estimator')),
-            h('div', { style: { fontSize: '11px', color: '#a5f3fc' } }, __alloT('stem.roadready.see_how_age_driving_record_and_vehicle', 'See how age, driving record, and vehicle type affect your premium.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#a5f3fc' } }, __alloT('stem.roadready.see_how_age_driving_record_and_vehicle', 'See how age, driving record, and vehicle type affect your premium.'))
           ),
           // Inputs
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, 'AGE'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, 'AGE'),
               h('input', { type: 'range', min: 16, max: 75, value: insAge,
                 'aria-label': __alloT('stem.roadready.driver_age_in_years', 'Driver age in years'), 'aria-valuetext': __alloT('stem.roadready.a11y_years_old', '{age} years old').replace('{age}', insAge),
                 'data-rr-focusable': 'true',
                 onChange: function(e) { upd('insAge', parseInt(e.target.value)); }, style: { width: '100%', accentColor: '#06b6d4' } }),
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, insAge + ' years old'),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } }, insAge < 25 ? 'Under 25 = higher rates' : insAge > 64 ? 'Senior rate applies' : 'Standard adult rate')
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', textAlign: 'center' } }, insAge < 25 ? 'Under 25 = higher rates' : insAge > 64 ? 'Senior rate applies' : 'Standard adult rate')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '6px' } }, __alloT('stem.roadready.driving_record', 'DRIVING RECORD')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '6px' } }, __alloT('stem.roadready.driving_record', 'DRIVING RECORD')),
               [['clean', '✅ Clean'], ['speeding', '⚠️ Speeding ticket'], ['accident', '💥 At-fault accident'], ['dui', '🚨 DUI/DWI']].map(function(r) {
                 var sel = insRecord === r[0];
                 return h('button', { key: r[0], type: 'button', onClick: function() { upd('insRecord', r[0]); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { display: 'block', width: '100%', padding: '6px', marginBottom: '3px', borderRadius: '6px', border: '1px solid ' + (sel ? '#06b6d4' : '#334155'), background: sel ? '#164e63' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700, textAlign: 'left' } }, r[1]);
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { display: 'block', width: '100%', padding: '6px', marginBottom: '3px', borderRadius: '6px', border: '1px solid ' + (sel ? '#06b6d4' : '#334155'), background: sel ? '#164e63' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700, textAlign: 'left' } }, r[1]);
               })
             )
           ),
           // Vehicle selector
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '6px' } }, __alloT('stem.roadready.vehicle_type', 'VEHICLE TYPE')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '6px' } }, __alloT('stem.roadready.vehicle_type', 'VEHICLE TYPE')),
             h('div', { style: { display: 'flex', gap: '4px', flexWrap: 'wrap' } },
               [['sedan','🚗 Sedan'],['suv','🚙 SUV'],['truck','🛻 Truck'],['ev','⚡ EV'],['sports','🏎️ Sports']].map(function(v) {
                 var sel = insVehicle === v[0];
                 return h('button', { key: v[0], type: 'button', onClick: function() { upd('insVehicle', v[0]); },
-                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 12px', borderRadius: '6px', border: '1px solid ' + (sel ? '#06b6d4' : '#334155'), background: sel ? '#164e63' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, v[1]);
+                  'aria-pressed': !!sel, className: 'rr-dk', style: { padding: '6px 12px', borderRadius: '6px', border: '1px solid ' + (sel ? '#06b6d4' : '#334155'), background: sel ? '#164e63' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, v[1]);
               })
             )
           ),
           // Result
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0c4a6e, #0f172a)', borderRadius: '12px', padding: '20px', border: '2px solid #06b6d4', textAlign: 'center', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '4px' } }, __alloT('stem.roadready.estimated_annual_premium', 'ESTIMATED ANNUAL PREMIUM')),
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '4px' } }, __alloT('stem.roadready.estimated_annual_premium', 'ESTIMATED ANNUAL PREMIUM')),
             h('div', { style: { fontSize: '36px', fontWeight: 900, color: annualPremium > 3000 ? '#ef4444' : annualPremium > 2000 ? '#f59e0b' : '#4ade80', fontFamily: 'monospace' } }, '$' + annualPremium.toLocaleString()),
             h('div', { style: { fontSize: '14px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, '$' + monthlyPremium + '/month'),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '6px' } },
               'Age factor: ' + ageFactor + '× · Record: ' + recordFactor + '× · Vehicle: ' + vehFactor + '×')
           ),
           // Impact comparison
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, __alloT('stem.roadready.how_your_choices_affect_cost', '💡 How your choices affect cost:')),
             h('div', null, '• ' + __alloT('stem.roadready.insurance_clean_vs_dui', 'Clean record vs DUI: saves ${n}/year').replace('{n}', String(Math.round(baseRate * ageFactor * vehFactor * 1.8)))),
             h('div', null, '• Turning 25: drops premium by ~$' + Math.round(baseRate * vehFactor * recordFactor * 0.5)),
@@ -47811,11 +47811,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #404040, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #a3a3a3', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔧'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.vehicle_maintenance_schedule', 'Vehicle Maintenance Schedule')),
-            h('div', { style: { fontSize: '11px', color: '#d4d4d4' } }, __alloT('stem.roadready.what_to_service_and_when_neglect_expen', 'What to service and when. Neglect = expensive breakdowns.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#d4d4d4' } }, __alloT('stem.roadready.what_to_service_and_when_neglect_expen', 'What to service and when. Neglect = expensive breakdowns.'))
           ),
           // Mileage slider
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a3a3a3))', marginBottom: '4px' } }, __alloT('stem.roadready.your_current_mileage', 'YOUR CURRENT MILEAGE')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #a3a3a3))', marginBottom: '4px' } }, __alloT('stem.roadready.your_current_mileage', 'YOUR CURRENT MILEAGE')),
             h('input', { type: 'range', min: 0, max: 150000, step: 5000, value: mileage,
               'aria-label': __alloT('stem.roadready.vehicle_odometer_mileage', 'Vehicle odometer mileage'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_vt', '{miles} miles').replace('{miles}', mileage.toLocaleString()),
               'data-rr-focusable': 'true',
@@ -47835,15 +47835,15 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   h('span', { style: { fontSize: '18px' } }, mi.icon),
                   h('div', null,
                     h('div', { style: { fontSize: '12px', fontWeight: 700 } }, mi.item),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Every ' + mi.interval.toLocaleString() + ' mi · ' + mi.cost)
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'Every ' + mi.interval.toLocaleString() + ' mi · ' + mi.cost)
                   )
                 ),
                 h('div', { style: { textAlign: 'right' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 700, color: overdue ? 'var(--rr-red, #fca5a5)' : soon ? 'var(--rr-amber, #fbbf24)' : 'var(--rr-green, #4ade80)' } }, overdue ? 'OVERDUE' : soon ? 'DUE SOON' : 'OK'),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, overdue ? 'Was due at ' + nextDue.toLocaleString() + ' mi' : milesLeft.toLocaleString() + ' mi until next')
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: overdue ? 'var(--rr-red, #fca5a5)' : soon ? 'var(--rr-amber, #fbbf24)' : 'var(--rr-green, #4ade80)' } }, overdue ? 'OVERDUE' : soon ? 'DUE SOON' : 'OK'),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, overdue ? 'Was due at ' + nextDue.toLocaleString() + ' mi' : milesLeft.toLocaleString() + ' mi until next')
                 )
               ),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px', lineHeight: '1.4' } }, mi.desc)
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '4px', lineHeight: '1.4' } }, mi.desc)
             );
           })
         );
@@ -47865,7 +47865,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { fontSize: '13px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.complete_a_drive_first_then_come_back_', 'Complete a drive first, then come back for AI analysis.'))
           ) : h('div', null,
             // Stats summary for AI
-            h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+            h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
               h('div', { style: { fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, __alloT('stem.roadready.your_last_drive_data_sent_to_ai', 'Your last drive data (sent to AI):')),
               // This panel shows the learner exactly what leaves the device, so
               // its labels are interface text and must translate. (The prompt
@@ -47938,10 +47938,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               __alloT('stem.roadready.ai_coach_is_analyzing_your_driving', 'AI coach is analyzing your driving...')
             ) : null,
             coachResponse ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '16px', border: '1px solid #a78bfa', marginTop: '10px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.coach_s_analysis', '🤖 Coach\'s Analysis')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.coach_s_analysis', '🤖 Coach\'s Analysis')),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.7', whiteSpace: 'pre-wrap' } }, coachResponse),
               h('button', { type: 'button', onClick: function() { upd('coachResponse', null); },
-                style: { marginTop: '10px', padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '11px', cursor: 'pointer' }
+                style: { marginTop: '10px', padding: '8px 16px', borderRadius: '6px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', background: 'transparent', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', fontSize: '0.75rem', cursor: 'pointer' }
               }, __alloT('stem.roadready.re_analyze', '🔄 Re-analyze'))
             ) : null
           )
@@ -47967,11 +47967,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #064e3b, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #34d399', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🗺️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.road_trip_planner_3', 'Road Trip Planner')),
-            h('div', { style: { fontSize: '11px', color: '#a7f3d0' } }, __alloT('stem.roadready.calculate_fuel_cost_driving_time_and_r', 'Calculate fuel cost, driving time, and rest stops.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#a7f3d0' } }, __alloT('stem.roadready.calculate_fuel_cost_driving_time_and_r', 'Calculate fuel cost, driving time, and rest stops.'))
           ),
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.distance_miles', 'DISTANCE (miles)')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.distance_miles', 'DISTANCE (miles)')),
               h('input', { type: 'range', min: 50, max: 3000, step: 50, value: tripDist,
                 'aria-label': __alloT('stem.roadready.trip_distance_in_miles', 'Trip distance in miles'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_vt', '{miles} miles').replace('{miles}', tripDist),
                 'data-rr-focusable': 'true',
@@ -47979,7 +47979,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, tripDist.toLocaleString() + ' mi')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.your_mpg', 'YOUR MPG')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.your_mpg', 'YOUR MPG')),
               h('input', { type: 'range', min: 15, max: 55, step: 1, value: tripMPG,
                 'aria-label': __alloT('stem.roadready.vehicle_fuel_efficiency_in_miles_per_g', 'Vehicle fuel efficiency in miles per gallon'), 'aria-valuetext': __alloT('stem.roadready.a11y_mpg_vt', '{mpg} miles per gallon').replace('{mpg}', tripMPG),
                 'data-rr-focusable': 'true',
@@ -47987,7 +47987,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, tripMPG + ' MPG')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.gas_price', 'GAS PRICE')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.gas_price', 'GAS PRICE')),
               h('input', { type: 'range', min: 2, max: 6, step: 0.10, value: tripGasPrice,
                 'aria-label': __alloT('stem.roadready.gas_price_per_gallon', 'Gas price per gallon'), 'aria-valuetext': __alloT('stem.roadready.a11y_dollars_per_gallon', '${price} per gallon').replace('{price}', tripGasPrice.toFixed(2)),
                 'data-rr-focusable': 'true',
@@ -47995,7 +47995,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '16px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, '$' + tripGasPrice.toFixed(2) + '/gal')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.avg_speed', 'AVG SPEED')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.avg_speed', 'AVG SPEED')),
               h('input', { type: 'range', min: 45, max: 80, step: 5, value: tripSpeed,
                 'aria-label': __alloT('stem.roadready.cruising_speed_in_miles_per_hour', 'Cruising speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', tripSpeed),
                 'data-rr-focusable': 'true',
@@ -48013,11 +48013,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               return h('div', { key: r[2], style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '8px', padding: '12px', textAlign: 'center', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))' } },
                 h('div', { style: { fontSize: '18px' } }, r[0]),
                 h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-green, #4ade80)', marginTop: '4px' } }, r[1]),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, r[2])
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, r[2])
               );
             })
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-green, #4ade80)', marginBottom: '4px' } }, __alloT('stem.roadready.trip_tips', '💡 Trip Tips')),
             h('div', null, '• Total trip time with stops: ~' + Math.floor(totalTime) + 'h ' + Math.round((totalTime % 1) * 60) + 'm'),
             h('div', null, __alloT('stem.roadready.stop_every_2_hours_fatigue_is_as_dange', '• Stop every 2 hours — fatigue impairs reaction, judgment, and lane control')),
@@ -48052,12 +48052,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #312e81, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #818cf8', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '📐'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.live_force_diagram_2', 'Live Force Diagram')),
-            h('div', { style: { fontSize: '11px', color: '#c7d2fe' } }, __alloT('stem.roadready.see_the_actual_forces_on_your_car_righ', 'See the actual forces on your car RIGHT NOW. Adjust speed and throttle.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#c7d2fe' } }, __alloT('stem.roadready.see_the_actual_forces_on_your_car_righ', 'See the actual forces on your car RIGHT NOW. Adjust speed and throttle.'))
           ),
           // Controls
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'SPEED'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'SPEED'),
               h('input', { type: 'range', min: 0, max: 85, step: 5, value: fdSpeed,
                 'aria-label': __alloT('stem.roadready.vehicle_speed_in_miles_per_hour', 'Vehicle speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', fdSpeed),
                 'data-rr-focusable': 'true',
@@ -48065,7 +48065,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, fdSpeed + ' mph')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'THROTTLE'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'THROTTLE'),
               h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: fdThrottle,
                 'aria-label': __alloT('stem.roadready.throttle_position_from_0_to_1', 'Throttle position from 0 to 1'), 'aria-valuetext': __alloT('stem.roadready.a11y_percent_throttle', '{pct} percent throttle').replace('{pct}', Math.round(fdThrottle * 100)),
                 'data-rr-focusable': 'true',
@@ -48073,7 +48073,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '14px', fontWeight: 800, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, Math.round(fdThrottle * 100) + '%')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'SURFACE'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, 'SURFACE'),
               h('div', { style: { display: 'flex', gap: '3px', marginTop: '4px' } },
                 [['dry','☀️'],['rain','🌧'],['snow','❄'],['ice','🧊']].map(function(w) {
                   return h('button', { key: w[0], type: 'button', onClick: function() { upd('fdWeather', w[0]); },
@@ -48151,12 +48151,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             h('div', { style: { display: 'flex', gap: '4px', marginTop: '8px', justifyContent: 'center' } },
               VEHICLES.map(function(v) {
                 return h('button', { key: v.id, type: 'button', onClick: function() { upd('fdVehicle', v.id); },
-                  'aria-pressed': (fdVehicle === v.id), className: 'rr-dk', style: { padding: '4px 8px', borderRadius: '4px', border: '1px solid ' + (fdVehicle === v.id ? '#818cf8' : '#334155'), background: fdVehicle === v.id ? '#312e81' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px' } }, v.icon);
+                  'aria-pressed': (fdVehicle === v.id), className: 'rr-dk', style: { padding: '4px 8px', borderRadius: '4px', border: '1px solid ' + (fdVehicle === v.id ? '#818cf8' : '#334155'), background: fdVehicle === v.id ? '#312e81' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem' } }, v.icon);
               })
             )
           ),
           // Formulas
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, __alloT('stem.roadready.the_physics_2', '📏 The Physics')),
             h('div', null, 'F_drag = ½ρv²CdA = ½ × 1.225 × ' + v_ms.toFixed(1) + '² × ' + fdVeh.cd + ' × ' + fdVeh.area + ' = ', h('b', null, Math.round(Fd) + ' N')),
             // Show the ACTUAL weather-adjusted Crr (0.012 dry, 0.014 rain, 0.020
@@ -48185,12 +48185,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #831843, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #f472b6', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🏎️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.speed_comparison_3', 'Speed Comparison')),
-            h('div', { style: { fontSize: '11px', color: '#fbcfe8' } }, __alloT('stem.roadready.see_why_just_a_little_faster_is_so_dan', 'See WHY "just a little faster" is so dangerous. Side-by-side stopping distances.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fbcfe8' } }, __alloT('stem.roadready.see_why_just_a_little_faster_is_so_dan', 'See WHY "just a little faster" is so dangerous. Side-by-side stopping distances.'))
           ),
           // Speed sliders
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid #4ade80' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-green, #4ade80)' } }, __alloT('stem.roadready.speed_a', 'SPEED A')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-green, #4ade80)' } }, __alloT('stem.roadready.speed_a', 'SPEED A')),
               h('input', { type: 'range', min: 15, max: 80, step: 5, value: sc1,
                 'aria-label': __alloT('stem.roadready.first_comparison_speed_in_miles_per_ho', 'First comparison speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', sc1),
                 'data-rr-focusable': 'true',
@@ -48198,7 +48198,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-green, #4ade80)', textAlign: 'center' } }, sc1 + ' mph')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid #ef4444' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-red, #fca5a5)' } }, __alloT('stem.roadready.speed_b', 'SPEED B')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-red, #fca5a5)' } }, __alloT('stem.roadready.speed_b', 'SPEED B')),
               h('input', { type: 'range', min: 15, max: 80, step: 5, value: sc2,
                 'aria-label': __alloT('stem.roadready.second_comparison_speed_in_miles_per_h', 'Second comparison speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', sc2),
                 'data-rr-focusable': 'true',
@@ -48206,21 +48206,21 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-red, #fca5a5)', textAlign: 'center' } }, sc2 + ' mph')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '10px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'SURFACE'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, 'SURFACE'),
               h('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px', marginTop: '4px' } },
                 [['dry','☀️ Dry'],['rain','🌧 Rain'],['snow','❄ Snow'],['ice','🧊 Ice']].map(function(w) {
                   return h('button', { key: w[0], type: 'button', onClick: function() { upd('scWeather', w[0]); },
-                    'aria-pressed': (scWeather === w[0]), className: 'rr-opt', style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (scWeather === w[0] ? '#60a5fa' : '#334155'), background: scWeather === w[0] ? 'var(--allo-stem-deeper, #1e3a5f)' : 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px' } }, w[1]);
+                    'aria-pressed': (scWeather === w[0]), className: 'rr-opt', style: { padding: '3px 8px', borderRadius: '4px', border: '1px solid ' + (scWeather === w[0] ? '#60a5fa' : '#334155'), background: scWeather === w[0] ? 'var(--allo-stem-deeper, #1e3a5f)' : 'transparent', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem' } }, w[1]);
                 })
               )
             )
           ),
           // Side-by-side comparison bars
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '16px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px' } }, __alloT('stem.roadready.stopping_distance_reaction_braking', 'STOPPING DISTANCE (reaction + braking)')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginBottom: '10px' } }, __alloT('stem.roadready.stopping_distance_reaction_braking', 'STOPPING DISTANCE (reaction + braking)')),
             // Speed A bar
             h('div', { style: { marginBottom: '12px' } },
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '4px' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '4px' } },
                 h('span', { style: { color: 'var(--rr-green, #4ade80)', fontWeight: 700 } }, sc1 + ' mph'),
                 h('span', { style: { color: 'var(--rr-green, #4ade80)' } }, Math.round(sd1.total_ft) + ' ft')
               ),
@@ -48233,7 +48233,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ),
             // Speed B bar
             h('div', { style: { marginBottom: '12px' } },
-              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '4px' } },
+              h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '4px' } },
                 h('span', { style: { color: 'var(--rr-red, #fca5a5)', fontWeight: 700 } }, sc2 + ' mph'),
                 h('span', { style: { color: 'var(--rr-red, #fca5a5)' } }, Math.round(sd2.total_ft) + ' ft')
               ),
@@ -48244,12 +48244,12 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 )
               )
             ),
-            h('div', { style: { display: 'flex', gap: '12px', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+            h('div', { style: { display: 'flex', gap: '12px', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
               h('span', null, __alloT('stem.roadready.reaction_distance_2', '█ Reaction distance')), h('span', null, __alloT('stem.roadready.braking_distance_2', '█ Braking distance'))
             )
           ),
           // Insight
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-pink, #f9a8d4)', marginBottom: '4px' } }, __alloT('stem.roadready.the_math', '🔬 The Math')),
             h('div', null, __alloT('stem.roadready.speed_b_is', '• Speed B is '), h('b', null, (sc2 / sc1).toFixed(1) + '×'), __alloT('stem.roadready.faster_than_speed_a', ' faster than Speed A')),
             h('div', null, __alloT('stem.roadready.but_stopping_distance_is', '• But stopping distance is '), h('b', { style: { color: 'var(--rr-red, #fca5a5)' } }, (sd2.total_ft / sd1.total_ft).toFixed(1) + '×'), __alloT('stem.roadready.longer_because_v', ' longer (because v²)')),
@@ -48297,7 +48297,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Sliders
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '12px' } },
                 h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
-                  h('label', { htmlFor: 'rr-curve-radius-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                  h('label', { htmlFor: 'rr-curve-radius-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
                     h('span', null, tr('stem.roadready.radius_slider_label', 'Curve Radius (R)')),
                     h('span', { style: { color: '#7dd3fc', fontFamily: 'monospace' } }, radiusFt + ' ft')
                   ),
@@ -48310,7 +48310,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   })
                 ),
                 h('div', { style: { background: '#1e293b', borderRadius: '8px', padding: '10px', border: '1px solid #475569' } },
-                  h('label', { htmlFor: 'rr-yellow-time-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
+                  h('label', { htmlFor: 'rr-yellow-time-slider', style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', fontWeight: 700, color: '#e2e8f0', marginBottom: '4px' } },
                     h('span', null, tr('stem.roadready.yellow_slider_label', 'Yellow Light Duration (t_y)')),
                     h('span', { style: { color: '#fde68a', fontFamily: 'monospace' } }, yellowSec.toFixed(1) + ' s')
                   ),
@@ -48326,24 +48326,24 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               // Metric cards
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: '8px', marginBottom: '12px' } },
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid #334155', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.curve_vmax', 'Max Curve Speed')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.curve_vmax', 'Max Curve Speed')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: '#7dd3fc', fontFamily: 'monospace' } }, cg2.vMaxMph + ' mph'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, 'mu = ' + cg2.mu + ' · R = ' + radiusFt + ' ft')
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, 'mu = ' + cg2.mu + ' · R = ' + radiusFt + ' ft')
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (cg1.willSkid ? '#ef4444' : '#22c55e'), textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, 'Speed A (' + sc1 + ' mph) Grip'),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, 'Speed A (' + sc1 + ' mph) Grip'),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: cg1.willSkid ? '#fecaca' : '#86efac', fontFamily: 'monospace' } }, cg1.gripPct + '%'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, cg1.lateralG + 'g / ' + cg1.maxLateralG + 'g max')
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, cg1.lateralG + 'g / ' + cg1.maxLateralG + 'g max')
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (cg2.willSkid ? '#ef4444' : '#22c55e'), textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, 'Speed B (' + sc2 + ' mph) Grip'),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, 'Speed B (' + sc2 + ' mph) Grip'),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: cg2.willSkid ? '#fecaca' : '#86efac', fontFamily: 'monospace' } }, cg2.gripPct + '%'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, cg2.willSkid ? 'SKID RISK (>100%)' : (cg2.lateralG + 'g lateral'))
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, cg2.willSkid ? 'SKID RISK (>100%)' : (cg2.lateralG + 'g lateral'))
                 ),
                 h('div', { style: { background: '#020617', borderRadius: '8px', padding: '10px', border: '1px solid ' + (cg2.hasDilemmaZone ? '#f59e0b' : '#22c55e'), textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.dilemma_zone_card', 'Dilemma Zone (B)')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1', textTransform: 'uppercase' } }, tr('stem.roadready.dilemma_zone_card', 'Dilemma Zone (B)')),
                   h('div', { style: { fontSize: '16px', fontWeight: 800, color: cg2.hasDilemmaZone ? '#fde68a' : '#86efac', fontFamily: 'monospace' } }, cg2.hasDilemmaZone ? (Math.round(cg2.dilemmaZoneFt) + ' ft') : '0 ft'),
-                  h('div', { style: { fontSize: '10px', color: '#cbd5e1' } }, cg2.hasDilemmaZone ? 'Cannot stop or clear' : ('Option: ' + Math.round(cg2.optionZoneFt) + ' ft'))
+                  h('div', { style: { fontSize: '0.75rem', color: '#cbd5e1' } }, cg2.hasDilemmaZone ? 'Cannot stop or clear' : ('Option: ' + Math.round(cg2.optionZoneFt) + ' ft'))
                 )
               ),
               // Accessible SVG Friction Circle + Yellow-Light Dilemma Zone Bar Chart (via React.createElement('svg'))
@@ -48442,22 +48442,22 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   revealed ? h('button', {
                     type: 'button',
                     onClick: function() { updMulti({ rrCurveForecastPick: '', rrCurveForecastRevealed: false }); },
-                    style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 700, cursor: 'pointer' }
+                    style: { padding: '8px 12px', borderRadius: '6px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }
                   }, tr('stem.roadready.forecast_try_again', 'Reset Choice')) : null,
-                  xpLocked ? h('span', { style: { fontSize: '11px', color: '#86efac', fontWeight: 700 } }, tr('stem.roadready.forecast_xp_locked', 'First-reveal XP locked for this profile')) : null
+                  xpLocked ? h('span', { style: { fontSize: '0.75rem', color: '#86efac', fontWeight: 700 } }, tr('stem.roadready.forecast_xp_locked', 'First-reveal XP locked for this profile')) : null
                 ),
                 revealed ? h('div', { role: 'status', style: { marginTop: '8px', padding: '10px', borderRadius: '6px', background: '#020617', border: '1px solid ' + (picked === ch.correctId ? '#22c55e' : '#f59e0b'), fontSize: '12px', color: '#f8fafc', lineHeight: '1.5' } },
                   h('div', { style: { fontWeight: 800, color: picked === ch.correctId ? '#86efac' : '#fde68a', marginBottom: '4px' } },
                     picked === ch.correctId ? tr('stem.roadready.forecast_correct', 'Forecast matched the physics!') : tr('stem.roadready.forecast_why_not', 'Why not? Misconception check:')),
                   h('div', { style: { marginBottom: '4px' } }, ch.whyNot[picked] || ch.revealSummary),
-                  h('div', { style: { color: '#cbd5e1', fontSize: '11px' } }, ch.revealSummary)
+                  h('div', { style: { color: '#cbd5e1', fontSize: '0.75rem' } }, ch.revealSummary)
                 ) : null
               ),
               // Deterministic Offline Driving Physics Coach (0 AI calls, 4-layer crisis-screened)
               h('div', { style: { background: '#1e293b', borderRadius: '10px', padding: '12px', border: '1px solid #f472b6' } },
                 h('div', { style: { fontSize: '12px', fontWeight: 800, color: '#fbcfe8', marginBottom: '4px' } },
                   tr('stem.roadready.offline_coach_curve_title', 'Deterministic Offline Curve & Intersection Coach (Works 100% Offline)')),
-                h('label', { htmlFor: 'rr-offline-coach-curve-input', style: { display: 'block', fontSize: '11px', color: '#e2e8f0', marginBottom: '6px' } },
+                h('label', { htmlFor: 'rr-offline-coach-curve-input', style: { display: 'block', fontSize: '0.75rem', color: '#e2e8f0', marginBottom: '6px' } },
                   tr('stem.roadready.offline_coach_curve_label', 'Ask about curve grip, skid speed, yellow-light dilemma zones, or Maine\'s 4-second dry rule:')),
                 h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
                   h('input', {
@@ -48488,7 +48488,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                         var res = offlinePhysicsCoach(prItem[1], { lab: 'curve', scSpeed1: sc1, scSpeed2: sc2, scWeather: scWeather, radiusFt: radiusFt, yellowSec: yellowSec });
                         updMulti({ rrCoachCurveQ: prItem[1], rrCoachCurveAns: res.text });
                       },
-                      style: { padding: '5px 9px', borderRadius: '999px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '11px', fontWeight: 600, cursor: 'pointer' }
+                      style: { padding: '5px 9px', borderRadius: '999px', border: '1px solid #64748b', background: '#0f172a', color: '#e2e8f0', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' }
                     }, prItem[1]);
                   })
                 ),
@@ -48507,7 +48507,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #78350f, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #fbbf24', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '👁️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.blind_spots_mirror_setup', 'Blind Spots & Mirror Setup')),
-            h('div', { style: { fontSize: '11px', color: '#fde68a' } }, __alloT('stem.roadready.where_vehicles_hide_and_the_mirror_tec', 'Where vehicles hide — and the mirror technique that eliminates 80% of blind spots.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#fde68a' } }, __alloT('stem.roadready.where_vehicles_hide_and_the_mirror_tec', 'Where vehicles hide — and the mirror technique that eliminates 80% of blind spots.'))
           ),
           // Top-down diagram of blind spots
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginBottom: '10px' } },
@@ -48573,19 +48573,19 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Mirror setup technique
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.bge_mirror_setting_eliminates_most_bli', '🪞 BGE Mirror Setting (eliminates most blind spots)')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-amber, #fbbf24)', textTransform: 'uppercase', marginBottom: '8px' } }, __alloT('stem.roadready.bge_mirror_setting_eliminates_most_bli', '🪞 BGE Mirror Setting (eliminates most blind spots)')),
             [
               { step: '1. Rearview mirror', desc: __alloT('stem.roadready.adjust_to_frame_the_entire_rear_window', 'Adjust to frame the entire rear window. You should see the road behind you centered in the mirror.') },
               { step: '2. Left side mirror', desc: __alloT('stem.roadready.lean_your_head_to_the_left_window_adju', 'Lean your head to the left window. Adjust the left mirror until you can JUST see the edge of your car. Sit back — now the mirror shows your blind spot, not the side of your car.') },
               { step: '3. Right side mirror', desc: __alloT('stem.roadready.lean_to_the_center_adjust_the_right_mi', 'Lean to the center. Adjust the right mirror the same way. When you sit normally, BOTH side mirrors show your blind spots.') },
               { step: '4. The result', desc: __alloT('stem.roadready.a_car_behind_you_appears_in_the_rearvi', 'A car behind you appears in the rearview mirror first. As it moves to pass, it enters the side mirror BEFORE it leaves the rearview. As it leaves the side mirror, it enters your peripheral vision. No gap = no blind spot.') }
             ].map(function(s, i) {
-              return h('div', { key: i, style: { paddingLeft: '10px', borderLeft: '2px solid #fbbf24', marginBottom: '6px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } },
+              return h('div', { key: i, style: { paddingLeft: '10px', borderLeft: '2px solid #fbbf24', marginBottom: '6px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.5' } },
                 h('b', { style: { color: 'var(--rr-amber, #fbbf24)' } }, s.step + ': '), s.desc
               );
             })
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-red, #fca5a5)', marginBottom: '4px' } }, __alloT('stem.roadready.even_with_perfect_mirrors', '⚠️ Even with perfect mirrors:')),
             __alloT('stem.roadready.always_do_a_shoulder_check_head_turn_b', '• ALWAYS do a shoulder check (head turn) before changing lanes or merging.'),
             h('br'), __alloT('stem.roadready.the_dutch_reach_when_opening_your_door', '• The "Dutch reach" when opening your door checks for cyclists in your blind spot.'),
@@ -48613,10 +48613,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #0c4a6e, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #38bdf8', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🌦️'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.weather_impact_chart_3', 'Weather Impact Chart')),
-            h('div', { style: { fontSize: '11px', color: '#bae6fd' } }, __alloT('stem.roadready.same_car_same_speed_very_different_out', 'Same car, same speed, VERY different outcomes.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#bae6fd' } }, __alloT('stem.roadready.same_car_same_speed_very_different_out', 'Same car, same speed, VERY different outcomes.'))
           ),
           h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '12px', textAlign: 'center' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, 'SPEED'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, 'SPEED'),
             h('input', { type: 'range', min: 25, max: 75, step: 5, value: wcSpeed,
               'aria-label': __alloT('stem.roadready.wind_chill_test_speed_in_miles_per_hou', 'Wind chill test speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', wcSpeed),
               'data-rr-focusable': 'true',
@@ -48625,9 +48625,9 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Comparison table
           h('div', { style: { overflowX: 'auto' } },
-            h('table', { 'aria-label': __alloT('stem.roadready.weather_impact_comparison', 'Weather impact comparison'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '11px' } },
+            h('table', { 'aria-label': __alloT('stem.roadready.weather_impact_comparison', 'Weather impact comparison'), style: { width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' } },
               h('thead', null,
-                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', fontSize: '11px', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
+                h('tr', { style: { background: 'var(--allo-stem-panel, var(--allo-stem-panel, #1e293b))', fontSize: '0.75rem', fontWeight: 700, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } },
                   ['Condition', 'μ (friction)', 'Stop Dist', 'vs Dry', 'Following', 'Visibility'].map(function(col, i) {
                     return h('th', { key: i, scope: 'col', style: { padding: '8px', textAlign: 'left', borderBottom: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } }, col);
                   })
@@ -48653,13 +48653,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           ),
           // Visual bar comparison
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #1e293b))', marginTop: '10px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, 'Stopping Distance at ' + wcSpeed + ' mph'),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '8px' } }, 'Stopping Distance at ' + wcSpeed + ' mph'),
             weatherTypes.map(function(w) {
               var fwc = normalizeWeather(w.id);
               var sd = stoppingDistance(wcSpeed, fwc, 1.5);
               var maxAll = stoppingDistance(wcSpeed, 'ice', 1.5).total_ft;
               return h('div', { key: w.id, style: { marginBottom: '8px' } },
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '11px', marginBottom: '2px' } },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: '2px' } },
                   h('span', { style: { color: w.color } }, w.label),
                   h('span', { style: { color: w.color, fontWeight: 700 } }, Math.round(sd.total_ft) + ' ft')
                 ),
@@ -48669,7 +48669,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               );
             })
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '10px', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '10px', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-cyan, #22d3ee)', marginBottom: '4px' } }, __alloT('stem.roadready.key_takeaway', '💡 Key Takeaway')),
             __alloT('stem.roadready.weather_on_ice_at_speed', 'On ice at {n} mph, your stopping distance is ').replace('{n}', String(wcSpeed)), h('b', { style: { color: 'var(--rr-red, #fca5a5)' } }, (stoppingDistance(wcSpeed, 'ice', 1.5).total_ft / stoppingDistance(wcSpeed, 'clear', 1.5).total_ft).toFixed(1) + '× longer'),
             __alloT('stem.roadready.than_on_dry_pavement_that_is_the_diffe', ' than on dry pavement. That is the difference between stopping safely and a collision. '),
@@ -48714,10 +48714,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { className: done || isCurrent ? 'rr-lt' : undefined, style: { width: '36px', height: '36px', borderRadius: '50%', background: done ? '#4ade80' : isCurrent ? '#f59e0b' : '#334155', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: done ? '16px' : '14px', fontWeight: 900, color: done || isCurrent ? '#000' : 'var(--allo-stem-text-soft, #94a3b8)', flexShrink: 0 } }, done ? '✓' : st.icon),
                 h('div', { style: { flex: 1 } },
                   h('div', { style: { fontSize: '13px', fontWeight: 800, color: done ? 'var(--rr-green, #4ade80)' : isCurrent ? 'var(--rr-amber, #fbbf24)' : 'var(--allo-stem-text-soft, #94a3b8)' } }, 'Stage ' + (idx + 1) + ': ' + st.title),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, st.desc)
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '2px' } }, st.desc)
                 ),
                 isCurrent && !locked ? h('button', { type: 'button', onClick: function() { upd('view', st.modes[0]); },
-                  style: { padding: '6px 14px', borderRadius: '6px', border: 'none', background: '#f59e0b', color: '#451a03', fontSize: '11px', fontWeight: 800, cursor: 'pointer', flexShrink: 0 } }, (__alloT('stem.roadready.nav_start', 'Start') + ' →')) : null
+                  style: { padding: '6px 14px', borderRadius: '6px', border: 'none', background: '#f59e0b', color: '#451a03', fontSize: '0.75rem', fontWeight: 800, cursor: 'pointer', flexShrink: 0 } }, (__alloT('stem.roadready.nav_start', 'Start') + ' →')) : null
               )
             );
           })
@@ -48770,7 +48770,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #134e4a, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #14b8a6', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '📋'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.maine_road_test_rubric', 'Maine Road Test Rubric')),
-            h('div', { style: { fontSize: '11px', color: '#99f6e4' } }, __alloT('stem.roadready.what_the_examiner_actually_grades_chec', 'What the examiner ACTUALLY grades. ⭐ = checked, ⭐⭐ = weighted, ⭐⭐⭐ = critical, ❌ = auto-fail.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#99f6e4' } }, __alloT('stem.roadready.what_the_examiner_actually_grades_chec', 'What the examiner ACTUALLY grades. ⭐ = checked, ⭐⭐ = weighted, ⭐⭐⭐ = critical, ❌ = auto-fail.'))
           ),
           rubricItems.map(function(cat) {
             return h('div', { key: cat.category, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px' } },
@@ -48778,8 +48778,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               cat.items.map(function(item, ii) {
                 return h('div', { key: ii, style: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', paddingLeft: '8px', borderLeft: '2px solid ' + (item.weight === '❌' ? '#ef4444' : '#334155'), marginBottom: '6px' } },
                   h('div', { style: { flex: 1 } },
-                    h('div', { style: { fontSize: '11px', fontWeight: 700, color: item.weight === '❌' ? 'var(--rr-red, #fca5a5)' : 'var(--allo-stem-text, #e2e8f0)' } }, item.skill),
-                    h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } }, item.note)
+                    h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: item.weight === '❌' ? 'var(--rr-red, #fca5a5)' : 'var(--allo-stem-text, #e2e8f0)' } }, item.skill),
+                    h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.4' } }, item.note)
                   ),
                   h('div', { style: { fontSize: '12px', flexShrink: 0, marginLeft: '8px' } }, item.weight)
                 );
@@ -48846,7 +48846,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             rtState.phase === 'waiting' ? h('div', null,
               h('div', { style: { fontSize: '24px', fontWeight: 800, marginBottom: '8px' } }, __alloT('stem.roadready.click_tap_to_start', 'Click / Tap to Start')),
               h('div', { style: { fontSize: '12px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.wait_for_green_then_click_as_fast_as_y', 'Wait for GREEN, then click as fast as you can.')),
-              rtState.times && rtState.times.length > 0 ? h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px' } }, rtState.times.length + ' attempts · Best: ' + rtState.bestTime + ' ms') : null
+              rtState.times && rtState.times.length > 0 ? h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px' } }, rtState.times.length + ' attempts · Best: ' + rtState.bestTime + ' ms') : null
             ) :
             rtState.phase === 'ready' ? h('div', null,
               h('div', { style: { fontSize: '48px', fontWeight: 900, color: 'var(--allo-stem-text, #e2e8f0)' } }, __alloT('stem.roadready.wait', '🔴 WAIT...')),
@@ -48870,28 +48870,28 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 rtState.lastTime < 500 ? 'Average — room to improve.' :
                 'Slow — this adds significant stopping distance.'
               ),
-              h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px' } }, 'At 60 mph, ' + rtState.lastTime + ' ms = ' + Math.round(rtState.lastTime / 1000 * 88) + ' feet traveled before you even touch the brake.'),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px' } }, 'At 60 mph, ' + rtState.lastTime + ' ms = ' + Math.round(rtState.lastTime / 1000 * 88) + ' feet traveled before you even touch the brake.'),
               h('div', { style: { fontSize: '12px', color: 'var(--rr-cyan, #22d3ee)', marginTop: '10px', fontWeight: 700 } }, __alloT('stem.roadready.click_to_try_again', 'Click to try again'))
             ) : null
           ),
           // Stats
           rtState.times && rtState.times.length > 0 ? h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginTop: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.your_results', 'Your Results')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-orange, #fdba74)', textTransform: 'uppercase', marginBottom: '6px' } }, __alloT('stem.roadready.your_results', 'Your Results')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '8px' } },
               h('div', { style: { textAlign: 'center' } },
                 h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-green, #4ade80)' } }, rtState.bestTime + ' ms'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.best', 'Best'))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.best', 'Best'))
               ),
               h('div', { style: { textAlign: 'center' } },
                 h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--rr-cyan, #22d3ee)' } }, Math.round(rtState.times.reduce(function(a, b) { return a + b; }, 0) / rtState.times.length) + ' ms'),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.average', 'Average'))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.average', 'Average'))
               ),
               h('div', { style: { textAlign: 'center' } },
                 h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, rtState.times.length),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.attempts', 'Attempts'))
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))' } }, __alloT('stem.roadready.attempts', 'Attempts'))
               )
             ),
-            h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } },
+            h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } },
               'At 60 mph, your best simple tap time of ' + rtState.bestTime + ' ms covers about ' + Math.round(rtState.bestTime / 1000 * 88) + ' feet before braking could begin; real hazard perception usually takes longer. ',
               __alloT('stem.roadready.fatigue_alcohol_or_phone_use_can_doubl', 'Fatigue, alcohol, or phone use can slow recognition and response. NHTSA lists reaction-time impairment at .08 BAC; your safest fix is more following distance and no impaired driving.')
             )
@@ -48938,11 +48938,11 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #1e1b4b, #0a0f1e)', borderRadius: '14px', padding: '20px', border: '1px solid #a78bfa', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔦'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.night_vision_math_3', 'Night Vision Math')),
-            h('div', { style: { fontSize: '11px', color: '#ddd6fe' } }, __alloT('stem.roadready.can_you_stop_within_what_your_headligh', 'Can you stop within what your headlights reveal? This is how night crashes happen.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#ddd6fe' } }, __alloT('stem.roadready.can_you_stop_within_what_your_headligh', 'Can you stop within what your headlights reveal? This is how night crashes happen.'))
           ),
           h('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '14px' } },
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, 'SPEED'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, 'SPEED'),
               h('input', { type: 'range', min: 25, max: 80, step: 5, value: nvSpeed,
                 'aria-label': __alloT('stem.roadready.night_driving_speed_in_miles_per_hour', 'Night driving speed in miles per hour'), 'aria-valuetext': __alloT('stem.roadready.a11y_miles_per_hour', '{speed} miles per hour').replace('{speed}', nvSpeed),
                 'data-rr-focusable': 'true',
@@ -48950,38 +48950,38 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               h('div', { style: { fontSize: '18px', fontWeight: 900, color: 'var(--allo-stem-text, #e2e8f0)', textAlign: 'center' } }, nvSpeed + ' mph')
             ),
             h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '12px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '6px' } }, 'HEADLIGHTS'),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '6px' } }, 'HEADLIGHTS'),
               h('div', { style: { display: 'flex', gap: '6px' } },
                 h('button', { type: 'button', onClick: function() { upd('nvBeams', 'low'); },
-                  'aria-pressed': (nvBeams === 'low'), className: 'rr-dk', style: { flex: 1, padding: '8px', borderRadius: '6px', border: '1px solid ' + (nvBeams === 'low' ? '#a78bfa' : '#334155'), background: nvBeams === 'low' ? '#1e1b4b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, __alloT('stem.roadready.low_350_ft', '💡 Low (250 ft)')),
+                  'aria-pressed': (nvBeams === 'low'), className: 'rr-dk', style: { flex: 1, padding: '8px', borderRadius: '6px', border: '1px solid ' + (nvBeams === 'low' ? '#a78bfa' : '#334155'), background: nvBeams === 'low' ? '#1e1b4b' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.roadready.low_350_ft', '💡 Low (250 ft)')),
                 h('button', { type: 'button', onClick: function() { upd('nvBeams', 'high'); },
-                  'aria-pressed': (nvBeams === 'high'), className: 'rr-dk', style: { flex: 1, padding: '8px', borderRadius: '6px', border: '1px solid ' + (nvBeams === 'high' ? '#fbbf24' : '#334155'), background: nvBeams === 'high' ? '#78350f' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '11px', fontWeight: 700 } }, __alloT('stem.roadready.high_500_ft', '🔆 High (500 ft)'))
+                  'aria-pressed': (nvBeams === 'high'), className: 'rr-dk', style: { flex: 1, padding: '8px', borderRadius: '6px', border: '1px solid ' + (nvBeams === 'high' ? '#fbbf24' : '#334155'), background: nvBeams === 'high' ? '#78350f' : '#1e293b', color: 'var(--allo-stem-text, #e2e8f0)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 } }, __alloT('stem.roadready.high_500_ft', '🔆 High (500 ft)'))
               )
             )
           ),
           // Visual: headlight range vs stopping distance
           h('div', { style: { background: 'var(--allo-stem-deeper, var(--allo-stem-deeper, #020617))', borderRadius: '12px', padding: '16px', border: '2px solid ' + (overdriving ? '#ef4444' : '#4ade80'), marginBottom: '14px' } },
-            h('div', { style: { fontSize: '11px', fontWeight: 700, color: overdriving ? 'var(--rr-red, #fca5a5)' : 'var(--rr-green, #4ade80)', marginBottom: '8px' } },
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: overdriving ? 'var(--rr-red, #fca5a5)' : 'var(--rr-green, #4ade80)', marginBottom: '8px' } },
               overdriving ? '⚠️ OVERDRIVING YOUR HEADLIGHTS — you CANNOT stop in time!' : '✅ You can stop within your headlight range'),
             // Headlight range bar
             h('div', { style: { marginBottom: '8px' } },
-              h('div', { style: { fontSize: '11px', color: 'var(--rr-amber, #fbbf24)', marginBottom: '2px' } }, '🔦 Headlight range: ' + headlightRange + ' ft'),
+              h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-amber, #fbbf24)', marginBottom: '2px' } }, '🔦 Headlight range: ' + headlightRange + ' ft'),
               h('div', { style: { height: '14px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '3px' } },
                 h('div', { style: { height: '100%', background: 'linear-gradient(90deg, #fbbf24, #fbbf2433)', borderRadius: '3px', width: '100%' } })
               )
             ),
             // Stopping distance bar (overlaid on same scale)
             h('div', null,
-              h('div', { style: { fontSize: '11px', color: overdriving ? 'var(--rr-red, #fca5a5)' : 'var(--rr-green, #4ade80)', marginBottom: '2px' } }, '🛑 Stopping distance: ' + Math.round(nvSD.total_ft) + ' ft'),
+              h('div', { style: { fontSize: '0.75rem', color: overdriving ? 'var(--rr-red, #fca5a5)' : 'var(--rr-green, #4ade80)', marginBottom: '2px' } }, '🛑 Stopping distance: ' + Math.round(nvSD.total_ft) + ' ft'),
               h('div', { style: { height: '14px', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '3px' } },
                 h('div', { style: { height: '100%', background: overdriving ? '#ef4444' : '#4ade80', borderRadius: '3px', width: Math.min(100, nvSD.total_ft / headlightRange * 100) + '%', transition: 'width 0.3s' } })
               )
             ),
-            overdriving ? h('div', { style: { fontSize: '11px', color: 'var(--rr-red, #fca5a5)', marginTop: '8px', fontWeight: 700 } },
+            overdriving ? h('div', { style: { fontSize: '0.75rem', color: 'var(--rr-red, #fca5a5)', marginTop: '8px', fontWeight: 700 } },
               '🔴 You are ' + Math.round(nvSD.total_ft - headlightRange) + ' ft PAST what you can see. An obstacle at the edge of your headlights = guaranteed crash.'
             ) : null
           ),
-          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
+          h('div', { style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6' } },
             h('div', { style: { fontWeight: 700, color: 'var(--rr-violet, #a78bfa)', marginBottom: '4px' } }, __alloT('stem.roadready.the_rule', '🔬 The Rule')),
             // This is the PHYSICS ceiling on ideal dry pavement, not a
             // recommendation. Real night guidance sits well below it, because
@@ -49051,7 +49051,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #064e3b, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #10b981', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '💵'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.first_car_buying_guide', 'First Car Buying Guide')),
-            h('div', { style: { fontSize: '11px', color: '#a7f3d0' } }, __alloT('stem.roadready.everything_they_don_t_teach_you_in_dri', 'Everything they don\'t teach you in driver\'s ed — the money, the negotiation, the traps.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#a7f3d0' } }, __alloT('stem.roadready.everything_they_don_t_teach_you_in_dri', 'Everything they don\'t teach you in driver\'s ed — the money, the negotiation, the traps.'))
           ),
           sections.map(function(sec) {
             return h('div', { key: sec.title, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px' } },
@@ -49060,7 +49060,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('span', { style: { fontSize: '13px', fontWeight: 800 } }, sec.title)
               ),
               sec.items.map(function(item, ii) {
-                return h('div', { key: ii, style: { fontSize: '11px', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #10b981', marginBottom: '5px' } }, item);
+                return h('div', { key: ii, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text, var(--allo-stem-text, #cbd5e1))', lineHeight: '1.6', paddingLeft: '10px', borderLeft: '2px solid #10b981', marginBottom: '5px' } }, item);
               })
             );
           })
@@ -49117,7 +49117,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
           h('div', { className: 'rr-dk', style: { background: 'linear-gradient(135deg, #701a75, #0f172a)', borderRadius: '14px', padding: '20px', border: '1px solid #e879f9', marginBottom: '14px', textAlign: 'center' } },
             h('div', { style: { fontSize: '42px' } }, '🔍'),
             h('h2', { style: { color: '#f8fafc', fontSize: '20px', fontWeight: 900 } }, __alloT('stem.roadready.know_your_car_3', 'Know Your Car')),
-            h('div', { style: { fontSize: '11px', color: '#f0abfc' } }, __alloT('stem.roadready.every_major_system_and_part_what_it_do', 'Every major system and part — what it does, why it matters, and what breaks.'))
+            h('div', { style: { fontSize: '0.75rem', color: '#f0abfc' } }, __alloT('stem.roadready.every_major_system_and_part_what_it_do', 'Every major system and part — what it does, why it matters, and what breaks.'))
           ),
           carParts.map(function(area) {
             return h('div', { key: area.area, style: { background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', borderRadius: '10px', padding: '14px', border: '1px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '8px' } },
@@ -49127,8 +49127,8 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               ),
               area.parts.map(function(part, pi) {
                 return h('div', { key: pi, style: { paddingLeft: '10px', borderLeft: '2px solid var(--allo-stem-border, var(--allo-stem-border, #334155))', marginBottom: '6px' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, part.name),
-                  h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, part.desc)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'var(--rr-violet, #a78bfa)' } }, part.name),
+                  h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', lineHeight: '1.5' } }, part.desc)
                 );
               })
             );
@@ -49154,7 +49154,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
         ctx.React.createElement('details', { style: { marginTop: '14px', textAlign: 'left' } },
           ctx.React.createElement('summary', { style: { fontSize: '12px', color: 'var(--allo-stem-text-soft, #94a3b8)', cursor: 'pointer' } }, __alloT('stem.roadready.error_screen_details', 'Details for an adult')),
           ctx.React.createElement('p', { style: { fontSize: '12px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px' } }, String(renderErr.message || renderErr)),
-          ctx.React.createElement('pre', { tabIndex: 0, style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', textAlign: 'left', maxHeight: '200px', overflow: 'auto', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', padding: '8px', borderRadius: '8px' } }, renderErr.stack || '')
+          ctx.React.createElement('pre', { tabIndex: 0, style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, var(--allo-stem-text-soft, #94a3b8))', marginTop: '8px', textAlign: 'left', maxHeight: '200px', overflow: 'auto', background: 'var(--allo-stem-canvas, var(--allo-stem-canvas, #0f172a))', padding: '8px', borderRadius: '8px' } }, renderErr.stack || '')
         )
       );
     }

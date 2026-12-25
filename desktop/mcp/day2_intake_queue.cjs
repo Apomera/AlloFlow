@@ -105,7 +105,7 @@ function acquireQueueLockOnce(lockPath) {
         throw new Error(`Refusing unsafe queue lock path: ${lockPath}`);
       }
       let info = null;
-      try { info = JSON.parse(fs.readFileSync(lockPath, 'utf8'), safeReviver); } catch (_) { info = null; }
+      try { info = JSON.parse(readBoundedUtf8NoFollow(lockPath, 64 * 1024), safeReviver); } catch (_) { info = null; }
       const startedAt = Number(info && info.startedAt) || st.mtimeMs;
       const staleByAge = (Date.now() - startedAt) > QUEUE_LOCK_STALE_MS;
       const deadPid = Boolean(info && Number.isInteger(info.pid) && info.pid > 0 && !isPidAlive(info.pid));
@@ -124,7 +124,7 @@ function releaseQueueLock(lockPath) {
     const st = fs.lstatSync(lockPath);
     if (st.isSymbolicLink() || !st.isFile()) return;
     let info = null;
-    try { info = JSON.parse(fs.readFileSync(lockPath, 'utf8'), safeReviver); } catch (_) { info = null; }
+    try { info = JSON.parse(readBoundedUtf8NoFollow(lockPath, 64 * 1024), safeReviver); } catch (_) { info = null; }
     if (!info || info.pid === process.pid) {
       fs.unlinkSync(lockPath);
     }
@@ -280,7 +280,7 @@ async function runDefaultA11yAudit({ html, launchBrowserFn }) {
     try {
       const page = await ctx.newPage();
       await page.setContent(String(html || ''), { waitUntil: 'load', timeout: 60000 });
-      await page.addScriptTag({ content: fs.readFileSync(axePath, 'utf8') });
+      await page.addScriptTag({ content: readBoundedUtf8NoFollow(axePath, 16 * 1024 * 1024) });
       const res = await page.evaluate(async () => {
         const ax = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
         return {
@@ -408,17 +408,58 @@ function csvEscape(value) {
 function writeFileAtomic(targetPath, content) {
   const dir = path.dirname(targetPath);
   fs.mkdirSync(dir, { recursive: true });
+  const buf = Buffer.isBuffer(content) ? content : Buffer.from(String(content), 'utf8');
   const stamp = `${process.pid}-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
   const tmpPath = `${targetPath}.${stamp}.tmp`;
   let renamed = false;
   try {
-    fs.writeFileSync(tmpPath, content, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+    const fd = fs.openSync(tmpPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    try {
+      let off = 0;
+      while (off < buf.length) {
+        const n = fs.writeSync(fd, buf, off, buf.length - off);
+        if (n <= 0) throw new Error(`Short write while saving ${path.basename(targetPath)}`);
+        off += n;
+      }
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
     fs.renameSync(tmpPath, targetPath);
     renamed = true;
   } finally {
     if (!renamed) {
       try { fs.unlinkSync(tmpPath); } catch (_) {}
     }
+  }
+}
+
+function appendLineNoFollow(targetPath, line) {
+  fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+  try {
+    const ls = fs.lstatSync(targetPath);
+    if (ls.isSymbolicLink() || !ls.isFile()) {
+      throw new Error(`Refusing symlink or non-regular append target: ${path.basename(String(targetPath))}`);
+    }
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') throw err;
+  }
+  const fd = fs.openSync(targetPath, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_APPEND | (fs.constants.O_NOFOLLOW || 0), 0o600);
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile()) {
+      throw new Error(`Refusing non-regular append target after open: ${path.basename(String(targetPath))}`);
+    }
+    const buf = Buffer.from(String(line), 'utf8');
+    let off = 0;
+    while (off < buf.length) {
+      const n = fs.writeSync(fd, buf, off, buf.length - off);
+      if (n <= 0) break;
+      off += n;
+    }
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
   }
 }
 
@@ -442,12 +483,32 @@ function canonicalAuditPayload(entry) {
   });
 }
 
+const MAX_QUEUE_TEXT_BYTES = 32 * 1024 * 1024;
+const MAX_QUEUE_HASH_BYTES = 256 * 1024 * 1024;
+
+function readBoundedUtf8NoFollow(filePath, maxBytes = MAX_QUEUE_TEXT_BYTES) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > maxBytes) {
+    throw new Error('Rejected symlink, non-file, or oversized queue file: ' + path.basename(String(filePath)));
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) {
+      throw new Error('Rejected non-file or oversized queue file after open: ' + path.basename(String(filePath)));
+    }
+    return fs.readFileSync(fd, 'utf8');
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 function appendAuditLog(rootDir, event) {
   const logPath = path.join(path.resolve(rootDir), AUDIT_LOG_FILE);
   let seq = 1;
   let prevEntrySha256 = 'GENESIS';
   if (fs.existsSync(logPath)) {
-    const rawLines = fs.readFileSync(logPath, 'utf8').split(/\r?\n/).filter(Boolean);
+    const rawLines = readBoundedUtf8NoFollow(logPath).split(/\r?\n/).filter(Boolean);
     if (rawLines.length > 0) {
       const last = JSON.parse(rawLines[rawLines.length - 1], safeReviver);
       seq = Number(last.seq || rawLines.length) + 1;
@@ -468,8 +529,7 @@ function appendAuditLog(rootDir, event) {
     prevEntrySha256,
   };
   entry.entrySha256 = sha256Text(canonicalAuditPayload(entry));
-  fs.mkdirSync(path.dirname(logPath), { recursive: true });
-  fs.appendFileSync(logPath, JSON.stringify(entry) + '\n', 'utf8');
+  appendLineNoFollow(logPath, JSON.stringify(entry) + '\n');
   return entry;
 }
 
@@ -478,7 +538,7 @@ function verifyAuditLogChain(rootDir) {
   if (!fs.existsSync(logPath)) {
     return { valid: true, count: 0, brokenAtSeq: null, reason: null };
   }
-  const lines = fs.readFileSync(logPath, 'utf8').split(/\r?\n/).filter(Boolean);
+  const lines = readBoundedUtf8NoFollow(logPath).split(/\r?\n/).filter(Boolean);
   let expectedPrev = 'GENESIS';
   for (let i = 0; i < lines.length; i++) {
     let parsed;
@@ -517,8 +577,7 @@ function logPrivacySafeFailure(rootDir, info = {}) {
     byteLength: (Number.isSafeInteger(info.byteLength) && info.byteLength >= 0) ? info.byteLength : null,
     recoverable: Boolean(info.recoverable),
   };
-  fs.mkdirSync(path.dirname(errPath), { recursive: true });
-  fs.appendFileSync(errPath, JSON.stringify(record) + '\n', 'utf8');
+  appendLineNoFollow(errPath, JSON.stringify(record) + '\n');
   return record;
 }
 
@@ -563,10 +622,36 @@ function isInsideRealDir(realBase, candidatePath) {
 }
 
 function sha256File(filePath) {
+  const ls = fs.lstatSync(filePath);
+  if (ls.isSymbolicLink() || !ls.isFile() || ls.size > MAX_QUEUE_HASH_BYTES) {
+    throw new Error('Rejected symlink, non-file, or oversized intake file: ' + path.basename(String(filePath)));
+  }
+  const fd = fs.openSync(filePath, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
   const hash = crypto.createHash('sha256');
-  const data = fs.readFileSync(filePath);
-  hash.update(data);
-  return { sha256: hash.digest('hex'), bytes: data.length, headBuf: data.subarray(0, 131072) };
+  const buf = Buffer.allocUnsafe(1024 * 1024);
+  const headChunks = [];
+  let headBytes = 0;
+  let totalBytes = 0;
+  try {
+    const st = fs.fstatSync(fd);
+    if (!st.isFile() || st.size > MAX_QUEUE_HASH_BYTES) {
+      throw new Error('Rejected non-file or oversized intake file after open: ' + path.basename(String(filePath)));
+    }
+    let n;
+    while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
+      const slice = n === buf.length ? buf : buf.subarray(0, n);
+      hash.update(slice);
+      totalBytes += n;
+      if (headBytes < 131072) {
+        const take = Math.min(n, 131072 - headBytes);
+        headChunks.push(Buffer.from(slice.subarray(0, take)));
+        headBytes += take;
+      }
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
+  return { sha256: hash.digest('hex'), bytes: totalBytes, headBuf: Buffer.concat(headChunks, headBytes) };
 }
 
 function classifyFileType(filename) {
@@ -646,7 +731,7 @@ function stateFilePath(rootDir) {
 function loadState(rootDir) {
   const sp = stateFilePath(rootDir);
   if (!fs.existsSync(sp)) return createEmptyState();
-  const parsed = JSON.parse(fs.readFileSync(sp, 'utf8'), safeReviver);
+  const parsed = JSON.parse(readBoundedUtf8NoFollow(sp), safeReviver);
   if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
     throw new Error(`Invalid queue_state.json in ${rootDir}`);
   }
@@ -879,7 +964,7 @@ function renderReviewQueueHtml(state) {
   .kpi-val { display: block; font-size: 1.35rem; font-weight: 800; color: var(--navy); }
   .kpi-lbl { display: block; font-size: 0.78rem; color: var(--muted); }
   .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-bottom: 16px; }
-  h2 { margin: 0 0 10px; font-size: 1.2rem; color: var(--navy); border-left: 4px solid var(--blue); padding-left: 10px; }
+  h2 { margin: 0 0 10px; font-size: 1.2rem; color: var(--navy); border-inline-start: 4px solid var(--blue); padding-inline-start: 10px; }
   .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
   .filter-btn, .btn { cursor: pointer; display: inline-flex; align-items: center; min-height: 36px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--navy); font: inherit; font-size: 0.84rem; font-weight: 700; }
   .filter-btn { border-radius: 999px; }
@@ -888,8 +973,8 @@ function renderReviewQueueHtml(state) {
   .search-input { flex: 1; min-width: 220px; min-height: 38px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 6px; font: inherit; font-size: 0.92rem; color: var(--ink); background: #fff; }
   .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
   table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
-  caption { caption-side: top; text-align: left; font-weight: 700; padding: 8px 12px; background: #f1f5f9; color: var(--navy); border-bottom: 1px solid var(--line); }
-  th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+  caption { caption-side: top; text-align: start; font-weight: 700; padding: 8px 12px; background: #f1f5f9; color: var(--navy); border-bottom: 1px solid var(--line); }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: start; vertical-align: top; }
   thead th { background: var(--navy); color: #fff; font-size: 0.8rem; }
   tbody tr:nth-child(even) { background: #f8fafc; }
   tbody tr[hidden] { display: none; }
@@ -1314,7 +1399,7 @@ async function _scanAndIngestUnlocked(absRoot, opts = {}) {
     const headText = isTextLike ? headBuf.toString('utf8') : `${title} ${f.rel}`;
     riskInfo = await computeRiskPriority(
       { id, title, sourceRelPath: f.rel, fileType, qualityGate, triageTier },
-      isHtmlFile ? fs.readFileSync(f.abs, 'utf8') : headText,
+      isHtmlFile ? readBoundedUtf8NoFollow(f.abs) : headText,
       {
         enableDecisionModel: Boolean(opts.enableDecisionModel),
         decisionProvider: opts.decisionProvider,
@@ -1687,12 +1772,12 @@ async function defaultOfflineRunner(item, ctx) {
   const draftsDir = path.join(absRoot, 'drafts');
   const htmlRel = `drafts/${item.id}.html`;
   const { resolvedTarget: htmlAbs } = resolveSafeChild(absRoot, htmlRel);
-  const existingDraftHtml = fs.existsSync(htmlAbs) ? fs.readFileSync(htmlAbs, 'utf8') : '';
+  const existingDraftHtml = fs.existsSync(htmlAbs) ? readBoundedUtf8NoFollow(htmlAbs) : '';
   let outHtml = existingDraftHtml;
   let rescueMeta = null;
 
   if (item.fileType === 'html') {
-    const srcHtml = fs.readFileSync(sourceAbsPath, 'utf8');
+    const srcHtml = readBoundedUtf8NoFollow(sourceAbsPath);
     if (MessyPdfAutoRescue && typeof MessyPdfAutoRescue.runMessyPdfAutoRescue === 'function') {
       const rescued = MessyPdfAutoRescue.runMessyPdfAutoRescue({
         html: srcHtml,
@@ -1723,7 +1808,7 @@ async function defaultOfflineRunner(item, ctx) {
       outHtml = baseHtml;
     }
   } else {
-    const txt = fs.readFileSync(sourceAbsPath, 'utf8');
+    const txt = readBoundedUtf8NoFollow(sourceAbsPath);
     outHtml = buildOfflineDraftHtml(item, txt);
   }
 
@@ -1903,15 +1988,15 @@ function createFullPipelineRunner(opts = {}) {
     let rescueMeta = null;
     if (hasExistingDraft && isStaleRebuild && !preferInboxSource) {
       // Preserve human edits made inside drafts/<id>.html (e.g. inline alt-text edits).
-      baseHtml = fs.readFileSync(htmlAbs, 'utf8');
+      baseHtml = readBoundedUtf8NoFollow(htmlAbs);
     } else if (item.fileType === 'html') {
-      baseHtml = fs.readFileSync(sourceAbsPath, 'utf8');
+      baseHtml = readBoundedUtf8NoFollow(sourceAbsPath);
     } else if (item.fileType === 'pdf') {
       baseHtml = hasExistingDraft
-        ? fs.readFileSync(htmlAbs, 'utf8')
+        ? readBoundedUtf8NoFollow(htmlAbs)
         : buildOfflineDraftHtml(item, `Source PDF queued for human review (${item.bytes} bytes).`);
     } else {
-      const txt = fs.readFileSync(sourceAbsPath, 'utf8');
+      const txt = readBoundedUtf8NoFollow(sourceAbsPath);
       baseHtml = buildOfflineDraftHtml(item, txt);
     }
 
@@ -1980,11 +2065,11 @@ function createFullPipelineRunner(opts = {}) {
         pdfuaPart,
       });
       if (Buffer.isBuffer(pdfRes)) {
-        fs.writeFileSync(candidateAbs, pdfRes);
+        writeFileAtomic(candidateAbs, pdfRes);
         pdfAbs = candidateAbs;
         pdfRel = candidateRel;
       } else if (pdfRes && Buffer.isBuffer(pdfRes.pdfBytes)) {
-        fs.writeFileSync(candidateAbs, pdfRes.pdfBytes);
+        writeFileAtomic(candidateAbs, pdfRes.pdfBytes);
         pdfAbs = candidateAbs;
         pdfRel = candidateRel;
       } else if (pdfRes && typeof pdfRes.pdfPath === 'string' && fs.existsSync(pdfRes.pdfPath)) {
@@ -2025,7 +2110,7 @@ function createFullPipelineRunner(opts = {}) {
         if (Buffer.isBuffer(buf)) {
           const candidateRel = `drafts/${item.id}.tagged.pdf`;
           const { resolvedTarget: candidateAbs } = resolveSafeChild(absRoot, candidateRel);
-          fs.writeFileSync(candidateAbs, buf);
+          writeFileAtomic(candidateAbs, buf);
           pdfAbs = candidateAbs;
           pdfRel = candidateRel;
           const pdfSha = sha256File(pdfAbs).sha256;
@@ -2076,7 +2161,7 @@ function createFullPipelineRunner(opts = {}) {
             const cRel = `drafts/${item.id}.${ext}`;
             const { resolvedTarget: cAbs } = resolveSafeChild(absRoot, cRel);
             const buf = Buffer.isBuffer(exp.bytes) ? exp.bytes : Buffer.from(exp.text, 'utf8');
-            fs.writeFileSync(cAbs, buf);
+            writeFileAtomic(cAbs, buf);
             artifacts.push({
               kind,
               artifactPath: cRel,
@@ -2317,7 +2402,7 @@ async function _remediateQueuedItemsUnlocked(absRoot, opts = {}) {
       if (!riskHtml && item.derivedArtifacts && item.derivedArtifacts.html && item.derivedArtifacts.html.path) {
         try {
           const { resolvedTarget: curHtmlAbs } = resolveSafeChild(absRoot, item.derivedArtifacts.html.path);
-          if (fs.existsSync(curHtmlAbs)) riskHtml = fs.readFileSync(curHtmlAbs, 'utf8');
+          if (fs.existsSync(curHtmlAbs)) riskHtml = readBoundedUtf8NoFollow(curHtmlAbs);
         } catch (_) {}
       }
       const riskInfo = await computeRiskPriority(

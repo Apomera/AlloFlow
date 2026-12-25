@@ -7567,7 +7567,7 @@ const BingoGame = React.memo(({ data, onClose, settings, setSettings, onGenerate
     ))
   ))))) : /* @__PURE__ */ React.createElement("div", { className: "flex-grow flex items-center justify-center bg-slate-50 rounded-xl border-2 border-dashed border-slate-200 m-4 h-64", role: "status", "aria-busy": "true", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center gap-3 text-slate-600" }, /* @__PURE__ */ React.createElement(RefreshCw, { size: 32, className: "animate-spin motion-reduce:animate-none text-rose-700", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "font-bold text-sm" }, t("bingo.initializing_board"))))), /* @__PURE__ */ React.createElement("style", null, `
             @media print {
-                body * { visibility: hidden; }
+                :where(body:has(#bingo-print-area)) * { visibility: hidden; }
                 #bingo-print-area, #bingo-print-area * { visibility: visible; }
                 #bingo-print-area {
                     position: absolute;
@@ -8394,9 +8394,14 @@ const FillTheGapGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
         speakText(st.phase === "answered" ? st.fullSentence(st.current) : st.spokenSentence(st.current));
         return;
       }
-      if (st.phase === "answered" && event.key === "ArrowRight") {
-        event.preventDefault();
-        st.next();
+      if (st.phase === "answered") {
+        if (event.key === "ArrowRight" || event.key === "PageDown") {
+          event.preventDefault();
+          st.next();
+        } else if (event.key === "Enter" && !(target && target.closest && target.closest("button,a"))) {
+          event.preventDefault();
+          st.next();
+        }
       }
     };
     dialog.addEventListener("keydown", onKeyDown);
@@ -8799,7 +8804,7 @@ const DefinitionDetectiveGame = React.memo(({ data, onClose, onScoreUpdate, onGa
         return;
       }
       if (st.phase === "feedback" && st.answer) {
-        if (event.key === "ArrowRight") {
+        if (event.key === "ArrowRight" || event.key === "PageDown") {
           event.preventDefault();
           st.next();
         } else if (event.key === "Enter" && !(target && target.closest && target.closest("button,a"))) {

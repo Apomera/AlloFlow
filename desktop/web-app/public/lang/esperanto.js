@@ -10477,7 +10477,35 @@
     "take_home_player_word_families_di_rime_cue": "Fokusu sur la fina parto -{rime} — vortfamilioj kunhavas tiun saman finan sonon.",
     "take_home_player_word_families_di_sound_cue": "Aŭskultu la finan sonon de ĉiu vorto antaŭ ol elekti.",
     "take_home_player_word_scramble_slow": "Aŭdi ĝin malrapide",
-    "take_home_player_word_scramble_di_retry": "Verdaj skatoloj estas en la ĝusta loko. Diru la vorton malrapide por meti la restantajn literojn."
+    "take_home_player_word_scramble_di_retry": "Verdaj skatoloj estas en la ĝusta loko. Diru la vorton malrapide por meti la restantajn literojn.",
+    "live_pace_region_aria": "Ritmo de eroj en viva seanco",
+    "live_pace_on": "Instruisto-ritmita: ŜALTITA",
+    "live_pace_start": "Ritmi la klason kune",
+    "live_pace_hint": "Tenu ĉiun konektitan lernanton sur la sama ero de Vortsonoj.",
+    "live_pace_prev_aria": "Antaŭa ritmita ero",
+    "live_pace_select_aria": "Saltigi la klason al vortero",
+    "live_pace_next_aria": "Sekva ritmita ero",
+    "live_pace_answered": "respondita",
+    "live_pace_synced": "Sinkronigita kun la klaso",
+    "live_pace_release": "Liberigi al memritma",
+    "live_pace_released": "La klaso estis liberigita al memritma ekzercado.",
+    "live_pace_announced": "Klaso ritmita al ero {n} el {total}",
+    "live_pace_reveal": "Malkaŝi kune",
+    "live_pace_revealed": "Malkaŝita al la klaso",
+    "live_pace_revealed_short": "Malkaŝita",
+    "live_pace_revealed_announced": "Malkaŝis respondon al la klaso: {word}",
+    "live_pace_hidden_announced": "Kaŝis respondon sur lernantaj ekranoj.",
+    "present_pace_on": "Ritmado de klaso: ŜALTITA",
+    "present_pace_start": "Ritmi la klason per tabulo",
+    "student_paced_waiting": "Bonege! Atendas ke via instruisto montru la sekvan eron…",
+    "student_paced_following": "Sekvas vian instruiston · Ero {n} el {total}",
+    "student_paced_following_short": "Sekvas vian instruiston",
+    "student_paced_moved": "Instruisto iris al ero {n} el {total} en {activity}",
+    "student_paced_moved_short": "Instruisto iris al la sekva ero",
+    "student_paced_check_together": "Kontroli kune",
+    "student_paced_check_together_aria": "Kontroli respondon kune kun via instruisto",
+    "student_paced_revealed_sr": "Instruisto malkaŝis la respondon: {word}",
+    "student_paced_revealed_sr_short": "Instruisto malkaŝis la respondon por kontroli kune."
   },
   "common": {
     "audio_device_voice_no_file": "La aparata voĉo laŭtlegas, sed ne povas esti konservita kiel dosiero. Por elŝuti sonon, elektu nuban aŭ lokan voĉon en la agordoj de la rakontanto.",
@@ -11263,7 +11291,9 @@
     "source_number": "Fonto {number}",
     "opens_new_tab": "malfermiĝas en nova langeto",
     "home": "Hejmo",
-    "more": "Pli"
+    "more": "Pli",
+    "focus_mode": "Fokusa reĝimo",
+    "focus": "Fokuso"
   },
   "meta": {
     "engagement_ideas": "Engaĝigaj Ideoj",
@@ -12575,7 +12605,8 @@
     "remediation_recent_cleared": "Lastatempaj rezultoj forviŝitaj. Kontrolaj kaŝmemoroj, aro- kaj paĝoprogreso kaj eksportitaj dosieroj estas apartaj.",
     "remediation_recent_clear_failed": "Kelkaj lastatempaj rezultoj ne povis esti forigitaj. Kontrolu konservejan aliron kaj provu denove.",
     "remediation_recent_deleted": "Ĉi tiu rezulto estis forigita el Lastatempa laboro.",
-    "remediation_no_recovery_download": "«Nur ĉi tiu langeto» estas ŝaltita. Neniu reakira dosiero estis elŝutita. Tenu la langeton malfermita por reprovi."
+    "remediation_no_recovery_download": "«Nur ĉi tiu langeto» estas ŝaltita. Neniu reakira dosiero estis elŝutita. Tenu la langeton malfermita por reprovi.",
+    "pop_up_blocked_downloaded": "Ŝprucfenestro blokita — batch-remediation-dashboard.html elŝutita por ke vi povu malfermi kaj presi ĝin."
   },
   "large_file": {
     "modal_title": "Importi Grandan Sondosieron",
@@ -12945,7 +12976,23 @@
     "voice_diagnostics_copy_failed": "Ne eblis kopii diagnozojn.",
     "voice_diagnostics_copy": "Kopii diagnozojn",
     "personal_ai_available": "Persona AI disponebla",
-    "ai_tools_off": "AI-iloj malŝaltitaj"
+    "ai_tools_off": "AI-iloj malŝaltitaj",
+    "quick_jump": "Rapida salto",
+    "audio_cache_cleared": "Malplenigis provizoran sonreproduktan kaŝmemoron. Konservitaj lecionaj klipoj kaj elŝutitaj voĉoj restis.",
+    "audio_cache_already_clear": "Neniu provizora sonreprodukta kaŝmemoro estas aktiva nun.",
+    "audio_cache_ready": "Preta",
+    "audio_cache_saved": "Konservita sur aparato",
+    "audio_cache_not_downloaded": "Ne elŝutita",
+    "audio_cache_title": "Senretaj voĉoj & konservita sono",
+    "audio_cache_lesson_clips": "Konservitaj lecionaj klipoj",
+    "audio_cache_none": "Ankoraŭ neniu",
+    "audio_cache_fast_voice": "Rapida voĉo",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "Piper-voĉoj",
+    "audio_cache_saved_short": "konservitaj",
+    "audio_cache_whisper": "Whisper-enigo",
+    "audio_cache_storage": "Retumila konservejo",
+    "audio_cache_clear_buffer": "Malplenigi provizoran reproduktan kaŝmemoron"
   },
   "translate": {
     "target_label": "Traduki al",
@@ -19254,7 +19301,12 @@
     "kwl_teacher_examples": "Instruistaj ekzemploj (kaŝitaj de lernantoj)",
     "done_editing_text": "Finis redakti tekston",
     "edit_text_hint": "Ŝanĝu la vortumon en ĉi tiu organizilo.",
-    "edit_layout_hint": "Aranĝu la konceptojn kaj konektojn en ĉi tiu organizilo."
+    "edit_layout_hint": "Aranĝu la konceptojn kaj konektojn en ĉi tiu organizilo.",
+    "add_step": "Aldoni paŝon",
+    "flow_empty_hint": "Komencu konstrui vian fludiagramon aldonante la unuan paŝon.",
+    "remove_step": "Forigi paŝon",
+    "remove_detail": "Forigi detalon",
+    "add_detail": "Aldoni detalon"
   },
   "visuals": {
     "title": "Vida Subteno",
@@ -20307,7 +20359,8 @@
       "remove_text_tooltip": "Forigi tekston/etikedojn de ĉi tiu bildo",
       "refine_placeholder": "ekz., faru ĝin pli ĉarma",
       "remove_image_aria": "Forigi bildon por",
-      "upload_image_title": "Alŝuti bildon el aparato"
+      "upload_image_title": "Alŝuti bildon el aparato",
+      "read_error": "Ne eblis legi bilddosieron."
     },
     "progression_label_default": "Sinsekva Ordo",
     "order_by": "Ordigi laŭ:",
@@ -29475,7 +29528,8 @@
     "resource_default": "Rimedo",
     "assign_student_group_aria": "Atribui grupon por",
     "student_offline": "Malkonektita:",
-    "student_online": "Konektita:"
+    "student_online": "Konektita:",
+    "group_fallback": "Grupo"
   },
   "roster": {
     "title": "Klaslista Klavo",
@@ -33011,7 +33065,8 @@
     "offline_note_placeholder": "Skribu vian ĉefan ideon kaj citu detalon el [¶1]...",
     "source_passage_aria": "Leciona fonteltiraĵo",
     "teachback_panel_aria": "Regokontrolo per reklarigo",
-    "teachback_placeholder": "Per miaj propraj vortoj, ĉi tio funkcias ĉar..."
+    "teachback_placeholder": "Per miaj propraj vortoj, ĉi tio funkcias ĉar...",
+    "teachback_input_label": "Klarigu la ĉefan ideon per viaj propraj vortoj"
   },
   "hints": {
     "title": "Helpaj Konsiletoj kaj Ideoj",
@@ -34072,6 +34127,9 @@
       "hint": "Aŭskulti: alklaku aŭ frapetu tekston en ilo por aŭdi ĝin. Alt+R legas la elekton aŭ la fokusitan eron. Premu Alt+R denove aŭ Esc por haltigi.",
       "no_voice": "Neniu voĉo por ĉi tiu lingvo sur ĉi tiu aparato",
       "sr_note": "Ĉu vi uzas ekranlegilon? Lasu Aŭskulti malŝaltita."
+    },
+    "timeline": {
+      "blurb": "Algluu legaĵon — historian folion, biografion, la rakonton de scienca malkovro — kaj la AI trovas la datitajn eventojn kaj aranĝas ilin kiel interagan templinion, kiun vi povas trarigardi paŝon post paŝo. Bonege por igi densan tekston klara sinsekvo."
     }
   },
   "glossary_health": {
@@ -45438,7 +45496,7 @@
     "warnings_delivery_and_updates_1tlwvof": "Warnings, delivery, and updates",
     "weight_in_final_evaluation_1uba7pk": "Weight in final evaluation: ",
     "weight_in_final_evaluation_c37rky": "Weight in final evaluation",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "What I’m proud of this year… context I want alongside my ratings…",
     "what_the_documentation_shows_5puljg": "What the documentation shows",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "What worked, what evidence supports that, and what would you change?",
@@ -46939,7 +46997,27 @@
     "clear_student_signal": "Forigi la signalon de {name}",
     "session_count": "Lernantoj en la seanco: {count}",
     "synced_seconds": "Lasta sinkronigo antaŭ {count} s",
-    "synced_minutes": "Lasta sinkronigo antaŭ {count} min"
+    "synced_minutes": "Lasta sinkronigo antaŭ {count} min",
+    "code_copied": "Seanca kodo kopiita:",
+    "copy_code_aria": "Kopii seancan kodon",
+    "copy_code_title": "Kopii seancan kodon sen fermi Vivan Panelon",
+    "connection_qr": "Konekto & QR",
+    "resume_screens_title": "Reaktivigi lernantajn ekranojn",
+    "eyes_up_title": "Paŭzigi lernantajn ekranojn per Okulojn supren-avizo",
+    "unlock_room_title": "Permesi al novaj lernantoj aliĝi",
+    "lock_room_title": "Ŝlosi ĉambron por ke neniu nova lernanto aliĝu",
+    "room_locked": "Ŝlosita",
+    "lock_room": "Ŝlosi ĉambron",
+    "hand_chime_on_title": "Milda sonoro ludas kiam lernanto levas manon",
+    "hand_chime_off_title": "Ŝalti mildan sonorilon kiam lernanto levas manon",
+    "hand_chime": "Mansono",
+    "forget_student_title": "Forgesi malkonektitan lernanton el la listo",
+    "remove_student_title": "Forigi lernanton el ĉi tiu viva seanco",
+    "forget_student": "Forgesi",
+    "remove_student": "Forigi",
+    "ws_paced_active": "Vortsonoj Instruisto-ritmitaj",
+    "item_label": "Ero",
+    "open_word_sounds": "Malfermi Vortsonojn"
   },
   "live_lesson": {
     "activity_pulse": "Pulso de aktiveco",
@@ -47092,7 +47170,16 @@
       "send_needs_time": "Sendi al lernantoj bezonantaj tempon ({count})",
       "groups_active_summary": "{count} grupoj aktivaj",
       "saved_presets_count": "{count} konservitaj antaŭagordoj"
-    }
+    },
+    "debrief_saved_html": "Konservita privatec-sekura klasa resum-HTML.",
+    "debrief_save_failed": "Ne eblis konservi la privatec-sekuran klasan resum-HTML.",
+    "debrief_copied": "Kopiis privatec-sekuran klasan resumon.",
+    "debrief_copy_failed": "Ne eblis kopii la privatec-sekuran klasan resumon.",
+    "spoken_walkthrough": "Parolata trairado (Privata)",
+    "save_debrief_html_aria": "Konservi privatec-sekuran klasan resum-HTML",
+    "save_debrief_html": "📄 Konservi resuman HTML",
+    "copy_debrief_aria": "Kopii privatec-sekuran klasan resumon",
+    "copy_debrief": "📋 Kopii resumon"
   },
   "live_signals": {
     "button": "✋ Signalo",
@@ -47235,7 +47322,9 @@
     "results": "Rezultoj",
     "run": "Lanĉi platforman kontrolon",
     "storage_probe": "Testi aparatan konservejon",
-    "storage_probe_hint": "Testi aparatan konservejon nur kontrolas ĉu ĉi tiu retumilo povas konservi datumojn. Por vidi, restarigi aŭ forviŝi viajn konservitajn rimedpakaĵojn, uzu Loka konservejo kaj elŝutoj supre."
+    "storage_probe_hint": "Testi aparatan konservejon nur kontrolas ĉu ĉi tiu retumilo povas konservi datumojn. Por vidi, restarigi aŭ forviŝi viajn konservitajn rimedpakaĵojn, uzu Loka konservejo kaj elŝutoj supre.",
+    "copied": "Kopiita",
+    "copy_failed": "Kopiado malsukcesis"
   },
   "ptour": {
     "altformats_text": "The same accessible content as braille-ready text, ePub for e-readers, plain text, and Markdown.\n**Why it matters:** accessibility isn't one format — a student with low vision may want ePub's reflowing text, while your district's braille transcriber wants the braille-ready file as a starting point. That's the tour — the ? button gives per-button help anywhere.",
@@ -48668,7 +48757,11 @@
     "owner_admin_token_placeholder": "Administra ĵetono el ecoj de Apps Script",
     "owner_token_setup": "Kopiu admin el Projektaj Agordoj > Skriptecoj en la kampon Administra ĵetono malsupre. Tenu ĝin privata. Publikaj retpetoj ne povas krei ĵetonon.",
     "update_v30_fixes": "Ĝisdatigu al v33 por sekurecaj kaj privatecaj korektoj: pli striktaj ensalutkontroloj, aliĝaj kaj disponeblecaj enketoj forigataj en sia forigdato, kaj paĝolegilo kiu rifuzas privatajn retadresojn. Ekzistantaj ĵetonoj, Drive-dosieroj kaj klasdatumoj estas konservataj. Konservu la saman disvastigan URL-on:",
-    "pack_shared": "Via instruisto kunhavigis {count} rimedojn — esploru ilin en via pakaĵo."
+    "pack_shared": "Via instruisto kunhavigis {count} rimedojn — esploru ilin en via pakaĵo.",
+    "forget_student_title": "Forgesi el la listo",
+    "remove_student_title": "Forigi el la viva seanco",
+    "forget_student": "Forgesi",
+    "remove_student": "Forigi"
   },
   "standards_finder": {
     "ambiguous_framework": "Multiple exact matches. Choose the intended framework.",

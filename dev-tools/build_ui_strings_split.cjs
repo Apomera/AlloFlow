@@ -79,12 +79,25 @@ const STUDIO_STRING_SECTIONS = new Set([
   'remediation', 'accessibility_lab', 'audit_remediator', 'cinematic_studio',
   'community_catalog', 'own_sources', 'unit_path', 'mind_map', 'pd',
   'alignment_report', 'lesson_plan',
+  // Additional lazy-loaded studio, admin, and specialist namespaces moved out of cold-boot
+  'maineSldPractice', 'schoolrewards', 'adminhub', 'comms', 'meetdocs', 'udlwalk',
+  'research_hub_ed', 'baking', 'arccity', 'spedtl', 'famann', 'bl', 'catalog',
+  'memory_aid', 'engineering', 'scientific', 'word_practice', 'class_analytics',
+  'lesson_script', 'throughline', 'pictionary', 'anchor_chart', 'audit_report',
+  'doc_pipeline', 'concept_space', 'organizer_reflection', 'applied_challenge',
+  'storyforge_updates', 'fix_it_desk', 'standards_finder', 'learning_web_explorer',
+  'volume_builder', 'alignment_graph', 'ptour', 'cg3d', 'syllable_prep',
+  'video_library', 'bingo', 'live_aac', 'a11y_lab', 'persona', 'escape_room',
+  'note_taking', 'dbq', 'math_create', 'fluency', 'arcade', 'matching',
+  'flashcards', 'studio_sharing', 'audit', 'table_chart', 'image_editor',
+  'udl_chat', 'lesson_import', 'probes', 'note_insights', 'notebook',
 ]);
 const STUDIO_STRING_PREFIXES = [
   'sel_', 'lesson_board_', 'educator_eval', 'pdf_audit_', 'behavior_lens_',
   'report_writer_', 'test_prep_', 'allohaven_', 'story_forge_', 'lingua_',
-  'reading_library_', 'symbol_studio_', 'dynamic_assess', 'school_rewards_',
-  'walkthrough_', 'seating_chart_', 'maine_sld_', 'video_studio_', 'remediation_',
+  'reading_library_', 'readinglib_', 'catalog_', 'symbol_studio_', 'dynamic_assess',
+  'school_rewards_', 'walkthrough_', 'seating_chart_', 'maine_sld_', 'video_studio_',
+  'remediation_',
 ];
 const isStudioSectionKey = (k) => STUDIO_STRING_SECTIONS.has(k) || STUDIO_STRING_PREFIXES.some((p) => k.startsWith(p));
 

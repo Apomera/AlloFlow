@@ -574,7 +574,7 @@ function LessonPlanAddedNotice(props) {
     className: "min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
   }, tl('lesson_plan.update_plan', 'Make an updated plan')), /*#__PURE__*/React.createElement("span", null, tl('lesson_plan.update_plan_note', 'Writes a new plan that includes these resources. This plan stays in your history.')), aiOff && typeof window !== 'undefined' && typeof window.AlloAiSetupNotice === 'function' ? React.createElement(window.AlloAiSetupNotice, {
     t: props.t,
-    className: 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-left text-xs font-semibold text-amber-900'
+    className: 'inline-flex min-h-11 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 py-2 text-start text-xs font-semibold text-amber-900'
   }) : null) : props.otherUnit ? /*#__PURE__*/React.createElement("p", {
     className: "mt-2"
   }, tl('lesson_plan.update_plan_other_unit', 'To make an updated plan, open this plan’s unit first.')) : null);
@@ -1869,7 +1869,7 @@ function LessonPlanView(props) {
   return /*#__PURE__*/React.createElement("div", {
     "data-lesson-plan": "true",
     "data-help-key": "lesson_plan_workspace",
-    className: "min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pr-0 sm:pr-2 pb-10"
+    className: "min-w-0 space-y-6 max-w-4xl mx-auto h-full overflow-y-auto pe-0 sm:pe-2 pb-10"
   }, audienceView && !['study', 'family'].includes(generatedContent.config?.generationInputs?.mode) && /*#__PURE__*/React.createElement("p", {
     role: "status",
     className: "rounded-lg border border-slate-300 p-3 text-sm"
@@ -2599,7 +2599,7 @@ function LessonPlanView(props) {
       "aria-hidden": "true"
     }, "→")));
   }))), /*#__PURE__*/React.createElement("div", {
-    className: "no-print flex justify-center pb-8"
+    className: "no-print flex flex-wrap items-center justify-center gap-3 pb-8"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleExportPDF,
@@ -2608,7 +2608,30 @@ function LessonPlanView(props) {
     className: "flex items-center gap-2 bg-indigo-600 text-white px-8 py-3 rounded-full font-bold hover:bg-indigo-700 transition-colors motion-reduce:transition-none shadow-lg"
   }, /*#__PURE__*/React.createElement(Printer, {
     size: 18
-  }), " ", t('lesson_plan.print_pdf_button') || 'Print / PDF')), !audienceView && /*#__PURE__*/React.createElement("div", {
+  }), " ", t('lesson_plan.print_pdf_button') || 'Print / PDF'), !audienceView && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-lesson-plan-open-block": "true",
+    title: "Open a zero-AI timed small-group intervention block in AlloFlow Packets pre-filled from this lesson plan.",
+    onClick: () => {
+      const rawTitle = String(generatedContent.data.title || sourceTopic || 'Small-Group Lesson Block').trim().slice(0, 100);
+      const blobText = [rawTitle, sourceTopic, ...(objectives || []).map(o => _lessonPlanText(o))].join(' ').toLowerCase();
+      let preset = 'literacy_upper_20';
+      if (/\b(fraction|denominator|numerator|mixed number|equivalent)\b/.test(blobText)) preset = 'fractions_mastery_20';else if (/\b(equation|algebra|variable|balance|solve for x|expression)\b/.test(blobText)) preset = 'algebra_balance_20';else if (/\b(multiplic|area model|partial product|array|factor)\b/.test(blobText)) preset = 'area_model_20';else if (/\b(place value|regroup|base.?10|tens and ones|hundreds)\b/.test(blobText)) preset = 'place_value_regroup_20';else if (/\b(clock|elapsed time|telling time|minute|hour)\b/.test(blobText)) preset = 'time_elapsed_20';else if (/\b(number line|integer|negative|decimal|coordinate)\b/.test(blobText)) preset = 'number_line_20';else if (/\b(math|word problem|add|subtract|divid|ratio|percent|geometry)\b/.test(blobText)) preset = 'math_schema_20';else if (/\b(morpholog|prefix|suffix|root|syllab|multisyllab)\b/.test(blobText)) preset = 'morphology_upper_20';else if (/\b(phonics|phoneme|digraph|blend|cvc|sound|decod)\b/.test(blobText)) preset = 'literacy_k3_20';
+      const rawVocab = lessonList(generatedContent.data.vocabulary || generatedContent.data.keyVocabulary || generatedContent.data.keyTerms);
+      const words = rawVocab.map(v => {
+        if (typeof v === 'string') return v.split(/[:\-—(]/)[0].trim();
+        if (v && typeof v === 'object') return String(v.term || v.word || v.label || '').trim();
+        return '';
+      }).filter(Boolean).slice(0, 10);
+      const base = typeof window !== 'undefined' && /^(?:localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || '') ? './packets-lesson-block.html' : 'https://alloflow-cdn.pages.dev/packets-lesson-block.html';
+      let url = base + '#preset=' + encodeURIComponent(preset) + '&title=' + encodeURIComponent(rawTitle);
+      if (words.length) url += '&words=' + encodeURIComponent(words.join(', '));
+      if (typeof window !== 'undefined' && typeof window.open === 'function') window.open(url, '_blank', 'noopener,noreferrer');
+    },
+    className: "flex items-center gap-2 bg-white text-indigo-800 border-2 border-indigo-300 px-6 py-3 rounded-full font-bold hover:bg-indigo-50 transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, "Run Offline Small-Group Block ", /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "→"))), !audienceView && /*#__PURE__*/React.createElement("div", {
     className: "mt-8 pt-8 border-t-2 border-dashed border-slate-200"
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-sm font-black text-slate-600 uppercase tracking-widest mb-4 text-center"
@@ -2619,7 +2642,7 @@ function LessonPlanView(props) {
     onClick: handleGenerateProgression,
     disabled: isGeneratingProgression || lessonPlanAiOff,
     title: lessonPlanAiTitle,
-    className: "w-full py-6 rounded-2xl border-2 border-dashed border-indigo-600 hover:border-indigo-400 hover:bg-indigo-50 transition-all motion-reduce:transition-none group flex flex-col items-center justify-center gap-2 text-indigo-600 hover:text-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
+    className: "w-full py-6 rounded-2xl border-2 border-dashed border-indigo-600 hover:border-indigo-400 hover:bg-indigo-50 transition-all motion-reduce:transition-none group flex flex-col items-center justify-center gap-2 text-indigo-700 hover:text-indigo-900 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
   }, isGeneratingProgression ? /*#__PURE__*/React.createElement(RefreshCw, {
     size: 24,
     className: "animate-spin motion-reduce:animate-none"

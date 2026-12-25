@@ -106,24 +106,109 @@
     ].join('\n');
   }
 
+  var NATIVE_SIM_TOOLS = [
+    { id: 'physics', alias: 'physics', label: 'Physics Simulator', domain: 'Mechanics', icon: '\uD83C\uDFAF', desc: 'Forces, net acceleration, vectors & projectiles natively inside AlloFlow.' },
+    { id: 'skatelab', alias: 'skatelab', label: 'SkateLab Physics', domain: 'Energy', icon: '\uD83D\uDEF9', desc: 'Kinetic, potential & thermal energy conservation on custom tracks offline.' },
+    { id: 'circuit', alias: 'circuit', label: 'Circuit Builder', domain: 'Electricity', icon: '\uD83D\uDD0C', desc: 'DC/AC connected circuits, Ohm\u2019s law meters & live scope natively.' },
+    { id: 'opticsLab', alias: 'optics', label: 'OpticsLab AP', domain: 'Optics', icon: '\uD83D\uDD06', desc: 'Snell\u2019s law refraction, prisms, mirrors & ray optics natively.' },
+    { id: 'solarSystem', alias: 'gravity', label: 'Solar System & Orbits', domain: 'Space', icon: '\uD83E\uDE90', desc: 'Gravity wells, Kepler orbits & planetary trajectories offline.' }
+  ];
+
   var SIM_STARTERS = [
-    { slug: '', label: 'Browse All 16', domain: 'All Domains', grades: 'Gr 2–12', accent: '#f59e0b',
+    { slug: '', label: 'Browse All 16', domain: 'All Domains', grades: 'Gr 2–12', gradeMin: 2, gradeMax: 12, accent: '#f59e0b', nativeToolId: 'physics', nativeAlias: 'physics', nativeToolLabel: 'Physics Simulator', keywords: ['phet', 'all', 'physics', 'science'],
       cue: 'Pick any physics, chemistry, biology, or math simulation from the full PhET shelf.' },
-    { slug: 'forces-and-motion-basics', label: 'Forces & Motion', domain: 'Mechanics', grades: 'Gr 3–8', accent: '#f97316',
+    { slug: 'forces-and-motion-basics', label: 'Forces & Motion', domain: 'Mechanics', grades: 'Gr 3–8', gradeMin: 3, gradeMax: 8, accent: '#f97316', nativeToolId: 'physics', nativeAlias: 'physics', nativeToolLabel: 'Physics Simulator', keywords: ['forces', 'motion', 'friction', 'newton', 'physics'],
       cue: 'Test balanced vs. unbalanced forces, friction, and net force arrows before running the cart.' },
-    { slug: 'energy-skate-park-basics', label: 'Energy Skate Park', domain: 'Energy', grades: 'Gr 4–9', accent: '#eab308',
+    { slug: 'energy-skate-park-basics', label: 'Energy Skate Park', domain: 'Energy', grades: 'Gr 4–9', gradeMin: 4, gradeMax: 9, accent: '#eab308', nativeToolId: 'skatelab', nativeAlias: 'skatelab', nativeToolLabel: 'SkateLab Physics', keywords: ['energy', 'kinetic', 'potential', 'thermal', 'skate', 'ramp'],
       cue: 'Predict how kinetic, potential, and thermal energy trade off across ramps and friction.' },
-    { slug: 'circuit-construction-kit-dc-virtual-lab', label: 'Circuit Kit (DC)', domain: 'Electricity', grades: 'Gr 5–12', accent: '#38bdf8',
+    { slug: 'circuit-construction-kit-dc-virtual-lab', label: 'Circuit Kit (DC)', domain: 'Electricity', grades: 'Gr 5–12', gradeMin: 5, gradeMax: 12, accent: '#38bdf8', nativeToolId: 'circuit', nativeAlias: 'circuit', nativeToolLabel: 'Circuit Builder', keywords: ['circuit', 'voltage', 'current', 'dc', 'ohms law', 'electricity'],
       cue: 'Wire bulbs, switches, and meters to compare voltage and current in real time.' },
-    { slug: 'bending-light', label: 'Bending Light', domain: 'Optics', grades: 'Gr 6–12', accent: '#a78bfa',
+    { slug: 'bending-light', label: 'Bending Light', domain: 'Optics', grades: 'Gr 6–12', gradeMin: 6, gradeMax: 12, accent: '#a78bfa', nativeToolId: 'opticsLab', nativeAlias: 'optics', nativeToolLabel: 'OpticsLab AP', keywords: ['light', 'refraction', 'reflection', 'snell', 'prism', 'optics'],
       cue: 'Aim a laser across glass, water, and prisms to observe reflection and refraction angles.' },
-    { slug: 'gravity-and-orbits', label: 'Gravity & Orbits', domain: 'Space', grades: 'Gr 5–10', accent: '#60a5fa',
+    { slug: 'gravity-and-orbits', label: 'Gravity & Orbits', domain: 'Space', grades: 'Gr 5–10', gradeMin: 5, gradeMax: 10, accent: '#60a5fa', nativeToolId: 'solarSystem', nativeAlias: 'gravity', nativeToolLabel: 'Solar System & Orbits', keywords: ['gravity', 'orbits', 'kepler', 'planet', 'space', 'escape velocity'],
       cue: 'Adjust planet mass and velocity to predict circular, elliptical, or escape trajectories.' },
-    { slug: 'natural-selection', label: 'Natural Selection', domain: 'Biology', grades: 'Gr 6–12', accent: '#34d399',
+    { slug: 'natural-selection', label: 'Natural Selection', domain: 'Biology', grades: 'Gr 6–12', gradeMin: 6, gradeMax: 12, accent: '#34d399', nativeToolId: 'evoLab', nativeAlias: 'biology', nativeToolLabel: 'Evolution Lab', keywords: ['evolution', 'selection', 'traits', 'population', 'biology'],
       cue: 'Introduce traits and environmental pressures to track how populations shift over generations.' },
-    { slug: 'fraction-matcher', label: 'Fraction Matcher', domain: 'Math', grades: 'Gr 2–6', accent: '#fb7185',
+    { slug: 'fraction-matcher', label: 'Fraction Matcher', domain: 'Math', grades: 'Gr 2–6', gradeMin: 2, gradeMax: 6, accent: '#fb7185', nativeToolId: 'fractions', nativeAlias: 'math', nativeToolLabel: 'Fraction Visualizer', keywords: ['fraction', 'area model', 'number line', 'math'],
       cue: 'Match visual area models, number lines, and equivalent fractions across challenge levels.' }
   ];
+
+  function _normalizeSimNativeId(raw) {
+    var s = String(raw || '').trim().toLowerCase();
+    if (!s || s === 'all') return '';
+    if (s === 'optics' || s === 'opticslab') return 'opticsLab';
+    if (s === 'gravity' || s === 'solarsystem' || s === 'orbits') return 'solarSystem';
+    if (s === 'physics' || s === 'mechanics') return 'physics';
+    if (s === 'skatelab' || s === 'energy') return 'skatelab';
+    if (s === 'circuit' || s === 'circuits') return 'circuit';
+    if (s === 'evolab' || s === 'biology') return 'evoLab';
+    if (s === 'fractions' || s === 'math') return 'fractions';
+    return String(raw || '').trim();
+  }
+
+  function filterSimCatalog(opts) {
+    opts = (opts && typeof opts === 'object') ? opts : {};
+    var src = Array.isArray(opts.catalog) ? opts.catalog : SIM_STARTERS;
+    var query = String(opts.query || '').trim().toLowerCase();
+    var domain = String(opts.domain || '').trim().toLowerCase();
+    var gradeNum = (opts.grade !== undefined && opts.grade !== null && opts.grade !== '') ? Number(opts.grade) : null;
+    if (gradeNum !== null && !isFinite(gradeNum)) gradeNum = null;
+    var nativeFilter = _normalizeSimNativeId(opts.nativeToolId || opts.nativeTool || '');
+    var includeAllEntry = opts.includeAllEntry === true;
+
+    var domains = [];
+    var domSeen = Object.create(null);
+    for (var di = 0; di < src.length; di++) {
+      var dm = src[di] && src[di].domain;
+      if (dm && src[di].slug && !domSeen[dm]) { domSeen[dm] = true; domains.push(dm); }
+    }
+
+    var matched = src.filter(function (item) {
+      if (!item || typeof item !== 'object') return false;
+      if (!includeAllEntry && !item.slug) return false;
+      if (domain && domain !== 'all' && domain !== 'all domains' && String(item.domain || '').toLowerCase() !== domain) return false;
+      if (gradeNum !== null) {
+        var gMin = typeof item.gradeMin === 'number' ? item.gradeMin : 2;
+        var gMax = typeof item.gradeMax === 'number' ? item.gradeMax : 12;
+        if (gradeNum < gMin || gradeNum > gMax) return false;
+      }
+      if (nativeFilter) {
+        var itemNative = _normalizeSimNativeId(item.nativeToolId || item.nativeAlias || '');
+        if (itemNative !== nativeFilter) return false;
+      }
+      if (query) {
+        var hay = [
+          item.slug || '', item.label || '', item.domain || '', item.grades || '',
+          item.cue || '', item.nativeToolId || '', item.nativeAlias || '', item.nativeToolLabel || '',
+          Array.isArray(item.keywords) ? item.keywords.join(' ') : ''
+        ].join(' ').toLowerCase();
+        if (hay.indexOf(query) === -1) return false;
+      }
+      return true;
+    });
+
+    var recId = nativeFilter || (matched[0] && matched[0].nativeToolId) || 'physics';
+    var recTool = NATIVE_SIM_TOOLS[0];
+    for (var ti = 0; ti < NATIVE_SIM_TOOLS.length; ti++) {
+      if (NATIVE_SIM_TOOLS[ti].id === recId) { recTool = NATIVE_SIM_TOOLS[ti]; break; }
+    }
+
+    return {
+      items: matched,
+      totalCount: src.filter(function (x) { return x && (includeAllEntry || x.slug); }).length,
+      filteredCount: matched.length,
+      recommendedNativeTool: recTool,
+      domains: domains,
+      nativeAlternatives: NATIVE_SIM_TOOLS.slice()
+    };
+  }
+
+  var _SIM_SHELF_PURE = Object.freeze({
+    SIM_CATALOG: SIM_STARTERS,
+    NATIVE_SIM_TOOLS: NATIVE_SIM_TOOLS,
+    filterSimCatalog: filterSimCatalog
+  });
+  try { window.__alloSimShelfPure = _SIM_SHELF_PURE; } catch (_) {}
 
   var SS_POE_STUDY_CFG = {
     attr: 'data-simshelf-3d', rot: { x: 26, y: -16 }, fov: 33, fitSlack: 1.2,
@@ -178,6 +263,8 @@
   };
 
   window.StemLab.registerTool('simShelf', {
+    themeMode: 'native',
+    _engine: _SIM_SHELF_PURE,
     icon: '\uD83C\uDF9A\uFE0F',
     label: 'Sim Shelf',
     desc: 'A shelf of PhET simulations — the most researched sims in education — wrapped in a Predict → Explore → Explain coach. Lock in a guess before you touch anything, experiment freely, then let the coach compare what you predicted with what you saw.',
@@ -223,6 +310,8 @@
       }, [ctx.theme]);
       var _st = React.useState('idle'); var popupState = _st[0], setPopupState = _st[1];
       var _sel = React.useState(''); var selectedSlug = _sel[0], setSelectedSlug = _sel[1];
+      var _dom = React.useState('all'); var domainFilter = _dom[0], setDomainFilter = _dom[1];
+      var _grd = React.useState(''); var gradeFilter = _grd[0], setGradeFilter = _grd[1];
 
       var simStarters = [
         { slug: '', label: __alloT('stem.simShelf.starter_all_label', 'Browse All 16'), domain: __alloT('stem.simShelf.starter_all_domain', 'All Domains'), grades: __alloT('stem.simShelf.starter_all_grades', 'Gr 2–12'), accent: '#f59e0b',
@@ -338,6 +427,22 @@
         if (announceToSR) announceToSR(__alloT('stem.simShelf.returned_catalog_sr', 'Returned to the STEAM Lab tools.'));
       }
 
+      function openNativeTool(targetId, label) {
+        if (typeof ctx.onOpenTool === 'function') {
+          ctx.onOpenTool(targetId);
+        } else if (typeof ctx.openStemTool === 'function') {
+          ctx.openStemTool(targetId);
+        } else if (window.StemLab && typeof window.StemLab.openTool === 'function') {
+          window.StemLab.openTool(targetId);
+        } else if (typeof setStemLabTool === 'function') {
+          if (typeof ctx.setStemLabTab === 'function') ctx.setStemLabTab('explore');
+          setStemLabTool(targetId);
+        } else if (typeof ctx.addToast === 'function') {
+          ctx.addToast('Open ' + (label || targetId) + ' from the STEAM Lab tools grid.', 'info');
+        }
+        if (announceToSR) announceToSR(__alloT('stem.simShelf.returned_catalog_sr', 'Returned to the STEAM Lab tools.'));
+      }
+
       function stopSimSpeech() {
         try { if (window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.stop === 'function') window.AlloSpeechPlayer.stop(); } catch (_) {}
         try { if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') window.speechSynthesis.cancel(); } catch (_) {}
@@ -406,41 +511,50 @@
         if (announceToSR) announceToSR(msg);
       }
 
+      var astPal = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(theme) : null;
+
       // Theme palette — WCAG 2.2 AA (>=4.5:1 text, >=3:1 controls) in Light, Dark, High-Contrast
       var pal = isContrast ? {
-        shellBg: '#000000', shellBorder: '#ffff00',
+        shellBg: (astPal && astPal.surface) || '#000000', shellBorder: (astPal && astPal.border) || '#ffff00',
         heroBg: '#000000', heroBorder: '#ffff00',
-        cardBg: '#000000', cardBorder: '#ffffff',
+        cardBg: (astPal && astPal.panel) || '#000000', cardBorder: '#ffffff',
         subBg: '#000000', subBorder: '#ffff00',
-        ink: '#ffffff', muted: '#e5e7eb', accentText: '#ffff00',
+        ink: (astPal && astPal.ink) || '#ffffff', muted: (astPal && astPal.muted) || '#e5e7eb', accentText: '#ffff00',
         pillBg: '#000000', pillText: '#ffff00', pillBorder: '#ffff00',
         ctaBg: '#000000', ctaText: '#ffff00', ctaBorder: '#ffff00',
-        chipBg: '#000000', chipText: '#ffffff', chipBorder: '#ffffff',
+        chipBg: (astPal && astPal.buttonBg) || '#000000', chipText: '#ffffff', chipBorder: '#ffffff',
         chipActiveBg: '#000000', chipActiveText: '#00ff00', chipActiveBorder: '#ffff00',
         stageBg: '#000000', stageGrid: '#333333', stepDone: '#66ff66', stepIdle: '#ffffff', stepAccent: '#ffff00'
       } : isLight ? {
-        shellBg: '#ffffff', shellBorder: '#cbd5e1',
+        shellBg: (astPal && astPal.surface) || '#ffffff', shellBorder: (astPal && astPal.border) || '#cbd5e1',
         heroBg: 'linear-gradient(130deg, #1e1b4b 0%, #78350f 58%, #9a3412 100%)', heroBorder: '#f59e0b',
-        cardBg: '#f8fafc', cardBorder: '#cbd5e1',
+        cardBg: (astPal && astPal.panel) || '#f8fafc', cardBorder: (astPal && astPal.border) || '#cbd5e1',
         subBg: '#fffbeb', subBorder: '#fcd34d',
-        ink: '#0f172a', muted: '#334155', accentText: '#92400e',
+        ink: (astPal && astPal.ink) || '#0f172a', muted: (astPal && astPal.muted) || '#334155', accentText: '#92400e',
         pillBg: 'rgba(15,23,42,0.72)', pillText: '#fef3c7', pillBorder: 'rgba(253,230,138,0.45)',
         ctaBg: '#b45309', ctaText: '#ffffff', ctaBorder: '#92400e',
-        chipBg: '#ffffff', chipText: '#0f172a', chipBorder: '#94a3b8',
+        chipBg: (astPal && astPal.buttonBg) || '#ffffff', chipText: (astPal && astPal.buttonText) || '#0f172a', chipBorder: '#94a3b8',
         chipActiveBg: '#92400e', chipActiveText: '#ffffff', chipActiveBorder: '#78350f',
         stageBg: '#0f172a', stageGrid: 'rgba(148,163,184,0.18)', stepDone: '#34d399', stepIdle: '#94a3b8', stepAccent: '#fbbf24'
       } : {
-        shellBg: '#0f172a', shellBorder: '#334155',
+        shellBg: (astPal && astPal.surface) || '#0f172a', shellBorder: (astPal && astPal.border) || '#334155',
         heroBg: 'linear-gradient(130deg, #0f172a 0%, #451a03 58%, #7c2d12 100%)', heroBorder: 'rgba(251,191,36,0.38)',
-        cardBg: '#1e293b', cardBorder: '#334155',
+        cardBg: (astPal && astPal.panel) || '#1e293b', cardBorder: (astPal && astPal.border) || '#334155',
         subBg: '#172033', subBorder: '#475569',
-        ink: '#f8fafc', muted: '#cbd5e1', accentText: '#fcd34d',
+        ink: (astPal && astPal.ink) || '#f8fafc', muted: (astPal && astPal.muted) || '#cbd5e1', accentText: '#fcd34d',
         pillBg: 'rgba(15,23,42,0.76)', pillText: '#fde68a', pillBorder: 'rgba(251,191,36,0.38)',
         ctaBg: '#b45309', ctaText: '#ffffff', ctaBorder: '#f59e0b',
-        chipBg: '#0f172a', chipText: '#e2e8f0', chipBorder: '#475569',
+        chipBg: (astPal && astPal.buttonBg) || '#0f172a', chipText: (astPal && astPal.buttonText) || '#e2e8f0', chipBorder: '#475569',
         chipActiveBg: '#b45309', chipActiveText: '#ffffff', chipActiveBorder: '#fde68a',
         stageBg: '#090f1d', stageGrid: 'rgba(148,163,184,0.16)', stepDone: '#34d399', stepIdle: '#94a3b8', stepAccent: '#fbbf24'
       };
+
+      var simCatalogResult = filterSimCatalog({
+        domain: domainFilter,
+        grade: gradeFilter ? Number(gradeFilter) : null,
+        includeAllEntry: false
+      });
 
       var statusMeta = popupState === 'open'
         ? { color: isContrast ? '#66ff66' : (isLight ? '#047857' : '#6ee7b7'), dot: '#10b981', text: __alloT('stem.simShelf.open_note', 'Sim Shelf is open. Keep this AlloFlow window open too — it powers the AI coach.') }
@@ -562,6 +676,54 @@
 
         // ── Body Workbench Content ──
         h('div', { className: 'px-4 pb-5 sm:px-5 flex flex-col gap-4', style: { minWidth: 0 } },
+
+          // Built-in AlloFlow Native Physics, Energy, Circuits, Optics & Gravity Labs Banner
+          h('section', {
+            'data-simshelf-native-banner': 'true',
+            'aria-labelledby': 'simshelf-native-banner-title',
+            className: 'rounded-xl p-3.5 sm:p-4 flex flex-col gap-3',
+            style: {
+              backgroundColor: isContrast ? '#000000' : (isLight ? '#f0f9ff' : '#102438'),
+              border: (isContrast ? '2px' : '1px') + ' solid ' + (isContrast ? '#ffff00' : (isLight ? '#0284c7' : '#38bdf8'))
+            }
+          },
+            h('div', null,
+              h('span', {
+                className: 'inline-block rounded-full px-2.5 py-0.5 text-[0.6875rem] font-bold uppercase tracking-wider',
+                style: {
+                  backgroundColor: isContrast ? '#000000' : (isLight ? '#e0f2fe' : 'rgba(56,189,248,0.18)'),
+                  color: isContrast ? '#ffff00' : (isLight ? '#0369a1' : '#7dd3fc'),
+                  border: '1px solid ' + (isContrast ? '#ffff00' : (isLight ? '#7dd3fc' : 'rgba(125,211,252,0.4)'))
+                }
+              }, 'Built into AlloFlow · Offline Ready'),
+              h('h3', {
+                id: 'simshelf-native-banner-title',
+                className: 'mt-1.5 text-sm font-extrabold',
+                style: { color: isContrast ? '#ffff00' : pal.ink }
+              }, 'Native AlloFlow Interactive Labs — Zero Pop-Up Needed'),
+              h('p', {
+                className: 'mt-1 text-xs leading-relaxed',
+                style: { color: isContrast ? '#ffffff' : pal.muted }
+              }, 'Want to run simulations directly inside AlloFlow offline? Jump to our native Physics, SkateLab Energy, Circuit Builder, OpticsLab, or Solar System gravity studios.')
+            ),
+            h('div', { className: 'flex flex-wrap gap-2' },
+              NATIVE_SIM_TOOLS.map(function (nt) {
+                return h('button', {
+                  key: nt.id,
+                  type: 'button',
+                  'data-simshelf-open-native': nt.id,
+                  onClick: function () { openNativeTool(nt.id, nt.label); },
+                  className: 'min-h-11 inline-flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 active:scale-[0.98]',
+                  style: {
+                    minHeight: 44,
+                    backgroundColor: isContrast ? '#000000' : '#0369a1',
+                    color: isContrast ? '#ffff00' : '#ffffff',
+                    border: (isContrast ? '2px' : '1px') + ' solid ' + (isContrast ? '#ffff00' : '#38bdf8')
+                  }
+                }, nt.icon + ' ' + nt.label + ' \u2192');
+              })
+            )
+          ),
 
           // Visual Stage: Interactive POE Inquiry Loop Diagram (SVG)
           h('div', {
@@ -692,12 +854,52 @@
                   selectedStarter.domain + ' · ' + selectedStarter.grades)
               ),
               h('div', { className: 'flex flex-col gap-2 mt-2', style: { minWidth: 0 } },
+                h('div', { className: 'flex flex-wrap items-end gap-2' },
+                  h('div', { className: 'flex flex-wrap gap-1.5 flex-1' },
+                    ['all'].concat(simCatalogResult.domains).map(function (dom) {
+                      var domActive = domainFilter === dom;
+                      return h('button', {
+                        key: dom,
+                        type: 'button',
+                        'aria-pressed': domActive ? 'true' : 'false',
+                        onClick: function () { setDomainFilter(dom); },
+                        className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold',
+                        style: {
+                          minHeight: 44,
+                          backgroundColor: domActive ? pal.chipActiveBg : pal.chipBg,
+                          color: domActive ? pal.chipActiveText : pal.chipText,
+                          border: '1px solid ' + (domActive ? pal.chipActiveBorder : pal.chipBorder)
+                        }
+                      }, dom === 'all' ? 'All Domains' : dom);
+                    })
+                  ),
+                  h('div', { style: { minWidth: 130 } },
+                    h('label', { htmlFor: 'simshelf-grade-filter', className: 'block text-[0.6875rem] font-bold mb-1', style: { color: pal.ink } }, 'Grade Filter'),
+                    h('select', {
+                      id: 'simshelf-grade-filter',
+                      value: gradeFilter,
+                      onChange: function (e) { setGradeFilter(e.target.value); },
+                      className: 'w-full rounded-xl px-2.5 py-2 text-xs font-bold',
+                      style: { minHeight: 44, backgroundColor: pal.chipBg, color: pal.chipText, border: '1px solid ' + pal.chipBorder }
+                    },
+                      h('option', { value: '' }, 'All Grades (2\u201312)'),
+                      h('option', { value: '4' }, 'Grade 4'),
+                      h('option', { value: '6' }, 'Grade 6'),
+                      h('option', { value: '8' }, 'Grade 8'),
+                      h('option', { value: '10' }, 'Grade 10'),
+                      h('option', { value: '12' }, 'Grade 12')
+                    )
+                  )
+                ),
                 h('div', {
                   role: 'group',
                   'aria-label': __alloT('stem.simShelf.starters_group_aria', 'Starter simulation presets'),
                   className: 'flex flex-wrap gap-2'
                 },
-                  simStarters.map(function (item) {
+                  simStarters.filter(function (item) {
+                    if (!item.slug) return domainFilter === 'all' && !gradeFilter;
+                    return simCatalogResult.items.some(function (m) { return m.slug === item.slug; });
+                  }).map(function (item) {
                     var active = item.slug === selectedSlug;
                     return h('button', {
                       key: item.slug || 'all',
@@ -706,6 +908,7 @@
                       onClick: function () { setSelectedSlug(item.slug); },
                       className: 'min-h-11 rounded-xl px-3 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400',
                       style: {
+                        minHeight: 44,
                         backgroundColor: active ? pal.chipActiveBg : pal.chipBg,
                         color: active ? pal.chipActiveText : pal.chipText,
                         border: '1px solid ' + (active ? pal.chipActiveBorder : pal.chipBorder)

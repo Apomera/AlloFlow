@@ -2495,7 +2495,7 @@ window.StemLab = window.StemLab || {
           ln.slope.run !== 0 && h('text', { x: midX, y: runY - 6, textAnchor: 'middle', fontSize: 11, fontWeight: 'bold', fill: GP.run }, 'Δx=' + fmt(ln.slope.run)),
           !isContrast && h('circle', { className: 'allo-cg-beacon-pulse', cx: midX, cy: midY, r: 9, fill: 'none', stroke: GP.line, strokeWidth: 1.4 }),
           h('rect', { x: midX - bw / 2, y: midY - 10, width: bw, height: 18, rx: 5, fill: GP.line }),
-          h('text', { x: midX, y: midY + 3, textAnchor: 'middle', fill: GP.bg, style: { fontSize: '11px', fontWeight: 'bold' } }, mLabel),
+          h('text', { x: midX, y: midY + 3, textAnchor: 'middle', fill: GP.bg, style: { fontSize: '0.75rem', fontWeight: 'bold' } }, mLabel),
           h('text', { x: midX, y: midY + 20, textAnchor: 'middle', fontSize: 11, fontFamily: 'monospace', fill: GP.line }, eq)
         );
       });

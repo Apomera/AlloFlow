@@ -4707,8 +4707,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
         },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' } },
             h('span', { 'aria-hidden': 'true', style: { fontSize: '14px' } }, '\uD83D\uDCAD'),
-            h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.reflect', 'Reflect')),
-            props.existing && !editing && h('div', { style: { marginLeft: 'auto', fontSize: '10px', color: COLORS.muted, fontStyle: 'italic' } }, 'saved')
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.reflect', 'Reflect')),
+            props.existing && !editing && h('div', { style: { marginLeft: 'auto', fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic' } }, 'saved')
           ),
           h('div', { style: { fontSize: '12.5px', color: COLORS.text, marginBottom: '6px', lineHeight: 1.45 } }, props.promptQuestion),
           editing
@@ -4790,7 +4790,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               if (s.flag && _isSafeKey(lbl) && !seen[lbl]) { seen[lbl] = 1; distinct.push(s.flag); }
             });
             return h('span', {
-              style: { display: 'block', marginTop: '8px', fontSize: '11px', color: COLORS.muted, borderTop: '1px dashed ' + COLORS.border, paddingTop: '6px' },
+              style: { display: 'block', marginTop: '8px', fontSize: '0.75rem', color: COLORS.muted, borderTop: '1px dashed ' + COLORS.border, paddingTop: '6px' },
               'aria-live': 'polite'
             },
               h('span', { style: { display: 'block', fontStyle: 'italic', marginBottom: '4px' } }, __alloT('stem.llm_literacy.highlighted_phrases_are_potential_red_', '\uD83D\uDEA9 Highlighted phrases are potential red flags (a heuristic, not a verdict):')),
@@ -4998,7 +4998,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             { label: __alloT('stem.llm_literacy.extension', 'Extension'), body: n.extension, color: '#a16207' }
           ].map(function(row, i) {
             return h('div', { key: i, style: { marginBottom: '8px' } },
-              h('div', { style: { fontSize: '10px', fontWeight: 800, color: row.color, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '2px' } }, row.label),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: row.color, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '2px' } }, row.label),
               h('div', { style: { fontSize: '12.5px', color: '#451a03', lineHeight: 1.55 } }, row.body)
             );
           }),
@@ -5009,7 +5009,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               borderTop: '1px dashed rgba(180, 83, 9, .35)'
             }
           },
-            h('div', { style: { fontSize: '10px', fontWeight: 800, color: '#78350f', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '6px' } }, __alloT('stem.llm_literacy.classroom_activities', '\uD83C\uDFAF Classroom activities')),
+            h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#78350f', textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '6px' } }, __alloT('stem.llm_literacy.classroom_activities', '\uD83C\uDFAF Classroom activities')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '6px' } },
               n.activities.map(function(a, i) {
                 return h('div', { key: i, style: {
@@ -5021,7 +5021,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   h('div', { style: { display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '3px' } },
                     h('span', {
                       style: {
-                        fontSize: '9px', fontWeight: 800, letterSpacing: '.05em',
+                        fontSize: '0.75rem', fontWeight: 800, letterSpacing: '.05em',
                         textTransform: 'uppercase',
                         padding: '1px 6px', borderRadius: '999px',
                         background: '#fed7aa', color: '#78350f'
@@ -5105,7 +5105,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
           },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' } },
               h('div', null,
-                h('div', { style: { fontSize: '11px', color: COLORS.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.keyboard_shortcuts_2', '\u2328\uFE0F Keyboard shortcuts')),
+                h('div', { style: { fontSize: '0.75rem', color: COLORS.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.keyboard_shortcuts_2', '\u2328\uFE0F Keyboard shortcuts')),
                 h('div', { style: { fontSize: '18px', fontWeight: 800, color: COLORS.text } }, __alloT('stem.llm_literacy.quick_navigation', 'Quick navigation'))
               ),
               h('button', {
@@ -5123,7 +5123,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       return h('kbd', { key: ki, style: {
                         background: '#f8fafc', border: '1px solid ' + COLORS.border,
                         borderRadius: '6px', padding: '2px 8px',
-                        fontFamily: 'monospace', fontSize: '11px', color: COLORS.text,
+                        fontFamily: 'monospace', fontSize: '0.75rem', color: COLORS.text,
                         fontWeight: 600
                       } }, k);
                     })
@@ -5182,7 +5182,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   flexShrink: 0
                 } }, '\uD83E\uDDE0'),
                 h('div', null,
-                  h('div', { style: { fontSize: '11px', fontWeight: 700, letterSpacing: '.08em', opacity: 0.85, textTransform: 'uppercase' } }, __alloT('stem.llm_literacy.welcome', 'Welcome')),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 700, letterSpacing: '.08em', opacity: 0.85, textTransform: 'uppercase' } }, __alloT('stem.llm_literacy.welcome', 'Welcome')),
                   h('div', { style: { fontSize: '20px', fontWeight: 800, letterSpacing: '-.01em', marginTop: '2px' } }, __alloT('stem.llm_literacy.ai_literacy_lab', 'AI Literacy Lab'))
                 )
               )
@@ -5314,7 +5314,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             h('div', { style: { padding: '16px 20px', borderBottom: '1px solid ' + COLORS.border } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' } },
                 h('div', null,
-                  h('div', { style: { fontSize: '11px', color: COLORS.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.glossary', '\uD83D\uDCD6 Glossary')),
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.glossary', '\uD83D\uDCD6 Glossary')),
                   h('div', { style: { fontSize: '18px', fontWeight: 800, color: COLORS.text } },
                     q === ''
                       ? ('All ' + allKeys.length + ' terms')
@@ -5367,7 +5367,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     h('div', { style: { fontSize: '14px', fontWeight: 800, color: COLORS.text, marginBottom: '2px' } }, e.label),
                     h('div', { style: { fontSize: '12.5px', color: COLORS.text, lineHeight: 1.5, marginBottom: '4px' } }, e.def),
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
-                      h('div', { style: { fontSize: '11px', color: COLORS.muted, fontStyle: 'italic', flex: 1, minWidth: '140px' } }, '\uD83D\uDC49 ', e.whereDemo),
+                      h('div', { style: { fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic', flex: 1, minWidth: '140px' } }, '\uD83D\uDC49 ', e.whereDemo),
                       target && h('button', {
                         onClick: function() {
                           setBrowseOpen(false);
@@ -5429,7 +5429,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 fontSize: '22px'
               } }, entry.icon),
               h('div', { style: { flex: 1 } },
-                h('div', { style: { fontSize: '11px', color: COLORS.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.glossary_2', 'Glossary')),
+                h('div', { style: { fontSize: '0.75rem', color: COLORS.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.glossary_2', 'Glossary')),
                 h('div', { style: { fontSize: '18px', fontWeight: 800, color: COLORS.text, letterSpacing: '-.01em' } }, entry.label)
               ),
               h('button', {
@@ -5442,7 +5442,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             h('div', { style: { fontSize: '13px', color: COLORS.text, lineHeight: 1.6, marginBottom: '10px' } }, entry.def),
             // Related terms: click to switch the popover to that term without closing.
             entry.related && entry.related.length > 0 && h('div', { style: { paddingTop: '8px', borderTop: '1px solid ' + COLORS.border, marginBottom: '10px' } },
-              h('div', { style: { fontSize: '10px', fontWeight: 800, color: COLORS.muted, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '6px' } }, __alloT('stem.llm_literacy.see_also', 'See also')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.muted, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '6px' } }, __alloT('stem.llm_literacy.see_also', 'See also')),
               h('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap' } },
                 entry.related.map(function(key) {
                   var related = _hasOwn(TERMS, key) ? TERMS[key] : null;
@@ -5457,7 +5457,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       border: '1px solid ' + hexToRGBA(COLORS.accent, 0.3),
                       borderRadius: '999px',
                       padding: '4px 10px',
-                      fontSize: '11px', fontWeight: 600, cursor: 'pointer',
+                      fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer',
                       display: 'inline-flex', alignItems: 'center', gap: '4px'
                     }
                   }, h('span', { 'aria-hidden': 'true' }, related.icon), related.label);
@@ -5630,7 +5630,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     color: teacherMode ? '#451a03' : '#fff',
                     border: '1px solid ' + (teacherMode ? '#fbbf24' : 'rgba(255,255,255,.22)'),
                     borderRadius: '8px', padding: '6px 10px',
-                    fontSize: '11px', fontWeight: 700, cursor: 'pointer',
+                    fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer',
                     display: 'flex', alignItems: 'center', gap: '5px',
                     whiteSpace: 'nowrap',
                     transition: 'all .15s ease'
@@ -5645,7 +5645,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     color: '#fff',
                     border: '1px solid rgba(255,255,255,.22)',
                     borderRadius: '8px', padding: '6px 10px',
-                    fontSize: '11px', fontWeight: 700, cursor: 'pointer',
+                    fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer',
                     display: 'flex', alignItems: 'center', gap: '5px',
                     whiteSpace: 'nowrap'
                   },
@@ -5658,7 +5658,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     color: '#fff',
                     border: '1px solid rgba(255,255,255,.22)',
                     borderRadius: '8px', padding: '6px 10px',
-                    fontSize: '11px', fontWeight: 700, cursor: 'pointer',
+                    fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer',
                     display: 'flex', alignItems: 'center', gap: '5px',
                     whiteSpace: 'nowrap'
                   },
@@ -5671,7 +5671,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     color: 'rgba(255,255,255,.85)',
                     border: '1px solid rgba(255,255,255,.18)',
                     borderRadius: '8px', padding: '6px 10px',
-                    fontSize: '11px', fontWeight: 700, cursor: 'pointer',
+                    fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer',
                     display: 'flex', alignItems: 'center', gap: '5px',
                     whiteSpace: 'nowrap'
                   },
@@ -5690,7 +5690,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   transition: 'width .4s ease'
                 } })
               ),
-              h('div', { style: { fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,.92)', whiteSpace: 'nowrap' } },
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: 'rgba(255,255,255,.92)', whiteSpace: 'nowrap' } },
                 visitedCount + ' of ' + tiles.length + ' explored')
             )
           ),
@@ -5756,7 +5756,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       display: 'flex', alignItems: 'baseline', gap: '6px'
                     } },
                       h('span', { style: { fontSize: '18px', fontWeight: 800, color: s.color, lineHeight: 1 } }, s.n),
-                      h('span', { style: { fontSize: '11px', color: COLORS.subtext } }, s.label)
+                      h('span', { style: { fontSize: '0.75rem', color: COLORS.subtext } }, s.label)
                     );
                   })
                 )
@@ -5782,7 +5782,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 fontSize: '22px', flexShrink: 0
               } }, firstUnvisited.icon),
               h('div', { style: { flex: 1, minWidth: '180px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: isDark ? firstUnvisited.darkColor : firstUnvisited.color, textTransform: 'uppercase', letterSpacing: '.05em' } },
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: isDark ? firstUnvisited.darkColor : firstUnvisited.color, textTransform: 'uppercase', letterSpacing: '.05em' } },
                   isFirstRun ? 'Start here' : 'Next up'),
                 h('div', { style: { fontSize: '14px', fontWeight: 700, color: COLORS.text, marginTop: '2px' } }, firstUnvisited.title),
                 h('div', { style: { fontSize: '12px', color: COLORS.subtext, lineHeight: 1.4 } }, firstUnvisited.desc)
@@ -5828,7 +5828,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   h('span', { 'aria-hidden': 'true', style: { fontSize: '16px' } }, '\uD83C\uDFC5'),
                   h('div', { style: { fontSize: '13px', fontWeight: 800, color: COLORS.text } }, __alloT('stem.llm_literacy.badges_earned', 'Badges earned')),
                 ),
-                h('div', { style: { fontSize: '11px', fontWeight: 700, color: COLORS.subtext } },
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: COLORS.subtext } },
                   earnedCount + ' of ' + badges.length + ' ▾')
               ),
               h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '10px' } },
@@ -5844,7 +5844,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       background: b.earned ? (isDark ? '#451a03' : 'linear-gradient(135deg, #fef3c7, #fde68a)') : (isDark ? '#0f172a' : '#f1f5f9'),
                       border: '1px solid ' + (b.earned ? '#f59e0b' : COLORS.border),
                       color: b.earned ? (isDark ? '#fde68a' : '#78350f') : (isDark ? '#cbd5e1' : COLORS.muted),
-                      fontSize: '11px',
+                      fontSize: '0.75rem',
                       fontWeight: 700,
                       opacity: b.earned ? 1 : (isDark ? 1 : 0.85),
                       transition: 'all .2s ease'
@@ -5914,7 +5914,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' } },
               h('div', { style: { width: '32px', height: '32px', borderRadius: '8px', background: hexToRGBA('#f59e0b', 0.14), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' } }, '\uD83D\uDCA5'),
               h('h3', { style: { margin: 0, fontSize: '16px', fontWeight: 800, color: COLORS.text, letterSpacing: '-.01em' } }, __alloT('stem.llm_literacy.myth_busters', 'Myth busters')),
-              h('span', { style: { fontSize: '11px', color: COLORS.muted, marginLeft: '4px' } }, __alloT('stem.llm_literacy.stuff_you_may_have_picked_up_that_is_n', '\u2014 stuff you may have picked up that is not quite right'))
+              h('span', { style: { fontSize: '0.75rem', color: COLORS.muted, marginLeft: '4px' } }, __alloT('stem.llm_literacy.stuff_you_may_have_picked_up_that_is_n', '\u2014 stuff you may have picked up that is not quite right'))
             ),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: '8px' } },
               MISCONCEPTIONS.map(function(m, i) {
@@ -5945,15 +5945,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             ),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '10px', fontSize: '12px', lineHeight: 1.5, color: COLORS.text } },
               h('div', null,
-                h('div', { style: { fontSize: '10px', fontWeight: 700, color: COLORS.muted, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, __alloT('stem.llm_literacy.model', 'Model')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: COLORS.muted, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, __alloT('stem.llm_literacy.model', 'Model')),
                 __alloT('stem.llm_literacy.google', 'Google '), h('strong', null, __alloT('stem.llm_literacy.gemini', 'Gemini')), __alloT('stem.llm_literacy.powers_live_demos_here_it_is', ' powers live demos here. It is '), h('em', null, 'one'), __alloT('stem.llm_literacy.llm_among_many_chatgpt_claude_and_othe', ' LLM among many \u2014 ChatGPT, Claude, and others exist, and each behaves differently on the same prompt.')
               ),
               h('div', null,
-                h('div', { style: { fontSize: '10px', fontWeight: 700, color: COLORS.muted, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, __alloT('stem.llm_literacy.knowledge_cutoff', 'Knowledge cutoff')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: COLORS.muted, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, __alloT('stem.llm_literacy.knowledge_cutoff', 'Knowledge cutoff')),
                 __alloT('stem.llm_literacy.models_have_a', 'Models have a '), Term('knowledge cutoff', 'cutoff date'), __alloT('stem.llm_literacy.they_don_t_know_events_after_it_ask_th', ' \u2014 they don\'t know events after it. Ask the AI directly what its cutoff is if you need to know for time-sensitive questions.')
               ),
               h('div', null,
-                h('div', { style: { fontSize: '10px', fontWeight: 700, color: COLORS.muted, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, __alloT('stem.llm_literacy.privacy', 'Privacy')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 700, color: COLORS.muted, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, __alloT('stem.llm_literacy.privacy', 'Privacy')),
                 __alloT('stem.llm_literacy.what_you_type_may_be_logged_by_the_ai_', 'What you type may be logged by the AI provider. '), h('strong', null, __alloT('stem.llm_literacy.don_t_paste', 'Don\'t paste')), __alloT('stem.llm_literacy.names_phone_numbers_medical_info_or_an', ' names, phone numbers, medical info, or anything you wouldn\'t write on a note that a stranger could read.')
               )
             )
@@ -5967,15 +5967,15 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             ),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '8px', fontSize: '12px', color: COLORS.text, lineHeight: 1.5 } },
               h('div', { style: { padding: '8px 10px', background: isDark ? '#0f172a' : '#fff7ed', border: '1px solid ' + (isDark ? '#78350f' : '#fed7aa'), borderRadius: '8px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.warn, marginBottom: '3px' } }, __alloT('stem.llm_literacy.image_generators', '\uD83D\uDDBC\uFE0F Image generators')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.warn, marginBottom: '3px' } }, __alloT('stem.llm_literacy.image_generators', '\uD83D\uDDBC\uFE0F Image generators')),
                 __alloT('stem.llm_literacy.they_hallucinate_hands_text_and_anatom', 'They hallucinate hands, text, and anatomy the same way text models hallucinate facts. Bias in training data shows up in what they draw.')
               ),
               h('div', { style: { padding: '8px 10px', background: isDark ? '#0f172a' : '#fff7ed', border: '1px solid ' + (isDark ? '#78350f' : '#fed7aa'), borderRadius: '8px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.warn, marginBottom: '3px' } }, __alloT('stem.llm_literacy.voice_music_ai', '\uD83C\uDFA4 Voice / music AI')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.warn, marginBottom: '3px' } }, __alloT('stem.llm_literacy.voice_music_ai', '\uD83C\uDFA4 Voice / music AI')),
                 __alloT('stem.llm_literacy.can_clone_voices_from_a_few_seconds_of', 'Can clone voices from a few seconds of recording. Consent and deepfake risks apply.')
               ),
               h('div', { style: { padding: '8px 10px', background: isDark ? '#0f172a' : '#fff7ed', border: '1px solid ' + (isDark ? '#78350f' : '#fed7aa'), borderRadius: '8px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.warn, marginBottom: '3px' } }, __alloT('stem.llm_literacy.video_generators', '\uD83C\uDFAC Video generators')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.warn, marginBottom: '3px' } }, __alloT('stem.llm_literacy.video_generators', '\uD83C\uDFAC Video generators')),
                 __alloT('stem.llm_literacy.newer_and_even_more_convincing_than_de', 'Newer and even more convincing than deepfakes used to be. Assume any short clip could be synthetic.')
               )
             ),
@@ -6773,7 +6773,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' } },
                       h('div', { style: { width: '22px', height: '22px', borderRadius: '6px', background: hexToRGBA(s.color, 0.14), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px' } }, s.icon),
-                      h('div', { style: { fontSize: '10px', fontWeight: 800, color: s.color, letterSpacing: '.04em' } }, (i + 1) + ' \u00B7 ' + s.title.toUpperCase())
+                      h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: s.color, letterSpacing: '.04em' } }, (i + 1) + ' \u00B7 ' + s.title.toUpperCase())
                     ),
                     h('div', { style: { fontSize: '11.5px', color: COLORS.text, lineHeight: 1.45 } }, s.body)
                   ),
@@ -6821,9 +6821,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               { id: 'output',  glyph: '🔁', title: __alloT('stem.llm_literacy.sample_repeat', 'Sample + repeat'), subtitle: __alloT('stem.llm_literacy.append_loop_until_stop', 'Append → loop until stop'),   color: '#be123c', anchor: '#llm-lit-s1-loop' }
             ];
             return h('details', { 'data-llmlit-pipeline': 'true', style: Object.assign({}, cardStyle, { borderLeft: '4px solid #6366f1', background: 'linear-gradient(135deg, #eef2ff 0%, #f0f9ff 60%, #ecfeff 100%)' }) },
-              h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '11px', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#4338ca' } },
+              h('summary', { style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#4338ca' } },
                 h('span', null, __alloT('stem.llm_literacy.the_full_pipeline_at_a_glance', '🛤 The full pipeline at a glance') + ' (6 stages)'),
-                h('span', { style: { fontSize: '11px' } }, '▾')
+                h('span', { style: { fontSize: '0.75rem' } }, '▾')
               ),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'stretch', gap: '6px', marginTop: '10px' } },
                 STAGES.map(function(s, i) {
@@ -6879,7 +6879,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   );
                 })
               ),
-              h('p', { style: { fontSize: '11px', color: COLORS.muted, margin: '10px 0 0', lineHeight: 1.4, fontStyle: 'italic' } },
+              h('p', { style: { fontSize: '0.75rem', color: COLORS.muted, margin: '10px 0 0', lineHeight: 1.4, fontStyle: 'italic' } },
                 __alloT('stem.llm_literacy.each_block_below_explores_one_of_these', 'Each block below explores one of these stages. Click any chip to jump straight to it.'))
             );
           })(),
@@ -6904,7 +6904,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             // Teaching point \u2014 English plain text is cheapest; code, URLs, and
             // non-English languages cost more tokens per character.
             h('div', { style: { marginTop: '8px', display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' } },
-              h('span', { style: { fontSize: '11px', color: COLORS.muted, fontWeight: 600, marginRight: '2px' } }, 'Try:'),
+              h('span', { style: { fontSize: '0.75rem', color: COLORS.muted, fontWeight: 600, marginRight: '2px' } }, 'Try:'),
               [
                 { label: __alloT('stem.llm_literacy.english', 'English'),  text: __alloT('stem.llm_literacy.the_dog_was_running_quickly_because_it', 'The dog was running quickly because it was unhappy.') },
                 { label: __alloT('stem.llm_literacy.code', 'Code'),     text: __alloT('stem.llm_literacy.function_hello_name_return_hi_name', 'function hello(name) {\n  return "Hi, " + name + "!";\n}') },
@@ -6920,7 +6920,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     background: isContrast ? '#000000' : (isDark ? '#1e293b' : '#eff6ff'), color: COLORS.accent2,
                     border: '1px solid ' + (isContrast ? '#ffff00' : '#bfdbfe'),
                     borderRadius: '14px', padding: '4px 10px',
-                    fontSize: '11px', fontWeight: 600, cursor: 'pointer',
+                    fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer',
                     transition: 'all .15s ease'
                   },
                   title: t('stem.llm_literacy.tokenize_preset_title', 'Tokenize a {label} example').replace('{label}', preset.label.toLowerCase())
@@ -6933,7 +6933,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             // knows nothing about how often a string appeared in training data,
             // which is the thing that actually decides real token counts.
             h('p', { style: {
-              marginTop: '8px', fontSize: '11px', color: '#78350f', lineHeight: 1.5,
+              marginTop: '8px', fontSize: '0.75rem', color: '#78350f', lineHeight: 1.5,
               background: '#fffbeb', border: '1px solid #fde68a', borderRadius: '8px', padding: '7px 9px'
             } },
               h('strong', null, __alloT('stem.llm_literacy.tokenizer_is_an_approximation', 'This is an approximation. ')),
@@ -7026,7 +7026,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       background: '#fff', border: '3px solid ' + tick.color,
                       boxShadow: '0 2px 4px rgba(0,0,0,.15)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: '9px'
+                      fontSize: '0.75rem'
                     } }, tick.icon),
                     h('div', { style: {
                       marginTop: '4px', fontSize: '12px', fontWeight: 700,
@@ -7081,9 +7081,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 style: btn('#e2e8f0', COLORS.text, false),
                 title: __alloT('stem.llm_literacy.show_the_recorded_example_outputs_agai', 'Show the recorded example outputs again')
               }, __alloT('stem.llm_literacy.show_recorded', '\u21BA Show recorded')),
-              showingLive && h('span', { style: { fontSize: '11px', color: COLORS.good, fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#ecfdf5', border: '1px solid #86efac' } }, t('stem.llm_literacy.badge_live_ai_results', '\u2705 Live AI (Gemini) results shown above')),
-              showingOfflineSim && h('span', { style: { fontSize: '11px', color: '#1d4ed8', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#eff6ff', border: '1px solid #bfdbfe' } }, t('stem.llm_literacy.badge_offline_sim_results', '\uD83E\uDDEA Offline Simulation — deterministic softmax sample #{count}').replace('{count}', String(tempSimCount))),
-              !showingLive && !showingOfflineSim && h('span', { style: { fontSize: '11px', color: COLORS.muted } }, __alloT('stem.llm_literacy.showing_recorded_examples', 'Showing recorded examples'))
+              showingLive && h('span', { style: { fontSize: '0.75rem', color: COLORS.good, fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#ecfdf5', border: '1px solid #86efac' } }, t('stem.llm_literacy.badge_live_ai_results', '\u2705 Live AI (Gemini) results shown above')),
+              showingOfflineSim && h('span', { style: { fontSize: '0.75rem', color: '#1d4ed8', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: '#eff6ff', border: '1px solid #bfdbfe' } }, t('stem.llm_literacy.badge_offline_sim_results', '\uD83E\uDDEA Offline Simulation — deterministic softmax sample #{count}').replace('{count}', String(tempSimCount))),
+              !showingLive && !showingOfflineSim && h('span', { style: { fontSize: '0.75rem', color: COLORS.muted } }, __alloT('stem.llm_literacy.showing_recorded_examples', 'Showing recorded examples'))
             ),
             h('p', { style: { marginTop: '12px', marginBottom: 0, fontSize: '12px', color: COLORS.subtext, lineHeight: 1.5 } },
               h('strong', null, 'Takeaway: '),
@@ -7100,7 +7100,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               ),
               h('span', {
                 style: {
-                  fontSize: '11px', fontWeight: 700, padding: '3px 10px', borderRadius: '999px',
+                  fontSize: '0.75rem', fontWeight: 700, padding: '3px 10px', borderRadius: '999px',
                   background: hasLiveAI ? '#ecfdf5' : '#eff6ff',
                   color: hasLiveAI ? COLORS.good : '#1d4ed8',
                   border: '1px solid ' + (hasLiveAI ? '#86efac' : '#bfdbfe')
@@ -7110,7 +7110,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             h('p', { style: { margin: '0 0 12px', fontSize: '12px', color: COLORS.subtext, lineHeight: 1.5 } },
               __alloT('stem.llm_literacy.pick_any_temperature_and_any_prompt_ru', 'Pick any temperature and any prompt. Run it live. Then run the same prompt at a different temperature and compare. The last 5 runs stay visible so you can watch the output shift with the dial.')
             ),
-            h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 700, color: COLORS.subtext, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.your_prompt', 'Your prompt')),
+            h('label', { style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: COLORS.subtext, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.your_prompt', 'Your prompt')),
             h('textarea', {
               value: playPrompt,
               onChange: function(e) { setPlayPrompt(e.target.value); },
@@ -7118,7 +7118,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               style: { width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid ' + COLORS.border, borderRadius: '8px', fontSize: '13px', fontFamily: 'inherit', marginBottom: '12px', resize: 'vertical' },
               'aria-label': __alloT('stem.llm_literacy.playground_prompt', 'Playground prompt')
             }),
-            h('label', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: '11px', fontWeight: 700, color: COLORS.subtext, marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '.05em' } },
+            h('label', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: '0.75rem', fontWeight: 700, color: COLORS.subtext, marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '.05em' } },
               h('span', null, __alloT('stem.llm_literacy.temperature_3', 'Temperature')),
               h('span', { style: { fontSize: '20px', fontWeight: 800, color: playColor, fontFamily: 'monospace' } }, playTemp.toFixed(2))
             ),
@@ -7135,7 +7135,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               },
               'aria-valuemin': '0', 'aria-valuemax': '2', 'aria-valuenow': playTemp
             }),
-            h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: COLORS.muted, marginBottom: '10px' } },
+            h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: COLORS.muted, marginBottom: '10px' } },
               h('span', null, __alloT('stem.llm_literacy.0_0_deterministic', '0.0 \u2744\uFE0F deterministic')),
               h('span', null, __alloT('stem.llm_literacy.1_0_balanced', '1.0 \u269C\uFE0F balanced')),
               h('span', null, __alloT('stem.llm_literacy.2_0_chaotic', '2.0 \uD83D\uDD25 chaotic'))
@@ -7155,14 +7155,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '6px' } },
                   h('strong', { style: { fontSize: '12px', color: txtCol } },
                     t('stem.llm_literacy.live_softmax_chart_title', 'Live next-token probabilities at T = {temp}').replace('{temp}', playTemp.toFixed(2))),
-                  h('span', { style: { fontSize: '11px', fontWeight: 700, color: subCol, fontFamily: 'ui-monospace, Menlo, monospace' } },
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: subCol, fontFamily: 'ui-monospace, Menlo, monospace' } },
                     t('stem.llm_literacy.live_softmax_metrics', 'Top-1: {top1}% \u00B7 H = {entropy} bits \u00B7 ~{eff} choices ({regime})')
                       .replace('{top1}', String(top1Pct))
                       .replace('{entropy}', entBits)
                       .replace('{eff}', effChoices)
                       .replace('{regime}', met.regime || 'balanced'))
                 ),
-                h('div', { style: { fontSize: '11px', color: subCol, marginBottom: '6px', fontFamily: 'monospace' } },
+                h('div', { style: { fontSize: '0.75rem', color: subCol, marginBottom: '6px', fontFamily: 'monospace' } },
                   t('stem.llm_literacy.live_softmax_prefix', 'Next token after: "{prefix} ___"').replace('{prefix}', playDist.prefix || '')),
                 h('div', {
                   role: 'img', 'data-ll-fig': 'playground-bars',
@@ -7212,7 +7212,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 onClick: function() { setPlayOut(null); },
                 style: btn('#e2e8f0', COLORS.text, false)
               }, __alloT('stem.llm_literacy.clear_runs', '\uD83D\uDDD1\uFE0F Clear runs')),
-              !hasLiveAI && h('span', { style: { fontSize: '11px', color: COLORS.muted, fontStyle: 'italic' } }, t('stem.llm_literacy.playground_offline_ready_note', 'Offline Simulation active — samples real next-token softmax probabilities locally.'))
+              !hasLiveAI && h('span', { style: { fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic' } }, t('stem.llm_literacy.playground_offline_ready_note', 'Offline Simulation active — samples real next-token softmax probabilities locally.'))
             ),
             playOut && playOut.length > 0 && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '14px' } },
               playOut.map(function(run, i) {
@@ -7234,17 +7234,17 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   borderRadius: '8px',
                   padding: '10px 12px'
                 } },
-                  h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', fontSize: '11px', flexWrap: 'wrap', gap: '6px' } },
+                  h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', fontSize: '0.75rem', flexWrap: 'wrap', gap: '6px' } },
                     h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
                       h('span', { style: { fontWeight: 800, color: color, fontFamily: 'monospace' } }, 'temp ' + run.temp.toFixed(2)),
-                      h('span', { style: { fontSize: '10px', fontWeight: 700, padding: '1px 6px', borderRadius: '999px', background: isSimRun ? '#eff6ff' : '#ecfdf5', color: isSimRun ? '#1d4ed8' : COLORS.good } },
+                      h('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '1px 6px', borderRadius: '999px', background: isSimRun ? '#eff6ff' : '#ecfdf5', color: isSimRun ? '#1d4ed8' : COLORS.good } },
                         isSimRun ? t('stem.llm_literacy.tag_offline_sim', 'Offline Simulation') : t('stem.llm_literacy.tag_live_ai', 'Live AI'))
                     ),
                     h('span', { style: { color: COLORS.muted } }, i === 0 ? 'Latest' : (playOut.length - i) + ' runs ago')
                   ),
                   h('div', { style: { fontSize: '13px', color: COLORS.text, lineHeight: 1.55, whiteSpace: 'pre-wrap' } }, flaggedText(run.text)),
                   isSimRun && Array.isArray(run.sampledTokens) && run.sampledTokens.length > 0 && visPickChips(run.sampledTokens),
-                  isSimRun && run.metrics && h('div', { style: { marginTop: '6px', fontSize: '11px', color: COLORS.muted, fontFamily: 'monospace' } },
+                  isSimRun && run.metrics && h('div', { style: { marginTop: '6px', fontSize: '0.75rem', color: COLORS.muted, fontFamily: 'monospace' } },
                     t('stem.llm_literacy.run_metrics_line', 'Top-1: {top1}% · Entropy H = {entropy} bits · Regime: {regime}')
                       .replace('{top1}', String(Math.round((run.metrics.top1Prob || 0) * 100)))
                       .replace('{entropy}', Number(run.metrics.entropyBits || 0).toFixed(2))
@@ -7284,7 +7284,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                         minWidth: '44px', minHeight: '44px', borderRadius: '999px', border: '1px solid ' + (isCur ? COLORS.accent : COLORS.border),
                         background: isCur ? COLORS.accent : (isCred ? '#d1fae5' : '#fff'),
                         color: isCur ? '#fff' : (isCred ? COLORS.good : COLORS.text),
-                        fontSize: '11px', fontWeight: 700, cursor: 'pointer'
+                        fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer'
                       }
                     }, isCred ? '\u2713' : String(ci + 1));
                   })
@@ -7349,7 +7349,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   : h('div', null,
                       h('strong', { style: { color: COLORS.bad } }, t('stem.llm_literacy.predict_why_not_prefix', '\u2717 Why not: ')),
                       tempChGrade.whyNot,
-                      h('div', { style: { marginTop: '4px', fontSize: '11px', color: COLORS.muted, fontStyle: 'italic' } },
+                      h('div', { style: { marginTop: '4px', fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic' } },
                         t('stem.llm_literacy.predict_try_another', 'Try another prediction to unlock the exact softmax readout.'))
                     )
               )
@@ -7419,7 +7419,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               ),
               h('div', { style: { display: 'grid', gridTemplateColumns: 'minmax(160px, 1fr) 110px', gap: '8px', marginBottom: '10px' } },
                 h('div', null,
-                  h('label', { htmlFor: 'llm-bpe-word-input', style: { display: 'block', fontSize: '11px', fontWeight: 700, color: inkSub, marginBottom: '3px' } },
+                  h('label', { htmlFor: 'llm-bpe-word-input', style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: inkSub, marginBottom: '3px' } },
                     t('stem.llm_literacy.bpe_word_label', 'Word or phrase to split')),
                   h('input', {
                     id: 'llm-bpe-word-input',
@@ -7431,7 +7431,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   })
                 ),
                 h('div', null,
-                  h('label', { htmlFor: 'llm-bpe-char-input', style: { display: 'block', fontSize: '11px', fontWeight: 700, color: inkSub, marginBottom: '3px' } },
+                  h('label', { htmlFor: 'llm-bpe-char-input', style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: inkSub, marginBottom: '3px' } },
                     t('stem.llm_literacy.bpe_char_label', 'Letter to count')),
                   h('input', {
                     id: 'llm-bpe-char-input',
@@ -7447,7 +7447,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               // Side-by-side: Human character view vs LLM BPE subword ID view
               h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px', marginBottom: '12px' } },
                 h('div', { style: { background: innerBg, border: '1px solid ' + bdCol, borderRadius: '10px', padding: '10px 12px' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: accentCol, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: '6px' } },
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: accentCol, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: '6px' } },
                     t('stem.llm_literacy.bpe_human_view', 'What YOU see ({count} characters)').replace('{count}', String(bpeAnalysis.charCount))),
                   h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '3px', marginBottom: '6px' } },
                     bpeAnalysis.input.split('').map(function(ch, ci) {
@@ -7471,7 +7471,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       .replace('{n}', String(bpeAnalysis.trueLetterCount)))
                 ),
                 h('div', { style: { background: innerBg, border: '1px solid ' + bdCol, borderRadius: '10px', padding: '10px 12px' } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: accentCol, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: '6px' } },
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: accentCol, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: '6px' } },
                     t('stem.llm_literacy.bpe_model_view', 'What the LLM receives ({count} subword IDs)').replace('{count}', String(bpeAnalysis.tokenCount))),
                   h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '5px', marginBottom: '6px' } },
                     bpeAnalysis.tokens.map(function(tok, ti) {
@@ -7486,7 +7486,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                         }
                       },
                         h('span', null, tok.text),
-                        h('span', { style: { fontSize: '10px', color: inkSub, fontWeight: 600 } }, '#' + tok.id)
+                        h('span', { style: { fontSize: '0.75rem', color: inkSub, fontWeight: 600 } }, '#' + tok.id)
                       );
                     })
                   ),
@@ -7508,7 +7508,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                         color: on ? (isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff')) : inkMain,
                         border: '1px solid ' + (on ? accentCol : bdCol),
                         borderRadius: '999px', padding: '4px 10px',
-                        fontSize: '11px', fontWeight: 700, cursor: 'pointer'
+                        fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer'
                       }
                     }, pr.label);
                   })
@@ -7527,7 +7527,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   'aria-label': t('stem.llm_literacy.bpe_softmax_slider_aria', 'Softmax sandbox temperature slider from 0 to 2'),
                   style: { width: '100%', marginBottom: '6px', accentColor: barFill }
                 }),
-                h('div', { style: { display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', fontSize: '11px', fontFamily: 'monospace', color: inkSub, marginBottom: '6px' } },
+                h('div', { style: { display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', fontSize: '0.75rem', fontFamily: 'monospace', color: inkSub, marginBottom: '6px' } },
                   h('span', null, 'Top-1: ' + top1Pct + '% \u00B7 H = ' + entBits + ' bits \u00B7 ~' + effChoices + ' choices'),
                   h('span', null, t('stem.llm_literacy.bpe_softmax_regime', 'Regime: {r}').replace('{r}', met.regime || 'balanced'))
                 ),
@@ -7606,7 +7606,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                           border: '1px solid ' + (isCur ? accentCol : bdCol),
                           background: isCur ? accentCol : surfaceBg,
                           color: isCur ? (isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff')) : inkMain,
-                          fontSize: '11px', fontWeight: 700, cursor: 'pointer'
+                          fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer'
                         }
                       }, isDone ? '\u2713' : String(fi + 1));
                     })
@@ -7806,14 +7806,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 // Cutoff tick + label
                 h('div', { style: { position: 'absolute', left: '63%', top: '-8px', bottom: '-8px', width: '2px', background: '#b45309' } }),
                 h('div', { style: { position: 'absolute', left: '63%', top: '40px', transform: 'translateX(-50%)', textAlign: 'center' } },
-                  h('div', { style: { fontSize: '10px', fontWeight: 800, color: '#b45309', textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.cutoff_2', 'Cutoff')),
-                  h('div', { style: { fontSize: '10px', color: COLORS.muted } }, __alloT('stem.llm_literacy.model_s_last_now', 'model\'s last "now"'))
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#b45309', textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.cutoff_2', 'Cutoff')),
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.muted } }, __alloT('stem.llm_literacy.model_s_last_now', 'model\'s last "now"'))
                 ),
                 // Today tick + label
                 h('div', { style: { position: 'absolute', right: '2%', top: '-8px', bottom: '-8px', width: '2px', background: COLORS.bad } }),
                 h('div', { style: { position: 'absolute', right: '0', top: '40px', textAlign: 'right' } },
-                  h('div', { style: { fontSize: '10px', fontWeight: 800, color: COLORS.bad, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.today', 'Today')),
-                  h('div', { style: { fontSize: '10px', color: COLORS.muted } }, nowLabel)
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.bad, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.today', 'Today')),
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.muted } }, nowLabel)
                 )
               ),
               h('div', { style: { fontSize: '11.5px', color: COLORS.subtext, lineHeight: 1.5, padding: '8px 10px', background: isDark ? '#1e293b' : '#f8fafc', borderRadius: '8px' } },
@@ -7839,28 +7839,28 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 // Query
                 h('div', { style: { background: isDark ? '#1e293b' : '#fff', border: '2px solid ' + COLORS.accent2, borderRadius: '10px', padding: '10px 12px', textAlign: 'center' } },
                   h('div', { style: { fontSize: '22px', marginBottom: '2px' } }, '\u2753'),
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.accent2, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.your_question', 'Your question')),
-                  h('div', { style: { fontSize: '11px', color: COLORS.subtext, marginTop: '3px', lineHeight: 1.4 } }, __alloT('stem.llm_literacy.could_be_about_anything', 'Could be about anything.'))
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.accent2, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.your_question', 'Your question')),
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.subtext, marginTop: '3px', lineHeight: 1.4 } }, __alloT('stem.llm_literacy.could_be_about_anything', 'Could be about anything.'))
                 ),
                 h('div', { 'aria-hidden': 'true', className: 'llm-lit-mech-arrow', style: { textAlign: 'center', color: COLORS.muted, fontSize: '18px', fontWeight: 700 } }, '\u2192'),
                 // Plausible-next-token generator
                 h('div', { style: { background: 'linear-gradient(135deg, #fef3c7, #fde68a)', border: '2px solid #f59e0b', borderRadius: '10px', padding: '10px 12px', textAlign: 'center', boxShadow: '0 2px 6px -2px rgba(217, 119, 6, .25)' } },
                   h('div', { style: { fontSize: '22px', marginBottom: '2px' } }, '\uD83C\uDFB2'),
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#92400e', textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.plausible_text_generator', 'Plausible-text generator')),
-                  h('div', { style: { fontSize: '11px', color: '#78350f', marginTop: '3px', lineHeight: 1.4 } }, __alloT('stem.llm_literacy.picks_likely_next_tokens_has_no_fact_c', 'Picks likely next tokens. Has no fact check.'))
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#92400e', textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.plausible_text_generator', 'Plausible-text generator')),
+                  h('div', { style: { fontSize: '0.75rem', color: '#78350f', marginTop: '3px', lineHeight: 1.4 } }, __alloT('stem.llm_literacy.picks_likely_next_tokens_has_no_fact_c', 'Picks likely next tokens. Has no fact check.'))
                 ),
                 h('div', { 'aria-hidden': 'true', className: 'llm-lit-mech-arrow', style: { textAlign: 'center', color: COLORS.muted, fontSize: '18px', fontWeight: 700 } }, '\u2192'),
                 // Two outputs stacked
                 h('div', { style: { display: 'grid', gridTemplateRows: '1fr 1fr', gap: '6px' } },
                   h('div', { style: { background: '#f0fdf4', border: '2px solid #86efac', borderRadius: '10px', padding: '8px 10px' } },
-                    h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 800, color: COLORS.good } },
+                    h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 800, color: COLORS.good } },
                       h('span', null, '\u2713'), __alloT('stem.llm_literacy.sometimes_right', 'Sometimes RIGHT')),
-                    h('div', { style: { fontSize: '11px', color: COLORS.subtext, marginTop: '2px', lineHeight: 1.4 } }, __alloT('stem.llm_literacy.the_pattern_was_common_in_training_dat', 'The pattern was common in training data, so the model matched it (not a lookup — still prediction).'))
+                    h('div', { style: { fontSize: '0.75rem', color: COLORS.subtext, marginTop: '2px', lineHeight: 1.4 } }, __alloT('stem.llm_literacy.the_pattern_was_common_in_training_dat', 'The pattern was common in training data, so the model matched it (not a lookup — still prediction).'))
                   ),
                   h('div', { style: { background: '#fef2f2', border: '2px solid #fecaca', borderRadius: '10px', padding: '8px 10px' } },
-                    h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 800, color: COLORS.bad } },
+                    h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 800, color: COLORS.bad } },
                       h('span', null, '\u2717'), __alloT('stem.llm_literacy.sometimes_wrong', 'Sometimes WRONG')),
-                    h('div', { style: { fontSize: '11px', color: COLORS.subtext, marginTop: '2px', lineHeight: 1.4 } }, __alloT('stem.llm_literacy.fact_wasn_t_present_or_the_pattern_loo', 'Fact wasn\'t present, or the pattern looks right but isn\'t.'))
+                    h('div', { style: { fontSize: '0.75rem', color: COLORS.subtext, marginTop: '2px', lineHeight: 1.4 } }, __alloT('stem.llm_literacy.fact_wasn_t_present_or_the_pattern_loo', 'Fact wasn\'t present, or the pattern looks right but isn\'t.'))
                   )
                 )
               ),
@@ -7907,11 +7907,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     } }, row.model.charAt(0)),
                     h('div', { style: { flex: 1 } },
                       h('div', { style: { fontSize: '14px', fontWeight: 800, color: row.color, letterSpacing: '-.01em' } }, row.model),
-                      h('div', { style: { fontSize: '10px', color: COLORS.muted, textTransform: 'uppercase', letterSpacing: '.05em' } }, row.provider)
+                      h('div', { style: { fontSize: '0.75rem', color: COLORS.muted, textTransform: 'uppercase', letterSpacing: '.05em' } }, row.provider)
                     )
                   ),
                   h('div', { style: { fontSize: '13px', color: COLORS.text, lineHeight: 1.55, flex: 1 } }, row.output),
-                  h('div', { style: { marginTop: '8px', display: 'flex', gap: '10px', fontSize: '11px', color: COLORS.muted } },
+                  h('div', { style: { marginTop: '8px', display: 'flex', gap: '10px', fontSize: '0.75rem', color: COLORS.muted } },
                     h('span', null, (row.output.split(/\s+/).length) + ' words'),
                     h('span', null, row.output.length + ' chars')
                   )
@@ -7919,12 +7919,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               })
             ),
             h('div', { style: { marginTop: '12px', padding: '10px 12px', background: hexToRGBA(COLORS.accent, 0.06), border: '1px solid ' + hexToRGBA(COLORS.accent, 0.25), borderRadius: '8px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '4px' } }, __alloT('stem.llm_literacy.what_to_notice', 'What to notice')),
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '4px' } }, __alloT('stem.llm_literacy.what_to_notice', 'What to notice')),
               h('div', { style: { fontSize: '12.5px', color: COLORS.text, lineHeight: 1.55 } },
                 __alloT('stem.llm_literacy.length_varies_by_10_words_one_model_le', 'Length varies by 10+ words. One model leads with the explanation, another with the visible effect. One uses "wavelengths" explicitly, another says "colors." None is more correct \u2014 but if you needed a specific phrasing for an assignment, the model you picked would matter.')
               )
             ),
-            h('div', { style: { marginTop: '8px', fontSize: '10px', color: COLORS.muted, fontStyle: 'italic' } },
+            h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic' } },
               __alloT('stem.llm_literacy.recorded_examples_for_teaching_not_liv', 'Recorded examples for teaching, not live calls. Live calls here use Gemini only.')
             )
           ),
@@ -7940,7 +7940,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   background: on ? COLORS.bad : '#fff',
                   color: on ? '#fff' : COLORS.subtext,
                   border: '1.5px solid ' + (on ? COLORS.bad : COLORS.border),
-                  padding: '6px 12px', borderRadius: '18px', fontWeight: 600, fontSize: '11px',
+                  padding: '6px 12px', borderRadius: '18px', fontWeight: 600, fontSize: '0.75rem',
                   cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '5px',
                   transition: 'all .15s ease'
                 }
@@ -7961,7 +7961,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   fontSize: '22px', flexShrink: 0
                 } }, g.icon),
                 h('div', null,
-                  h('div', { style: { fontSize: '11px', color: COLORS.bad, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em' } }, g.category),
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.bad, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em' } }, g.category),
                   h('div', { style: { fontSize: '13px', color: COLORS.muted } },
                     h('strong', null, __alloT('stem.llm_literacy.you_asked', 'You asked: ')), g.question)
                 )
@@ -7981,7 +7981,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               boxShadow: '0 1px 3px rgba(15,23,42,.05)'
             } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' } },
-                h('div', { style: { fontSize: '11px', color: COLORS.muted, fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' } },
+                h('div', { style: { fontSize: '0.75rem', color: COLORS.muted, fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' } },
                   h('span', null, '\uD83E\uDD16'), __alloT('stem.llm_literacy.ai_says', 'AI SAYS')),
                 h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
                   h('div', { style: { width: '60px', height: '5px', background: '#f1f5f9', borderRadius: '999px', overflow: 'hidden' } },
@@ -7991,7 +7991,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       transition: 'width .5s ease'
                     } })
                   ),
-                  h('span', { style: { fontSize: '10px', color: COLORS.muted, fontWeight: 600 } }, g.confidence + '% "sure"')
+                  h('span', { style: { fontSize: '0.75rem', color: COLORS.muted, fontWeight: 600 } }, g.confidence + '% "sure"')
                 )
               ),
               g.aiAnswer
@@ -8011,7 +8011,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 : (hasLiveAI
                   ? (currentAskText ? t('stem.llm_literacy.ask_again_live', '\u21BA Ask again') : t('stem.llm_literacy.ask_gemini_yourself', '\u2696\uFE0F Ask Gemini this yourself'))
                   : (currentAskText ? t('stem.llm_literacy.failure_sim_next_trial', '\u21BA Run another offline trial') : t('stem.llm_literacy.failure_sim_try', '\uD83E\uDDEA Simulate test run (Offline)')))),
-              currentAskText && h('span', { style: { fontSize: '11px', color: COLORS.muted, fontStyle: 'italic' } },
+              currentAskText && h('span', { style: { fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic' } },
                 currentAskIsOffline
                   ? t('stem.llm_literacy.compare_offline_trial_note', 'Offline Simulation — compare this trial to the canned example above.')
                   : __alloT('stem.llm_literacy.compare_the_live_answer_to_the_canned_', 'Compare the live answer to the canned one above.'))
@@ -8022,7 +8022,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               maxHeight: '260px', overflowY: 'auto'
             } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' } },
-                h('div', { style: { fontSize: '11px', color: COLORS.accent2, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em' } },
+                h('div', { style: { fontSize: '0.75rem', color: COLORS.accent2, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em' } },
                   currentAskIsOffline
                     ? t('stem.llm_literacy.offline_sim_trial_heading', '\uD83E\uDDEA Offline Simulation (Trial #{num})').replace('{num}', String((currentAskEntry && currentAskEntry.trialNumber) || 1))
                     : __alloT('stem.llm_literacy.live_gemini_response', '\uD83E\uDD16 Live Gemini response')),
@@ -8040,7 +8040,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               }
             },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em' } },
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em' } },
                   safeObj(d.failureTriageCredited)[String(idx)]
                     ? t('stem.llm_literacy.triage_heading_done', '\u2713 Predict the failure mode (diagnosed)')
                     : t('stem.llm_literacy.triage_heading', '\uD83C\uDFAF Predict the failure mode first')),
@@ -8300,14 +8300,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                         padding: '3px 10px', borderRadius: '999px',
                         background: hexToRGBA(s.color, 0.1),
                         border: '1px solid ' + hexToRGBA(s.color, 0.35),
-                        fontSize: '11px', fontWeight: 700, color: s.color
+                        fontSize: '0.75rem', fontWeight: 700, color: s.color
                       }
                     },
                       h('span', { style: {
                         display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                         width: '18px', height: '18px', borderRadius: '50%',
                         background: s.color, color: '#fff',
-                        fontSize: '10px'
+                        fontSize: '0.75rem'
                       } }, s.count),
                       s.label
                     );
@@ -8358,7 +8358,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 h('h3', { style: { margin: 0, fontSize: '17px', fontWeight: 800, color: accentCol } },
                   t('stem.llm_literacy.forensics_heading', '\uD83D\uDD2C Hallucination, Sycophancy & Prompt-Injection Forensics Lab')),
                 h('div', { style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
-                  h('span', { style: { fontSize: '11px', fontWeight: 700, color: inkSub, fontFamily: 'monospace' } },
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: inkSub, fontFamily: 'monospace' } },
                     t('stem.llm_literacy.forensics_progress', '{done}/{total} diagnosed')
                       .replace('{done}', String(solvedCount))
                       .replace('{total}', String(LLM_LITERACY_ENGINE.FORENSICS_CASES.length))),
@@ -8385,7 +8385,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       color: isCur ? (isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff')) : inkMain,
                       border: '1px solid ' + (isCur ? accentCol : bdCol),
                       borderRadius: '999px', padding: '4px 10px',
-                      fontSize: '11px', fontWeight: 700, cursor: 'pointer'
+                      fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer'
                     }
                   }, (isDone ? '\u2713 ' : '') + (fi + 1) + '. ' + fc.badge);
                 })
@@ -8840,7 +8840,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 return h('div', { key: p.name, style: { background: '#fff', border: '1px solid ' + COLORS.border, borderRadius: '8px', padding: '10px' } },
                   h('div', { style: { fontSize: '18px', marginBottom: '2px' } }, p.icon),
                   h('div', { style: { fontWeight: 700, fontSize: '13px', color: COLORS.accent, marginBottom: '3px' } }, p.name),
-                  h('div', { style: { fontSize: '11px', color: COLORS.subtext, lineHeight: 1.4 } }, p.desc)
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.subtext, lineHeight: 1.4 } }, p.desc)
                 );
               })
             )
@@ -8903,8 +8903,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   var p = PAT_COLORS[k];
                   var excerpt = (PROMPT_ANATOMY.find(function(c) { return c.k === k; }) || {}).t || '';
                   return h('div', { key: k, style: { background: '#fff', border: '1px solid ' + hexToRGBA(p.color, 0.3), borderLeft: '3px solid ' + p.color, borderRadius: '8px', padding: '8px 10px' } },
-                    h('div', { style: { fontSize: '10px', fontWeight: 800, color: p.color, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, p.icon + ' ' + p.label),
-                    h('div', { style: { fontSize: '11px', color: COLORS.subtext, lineHeight: 1.45, fontStyle: 'italic' } }, '"' + excerpt.trim() + '"')
+                    h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: p.color, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, p.icon + ' ' + p.label),
+                    h('div', { style: { fontSize: '0.75rem', color: COLORS.subtext, lineHeight: 1.45, fontStyle: 'italic' } }, '"' + excerpt.trim() + '"')
                   );
                 })
               )
@@ -8971,7 +8971,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       }
                     }, starred ? '\u2B50' : '\u2606')
                   ),
-                  h('div', { style: { fontSize: '11px', color: COLORS.muted, marginBottom: '6px', fontStyle: 'italic' } },
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.muted, marginBottom: '6px', fontStyle: 'italic' } },
                     h('strong', null, 'When: '), r.when),
                   h('div', { tabIndex: 0, style: {
                     background: '#f0fdfa',
@@ -8987,7 +8987,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     overflowY: 'auto',
                     flex: 1
                   } }, r.prompt),
-                  h('div', { style: { fontSize: '11px', color: COLORS.subtext, fontStyle: 'italic', marginBottom: '8px', lineHeight: 1.45 } },
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.subtext, fontStyle: 'italic', marginBottom: '8px', lineHeight: 1.45 } },
                     h('strong', { style: { color: '#0f766e' } }, __alloT('stem.llm_literacy.why_this_works', 'Why this works: ')), r.why),
                   h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                     h('button', {
@@ -9062,7 +9062,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     var isMissing = s.required && !val.trim();
                     var commonLabel = h('label', {
                       htmlFor: 'tpl-' + s.key,
-                      style: { display: 'block', fontSize: '11px', fontWeight: 700, color: isMissing ? COLORS.bad : COLORS.subtext, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' }
+                      style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: isMissing ? COLORS.bad : COLORS.subtext, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' }
                     }, s.label, s.required && h('span', { 'aria-hidden': 'true', style: { color: COLORS.bad } }, ' *'));
                     if (s.kind === 'chips') {
                       return h('div', { key: s.key, style: { gridColumn: 'span 1' } },
@@ -9079,7 +9079,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                                 color: on ? '#fff' : COLORS.subtext,
                                 border: '1px solid ' + (on ? tpl.color : COLORS.border),
                                 padding: '5px 10px', borderRadius: '14px',
-                                fontSize: '11px', fontWeight: 600, cursor: 'pointer'
+                                fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer'
                               }
                             }, opt);
                           })
@@ -9119,9 +9119,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 // Composed preview
                 h('div', { style: { background: '#fff', border: '1px solid ' + COLORS.border, borderLeft: '4px solid ' + tpl.color, borderRadius: '8px', padding: '12px', marginBottom: '10px' } },
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' } },
-                    h('div', { style: { fontSize: '11px', color: tpl.color, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em' } },
+                    h('div', { style: { fontSize: '0.75rem', color: tpl.color, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em' } },
                       __alloT('stem.llm_literacy.composed_prompt', '\uD83D\uDCDC Composed prompt')),
-                    !ready && h('div', { style: { fontSize: '11px', color: COLORS.bad, fontStyle: 'italic' } },
+                    !ready && h('div', { style: { fontSize: '0.75rem', color: COLORS.bad, fontStyle: 'italic' } },
                       'Fill in ' + missing.length + ' required slot' + (missing.length === 1 ? '' : 's'))
                   ),
                   h('div', { style: { fontFamily: 'monospace', fontSize: '12px', color: COLORS.text, lineHeight: 1.6, whiteSpace: 'pre-wrap' } },
@@ -9174,7 +9174,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   style: {
                     background: on ? COLORS.accent2 : '#e2e8f0',
                     color: on ? '#fff' : COLORS.subtext,
-                    border: 'none', padding: '6px 10px', borderRadius: '14px', fontWeight: 600, fontSize: '11px', cursor: 'pointer'
+                    border: 'none', padding: '6px 10px', borderRadius: '14px', fontWeight: 600, fontSize: '0.75rem', cursor: 'pointer'
                   }
                 }, 'Goal ' + (i + 1));
               })
@@ -9183,14 +9183,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               h('strong', null, 'Goal: '), pair.goal
             ),
             h('div', { style: { background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', padding: '10px 12px', marginBottom: '8px' } },
-              h('div', { style: { fontSize: '11px', color: COLORS.bad, fontWeight: 700, marginBottom: '3px' } }, __alloT('stem.llm_literacy.weak_prompt', '\u2717 WEAK PROMPT')),
+              h('div', { style: { fontSize: '0.75rem', color: COLORS.bad, fontWeight: 700, marginBottom: '3px' } }, __alloT('stem.llm_literacy.weak_prompt', '\u2717 WEAK PROMPT')),
               h('div', { style: { fontFamily: 'monospace', fontSize: '12px', color: COLORS.text } }, pair.weak)
             ),
             !showStrong && h('button', { type: 'button', onClick: function() { setShowStrong(true); bump('promptIterations', 1); }, style: btn(COLORS.accent2, '#fff', false) }, __alloT('stem.llm_literacy.show_strong_version', 'Show strong version \u2192')),
             showStrong && h('div', null,
               h('div', { style: { background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '10px 12px', marginBottom: '8px', position: 'relative' } },
                 h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px', gap: '6px', flexWrap: 'wrap' } },
-                  h('div', { style: { fontSize: '11px', color: COLORS.good, fontWeight: 700 } }, __alloT('stem.llm_literacy.strong_prompt', '\u2713 STRONG PROMPT')),
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.good, fontWeight: 700 } }, __alloT('stem.llm_literacy.strong_prompt', '\u2713 STRONG PROMPT')),
                   h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap' } },
                     h('button', {
                       type: 'button',
@@ -9206,13 +9206,13 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                         }, 50);
                         announceToSR(__alloT('stem.llm_literacy.sr_strong_prompt_loaded_into_the_workshop_press_run', 'Strong prompt loaded into the workshop. Press Run with Gemini to try it.'));
                       },
-                      style: { background: COLORS.accent, color: '#fff', border: 'none', padding: '4px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 600, cursor: 'pointer' },
+                      style: { background: COLORS.accent, color: '#fff', border: 'none', padding: '4px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' },
                       title: __alloT('stem.llm_literacy.load_this_prompt_into_the_workshop_bel', 'Load this prompt into the workshop below so you can run it with Gemini')
                     }, __alloT('stem.llm_literacy.load_into_workshop_2', '\u2193 Load into workshop')),
                     h('button', {
                       type: 'button',
                       onClick: function() { copyToClipboard(pair.strong, 'Prompt'); },
-                      style: { background: COLORS.good, color: '#fff', border: 'none', padding: '4px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 600, cursor: 'pointer' },
+                      style: { background: COLORS.good, color: '#fff', border: 'none', padding: '4px 10px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer' },
                       title: __alloT('stem.llm_literacy.copy_this_prompt_to_try_in_your_own_ai', 'Copy this prompt to try in your own AI tool')
                     }, __alloT('stem.llm_literacy.copy_3', '\uD83D\uDCCB Copy'))
                   )
@@ -9220,7 +9220,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 h('div', { style: { fontFamily: 'monospace', fontSize: '12px', color: COLORS.text, lineHeight: 1.6 } }, pair.strong)
               ),
               h('div', { style: { background: '#fff', border: '1px solid ' + COLORS.border, borderRadius: '8px', padding: '10px 12px', marginBottom: '10px' } },
-                h('div', { style: { fontSize: '11px', color: COLORS.subtext, fontWeight: 700, marginBottom: '6px' } }, __alloT('stem.llm_literacy.what_changed', 'WHAT CHANGED')),
+                h('div', { style: { fontSize: '0.75rem', color: COLORS.subtext, fontWeight: 700, marginBottom: '6px' } }, __alloT('stem.llm_literacy.what_changed', 'WHAT CHANGED')),
                 h('ul', { style: { margin: 0, paddingLeft: '18px', fontSize: '12px', color: COLORS.text, lineHeight: 1.6 } },
                   pair.changes.map(function(c, i) { return h('li', { key: i }, c); })
                 )
@@ -9240,9 +9240,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   : (hasLiveAI
                     ? (currentAB ? t('stem.llm_literacy.ab_rerun_live', '\u21BA Re-run A/B') : t('stem.llm_literacy.ab_run_live', '\uD83C\uDFAF Run A/B: weak vs strong live'))
                     : (currentAB ? t('stem.llm_literacy.ab_refresh_offline', '\u21BA Re-run offline A/B diff') : t('stem.llm_literacy.ab_run_offline', '\uD83C\uDFAF Compare A/B outputs (Offline Simulation)')))),
-                currentAB && h('span', { style: { fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: currentAB.mode === 'live' ? '#ecfdf5' : '#eff6ff', color: currentAB.mode === 'live' ? COLORS.good : '#1d4ed8', border: '1px solid ' + (currentAB.mode === 'live' ? '#86efac' : '#bfdbfe') } },
+                currentAB && h('span', { style: { fontSize: '0.75rem', fontWeight: 700, padding: '2px 8px', borderRadius: '999px', background: currentAB.mode === 'live' ? '#ecfdf5' : '#eff6ff', color: currentAB.mode === 'live' ? COLORS.good : '#1d4ed8', border: '1px solid ' + (currentAB.mode === 'live' ? '#86efac' : '#bfdbfe') } },
                   currentAB.mode === 'live' ? t('stem.llm_literacy.mode_badge_live', '\u26A1 Live AI (Gemini)') : t('stem.llm_literacy.mode_badge_offline_sim', '\uD83E\uDDEA Offline Simulation')),
-                currentAB && h('span', { style: { fontSize: '11px', color: COLORS.muted, fontStyle: 'italic' } }, __alloT('stem.llm_literacy.compare_the_two_columns_below', 'Compare the two columns below.'))
+                currentAB && h('span', { style: { fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic' } }, __alloT('stem.llm_literacy.compare_the_two_columns_below', 'Compare the two columns below.'))
               ),
               currentAB && currentAB.summary && h('div', { style: { marginBottom: '8px', padding: '8px 10px', background: '#f8fafc', border: '1px solid ' + COLORS.border, borderRadius: '8px', fontSize: '12px', color: COLORS.text, fontWeight: 600 } },
                 currentAB.summary
@@ -9250,14 +9250,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               currentAB && h('div', { className: 'llm-lit-fade-in', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%,260px), 1fr))', gap: '10px' } },
                 h('div', { style: { background: '#fff', borderTop: '1px solid #fecaca', borderRight: '1px solid #fecaca', borderBottom: '1px solid #fecaca', borderLeft: '4px solid ' + COLORS.bad, borderRadius: '8px', padding: '10px 12px' } },
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '4px' } },
-                    h('div', { style: { fontSize: '11px', color: COLORS.bad, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.from_weak_prompt', '\u2717 From WEAK prompt')),
+                    h('div', { style: { fontSize: '0.75rem', color: COLORS.bad, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.from_weak_prompt', '\u2717 From WEAK prompt')),
                     currentAB.weakEval && h('span', { style: { fontSize: '10.5px', fontWeight: 700, color: COLORS.bad, fontFamily: 'monospace' } }, currentAB.weakEval.score + '/100')
                   ),
                   h('div', { tabIndex: 0, style: { fontSize: '12.5px', color: COLORS.text, lineHeight: 1.55, whiteSpace: 'pre-wrap', maxHeight: '280px', overflowY: 'auto' } }, flaggedText(currentAB.weak))
                 ),
                 h('div', { style: { background: '#fff', borderTop: '1px solid #bbf7d0', borderRight: '1px solid #bbf7d0', borderBottom: '1px solid #bbf7d0', borderLeft: '4px solid ' + COLORS.good, borderRadius: '8px', padding: '10px 12px' } },
                   h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '4px' } },
-                    h('div', { style: { fontSize: '11px', color: COLORS.good, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.from_strong_prompt', '\u2713 From STRONG prompt')),
+                    h('div', { style: { fontSize: '0.75rem', color: COLORS.good, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.from_strong_prompt', '\u2713 From STRONG prompt')),
                     currentAB.strongEval && h('span', { style: { fontSize: '10.5px', fontWeight: 700, color: COLORS.good, fontFamily: 'monospace' } }, currentAB.strongEval.score + '/100')
                   ),
                   h('div', { tabIndex: 0, style: { fontSize: '12.5px', color: COLORS.text, lineHeight: 1.55, whiteSpace: 'pre-wrap', maxHeight: '280px', overflowY: 'auto' } }, flaggedText(currentAB.strong))
@@ -9272,7 +9272,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               h('h3', { style: { margin: 0, fontSize: '16px', color: COLORS.good } }, __alloT('stem.llm_literacy.your_turn_iterate_a_prompt_live', 'Your turn: iterate a prompt live')),
               h('span', {
                 style: {
-                  fontSize: '11px', fontWeight: 700, padding: '2px 9px', borderRadius: '999px',
+                  fontSize: '0.75rem', fontWeight: 700, padding: '2px 9px', borderRadius: '999px',
                   background: hasLiveAI ? '#ecfdf5' : '#eff6ff',
                   color: hasLiveAI ? COLORS.good : '#1d4ed8',
                   border: '1px solid ' + (hasLiveAI ? '#86efac' : '#bfdbfe')
@@ -9314,7 +9314,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 style: {
                   marginTop: '6px', marginBottom: '4px',
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  fontSize: '11px', flexWrap: 'wrap', gap: '8px',
+                  fontSize: '0.75rem', flexWrap: 'wrap', gap: '8px',
                   padding: '4px 2px'
                 },
                 'aria-live': 'polite'
@@ -9359,7 +9359,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 style: btn('#fef3c7', '#78350f', false),
                 title: __alloT('stem.llm_literacy.save_this_prompt_to_your_journal_for_l', 'Save this prompt to your journal for later')
               }, __alloT('stem.llm_literacy.save_2', '\u2B50 Save')),
-              !hasLiveAI && h('span', { style: { fontSize: '11px', color: COLORS.muted } }, t('stem.llm_literacy.sandbox_offline_ready_note', 'Offline Simulation active — scores all 5 prompt dimensions and previews the shaped output.'))
+              !hasLiveAI && h('span', { style: { fontSize: '0.75rem', color: COLORS.muted } }, t('stem.llm_literacy.sandbox_offline_ready_note', 'Offline Simulation active — scores all 5 prompt dimensions and previews the shaped output.'))
             ),
             critique && (function() {
               var dims = Array.isArray(critique.dimensions) ? critique.dimensions : [];
@@ -9407,11 +9407,11 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     ),
                     h('div', { style: { position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' } },
                       h('div', { style: { fontSize: '26px', fontWeight: 800, color: ringColor, lineHeight: 1 } }, hits + '/' + total),
-                      h('div', { style: { fontSize: '10px', color: COLORS.muted, marginTop: '2px', textTransform: 'uppercase', letterSpacing: '.05em' } }, (critique.score || 0) + '/100')
+                      h('div', { style: { fontSize: '0.75rem', color: COLORS.muted, marginTop: '2px', textTransform: 'uppercase', letterSpacing: '.05em' } }, (critique.score || 0) + '/100')
                     )
                   ),
                   h('div', { style: { flex: 1, minWidth: '180px' } },
-                    h('div', { style: { fontSize: '11px', color: COLORS.accent, fontWeight: 700, marginBottom: '4px' } }, __alloT('stem.llm_literacy.critique', '\uD83D\uDD0D CRITIQUE')),
+                    h('div', { style: { fontSize: '0.75rem', color: COLORS.accent, fontWeight: 700, marginBottom: '4px' } }, __alloT('stem.llm_literacy.critique', '\uD83D\uDD0D CRITIQUE')),
                     h('div', { style: { fontSize: '15px', fontWeight: 700, color: ringColor, marginBottom: '4px' } }, label + ' prompt'),
                     critique.lengthNote && h('div', { style: { fontSize: '12px', color: COLORS.subtext, lineHeight: 1.45 } }, critique.lengthNote)
                   )
@@ -9431,10 +9431,10 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                           width: '18px', height: '18px', borderRadius: '50%',
                           background: c.passed ? COLORS.good : COLORS.bad, color: '#fff',
                           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                          fontSize: '11px', fontWeight: 700, flexShrink: 0
+                          fontSize: '0.75rem', fontWeight: 700, flexShrink: 0
                         } }, c.passed ? '\u2713' : '\u2717'),
                         c.name),
-                      !c.passed && h('div', { style: { fontSize: '11px', color: COLORS.subtext, lineHeight: 1.4 } }, c.suggestion),
+                      !c.passed && h('div', { style: { fontSize: '0.75rem', color: COLORS.subtext, lineHeight: 1.4 } }, c.suggestion),
                       !c.passed && c.snippet && h('button', {
                         type: 'button',
                         onClick: function() {
@@ -9451,14 +9451,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     );
                   })
                 ),
-                h('div', { style: { marginTop: '8px', fontSize: '11px', color: COLORS.muted, fontStyle: 'italic' } },
+                h('div', { style: { marginTop: '8px', fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic' } },
                   __alloT('stem.llm_literacy.this_critique_uses_keyword_heuristics_', 'This critique uses keyword heuristics, not AI. It can miss creative phrasings. Use it as a checklist prompt, not a grade.')
                 )
               );
             })(),
             liveOutput && h('div', { tabIndex: 0, style: { marginTop: '10px', background: '#fff', border: '1px solid ' + COLORS.border, borderLeft: '4px solid ' + (liveOutputMode === 'safety' ? '#b45309' : (liveOutputMode === 'offline' ? '#2563eb' : COLORS.good)), borderRadius: '8px', padding: '10px 12px', maxHeight: '280px', overflowY: 'auto' } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
-                h('div', { style: { fontSize: '11px', color: liveOutputMode === 'safety' ? '#92400e' : (liveOutputMode === 'offline' ? '#1d4ed8' : COLORS.good), fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' } },
+                h('div', { style: { fontSize: '0.75rem', color: liveOutputMode === 'safety' ? '#92400e' : (liveOutputMode === 'offline' ? '#1d4ed8' : COLORS.good), fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' } },
                   liveOutputMode === 'safety'
                     ? __alloT('stem.llm_literacy.coach_paused_before_ai', '🪶 Coach (paused before AI)')
                     : (liveOutputMode === 'offline'
@@ -9494,7 +9494,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               },
                 h('span', { style: { transition: 'transform .2s ease', display: 'inline-block', transform: journalShown ? 'rotate(90deg)' : 'rotate(0)' } }, '\u25B8'),
                 h('span', null, __alloT('stem.llm_literacy.my_prompt_journal', '\uD83D\uDCD4 My prompt journal')),
-                h('span', { style: { background: journal.length > 0 ? COLORS.accent : '#e2e8f0', color: journal.length > 0 ? '#fff' : COLORS.muted, padding: '1px 8px', borderRadius: '999px', fontSize: '11px' } },
+                h('span', { style: { background: journal.length > 0 ? COLORS.accent : '#e2e8f0', color: journal.length > 0 ? '#fff' : COLORS.muted, padding: '1px 8px', borderRadius: '999px', fontSize: '0.75rem' } },
                   journal.length + (journal.length === MAX_JOURNAL ? ' (full)' : ''))
               ),
               journalShown && h('div', { id: 'llm-lit-journal', className: 'llm-lit-fade-in', style: { marginTop: '10px' } },
@@ -9525,27 +9525,27 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                       }, entry.s ? '\u2B50' : '\u2606'),
                       h('div', { style: { flex: 1, minWidth: 0 } },
                         h('div', { style: { fontSize: '12px', color: COLORS.text, lineHeight: 1.45, marginBottom: '2px', overflow: 'hidden', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2 } }, entry.p),
-                        h('div', { style: { fontSize: '10px', color: COLORS.muted } }, timeStr + (entry.o ? ' \u00B7 got a response' : ''))
+                        h('div', { style: { fontSize: '0.75rem', color: COLORS.muted } }, timeStr + (entry.o ? ' \u00B7 got a response' : ''))
                       ),
                       h('div', { style: { display: 'flex', gap: '4px', flexShrink: 0 } },
                         h('button', {
                           type: 'button',
                           onClick: function() { setUserPrompt(entry.p); setLiveOutput(entry.o || ''); setCritique(null); announceToSR(__alloT('stem.llm_literacy.sr_loaded_prompt_from_journal', 'Loaded prompt from journal')); },
                           title: __alloT('stem.llm_literacy.load_into_workshop_3', 'Load into workshop'),
-                          style: { background: '#e0e7ff', border: 'none', borderRadius: '6px', padding: '4px 8px', fontSize: '11px', fontWeight: 600, color: COLORS.accent, cursor: 'pointer' }
+                          style: { background: '#e0e7ff', border: 'none', borderRadius: '6px', padding: '4px 8px', fontSize: '0.75rem', fontWeight: 600, color: COLORS.accent, cursor: 'pointer' }
                         }, __alloT('stem.llm_literacy.load', '\u2191 Load')),
                         h('button', {
                           type: 'button',
                           onClick: function() { copyToClipboard(entry.p, 'Saved prompt'); },
                           'aria-label': __alloT('stem.llm_literacy.copy_6', 'Copy'), title: __alloT('stem.llm_literacy.copy_6', 'Copy'),
-                          style: { background: '#e2e8f0', border: 'none', borderRadius: '6px', padding: '4px 6px', fontSize: '11px', cursor: 'pointer', color: COLORS.text }
+                          style: { background: '#e2e8f0', border: 'none', borderRadius: '6px', padding: '4px 6px', fontSize: '0.75rem', cursor: 'pointer', color: COLORS.text }
                         }, '\uD83D\uDCCB'),
                         h('button', {
                           type: 'button',
                           onClick: function() { journalDelete(i); },
                           title: __alloT('stem.llm_literacy.delete_this_entry', 'Delete this entry'),
                           'aria-label': __alloT('stem.llm_literacy.delete_saved_prompt', 'Delete saved prompt'),
-                          style: { background: '#fee2e2', border: 'none', borderRadius: '6px', padding: '4px 8px', fontSize: '11px', color: COLORS.bad, cursor: 'pointer' }
+                          style: { background: '#fee2e2', border: 'none', borderRadius: '6px', padding: '4px 8px', fontSize: '0.75rem', color: COLORS.bad, cursor: 'pointer' }
                         }, '\u00D7')
                       )
                     );
@@ -9600,7 +9600,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               h('p', { style: { margin: '0 0 10px', fontSize: '12.5px', color: inkSub, lineHeight: 1.5 } },
                 t('stem.llm_literacy.offline_coach_intro', 'Runs 100% locally whenever live AI is gated or offline. Scores your workshop draft above across Task Clarity, Grounding Context, Verification Criteria, and Privacy/PII Hygiene, and gives Socratic revision moves.')),
               h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' } },
-                h('span', { style: { fontSize: '11px', fontWeight: 700, color: inkSub } },
+                h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: inkSub } },
                   t('stem.llm_literacy.offline_coach_samples_lbl', 'Try a sample draft:')),
                 LLM_LITERACY_ENGINE.COACH_SAMPLE_DRAFTS.map(function(sd) {
                   return h('button', {
@@ -9613,7 +9613,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     style: {
                       background: innerBg, color: inkMain,
                       border: '1px solid ' + bdCol, borderRadius: '999px',
-                      padding: '4px 10px', fontSize: '11px', fontWeight: 700, cursor: 'pointer'
+                      padding: '4px 10px', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer'
                     }
                   }, sd.label);
                 })
@@ -9632,12 +9632,12 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   },
                     h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', gap: '6px' } },
                       h('strong', { style: { fontSize: '12px', color: inkMain } }, pl.name),
-                      h('span', { style: { fontSize: '11px', fontWeight: 800, fontFamily: 'monospace', color: barCol } }, pl.score + '/' + pl.max)
+                      h('span', { style: { fontSize: '0.75rem', fontWeight: 800, fontFamily: 'monospace', color: barCol } }, pl.score + '/' + pl.max)
                     ),
                     h('div', { style: { height: '6px', borderRadius: '999px', background: surfaceBg, border: '1px solid ' + bdCol, overflow: 'hidden', marginBottom: '5px' } },
                       h('div', { style: { width: pct + '%', height: '100%', background: barCol } })
                     ),
-                    h('div', { style: { fontSize: '11px', color: inkSub, lineHeight: 1.4 } }, pl.note)
+                    h('div', { style: { fontSize: '0.75rem', color: inkSub, lineHeight: 1.4 } }, pl.note)
                   );
                 })
               ),
@@ -9665,7 +9665,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               h('div', { style: { fontSize: '12.5px', fontWeight: 700, color: inkMain, marginBottom: '8px', padding: '8px 10px', background: innerBg, border: '1px solid ' + bdCol, borderRadius: '8px' } },
                 coachEval.summary),
               coachEval.socraticMoves.length > 0 && h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '8px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: accentCol, textTransform: 'uppercase', letterSpacing: '.05em' } },
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: accentCol, textTransform: 'uppercase', letterSpacing: '.05em' } },
                   t('stem.llm_literacy.offline_coach_moves_heading', 'Socratic revision moves')),
                 coachEval.socraticMoves.map(function(mv) {
                   return h('div', {
@@ -9676,7 +9676,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                     }
                   },
                     h('div', { style: { flex: 1, minWidth: '200px' } },
-                      h('div', { style: { fontSize: '11px', fontWeight: 800, color: accentCol } }, mv.pillarName),
+                      h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: accentCol } }, mv.pillarName),
                       h('div', { style: { fontSize: '12px', color: inkMain, lineHeight: 1.45 } }, mv.question)
                     ),
                     h('button', {
@@ -9853,7 +9853,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
           ),
           // The phrase
           h('section', { style: { padding: '18px 20px', borderRadius: '14px', background: '#faf5ff', border: '2px solid #c084fc55', marginBottom: '14px' } },
-            h('div', { style: { color: '#9333ea', fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '6px' } }, 'Phrase ' + paShown.length + ' of ' + PHRASES.length),
+            h('div', { style: { color: '#9333ea', fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: '6px' } }, 'Phrase ' + paShown.length + ' of ' + PHRASES.length),
             h('p', { style: { color: COLORS.text, fontSize: '15px', lineHeight: 1.5, fontFamily: 'system-ui', margin: 0, fontStyle: 'italic' } }, '"' + ph.text + '"')
           ),
           // 6 role picker buttons
@@ -10112,7 +10112,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 style: {
                   background: on ? COLORS.good : '#e2e8f0',
                   color: on ? '#fff' : COLORS.subtext,
-                  border: 'none', padding: '6px 10px', borderRadius: '14px', fontWeight: 600, fontSize: '11px', cursor: 'pointer'
+                  border: 'none', padding: '6px 10px', borderRadius: '14px', fontWeight: 600, fontSize: '0.75rem', cursor: 'pointer'
                 }
               }, p.topic + (tierDone === 'perfect' ? ' \u2713' : ''));
             })
@@ -10127,7 +10127,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             }
           },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em' } },
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em' } },
                 safeObj(d.spotterCredited)['pred_' + passageIdx]
                   ? t('stem.llm_literacy.spot_predict_done', '\u2713 Predict before spotting (completed)')
                   : t('stem.llm_literacy.spot_predict_heading', '\uD83C\uDFAF Predict before spotting')),
@@ -10213,7 +10213,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               title: __alloT('stem.llm_literacy.reveal_one_error_using_any_hints_forfe', 'Reveal one error. Using any hints forfeits the perfect-score bonus \u2014 but helps if you\'re stuck.')
             }, '\uD83D\uDCA1 Hint' + (hintsUsed > 0 ? ' (' + hintsUsed + ' used)' : '')),
             checked && h('button', { type: 'button', onClick: reset, style: btn('#e2e8f0', COLORS.text, false) }, __alloT('stem.llm_literacy.try_again', 'Try again')),
-            !checked && hintsUsed > 0 && h('span', { style: { fontSize: '11px', color: COLORS.muted, fontStyle: 'italic' } }, __alloT('stem.llm_literacy.hints_used_perfect_bonus_forfeited_on_', 'Hints used \u2014 perfect bonus forfeited on this attempt. Reset and retry without hints to earn it.'))
+            !checked && hintsUsed > 0 && h('span', { style: { fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic' } }, __alloT('stem.llm_literacy.hints_used_perfect_bonus_forfeited_on_', 'Hints used \u2014 perfect bonus forfeited on this attempt. Reset and retry without hints to earn it.'))
           ),
           checked && score && (function() {
             // Tier logic: perfect (no misses, no false-alarms) > strong (caught all but had FPs) >
@@ -10321,7 +10321,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               __alloT('stem.llm_literacy.pick_a_topic_you_know_well_write_a_sho', 'Pick a topic you know well. Write a short AI-style paragraph on it, but wrap 2\u20133 wrong phrases in double brackets like '), h('code', { style: { background: '#fef3c7', padding: '1px 5px', borderRadius: '3px', fontSize: '11.5px' } }, '[[this]]'),
               __alloT('stem.llm_literacy.trade_passages_with_someone_else_whoev', '. Trade passages with someone else \u2014 whoever catches all the bracketed errors wins.')
             ),
-            h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 700, color: COLORS.subtext, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.your_draft_use_brackets_to_mark_errors', 'Your draft (use [[brackets]] to mark errors)')),
+            h('label', { style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: COLORS.subtext, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.your_draft_use_brackets_to_mark_errors', 'Your draft (use [[brackets]] to mark errors)')),
             h('textarea', {
               value: authorDraft,
               onChange: function(e) { saveAuthorDraft(e.target.value); },
@@ -10333,9 +10333,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             // Live preview
             authorDraft.trim() && h('div', null,
               h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px', flexWrap: 'wrap', gap: '8px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.warn, textTransform: 'uppercase', letterSpacing: '.05em' } },
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.warn, textTransform: 'uppercase', letterSpacing: '.05em' } },
                   __alloT('stem.llm_literacy.preview', '\uD83D\uDC40 Preview')),
-                h('div', { style: { fontSize: '11px', color: COLORS.muted } },
+                h('div', { style: { fontSize: '0.75rem', color: COLORS.muted } },
                   authoredErrorCount + ' error' + (authoredErrorCount === 1 ? '' : 's') + ' marked')
               ),
               h('div', { style: {
@@ -10660,7 +10660,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 textAlign: 'center',
                 boxShadow: '0 2px 6px -2px rgba(37, 99, 235, .2)'
               } },
-                h('div', { style: { fontSize: '10px', fontWeight: 800, color: COLORS.accent2, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, __alloT('stem.llm_literacy.question_1', 'Question 1')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.accent2, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, __alloT('stem.llm_literacy.question_1', 'Question 1')),
                 h('div', { style: { fontSize: '14px', fontWeight: 700, color: COLORS.text, lineHeight: 1.4 } }, __alloT('stem.llm_literacy.what_specific_skill_is_this_task_meant', 'What specific skill is this task meant to build?'))
               ),
               // Connector
@@ -10675,7 +10675,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 textAlign: 'center',
                 boxShadow: '0 2px 6px -2px rgba(124, 58, 237, .2)'
               } },
-                h('div', { style: { fontSize: '10px', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, __alloT('stem.llm_literacy.question_2', 'Question 2')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em', marginBottom: '3px' } }, __alloT('stem.llm_literacy.question_2', 'Question 2')),
                 h('div', { style: { fontSize: '14px', fontWeight: 700, color: COLORS.text, lineHeight: 1.4 } }, __alloT('stem.llm_literacy.is_ai_removing_a_barrier_to_that_skill', 'Is AI removing a BARRIER to that skill, or doing the SKILL itself?'))
               ),
               h('div', { 'aria-hidden': 'true', style: { fontSize: '20px', color: COLORS.muted, lineHeight: 1 } }, '\u2193'),
@@ -10690,7 +10690,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 } },
                   h('div', { style: { fontSize: '22px', marginBottom: '4px' } }, '\uD83E\uDEA1'),
                   h('div', { style: { fontSize: '13px', fontWeight: 800, color: COLORS.good, marginBottom: '3px' } }, __alloT('stem.llm_literacy.scaffold', 'Scaffold')),
-                  h('div', { style: { fontSize: '11px', color: COLORS.text, lineHeight: 1.4 } }, __alloT('stem.llm_literacy.removes_barrier_go_ahead_keep_the_core', 'Removes barrier. Go ahead \u2014 keep the core thinking on you.'))
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.text, lineHeight: 1.4 } }, __alloT('stem.llm_literacy.removes_barrier_go_ahead_keep_the_core', 'Removes barrier. Go ahead \u2014 keep the core thinking on you.'))
                 ),
                 h('div', { style: {
                   background: 'linear-gradient(135deg, #fef9c3 0%, #fef3c7 100%)',
@@ -10701,7 +10701,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 } },
                   h('div', { style: { fontSize: '22px', marginBottom: '4px' } }, '\u2696\uFE0F'),
                   h('div', { style: { fontSize: '13px', fontWeight: 800, color: '#a16207', marginBottom: '3px' } }, __alloT('stem.llm_literacy.it_depends', 'It depends')),
-                  h('div', { style: { fontSize: '11px', color: COLORS.text, lineHeight: 1.4 } }, __alloT('stem.llm_literacy.can_ai_coach_you_through_the_skill_ins', 'Can AI coach you through the skill instead of doing it? If yes \u2014 reframe as scaffold.'))
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.text, lineHeight: 1.4 } }, __alloT('stem.llm_literacy.can_ai_coach_you_through_the_skill_ins', 'Can AI coach you through the skill instead of doing it? If yes \u2014 reframe as scaffold.'))
                 ),
                 h('div', { style: {
                   background: 'linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%)',
@@ -10712,7 +10712,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 } },
                   h('div', { style: { fontSize: '22px', marginBottom: '4px' } }, '\uD83E\uDDF1'),
                   h('div', { style: { fontSize: '13px', fontWeight: 800, color: COLORS.bad, marginBottom: '3px' } }, __alloT('stem.llm_literacy.substitute', 'Substitute')),
-                  h('div', { style: { fontSize: '11px', color: COLORS.text, lineHeight: 1.4 } }, __alloT('stem.llm_literacy.doing_the_skill_itself_skipping_ai_her', 'Doing the skill itself. Skipping AI here preserves the practice you need.'))
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.text, lineHeight: 1.4 } }, __alloT('stem.llm_literacy.doing_the_skill_itself_skipping_ai_her', 'Doing the skill itself. Skipping AI here preserves the practice you need.'))
                 )
               )
             )
@@ -10735,7 +10735,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
           ),
           h('div', { style: Object.assign({}, cardStyle, { borderLeft: '4px solid #db2777' }) },
             h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' } },
-              h('div', { style: { fontSize: '11px', color: '#db2777', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em' } }, 'Scenario ' + (idx + 1)),
+              h('div', { style: { fontSize: '0.75rem', color: '#db2777', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.05em' } }, 'Scenario ' + (idx + 1)),
               readAloudBtn(
                 'Scenario ' + (idx + 1) + ': ' + s.situation + (revealed ? '. Scaffold version: ' + s.scaffold + '. Substitute version: ' + s.substitute + '. Why this matters: ' + s.why : ''),
                 t('stem.llm_literacy.udl_scenario_read_aria', 'Read UDL scenario aloud')
@@ -10793,14 +10793,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   background: '#f0fdf4', borderTop: '1px solid #bbf7d0', borderRight: '1px solid #bbf7d0', borderBottom: '1px solid #bbf7d0', borderLeft: '4px solid ' + COLORS.good,
                   borderRadius: '10px', padding: '12px'
                 } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.good, marginBottom: '6px', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.scaffold_version', '\uD83E\uDEA1 SCAFFOLD VERSION')),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.good, marginBottom: '6px', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.scaffold_version', '\uD83E\uDEA1 SCAFFOLD VERSION')),
                   h('div', { style: { fontSize: '13px', color: COLORS.text, lineHeight: 1.6 } }, s.scaffold)
                 ),
                 h('div', { style: {
                   background: '#fef2f2', borderTop: '1px solid #fecaca', borderRight: '1px solid #fecaca', borderBottom: '1px solid #fecaca', borderLeft: '4px solid ' + COLORS.bad,
                   borderRadius: '10px', padding: '12px'
                 } },
-                  h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.bad, marginBottom: '6px', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.substitute_version', '\uD83E\uDDF1 SUBSTITUTE VERSION')),
+                  h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.bad, marginBottom: '6px', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.substitute_version', '\uD83E\uDDF1 SUBSTITUTE VERSION')),
                   h('div', { style: { fontSize: '13px', color: COLORS.text, lineHeight: 1.6 } }, s.substitute)
                 )
               ),
@@ -10808,7 +10808,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                 background: '#eff6ff', borderTop: '1px solid #bfdbfe', borderRight: '1px solid #bfdbfe', borderBottom: '1px solid #bfdbfe', borderLeft: '4px solid ' + COLORS.accent2,
                 borderRadius: '10px', padding: '12px'
               } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.accent2, marginBottom: '6px', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.why_this_one_matters', '\uD83D\uDD2C WHY THIS ONE MATTERS')),
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.accent2, marginBottom: '6px', letterSpacing: '.05em' } }, __alloT('stem.llm_literacy.why_this_one_matters', '\uD83D\uDD2C WHY THIS ONE MATTERS')),
                 h('div', { style: { fontSize: '13px', color: COLORS.text, lineHeight: 1.6 } }, s.why)
               ),
               reflectionBox('udl', 'udl_' + idx,
@@ -10831,7 +10831,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             h('p', { style: { margin: '0 0 10px', fontSize: '12px', color: COLORS.subtext, lineHeight: 1.5 } },
               __alloT('stem.llm_literacy.the_five_scenarios_above_are_common_bu', 'The five scenarios above are common, but the real question is ALWAYS about your specific moment. Describe yours, name the skill, and name the barrier. You\'ll get a direction \u2014 not an answer.')
             ),
-            h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 700, color: COLORS.subtext, marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '.05em' } },
+            h('label', { style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: COLORS.subtext, marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '.05em' } },
               __alloT('stem.llm_literacy.1_your_situation', '1. Your situation')),
             h('textarea', {
               value: mySit,
@@ -10841,7 +10841,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               style: { width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid ' + COLORS.border, borderRadius: '8px', fontSize: '13px', fontFamily: 'inherit', marginBottom: '10px', resize: 'vertical' },
               'aria-label': __alloT('stem.llm_literacy.describe_your_situation', 'Describe your situation')
             }),
-            h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 700, color: COLORS.subtext, marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '.05em' } },
+            h('label', { style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: COLORS.subtext, marginBottom: '3px', textTransform: 'uppercase', letterSpacing: '.05em' } },
               __alloT('stem.llm_literacy.2_the_skill_the_assignment_is_practici', '2. The skill the assignment is practicing')),
             h('input', {
               type: 'text', value: mySkill,
@@ -10850,7 +10850,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               style: { width: '100%', boxSizing: 'border-box', padding: '8px 10px', border: '1px solid ' + COLORS.border, borderRadius: '8px', fontSize: '13px', marginBottom: '10px' },
               'aria-label': __alloT('stem.llm_literacy.name_the_skill_this_assignment_is_prac', 'Name the skill this assignment is practicing')
             }),
-            h('label', { style: { display: 'block', fontSize: '11px', fontWeight: 700, color: COLORS.subtext, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '.05em' } },
+            h('label', { style: { display: 'block', fontSize: '0.75rem', fontWeight: 700, color: COLORS.subtext, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '.05em' } },
               __alloT('stem.llm_literacy.3_what_kind_of_barrier_is_in_the_way', '3. What kind of barrier is in the way?')),
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px', marginBottom: '10px' } },
               [
@@ -10874,7 +10874,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   }
                 },
                   h('div', { style: { fontSize: '13px', fontWeight: 700, color: opt.color, marginBottom: '3px' } }, opt.label),
-                  h('div', { style: { fontSize: '11px', color: COLORS.subtext, lineHeight: 1.4 } }, opt.sub)
+                  h('div', { style: { fontSize: '0.75rem', color: COLORS.subtext, lineHeight: 1.4 } }, opt.sub)
                 );
               })
             ),
@@ -10897,7 +10897,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               border: '1px solid ' + (heuristic.verdict === 'scaffold' ? '#bbf7d0' : (heuristic.verdict === 'substitute_risk' ? '#fecaca' : '#fde68a')),
               borderRadius: '10px', padding: '12px 14px', marginBottom: '8px'
             } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.subtext, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '.05em' } },
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.subtext, marginBottom: '4px', textTransform: 'uppercase', letterSpacing: '.05em' } },
                 __alloT('stem.llm_literacy.heuristic_direction_no_ai_call', 'Heuristic direction (no AI call)')),
               h('div', { style: { fontSize: '14px', fontWeight: 700, color: COLORS.text, marginBottom: '4px' } }, heuristic.headline),
               h('div', { style: { fontSize: '13px', color: COLORS.text, lineHeight: 1.6 } }, heuristic.body)
@@ -10908,7 +10908,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               borderRadius: '10px', padding: '12px 14px'
             } },
               h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '6px' } },
-                h('div', { style: { fontSize: '11px', fontWeight: 800, color: myCoachMode === 'safety' ? '#92400e' : '#0d9488', textTransform: 'uppercase', letterSpacing: '.05em' } },
+                h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: myCoachMode === 'safety' ? '#92400e' : '#0d9488', textTransform: 'uppercase', letterSpacing: '.05em' } },
                   myCoachMode === 'safety'
                     ? __alloT('stem.llm_literacy.coach_paused_before_ai', '🪶 Coach (paused before AI)')
                     : (myCoachMode === 'offline'
@@ -10918,7 +10918,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               ),
               h('div', { style: { fontSize: '13px', color: COLORS.text, lineHeight: 1.6, whiteSpace: 'pre-wrap' } }, flaggedText(myCoach))
             ),
-            !hasLiveAI && h('div', { style: { fontSize: '11px', color: COLORS.muted, fontStyle: 'italic', marginTop: '6px' } },
+            !hasLiveAI && h('div', { style: { fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic', marginTop: '6px' } },
               t('stem.llm_literacy.udl_offline_coach_ready_note', 'Offline UDL Coach ready — click above for concrete scaffold paths and substitute traps tailored to your situation.')
             )
           ),
@@ -10948,7 +10948,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               })
             ),
             h('div', { style: { marginTop: '12px' } },
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: '#047857', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '.05em' } },
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: '#047857', marginBottom: '6px', textTransform: 'uppercase', letterSpacing: '.05em' } },
                 __alloT('stem.llm_literacy.detector_protect_heading', 'What protects you — and costs you nothing if you are honest')),
               h('ul', { style: { margin: 0, paddingLeft: '18px', display: 'grid', gap: '5px' } },
                 DETECTOR_PROTECT.map(function(p, i) {
@@ -11131,8 +11131,8 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
           },
             h('div', { style: { fontSize: '12px', color: COLORS.subtext, lineHeight: 1.5 } },
               h('strong', null, __alloT('stem.llm_literacy.a_one_page_summary', 'A one-page summary')), __alloT('stem.llm_literacy.printable_use', ' \u2014 printable. Use '),
-              h('kbd', { style: { background: '#fff', border: '1px solid ' + COLORS.border, borderRadius: '4px', padding: '1px 5px', fontFamily: 'monospace', fontSize: '11px' } }, 'Ctrl+P'),
-              ' / ', h('kbd', { style: { background: '#fff', border: '1px solid ' + COLORS.border, borderRadius: '4px', padding: '1px 5px', fontFamily: 'monospace', fontSize: '11px' } }, '\u2318P'),
+              h('kbd', { style: { background: '#fff', border: '1px solid ' + COLORS.border, borderRadius: '4px', padding: '1px 5px', fontFamily: 'monospace', fontSize: '0.75rem' } }, 'Ctrl+P'),
+              ' / ', h('kbd', { style: { background: '#fff', border: '1px solid ' + COLORS.border, borderRadius: '4px', padding: '1px 5px', fontFamily: 'monospace', fontSize: '0.75rem' } }, '\u2318P'),
               __alloT('stem.llm_literacy.to_print_other_ui_hides_automatically', ' to print; other UI hides automatically.')
             ),
             h('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } },
@@ -11201,7 +11201,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
                   h('strong', { style: { color: COLORS.bad } }, __alloT('stem.llm_literacy.substitute_3', '\uD83E\uDDF1 Substitute: ')),
                   __alloT('stem.llm_literacy.ai_does_the_skill_for_you_write_my_ess', 'AI does the skill for you. (Write my essay. Solve my problem. Summarize instead of read.)')
                 ),
-                h('div', { style: { fontSize: '11px', color: COLORS.muted, marginTop: '6px', fontStyle: 'italic' } },
+                h('div', { style: { fontSize: '0.75rem', color: COLORS.muted, marginTop: '6px', fontStyle: 'italic' } },
                   __alloT('stem.llm_literacy.ask_what_skill_is_this_assignment_real', 'Ask: "What skill is this assignment really testing?" Then keep that on you.')
                 )
               ),
@@ -11217,7 +11217,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
               'prompt'
             )
           ),
-          h('div', { style: { fontSize: '11px', color: COLORS.muted, fontStyle: 'italic', textAlign: 'center', padding: '8px 0' } },
+          h('div', { style: { fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic', textAlign: 'center', padding: '8px 0' } },
             __alloT('stem.llm_literacy.alloflow_ai_literacy_lab_built_for_stu', 'AlloFlow \u00B7 AI Literacy Lab \u00B7 built for students who need AI as a scaffold, not a substitute.')
           ),
           h('div', { className: 'llm-lit-no-print' }, sectionFooter('ref'))
@@ -11304,7 +11304,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px' } },
               h('div', { style: { width: '28px', height: '28px', borderRadius: '8px', background: hexToRGBA(COLORS.accent, 0.15), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' } },
                 done ? '\u2714\uFE0F' : '\u2753'),
-              h('div', { style: { fontSize: '11px', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em' } },
+              h('div', { style: { fontSize: '0.75rem', fontWeight: 800, color: COLORS.accent, textTransform: 'uppercase', letterSpacing: '.05em' } },
                 done ? 'Check for understanding \u2014 earned' : 'Check for understanding')
             ),
             readAloudBtn(checkReadText, t('stem.llm_literacy.comprehension_read_aria', 'Read comprehension check aloud'))
@@ -11355,7 +11355,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('llmLiteracy'))
             h('strong', { style: { color: pickedOpt.correct ? COLORS.good : COLORS.bad } },
               pickedOpt.correct ? '\u2713 Right \u2014 ' : '\u2717 Not quite \u2014 '),
             pickedOpt.why,
-            !pickedOpt.correct && !done && h('div', { style: { marginTop: '6px', fontSize: '11px', color: COLORS.muted, fontStyle: 'italic' } }, __alloT('stem.llm_literacy.pick_another_answer_to_try_again', 'Pick another answer to try again.'))
+            !pickedOpt.correct && !done && h('div', { style: { marginTop: '6px', fontSize: '0.75rem', color: COLORS.muted, fontStyle: 'italic' } }, __alloT('stem.llm_literacy.pick_another_answer_to_try_again', 'Pick another answer to try again.'))
           )
         );
       }

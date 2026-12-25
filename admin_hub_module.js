@@ -359,7 +359,7 @@ function AdminHubDriveBackup({ tt, addToast }) {
       "data-help-key": "adminhub_drive_disconnect",
       onClick: async () => {
         const msg = tt("adminhub.drive_disconnect_confirm", "Stop backing up to Drive? Existing backups stay in your Drive folder; only the connection on this device is removed.");
-        const ok = typeof window !== "undefined" && window.AlloFlowUX && typeof window.AlloFlowUX.confirm === "function" ? await window.AlloFlowUX.confirm(msg, { title: tt("adminhub.drive_disconnect", "Disconnect"), confirmText: tt("adminhub.drive_disconnect", "Disconnect"), cancelText: tt("common.cancel", "Cancel"), tone: "warning" }).catch(() => false) : typeof window !== "undefined" && typeof window.confirm === "function" ? window.confirm(msg) : false;
+        const ok = typeof window !== "undefined" && window.AlloFlowUX && typeof window.AlloFlowUX.confirm === "function" ? await window.AlloFlowUX.confirm(msg, { title: tt("adminhub.drive_disconnect", "Disconnect"), confirmText: tt("adminhub.drive_disconnect", "Disconnect"), cancelText: tt("common.cancel", "Cancel"), tone: "warning" }).catch(() => false) : typeof window !== "undefined" && window.self === window.top && typeof window.confirm === "function" ? window.confirm(msg) : false;
         if (!mountedRef.current) return;
         if (ok) {
           writeCfg(null);
@@ -392,6 +392,7 @@ function _ensureAdminHubA11yCss() {
     "@media (prefers-reduced-motion: reduce) {",
     '  [data-admin-hub="true"], [data-admin-hub="true"] * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }',
     "}",
+    '@media print { [data-admin-hub="true"] { display: none !important; } }',
     "@media screen {",
     '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-admin-hub="true"] .allo-docsuite { background: var(--allo-rt-surface, #faf3e0) !important; color: var(--allo-rt-fg, #1f2937) !important; border: 1px solid var(--allo-rt-border, #d6cbb3) !important; }',
     '  [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) [data-admin-hub="true"] :where([data-hub-id], [data-help-key="adminhub_backup_section"], div, section, span, p)[class*="bg-"]:not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]) { background-color: var(--allo-rt-surface-raised, #f4ead1) !important; background-image: none !important; color: var(--allo-rt-fg, #1f2937) !important; border-color: var(--allo-rt-border, #d6cbb3) !important; }',
@@ -1128,7 +1129,7 @@ function AdminHubPanel(props) {
                 const stamp = typeof data.exportedAt === "string" ? data.exportedAt.slice(0, 10) : "?";
                 const breakdown = _adminHubGroupByTool(entries.map(([k]) => k)).map((g) => "· " + g.tool + ": " + g.count + " " + (g.count === 1 ? tt("adminhub.restore_item_one", "item") : tt("adminhub.restore_item_many", "items"))).join("\n");
                 const restoreMsg = tt("adminhub.restore_confirm", "Restore this backup, dated {date}?").replace("{date}", stamp) + "\n\n" + breakdown + "\n\n" + tt("adminhub.restore_confirm_effect", "Data for these tools on this device will be replaced by the backup. Tools not listed are left alone, and nothing outside the Leadership Hub is touched.");
-                const ok = typeof window !== "undefined" && window.AlloFlowUX && typeof window.AlloFlowUX.confirm === "function" ? await window.AlloFlowUX.confirm(restoreMsg, { title: tt("adminhub.restore_backup_title", "Restore Leadership Hub backup?"), confirmText: tt("adminhub.restore_confirm_btn", "Restore backup"), cancelText: tt("common.cancel", "Cancel"), tone: "warning" }).catch(() => false) : typeof window !== "undefined" && typeof window.confirm === "function" ? window.confirm(restoreMsg) : false;
+                const ok = typeof window !== "undefined" && window.AlloFlowUX && typeof window.AlloFlowUX.confirm === "function" ? await window.AlloFlowUX.confirm(restoreMsg, { title: tt("adminhub.restore_backup_title", "Restore Leadership Hub backup?"), confirmText: tt("adminhub.restore_confirm_btn", "Restore backup"), cancelText: tt("common.cancel", "Cancel"), tone: "warning" }).catch(() => false) : typeof window !== "undefined" && window.self === window.top && typeof window.confirm === "function" ? window.confirm(restoreMsg) : false;
                 if (!ok) return;
                 const vault = _adminHubVaultInfo();
                 let restoredCount = 0;

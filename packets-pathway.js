@@ -661,17 +661,20 @@
         : '',
       feedbackKind: hash.from === 'cat' ? 'good' : '',
       activeBuilderSheet: null,
-      autoRead: false,
+      autoRead: Boolean(profile.autoRead),
       naturalVoice: Boolean(profile.naturalVoice || hash.voice === 'af_heart_fast' || hash.voice === 'heart_fast'),
       naturalVoiceLoading: false,
       audioFirstK1: profile.currentStep <= 2,
-      slowPace: false,
+      slowPace: Boolean(profile.slowPace),
       quietChimes: false,
       zenMode: Boolean(hash.student || hash.zen === '1' || kioskRoster.length > 0),
       celebration: null,
       warmUpState: null,
       speakSeqTimer: null,
       kioskRoster: kioskRoster,
+      kioskProfiles: Object.create(null),
+      kioskActiveCode: '',
+      kioskRestoredCount: 0,
       mailbox: {
         config: null,
         sending: false,
@@ -1339,7 +1342,70 @@
       }
     }
 
+    function getKioskSessionKey() {
+      if (!state.kioskRoster || !state.kioskRoster.length) return '';
+      var sig = state.kioskRoster.map(function (r) {
+        return String(r.code || '').toLowerCase() + ':' + r.step;
+      }).join(',').slice(0, 180);
+      return 'alloflow-kiosk-session/reading/' + sig;
+    }
+
+    function saveKioskSession() {
+      var key = getKioskSessionKey();
+      if (!key) return;
+      try {
+        if (!window.sessionStorage) return;
+        if (state.kioskActiveCode) {
+          state.kioskProfiles[state.kioskActiveCode.toLowerCase()] = profile;
+        }
+        var serialized = Object.create(null);
+        Object.keys(state.kioskProfiles).forEach(function (k) {
+          if (state.kioskProfiles[k]) serialized[k] = engine.exportBackpack(state.kioskProfiles[k]);
+        });
+        window.sessionStorage.setItem(key, JSON.stringify({ profiles: serialized }));
+      } catch (_) {}
+    }
+
+    function restoreKioskSession() {
+      var key = getKioskSessionKey();
+      if (!key) return;
+      try {
+        var raw = window.sessionStorage && window.sessionStorage.getItem(key);
+        if (!raw) return;
+        var parsed = JSON.parse(raw, function (k, v) {
+          return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+        });
+        if (!parsed || !parsed.profiles || typeof parsed.profiles !== 'object') return;
+        var restored = 0;
+        Object.keys(parsed.profiles).forEach(function (k) {
+          var loaded = engine.importBackpack(parsed.profiles[k]);
+          if (loaded && loaded.ok && loaded.profile) {
+            state.kioskProfiles[k] = loaded.profile;
+            if ((Array.isArray(loaded.profile.attemptHistory) && loaded.profile.attemptHistory.length > 0)
+              || Number(loaded.profile.activeSeconds || 0) > 0
+              || (Array.isArray(loaded.profile.completedItemIds) && loaded.profile.completedItemIds.length > 0)) {
+              restored += 1;
+            }
+          }
+        });
+        state.kioskRestoredCount = restored;
+      } catch (_) {}
+    }
+
+    function clearKioskSession() {
+      var key = getKioskSessionKey();
+      state.kioskProfiles = Object.create(null);
+      state.kioskActiveCode = '';
+      state.kioskRestoredCount = 0;
+      try { if (key && window.sessionStorage) window.sessionStorage.removeItem(key); } catch (_) {}
+      setFeedback('Cleared this tab\'s station session. Ready for a new reading group.', '');
+      renderRosterKiosk();
+    }
+
+    restoreKioskSession();
+
     function persistIfEnabled() {
+      saveKioskSession();
       if (!rememberOn) return;
       try {
         window.localStorage.setItem(engine.STORAGE_KEY, engine.exportBackpack(profile));
@@ -1480,6 +1546,7 @@
       if (exitBtn) exitBtn.setAttribute('aria-expanded', state.zenMode ? 'false' : 'true');
       var enterBtn = $('pw-enter-zen');
       if (enterBtn) enterBtn.setAttribute('aria-pressed', state.zenMode ? 'true' : 'false');
+      if ($('pw-zen-switch')) $('pw-zen-switch').hidden = !(state.kioskRoster && state.kioskRoster.length);
     }
 
     var chimeCtx = null;
@@ -1735,31 +1802,89 @@
       host.hidden = false;
       host.appendChild(el('h2', '', 'Tap Your Reader Card to Start'));
       host.appendChild(el('p', 'hint', 'Shared Chromebook Quick Picker — tap your code card to jump straight to your reading step.'));
+      if (state.kioskRestoredCount > 0) {
+        host.appendChild(el('p', 'hint', 'Restored ' + state.kioskRestoredCount + ' ' + (state.kioskRestoredCount === 1 ? 'reader' : 'readers') + ' from this tab\'s station session (wipes automatically when tab closes).'));
+      }
       var icons = ['🦊', '🦉', '🐦', '🐻', '🐢', '🐬', '🦋', '🦌', '🐝', '🐋', '🐧', '🦝'];
       var grid = el('div', 'pw-kiosk-grid');
       state.kioskRoster.forEach(function (entry, idx) {
         var tile = el('button', 'pw-kiosk-tile');
         tile.type = 'button';
         tile.setAttribute('data-kiosk-code', entry.code);
+        var kKey = entry.code.toLowerCase();
+        var savedK = state.kioskProfiles[kKey];
+        var showStep = savedK ? savedK.currentStep : entry.step;
+        var solvedN = savedK && Array.isArray(savedK.completedItemIds) ? savedK.completedItemIds.length : 0;
         tile.appendChild(el('span', 'pw-kiosk-icon', icons[idx % icons.length]));
         tile.appendChild(el('span', '', entry.code));
-        tile.appendChild(el('span', 'pw-kiosk-sub', 'Step ' + entry.step));
+        tile.appendChild(el('span', 'pw-kiosk-sub', 'Step ' + showStep + (solvedN ? (' · ' + solvedN + ' solved') : '')));
         tile.addEventListener('click', function () {
-          profile.learnerCode = entry.code;
-          profile.currentStep = entry.step;
-          if (entry.step >= 11) profile.skin = 'cards';
-          if (profile.milestones[entry.step]) profile.milestones[entry.step].unlocked = true;
-          if ($('pw-learner-code')) $('pw-learner-code').value = entry.code;
+          if (state.kioskActiveCode) {
+            state.kioskProfiles[state.kioskActiveCode.toLowerCase()] = profile;
+          }
+          if (state.kioskProfiles[kKey]) {
+            profile = state.kioskProfiles[kKey];
+          } else {
+            profile = engine.createProfile({
+              learnerCode: entry.code,
+              startStep: entry.step,
+              skin: entry.step >= 11 ? 'cards' : 'cottage',
+              homeLanguage: profile.homeLanguage,
+              untimedMode: profile.untimedMode,
+              strictUnitGates: profile.strictUnitGates,
+              naturalVoice: state.naturalVoice,
+              autoRead: state.autoRead,
+              slowPace: state.slowPace,
+            });
+            state.kioskProfiles[kKey] = profile;
+          }
+          state.kioskActiveCode = entry.code;
+          state.celebration = null;
+          state.mailbox.lastSid = '';
+          state.mailbox.lastLiteSubId = '';
+          state.mailbox.lastSentAt = 0;
+          state.mailbox.lastError = '';
+          if ($('pw-learner-code')) $('pw-learner-code').value = profile.learnerCode;
+          saveKioskSession();
           host.hidden = true;
           populateStepSelect();
           rebuildExtraItems(null);
           setZenMode(true);
-          setFeedback('Welcome, ' + entry.code + '! Starting at Step ' + entry.step + '.', 'good');
-          loadNextPracticeItem({ step: entry.step });
+          updateMailboxUi();
+          setFeedback('Welcome, ' + profile.learnerCode + '! Starting at Step ' + profile.currentStep + '.', 'good');
+          loadNextPracticeItem({ step: profile.currentStep });
         });
         grid.appendChild(tile);
       });
       host.appendChild(grid);
+      if (state.kioskActiveCode) state.kioskProfiles[state.kioskActiveCode.toLowerCase()] = profile;
+      var practicedRead = Object.keys(state.kioskProfiles).map(function (k) { return state.kioskProfiles[k]; }).filter(function (p) {
+        return p && ((Array.isArray(p.attemptHistory) && p.attemptHistory.length > 0)
+          || Number(p.activeSeconds || 0) > 0
+          || (Array.isArray(p.completedItemIds) && p.completedItemIds.length > 0));
+      });
+      if (practicedRead.length) {
+        var rFoot = el('div', 'pw-alert-actions');
+        var rBundleBtn = el('button', 'pw-btn', 'Download All Station Results (.json · ' + practicedRead.length + ' ' + (practicedRead.length === 1 ? 'reader' : 'readers') + ')');
+        rBundleBtn.type = 'button';
+        rBundleBtn.setAttribute('data-kiosk-export-all', 'json');
+        rBundleBtn.addEventListener('click', function () {
+          var bundle = {
+            kind: 'alloflow-kiosk-station-bundle',
+            domain: 'reading',
+            exportedAt: new Date().toISOString(),
+            sessions: practicedRead.map(function (p) { return engine.buildTakeHomeResult(p); }),
+          };
+          downloadBlob('reading-kiosk-station-bundle.json', JSON.stringify(bundle, null, 2), 'application/json;charset=utf-8');
+        });
+        var rClearBtn = el('button', 'pw-btn pw-btn-quiet', 'Reset Station Session');
+        rClearBtn.type = 'button';
+        rClearBtn.setAttribute('data-kiosk-clear-session', '1');
+        rClearBtn.addEventListener('click', clearKioskSession);
+        rFoot.appendChild(rBundleBtn);
+        rFoot.appendChild(rClearBtn);
+        host.appendChild(rFoot);
+      }
     }
 
     function renderMap() {
@@ -1922,6 +2047,14 @@
         printBkBtn.id = 'pw-print-minibook';
         printBkBtn.addEventListener('click', function () { renderPrintableMiniBook(bk); });
 
+        var raPassage = (bk.pages || []).map(function (p) { return String((p && p.text) || '').trim(); }).filter(Boolean).join('\n\n');
+        var raLink = el('a', 'pw-btn pw-btn-quiet', 'Send to Read-Along Packet');
+        raLink.href = 'packets-read-along.html#title=' + encodeURIComponent(bk.title || ('Step ' + bk.step + ' Mini-Book'))
+          + '&lang=en&passage=' + encodeURIComponent(raPassage.slice(0, 3200)) + '&from=alloflow';
+        raLink.target = '_blank';
+        raLink.rel = 'noopener noreferrer';
+        raLink.setAttribute('data-minibook-readalong', '1');
+
         var nextB = el('button', 'pw-btn pw-btn-primary', mbs.pageIdx + 1 < bk.pages.length ? 'Next Page' : 'Finish Book & Practice');
         nextB.type = 'button';
         nextB.id = 'pw-book-next';
@@ -1939,6 +2072,7 @@
         navRow.appendChild(prevB);
         navRow.appendChild(readPageBtn);
         navRow.appendChild(printBkBtn);
+        navRow.appendChild(raLink);
         navRow.appendChild(nextB);
         bFrame.appendChild(navRow);
         host.appendChild(bFrame);
@@ -2082,6 +2216,14 @@
           loadNextPracticeItem({ step: profile.currentStep });
         });
         oActs.appendChild(saveBtn);
+
+        var oralRaLink = el('a', 'pw-btn pw-btn-quiet', 'Send Passage to Read-Along Packet');
+        oralRaLink.href = 'packets-read-along.html#title=' + encodeURIComponent(os.title || ('Step ' + os.step + ' Read-Aloud Passage'))
+          + '&lang=en&passage=' + encodeURIComponent(os.words.join(' ').slice(0, 3200)) + '&from=alloflow';
+        oralRaLink.target = '_blank';
+        oralRaLink.rel = 'noopener noreferrer';
+        oralRaLink.setAttribute('data-oral-readalong', '1');
+        oActs.appendChild(oralRaLink);
 
         var backBtn = el('button', 'pw-btn pw-btn-quiet', 'Back to Practice');
         backBtn.type = 'button';
@@ -2990,6 +3132,9 @@
         var bp = engine.importBackpack(raw);
         if (bp.ok) {
           profile = bp.profile;
+          state.autoRead = Boolean(profile.autoRead);
+          state.slowPace = Boolean(profile.slowPace);
+          state.naturalVoice = Boolean(profile.naturalVoice);
           if ($('pw-learner-code')) $('pw-learner-code').value = profile.learnerCode;
           populateStepSelect();
           persistIfEnabled();
@@ -3096,6 +3241,22 @@
       box.appendChild(el('h2', '', note.title));
       box.appendChild(el('p', '', (note.readerLabel || 'Reader') + ': ' + note.learnerCode + ' · ' + note.workingOnLabel + ': Step ' + note.step + ' (' + note.milestoneName + ')'));
       box.appendChild(el('p', '', (note.weeklyLabel || 'Weekly reading practice') + ': ' + note.weeklyMinutes + ' / ' + note.weeklyGoalMin + ' min'));
+      var homeLangCode = String(profile.homeLanguage || '').toLowerCase();
+      var bi = window.AlloPacketStationBilingual;
+      if (homeLangCode && homeLangCode !== 'en' && homeLangCode !== String(note.lang || '').toLowerCase() && bi && typeof bi.getLanguagePack === 'function') {
+        var hPack = bi.getLanguagePack(homeLangCode);
+        if (hPack) {
+          var hs = hPack.strings || {};
+          var hBox = el('div', 'pw-bilingual-note');
+          hBox.setAttribute('data-pw-family-home-lang', hPack.code || homeLangCode);
+          if (hPack.dir === 'rtl' || hPack.rtl) hBox.setAttribute('dir', 'rtl');
+          hBox.setAttribute('lang', hPack.code || homeLangCode);
+          hBox.appendChild(el('strong', '', (hPack.nativeName || hPack.name || homeLangCode) + ' · ' + (hs.family_note_heading || hs.directions_heading || 'Family Guide')));
+          hBox.appendChild(el('p', '', hs.family_note || hs.intro || hPack.startLine || hPack.sayTogether || ''));
+          if (hs.offline_badge) hBox.appendChild(el('p', 'hint', hs.offline_badge));
+          box.appendChild(hBox);
+        }
+      }
       if (note.sampleWords && note.sampleWords.length) {
         box.appendChild(el('p', '', (note.wordsLabel || 'Words to notice together') + ': ' + note.sampleWords.join(', ')));
       }
@@ -3356,8 +3517,27 @@
         $('pw-toggle-chimes').textContent = state.quietChimes ? 'Chimes off' : 'Soft chimes';
       }
       if ($('pw-toggle-audiofirst')) $('pw-toggle-audiofirst').setAttribute('aria-pressed', state.audioFirstK1 ? 'true' : 'false');
+      if ($('pw-toggle-autoread')) $('pw-toggle-autoread').setAttribute('aria-pressed', state.autoRead ? 'true' : 'false');
+      if ($('pw-toggle-slow')) $('pw-toggle-slow').setAttribute('aria-pressed', state.slowPace ? 'true' : 'false');
       if ($('pw-toggle-natural-voice')) $('pw-toggle-natural-voice').setAttribute('aria-pressed', state.naturalVoice ? 'true' : 'false');
       if ($('pw-toggle-strict-units')) $('pw-toggle-strict-units').setAttribute('aria-pressed', profile.strictUnitGates ? 'true' : 'false');
+      var stLink = $('pw-story-trail-link');
+      if (stLink) {
+        var curStp = profile.currentStep || 1;
+        var stMs = getMs(curStp);
+        var stItems = (curStp <= 10 && typeof bank.getItemsForStep === 'function') ? bank.getItemsForStep(curStp) : [];
+        var seenW = Object.create(null);
+        var stWords = [];
+        stItems.forEach(function (it) {
+          var w = String((it && (it.word || it.targetWord)) || '').replace(/[^a-zA-Z'-]/g, '').trim().toLowerCase();
+          if (w && !seenW[w] && stWords.length < 12) { seenW[w] = true; stWords.push(w); }
+        });
+        var stSubj = curStp >= 11 ? 'vocab' : 'phonics';
+        var stHref = 'packets-story-trail.html#subject=' + stSubj + '&title=' + encodeURIComponent('Step ' + curStp + ': ' + ((stMs && stMs.name) || 'Reading Trail'));
+        if (stWords.length) stHref += '&words=' + encodeURIComponent(stWords.join(', '));
+        stLink.href = stHref;
+        stLink.textContent = 'Play Step ' + curStp + ' in Story Trail';
+      }
       if (state.autoRead || (state.audioFirstK1 && profile.currentStep <= 2 && state.mode === 'practice')) {
         speakCurrentActivePrompt();
       }
@@ -3398,8 +3578,11 @@
       });
     }
     if ($('pw-toggle-autoread')) {
+      $('pw-toggle-autoread').setAttribute('aria-pressed', state.autoRead ? 'true' : 'false');
       $('pw-toggle-autoread').addEventListener('click', function (e) {
         state.autoRead = !state.autoRead;
+        profile.autoRead = state.autoRead;
+        persistIfEnabled();
         e.currentTarget.setAttribute('aria-pressed', state.autoRead ? 'true' : 'false');
         if (state.autoRead) speakCurrentActivePrompt();
         else stopAudio();
@@ -3450,8 +3633,11 @@
       });
     }
     if ($('pw-toggle-slow')) {
+      $('pw-toggle-slow').setAttribute('aria-pressed', state.slowPace ? 'true' : 'false');
       $('pw-toggle-slow').addEventListener('click', function (e) {
         state.slowPace = !state.slowPace;
+        profile.slowPace = state.slowPace;
+        persistIfEnabled();
         e.currentTarget.setAttribute('aria-pressed', state.slowPace ? 'true' : 'false');
       });
     }
@@ -3468,13 +3654,36 @@
       }
       if (e.key === 'r' || e.key === 'R') {
         e.preventDefault();
-        if (state.mode === 'warmup' && state.warmUpState && !state.warmUpState.done) {
+        if (state.mode === 'minibook' && $('pw-book-read-aloud')) {
+          $('pw-book-read-aloud').click();
+        } else if (state.mode === 'warmup' && state.warmUpState && !state.warmUpState.done) {
           var wuBtn = document.querySelector('#pw-stage-host .pw-warmup-box .pw-btn-listen');
           if (wuBtn) wuBtn.click();
         } else {
           speakCurrentActivePrompt();
         }
         return;
+      }
+      if (state.mode === 'oral_check' && $('pw-oral-timer-toggle')) {
+        if (e.key === 't' || e.key === 'T' || (e.key === ' ' && !(e.target && typeof e.target.closest === 'function' && e.target.closest('button,a[href]')))) {
+          e.preventDefault();
+          $('pw-oral-timer-toggle').click();
+          return;
+        }
+      }
+      if (state.mode === 'minibook' && state.miniBookState && miniBooksApi) {
+        if (e.key === 'ArrowLeft' && state.miniBookState.pageIdx > 0) {
+          e.preventDefault();
+          clearSpeakingHighlights();
+          state.miniBookState.pageIdx -= 1;
+          renderStage();
+          return;
+        }
+        if (e.key === 'ArrowRight' && $('pw-book-next')) {
+          e.preventDefault();
+          $('pw-book-next').click();
+          return;
+        }
       }
       if (e.key === 'h' || e.key === 'H') {
         e.preventDefault();
@@ -3975,6 +4184,52 @@
     if ($('pw-mailbox-submit')) $('pw-mailbox-submit').addEventListener('click', function () { turnInToMailbox(); });
     if ($('pw-mailbox-retry')) $('pw-mailbox-retry').addEventListener('click', function () { turnInToMailbox(); });
     if ($('pw-zen-turnin')) $('pw-zen-turnin').addEventListener('click', function () { turnInToMailbox(); });
+    if ($('pw-zen-soundwall')) {
+      $('pw-zen-soundwall').addEventListener('click', function () {
+        if ($('pw-open-soundwall')) {
+          $('pw-open-soundwall').click();
+          $('pw-zen-soundwall').setAttribute('aria-expanded', $('pw-open-soundwall').getAttribute('aria-expanded') || 'false');
+        }
+      });
+    }
+    if ($('pw-zen-switch')) {
+      $('pw-zen-switch').addEventListener('click', function () {
+        if (state.kioskActiveCode) {
+          state.kioskProfiles[state.kioskActiveCode.toLowerCase()] = profile;
+        }
+        saveKioskSession();
+        state.kioskActiveCode = '';
+        stopAudio();
+        renderRosterKiosk();
+        var firstTile = $('pw-roster-kiosk') && $('pw-roster-kiosk').querySelector('[data-kiosk-code]');
+        if (firstTile && typeof firstTile.focus === 'function') {
+          try { firstTile.focus(); } catch (_) {}
+        }
+      });
+    }
+    if ($('pw-copy-student-link')) {
+      $('pw-copy-student-link').addEventListener('click', function () {
+        var baseUrl = (typeof window !== 'undefined' && window.location && /^https?:/.test(window.location.protocol))
+          ? (window.location.origin + window.location.pathname)
+          : 'packets-pathway.html';
+        var frag = '#student=' + encodeURIComponent(profile.learnerCode) + '&step=' + encodeURIComponent(String(profile.currentStep)) + '&zen=1';
+        var cfg = state.mailbox && state.mailbox.config;
+        if (cfg && cfg.mode === 'lite' && liteTurnIn && typeof liteTurnIn.buildStudentTurnInUrl === 'function') {
+          var liteHref = liteTurnIn.buildStudentTurnInUrl(baseUrl, { endpoint: cfg.endpoint, code: cfg.code, roomKey: cfg.roomKey });
+          var mL = /#lite-turnin=([^&]+)/.exec(liteHref);
+          if (mL) frag += '&lite-turnin=' + mL[1];
+        } else if (cfg && cfg.mode === 'full') {
+          frag += '&mailbox=full&url=' + encodeURIComponent(cfg.endpoint) + '&packId=' + encodeURIComponent(cfg.packId) + '&secret=' + encodeURIComponent(cfg.secret);
+        }
+        var fullUrl = baseUrl + frag;
+        var doneMsg = 'Copied 1-click Zen Mode link for ' + profile.learnerCode + ' (Step ' + profile.currentStep + (cfg ? ' + Mailbox connected' : '') + ').';
+        if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(fullUrl).then(function () { setMailboxStatus(doneMsg, 'good'); }, function () { setMailboxStatus(fullUrl, ''); });
+        } else {
+          setMailboxStatus(fullUrl, '');
+        }
+      });
+    }
 
     if (mailboxBootError) {
       setMailboxStatus(mailboxBootError, '');

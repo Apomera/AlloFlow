@@ -63,6 +63,14 @@ footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:v
 :is(html[data-theme="contrast"],html[data-reading-theme="highContrast"],html.theme-contrast) .warn{border-left:5px solid #ffff00}
 :is(html[data-theme="contrast"],html[data-reading-theme="highContrast"],html.theme-contrast) .ok{border-left:5px solid #86efac}
 @media(prefers-contrast:more){.cta,.warn,.ok,.quote{border-width:2px}}
+@media print{
+  :root{color-scheme:light;--ink:#0f172a;--body:#1e293b;--soft:#475569;--line:#cbd5e1;--panel:#fff;--indigo:#1e1b4b;--bg:#fff;--warn-bg:#fff;--warn-bd:#94a3b8;--warn-ink:#0f172a;--ok-bg:#fff;--ok-bd:#94a3b8;--ok-ink:#0f172a}
+  .skip-link,.no-print{display:none!important}
+  body{background:#fff!important;color:#0f172a!important}
+  .wrap{max-width:none;padding:0}
+  .cta,.warn,.ok,.quote{box-shadow:none!important;break-inside:avoid}
+  h2{break-after:avoid}
+}
 </style>
 </head>
 <body>

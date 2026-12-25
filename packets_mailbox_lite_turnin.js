@@ -194,6 +194,44 @@
     return url.toString();
   }
 
+  function buildClassKioskTurnInUrl(baseHref, opts, codes) {
+    var base = String(baseHref || 'packets-pathway.html').split('#')[0];
+    var cleanCodes = (Array.isArray(codes) ? codes : []).map(function (c) { return String(c || '').trim().slice(0, 40); }).filter(Boolean).slice(0, 36);
+    if (!cleanCodes.length) return buildStudentTurnInUrl(base, opts);
+    var full = buildStudentTurnInUrl(base, opts);
+    var hashPos = full.indexOf('#');
+    var liteFrag = hashPos >= 0 ? full.slice(hashPos + 1) : '';
+    var rosterVal = cleanCodes.map(function (c) { return encodeURIComponent(c) + ':1'; }).join(',');
+    var keyParam = /packets-math-pathway\.html$/i.test(base) ? 'kiosk' : 'roster';
+    return base + '#zen=1&' + keyParam + '=' + rosterVal + (liteFrag ? ('&' + liteFrag) : '');
+  }
+
+  function buildPerStudentTurnInLinks(baseHref, opts, codes) {
+    var baseUrl = buildStudentTurnInUrl(baseHref, opts);
+    var hashIdx = baseUrl.indexOf('#');
+    var prefix = hashIdx >= 0 ? baseUrl.slice(0, hashIdx) : baseUrl;
+    var turnInParam = hashIdx >= 0 ? baseUrl.slice(hashIdx + 1) : '';
+    var pageName = String(baseHref || 'packets-open.html').toLowerCase();
+    var isStoryTrail = pageName.indexOf('packets-story-trail') >= 0;
+    var isPathway = pageName.indexOf('packets-pathway') >= 0 || pageName.indexOf('packets-math-pathway') >= 0;
+    var list = Array.isArray(codes) ? codes : [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var code = String(list[i] || '').trim().slice(0, 40);
+      if (!code) continue;
+      var url;
+      if (isPathway) {
+        url = prefix + '#student=' + encodeURIComponent(code) + '&' + turnInParam;
+      } else if (isStoryTrail) {
+        url = prefix + '#learner=' + encodeURIComponent(code) + '&' + turnInParam;
+      } else {
+        url = baseUrl;
+      }
+      out.push({ code: code, url: url });
+    }
+    return out;
+  }
+
   function parseStudentTurnInHash(hashStr) {
     var raw = String(hashStr || '').trim();
     if (raw.indexOf(HASH_PREFIX) !== 0) return null;
@@ -527,7 +565,10 @@
     var downloadAllBtn = $('lite-download-all');
     var activeBox = $('lite-active-box');
     var roomCodeEl = $('lite-room-code');
+    var targetPageSel = $('lite-target-page');
     var studentLinkInput = $('lite-student-link');
+    var copyClassLinksBtn = $('lite-copy-class-links');
+    var copyKioskLinkBtn = $('lite-copy-kiosk-link');
     var statusEl = $('lite-status');
     var countEl = $('lite-received-count');
     var listEl = $('lite-received-list');
@@ -967,9 +1008,17 @@
           state.seenIds = Object.create(null);
           state.collected = [];
           state.savedCount = 0;
-          var link = buildStudentTurnInUrl('packets-open.html', opened);
+          var targetPage = (targetPageSel && targetPageSel.value) ? targetPageSel.value : 'packets-open.html';
+          var link = buildStudentTurnInUrl(targetPage, opened);
           if (roomCodeEl) roomCodeEl.textContent = opened.code;
           if (studentLinkInput) studentLinkInput.value = link;
+          if (copyClassLinksBtn) {
+            var activeCodes = (root && typeof root.AlloPacketClassActiveCodes === 'function') ? root.AlloPacketClassActiveCodes() : [];
+            copyClassLinksBtn.hidden = !(activeCodes && activeCodes.length > 0);
+            if (copyKioskLinkBtn) {
+              copyKioskLinkBtn.hidden = !(activeCodes && activeCodes.length > 0 && /packets-(?:math-)?pathway\.html$/i.test(targetPage));
+            }
+          }
           if (activeBox) activeBox.hidden = false;
           renderReceived();
           stopPolling();
@@ -980,6 +1029,57 @@
         } finally {
           startBtn.disabled = false;
         }
+      });
+    }
+
+    if (targetPageSel) {
+      targetPageSel.addEventListener('change', function () {
+        if (!state.session || !studentLinkInput) return;
+        var targetPage = targetPageSel.value || 'packets-open.html';
+        studentLinkInput.value = buildStudentTurnInUrl(targetPage, state.session);
+        if (copyClassLinksBtn) {
+          var activeCodes = (root && typeof root.AlloPacketClassActiveCodes === 'function') ? root.AlloPacketClassActiveCodes() : [];
+          copyClassLinksBtn.hidden = !(activeCodes && activeCodes.length > 0);
+          if (copyKioskLinkBtn) {
+            copyKioskLinkBtn.hidden = !(activeCodes && activeCodes.length > 0 && /packets-(?:math-)?pathway\.html$/i.test(targetPage));
+          }
+        }
+        say('Updated turn-in link for ' + targetPageSel.options[targetPageSel.selectedIndex].text + '.');
+      });
+    }
+
+    if (copyKioskLinkBtn) {
+      copyKioskLinkBtn.addEventListener('click', async function () {
+        if (!state.session) return;
+        var activeCodes = (root && typeof root.AlloPacketClassActiveCodes === 'function') ? root.AlloPacketClassActiveCodes() : [];
+        if (!activeCodes.length) {
+          say('Open or enter a class roster first to copy a Chromebook Kiosk link.');
+          return;
+        }
+        var targetPage = (targetPageSel && targetPageSel.value) ? targetPageSel.value : 'packets-pathway.html';
+        var url = buildClassKioskTurnInUrl(targetPage, state.session, activeCodes);
+        var ok = await copyTextSafe(url);
+        say(ok
+          ? ('Copied shared Chromebook Kiosk link (' + activeCodes.length + ' animal tiles + Room ' + state.session.code + ' turn-in).')
+          : 'Could not copy Kiosk link automatically.');
+      });
+    }
+
+    if (copyClassLinksBtn) {
+      copyClassLinksBtn.addEventListener('click', async function () {
+        if (!state.session) return;
+        var activeCodes = (root && typeof root.AlloPacketClassActiveCodes === 'function') ? root.AlloPacketClassActiveCodes() : [];
+        if (!activeCodes.length) {
+          say('Open or enter a class roster first to copy per-student links.');
+          return;
+        }
+        var targetPage = (targetPageSel && targetPageSel.value) ? targetPageSel.value : 'packets-open.html';
+        var rows = buildPerStudentTurnInLinks(targetPage, state.session, activeCodes);
+        var text = rows.map(function (r) { return r.code + ': ' + r.url; }).join('\n');
+        var ok = await copyTextSafe(text);
+        say(ok
+          ? ('Copied ' + rows.length + ' personalized student turn-in link(s) for Room ' + state.session.code + '.')
+          : 'Could not copy per-student links automatically.');
       });
     }
 
@@ -1029,6 +1129,103 @@
     }
   }
 
+  var FULL_PACK_ID_RE = /^PK-[0-9a-f-]{8,60}$/i;
+  var FULL_SECRET_RE = /^[0-9a-f]{32,128}$/i;
+  var FULL_CHUNK_CHARS = 48000;
+
+  function parseFullMailboxHash(rawInput) {
+    var s = String(rawInput || '').trim();
+    if (!s) return null;
+    var hIdx = s.indexOf('#');
+    var frag = hIdx >= 0 ? s.slice(hIdx + 1) : s;
+    if (!frag) return null;
+    var params = Object.create(null);
+    frag.split('&').forEach(function (pair) {
+      var eq = pair.indexOf('=');
+      if (eq <= 0) return;
+      var k = pair.slice(0, eq).trim();
+      var v = pair.slice(eq + 1).trim();
+      try { k = decodeURIComponent(k).trim(); } catch (_) {}
+      try { v = decodeURIComponent(v).trim(); } catch (_) {}
+      if (k && k !== '__proto__' && k !== 'constructor' && k !== 'prototype') params[k] = v;
+    });
+    var endpoint = '', packId = '', secret = '', expiresAt = '';
+    if (params.mb || params.practice) {
+      try {
+        var obj = safeJsonParse(utf8Decode(base64UrlToBytes(params.mb || params.practice)));
+        if (!obj || typeof obj !== 'object') return null;
+        endpoint = String(obj.u || obj.url || obj.endpoint || '').trim();
+        packId = String(obj.id || obj.packId || '').trim();
+        secret = String(obj.k || obj.secret || '').trim();
+        expiresAt = String(obj.exp || obj.expiresAt || '').trim();
+      } catch (_) { return null; }
+    } else if (String(params.mailbox || '').toLowerCase() === 'full') {
+      endpoint = String(params.url || params.endpoint || params.u || '').trim();
+      packId = String(params.packId || params.id || '').trim();
+      secret = String(params.secret || params.k || '').trim();
+      expiresAt = String(params.expiresAt || params.exp || '').trim();
+    } else {
+      return null;
+    }
+    var chk = validateEndpoint(endpoint);
+    if (!chk.ok) return null;
+    if (!FULL_PACK_ID_RE.test(packId) || !FULL_SECRET_RE.test(secret)) return null;
+    return { mode: 'full', endpoint: chk.url, packId: packId, secret: secret, expiresAt: expiresAt };
+  }
+
+  function sendFullClassMailbox(opts) {
+    var o = opts || {};
+    var chk = validateEndpoint(o.endpoint);
+    if (!chk.ok) return Promise.reject(new Error(chk.why || 'Invalid Class Mailbox URL.'));
+    var packId = String(o.packId || '').trim();
+    var secret = String(o.secret || '').trim();
+    if (!FULL_PACK_ID_RE.test(packId)) return Promise.reject(new Error('Invalid Class Mailbox Pack ID.'));
+    if (!FULL_SECRET_RE.test(secret)) return Promise.reject(new Error('Invalid Class Mailbox pack secret.'));
+    if (o.expiresAt && isFinite(Date.parse(o.expiresAt)) && Date.parse(o.expiresAt) <= Date.now()) {
+      return Promise.reject(new Error('This Class Mailbox link has closed.'));
+    }
+    var fn = o.fetch || (root && root.fetch) || (typeof fetch === 'function' ? fetch : null);
+    if (!fn) return Promise.reject(new Error('Network fetch is unavailable in this browser.'));
+    var prepared = safeJsonParse(JSON.stringify(o.resultObj || {})) || {};
+    prepared.lessonId = packId;
+    prepared.packet = Object.assign({}, prepared.packet || {}, { id: packId });
+    var c = (root && root.crypto) || (typeof globalThis !== 'undefined' && globalThis.crypto) || null;
+    var sid = (c && typeof c.randomUUID === 'function') ? ('SUB-' + c.randomUUID().toLowerCase()) : ('SUB-' + Date.now().toString(16) + '-' + Math.random().toString(16).slice(2, 10));
+    var submission = {
+      kind: 'alloflow-take-home-submission',
+      schemaVersion: 1,
+      studentName: String(o.studentName || prepared.learner || 'Explorer').slice(0, 80),
+      assignmentId: packId,
+      submissionDate: prepared.finishedAt || new Date().toISOString(),
+      takeHomeResult: prepared
+    };
+    var serialized = JSON.stringify(submission);
+    var parts = [];
+    for (var at = 0; at < serialized.length; at += FULL_CHUNK_CHARS) parts.push(serialized.slice(at, at + FULL_CHUNK_CHARS));
+    var chain = Promise.resolve(null);
+    parts.forEach(function (chunk, idx) {
+      chain = chain.then(function () {
+        return Promise.resolve(fn(chk.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          redirect: 'follow',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          body: JSON.stringify({ a: 'putsubmission', id: packId, k: secret, sid: sid, part: idx + 1, of: parts.length, data: chunk })
+        })).then(function (resp) {
+          if (!resp || resp.ok === false) throw new Error('Class Mailbox returned HTTP ' + ((resp && resp.status) || 'error') + '.');
+          return typeof resp.text === 'function' ? resp.text().then(safeJsonParse) : resp.json();
+        }).then(function (data) {
+          if (!data || data.ok !== true) throw new Error('Could not turn in to Class Mailbox (' + ((data && data.e) || 'error') + ').');
+          return data;
+        });
+      });
+    });
+    return chain.then(function (receipt) {
+      return { ok: true, sid: sid, filename: String((receipt && receipt.filename) || '').slice(0, 120), parts: parts.length };
+    });
+  }
+
   var api = {
     HASH_PREFIX: HASH_PREFIX,
     validateEndpoint: validateEndpoint,
@@ -1038,7 +1235,11 @@
     encryptBox: encryptBox,
     decryptBox: decryptBox,
     buildStudentTurnInUrl: buildStudentTurnInUrl,
+    buildPerStudentTurnInLinks: buildPerStudentTurnInLinks,
+    buildClassKioskTurnInUrl: buildClassKioskTurnInUrl,
     parseStudentTurnInHash: parseStudentTurnInHash,
+    parseFullMailboxHash: parseFullMailboxHash,
+    sendFullClassMailbox: sendFullClassMailbox,
     openSession: openSession,
     testConnection: testConnection,
     pollReturns: pollReturns,

@@ -159,12 +159,12 @@
       name_prompt_add: 'Enter my code'
     } };
     if (form.measure === 'maze') return root.AlloPacketMaze.buildMazePacket({ loader, lesson, ...options }).html;
-    // Include pre-recorded spoken directions for K-1 math RTI checks (and any math RTI check when
-    // AlloPacketCheckDirections is loaded or provided), without altering lesson.revision or fp.
+    // Include pre-recorded spoken directions for math RTI checks (quantity, missing, math, arithmetic)
+    // whenever AlloPacketCheckDirections is loaded or provided, without altering lesson.revision or fp.
     const dirBank = (config && config.directions) || root.AlloPacketCheckDirections || null;
     const checks = root.AlloPacketChecks;
-    const isK1Math = (form.grade === 'K' || form.grade === '1') && ['quantity', 'missing', 'math'].includes(form.measure);
-    if (dirBank && isK1Math && checks && typeof checks.directionsFor === 'function') {
+    const isMathCheck = ['quantity', 'missing', 'math', 'arithmetic'].includes(form.measure);
+    if (dirBank && isMathCheck && checks && typeof checks.directionsFor === 'function') {
       const spoken = checks.directionsFor(lesson, loader, dirBank, options.labels);
       if (spoken && Array.isArray(spoken.clips) && spoken.clips.length) {
         lesson.audio = Object.assign({}, lesson.audio && typeof lesson.audio === 'object' ? lesson.audio : {});

@@ -276,7 +276,7 @@ html {
 }
 .manual-crumbs li + li::before {
     content: "/";
-    margin-right: 10px;
+    margin-inline-end: 10px;
     color: var(--mn-soft);
 }
 
@@ -377,7 +377,7 @@ html {
 }
 .manual-toc ol {
     margin: 0;
-    padding-left: 22px;
+    padding-inline-start: 22px;
     color: var(--mn-soft);
 }
 .manual-toc li {
@@ -428,7 +428,7 @@ html {
 .manual-steps,
 .manual-list {
     margin: 0 0 16px;
-    padding-left: 24px;
+    padding-inline-start: 24px;
 }
 .manual-steps li,
 .manual-list li {
@@ -440,7 +440,7 @@ html {
     padding: 14px 18px;
     background: var(--mn-accent-soft);
     border: 1px solid var(--mn-accent-bd);
-    border-left: 4px solid var(--mn-accent);
+    border-inline-start: 4px solid var(--mn-accent);
     border-radius: 8px;
 }
 
@@ -493,8 +493,8 @@ html {
 }
 .manual-faq dd {
     margin: 6px 0 0;
-    padding-left: 16px;
-    border-left: 2px solid var(--mn-line);
+    padding-inline-start: 16px;
+    border-inline-start: 2px solid var(--mn-line);
 }
 
 kbd {

@@ -1112,14 +1112,29 @@ window.StemLab = window.StemLab || {
 
   function floodFill(tc, x, y, target, fill, w, h) {
     if (x < 0 || x >= w || y < 0 || y >= h) return;
-    var k = x + ',' + y;
-    var cur = tc[k] || 'empty';
-    if (cur !== target || cur === fill) return;
-    tc[k] = fill;
-    floodFill(tc, x + 1, y, target, fill, w, h);
-    floodFill(tc, x - 1, y, target, fill, w, h);
-    floodFill(tc, x, y + 1, target, fill, w, h);
-    floodFill(tc, x, y - 1, target, fill, w, h);
+    var startKey = x + ',' + y;
+    var startCur = tc[startKey] || 'empty';
+    if (startCur !== target || startCur === fill) return;
+    // Iterative queue BFS avoids call-stack overflow on arbitrarily large grids
+    var queue = [x, y];
+    var head = 0;
+    tc[startKey] = fill;
+    while (head < queue.length) {
+      var cx = queue[head++];
+      var cy = queue[head++];
+      var neighbors = [cx + 1, cy, cx - 1, cy, cx, cy + 1, cx, cy - 1];
+      for (var i = 0; i < 8; i += 2) {
+        var nx = neighbors[i];
+        var ny = neighbors[i + 1];
+        if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+        var nk = nx + ',' + ny;
+        var cur = tc[nk] || 'empty';
+        if (cur === target && cur !== fill) {
+          tc[nk] = fill;
+          queue.push(nx, ny);
+        }
+      }
+    }
   }
 
   // ---- Looks: a drawn sprite shown in place of a piece's emoji. Looks never reach the engine. ----
@@ -1327,11 +1342,21 @@ window.StemLab = window.StemLab || {
         var rect = typeof canvas.getBoundingClientRect === 'function' ? canvas.getBoundingClientRect() : null;
         var w = rect && rect.width > 8 ? Math.round(rect.width) : 320;
         var h = rect && rect.height > 8 ? Math.round(rect.height) : 240;
-        if (canvas.width !== w || canvas.height !== h) {
-          canvas.width = w;
-          canvas.height = h;
+        var dpr = Math.min(Math.max((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 1), 2.5);
+        var bw = Math.round(w * dpr);
+        var bh = Math.round(h * dpr);
+        if (canvas.width !== bw || canvas.height !== bh) {
+          canvas.width = bw;
+          canvas.height = bh;
         }
+        if (typeof c2d.setTransform === 'function') c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
         return [w, h];
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function() { syncSize(); });
+        ro.observe(canvas);
       }
 
       function step(ts) {
@@ -1434,6 +1459,7 @@ window.StemLab = window.StemLab || {
       }
       return function() {
         running = false;
+        if (ro) { ro.disconnect(); ro = null; }
         if (rafRef.current && typeof cancelAnimationFrame === 'function') {
           cancelAnimationFrame(rafRef.current);
           rafRef.current = 0;
@@ -1454,6 +1480,612 @@ window.StemLab = window.StemLab || {
         zIndex: 5
       }
     });
+  }
+
+  // ============================================================
+  // REAL-TIME 60FPS FIXED-TIMESTEP PLATFORMER / ACTION ENGINE
+  // ============================================================
+  var GS_REALTIME = (function() {
+    var FIXED_DT = 1 / 60;
+    var GRAVITY = 28.0;          // tiles / s^2
+    var MAX_FALL = 18.0;         // tiles / s
+    var JUMP_VEL = -12.6;        // tiles / s (~2.83 tiles apex)
+    var JUMP_CUT_MULT = 0.48;    // variable jump height multiplier when jump released early
+    var MOVE_SPEED = 6.6;        // tiles / s
+    var ACCEL_GROUND = 44.0;
+    var ACCEL_AIR = 24.0;
+    var FRICTION_GROUND = 36.0;
+    var FRICTION_ICE = 3.2;
+    var COYOTE_TIME = 0.11;      // seconds after stepping off ledge
+    var JUMP_BUFFER = 0.10;      // seconds before landing
+    var PLAYER_W = 0.68;
+    var PLAYER_H = 0.78;
+
+    function isSolidTile(t, keys) {
+      if (t === 'wall' || t === 'platform' || t === 'crate' || t === 'npc' || t === 'water' || t === 'ice') return true;
+      if (t === 'door' && !(keys > 0)) return true;
+      return false;
+    }
+
+    function createState(tiles, gridW, gridH, opts) {
+      var o = opts || {};
+      var W = Math.max(4, Number(gridW) || 16);
+      var H = Math.max(4, Number(gridH) || 12);
+      var tmap = {};
+      var px = 1, py = 1;
+      var foundPlayer = false;
+      var enemies = [];
+      var portals = [];
+      Object.keys(tiles || {}).forEach(function(k) {
+        var v = tiles[k];
+        if (!v || v === 'empty') return;
+        var parts = k.split(',');
+        var cx = Number(parts[0]), cy = Number(parts[1]);
+        if (v === 'player' && !foundPlayer) {
+          px = cx; py = cy; foundPlayer = true;
+          tmap[k] = o.gravity ? 'empty' : 'grass';
+        } else if (v === 'enemy') {
+          enemies.push({ x: cx + 0.16, y: cy + 0.16, w: 0.68, h: 0.68, vx: 2.1, vy: 0, dir: 1 });
+          tmap[k] = o.gravity ? 'empty' : 'grass';
+        } else {
+          if (v === 'portal') portals.push({ x: cx, y: cy });
+          tmap[k] = v;
+        }
+      });
+      return {
+        gridW: W,
+        gridH: H,
+        gravity: !!o.gravity,
+        tiles: tmap,
+        portals: portals,
+        enemies: enemies,
+        x: px + (1 - PLAYER_W) / 2,
+        y: py + (1 - PLAYER_H),
+        w: PLAYER_W,
+        h: PLAYER_H,
+        vx: 0,
+        vy: 0,
+        onGround: false,
+        onIce: false,
+        coyoteTimer: 0,
+        jumpBuffer: 0,
+        jumpWasDown: false,
+        facing: 1,
+        score: 0,
+        coins: 0,
+        keys: 0,
+        lives: Math.max(1, Number(o.lives) || 3),
+        hurtTimer: 0,
+        portalCooldown: 0,
+        won: false,
+        dead: false,
+        time: 0,
+        frameCount: 0,
+        accumulator: 0,
+        trail: [],
+        message: ''
+      };
+    }
+
+    function tileAt(st, tx, ty) {
+      if (tx < 0 || ty < 0 || tx >= st.gridW || ty >= st.gridH) return 'wall';
+      return st.tiles[tx + ',' + ty] || 'empty';
+    }
+
+    function unlockTouchingDoor(st, x, y, w, h) {
+      if (st.keys <= 0) return;
+      var x0 = Math.floor(x), x1 = Math.floor(x + w - 1e-6);
+      var y0 = Math.floor(y), y1 = Math.floor(y + h - 1e-6);
+      for (var ty = y0; ty <= y1; ty++) {
+        for (var tx = x0; tx <= x1; tx++) {
+          if (tileAt(st, tx, ty) === 'door' && st.keys > 0) {
+            st.tiles[tx + ',' + ty] = st.gravity ? 'empty' : 'grass';
+            st.keys -= 1;
+            st.message = 'Unlocked door!';
+          }
+        }
+      }
+    }
+
+    function step(state, input, dtOverride) {
+      var dt = dtOverride != null ? Math.min(0.05, Math.max(1 / 240, Number(dtOverride) || FIXED_DT)) : FIXED_DT;
+      var inp = input || {};
+      var st = state;
+      if (st.won || st.dead) return st;
+
+      st.time += dt;
+      st.frameCount += 1;
+      if (st.hurtTimer > 0) st.hurtTimer = Math.max(0, st.hurtTimer - dt);
+      if (st.portalCooldown > 0) st.portalCooldown = Math.max(0, st.portalCooldown - dt);
+
+      var moveX = (inp.right ? 1 : 0) - (inp.left ? 1 : 0);
+      var moveY = (inp.down ? 1 : 0) - (inp.up ? 1 : 0);
+      if (moveX !== 0) st.facing = moveX;
+
+      if (st.gravity) {
+        // Horizontal acceleration & ice vs ground friction
+        var accel = st.onGround ? (st.onIce ? ACCEL_AIR * 0.55 : ACCEL_GROUND) : ACCEL_AIR;
+        var fric = st.onGround ? (st.onIce ? FRICTION_ICE : FRICTION_GROUND) : 6.0;
+        if (moveX !== 0) {
+          st.vx += moveX * accel * dt;
+          if (Math.abs(st.vx) > MOVE_SPEED) st.vx = moveX * MOVE_SPEED;
+        } else {
+          if (Math.abs(st.vx) <= fric * dt) st.vx = 0;
+          else st.vx -= Math.sign(st.vx) * fric * dt;
+        }
+
+        // Coyote time & jump buffer
+        if (st.onGround) st.coyoteTimer = COYOTE_TIME;
+        else st.coyoteTimer = Math.max(0, st.coyoteTimer - dt);
+
+        var jumpDown = !!(inp.jump || inp.up);
+        var jumpPressed = jumpDown && !st.jumpWasDown;
+        if (jumpPressed) st.jumpBuffer = JUMP_BUFFER;
+        else st.jumpBuffer = Math.max(0, st.jumpBuffer - dt);
+
+        // Execute jump if buffered and grounded/within coyote window
+        if (st.jumpBuffer > 0 && st.coyoteTimer > 0) {
+          st.vy = JUMP_VEL;
+          st.onGround = false;
+          st.coyoteTimer = 0;
+          st.jumpBuffer = 0;
+        }
+
+        // Variable jump height: releasing jump early trims upward velocity
+        if (!jumpDown && st.jumpWasDown && st.vy < -2.0) {
+          st.vy *= JUMP_CUT_MULT;
+        }
+        st.jumpWasDown = jumpDown;
+
+        // Parabolic gravity acceleration
+        st.vy = Math.min(MAX_FALL, st.vy + GRAVITY * dt);
+      } else {
+        // Smooth 4-way top-down movement with diagonal normalization
+        var mag = Math.hypot(moveX, moveY);
+        var nx = mag > 0 ? moveX / mag : 0;
+        var ny = mag > 0 ? moveY / mag : 0;
+        var tdAccel = st.onIce ? 12.0 : 48.0;
+        var tdFric = st.onIce ? FRICTION_ICE : 38.0;
+        if (mag > 0) {
+          st.vx += (nx * MOVE_SPEED - st.vx) * Math.min(1, tdAccel * dt);
+          st.vy += (ny * MOVE_SPEED - st.vy) * Math.min(1, tdAccel * dt);
+        } else {
+          var spd = Math.hypot(st.vx, st.vy);
+          if (spd <= tdFric * dt) { st.vx = 0; st.vy = 0; }
+          else { var s = (spd - tdFric * dt) / spd; st.vx *= s; st.vy *= s; }
+        }
+      }
+
+      // Sub-tile AABB collision resolution — X axis
+      var nextX = st.x + st.vx * dt;
+      unlockTouchingDoor(st, nextX, st.y, st.w, st.h);
+      var minTx = Math.floor(nextX), maxTx = Math.floor(nextX + st.w - 1e-6);
+      var minTy = Math.floor(st.y), maxTy = Math.floor(st.y + st.h - 1e-6);
+      var hitX = false;
+      for (var ty = minTy; ty <= maxTy && !hitX; ty++) {
+        for (var tx = minTx; tx <= maxTx; tx++) {
+          if (isSolidTile(tileAt(st, tx, ty), st.keys)) {
+            if (st.vx > 0) nextX = tx - st.w;
+            else if (st.vx < 0) nextX = tx + 1;
+            st.vx = 0;
+            hitX = true;
+            break;
+          }
+        }
+      }
+      st.x = Math.max(0, Math.min(st.gridW - st.w, nextX));
+
+      // Sub-tile AABB collision resolution — Y axis
+      var nextY = st.y + st.vy * dt;
+      unlockTouchingDoor(st, st.x, nextY, st.w, st.h);
+      minTx = Math.floor(st.x); maxTx = Math.floor(st.x + st.w - 1e-6);
+      minTy = Math.floor(nextY); maxTy = Math.floor(nextY + st.h - 1e-6);
+      st.onGround = false;
+      st.onIce = false;
+      var hitY = false;
+      for (var ty2 = minTy; ty2 <= maxTy && !hitY; ty2++) {
+        for (var tx2 = minTx; tx2 <= maxTx; tx2++) {
+          var t2 = tileAt(st, tx2, ty2);
+          if (isSolidTile(t2, st.keys)) {
+            if (st.vy > 0) {
+              nextY = ty2 - st.h;
+              st.onGround = true;
+              if (t2 === 'ice') st.onIce = true;
+            } else if (st.vy < 0) {
+              nextY = ty2 + 1;
+            }
+            st.vy = 0;
+            hitY = true;
+            break;
+          }
+        }
+      }
+      st.y = Math.max(0, Math.min(st.gridH - st.h, nextY));
+      if (st.gravity && st.y + st.h >= st.gridH - 1e-4) st.onGround = true;
+
+      // Ground probe for ice / standing even when vy === 0
+      if (st.gravity && !st.onGround) {
+        var footY = Math.floor(st.y + st.h + 0.02);
+        for (var fx = Math.floor(st.x); fx <= Math.floor(st.x + st.w - 1e-6); fx++) {
+          var ft = tileAt(st, fx, footY);
+          if (isSolidTile(ft, st.keys)) {
+            st.onGround = true;
+            if (ft === 'ice') st.onIce = true;
+            break;
+          }
+        }
+      } else if (!st.gravity) {
+        var under = tileAt(st, Math.floor(st.x + st.w * 0.5), Math.floor(st.y + st.h * 0.5));
+        if (under === 'ice') st.onIce = true;
+      }
+
+      // Tile pickups, hazards, portals, goal
+      var cMinX = Math.floor(st.x + 0.05), cMaxX = Math.floor(st.x + st.w - 0.05);
+      var cMinY = Math.floor(st.y + 0.05), cMaxY = Math.floor(st.y + st.h - 0.05);
+      for (var oy = cMinY; oy <= cMaxY; oy++) {
+        for (var ox = cMinX; ox <= cMaxX; ox++) {
+          var ok = ox + ',' + oy;
+          var ot = st.tiles[ok] || 'empty';
+          if (ot === 'coin' || ot === 'gem' || ot === 'treasure') {
+            st.score += ot === 'coin' ? 10 : (ot === 'gem' ? 25 : 50);
+            st.coins += 1;
+            st.tiles[ok] = st.gravity ? 'empty' : 'grass';
+            st.message = 'Collected ' + ot + ' (+' + (ot === 'coin' ? 10 : ot === 'gem' ? 25 : 50) + ')';
+          } else if (ot === 'key') {
+            st.keys += 1;
+            st.tiles[ok] = st.gravity ? 'empty' : 'grass';
+            st.message = 'Picked up a key!';
+          } else if (ot === 'heart') {
+            st.lives = Math.min(10, st.lives + 1);
+            st.tiles[ok] = st.gravity ? 'empty' : 'grass';
+            st.message = '+1 Life!';
+          } else if (ot === 'portal' && st.portalCooldown <= 0 && st.portals.length >= 2) {
+            var dest = st.portals.find(function(p) { return p.x !== ox || p.y !== oy; });
+            if (dest) {
+              st.x = dest.x + (1 - st.w) / 2;
+              st.y = dest.y + (1 - st.h);
+              st.portalCooldown = 0.6;
+              st.message = 'Warped through portal!';
+            }
+          } else if ((ot === 'lava' || ot === 'spikes') && st.hurtTimer <= 0) {
+            st.lives -= 1;
+            st.hurtTimer = 0.85;
+            st.vy = st.gravity ? -6.5 : 0;
+            st.message = 'Ouch! Hit ' + ot + '!';
+            if (st.lives <= 0) { st.dead = true; st.message = 'Out of lives!'; }
+          } else if (ot === 'flag') {
+            st.won = true;
+            st.score += 100;
+            st.message = 'Victory! Reached the flag in ' + st.time.toFixed(1) + 's!';
+          }
+        }
+      }
+
+      // Smooth enemy patrol & AABB contact
+      for (var ei = 0; ei < st.enemies.length; ei++) {
+        var en = st.enemies[ei];
+        var enx = en.x + en.dir * 2.2 * dt;
+        var aheadX = en.dir > 0 ? Math.floor(enx + en.w) : Math.floor(enx);
+        var enRow = Math.floor(en.y + en.h * 0.5);
+        if (isSolidTile(tileAt(st, aheadX, enRow), 0) || enx < 0 || enx + en.w > st.gridW) {
+          en.dir *= -1;
+        } else {
+          en.x = enx;
+        }
+        if (st.hurtTimer <= 0 && st.x < en.x + en.w && st.x + st.w > en.x && st.y < en.y + en.h && st.y + st.h > en.y) {
+          st.lives -= 1;
+          st.hurtTimer = 0.9;
+          st.vy = st.gravity ? -7.0 : 0;
+          st.message = 'Hit by an enemy!';
+          if (st.lives <= 0) { st.dead = true; st.message = 'Out of lives!'; }
+        }
+      }
+
+      // Record recent arc trail for parabolic trajectory feedback
+      if (st.frameCount % 2 === 0) {
+        st.trail.push({ x: st.x + st.w * 0.5, y: st.y + st.h * 0.5 });
+        if (st.trail.length > 26) st.trail.shift();
+      }
+      return st;
+    }
+
+    function advanceAccumulator(state, input, frameDt) {
+      var clamped = Math.min(0.1, Math.max(0, Number(frameDt) || 0));
+      state.accumulator = (state.accumulator || 0) + clamped;
+      var steps = 0;
+      while (state.accumulator >= FIXED_DT && steps < 6) {
+        step(state, input, FIXED_DT);
+        state.accumulator -= FIXED_DT;
+        steps++;
+      }
+      return steps;
+    }
+
+    return {
+      FIXED_DT: FIXED_DT,
+      GRAVITY: GRAVITY,
+      JUMP_VEL: JUMP_VEL,
+      MOVE_SPEED: MOVE_SPEED,
+      COYOTE_TIME: COYOTE_TIME,
+      JUMP_CUT_MULT: JUMP_CUT_MULT,
+      createState: createState,
+      step: step,
+      advanceAccumulator: advanceAccumulator,
+      floodFill: floodFill
+    };
+  })();
+  if (typeof window !== 'undefined') window.__alloGameStudioRealtime = GS_REALTIME;
+
+  // Real-Time 60fps Canvas2D Playtest Component (HiDPI + ResizeObserver + Fullscreen + Touch/Keyboard)
+  function GsRealtimePlayCanvas(props) {
+    var React = props.React;
+    var h = React.createElement;
+    var canvasRef = React.useRef(null);
+    var stageRef = React.useRef(null);
+    var inputRef = React.useRef({ left: false, right: false, up: false, down: false, jump: false });
+    var stateRef = React.useRef(null);
+    var _hud = React.useState(function() { return { score: 0, lives: 3, keys: 0, coins: 0, time: 0, vx: 0, vy: 0, onGround: false, won: false, dead: false, message: 'Press Arrows / WASD + Space to play at 60 fps!' }; });
+    var hud = _hud[0], setHud = _hud[1];
+    var _fs = React.useState(false);
+    var isFs = _fs[0], setIsFs = _fs[1];
+    var _runId = React.useState(0);
+    var runId = _runId[0], setRunId = _runId[1];
+
+    var resetSim = function() {
+      stateRef.current = GS_REALTIME.createState(props.tiles, props.gridW, props.gridH, { gravity: props.gravity });
+      setRunId(function(n) { return n + 1; });
+    };
+
+    React.useEffect(function() {
+      stateRef.current = GS_REALTIME.createState(props.tiles, props.gridW, props.gridH, { gravity: props.gravity });
+    }, [props.tiles, props.gridW, props.gridH, props.gravity, runId]);
+
+    React.useEffect(function() {
+      var onFsChange = function() {
+        var active = !!(typeof document !== 'undefined' && document.fullscreenElement && stageRef.current && document.fullscreenElement === stageRef.current);
+        setIsFs(active);
+      };
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('fullscreenchange', onFsChange);
+        return function() { document.removeEventListener('fullscreenchange', onFsChange); };
+      }
+      return undefined;
+    }, []);
+
+    React.useEffect(function() {
+      var canvas = canvasRef.current;
+      if (!canvas || typeof canvas.getContext !== 'function') return undefined;
+      var c2 = null;
+      try { c2 = canvas.getContext('2d'); } catch (e) { return undefined; }
+      if (!c2) return undefined;
+
+      var running = true;
+      var rafId = 0;
+      var lastTs = 0;
+      var hudTick = 0;
+
+      function syncCanvas() {
+        var rect = typeof canvas.getBoundingClientRect === 'function' ? canvas.getBoundingClientRect() : null;
+        var cssW = rect && rect.width > 20 ? Math.round(rect.width) : 640;
+        var cssH = rect && rect.height > 20 ? Math.round(rect.height) : Math.round(cssW * (props.gridH / Math.max(1, props.gridW)));
+        var dpr = Math.min(Math.max((typeof window !== 'undefined' && window.devicePixelRatio) || 1, 1), 2.5);
+        var bw = Math.round(cssW * dpr), bh = Math.round(cssH * dpr);
+        if (canvas.width !== bw || canvas.height !== bh) {
+          canvas.width = bw;
+          canvas.height = bh;
+        }
+        if (typeof c2.setTransform === 'function') c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return [cssW, cssH];
+      }
+
+      function drawFrame(st, w, hPx) {
+        var cw = w / st.gridW;
+        var ch = hPx / st.gridH;
+        // Sky / arena backdrop
+        if (typeof c2.createLinearGradient === 'function') {
+          var bg = c2.createLinearGradient(0, 0, 0, hPx);
+          bg.addColorStop(0, st.gravity ? '#0b1936' : '#0f172a');
+          bg.addColorStop(1, st.gravity ? '#1e3a5f' : '#020617');
+          c2.fillStyle = bg;
+        } else {
+          c2.fillStyle = '#0f172a';
+        }
+        c2.fillRect(0, 0, w, hPx);
+
+        // Tiles
+        for (var ty = 0; ty < st.gridH; ty++) {
+          for (var tx = 0; tx < st.gridW; tx++) {
+            var tid = st.tiles[tx + ',' + ty] || 'empty';
+            if (tid === 'empty') continue;
+            var info = TILE_MAP[tid];
+            c2.fillStyle = (info && info.color) || '#475569';
+            c2.fillRect(tx * cw, ty * ch, cw + 0.5, ch + 0.5);
+            if (tid === 'wall' || tid === 'platform' || tid === 'ice') {
+              c2.fillStyle = 'rgba(255,255,255,0.22)';
+              c2.fillRect(tx * cw, ty * ch, cw, Math.max(2, ch * 0.14));
+            }
+            if (tid === 'coin' || tid === 'gem' || tid === 'key' || tid === 'flag' || tid === 'portal') {
+              c2.fillStyle = tid === 'flag' ? '#34d399' : tid === 'portal' ? '#c084fc' : tid === 'gem' ? '#38bdf8' : '#fbbf24';
+              c2.beginPath();
+              c2.arc((tx + 0.5) * cw, (ty + 0.5) * ch, Math.min(cw, ch) * 0.28, 0, Math.PI * 2);
+              c2.fill();
+            }
+          }
+        }
+
+        // Parabolic jump / velocity arc trail
+        if (st.trail.length > 1) {
+          c2.strokeStyle = 'rgba(167,139,250,0.65)';
+          c2.lineWidth = 2.4;
+          c2.beginPath();
+          for (var ti = 0; ti < st.trail.length; ti++) {
+            var px = st.trail[ti].x * cw, py = st.trail[ti].y * ch;
+            if (ti === 0) c2.moveTo(px, py); else c2.lineTo(px, py);
+          }
+          c2.stroke();
+        }
+
+        // Enemies
+        for (var ei = 0; ei < st.enemies.length; ei++) {
+          var en = st.enemies[ei];
+          c2.fillStyle = '#f43f5e';
+          c2.fillRect(en.x * cw, en.y * ch, en.w * cw, en.h * ch);
+          c2.fillStyle = '#ffffff';
+          c2.fillRect((en.x + 0.18) * cw, (en.y + 0.2) * ch, cw * 0.14, ch * 0.14);
+          c2.fillRect((en.x + 0.42) * cw, (en.y + 0.2) * ch, cw * 0.14, ch * 0.14);
+        }
+
+        // Player sprite (custom 16x16 pixel art if drawn, else crisp vector character)
+        var flash = st.hurtTimer > 0 && (Math.floor(st.time * 16) % 2 === 0);
+        if (!flash) {
+          var pLook = props.looks && props.looks.player;
+          if (pLook && Object.keys(pLook).length) {
+            var pixW = (st.w * cw) / 16, pixH = (st.h * ch) / 16;
+            Object.keys(pLook).forEach(function(pk) {
+              var pp = pk.split(',');
+              c2.fillStyle = pLook[pk];
+              c2.fillRect(st.x * cw + Number(pp[0]) * pixW, st.y * ch + Number(pp[1]) * pixH, pixW + 0.4, pixH + 0.4);
+            });
+          } else {
+            c2.fillStyle = '#a78bfa';
+            c2.fillRect(st.x * cw, st.y * ch, st.w * cw, st.h * ch);
+            c2.strokeStyle = '#ede9fe';
+            c2.lineWidth = 2;
+            c2.strokeRect(st.x * cw, st.y * ch, st.w * cw, st.h * ch);
+            var eyeX = st.facing > 0 ? st.x + st.w * 0.62 : st.x + st.w * 0.22;
+            c2.fillStyle = '#0f172a';
+            c2.fillRect(eyeX * cw, (st.y + st.h * 0.24) * ch, cw * 0.12, ch * 0.14);
+          }
+        }
+      }
+
+      function loop(ts) {
+        if (!running) return;
+        var dt = lastTs ? Math.min(0.1, Math.max(0, (ts - lastTs) / 1000)) : GS_REALTIME.FIXED_DT;
+        lastTs = ts;
+        var st = stateRef.current;
+        if (st && !(typeof document !== 'undefined' && document.hidden)) {
+          GS_REALTIME.advanceAccumulator(st, inputRef.current, dt);
+          var dims = syncCanvas();
+          drawFrame(st, dims[0], dims[1]);
+          hudTick++;
+          if (hudTick % 6 === 0 || st.won || st.dead) {
+            setHud({
+              score: st.score, lives: st.lives, keys: st.keys, coins: st.coins,
+              time: st.time, vx: st.vx, vy: st.vy, onGround: st.onGround,
+              won: st.won, dead: st.dead, message: st.message
+            });
+          }
+        }
+        if (typeof requestAnimationFrame === 'function') rafId = requestAnimationFrame(loop);
+      }
+
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(function() {
+          var st = stateRef.current;
+          if (st) { var d = syncCanvas(); drawFrame(st, d[0], d[1]); }
+        });
+        ro.observe(canvas);
+      }
+      if (typeof requestAnimationFrame === 'function') rafId = requestAnimationFrame(loop);
+      return function() {
+        running = false;
+        if (ro) ro.disconnect();
+        if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+      };
+    }, [props.gridW, props.gridH, props.looks, runId]);
+
+    var setKey = function(key, down) {
+      var k = String(key || '').toLowerCase();
+      if (k === 'arrowleft' || k === 'a') inputRef.current.left = down;
+      else if (k === 'arrowright' || k === 'd') inputRef.current.right = down;
+      else if (k === 'arrowup' || k === 'w') inputRef.current.up = down;
+      else if (k === 'arrowdown' || k === 's') inputRef.current.down = down;
+      else if (k === ' ' || k === 'spacebar') inputRef.current.jump = down;
+    };
+
+    var toggleFs = function() {
+      var el = stageRef.current;
+      if (!el) return;
+      if (typeof document !== 'undefined' && document.fullscreenElement) {
+        if (typeof document.exitFullscreen === 'function') document.exitFullscreen().catch(function() {});
+        setIsFs(false);
+      } else if (typeof el.requestFullscreen === 'function') {
+        el.requestFullscreen().then(function() { setIsFs(true); }).catch(function() { setIsFs(function(v) { return !v; }); });
+      } else {
+        setIsFs(function(v) { return !v; });
+      }
+    };
+
+    var holdBtn = function(label, field, glyph) {
+      return h('button', {
+        type: 'button',
+        'aria-label': label,
+        onPointerDown: function(e) { e.preventDefault(); inputRef.current[field] = true; },
+        onPointerUp: function() { inputRef.current[field] = false; },
+        onPointerLeave: function() { inputRef.current[field] = false; },
+        onPointerCancel: function() { inputRef.current[field] = false; },
+        style: { minWidth: 56, minHeight: 48, touchAction: 'none' },
+        className: 'rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-base px-4 py-2 select-none border border-slate-600'
+      }, glyph);
+    };
+
+    return h('div', {
+      ref: stageRef,
+      'data-gs-realtime-stage': 'true',
+      tabIndex: 0,
+      role: 'application',
+      'aria-labelledby': 'gs-realtime-stage-title',
+      onKeyDown: function(e) {
+        if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].indexOf(e.key) >= 0) e.preventDefault();
+        if (e.key === 'Escape' && isFs) setIsFs(false);
+        setKey(e.key, true);
+      },
+      onKeyUp: function(e) { setKey(e.key, false); },
+      onBlur: function() { inputRef.current = { left: false, right: false, up: false, down: false, jump: false }; },
+      className: 'rounded-2xl border-2 border-emerald-500 bg-slate-950 p-3 space-y-2.5 outline-none focus:ring-4 focus:ring-emerald-400',
+      style: isFs ? { position: 'fixed', inset: 0, zIndex: 9999, overflow: 'auto', borderRadius: 0 } : undefined
+    },
+      h('div', { className: 'flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-100' },
+        h('div', { className: 'flex flex-wrap items-center gap-2' },
+          h('span', { id: 'gs-realtime-stage-title', className: 'px-2.5 py-1 rounded-full bg-emerald-800 text-emerald-100 font-black' }, '60fps Physics (dt = 1/60s)'),
+          h('span', { className: 'px-2 py-1 rounded-full bg-slate-800 text-amber-300' }, 'Score: ' + hud.score),
+          h('span', { className: 'px-2 py-1 rounded-full bg-slate-800 text-rose-300' }, 'Lives: ' + hud.lives),
+          h('span', { className: 'px-2 py-1 rounded-full bg-slate-800 text-sky-300 font-mono' }, 'v=(' + hud.vx.toFixed(1) + ', ' + hud.vy.toFixed(1) + ')')
+        ),
+        h('div', { className: 'flex items-center gap-2' },
+          h('button', {
+            type: 'button',
+            'data-gs-rt-restart': 'true',
+            onClick: resetSim,
+            style: { minHeight: 44 },
+            className: 'px-3 py-1.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-black'
+          }, 'Restart 60fps'),
+          h('button', {
+            type: 'button',
+            'data-gs-rt-fullscreen': 'true',
+            'aria-pressed': isFs,
+            onClick: toggleFs,
+            style: { minHeight: 44 },
+            className: 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black border border-slate-500'
+          }, isFs ? 'Exit Fullscreen' : 'Fullscreen Playtest')
+        )
+      ),
+      hud.message && h('div', { role: 'status', className: 'text-xs font-bold text-center px-2 py-1 rounded-lg bg-slate-900 text-emerald-200 border border-slate-700' }, hud.message),
+      h('canvas', {
+        ref: canvasRef,
+        'data-gs-realtime-canvas': 'true',
+        style: { width: '100%', aspectRatio: props.gridW + ' / ' + props.gridH, maxHeight: isFs ? '76vh' : '440px', display: 'block', borderRadius: '10px', background: '#0f172a' }
+      }),
+      h('div', { className: 'flex flex-wrap justify-center gap-2 pt-1' },
+        holdBtn('Move left', 'left', '\u25C0 Left'),
+        holdBtn('Move right', 'right', 'Right \u25B6'),
+        props.gravity
+          ? holdBtn('Jump (hold for higher arc)', 'jump', '\u2B06 Jump')
+          : h(React.Fragment, null, holdBtn('Move up', 'up', '\u25B2 Up'), holdBtn('Move down', 'down', '\u25BC Down'))
+      )
+    );
   }
 
   // ============================================================
@@ -1530,6 +2162,8 @@ window.StemLab = window.StemLab || {
     color: 'rose',
     category: 'creativity',
     gradeRange: '4-10',
+    _realtime: GS_REALTIME,
+    _floodFill: floodFill,
     // No quest hooks existed, so nothing checked that the frame-loop idea -- the
     // concept this tool exists to teach -- ever landed. The Learn lessons already
     // carry real quiz questions and record per-lesson completion in learnCompleted,
@@ -2994,10 +3628,47 @@ window.StemLab = window.StemLab || {
                 className: 'rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xl font-bold text-center active:scale-95 transition-all motion-reduce:transition-none select-none' }, glyph);
             };
             var sideView = view ? view.grav : gameType === 'platformer';
+            var playEngineMode = _gs.playEngineMode === 'realtime' ? 'realtime' : 'turn';
             return h('div', { className: 'space-y-3' },
 
+            // Playtest Mode Switcher: Deterministic Turn-Based Grid (BFS-verified) vs Real-Time 60fps Action Canvas
+            h('div', { className: 'flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl border border-slate-300 bg-white' },
+              h('div', { className: 'flex flex-wrap gap-2', role: 'group', 'aria-labelledby': 'gs-playengine-mode-desc' },
+                h('button', {
+                  type: 'button',
+                  'aria-pressed': playEngineMode === 'turn',
+                  'data-gs-mode-turn': 'true',
+                  onClick: function() { sfxGsClick(); upd({ playEngineMode: 'turn' }); },
+                  style: { minHeight: '44px' },
+                  className: 'px-3.5 py-2 rounded-xl text-xs font-black border cursor-pointer ' + (playEngineMode === 'turn' ? 'bg-rose-700 text-white border-rose-800' : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200')
+                }, 'Turn-Based Grid (BFS Verified)'),
+                h('button', {
+                  type: 'button',
+                  'aria-pressed': playEngineMode === 'realtime',
+                  'data-gs-mode-realtime': 'true',
+                  onClick: function() { sfxGsClick(); stopGame(); upd({ playEngineMode: 'realtime' }); },
+                  style: { minHeight: '44px' },
+                  className: 'px-3.5 py-2 rounded-xl text-xs font-black border cursor-pointer ' + (playEngineMode === 'realtime' ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100')
+                }, 'Real-Time 60fps Arcade')
+              ),
+              h('span', { id: 'gs-playengine-mode-desc', className: 'text-xs font-bold text-slate-600' },
+                playEngineMode === 'realtime'
+                  ? 'Smooth sub-tile AABB collision, parabolic gravity, coyote time & variable jump height'
+                  : 'Exact discrete step engine matching the BFS solvability verifier'
+              )
+            ),
+
+            playEngineMode === 'realtime' && h(GsRealtimePlayCanvas, {
+              React: React,
+              tiles: tiles,
+              gridW: gridW,
+              gridH: gridH,
+              gravity: sideView,
+              looks: looks
+            }),
+
             // Arcade Console HUD Bezel
-            h('div', { className: 'gs-bezel gs-panel flex items-center gap-2.5 p-3 rounded-2xl border-2 border-slate-700 bg-slate-900 text-white flex-wrap' },
+            playEngineMode === 'turn' && h('div', { className: 'gs-bezel gs-panel flex items-center gap-2.5 p-3 rounded-2xl border-2 border-slate-700 bg-slate-900 text-white flex-wrap' },
               h('span', { className: 'inline-flex items-center gap-1.5 text-xs font-black px-2.5 py-1 rounded-full ' + (playWon ? 'bg-emerald-700 text-white' : playDead ? 'bg-rose-700 text-white' : isPlaying ? 'bg-emerald-800 text-emerald-100' : 'bg-slate-700 text-slate-200') },
                 playWon ? '🏆 VICTORY' : playDead ? '💀 GAME OVER' : isPlaying ? '● LIVE' : '⏸ READY'
               ),
@@ -3019,7 +3690,7 @@ window.StemLab = window.StemLab || {
             ),
 
             // Result card: what happened, and how it compares with the engine's best route
-            ended && h('div', { role: 'status', className: 'gs-panel p-3.5 rounded-xl border-2 space-y-2 ' + (playWon ? 'border-emerald-500 bg-emerald-50' : 'border-rose-400 bg-rose-50') },
+            playEngineMode === 'turn' && ended && h('div', { role: 'status', className: 'gs-panel p-3.5 rounded-xl border-2 space-y-2 ' + (playWon ? 'border-emerald-500 bg-emerald-50' : 'border-rose-400 bg-rose-50') },
               h('p', { className: 'text-sm font-black m-0 ' + (playWon ? 'text-emerald-950' : 'text-rose-950') }, playWon
                 ? '🏆 ' + __alloT('stem.gamestudio.result_win', 'You won in {moves} moves! Score {score}.').replace('{moves}', playMoves).replace('{score}', playScore)
                 : '💀 ' + __alloT('stem.gamestudio.result_lose', 'Out of lives after {moves} moves.').replace('{moves}', playMoves)),
@@ -3037,13 +3708,13 @@ window.StemLab = window.StemLab || {
             ),
 
             // Game message (live)
-            !ended && h('div', { role: 'status', 'aria-live': 'polite',
+            playEngineMode === 'turn' && !ended && h('div', { role: 'status', 'aria-live': 'polite',
               className: 'p-2 rounded-lg text-xs font-bold text-center min-h-[2.25rem] ' + (hurtNow ? 'bg-red-100 text-red-900 border border-red-300' : 'bg-blue-50 text-blue-900 border border-blue-200') },
               playMessage || (isPlaying ? (sideView ? __alloT('stem.gamestudio.hint_side', 'Arrows or WASD to move. Up or Space jumps.') : (engineS.puzzle && view && view.tg && view.tg.length) ? __alloT('stem.gamestudio.hint_puzzle', 'Arrows or WASD to move. Push a crate onto every target, then reach the flag.') : __alloT('stem.gamestudio.hint_top', 'Arrows or WASD to move. Reach the flag!')) : __alloT('stem.gamestudio.hint_ready', 'Press Start, or click the game and press an arrow key.'))),
             h('div', { className: 'sr-only', 'aria-live': 'polite', style: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0,0,0,0)' } }, isPlaying ? around() : ''),
 
             // Live playtest arcade viewport: sized so the whole level always fits
-            h('div', {
+            playEngineMode === 'turn' && h('div', {
               id: 'gs-play-viewport',
               role: 'application',
               'aria-label': __alloT('stem.gamestudio.play_viewport_aria', 'Game playtest viewport. Use arrow keys or WASD to move.'),

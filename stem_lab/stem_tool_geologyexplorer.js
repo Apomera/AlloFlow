@@ -3709,7 +3709,7 @@
       else if (motionMedia3d && motionMedia3d.addListener) motionMedia3d.addListener(syncGeologyMotion3d);
     } catch (e) {}
     var renderer = new THREE.WebGLRenderer({ canvas: cnv, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(_geoClampedDpr());
     if (THREE.ACESFilmicToneMapping) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = SCENE.id === 'geode' ? 1.06 : 1;
@@ -9431,11 +9431,626 @@ function updateCoreRig3d(dt3d) {
     return eng;
   }
 
+  // ── Wave 8 Pure Stratigraphy, Radiometric Decay, Metamorphic P–T Facies & HiDPI Canvas2D ──
+  function _geoClampedDpr() {
+    var raw = (typeof window !== 'undefined' && Number.isFinite(window.devicePixelRatio)) ? window.devicePixelRatio : 1;
+    return Math.max(1, Math.min(2.5, raw));
+  }
+
+  var GEO_RADIOMETRIC_ISOTOPES = {
+    c14: { id: 'c14', label: '14C → 14N', parent: '14C', daughter: '14N', halfLifeYears: 5730, halfLifeMa: 0.00573, minAgeMa: 0.0001, maxAgeMa: 0.055 },
+    k40Ar40: { id: 'k40Ar40', label: '40K → 40Ar', parent: '40K', daughter: '40Ar', halfLifeYears: 1.25e9, halfLifeMa: 1250, minAgeMa: 0.05, maxAgeMa: 4550 },
+    u238Pb206: { id: 'u238Pb206', label: '238U → 206Pb', parent: '238U', daughter: '206Pb', halfLifeYears: 4.468e9, halfLifeMa: 4468, minAgeMa: 1.0, maxAgeMa: 4550 }
+  };
+
+  function _geoEvaluateRadiometric(ageMa) {
+    var tMa = Math.max(0, Number.isFinite(Number(ageMa)) ? Number(ageMa) : 0);
+    var out = {};
+    Object.keys(GEO_RADIOMETRIC_ISOTOPES).forEach(function (key) {
+      var iso = GEO_RADIOMETRIC_ISOTOPES[key];
+      var halfLives = tMa / iso.halfLifeMa;
+      var lambdaPerMa = Math.LN2 / iso.halfLifeMa;
+      var parentFraction = halfLives > 100 ? 0 : Math.pow(2, -halfLives);
+      var daughterFraction = 1 - parentFraction;
+      var daughterParentRatio = parentFraction > 1e-12 ? (daughterFraction / parentFraction) : Infinity;
+      var inRange = tMa >= iso.minAgeMa && tMa <= iso.maxAgeMa;
+      var computedAgeMa = Number.isFinite(daughterParentRatio)
+        ? iso.halfLifeMa * (Math.log(1 + daughterParentRatio) / Math.LN2)
+        : tMa;
+      out[key] = {
+        id: iso.id,
+        label: iso.label,
+        parent: iso.parent,
+        daughter: iso.daughter,
+        halfLifeMa: iso.halfLifeMa,
+        halfLifeYears: iso.halfLifeYears,
+        decayConstantPerMa: lambdaPerMa,
+        ageMa: tMa,
+        halfLivesElapsed: halfLives,
+        parentFraction: parentFraction,
+        daughterFraction: daughterFraction,
+        daughterParentRatio: daughterParentRatio,
+        computedAgeMa: computedAgeMa,
+        inRange: inRange
+      };
+    });
+    return out;
+  }
+
+  function computeStratigraphicColumn(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var defaultLayers = [
+      { id: 'basement', name: 'Granitic Basement', rockType: 'igneous', thicknessM: 320, ageMa: 340, cutByIntrusion: true, aboveUnconformity: false },
+      { id: 'limestone', name: 'Marine Limestone', rockType: 'sedimentary', thicknessM: 210, ageMa: 250, cutByIntrusion: true, aboveUnconformity: false },
+      { id: 'shale', name: 'Fossiliferous Shale', rockType: 'sedimentary', thicknessM: 180, ageMa: 185, cutByIntrusion: true, aboveUnconformity: false },
+      { id: 'sandstone', name: 'Cross-Bedded Sandstone', rockType: 'sedimentary', thicknessM: 150, ageMa: 95, cutByIntrusion: false, aboveUnconformity: true },
+      { id: 'alluvium', name: 'Holocene Alluvium', rockType: 'sedimentary', thicknessM: 35, ageMa: 0.00573, cutByIntrusion: false, aboveUnconformity: true }
+    ];
+    var rawLayers = Array.isArray(cfg.layers) && cfg.layers.length > 0 ? cfg.layers : defaultLayers;
+    var faultThrowM = Number.isFinite(Number(cfg.faultThrowM)) ? Math.max(-500, Math.min(500, Number(cfg.faultThrowM))) : 0;
+    var hasUnconformity = !!cfg.erosionUnconformity;
+    var unconformityGapMa = typeof cfg.erosionUnconformity === 'number' && Number.isFinite(cfg.erosionUnconformity)
+      ? Math.max(0, cfg.erosionUnconformity)
+      : (hasUnconformity ? 45 : 0);
+
+    // Normalize layers and sort bottom-to-top by age (older deepest per Superposition)
+    var normalized = rawLayers.map(function (ly, idx) {
+      var obj = (ly && typeof ly === 'object') ? ly : {};
+      var thick = Number.isFinite(Number(obj.thicknessM)) ? Math.max(1, Number(obj.thicknessM)) : 100;
+      var age = Number.isFinite(Number(obj.ageMa)) ? Math.max(0, Number(obj.ageMa)) : Math.max(1, (rawLayers.length - idx) * 60);
+      return {
+        id: String(obj.id || ('layer_' + (idx + 1))),
+        name: String(obj.name || ('Stratum ' + (idx + 1))),
+        rockType: String(obj.rockType || 'sedimentary'),
+        thicknessM: thick,
+        ageMa: age,
+        cutByIntrusion: obj.cutByIntrusion !== undefined ? !!obj.cutByIntrusion : (idx < Math.max(1, rawLayers.length - 1)),
+        aboveUnconformity: obj.aboveUnconformity !== undefined ? !!obj.aboveUnconformity : (hasUnconformity && idx >= Math.ceil(rawLayers.length * 0.6))
+      };
+    });
+
+    // Bottom (oldest) to top (youngest)
+    var orderedFromOldest = normalized.slice().sort(function (a, b) { return b.ageMa - a.ageMa; });
+    var totalThicknessM = orderedFromOldest.reduce(function (acc, ly) { return acc + ly.thicknessM; }, 0);
+    var runningTop = totalThicknessM;
+    var column = orderedFromOldest.map(function (ly, idx) {
+      var baseDepthM = runningTop;
+      var topDepthM = Math.max(0, runningTop - ly.thicknessM);
+      runningTop = topDepthM;
+      return Object.assign({}, ly, {
+        superpositionRankFromOldest: idx + 1,
+        topDepthM: topDepthM,
+        baseDepthM: baseDepthM,
+        midpointDepthM: (topDepthM + baseDepthM) / 2,
+        radiometric: _geoEvaluateRadiometric(ly.ageMa)
+      });
+    });
+
+    var cutLayers = column.filter(function (ly) { return ly.cutByIntrusion; });
+    var uncutLayers = column.filter(function (ly) { return !ly.cutByIntrusion; });
+    var youngestCutAgeMa = cutLayers.length ? Math.min.apply(null, cutLayers.map(function (l) { return l.ageMa; })) : (column.length ? column[column.length - 1].ageMa : 150);
+    var oldestUncutAgeMa = uncutLayers.length ? Math.max.apply(null, uncutLayers.map(function (l) { return l.ageMa; })) : 0;
+
+    var rawIntrusionAge = cfg.intrusionAgeMa !== undefined && cfg.intrusionAgeMa !== null && Number.isFinite(Number(cfg.intrusionAgeMa))
+      ? Math.max(0, Number(cfg.intrusionAgeMa))
+      : Math.max(1, youngestCutAgeMa * 0.72);
+    var intrusionAgeMa = rawIntrusionAge;
+    var crossCuttingConsistent = cutLayers.every(function (ly) { return intrusionAgeMa <= ly.ageMa; });
+    var intrusionRadiometric = _geoEvaluateRadiometric(intrusionAgeMa);
+
+    // Fault cuts all units below the unconformity (or all units if no unconformity)
+    var faultedLayers = hasUnconformity ? column.filter(function (ly) { return !ly.aboveUnconformity; }) : column;
+    var faultAgeMa = faultedLayers.length
+      ? Math.max(0.5, Math.min.apply(null, faultedLayers.map(function (l) { return l.ageMa; })) * 0.85)
+      : Math.max(0.5, intrusionAgeMa * 0.8);
+    if (faultThrowM !== 0 && hasUnconformity) {
+      var belowMaxMin = faultedLayers.length ? Math.min.apply(null, faultedLayers.map(function (l) { return l.ageMa; })) : 120;
+      var aboveLayers = column.filter(function (ly) { return ly.aboveUnconformity; });
+      var aboveMax = aboveLayers.length ? Math.max.apply(null, aboveLayers.map(function (l) { return l.ageMa; })) : 0;
+      faultAgeMa = (belowMaxMin + aboveMax) / 2;
+    }
+
+    // Build chronological history from oldest to youngest
+    var events = column.map(function (ly) {
+      return {
+        id: 'dep_' + ly.id,
+        label: ly.name,
+        ageMa: ly.ageMa,
+        principle: 'superposition',
+        type: 'deposition'
+      };
+    });
+    if (intrusionAgeMa > 0) {
+      events.push({
+        id: 'igneous_intrusion',
+        label: 'Cross-Cutting Igneous Intrusion',
+        ageMa: intrusionAgeMa,
+        principle: 'cross-cutting',
+        type: 'intrusion',
+        cutsLayerIds: cutLayers.map(function (l) { return l.id; })
+      });
+    }
+    if (faultThrowM !== 0) {
+      events.push({
+        id: 'tectonic_fault',
+        label: (faultThrowM > 0 ? 'Reverse/Thrust' : 'Normal') + ' Fault (' + Math.abs(faultThrowM) + ' m throw)',
+        ageMa: faultAgeMa,
+        principle: 'cross-cutting',
+        type: 'fault',
+        faultThrowM: faultThrowM
+      });
+    }
+    if (hasUnconformity) {
+      var below = column.filter(function (l) { return !l.aboveUnconformity; });
+      var above = column.filter(function (l) { return l.aboveUnconformity; });
+      var uAge = below.length && above.length
+        ? (Math.min.apply(null, below.map(function (l) { return l.ageMa; })) + Math.max.apply(null, above.map(function (l) { return l.ageMa; }))) / 2
+        : Math.max(1, intrusionAgeMa * 0.9);
+      events.push({
+        id: 'erosion_unconformity',
+        label: 'Erosional Unconformity (hiatus ~' + Math.round(unconformityGapMa) + ' Ma)',
+        ageMa: uAge,
+        principle: 'unconformity',
+        type: 'unconformity',
+        hiatusMa: unconformityGapMa
+      });
+    }
+    events.sort(function (a, b) { return b.ageMa - a.ageMa; });
+
+    return {
+      layersFromOldest: column,
+      layersFromYoungest: column.slice().reverse(),
+      oldestLayer: column[0] || null,
+      youngestLayer: column[column.length - 1] || null,
+      totalThicknessM: totalThicknessM,
+      faultThrowM: faultThrowM,
+      faultKind: faultThrowM === 0 ? 'none' : (faultThrowM > 0 ? 'reverse' : 'normal'),
+      intrusionAgeMa: intrusionAgeMa,
+      intrusionCutsIds: cutLayers.map(function (l) { return l.id; }),
+      crossCuttingConsistent: crossCuttingConsistent,
+      erosionUnconformity: hasUnconformity,
+      unconformityHiatusMa: unconformityGapMa,
+      chronologyOldestToYoungest: events,
+      radiometric: {
+        intrusion: intrusionRadiometric,
+        isotopes: GEO_RADIOMETRIC_ISOTOPES,
+        evaluateAtMa: _geoEvaluateRadiometric
+      },
+      oldestUncutAgeMa: oldestUncutAgeMa,
+      youngestCutAgeMa: youngestCutAgeMa
+    };
+  }
+
+  function classifyMetamorphicFacies(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var tempC = Number.isFinite(Number(cfg.tempC)) ? Math.max(0, Math.min(1400, Number(cfg.tempC))) : 450;
+    var pressureGPa = Number.isFinite(Number(cfg.pressureGPa)) ? Math.max(0, Math.min(4.0, Number(cfg.pressureGPa))) : 0.5;
+    var depthKm = pressureGPa * 35;
+    var geothermalGradientCPerKm = depthKm > 0.05 ? (tempC / depthKm) : (tempC / 0.05);
+    var gradientRegime = geothermalGradientCPerKm <= 16 ? 'subduction'
+      : (geothermalGradientCPerKm <= 45 ? 'continental' : 'contact');
+
+    var facies, id, indexMinerals, protolithExample, tectonicSetting, color;
+    var bsBoundaryP = 0.45 + 0.0015 * Math.max(0, tempC - 260);
+    if ((pressureGPa >= 0.28 && tempC >= 900) || (pressureGPa < 0.28 && tempC >= 850)) {
+      facies = 'Anatexis';
+      id = 'anatexis';
+      indexMinerals = ['Quartz-feldspar melt', 'Sillimanite', 'Cordierite', 'Garnet restite'];
+      protolithExample = 'Migmatite / partial crustal melt';
+      tectonicSetting = 'Deep thickened orogenic root or mafic underplating';
+      color = '#ef4444';
+    } else if (pressureGPa >= 1.2 && tempC >= 450) {
+      facies = 'Eclogite';
+      id = 'eclogite';
+      indexMinerals = ['Omphacite', 'Pyrope Garnet', 'Rutile', 'Kyanite'];
+      protolithExample = 'Subducted oceanic basalt → dense eclogite';
+      tectonicSetting = 'Deep subduction slab (>42 km depth)';
+      color = '#a855f7';
+    } else if (pressureGPa >= 1.45 && tempC >= 380) {
+      facies = 'Eclogite';
+      id = 'eclogite';
+      indexMinerals = ['Omphacite', 'Pyrope Garnet', 'Rutile', 'Kyanite'];
+      protolithExample = 'Subducted oceanic basalt → dense eclogite';
+      tectonicSetting = 'Deep subduction slab (>50 km depth)';
+      color = '#a855f7';
+    } else if (tempC < 260 && pressureGPa < 0.45) {
+      facies = 'Zeolite';
+      id = 'zeolite';
+      indexMinerals = ['Laumontite', 'Heulandite', 'Analcime', 'Smectite'];
+      protolithExample = 'Buried volcaniclastics & shallow sediments';
+      tectonicSetting = 'Shallow sedimentary basin burial (1–15 km)';
+      color = '#38bdf8';
+    } else if (pressureGPa < 0.28 && tempC >= 260) {
+      facies = 'Hornfels';
+      id = 'hornfels';
+      indexMinerals = ['Andalusite', 'Cordierite', 'Wollastonite', 'Spinel'];
+      protolithExample = 'Contact-baked shale → hornfels; limestone → marble';
+      tectonicSetting = 'Shallow thermal aureole around an igneous pluton';
+      color = '#f97316';
+    } else if (tempC < 500 && pressureGPa >= bsBoundaryP) {
+      facies = 'Blueschist';
+      id = 'blueschist';
+      indexMinerals = ['Glaucophane', 'Lawsonite', 'Jadeite', 'Aragonite'];
+      protolithExample = 'Cold subducted basalt → glaucophane blueschist';
+      tectonicSetting = 'Cold, high-pressure subduction zone (<=15 C/km)';
+      color = '#2563eb';
+    } else if (tempC < 500) {
+      facies = 'Greenschist';
+      id = 'greenschist';
+      indexMinerals = ['Chlorite', 'Actinolite', 'Epidote', 'Albite'];
+      protolithExample = 'Shale → slate/phyllite; basalt → greenschist';
+      tectonicSetting = 'Low-to-medium grade regional Barrovian metamorphism';
+      color = '#10b981';
+    } else if (tempC < 700) {
+      facies = 'Amphibolite';
+      id = 'amphibolite';
+      indexMinerals = ['Hornblende', 'Garnet', 'Staurolite', 'Kyanite'];
+      protolithExample = 'Mafic rock → amphibolite; pelite → garnet schist';
+      tectonicSetting = 'Mid-to-lower crust in continental collision belts';
+      color = '#eab308';
+    } else {
+      facies = 'Granulite';
+      id = 'granulite';
+      indexMinerals = ['Orthopyroxene', 'Sillimanite', 'Garnet', 'Plagioclase'];
+      protolithExample = 'High-grade gneiss → anhydrous granulite';
+      tectonicSetting = 'Hot lower continental crust (25–45 km depth)';
+      color = '#f59e0b';
+    }
+
+    return {
+      id: id,
+      facies: facies,
+      tempC: tempC,
+      pressureGPa: pressureGPa,
+      pressureMPa: pressureGPa * 1000,
+      depthKm: depthKm,
+      geothermalGradientCPerKm: geothermalGradientCPerKm,
+      gradientRegime: gradientRegime,
+      partialMeltingRisk: tempC >= 680 && pressureGPa >= 0.2,
+      indexMinerals: indexMinerals,
+      protolithExample: protolithExample,
+      tectonicSetting: tectonicSetting,
+      color: color
+    };
+  }
+
+  function GeologyPTFaciesCanvas(props) {
+    var R = (props && props.React) || (typeof window !== 'undefined' && window.React);
+    if (!R) return null;
+    var el = R.createElement;
+    var theme = (props && props.theme) || (props && props.isContrast ? 'contrast' : (props && props.isDark ? 'dark' : 'light'));
+    var isContrast = theme === 'contrast' || !!(props && props.isContrast);
+    var isDark = !isContrast && (theme === 'dark' || !!(props && props.isDark));
+
+    var tempState = R.useState(560); var tempC = tempState[0], setTempC = tempState[1];
+    var presState = R.useState(0.65); var pressureGPa = presState[0], setPressureGPa = presState[1];
+    var faultState = R.useState(80); var faultThrowM = faultState[0], setFaultThrowM = faultState[1];
+    var unconState = R.useState(true); var erosionUnconformity = unconState[0], setErosionUnconformity = unconState[1];
+    var intrState = R.useState(140); var intrusionAgeMa = intrState[0], setIntrusionAgeMa = intrState[1];
+
+    var canvasRef = R.useRef(null);
+    var wrapRef = R.useRef(null);
+
+    var facies = R.useMemo(function () {
+      return classifyMetamorphicFacies({ tempC: tempC, pressureGPa: pressureGPa });
+    }, [tempC, pressureGPa]);
+
+    var strat = R.useMemo(function () {
+      return computeStratigraphicColumn({
+        faultThrowM: faultThrowM,
+        intrusionAgeMa: intrusionAgeMa,
+        erosionUnconformity: erosionUnconformity ? 50 : false
+      });
+    }, [faultThrowM, intrusionAgeMa, erosionUnconformity]);
+
+    var headingId = 'geo-pt-facies-canvas-heading';
+    var summaryId = 'geo-pt-facies-canvas-summary';
+    var tempId = 'geo-pt-temp-range';
+    var presId = 'geo-pt-pres-range';
+
+    R.useEffect(function () {
+      var cv = canvasRef.current;
+      var wrap = wrapRef.current;
+      if (!cv) return undefined;
+
+      function draw() {
+        var ctx2 = cv.getContext && cv.getContext('2d');
+        if (!ctx2) return;
+        var rectW = (wrap && wrap.clientWidth) ? wrap.clientWidth : (cv.clientWidth || 640);
+        var W = Math.max(300, Math.min(880, Math.round(rectW)));
+        var H = Math.round(Math.max(250, Math.min(340, W * 0.44)));
+        var dpr = _geoClampedDpr();
+        var tw = Math.round(W * dpr), th = Math.round(H * dpr);
+        if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
+        cv.setAttribute('data-hidpi-dpr', String(dpr));
+        if (typeof ctx2.setTransform === 'function') ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (typeof ctx2.fillRect !== 'function' || typeof ctx2.beginPath !== 'function') return;
+        var safeStrokeRect = function (rx, ry, rw, rh) {
+          if (typeof ctx2.strokeRect === 'function') ctx2.strokeRect(rx, ry, rw, rh);
+          else if (typeof ctx2.moveTo === 'function' && typeof ctx2.lineTo === 'function' && typeof ctx2.stroke === 'function') {
+            ctx2.beginPath(); ctx2.moveTo(rx, ry); ctx2.lineTo(rx + rw, ry); ctx2.lineTo(rx + rw, ry + rh); ctx2.lineTo(rx, ry + rh);
+            if (typeof ctx2.closePath === 'function') ctx2.closePath();
+            ctx2.stroke();
+          }
+        };
+
+        var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+          ? window.AlloStemTheme.palette(theme) : null;
+        var bg = isContrast ? '#000000' : (isDark ? ((ast && ast.canvas) || '#0b1220') : '#f8fafc');
+        var panelBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+        var ink = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+        var muted = isContrast ? '#ffff00' : (isDark ? '#94a3b8' : '#475569');
+        var gridCol = isContrast ? 'rgba(255,255,0,0.35)' : (isDark ? 'rgba(148,163,184,0.22)' : 'rgba(100,116,139,0.22)');
+
+        ctx2.clearRect(0, 0, W, H);
+        ctx2.fillStyle = bg;
+        ctx2.fillRect(0, 0, W, H);
+
+        var splitX = Math.round(W * 0.58);
+        // ── Left Pane: Metamorphic P–T Facies Diagram ──
+        var pL = 44, pR = splitX - 16, pT = 26, pB = H - 34;
+        var pW = Math.max(120, pR - pL), pH = Math.max(120, pB - pT);
+        var xOfT = function (tc) { return pL + (Math.max(0, Math.min(1100, tc)) / 1100) * pW; };
+        var yOfP = function (pg) { return pT + (Math.max(0, Math.min(2.2, pg)) / 2.2) * pH; };
+
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(pL, pT, pW, pH);
+
+        var zones = [
+          { name: 'Zeolite', fill: isContrast ? 'rgba(0,255,255,0.12)' : 'rgba(56,189,248,0.22)', pts: [[0, 0], [260, 0], [260, 0.45], [0, 0.45]] },
+          { name: 'Hornfels', fill: isContrast ? 'rgba(255,165,0,0.16)' : 'rgba(249,115,22,0.22)', pts: [[260, 0], [850, 0], [850, 0.28], [260, 0.28]] },
+          { name: 'Blueschist', fill: isContrast ? 'rgba(0,140,255,0.22)' : 'rgba(37,99,235,0.28)', pts: [[0, 0.45], [260, 0.45], [500, 0.81], [500, 1.2], [450, 1.45], [0, 1.45]] },
+          { name: 'Greenschist', fill: isContrast ? 'rgba(0,255,120,0.16)' : 'rgba(16,185,129,0.24)', pts: [[260, 0.28], [500, 0.28], [500, 0.81], [260, 0.45]] },
+          { name: 'Amphibolite', fill: isContrast ? 'rgba(255,255,0,0.14)' : 'rgba(234,179,8,0.22)', pts: [[500, 0.28], [700, 0.28], [700, 1.2], [500, 1.2]] },
+          { name: 'Granulite', fill: isContrast ? 'rgba(255,190,0,0.18)' : 'rgba(245,158,11,0.24)', pts: [[700, 0.28], [900, 0.28], [900, 1.2], [700, 1.2]] },
+          { name: 'Eclogite', fill: isContrast ? 'rgba(255,0,255,0.18)' : 'rgba(168,85,247,0.26)', pts: [[450, 1.2], [900, 1.2], [900, 2.2], [450, 2.2]] },
+          { name: 'Anatexis', fill: isContrast ? 'rgba(255,80,80,0.22)' : 'rgba(239,68,68,0.28)', pts: [[850, 0], [1100, 0], [1100, 2.2], [900, 2.2], [900, 0.28], [850, 0.28]] }
+        ];
+        zones.forEach(function (z) {
+          ctx2.beginPath();
+          z.pts.forEach(function (pt, idx) {
+            var px = xOfT(pt[0]), py = yOfP(pt[1]);
+            if (idx === 0) ctx2.moveTo(px, py); else ctx2.lineTo(px, py);
+          });
+          ctx2.closePath();
+          ctx2.fillStyle = z.fill;
+          ctx2.fill();
+          ctx2.strokeStyle = gridCol;
+          ctx2.lineWidth = 1;
+          ctx2.stroke();
+        });
+
+        // Geothermal gradient curves (Subduction ~10 C/km, Continental ~28 C/km, Contact ~80 C/km)
+        var gradients = [
+          { label: 'Subduction', cPerKm: 10, color: isContrast ? '#00ffff' : '#38bdf8' },
+          { label: 'Continental', cPerKm: 28, color: isContrast ? '#00ff66' : '#22c55e' },
+          { label: 'Contact', cPerKm: 80, color: isContrast ? '#ffff00' : '#f97316' }
+        ];
+        gradients.forEach(function (g) {
+          ctx2.save();
+          ctx2.strokeStyle = g.color;
+          ctx2.lineWidth = 2;
+          if (typeof ctx2.setLineDash === 'function') ctx2.setLineDash([5, 3]);
+          ctx2.beginPath();
+          for (var i = 0; i <= 24; i++) {
+            var pVal = (i / 24) * 2.2;
+            var tVal = Math.min(1100, 20 + pVal * 35 * g.cPerKm);
+            var gx = xOfT(tVal), gy = yOfP(pVal);
+            if (i === 0) ctx2.moveTo(gx, gy); else ctx2.lineTo(gx, gy);
+            if (tVal >= 1099) break;
+          }
+          ctx2.stroke();
+          ctx2.restore();
+        });
+
+        // Axes & ticks
+        ctx2.strokeStyle = ink;
+        ctx2.lineWidth = 1.4;
+        safeStrokeRect(pL, pT, pW, pH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        ctx2.fillText('Metamorphic P-T Facies (T vs. Pressure / Depth)', pL, 16);
+        ctx2.font = '600 10px system-ui, sans-serif';
+        ctx2.fillStyle = muted;
+        [0, 300, 600, 900].forEach(function (tv) {
+          var tx = xOfT(tv);
+          ctx2.fillText(tv + 'C', tx - 10, pB + 14);
+        });
+        [0, 0.5, 1.0, 1.5, 2.0].forEach(function (pv) {
+          var py = yOfP(pv);
+          ctx2.fillText(pv.toFixed(1), 6, py + 4);
+        });
+        ctx2.fillText('GPa', 8, pT - 6);
+        ctx2.fillText('Facies: ' + facies.facies + ' (' + facies.depthKm.toFixed(1) + ' km)', pL, H - 6);
+
+        // Current P-T crosshair marker
+        var mx = xOfT(tempC), my = yOfP(pressureGPa);
+        ctx2.strokeStyle = isContrast ? '#ffff00' : '#f43f5e';
+        ctx2.lineWidth = 2;
+        ctx2.beginPath();
+        ctx2.arc(mx, my, 6.5, 0, Math.PI * 2);
+        ctx2.fillStyle = isContrast ? '#000000' : '#ffffff';
+        ctx2.fill();
+        ctx2.stroke();
+
+        // ── Right Pane: Stratigraphic Cross-Section ──
+        var sL = splitX + 10, sR = W - 12, sT = 26, sB = H - 34;
+        var sW = Math.max(100, sR - sL), sH = Math.max(120, sB - sT);
+        ctx2.fillStyle = panelBg;
+        ctx2.fillRect(sL, sT, sW, sH);
+        ctx2.fillStyle = ink;
+        ctx2.font = '700 11px system-ui, sans-serif';
+        ctx2.fillText('Stratigraphic Column & Cross-Cutting', sL, 16);
+
+        var layerColors = ['#64748b', '#94a3b8', '#78716c', '#d97706', '#16a34a'];
+        var faultX = sL + sW * 0.52;
+        var throwPx = (faultThrowM / 500) * 26;
+        var layersY = strat.layersFromYoungest;
+        var totalT = Math.max(1, strat.totalThicknessM);
+
+        // Draw left & right fault blocks
+        [0, 1].forEach(function (side) {
+          var bx0 = side === 0 ? sL : faultX;
+          var bw = side === 0 ? (faultX - sL) : (sR - faultX);
+          var yCur = sT;
+          ctx2.save();
+          ctx2.beginPath();
+          ctx2.rect(bx0, sT, bw, sH);
+          ctx2.clip();
+          layersY.forEach(function (ly, idx) {
+            var lh = Math.max(12, (ly.thicknessM / totalT) * sH);
+            var dy = (side === 1 && (!erosionUnconformity || !ly.aboveUnconformity)) ? -throwPx : 0;
+            ctx2.fillStyle = isContrast ? (idx % 2 === 0 ? '#111111' : '#262626') : layerColors[idx % layerColors.length];
+            ctx2.fillRect(bx0, yCur + dy, bw, lh);
+            ctx2.strokeStyle = isContrast ? '#ffff00' : 'rgba(15,23,42,0.45)';
+            ctx2.lineWidth = 1;
+            safeStrokeRect(bx0, yCur + dy, bw, lh);
+            yCur += lh;
+          });
+          ctx2.restore();
+        });
+
+        // Cross-cutting igneous pluton dike
+        var dikeX = sL + sW * 0.28;
+        ctx2.fillStyle = isContrast ? '#ff00ff' : '#ea580c';
+        ctx2.beginPath();
+        ctx2.moveTo(dikeX - 10, sB);
+        ctx2.lineTo(dikeX - 4, sT + sH * 0.34);
+        ctx2.lineTo(dikeX + 10, sT + sH * 0.34);
+        ctx2.lineTo(dikeX + 16, sB);
+        ctx2.closePath();
+        ctx2.fill();
+
+        // Fault line
+        if (faultThrowM !== 0) {
+          ctx2.strokeStyle = isContrast ? '#00ffff' : '#f43f5e';
+          ctx2.lineWidth = 2;
+          ctx2.beginPath();
+          ctx2.moveTo(faultX, erosionUnconformity ? (sT + sH * 0.3) : sT);
+          ctx2.lineTo(faultX, sB);
+          ctx2.stroke();
+        }
+        // Erosion unconformity wavy line
+        if (erosionUnconformity) {
+          var uy = sT + sH * 0.3;
+          ctx2.strokeStyle = isContrast ? '#ffff00' : '#fef08a';
+          ctx2.lineWidth = 2.2;
+          ctx2.beginPath();
+          for (var wx = sL; wx <= sR; wx += 8) {
+            var wy = uy + Math.sin((wx - sL) * 0.35) * 3;
+            if (wx === sL) ctx2.moveTo(wx, wy); else ctx2.lineTo(wx, wy);
+          }
+          ctx2.stroke();
+        }
+        ctx2.strokeStyle = ink;
+        ctx2.lineWidth = 1.4;
+        safeStrokeRect(sL, sT, sW, sH);
+        ctx2.fillStyle = muted;
+        ctx2.font = '600 10px system-ui, sans-serif';
+        var k40Pct = (strat.radiometric.intrusion.k40Ar40.parentFraction * 100).toFixed(1);
+        ctx2.fillText('Pluton ' + intrusionAgeMa + ' Ma | 40K left: ' + k40Pct + '%', sL, H - 6);
+      }
+
+      draw();
+      var ro = null;
+      if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(draw);
+        ro.observe(wrap || cv);
+      } else if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', draw);
+      }
+      return function () {
+        if (ro) ro.disconnect();
+        else if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+          window.removeEventListener('resize', draw);
+        }
+      };
+    }, [tempC, pressureGPa, faultThrowM, intrusionAgeMa, erosionUnconformity, theme, isDark, isContrast, facies, strat]);
+
+    var cardBg = isContrast ? '#000000' : (isDark ? '#0f172a' : '#ffffff');
+    var cardBorder = isContrast ? '#ffff00' : (isDark ? '#334155' : '#cbd5e1');
+    var textCol = isContrast ? '#ffffff' : (isDark ? '#f1f5f9' : '#0f172a');
+    var subCol = isContrast ? '#ffff00' : (isDark ? '#cbd5e1' : '#334155');
+    var btnStyle = function (active) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        border: '1px solid ' + (isContrast ? '#ffff00' : (active ? '#d97706' : '#64748b')),
+        background: isContrast ? (active ? '#ffff00' : '#000000') : (active ? '#f59e0b' : (isDark ? '#1e293b' : '#f1f5f9')),
+        color: isContrast ? (active ? '#000000' : '#ffffff') : (active ? '#0f172a' : textCol)
+      };
+    };
+
+    var presets = [
+      { id: 'subduction', label: 'Subduction (Blueschist)', t: 320, p: 0.90 },
+      { id: 'continental', label: 'Continental (Amphibolite)', t: 590, p: 0.65 },
+      { id: 'contact', label: 'Contact (Hornfels)', t: 540, p: 0.12 },
+      { id: 'eclogite', label: 'Deep Slab (Eclogite)', t: 620, p: 1.75 },
+      { id: 'anatexis', label: 'Partial Melt (Anatexis)', t: 950, p: 0.75 }
+    ];
+
+    return el('section', {
+      'data-geology-pt-facies-panel': 'true',
+      'aria-labelledby': headingId,
+      style: { borderRadius: 14, border: '1px solid ' + cardBorder, background: cardBg, color: textCol, padding: 14, marginTop: 12 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 } },
+        el('h3', { id: headingId, style: { margin: 0, fontSize: 15, fontWeight: 800, color: textCol } }, 'Metamorphic P-T Facies & Stratigraphic Cross-Section'),
+        el('span', { style: { fontSize: 12, fontWeight: 700, color: subCol } },
+          facies.facies + ' · ' + Math.round(facies.tempC) + ' °C · ' + facies.pressureGPa.toFixed(2) + ' GPa (~' + facies.depthKm.toFixed(1) + ' km) · ' + Math.round(facies.geothermalGradientCPerKm) + ' °C/km')
+      ),
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 } },
+        presets.map(function (pr) {
+          var on = Math.abs(tempC - pr.t) < 25 && Math.abs(pressureGPa - pr.p) < 0.08;
+          return el('button', {
+            key: pr.id, type: 'button', 'aria-pressed': on ? 'true' : 'false',
+            style: btnStyle(on),
+            onClick: function () { setTempC(pr.t); setPressureGPa(pr.p); }
+          }, pr.label);
+        }),
+        el('button', {
+          type: 'button', 'aria-pressed': faultThrowM !== 0 ? 'true' : 'false',
+          style: btnStyle(faultThrowM !== 0),
+          onClick: function () { setFaultThrowM(function (v) { return v === 0 ? 100 : (v > 0 ? -90 : 0); }); }
+        }, faultThrowM === 0 ? 'Fault: Off' : ('Fault: ' + (faultThrowM > 0 ? '+' : '') + faultThrowM + ' m')),
+        el('button', {
+          type: 'button', 'aria-pressed': erosionUnconformity ? 'true' : 'false',
+          style: btnStyle(erosionUnconformity),
+          onClick: function () { setErosionUnconformity(function (u) { return !u; }); }
+        }, erosionUnconformity ? 'Unconformity: On' : 'Unconformity: Off')
+      ),
+      el('div', { ref: wrapRef, style: { width: '100%' } },
+        el('canvas', {
+          ref: canvasRef,
+          role: 'img',
+          'aria-labelledby': headingId,
+          'aria-describedby': summaryId,
+          'data-geology-pt-facies-canvas': 'true',
+          style: { width: '100%', height: 'auto', display: 'block', borderRadius: 10, border: '1px solid ' + cardBorder }
+        })
+      ),
+      el('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10, marginTop: 10 } },
+        el('div', null,
+          el('label', { htmlFor: tempId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Temperature: ' + Math.round(tempC) + ' °C'),
+          el('input', { id: tempId, type: 'range', min: 100, max: 1050, step: 10, value: tempC, onChange: function (e) { setTempC(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        ),
+        el('div', null,
+          el('label', { htmlFor: presId, style: { display: 'block', fontSize: 12, fontWeight: 700, color: textCol, marginBottom: 4 } }, 'Pressure: ' + pressureGPa.toFixed(2) + ' GPa (Depth ~' + facies.depthKm.toFixed(1) + ' km)'),
+          el('input', { id: presId, type: 'range', min: 0.05, max: 2.15, step: 0.05, value: pressureGPa, onChange: function (e) { setPressureGPa(Number(e.target.value)); }, style: { width: '100%', minHeight: 32 } })
+        )
+      ),
+      el('p', { id: summaryId, style: { margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: subCol } },
+        'Index minerals: ' + facies.indexMinerals.join(', ') + '. Setting: ' + facies.tectonicSetting + '. ' +
+        'Intrusion (' + intrusionAgeMa + ' Ma): 40K/40Ar parent ' + (strat.radiometric.intrusion.k40Ar40.parentFraction * 100).toFixed(1) + '%, 238U/206Pb parent ' + (strat.radiometric.intrusion.u238Pb206.parentFraction * 100).toFixed(1) + '%.'
+      )
+    );
+  }
+
   // Test hook: expose the PURE generators/helpers so the science + AO logic can be
   // unit-tested in jsdom (the WebGL itself is Canvas-smoke-only). Also a characterization
   // baseline that locks current strata before the upcoming resolution refactor.
   try {
     window.__alloGeologyPure = {
+      computeStratigraphicColumn: computeStratigraphicColumn, classifyMetamorphicFacies: classifyMetamorphicFacies, GeologyPTFaciesCanvas: GeologyPTFaciesCanvas, clampedDpr: _geoClampedDpr,
       rockKeyAt: rockKeyAt, geodeKeyAt: geodeKeyAt, deepEarthKeyAt: deepEarthKeyAt, subductionKeyAt: subductionKeyAt, ridgeKeyAt: ridgeKeyAt, hotspotKeyAt: hotspotKeyAt, collisionKeyAt: collisionKeyAt, collisionTopo: collisionTopo, hasFossilAt: hasFossilAt, computeCore: computeCore, rockFacts: rockFacts, sceneMeasurementRows: sceneMeasurementRows, measurementSpeech: measurementSpeech, aoCount: aoCount, aoCountGrid: aoCountGrid, digSound: geoDigSound,
       DIG_SUB: DIG_SUB, digStrike: digStrike, digMaskHex: digMaskHex, digMaskFromHex: digMaskFromHex, digCellState: digCellState, digCrater: digCrater, digShaft: digShaft, reliefCreate: reliefCreate, reliefSample: reliefSample, reliefThroughAt: reliefThroughAt, reliefBite: reliefBite, digReliefReplay: digReliefReplay, undergroundDarkness: undergroundDarkness, waterTableY: waterTableY, mohsVsSteel: mohsVsSteel, mohsLine: mohsLine, specimenSign: specimenSign, digLogSummary: digLogSummary, findsProgress: findsProgress, specimenMohs: function () { return JSON.parse(JSON.stringify(SPECIMEN_MOHS)); }, sceneSpecimenCatalog: sceneSpecimenCatalog, specimenForCell: specimenForCell, specimenSubOf: specimenSubOf, specimenKinds: function () { return Object.keys(SPECIMENS); }, withInstanceColors3d: withInstanceColors3d, digRayMarch: digRayMarch, digEntryStates: digEntryStates, digReplay: digReplay, digFoldHistory: digFoldHistory,
       sfx: { strike: geoSfxStrike, chip: geoSfxChip, crumble: geoSfxCrumble, denied: geoSfxDenied, drill: geoSfxDrill, setMuted: function (m) { geoSfxMuted = !!m; }, reset: function () { geoSfxDrill(false); geoSfxRumble(0); geoSfxCtx = null; geoSfxNoiseBuf = null; geoBus = null; }, rumble: geoSfxRumble, rumbleVoice: function () { return geoRumbleVoice; }, surveyPing: geoSfxSurveyPing, drillVoice: function () { return geoDrillVoice; }, step: geoSfxStep, setEcho: geoSfxSetEcho, bus: function () { return geoBus; }, splash: geoSfxSplash, seep: geoSfxSeep },
@@ -9461,6 +10076,7 @@ function updateCoreRig3d(dt3d) {
     desc: 'Excavate a 3D crust cross-section, identify rocks, read layers, and find the pluton that cuts through them.',
     color: 'amber',
     category: 'geology',
+    themeMode: 'native',
     aliases: ['geology', 'rocks', 'minerals', 'crust layers'],
     questHooks: [
       { id: 'identify_5', label: 'Identify 5 different rocks', icon: '🔍', check: function (d) { return Object.keys(d.identified || {}).length >= 5; }, progress: function (d) { return Math.min(Object.keys(d.identified || {}).length, 5) + '/5 rocks'; } },
@@ -13177,13 +13793,16 @@ function updateCoreRig3d(dt3d) {
         }
       };
 
-      return h('div', { className: 'space-y-3 animate-in fade-in duration-200', 'data-geology-tool': 'true', 'data-geology-theme': isContrast ? 'contrast' : (isDark ? 'dark' : 'light'), style: isContrast ? { background: '#000000', color: '#ffffff', padding: '2px' }
+      var geoThemeName = isContrast ? 'contrast' : (isDark ? 'dark' : 'light');
+      var geoAst = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+        ? window.AlloStemTheme.palette(geoThemeName) : null;
+      return h('div', { className: 'space-y-3 animate-in fade-in duration-200', 'data-geology-tool': 'true', 'data-geology-theme': geoThemeName, style: isContrast ? { background: '#000000', color: '#ffffff', padding: '2px' }
         // ★isDark needs a ground too: in dark theme the HOST wraps every tool in a
         // WHITE card (stem_lab_module.js ~1633) while this tool's dark branch paints
         // translucent slate panels and -300/-400 inks that assume a dark substrate.
         // Over white the alphas composited to #626976 with #94a3b8 on top: 2.15:1
         // across 31 nodes. Give the dark branch the canvas its palette was mixed for.
-        : isDark ? { background: '#0f172a', borderRadius: 12, padding: 10 } : null },
+        : isDark ? { background: (geoAst && geoAst.surface) || 'var(--allo-stem-surface, #0f172a)', borderRadius: 12, padding: 10 } : null },
         // live region (SR)
         h('div', { id: 'allo-live-geology', 'aria-live': 'polite', 'aria-atomic': 'true', role: 'status', className: 'sr-only' }),
         // header
@@ -13380,6 +13999,7 @@ function updateCoreRig3d(dt3d) {
               corePanel()) : null))
         , inAssessment ? quizPanel() : null
         , reconstructPanel()
+        , h(GeologyPTFaciesCanvas, { React: React, isDark: isDark, isContrast: isContrast, theme: geoThemeName })
       );
     }
   });

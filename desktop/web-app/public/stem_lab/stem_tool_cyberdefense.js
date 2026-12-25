@@ -5684,13 +5684,13 @@
                         'aria-label': tr('stem.cyberdefense.entropy_chart_aria', 'Logarithmic expected brute-force crack time comparison chart across password and passphrase benchmarks'),
                         style: { display: 'block', width: '100%', height: 'auto', borderRadius: 8, background: isHC ? '#000' : '#020617', border: isHC ? '2px solid #ffff00' : '1px solid rgba(148,163,184,0.2)', marginBottom: 10 }
                       },
-                        el('text', { x: 14, y: 20, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '10px', fontWeight: 800 } }, 'Log10 Expected Crack Seconds (scale 0 to ' + maxLog.toFixed(1) + ')'),
+                        el('text', { x: 14, y: 20, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '0.75rem', fontWeight: 800 } }, 'Log10 Expected Crack Seconds (scale 0 to ' + maxLog.toFixed(1) + ')'),
                         bars.map(function(b, bi) {
                           var y = 34 + bi * 26;
                           var clamped = Math.max(0, b.logSec);
                           var barW = Math.max(6, Math.round((clamped / maxLog) * 320));
                           return el('g', { key: b.id },
-                            el('text', { x: 14, y: y + 13, fill: isHC ? '#ffff00' : '#cbd5e1', style: { fontSize: '10px', fontWeight: 700 } }, b.label),
+                            el('text', { x: 14, y: y + 13, fill: isHC ? '#ffff00' : '#cbd5e1', style: { fontSize: '0.75rem', fontWeight: 700 } }, b.label),
                             el('rect', { x: 132, y: y + 2, width: barW, height: 15, rx: 4, fill: isHC ? '#00ff00' : b.color }),
                             el('text', { x: 138 + barW, y: y + 13, fill: isHC ? '#ffff00' : '#e2e8f0', style: { fontSize: '9.5px', fontFamily: 'monospace', fontWeight: 700 } }, b.bits + 'b | ' + b.time)
                           );
@@ -6019,14 +6019,14 @@
                         'aria-label': tr('stem.cyberdefense.chi2_chart_aria', 'Chi-squared frequency distance across all 26 Caesar shifts highlighting the lowest-score decoded shift'),
                         style: { display: 'block', width: '100%', height: 'auto', borderRadius: 8, background: isHC ? '#000' : '#020617', border: isHC ? '2px solid #ffff00' : '1px solid rgba(148,163,184,0.2)', marginBottom: 12 }
                       },
-                        el('text', { x: 12, y: 18, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '10px', fontWeight: 800 } }, 'Chi-Squared Score by Shift (0..25, lower = closer to English)'),
+                        el('text', { x: 12, y: 18, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '0.75rem', fontWeight: 800 } }, 'Chi-Squared Score by Shift (0..25, lower = closer to English)'),
                         chiRes.shifts.map(function(pt, idx) {
                           var x = 16 + idx * 20.5;
                           var h = Math.max(4, Math.round((pt.chi2 / maxChi) * 76));
                           var isBest = pt.shift === chiRes.bestShift;
                           return el('g', { key: pt.shift },
                             el('rect', { x: x, y: 106 - h, width: 14, height: h, rx: 2, fill: isHC ? (isBest ? '#00ff00' : '#ffff00') : (isBest ? '#34d399' : '#38bdf8'), opacity: isBest ? 1 : 0.65 }),
-                            (idx % 5 === 0 || isBest) && el('text', { x: x + 7, y: 120, textAnchor: 'middle', fill: isBest ? '#34d399' : '#94a3b8', style: { fontSize: '9px', fontFamily: 'monospace', fontWeight: isBest ? 900 : 600 } }, String(pt.shift))
+                            (idx % 5 === 0 || isBest) && el('text', { x: x + 7, y: 120, textAnchor: 'middle', fill: isBest ? '#34d399' : '#94a3b8', style: { fontSize: '0.75rem', fontFamily: 'monospace', fontWeight: isBest ? 900 : 600 } }, String(pt.shift))
                           );
                         })
                       ),
@@ -6064,7 +6064,7 @@
                         'aria-label': tr('stem.cyberdefense.did_chart_aria', 'Defense-in-depth residual breach probability waterfall across MFA, patching, and segmentation layers'),
                         style: { display: 'block', width: '100%', height: 'auto', borderRadius: 8, background: isHC ? '#000' : '#020617', border: isHC ? '2px solid #ffff00' : '1px solid rgba(148,163,184,0.2)', marginBottom: 10 }
                       },
-                        el('text', { x: 12, y: 18, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '10px', fontWeight: 800 } }, 'Residual Breach Probability (%) — Final: ' + didRes.pBreach + '% (' + didRes.pBlocked + '% blocked)'),
+                        el('text', { x: 12, y: 18, fill: isHC ? '#ffff00' : '#94a3b8', style: { fontSize: '0.75rem', fontWeight: 800 } }, 'Residual Breach Probability (%) — Final: ' + didRes.pBreach + '% (' + didRes.pBlocked + '% blocked)'),
                         didRes.layers.map(function(ly, li) {
                           var y = 28 + li * 22;
                           var w = Math.max(4, Math.round((ly.residualPct / 100) * 310));

@@ -1109,8 +1109,136 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     };
   }
 
+  function _opGetGraphAccess() {
+    return (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+  }
+
+  function describeWave12Graph(opts) {
+    var cfg = (opts && typeof opts === 'object') ? opts : {};
+    var ga = _opGetGraphAccess();
+    if (cfg.kind === 'snell') {
+      var n1 = _isNum(cfg.n1) && cfg.n1 > 0 ? cfg.n1 : 1.0;
+      var n2 = _isNum(cfg.n2) && cfg.n2 > 0 ? cfg.n2 : 1.52;
+      var sPts = [];
+      for (var deg = 0; deg <= 85; deg += 5) {
+        var r = snell(deg * Math.PI / 180, n1, n2);
+        if (!r.error && !r.tir) sPts.push({ x: deg, y: Math.round((r.theta2 * 180 / Math.PI) * 100) / 100 });
+      }
+      var sBase = 'Snell refraction curve from n1=' + n1.toFixed(2) + ' to n2=' + n2.toFixed(2) + ' across 0 to 85 degrees incidence.';
+      var sDesc = (ga && typeof ga.describeGraph === 'function') ? ga.describeGraph(sPts, { name: 'Snell refracted angle (deg)' }) : { text: sBase, points: sPts };
+      var sPlan = (ga && typeof ga.sonifyPlan === 'function') ? ga.sonifyPlan(sPts, {}) : null;
+      return { kind: 'snell', points: sPts, summary: sBase, description: sBase + (sDesc && sDesc.text ? ' ' + sDesc.text : ''), sonifyPlan: sPlan };
+    }
+    var lambdaNm = _isNum(cfg.lambdaNm) ? cfg.lambdaNm : 550;
+    var lambda = lambdaNm * 1e-9;
+    var dGrating = 1e-3 / (_isNum(cfg.grooveDensity) ? cfg.grooveDensity : 300);
+    var duty = _isNum(cfg.duty) ? cfg.duty : 0.4;
+    var a = dGrating * clamp(duty, 0.05, 0.95);
+    var N = Math.max(2, Math.round(_isNum(cfg.N) ? cfg.N : 16));
+    var L_m = _isNum(cfg.L_m) ? cfg.L_m : 1.0;
+    var pts = [];
+    for (var i = 0; i <= 40; i++) {
+      var yMm = -500 + (i / 40) * 1000;
+      var th = Math.atan2(yMm * 1e-3, L_m);
+      var irr = gratingIrradiance(th, lambda, dGrating, a, N);
+      pts.push({ x: Math.round(yMm), y: Math.round(irr.intensity * 1000) / 1000 });
+    }
+    var base = 'Diffraction grating irradiance profile for N=' + N + ' slits at ' + lambdaNm + ' nm.';
+    var desc = (ga && typeof ga.describeGraph === 'function') ? ga.describeGraph(pts, { name: 'Grating irradiance I/I0' }) : { text: base, points: pts };
+    var plan = (ga && typeof ga.sonifyPlan === 'function') ? ga.sonifyPlan(pts, {}) : null;
+    return { kind: 'diffraction', points: pts, summary: base, description: base + (desc && desc.text ? ' ' + desc.text : ''), sonifyPlan: plan };
+  }
+
+  function OpGraphAccessBar(props) {
+    var R = props.React || (__alloOpticsCtx && __alloOpticsCtx.React) || (typeof window !== 'undefined' && window.React);
+    if (!R || !R.createElement) return null;
+    var el = R.createElement;
+    var pts = Array.isArray(props.points) ? props.points : [];
+    var scopeId = String(props.scopeId || 'optics');
+    var openSt = R.useState(false);
+    var descOpen = openSt[0], setDescOpen = openSt[1];
+    var playSt = R.useState(false);
+    var playing = playSt[0], setPlaying = playSt[1];
+    var gaKey = 'op-ga-' + scopeId;
+
+    R.useEffect(function () {
+      return function () {
+        try {
+          var g = _opGetGraphAccess();
+          if (g && g.isPlaying && g.isPlaying(gaKey) && g.stop) g.stop();
+        } catch (_e) {}
+      };
+    }, [gaKey]);
+
+    if (pts.length < 2) return null;
+    var ga = _opGetGraphAccess();
+    var announce = props.announce || (__alloOpticsCtx && __alloOpticsCtx.announceToSR) || null;
+    var ast = (typeof window !== 'undefined' && window.AlloStemTheme && typeof window.AlloStemTheme.palette === 'function')
+      ? window.AlloStemTheme.palette((__alloOpticsCtx && __alloOpticsCtx.isContrast) ? 'contrast' : 'dark')
+      : null;
+    var descObj = (ga && typeof ga.describeGraph === 'function')
+      ? ga.describeGraph(pts, { name: props.primaryName || 'Optics profile' })
+      : { text: props.summary || '', points: pts };
+    var fullDesc = (props.summary ? props.summary + ' ' : '') + (descObj && descObj.text ? descObj.text : '');
+    var btnStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? '#38bdf8' : (ast && ast.raised ? ast.raised : '#1e293b'),
+        color: on ? '#0f172a' : (ast && ast.text ? ast.text : '#f8fafc'),
+        border: '1px solid ' + (on ? '#7dd3fc' : (ast && ast.border ? ast.border : '#475569'))
+      };
+    };
+
+    var togglePlay = function () {
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function') {
+        if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, announce);
+        else if (announce) announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying(gaKey)) {
+        if (ga.stop) ga.stop();
+        setPlaying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(pts, {});
+      if (plan) {
+        setPlaying(true);
+        var hd = ga.playPlan(plan, { key: gaKey, onEnd: function () { setPlaying(false); } });
+        if (!hd) setPlaying(false);
+      }
+    };
+
+    return el('div', {
+      'data-op-graph-access': scopeId,
+      style: { marginTop: 8, padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(56,189,248,0.35)', background: 'rgba(15,23,42,0.85)', display: 'flex', flexDirection: 'column', gap: 6 }
+    },
+      el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' } },
+        el('button', {
+          type: 'button',
+          'data-op-ga-describe': scopeId,
+          'aria-expanded': descOpen ? 'true' : 'false',
+          style: btnStyle(descOpen),
+          onClick: function () {
+            var next = !descOpen;
+            setDescOpen(next);
+            if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, announce);
+            else if (announce) announce(fullDesc);
+          }
+        }, descOpen ? 'Hide profile summary' : 'Describe profile'),
+        el('button', {
+          type: 'button',
+          'data-op-ga-sonify': scopeId,
+          'aria-pressed': playing ? 'true' : 'false',
+          style: btnStyle(playing),
+          onClick: togglePlay
+        }, playing ? 'Stop audio' : 'Hear profile')
+      ),
+      descOpen ? el('p', { 'data-op-ga-summary': scopeId, style: { margin: 0, fontSize: 12, lineHeight: 1.45, color: '#e2e8f0' } }, fullDesc) : null
+    );
+  }
+
   if (typeof window !== 'undefined') {
-    window.__alloOpticsEngine = {
+    var _opPure = {
       thinLens: thinLens,
       OPTICS_GLASS_CAUCHY: OPTICS_GLASS_CAUCHY,
       OPTICS_CAUCHY_RGB_RAYS: OPTICS_CAUCHY_RGB_RAYS,
@@ -1121,8 +1249,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       traceThickLensBundle: traceThickLensBundle,
       OPTICS_COMPOUND_PRESETS: OPTICS_COMPOUND_PRESETS,
       traceCompoundTwoLens: traceCompoundTwoLens,
-      gratingIrradiance: gratingIrradiance
+      gratingIrradiance: gratingIrradiance,
+      snell: snell,
+      criticalAngle: criticalAngle,
+      describeWave12Graph: describeWave12Graph
     };
+    window.__alloOpticsEngine = _opPure;
+    window.__alloOpticsPure = Object.freeze(Object.assign({}, _opPure));
   }
 
   // Snell's law: n1 sin θ1 = n2 sin θ2.
@@ -1440,7 +1573,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return false;
   }
   function _opPrefersReducedMotion() {
-    try { return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.classList && document.documentElement.classList.contains('reduce-motion')) return true;
+        if (document.body && document.body.classList && document.body.classList.contains('reduce-motion')) return true;
+      }
+      return !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
     catch (e) { return false; }
   }
   function _opTrackShader(S, mat, decorativeMesh) {
@@ -2402,7 +2541,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); }
       catch (e) { return false; }
       var width = host.clientWidth || 460, height = host.clientHeight || 280;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1)));
       renderer.setSize(width, height);
       renderer.setClearColor(0x08111f, 1);
       _opConfigurePbrRenderer(THREE, renderer);
@@ -4170,7 +4309,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); }
       catch (e) { return false; }
       var w = host.clientWidth || 460, hgt = host.clientHeight || 300;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1)));
       renderer.setSize(w, hgt);
       renderer.setClearColor(0x081726, 1);
       _opConfigurePbrRenderer(THREE, renderer);
@@ -4568,7 +4707,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); }
       catch (e) { return false; }
       var width = host.clientWidth || 460, height = host.clientHeight || 280;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1)));
       renderer.setSize(width, height);
       renderer.setClearColor(0x07111f, 1);
       _opConfigurePbrRenderer(THREE, renderer);
@@ -6040,7 +6179,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); }
       catch (e) { return false; }
       var width = host.clientWidth || 460, height = host.clientHeight || 280;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1)));
       renderer.setSize(width, height);
       renderer.setClearColor(0x08111f, 1);
       _opConfigurePbrRenderer(THREE, renderer);
@@ -6646,9 +6785,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var lensModelBar = h('div', {
       className: 'opticslab-mode-strip',
       role: 'group',
-      'aria-label': 'Optical lens model mode',
+      'aria-labelledby': 'op-lens-model-bar-label',
       'data-op-lens-model-bar': 'true'
     },
+      h('span', { id: 'op-lens-model-bar-label', style: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap' } }, 'Optical lens model mode'),
       [
         { id: 'thin', label: 'Ideal Thin Lens' },
         { id: 'thick', label: 'Real Thick Lens (Aberration & Dispersion)' },
@@ -6714,22 +6854,24 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('details', { className: 'opticslab-inspector-drawer', open: true },
           h('summary', null, 'Thick-lens optics (' + bundle.glass.label + ' · t = ' + lensThickness.toFixed(1) + ' cm · R = ' + Math.abs(bundle.R1).toFixed(1) + ' cm)'),
           h('div', { className: 'opticslab-inspector-drawer-body', style: { display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' } },
-            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+            h('label', { htmlFor: 'op-thick-glass-select', style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
               'Glass:',
               h('select', {
+                id: 'op-thick-glass-select',
                 value: lensGlass,
-                'data-op-focusable': 'true', 'aria-label': 'Optical glass material',
+                'data-op-focusable': 'true',
                 onChange: function (e) { upd('lensGlass', e.target.value); },
                 style: { padding: '4px 8px', background: 'var(--allo-stem-canvas, #0f172a)', color: 'var(--allo-stem-text, #e0e7ff)', border: '1px solid var(--allo-stem-border, #475569)', borderRadius: 6, fontSize: 12 }
               }, Object.keys(OPTICS_GLASS_CAUCHY).map(function (gk) {
                 return h('option', { key: gk, value: gk }, OPTICS_GLASS_CAUCHY[gk].label + ' (V=' + OPTICS_GLASS_CAUCHY[gk].abbe + ')');
               }))
             ),
-            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+            h('label', { htmlFor: 'op-thick-t-range', style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
               'Thickness t (cm):',
               h('input', {
+                id: 'op-thick-t-range',
                 type: 'range', min: 0.6, max: 7.0, step: 0.2, value: lensThickness,
-                'data-op-focusable': 'true', 'aria-label': 'Lens center thickness',
+                'data-op-focusable': 'true',
                 onChange: function (e) { upd('lensThickness', parseFloat(e.target.value)); },
                 style: { width: 110 }
               }),
@@ -6740,9 +6882,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('svg', {
           width: '100%', height: th, viewBox: '0 0 ' + tw + ' ' + th,
           role: 'img',
-          'aria-label': 'Real thick lens spherical-surface Snell ray trace showing spherical aberration and Cauchy chromatic focal shift',
+          'aria-labelledby': 'op-thick-lens-svg-title',
           style: { background: '#070e1c', borderRadius: 8, display: 'block' }
         },
+          h('title', { id: 'op-thick-lens-svg-title' }, 'Real thick lens spherical-surface Snell ray trace showing spherical aberration and Cauchy chromatic focal shift'),
           h('line', { x1: pad.l, y1: tsy(0), x2: tw - pad.r, y2: tsy(0), stroke: '#475569', strokeDasharray: '3 3', strokeWidth: 1 }),
           h('path', { d: thickPath, fill: 'rgba(103,232,249,0.22)', stroke: '#67e8f9', strokeWidth: 1.6 }),
           bundle.rays.map(function (r, idx) {
@@ -6789,7 +6932,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('div', { style: { color: '#e2e8f0', fontWeight: 700 } },
               cauchyIndex(656.3, lensGlass).toFixed(3) + ' / ' + cauchyIndex(587.6, lensGlass).toFixed(3) + ' / ' + cauchyIndex(486.1, lensGlass).toFixed(3))
           )
-        )
+        ),
+        h(OpGraphAccessBar, {
+          scopeId: 'thick-lens',
+          primaryName: 'Cauchy refractive index dispersion n(wavelength)',
+          points: [450, 486, 520, 550, 588, 620, 656, 700].map(function (wl) { return { x: wl, y: Math.round(cauchyIndex(wl, lensGlass) * 10000) / 10000 }; }),
+          summary: bundle.glass.label + ' thick lens (t=' + lensThickness.toFixed(1) + ' cm): spherical aberration ' + bundle.sphericalAberrationCm.toFixed(2) + ' cm, chromatic shift ' + bundle.chromaticShiftCm.toFixed(2) + ' cm.'
+        })
       );
     })() : null;
 
@@ -6819,8 +6968,8 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           background: 'rgba(15,23,42,0.72)', border: '1px solid rgba(168,85,247,0.42)', maxWidth: 460
         }
       },
-        h('div', { style: { fontSize: 12.5, fontWeight: 800, color: '#d8b4fe', marginBottom: 6 } }, 'Multi-Element Compound Optical Bench (2-Lens System)'),
-        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-label': 'Compound optical instrument presets' },
+        h('div', { id: 'op-compound-bench-title', style: { fontSize: 12.5, fontWeight: 800, color: '#d8b4fe', marginBottom: 6 } }, 'Multi-Element Compound Optical Bench (2-Lens System)'),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }, role: 'group', 'aria-labelledby': 'op-compound-bench-title' },
           ['keplerian', 'galilean', 'microscope', 'custom'].map(function (pid) {
             var p = OPTICS_COMPOUND_PRESETS[pid];
             var active = cPresetId === pid;
@@ -6845,41 +6994,45 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('details', { className: 'opticslab-inspector-drawer', open: true },
           h('summary', null, '2-Lens parameters (f\u2081=' + cf1.toFixed(1) + ' cm · f\u2082=' + cf2.toFixed(1) + ' cm · d=' + cSep.toFixed(1) + ' cm · d_o=' + cDo.toFixed(1) + ' cm)'),
           h('div', { className: 'opticslab-inspector-drawer-body', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: 8 } },
-            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+            h('label', { htmlFor: 'op-compound-f1', style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
               'f\u2081 (cm):',
               h('input', {
+                id: 'op-compound-f1',
                 type: 'range', min: -25, max: 30, step: 0.5, value: cf1,
-                'data-op-focusable': 'true', 'aria-label': 'Objective focal length f1',
+                'data-op-focusable': 'true',
                 onChange: function (e) { var v = parseFloat(e.target.value); if (Math.abs(v) < 1) v = v >= 0 ? 1 : -1; upd({ compoundPreset: 'custom', compoundF1: v }); },
                 style: { flex: 1 }
               }),
               h('span', { style: { fontFamily: 'monospace', color: '#fbbf24', minWidth: 36, textAlign: 'right' } }, cf1.toFixed(1))
             ),
-            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+            h('label', { htmlFor: 'op-compound-f2', style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
               'f\u2082 (cm):',
               h('input', {
+                id: 'op-compound-f2',
                 type: 'range', min: -25, max: 30, step: 0.5, value: cf2,
-                'data-op-focusable': 'true', 'aria-label': 'Eyepiece focal length f2',
+                'data-op-focusable': 'true',
                 onChange: function (e) { var v = parseFloat(e.target.value); if (Math.abs(v) < 1) v = v >= 0 ? 1 : -1; upd({ compoundPreset: 'custom', compoundF2: v }); },
                 style: { flex: 1 }
               }),
               h('span', { style: { fontFamily: 'monospace', color: '#fbbf24', minWidth: 36, textAlign: 'right' } }, cf2.toFixed(1))
             ),
-            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+            h('label', { htmlFor: 'op-compound-sep', style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
               'Sep d (cm):',
               h('input', {
+                id: 'op-compound-sep',
                 type: 'range', min: 4, max: 45, step: 0.5, value: cSep,
-                'data-op-focusable': 'true', 'aria-label': 'Lens separation d',
+                'data-op-focusable': 'true',
                 onChange: function (e) { upd({ compoundPreset: 'custom', compoundSep: parseFloat(e.target.value) }); },
                 style: { flex: 1 }
               }),
               h('span', { style: { fontFamily: 'monospace', color: '#fbbf24', minWidth: 36, textAlign: 'right' } }, cSep.toFixed(1))
             ),
-            h('label', { style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
+            h('label', { htmlFor: 'op-compound-do', style: { fontSize: 12, color: '#cbd5e1', display: 'flex', alignItems: 'center', gap: 6 } },
               'd_o1 (cm):',
               h('input', {
+                id: 'op-compound-do',
                 type: 'range', min: 2, max: 150, step: 0.5, value: cDo,
-                'data-op-focusable': 'true', 'aria-label': 'Compound object distance',
+                'data-op-focusable': 'true',
                 onChange: function (e) { upd({ compoundPreset: 'custom', compoundDo: parseFloat(e.target.value) }); },
                 style: { flex: 1 }
               }),
@@ -6890,9 +7043,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         h('svg', {
           width: '100%', height: ch, viewBox: '0 0 ' + cw + ' ' + ch,
           role: 'img',
-          'aria-label': 'Compound 2-lens ray diagram showing objective lens 1, intermediate image, eyepiece lens 2, and final image',
+          'aria-labelledby': 'op-compound-svg-title',
           style: { background: '#070e1c', borderRadius: 8, display: 'block' }
         },
+          h('title', { id: 'op-compound-svg-title' }, 'Compound 2-lens ray diagram showing objective lens 1, intermediate image, eyepiece lens 2, and final image'),
           h('line', { x1: pad.l, y1: csy(0), x2: cw - pad.r, y2: csy(0), stroke: '#475569', strokeDasharray: '3 3', strokeWidth: 1 }),
           // Lens 1 at x = 0
           h('ellipse', { cx: csx(0), cy: csy(0), rx: cf1 > 0 ? 5.5 : 3.5, ry: 72, fill: cf1 > 0 ? 'rgba(56,189,248,0.26)' : 'rgba(129,140,248,0.24)', stroke: '#7dd3fc', strokeWidth: 1.8 }),
@@ -9626,13 +9780,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 40, textAlign: 'right' } }, gratingDuty.toFixed(0) + '%')
         ),
-        mode === 'grating' && h('label', { style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'flex', alignItems: 'center', gap: 6 } },
+        mode === 'grating' && h('label', { htmlFor: 'op-grating-n-range', style: { fontSize: 12, color: 'var(--allo-stem-text, #cbd5e1)', display: 'flex', alignItems: 'center', gap: 6 } },
           'slits N:',
           h('input', {
+            id: 'op-grating-n-range',
             type: 'range', min: 2, max: 100, step: 1, value: gratingN,
             'data-op-variable': 'diffSlitCount',
             onChange: function(e) { upd('diffSlitCount', parseInt(e.target.value, 10)); },
-            'data-op-focusable': 'true', 'aria-label': 'Grating illuminated slit count N',
+            'data-op-focusable': 'true',
             style: { flex: 1 }
           }),
           h('span', { style: { fontFamily: 'monospace', color: 'var(--op-amber-text, #fbbf24)', fontWeight: 700, minWidth: 36, textAlign: 'right' } }, gratingN)
@@ -9901,9 +10056,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           h('svg', {
             width: '100%', height: ph, viewBox: '0 0 ' + pw + ' ' + ph,
             role: 'img',
-            'aria-label': 'Grating irradiance curve and single-slit diffraction envelope for ' + gratingN + ' illuminated slits',
+            'aria-labelledby': 'op-grating-irr-title',
             style: { display: 'block', background: '#050b16', borderRadius: 6 }
           },
+            h('title', { id: 'op-grating-irr-title' }, 'Grating irradiance curve and single-slit diffraction envelope for ' + gratingN + ' illuminated slits'),
             h('line', { x1: pl, y1: pt + plotH, x2: pl + plotW, y2: pt + plotH, stroke: '#475569', strokeWidth: 1 }),
             h('line', { x1: pl, y1: pt, x2: pl, y2: pt + plotH, stroke: '#475569', strokeWidth: 1 }),
             h('polygon', { points: fillPoly, fill: color, opacity: 0.24 }),
@@ -9913,7 +10069,21 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             h('text', { x: pl - 4, y: pt + 5, fill: '#94a3b8', fontSize: 9.5, textAnchor: 'end' }, '1.0'),
             h('text', { x: pl - 4, y: pt + plotH, fill: '#94a3b8', fontSize: 9.5, textAnchor: 'end' }, '0'),
             h('text', { x: pl + plotW / 2, y: ph - 5, fill: '#94a3b8', fontSize: 10, textAnchor: 'middle' }, 'Screen position y (\u2212500 mm to +500 mm)')
-          )
+          ),
+          h(OpGraphAccessBar, {
+            scopeId: 'diffraction',
+            primaryName: 'Grating irradiance I/I0 vs screen position (mm)',
+            points: (function () {
+              var gPts = [];
+              for (var gi = 0; gi <= 40; gi++) {
+                var ym = -detectorHalfMm + (gi / 40) * (2 * detectorHalfMm);
+                var gRes = gratingIrradiance(Math.atan2(ym * 1e-3, L_m), lambda, dGrating, a, gratingN);
+                gPts.push({ x: Math.round(ym), y: Math.round(gRes.intensity * 1000) / 1000 });
+              }
+              return gPts;
+            })(),
+            summary: 'Grating irradiance profile for N=' + gratingN + ' illuminated slits at ' + lambdaNm + ' nm (' + grooveDensity.toFixed(0) + ' lines/mm).'
+          })
         );
       })(),
       h('div', {
@@ -10452,8 +10622,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     // Queried fresh each frame rather than captured: the OS toggle can flip
     // mid-session and this loop has no other reason to re-read it.
     function opticsPrefersReducedMotion() {
-      try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
-      catch (e) { return false; }
+      return _opPrefersReducedMotion();
     }
     function scheduleFrame() {
       if (!S || S.raf || S.contextLost) return;
@@ -10534,7 +10703,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); }
       catch (e) { return false; }
       var w = host.clientWidth || 460, hgt = host.clientHeight || 300;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.max(1, Math.min(2.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1)));
       renderer.setSize(w, hgt);
       renderer.setClearColor(0x0b1220, 1);
       _opConfigurePbrRenderer(THREE, renderer);
@@ -10805,10 +10974,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     // ── The transverse plane, given both of its axes ──────────────────
     // Amplitude is the square root of intensity; the picture is of the FIELD,
     // and it is the field that gets projected onto each polarizer's axis.
-    var reduceMotion = false;
-    try {
-      reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    } catch (e) {}
+    var reduceMotion = _opPrefersReducedMotion();
     var animate = state.polAnimate !== false && state.opMotionEnabled !== false && !reduceMotion;
     var polCamera = state.polCamera || 'oblique';
     var polCameraPresets = {
@@ -12800,6 +12966,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     desc: 'Geometric + wave optics: ray diagrams, Snell\'s law, mirrors, lenses, double-slit interference, single-slit diffraction, polarization in 3D. Side-by-side draggable sims + calculators with show-the-math, sample problems, glossary, misconceptions, exam-style quiz, and AI-graded explanations.',
     color: 'sky',
     category: 'science',
+    themeMode: 'native',
     questHooks: [
       { id: 'op_first_sim', label: 'Run any optics sim', icon: '🔆',
         check: function(d) { return !!(d.simRunOnce); },

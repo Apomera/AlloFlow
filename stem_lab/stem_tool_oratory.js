@@ -5140,6 +5140,9 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
         var pacingCanvasRef = React.useRef(null);
         var volumeCanvasRef = React.useRef(null);
         var pauseCanvasRef = React.useRef(null);
+        var canvasResizeTickState = React.useState(0);
+        var canvasResizeTick = canvasResizeTickState[0];
+        var setCanvasResizeTick = canvasResizeTickState[1];
 
         // Emphasis word selection
         var emphasisWordState = React.useState(0);
@@ -6028,7 +6031,46 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
           return function() {
             if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
           };
-        }, [isRecording, pitchHistory, currentWpm, currentDb, volumeHistory, isPaused, pauseDuration, pauseRatio, isDark, modelCurve, currentPitch, vowelLabOpen, vowelLang, currentF1, currentF2, vowelTrail]);
+        }, [isRecording, pitchHistory, currentWpm, currentDb, volumeHistory, isPaused, pauseDuration, pauseRatio, isDark, modelCurve, currentPitch, vowelLabOpen, vowelLang, currentF1, currentF2, vowelTrail, canvasResizeTick]);
+
+        // Observe live Canvas2D stage containers for split-pane / mobile resizes (clean disconnect on unmount)
+        React.useEffect(function() {
+          if (typeof ResizeObserver !== 'function') return undefined;
+          var refs = [
+            pitchCanvasRef, pacingCanvasRef, volumeCanvasRef, pauseCanvasRef,
+            vowelCanvasRef, fluencyChartCanvasRef, playbackCanvasRef, compareCanvasRef, patternCanvasRef
+          ];
+          var targets = [];
+          var lastWidths = new Map();
+          for (var i = 0; i < refs.length; i++) {
+            var cv = refs[i] && refs[i].current;
+            var host = cv && (cv.parentElement || cv);
+            if (host && targets.indexOf(host) === -1) {
+              targets.push(host);
+              lastWidths.set(host, host.clientWidth || 0);
+            }
+          }
+          if (!targets.length) return undefined;
+          var ro = new ResizeObserver(function(entries) {
+            var changed = false;
+            for (var ei = 0; ei < entries.length; ei++) {
+              var ent = entries[ei];
+              var el = ent && ent.target;
+              if (!el) continue;
+              var w = (ent.contentRect && ent.contentRect.width) || el.clientWidth || 0;
+              var prevW = lastWidths.get(el) || 0;
+              if (w > 0 && Math.abs(w - prevW) >= 2) {
+                lastWidths.set(el, w);
+                changed = true;
+              }
+            }
+            if (changed) setCanvasResizeTick(function(n) { return n + 1; });
+          });
+          for (var ti = 0; ti < targets.length; ti++) {
+            try { ro.observe(targets[ti]); } catch (_) {}
+          }
+          return function() { try { ro.disconnect(); } catch (_) {} };
+        }, [activeTab, vowelLabOpen, fluencyOpen, compareMode, selectedPattern, playbackIdx]);
 
         // ════════════════════════════════════
         // Helper: Reset all ephemeral data
@@ -6562,7 +6604,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
           if (fluencyOpen && fluencyChartCanvasRef.current) {
             drawFluencyBarChart(fluencyChartCanvasRef.current, fluencySessions, isDark);
           }
-        }, [fluencyOpen, fluencySessions, isDark, fluencyScore]);
+        }, [fluencyOpen, fluencySessions, isDark, fluencyScore, canvasResizeTick]);
 
         // Draw compare canvas when in compare mode
         React.useEffect(function() {
@@ -6571,14 +6613,14 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('oratory'))) {
             var d2 = savedRecordings[compareIdx2] ? savedRecordings[compareIdx2].pitchData : null;
             drawProsodyComparison(compareCanvasRef.current, d1, d2, isDark);
           }
-        }, [compareMode, compareIdx1, compareIdx2, savedRecordings, isDark]);
+        }, [compareMode, compareIdx1, compareIdx2, savedRecordings, isDark, canvasResizeTick]);
 
         // Draw intonation pattern canvas
         React.useEffect(function() {
           if (selectedPattern && patternCanvasRef.current) {
             drawIntonationPattern(patternCanvasRef.current, selectedPattern.points, patternStudentCurve, isDark);
           }
-        }, [selectedPattern, patternStudentCurve, isDark]);
+        }, [selectedPattern, patternStudentCurve, isDark, canvasResizeTick]);
 
         // ════════════════════════════════════
         // Generate Session Report

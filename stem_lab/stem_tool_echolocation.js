@@ -2539,7 +2539,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             ? h('div', { style: { width: '100%', height: '400px', borderRadius: '12px', overflow: 'hidden', border: '2px solid ' + (isDark ? '#ef4444' : '#fca5a5'), display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', background: '#020208', color: '#cbd5e1', padding: '20px', textAlign: 'center' } },
                 h('span', { style: { fontSize: '32px' } }, '⚠️'),
                 h('div', { style: { fontWeight: 'bold', color: '#fca5a5' } }, t('stem.echolocation.3d_echolocation_cave_failed_to_initial', '3D Echolocation Cave failed to initialize')),
-                h('p', { style: { fontSize: '11px', color: '#94a3b8', maxWidth: '360px' } }, t('stem.echolocation.webgl_is_required_to_render_the_3d_cav', 'WebGL is required to render the 3D cave environment. Please check your browser settings or hardware acceleration and try again.')),
+                h('p', { style: { fontSize: '0.75rem', color: '#94a3b8', maxWidth: '360px' } }, t('stem.echolocation.webgl_is_required_to_render_the_3d_cav', 'WebGL is required to render the 3D cave environment. Please check your browser settings or hardware acceleration and try again.')),
                 h('button', { type: 'button',
                   onClick: function() {
                     setWebglError(false);
@@ -2609,7 +2609,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                 h('div', { style: { color: '#cbd5e1' } }, '\u23F1 ' + Math.round(cave3dEngineRef.current.survivalTime || 0) + 's'),
                 cave3dEngineRef.current.highScore && cave3dEngineRef.current.highScore.score > 0 && h('div', { style: { color: '#c4b5fd', fontSize: '12px' } }, '\uD83C\uDFC6 Best: ' + cave3dEngineRef.current.highScore.score + ' (' + (cave3dEngineRef.current.highScore.time || 0) + 's)'),
                 cave3dEngineRef.current.perching && h('div', { style: { color: '#60a5fa', fontWeight: 700, marginTop: '2px' } }, t('stem.echolocation.perching_resting', '\uD83E\uDD87 Perching (resting...)')),
-                cave3dEngineRef.current.survivalTime > 5 && h('div', { style: { color: '#cbd5e1', fontSize: '11px', marginTop: '2px' } }, '\u26A0 Difficulty: x' + (1 + (cave3dEngineRef.current.survivalTime / 120) * 0.5).toFixed(1)),
+                cave3dEngineRef.current.survivalTime > 5 && h('div', { style: { color: '#cbd5e1', fontSize: '0.75rem', marginTop: '2px' } }, '\u26A0 Difficulty: x' + (1 + (cave3dEngineRef.current.survivalTime / 120) * 0.5).toFixed(1)),
                 // Echolocation telemetry: live Echo Delay (t = 2d/c) & physical two-way Doppler shift
                 cave3dEngineRef.current._lastEchoDistance && h('div', { 'data-echolocation-3d-telemetry': 'true', style: { maxWidth: '260px', marginTop: '4px', background: 'rgba(0,40,30,0.84)', borderRadius: '6px', padding: '5px 7px', border: '1px solid rgba(0,255,170,0.28)' } },
                   h('div', { style: { color: '#4ade80', fontSize: '12px', fontWeight: 700 } }, t('stem.echolocation.echo_return', '\uD83D\uDCCF Echo Return:')),
@@ -2617,10 +2617,10 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                     __alloFill(t('stem.echolocation.cave_echo_time_v2', 'echo back after t = {value1} ms'), { value1: (cave3dEngineRef.current._lastEchoTime * 1000).toFixed(1) })),
                   h('div', { style: { color: '#e2e8f0', fontSize: '12px', fontFamily: 'monospace' } },
                     'd = 343 \u00d7 t \u00f7 2 = ' + EchoModel.distanceFromDelay(cave3dEngineRef.current._lastEchoTime).toFixed(1) + ' m'),
-                  h('div', { style: { color: '#7dd3fc', fontSize: '11px', fontFamily: 'monospace' } },
+                  h('div', { style: { color: '#7dd3fc', fontSize: '0.75rem', fontFamily: 'monospace' } },
                     'Doppler \u0394f = ' + ((cave3dEngineRef.current._lastDopplerShiftHz || 0) >= 0 ? '+' : '') + Math.round(cave3dEngineRef.current._lastDopplerShiftHz || 0) + ' Hz' +
                     ' | \u03B1 = ' + (cave3dEngineRef.current._lastAlphaDbPerM || EchoModel.ultrasonicAbsorptionDbPerM(46000, 16, 70)).toFixed(2) + ' dB/m'),
-                  h('div', { style: { color: '#cbd5e1', fontSize: '11px' } },
+                  h('div', { style: { color: '#cbd5e1', fontSize: '0.75rem' } },
                     t('stem.echolocation.cave_echo_round_trip', 'nearest wall; sound went there and back'))
                 )
               ),
@@ -2630,7 +2630,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
                   background: 'rgba(0,40,30,0.85)', borderRadius: '12px', padding: '10px 20px', border: '1px solid rgba(0,255,170,0.3)', maxWidth: '280px' }
               },
                 h('div', { style: { fontSize: '13px', fontWeight: 700, color: '#4ade80', marginBottom: '4px' } }, t('stem.echolocation.how_to_echolocate', '\uD83E\uDD87 How to Echolocate:')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5 } },
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', lineHeight: 1.5 } },
                   cave3dEngineRef.current.survivalTime < 3
                     ? 'Press E to send a sonar pulse. It reveals hidden cave walls and insects!'
                     : cave3dEngineRef.current.survivalTime < 5
@@ -2645,7 +2645,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
               },
                 h('div', { style: { fontSize: '24px' } }, '\uD83E\uDD87\uD83D\uDCA4'),
                 h('div', { style: { fontSize: '14px', fontWeight: 800, color: '#ef4444', marginBottom: '4px' } }, t('stem.echolocation.out_of_energy', 'Out of Energy!')),
-                h('div', { style: { fontSize: '11px', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '8px' } },
+                h('div', { style: { fontSize: '0.75rem', color: 'var(--allo-stem-text-soft, #94a3b8)', marginBottom: '8px' } },
                   'Caught ' + (cave3dEngineRef.current.mothsCaught || 0) + ' insects \u2022 Score: ' + (cave3dEngineRef.current.score || 0) + ' \u2022 Survived: ' + Math.round(cave3dEngineRef.current.survivalTime || 0) + 's'),
                 h('div', { style: { fontSize: '12px', color: '#fbbf24', fontWeight: 700 } }, t('stem.echolocation.press_r_to_restart', 'Press R to restart'))
               )

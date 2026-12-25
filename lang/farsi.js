@@ -7628,7 +7628,9 @@
       "move_right": "حرکت به راست"
     },
     "home": "خانه",
-    "more": "بیشتر"
+    "more": "بیشتر",
+    "focus_mode": "حالت تمرکز",
+    "focus": "تمرکز"
   },
   "header": {
     "accessible": "قابل دسترس",
@@ -7915,7 +7917,23 @@
     "voice_fast_model_preparing": "صدای سریع روی دستگاه در حال آماده‌سازی است. فقط یک لحظه طول می‌کشد.",
     "voice_fast_model_saved": "صدای سریع روی دستگاه ذخیره شده است. با شروع خواندن آغاز می‌شود.",
     "voice_fast_model_missing": "صداهای سریع روی دستگاه (~2.3–6.5 MB برای هرکدام) به‌صورت محلی اجرا می‌شوند و سهمیه Gemini را برای زبان‌های دیگر ذخیره می‌کنند.",
-    "voice_fast_model_get": "آماده‌سازی صدای سریع"
+    "voice_fast_model_get": "آماده‌سازی صدای سریع",
+    "quick_jump": "پرش سریع",
+    "audio_cache_cleared": "حافظه موقت پخش صدا پاک شد. کلیپ‌های ذخیره‌شده درس و صداهای دانلودشده حفظ شدند.",
+    "audio_cache_already_clear": "در حال حاضر هیچ حافظه موقت فعالی برای پخش صدا وجود ندارد.",
+    "audio_cache_ready": "آماده",
+    "audio_cache_saved": "ذخیره‌شده روی دستگاه",
+    "audio_cache_not_downloaded": "دانلود نشده",
+    "audio_cache_title": "صداهای آفلاین و صوت‌های ذخیره‌شده",
+    "audio_cache_lesson_clips": "کلیپ‌های ذخیره‌شده درس",
+    "audio_cache_none": "هنوز هیچ‌کدام",
+    "audio_cache_fast_voice": "صدای سریع",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "صداهای Piper",
+    "audio_cache_saved_short": "ذخیره‌شده",
+    "audio_cache_whisper": "ورودی Whisper",
+    "audio_cache_storage": "فضای ذخیره‌سازی مرورگر",
+    "audio_cache_clear_buffer": "پاک کردن حافظه موقت پخش"
   },
   "sidebar": {
     "allobot_welcome_no_ai": "سلام! من AlloBot هستم. وقتی کار می‌کنی، نکته‌هایی را با تو در میان می‌گذارم.",
@@ -12802,7 +12820,8 @@
     "remediation_recent_cleared": "نتایج اخیر پاک شدند. حافظه‌های پنهان ممیزی، پیشرفت دسته‌ای و صفحه‌ها و فایل‌های خروجی جدا هستند.",
     "remediation_recent_clear_failed": "برخی از نتایج اخیر حذف نشدند. دسترسی به حافظه را بررسی کنید و دوباره تلاش کنید.",
     "remediation_recent_deleted": "این نتیجه از کارهای اخیر حذف شد.",
-    "remediation_no_recovery_download": "حالت «فقط همین زبانه» روشن است. هیچ فایل بازیابی بارگیری نشد. برای تلاش مجدد این زبانه را باز نگه دارید."
+    "remediation_no_recovery_download": "حالت «فقط همین زبانه» روشن است. هیچ فایل بازیابی بارگیری نشد. برای تلاش مجدد این زبانه را باز نگه دارید.",
+    "pop_up_blocked_downloaded": "پنجره بازشو مسدود شد — batch-remediation-dashboard.html بارگیری شد تا بتوانید آن را باز و چاپ کنید."
   },
   "process": {
     "source_missing": "لطفاً تقدیمی متن منبع یالًا.",
@@ -14481,7 +14500,12 @@
     "zoom_in": "بزرگ‌نمایی",
     "zoom_out": "کوچک‌نمایی",
     "blank_empty_hint": "در بالا یک عنوان موضوع اضافه کنید، سپس برای ساخت سازمان‌دهنده، افزودن بخش را انتخاب کنید.",
-    "placeholder_main_title": "عنوان موضوع یا سازمان‌دهنده..."
+    "placeholder_main_title": "عنوان موضوع یا سازمان‌دهنده...",
+    "add_step": "افزودن گام",
+    "flow_empty_hint": "با افزودن نخستین گام، ساخت فلوچارت را شروع کنید.",
+    "remove_step": "حذف گام",
+    "remove_detail": "حذف جزئیات",
+    "add_detail": "افزودن جزئیات"
   },
   "scaffolds": {
     "title": "ابزارهای کمکی نوشتن",
@@ -20783,7 +20807,8 @@
       "remove_text_tooltip": "حذف متن/برچسب‌ها از این تصویر",
       "refine_placeholder": "مثلاً بامزه‌ترش کن",
       "remove_image_aria": "حذف تصویر برای",
-      "upload_image_title": "بارگذاری تصویر از دستگاه"
+      "upload_image_title": "بارگذاری تصویر از دستگاه",
+      "read_error": "خواندن فایل تصویر ممکن نبود."
     },
     "progression_label_default": "ترتیب پیاپی",
     "order_by": "ترتیب حسب:",
@@ -21247,7 +21272,8 @@
     "resource_default": "منبع",
     "assign_student_group_aria": "تخصیص گروه برای",
     "student_offline": "قطع اتصال:",
-    "student_online": "متصل:"
+    "student_online": "متصل:",
+    "group_fallback": "گروه"
   },
   "roster": {
     "title": "مفتاح لیست پایه",
@@ -27382,7 +27408,35 @@
     "take_home_player_word_families_di_rime_cue": "روی بخش پایانی -{rime} تمرکز کن — هم‌خانواده‌ها در این آوای پایانی مشترک‌اند.",
     "take_home_player_word_families_di_sound_cue": "پیش از انتخاب، به آوای پایانی هر واژه گوش بده.",
     "take_home_player_word_scramble_slow": "آهسته بشنو",
-    "take_home_player_word_scramble_di_retry": "خانه‌های سبز در جای درست هستند. واژه را آهسته بگو تا حروف باقی‌مانده را بچینی."
+    "take_home_player_word_scramble_di_retry": "خانه‌های سبز در جای درست هستند. واژه را آهسته بگو تا حروف باقی‌مانده را بچینی.",
+    "live_pace_region_aria": "هماهنگی سرعت آیتم‌های جلسه زنده",
+    "live_pace_on": "با سرعت معلم: روشن",
+    "live_pace_start": "پیش‌برد هم‌زمان کلاس",
+    "live_pace_hint": "همه دانش‌آموزان متصل را روی یک مورد از بخش آوای واژه‌ها نگه دارید.",
+    "live_pace_prev_aria": "مورد قبلی هم‌زمان",
+    "live_pace_select_aria": "بردن کلاس به مورد واژه",
+    "live_pace_next_aria": "مورد بعدی هم‌زمان",
+    "live_pace_answered": "پاسخ دادند",
+    "live_pace_synced": "همگام با کلاس",
+    "live_pace_release": "آزادسازی به سرعت خودآموز",
+    "live_pace_released": "کلاس برای تمرین با سرعت خودآموز آزاد شد.",
+    "live_pace_announced": "کلاس روی مورد {n} از {total} تنظیم شد",
+    "live_pace_reveal": "نمایش هم‌زمان",
+    "live_pace_revealed": "برای کلاس نمایش داده شد",
+    "live_pace_revealed_short": "نمایش داده‌شده",
+    "live_pace_revealed_announced": "پاسخ برای کلاس نمایش داده شد: {word}",
+    "live_pace_hidden_announced": "پاسخ از صفحه‌نمایش دانش‌آموزان پنهان شد.",
+    "present_pace_on": "هماهنگی کلاس: روشن",
+    "present_pace_start": "هماهنگی کلاس با تخته",
+    "student_paced_waiting": "آفرین! منتظر بمانید تا معلم مورد بعدی را نشان دهد…",
+    "student_paced_following": "همراه با معلم · مورد {n} از {total}",
+    "student_paced_following_short": "همراه با معلم",
+    "student_paced_moved": "معلم به مورد {n} از {total} در {activity} رفت",
+    "student_paced_moved_short": "معلم به مورد بعدی رفت",
+    "student_paced_check_together": "بررسی با هم",
+    "student_paced_check_together_aria": "بررسی پاسخ همراه با معلم",
+    "student_paced_revealed_sr": "معلم پاسخ را نمایش داد: {word}",
+    "student_paced_revealed_sr_short": "معلم پاسخ را برای بررسی هم‌زمان نمایش داد."
   },
   "escape_room": {
     "save_config": "ذخیره تنظیمات",
@@ -32495,7 +32549,8 @@
     "offline_note_placeholder": "برداشت اصلی خود را بنویسید و به جزئیاتی از [¶1] استناد کنید...",
     "source_passage_aria": "متن منبع درس",
     "teachback_panel_aria": "بررسی تسلط از طریق بازتوضیح",
-    "teachback_placeholder": "به زبان خودم، این موضوع به این دلیل کار می‌کند که..."
+    "teachback_placeholder": "به زبان خودم، این موضوع به این دلیل کار می‌کند که...",
+    "teachback_input_label": "ایده اصلی را به زبان خودتان توضیح دهید"
   },
   "blueprint": {
     "header": "مخطط درس",
@@ -33378,6 +33433,9 @@
       "hint": "شنیدن: روی متن در یک ابزار کلیک کنید یا ضربه بزنید تا آن را بشنوید. Alt+R متن انتخابی یا مورد دارای فوکوس را می‌خواند. برای توقف، دوباره Alt+R یا Esc را فشار دهید.",
       "no_voice": "صدایی برای این زبان در این دستگاه وجود ندارد",
       "sr_note": "از صفحه‌خوان استفاده می‌کنید؟ گزینه «شنیدن» را خاموش بگذارید."
+    },
+    "timeline": {
+      "blurb": "متنی را بچسبانید — یک برگهٔ تاریخ، یک زندگی‌نامه، داستان یک کشف علمی — و هوش مصنوعی رویدادهای تاریخ‌دار را می‌یابد و آن‌ها را در قالب خط زمانی تعاملی می‌چیند که می‌توانید گام‌به‌گام در آن پیش بروید. برای تبدیل متن فشرده به یک توالی روشن عالی است."
     }
   },
   "resource_builder": {
@@ -45658,7 +45716,7 @@
     "warnings_delivery_and_updates_1tlwvof": "هشدارها، تحویل و به‌روزرسانی‌ها",
     "weight_in_final_evaluation_1uba7pk": "وزن در ارزیابی نهایی: ",
     "weight_in_final_evaluation_c37rky": "وزن در ارزیابی نهایی",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "آنچه امسال به آن افتخار می‌کنم… زمینه‌ای که می‌خواهم کنار امتیازهایم باشد…",
     "what_the_documentation_shows_5puljg": "آنچه مستندات نشان می‌دهد",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "چه چیزی مؤثر بود، چه شواهدی آن را پشتیبانی می‌کند و چه چیزی را تغییر می‌دادید؟",
@@ -47159,7 +47217,27 @@
     "clear_student_signal": "پاک کردن علامت {name}",
     "session_count": "دانش‌آموزان حاضر در جلسه: {count}",
     "synced_seconds": "آخرین همگام‌سازی: {count} ثانیه پیش",
-    "synced_minutes": "آخرین همگام‌سازی: {count} دقیقه پیش"
+    "synced_minutes": "آخرین همگام‌سازی: {count} دقیقه پیش",
+    "code_copied": "کد جلسه کپی شد:",
+    "copy_code_aria": "کپی کد جلسه",
+    "copy_code_title": "کپی کد جلسه بدون بستن داشبورد زنده",
+    "connection_qr": "اتصال و QR",
+    "resume_screens_title": "ادامه صفحه‌نمایش دانش‌آموزان",
+    "eyes_up_title": "توقف موقت صفحه‌نمایش دانش‌آموزان با اعلان «نگاه به بالا»",
+    "unlock_room_title": "اجازه پیوستن به دانش‌آموزان جدید",
+    "lock_room_title": "قفل کردن اتاق تا دانش‌آموز جدیدی نپیوندد",
+    "room_locked": "قفل‌شده",
+    "lock_room": "قفل کردن اتاق",
+    "hand_chime_on_title": "هنگام دست بلند کردن دانش‌آموز زنگ ملایمی پخش می‌شود",
+    "hand_chime_off_title": "روشن کردن زنگ ملایم هنگام دست بلند کردن دانش‌آموز",
+    "hand_chime": "زنگ بالا بردن دست",
+    "forget_student_title": "فراموش کردن دانش‌آموز قطع‌شده از فهرست کلاس",
+    "remove_student_title": "حذف دانش‌آموز از این جلسه زنده",
+    "forget_student": "فراموش کردن",
+    "remove_student": "حذف",
+    "ws_paced_active": "آوای واژه‌ها با سرعت معلم",
+    "item_label": "مورد",
+    "open_word_sounds": "باز کردن آوای واژه‌ها"
   },
   "live_lesson": {
     "activity_pulse": "نبض فعالیت",
@@ -47312,7 +47390,16 @@
       "send_needs_time": "ارسال به دانش‌آموزانی که زمان می‌خواهند ({count})",
       "groups_active_summary": "{count} گروه فعال",
       "saved_presets_count": "{count} پیش‌تنظیم ذخیره‌شده"
-    }
+    },
+    "debrief_saved_html": "گزارش جمع‌بندی کلاس با فرمت HTML و حفظ حریم خصوصی ذخیره شد.",
+    "debrief_save_failed": "ذخیره گزارش جمع‌بندی کلاس با فرمت HTML ممکن نشد.",
+    "debrief_copied": "خلاصه جمع‌بندی کلاس با حفظ حریم خصوصی کپی شد.",
+    "debrief_copy_failed": "کپی کردن خلاصه جمع‌بندی کلاس ممکن نشد.",
+    "spoken_walkthrough": "پیش‌نمایش توضیح صوتی (خصوصی)",
+    "save_debrief_html_aria": "ذخیره گزارش جمع‌بندی کلاس با فرمت HTML و حفظ حریم خصوصی",
+    "save_debrief_html": "📄 ذخیره گزارش HTML",
+    "copy_debrief_aria": "کپی کردن خلاصه جمع‌بندی کلاس با حفظ حریم خصوصی",
+    "copy_debrief": "📋 کپی گزارش"
   },
   "live_signals": {
     "button": "✋ نشانه",
@@ -47455,7 +47542,9 @@
     "results": "نتایج",
     "run": "اجرای بررسی بستر",
     "storage_probe": "آزمایش حافظهٔ دستگاه",
-    "storage_probe_hint": "«آزمایش حافظهٔ دستگاه» فقط بررسی می‌کند آیا این مرورگر می‌تواند داده‌ها را نگه دارد. برای دیدن، بازیابی یا پاک کردن بسته‌های منابع ذخیره‌شدهٔ خود، از بخش «حافظهٔ محلی و بارگیری‌ها» در بالا استفاده کنید."
+    "storage_probe_hint": "«آزمایش حافظهٔ دستگاه» فقط بررسی می‌کند آیا این مرورگر می‌تواند داده‌ها را نگه دارد. برای دیدن، بازیابی یا پاک کردن بسته‌های منابع ذخیره‌شدهٔ خود، از بخش «حافظهٔ محلی و بارگیری‌ها» در بالا استفاده کنید.",
+    "copied": "کپی شد",
+    "copy_failed": "کپی ناموفق بود"
   },
   "ptour": {
     "altformats_text": "همان محتوای دسترس‌پذیر به‌صورت متن آمادهٔ بریل، ePub برای کتابخوان‌ها، متن ساده و Markdown.\n**چرا مهم است:** دسترس‌پذیری فقط یک قالب نیست — دانش‌آموزی با کم‌بینایی ممکن است متن شناور ePub را بخواهد، در حالی که متخصص بریل منطقهٔ آموزشی فایل آمادهٔ بریل را به‌عنوان نقطهٔ آغاز می‌خواهد. این پایان تور بود — دکمهٔ «؟» در هر جا راهنمای هر دکمه را می‌دهد.",
@@ -48888,7 +48977,11 @@
     "admin_autofill": "توکن مدیر (هنگام کپی کردن اسکریپت پر می‌شود یا می‌توانید توکن موجود را جای‌گذاری کنید)",
     "update_setup_notice": "برای راه‌اندازی آسان‌تر مدیریت و رفع مشکلات امنیت و حریم خصوصی، به v{version} به‌روزرسانی کنید. توکن‌های موجود، فایل‌های Drive و داده‌های کلاس حفظ می‌شوند. همان URL استقرار را نگه دارید.",
     "live_retry": "صندوق پیام زنده بارگذاری نشد. تلاش مجدد به‌طور خودکار انجام می‌شود.",
-    "pack_shared": "معلم شما {count} منبع را به اشتراک گذاشته است — آن‌ها را در بستهٔ خود کاوش کنید."
+    "pack_shared": "معلم شما {count} منبع را به اشتراک گذاشته است — آن‌ها را در بستهٔ خود کاوش کنید.",
+    "forget_student_title": "فراموش کردن از فهرست کلاس",
+    "remove_student_title": "حذف از جلسه زنده",
+    "forget_student": "فراموش کردن",
+    "remove_student": "حذف"
   },
   "standards_finder": {
     "ambiguous_framework": "چند تطابق دقیق. چارچوب مورد نظر را برگزینید.",

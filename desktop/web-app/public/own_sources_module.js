@@ -937,7 +937,32 @@
     if (!doc.getElementById('allo-ev-a11y-style')) {
       var st = doc.createElement('style');
       st.id = 'allo-ev-a11y-style';
-      st.textContent = '[data-allo-research-evidence] :is(button,blockquote):focus-visible{outline:2px solid #7c3aed;outline-offset:2px;}';
+      var EV = '[data-allo-research-evidence]';
+      var RT = 'html[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) body';
+      var DARK = ['html.dark body', 'html.theme-dark body', 'html[data-reading-theme="dark"] body', 'html body.dark', 'html body.theme-dark', 'html body[data-reading-theme="dark"]'];
+      var HC = ['html.theme-contrast body', 'html[data-reading-theme="highContrast"] body', 'html body.theme-contrast', 'html body[data-reading-theme="highContrast"]'];
+      var on = function(ps, suf) { return ps.map(function(p) { return p + ' ' + EV + suf; }).join(', '); };
+      st.textContent = [
+        EV + ' :is(button,blockquote){touch-action:manipulation;}',
+        EV + ' :is(button,blockquote):focus-visible{outline:2px solid #7c3aed !important;outline-offset:2px !important;}',
+        '@media (prefers-reduced-motion: reduce){' + EV + ',' + EV + ' *{animation-duration:0.01ms !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}}',
+        '@media (forced-colors: active){' + EV + ' [role="dialog"]{background:Canvas !important;color:CanvasText !important;border:2px solid CanvasText !important;}' + EV + ' blockquote{border-inline-start:4px solid Highlight !important;}' + EV + ' button{background:ButtonFace !important;color:ButtonText !important;border:2px solid ButtonText !important;}' + EV + ' :focus-visible{outline:3px solid Highlight !important;outline-offset:2px !important;}}',
+        '@media print{' + EV + '{display:none !important;}}',
+        '@media screen{',
+        RT + ' ' + EV + ' [role="dialog"]{background:var(--allo-rt-surface,#faf5eb) !important;color:var(--allo-rt-fg,#1f2937) !important;border:1px solid var(--allo-rt-border,#cbd5e1) !important;}',
+        RT + ' ' + EV + ' :where(h2,p,blockquote){color:var(--allo-rt-fg,#1f2937) !important;}',
+        RT + ' ' + EV + ' blockquote{background:var(--allo-rt-surface-raised,#fffdf8) !important;border-inline-start-color:var(--allo-rt-accent,#5b21b6) !important;}',
+        on(DARK, ' [role="dialog"]') + '{background:#0f172a !important;color:#f1f5f9 !important;border:1px solid #475569 !important;color-scheme:dark;}',
+        on(DARK, ' :where(h2,p,blockquote)') + '{color:#f1f5f9 !important;}',
+        on(DARK, ' blockquote') + '{background:#1e293b !important;border-inline-start-color:#a78bfa !important;}',
+        on(DARK, ' button') + '{background:#5b21b6 !important;color:#ffffff !important;border:1px solid #a78bfa !important;}',
+        on(HC, ' [role="dialog"]') + '{background:#000000 !important;color:#ffffff !important;border:2px solid #ffff00 !important;color-scheme:dark;}',
+        on(HC, ' :where(h2,p,blockquote)') + '{color:#ffffff !important;}',
+        on(HC, ' blockquote') + '{background:#000000 !important;border-inline-start:4px solid #ffff00 !important;}',
+        on(HC, ' button') + '{background:#000000 !important;color:#ffff00 !important;border:2px solid #ffff00 !important;}',
+        on(HC, ' :focus-visible') + '{outline:3px solid #ffff00 !important;outline-offset:2px !important;}',
+        '}'
+      ].join('\n');
       (doc.head || doc.body || doc.documentElement).appendChild(st);
     }
     var overlay = doc.createElement('div');
@@ -954,7 +979,7 @@
     var quote = doc.createElement('blockquote');
     quote.tabIndex = 0;
     quote.setAttribute('role', 'region'); quote.setAttribute('aria-label', 'Saved document passage');
-    quote.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box;max-height:45vh;overflow:auto;border-left:4px solid #7c3aed;padding:8px 12px;margin:16px 0;outline-offset:2px';
+    quote.style.cssText = 'white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box;max-height:45vh;overflow:auto;border-inline-start:4px solid #7c3aed;padding:8px 12px;margin:16px 0;outline-offset:2px';
     quote.textContent = item ? item.passage : '';
     var button = doc.createElement('button'); button.type = 'button'; button.textContent = 'Close passage'; button.style.cssText = 'padding:10px 18px;min-height:44px;background:#5b21b6;color:white;border:0;border-radius:6px;cursor:pointer;font:inherit;outline-offset:2px';
     button.style.flexShrink = '0';

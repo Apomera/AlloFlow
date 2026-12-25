@@ -110,6 +110,11 @@ const _UDL_GUIDE_BUTTON_A11Y_CSS = `
     outline-offset: 2px !important;
   }
 }
+@media print {
+  [data-udl-guide-button="true"] {
+    display: none !important;
+  }
+}
 `;
 function _ensureUdlGuideButtonA11yCss() {
   if (typeof document === 'undefined' || !document.head || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') return;

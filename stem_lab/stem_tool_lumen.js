@@ -2458,6 +2458,150 @@
     }
   };
 
+  function LumenChartStageWithAccess(props) {
+    var React = props.React, h = React.createElement;
+    var stageRef = React.useRef(null);
+    var wState = React.useState(560); var stageW = wState[0], setStageW = wState[1];
+    var stepState = React.useState(-1); var stepIdx = stepState[0], setStepIdx = stepState[1];
+    var openState = React.useState(false); var descOpen = openState[0], setDescOpen = openState[1];
+    var playState = React.useState(false); var playing = playState[0], setPlaying = playState[1];
+
+    React.useEffect(function () {
+      var el = stageRef.current;
+      if (!el || typeof ResizeObserver !== 'function') return undefined;
+      var ro = new ResizeObserver(function (entries) {
+        var cw = (entries && entries[0] && entries[0].contentRect && entries[0].contentRect.width) || el.clientWidth || 0;
+        if (cw > 0) setStageW(function (prev) { return Math.abs(prev - cw) >= 2 ? Math.round(cw) : prev; });
+      });
+      ro.observe(el);
+      return function () { try { ro.disconnect(); } catch (_) {} };
+    }, []);
+
+    React.useEffect(function () {
+      return function () {
+        try {
+          var g = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+          if (g && g.isPlaying && g.isPlaying('lumen-primary') && g.stop) g.stop();
+        } catch (_) {}
+      };
+    }, []);
+
+    var rawObs = Array.isArray(props.obs) ? props.obs : [];
+    var sorted = rawObs.filter(function (o) { return o && isFinite(Number(o.x)) && isFinite(Number(o.y)); })
+      .slice().sort(function (a, b) { return Number(a.x) - Number(b.x); });
+    var series = [];
+    for (var i = 0; i < sorted.length; i++) {
+      var ox = Number(sorted[i].x), oy = Number(sorted[i].y);
+      if (!series.length || ox > series[series.length - 1].x) {
+        series.push({ x: ox, y: oy, c: 1, sumY: oy });
+      } else {
+        var last = series[series.length - 1];
+        last.c += 1; last.sumY += oy; last.y = Math.round((last.sumY / last.c) * 1000) / 1000;
+      }
+    }
+    var cleanSeries = series.map(function (s) { return { x: s.x, y: s.y }; });
+    var ga = (typeof window !== 'undefined' && ((window.StemLab && window.StemLab._graphAccess) || window.__alloGraphAccess)) || null;
+    var descObj = (ga && typeof ga.describeGraph === 'function' && cleanSeries.length >= 2)
+      ? ga.describeGraph(cleanSeries, { name: props.seriesName || 'Primary chart series' })
+      : { text: props.summary || '', points: [] };
+    var fullDesc = (props.summary ? props.summary + ' ' : '') + (descObj && descObj.text ? descObj.text : '');
+    var explorePts = (ga && typeof ga.explorePoints === 'function' && cleanSeries.length >= 2)
+      ? ga.explorePoints(cleanSeries, descObj)
+      : cleanSeries.map(function (p) { return { x: p.x, y: p.y, kind: '', feature: '' }; });
+    var activePt = stepIdx >= 0 && stepIdx < explorePts.length ? explorePts[stepIdx] : null;
+    var activeText = activePt
+      ? (ga && typeof ga.pointText === 'function' ? ga.pointText(activePt) : ('x=' + activePt.x + ', y=' + activePt.y))
+      : 'Focus & use Left/Right arrows';
+
+    var isContrast = !!props.isContrast, isDark = !!props.isDark;
+    var btnBg = isContrast ? '#000000' : (isDark ? '#1e293b' : '#ffffff');
+    var btnInk = isContrast ? '#ffff00' : (isDark ? '#f8fafc' : '#0f172a');
+    var btnBorder = isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1');
+    var mkBtnStyle = function (on) {
+      return {
+        minHeight: 44, padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+        background: on ? (isContrast ? '#ffff00' : '#b45309') : btnBg,
+        color: on ? (isContrast ? '#000000' : '#ffffff') : btnInk,
+        border: '1px solid ' + btnBorder
+      };
+    };
+
+    var toggleSound = function () {
+      if (!ga || typeof ga.sonifyPlan !== 'function' || typeof ga.playPlan !== 'function' || cleanSeries.length < 2) {
+        if (props.announce) props.announce(fullDesc);
+        return;
+      }
+      if (ga.isPlaying && ga.isPlaying('lumen-primary')) {
+        if (ga.stop) ga.stop();
+        setPlaying(false);
+        return;
+      }
+      var plan = ga.sonifyPlan(cleanSeries, {});
+      if (plan) {
+        setPlaying(true);
+        var hd = ga.playPlan(plan, { key: 'lumen-primary', onEnd: function () { setPlaying(false); } });
+        if (!hd) setPlaying(false);
+      }
+    };
+
+    var onStepKey = function (e) {
+      if (ga && typeof ga.stepperKeyDown === 'function') {
+        ga.stepperKeyDown(e, { points: explorePts, index: stepIdx, announce: props.announce, onMove: function (idx) { setStepIdx(idx); } });
+        return;
+      }
+      if (!explorePts.length) return;
+      var next = stepIdx;
+      if (e.key === 'ArrowRight') next = Math.min(explorePts.length - 1, stepIdx + 1);
+      else if (e.key === 'ArrowLeft') next = stepIdx < 0 ? 0 : Math.max(0, stepIdx - 1);
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = explorePts.length - 1;
+      else return;
+      e.preventDefault();
+      setStepIdx(next);
+      if (props.announce) props.announce('x=' + explorePts[next].x + ', y=' + explorePts[next].y);
+    };
+
+    return h('div', { ref: stageRef, 'data-lumen-chart-stage': 'true', 'data-lumen-stage-width': stageW },
+      props.children,
+      cleanSeries.length >= 2 && h('div', {
+        'data-lumen-graph-access': 'true',
+        style: { marginTop: 8, padding: '8px 10px', borderRadius: 10, border: '1px solid ' + btnBorder, background: isContrast ? '#000000' : (isDark ? '#0f172a' : '#fffbeb'), display: 'flex', flexDirection: 'column', gap: 6 }
+      },
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' } },
+          h('button', {
+            type: 'button', 'data-lumen-ga-describe': 'true', 'aria-expanded': descOpen ? 'true' : 'false',
+            style: mkBtnStyle(descOpen),
+            onClick: function () {
+              var next = !descOpen;
+              setDescOpen(next);
+              if (ga && typeof ga.announceNow === 'function') ga.announceNow(fullDesc, props.announce);
+              else if (props.announce) props.announce(fullDesc);
+              if (next && ga && typeof ga.speak === 'function') ga.speak(fullDesc, props.callTTS);
+            }
+          }, descOpen ? 'Hide series summary' : 'Describe chart series'),
+          h('button', {
+            type: 'button', 'data-lumen-ga-sonify': 'true', 'aria-pressed': playing ? 'true' : 'false',
+            style: mkBtnStyle(playing),
+            onClick: toggleSound
+          }, playing ? 'Stop chart audio' : 'Hear chart series'),
+          h('button', {
+            type: 'button', 'data-lumen-ga-step': 'true', style: mkBtnStyle(stepIdx >= 0),
+            onKeyDown: onStepKey,
+            onClick: function () {
+              if (!explorePts.length) return;
+              var next = (stepIdx + 1) % explorePts.length;
+              setStepIdx(next);
+              var msg = ga && typeof ga.pointText === 'function' ? ga.pointText(explorePts[next]) : ('x=' + explorePts[next].x + ', y=' + explorePts[next].y);
+              if (ga && typeof ga.announceNow === 'function') ga.announceNow(msg, props.announce);
+              else if (props.announce) props.announce(msg);
+            }
+          }, 'Step series (' + (stepIdx >= 0 ? (stepIdx + 1) + '/' + explorePts.length : explorePts.length) + '): ' + activeText)
+        ),
+        descOpen ? h('p', { 'data-lumen-ga-summary': 'true', style: { margin: 0, fontSize: 12, lineHeight: 1.5, color: btnInk } }, fullDesc) : null
+      )
+    );
+  }
+
   window.StemLab.registerTool('lumen', {
       icon: '💡', // 💡
       label: 'Lumen',
@@ -2544,7 +2688,7 @@
                   h('span', { className: 'text-2xl', 'aria-hidden': 'true' }, icon),
                   tagText ? h('span', {
                     style: {
-                      fontSize: '11px', fontWeight: 800, padding: '2px 8px', borderRadius: '999px',
+                      fontSize: '0.75rem', fontWeight: 800, padding: '2px 8px', borderRadius: '999px',
                       background: isContrast ? '#000000' : (isDark ? 'rgba(148,163,184,0.16)' : '#f1f5f9'),
                       color: isContrast ? '#ffff00' : (isDark ? '#e2e8f0' : '#334155'),
                       border: '1px solid ' + (isContrast ? '#ffff00' : (isDark ? '#475569' : '#cbd5e1'))
@@ -2603,14 +2747,14 @@
                   h('span', {
                     style: {
                       display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '3px 10px', borderRadius: '999px',
-                      fontSize: '11px', fontWeight: 800, letterSpacing: '0.03em',
+                      fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.03em',
                       background: themeAccentBg, color: themeAccent, border: '1px solid ' + themeBorder
                     }
                   }, __alloT('stem.lumen.subject_badge', 'Science & Inquiry · Honest Evidence Studio')),
                   h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' } },
                     hasCurrentSource ? h('span', {
                       style: {
-                        padding: '3px 10px', borderRadius: '999px', fontSize: '11px', fontWeight: 800,
+                        padding: '3px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 800,
                         background: isContrast ? '#000000' : (isDark ? 'rgba(59,130,246,0.2)' : '#dbeafe'),
                         color: isContrast ? '#ffff00' : (isDark ? '#93c5fd' : '#1e3a8a'),
                         border: '1px solid ' + (isContrast ? '#ffff00' : (isDark ? '#3b82f6' : '#93c5fd'))
@@ -2618,13 +2762,13 @@
                     }, 'Current AlloFlow source available') : null,
                     h('span', {
                       style: {
-                        padding: '3px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 700,
+                        padding: '3px 9px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700,
                         background: themeSurface, color: themeMuted, border: '1px solid ' + themeBorder
                       }
                     }, __alloT('stem.lumen.pill_points', 'Points') + ': ' + savedObsCount),
                     h('span', {
                       style: {
-                        padding: '3px 9px', borderRadius: '999px', fontSize: '11px', fontWeight: 700,
+                        padding: '3px 9px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700,
                         background: themeSurface, color: themeMuted, border: '1px solid ' + themeBorder
                       }
                     }, __alloT('stem.lumen.pill_privacy', 'On-Device · FERPA-Safe'))
@@ -2695,9 +2839,9 @@
                 style: { background: themeSurface, border: '1px solid ' + themeBorder }
               },
                 h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '8px' } },
-                  h('span', { style: { fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.05em', color: themeAccent } },
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.05em', color: themeAccent } },
                     __alloT('stem.lumen.ladder_heading', 'Provenance Grammar — Every Mark Declares Its Origin')),
-                  h('span', { style: { fontSize: '11px', fontWeight: 700, color: themeMuted } },
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: themeMuted } },
                     '▣ ' + __alloT('stem.lumen.ladder_src', 'Sourced') + ' · ◇ ' + __alloT('stem.lumen.ladder_syn', 'Synthetic Practice'))
                 ),
                 (function () {
@@ -2775,7 +2919,7 @@
                     h('span', { className: 'block mt-2 font-extrabold text-base', style: { color: themeInk } }, 'Conduct Inquiry'),
                     h('span', { className: 'block mt-1 text-sm leading-5', style: { color: themeMuted } }, 'Research Hub remains the inquiry workspace while its evidence model is connected to Lumen.')
                   ),
-                  h('span', { style: { fontSize: '11px', fontWeight: 700, color: themeMuted } }, __alloT('stem.lumen.via_research_hub', 'Connected via Research Hub'))
+                  h('span', { style: { fontSize: '0.75rem', fontWeight: 700, color: themeMuted } }, __alloT('stem.lumen.via_research_hub', 'Connected via Research Hub'))
                 )
               ),
 
@@ -2786,7 +2930,7 @@
                 style: { background: themeSub, border: '1px solid ' + themeBorder }
               },
                 h('summary', {
-                  style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '11px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', color: themeAccent }
+                  style: { cursor: 'pointer', listStyle: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.04em', color: themeAccent }
                 },
                   h('span', null, '⚗ ' + __alloT('stem.lumen.quick_launch', 'Quick-launch practice canvas') + ' (3 datasets)'),
                   h('span', { style: { fontWeight: 700, textTransform: 'none', color: themeMuted } }, __alloT('stem.lumen.quick_launch_expand', 'Choose sample ▾'))
@@ -3197,7 +3341,7 @@
           if (!obs.length && !d.importPreview && !d.showPaste && !d.showPractice) {
             var obStep = function (n, bold, rest) {
               return h('li', { key: 's' + n, className: 'flex items-start gap-2 text-xs text-slate-700' },
-                h('span', { 'aria-hidden': 'true', className: 'flex items-center justify-center font-bold text-white rounded-full', style: { width: '18px', height: '18px', fontSize: '11px', background: '#d97706', flexShrink: 0 } }, String(n)),
+                h('span', { 'aria-hidden': 'true', className: 'flex items-center justify-center font-bold text-white rounded-full', style: { width: '18px', height: '18px', fontSize: '0.75rem', background: '#d97706', flexShrink: 0 } }, String(n)),
                 h('span', null, h('b', null, bold), rest));
             };
             kids.push(h('div', { key: 'onboard', className: 'mt-3 p-5 rounded-2xl border border-amber-200', style: { background: 'linear-gradient(135deg,#fffbeb 0%,#ffffff 72%)', boxShadow: '0 1px 4px rgba(180,83,9,0.08)' } },
@@ -3773,19 +3917,19 @@
             geo.yTicks.forEach(function (t, i) {
               sk.push(h('line', { key: 'yg' + i, x1: b.padL, y1: t.sy, x2: b.w - b.padR, y2: t.sy, stroke: '#eef2f7', strokeWidth: 1 }));
               sk.push(h('line', { key: 'ytk' + i, x1: b.padL - 3, y1: t.sy, x2: b.padL, y2: t.sy, stroke: '#94a3b8', strokeWidth: 1 }));
-              sk.push(h('text', { key: 'yl' + i, x: b.padL - 5, y: t.sy + 3, textAnchor: 'end', style: { fontSize: '9px' }, fill: '#64748b' }, String(t.y != null ? t.y : t.count)));
+              sk.push(h('text', { key: 'yl' + i, x: b.padL - 5, y: t.sy + 3, textAnchor: 'end', style: { fontSize: '0.75rem' }, fill: '#64748b' }, String(t.y != null ? t.y : t.count)));
             });
             // Calibrated L-axis frame (pure path, zero extra rect/circle marks)
             sk.push(h('path', { key: 'axes', d: 'M ' + b.padL + ',' + b.padT + ' L ' + b.padL + ',' + (b.h - b.padB) + ' L ' + (b.w - b.padR) + ',' + (b.h - b.padB), fill: 'none', stroke: '#cbd5e1', strokeWidth: 1.25 }));
             geo.xTicks.forEach(function (t, i) {
               sk.push(h('line', { key: 'xtk' + i, x1: t.sx, y1: b.h - b.padB, x2: t.sx, y2: b.h - b.padB + 3.5, stroke: '#94a3b8', strokeWidth: 1 }));
-              sk.push(h('text', { key: 'xl' + i, x: t.sx, y: b.h - b.padB + 14, textAnchor: 'middle', style: { fontSize: '9px' }, fill: '#64748b' }, String(t.x != null ? t.x : (t.label != null ? t.label : t.value))));
+              sk.push(h('text', { key: 'xl' + i, x: t.sx, y: b.h - b.padB + 14, textAnchor: 'middle', style: { fontSize: '0.75rem' }, fill: '#64748b' }, String(t.x != null ? t.x : (t.label != null ? t.label : t.value))));
             });
             if (geo.bandPath) sk.push(h('path', { key: 'band', d: geo.bandPath, fill: isContrast ? bundle.ink : 'url(#lumenBandGrad)', fillOpacity: isContrast ? 0.10 : 1, stroke: 'none' }));
             if (geo.phaseLines) geo.phaseLines.forEach(function (p, i) {
               if (!isContrast) sk.push(h('line', { key: 'phg' + i, x1: p.sx, y1: b.padT, x2: p.sx, y2: b.h - b.padB, stroke: '#94a3b8', strokeWidth: 4.5, strokeOpacity: 0.14 }));
               sk.push(h('line', { key: 'ph' + i, x1: p.sx, y1: b.padT, x2: p.sx, y2: b.h - b.padB, stroke: '#0f172a', strokeWidth: 1.5, strokeDasharray: '2 3' }));
-              sk.push(h('text', { key: 'phl' + i, x: p.sx + 4, y: b.padT + 9, style: { fontSize: '8px', fontWeight: 700 }, fill: '#0f172a' }, 'phase'));
+              sk.push(h('text', { key: 'phl' + i, x: p.sx + 4, y: b.padT + 9, style: { fontSize: '0.75rem', fontWeight: 700 }, fill: '#0f172a' }, 'phase'));
             });
             if (geo.trendPath) {
               if (!isContrast) sk.push(h('path', { key: 'trendGlow', d: geo.trendPath, fill: 'none', stroke: bundle.ink, strokeWidth: 6.5, strokeLinecap: 'round', strokeOpacity: 0.11 }));
@@ -3796,7 +3940,7 @@
               sk.push(h('g', { key: 'pt' + i },
                 h('circle', { cx: p.sx, cy: p.sy, r: 3.8, fill: pb.ink, fillOpacity: pb.markOpacity, stroke: '#ffffff', strokeWidth: 1.35 }),
                 // the per-mark BURN: each mark carries its own level glyph at full opacity
-                h('text', { x: p.sx + 4.5, y: p.sy - 4, style: { fontSize: '8px' }, fill: pb.ink, fillOpacity: 1, 'aria-hidden': 'true' }, pb.glyph)
+                h('text', { x: p.sx + 4.5, y: p.sy - 4, style: { fontSize: '0.75rem' }, fill: pb.ink, fillOpacity: 1, 'aria-hidden': 'true' }, pb.glyph)
               ));
             });
             // Bar pathway: each bar is an L0 OBSERVED mark (neutral ink) carrying its level glyph above it.
@@ -3806,7 +3950,7 @@
                 var bh = Math.max(0, bar.bh);
                 sk.push(h('rect', { key: 'bar' + i, x: bar.bx, y: bar.by, width: bar.bw, height: bh, rx: 2, fill: l0.ink, fillOpacity: 0.86 }));
                 if (!isContrast && bh > 4 && bar.bw > 4) sk.push(h('line', { key: 'bars' + i, x1: bar.bx + 2, y1: bar.by + 2, x2: bar.bx + bar.bw - 2, y2: bar.by + 2, stroke: '#ffffff', strokeWidth: 1.2, strokeLinecap: 'round', strokeOpacity: 0.32 }));
-                sk.push(h('text', { key: 'barg' + i, x: bar.cx, y: bar.by - 2, textAnchor: 'middle', style: { fontSize: '8px' }, fill: l0.ink, 'aria-hidden': 'true' }, l0.glyph));
+                sk.push(h('text', { key: 'barg' + i, x: bar.cx, y: bar.by - 2, textAnchor: 'middle', style: { fontSize: '0.75rem' }, fill: l0.ink, 'aria-hidden': 'true' }, l0.glyph));
               });
             }
             // Dot pathway: each point is an L0 OBSERVED mark.
@@ -3827,7 +3971,7 @@
                 sk.push(h('line', { key: 'bwbot' + i, x1: bxx.cx - capW, y1: bxx.syMin, x2: bxx.cx + capW, y2: bxx.syMin, stroke: l0b.ink, strokeWidth: 1.2 }));
                 sk.push(h('rect', { key: 'bb' + i, x: x0, y: bxx.syQ3, width: bxx.bw, height: Math.max(1, bxx.syQ1 - bxx.syQ3), rx: 2, fill: l0b.ink, fillOpacity: 0.16, stroke: l0b.ink, strokeWidth: 1.2 }));
                 sk.push(h('line', { key: 'bm' + i, x1: x0, y1: bxx.syMed, x2: x1, y2: bxx.syMed, stroke: l0b.ink, strokeWidth: 2.4 }));
-                sk.push(h('text', { key: 'bg' + i, x: bxx.cx, y: bxx.syMax - 3, textAnchor: 'middle', style: { fontSize: '8px' }, fill: l0b.ink, 'aria-hidden': 'true' }, l0b.glyph));
+                sk.push(h('text', { key: 'bg' + i, x: bxx.cx, y: bxx.syMax - 3, textAnchor: 'middle', style: { fontSize: '0.75rem' }, fill: l0b.ink, 'aria-hidden': 'true' }, l0b.glyph));
               });
             }
             // Histogram pathway: each bar is an L0 OBSERVED count of values falling in a value-range bin
@@ -3838,7 +3982,7 @@
                 var hbh = Math.max(0, bn.bh);
                 sk.push(h('rect', { key: 'hbin' + i, x: bn.bx, y: bn.by, width: bn.bw, height: hbh, rx: 1.5, fill: l0h.ink, fillOpacity: 0.82, stroke: '#ffffff', strokeWidth: 0.75 }));
                 if (!isContrast && hbh > 4 && bn.bw > 4) sk.push(h('line', { key: 'hbsh' + i, x1: bn.bx + 2, y1: bn.by + 2, x2: bn.bx + bn.bw - 2, y2: bn.by + 2, stroke: '#ffffff', strokeWidth: 1.1, strokeLinecap: 'round', strokeOpacity: 0.3 }));
-                if (bn.count > 0) sk.push(h('text', { key: 'hbc' + i, x: bn.bx + bn.bw / 2, y: bn.by - 2, textAnchor: 'middle', style: { fontSize: '8px', fontWeight: 700 }, fill: l0h.ink, 'aria-hidden': 'true' }, String(bn.count)));
+                if (bn.count > 0) sk.push(h('text', { key: 'hbc' + i, x: bn.bx + bn.bw / 2, y: bn.by - 2, textAnchor: 'middle', style: { fontSize: '0.75rem', fontWeight: 700 }, fill: l0h.ink, 'aria-hidden': 'true' }, String(bn.count)));
               });
             }
             // Scatter pathway: L0 OBSERVED pairs (x = primary measure, y = 2nd measure). The optional
@@ -3862,7 +4006,7 @@
                 if (s.sx1 == null) return;
                 if (!isContrast) sk.push(h('line', { key: 'segg' + i, x1: s.sx1, y1: s.sy1, x2: s.sx2, y2: s.sy2, stroke: l1seg.ink, strokeWidth: 6.5, strokeLinecap: 'round', strokeOpacity: 0.12 }));
                 sk.push(h('line', { key: 'seg' + i, x1: s.sx1, y1: s.sy1, x2: s.sx2, y2: s.sy2, stroke: l1seg.ink, strokeWidth: 2.5, strokeLinecap: 'round', strokeOpacity: l1seg.markOpacity }));
-                sk.push(h('text', { key: 'segl' + i, x: (s.sx1 + s.sx2) / 2, y: Math.min(s.sy1, s.sy2) - 4, textAnchor: 'middle', style: { fontSize: '8px', fontWeight: 700 }, fill: l1seg.ink, 'aria-hidden': 'true' }, (s.slope > 0 ? '+' : '') + s.slope + (s.small ? '*' : '')));
+                sk.push(h('text', { key: 'segl' + i, x: (s.sx1 + s.sx2) / 2, y: Math.min(s.sy1, s.sy2) - 4, textAnchor: 'middle', style: { fontSize: '0.75rem', fontWeight: 700 }, fill: l1seg.ink, 'aria-hidden': 'true' }, (s.slope > 0 ? '+' : '') + s.slope + (s.small ? '*' : '')));
               });
             }
             // Grouped-bar pathway: bars side-by-side per (phase × series) mean, on a 0-baseline. A small
@@ -3902,11 +4046,11 @@
               if (rl.vertical) {
                 if (!isContrast) sk.push(h('line', { key: 'rlgw' + i, x1: rl.sx, y1: b.padT, x2: rl.sx, y2: b.h - b.padB, stroke: '#0e7490', strokeWidth: 5, strokeOpacity: 0.14 }));
                 sk.push(h('line', { key: 'rl' + i, x1: rl.sx, y1: b.padT, x2: rl.sx, y2: b.h - b.padB, stroke: '#0e7490', strokeWidth: 1.6, strokeDasharray: '2 4' }));
-                sk.push(h('text', { key: 'rlg' + i, x: rl.sx + 3, y: b.padT + 9, style: { fontSize: '9px' }, fill: '#0e7490', 'aria-hidden': 'true' }, '▣'));
+                sk.push(h('text', { key: 'rlg' + i, x: rl.sx + 3, y: b.padT + 9, style: { fontSize: '0.75rem' }, fill: '#0e7490', 'aria-hidden': 'true' }, '▣'));
               } else {
                 if (!isContrast) sk.push(h('line', { key: 'rlgw' + i, x1: b.padL, y1: rl.sy, x2: b.w - b.padR, y2: rl.sy, stroke: '#0e7490', strokeWidth: 5, strokeOpacity: 0.14 }));
                 sk.push(h('line', { key: 'rl' + i, x1: b.padL, y1: rl.sy, x2: b.w - b.padR, y2: rl.sy, stroke: '#0e7490', strokeWidth: 1.6, strokeDasharray: '2 4' }));
-                sk.push(h('text', { key: 'rlg' + i, x: b.padL + 3, y: rl.sy - 3, style: { fontSize: '9px' }, fill: '#0e7490', 'aria-hidden': 'true' }, '▣'));
+                sk.push(h('text', { key: 'rlg' + i, x: b.padL + 3, y: rl.sy - 3, style: { fontSize: '0.75rem' }, fill: '#0e7490', 'aria-hidden': 'true' }, '▣'));
               }
             });
             // The chart is built once as a reusable maker so the in-app Present
@@ -3921,7 +4065,17 @@
                 : sk));
             };
             mkChartSvgRef = mkChartSvg; // hoist the maker for the present-mode overlay (root scope)
-            kids.push(mkChartSvg('lumen-chart-main', 'svg'));
+            kids.push(h(LumenChartStageWithAccess, {
+              key: 'svg',
+              React: React,
+              obs: focusObs,
+              seriesName: comp.variable + (comp.unit ? ' (' + comp.unit + ')' : ''),
+              summary: chartSummaryText(focusObs, (chartType === 'multiSeriesLine' ? multiClaims : activeClaim), sourceRefs, chartType),
+              announce: announce,
+              callTTS: ctx && ctx.callTTS,
+              isDark: isDark,
+              isContrast: isContrast
+            }, mkChartSvg('lumen-chart-main', 'svg-el')));
           }
 
           // Grouped bar (>1 series) shows the RAW data peer (every point, with its series) so the mean

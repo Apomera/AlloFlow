@@ -367,7 +367,9 @@ describe('the pages as files', () => {
       // 2026-12-23: 5-Minute District Setup linked from Check it yourself IT row.
       'packets-district-setup.html',
       // 2026-12-25: Grades 6-12 3-Strand Informal Math Placement Check added to #more-math and .student-door.
-      'packets-math-placement.html'].sort());
+      'packets-math-placement.html',
+      // 2026-12-25 Wave 4: Grades 6-12 Secondary Math Practice Maker added to #more-math.
+      'packets-math-secondary.html'].sort());
     expect(pairs(doc, 'a[href="packets-it.html"]').map((pair, i) => [pair[0], !!doc.querySelectorAll('a[href="packets-it.html"]')[i].closest('#check')])).toEqual([['Guide for school IT', true], ['Guide for school IT', false]]);
     // Results: one box. The QR page is a link inside it, said in plain words.
     const results = doc.querySelector('.door-results');
@@ -437,6 +439,9 @@ describe('the pages as files', () => {
         ['Teach Open Number Lines & Integers', 'packets-number-line-teach.html'],
         ['Visual Math Manipulatives', 'packets-manipulatives.html'],
         ['Math Intervention Studio', 'packets-math-studio.html'],
+        // 2026-12-25 Wave 4: Grades 6-12 3-Strand Informal Math Placement Check & Secondary Math Practice Maker in #more-math.
+        ['Math Practice-Track Check (Grades 6–12)', 'packets-math-placement.html'],
+        ['Secondary Math Practice Maker (Grades 6–12)', 'packets-math-secondary.html'],
         ['STEM quick checks', 'packets-stem-lab.html'],
       ],
       [['Life Skills & Transition', 'packets-life-skills.html'], ['AAC Boards', 'packets-aac.html'], ['Focus & Calm-Down Tools', 'packets-sel.html']],

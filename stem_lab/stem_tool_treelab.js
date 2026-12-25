@@ -11183,24 +11183,24 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
                   x: peakX > PADL + PW * 0.6 ? peakX - 7 : peakX + 7,
                   y: clamp(peakY + 4, PADT + 10, PADT + PH - 4),
                   textAnchor: peakX > PADL + PW * 0.6 ? 'end' : 'start',
-                  style: { fontSize: '10px', fontWeight: 700, fill: T.text }
+                  style: { fontSize: '0.75rem', fontWeight: 700, fill: T.text }
                 }, '+' + round(headroom, 2) + ' kg C')
               ]) : null,
               h('text', {
                 key: 'y1', x: PADL - 5, y: PADT + 4, textAnchor: 'end',
-                style: { fontSize: '10px', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
+                style: { fontSize: '0.75rem', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
               }, yMax >= 1 ? round(yMax, 1) : round(yMax, 2)),
               h('text', {
                 key: 'y0', x: PADL - 5, y: PADT + PH, textAnchor: 'end',
-                style: { fontSize: '10px', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
+                style: { fontSize: '0.75rem', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
               }, '0'),
               h('text', {
                 key: 'x0', x: PADL, y: H - 14, textAnchor: 'start',
-                style: { fontSize: '10px', fill: T.dim }
+                style: { fontSize: '0.75rem', fill: T.dim }
               }, c.fmt(c.min)),
               h('text', {
                 key: 'x1', x: PADL + PW, y: H - 14, textAnchor: 'end',
-                style: { fontSize: '10px', fill: T.dim }
+                style: { fontSize: '0.75rem', fill: T.dim }
               }, c.fmt(c.max)),
               // ONE direct label, on the only point that matters. A number on every
               // sample would be noise nobody reads.
@@ -11209,7 +11209,7 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
                 x: clamp(here.x, PADL + 2, PADL + PW - 2),
                 y: H - 3,
                 textAnchor: here.x > PADL + PW * 0.7 ? 'end' : (here.x < PADL + PW * 0.3 ? 'start' : 'middle'),
-                style: { fontSize: '10px', fill: T.text, fontWeight: 700 }
+                style: { fontSize: '0.75rem', fill: T.text, fontWeight: 700 }
               }, c.fmt(atX))
             ])
           ]);
@@ -13197,7 +13197,7 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
               key: 'lab' + r.sp.id,
               x: clamp(lastX - 6, PADL, PADL + PW - 4), y: clamp(lastY - 9, PADT + 9, PADT + PH),
               textAnchor: 'end',
-              style: { fontSize: '11px', fontWeight: 700, fill: T.text }
+              style: { fontSize: '0.75rem', fontWeight: 700, fill: T.text }
             }, __alloT('stem.treelab.your_tree', 'your tree')));
           }
         });
@@ -13232,19 +13232,19 @@ slider('temp', __alloT('stem.treelab.temperature', 'Temperature'), envCfg.tempC,
             h('g', { key: 'labels' }, labels),
             h('text', {
               key: 'yt', x: PADL - 6, y: PADT + 4, textAnchor: 'end',
-              style: { fontSize: '10px', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
+              style: { fontSize: '0.75rem', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
             }, yTop + ' m'),
             h('text', {
               key: 'y0', x: PADL - 6, y: PADT + PH, textAnchor: 'end',
-              style: { fontSize: '10px', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
+              style: { fontSize: '0.75rem', fill: T.dim, fontVariantNumeric: 'tabular-nums' }
             }, '0'),
             h('text', {
               key: 'x0', x: PADL, y: H - 10, textAnchor: 'start',
-              style: { fontSize: '10px', fill: T.dim }
+              style: { fontSize: '0.75rem', fill: T.dim }
             }, '0 ' + __alloT('stem.treelab.yr', 'yr')),
             h('text', {
               key: 'x1', x: PADL + PW, y: H - 10, textAnchor: 'end',
-              style: { fontSize: '10px', fill: T.dim }
+              style: { fontSize: '0.75rem', fill: T.dim }
             }, years + ' ' + __alloT('stem.treelab.yr', 'yr'))
           ]),
           // A legend is always present once there is more than one series: it is the

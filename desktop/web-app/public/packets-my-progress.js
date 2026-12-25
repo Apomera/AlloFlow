@@ -106,7 +106,7 @@
       strand: 'math_rational_ops',
       label: 'Rational Numbers & Integers',
       shortLabel: 'Rational & Integers',
-      makerHref: 'packets-packs.html#path=path_68_math',
+      makerHref: 'packets-math-secondary.html#strand=rational',
       makerLabel: 'Open Rational & Integer Practice',
       scaffoldLabel: 'worked models & hints',
       reteachDetail: 'Practice signed integers, order of operations, fraction-decimal links, and benchmark percents with step-by-step models.',
@@ -115,7 +115,7 @@
       strand: 'math_proportions_algebra',
       label: 'Proportions, Expressions & Equations',
       shortLabel: 'Algebra & Ratios',
-      makerHref: 'packets-packs.html#path=path_68_math',
+      makerHref: 'packets-math-secondary.html#strand=algebra',
       makerLabel: 'Open Algebra & Ratios Practice',
       scaffoldLabel: 'worked models & hints',
       reteachDetail: 'Review unit rates, distributive property, and inverse-operation steps on a visual balance scale before multi-step equations.',
@@ -124,10 +124,53 @@
       strand: 'math_geometry_data',
       label: 'Linear Relationships, Geometry & Data',
       shortLabel: 'Slope, Geometry & Data',
-      makerHref: 'packets-packs.html#path=path_912_math',
+      makerHref: 'packets-math-secondary.html#strand=geometry',
       makerLabel: 'Open Slope, Geometry & Data Practice',
       scaffoldLabel: 'worked models & hints',
       reteachDetail: 'Walk through rise-over-run slope tables, area/volume formulas, angle sums, and median/IQR examples with hints on.',
+    },
+  };
+
+  var MATH_DIAG_FRIENDLY = {
+    diag_order_ops_ltr: {
+      label: 'Order of Operations (Grouping & Multiply Before Add/Subtract)',
+      strand: 'math_rational_ops',
+      cue: 'Evaluate inside parentheses and exponents first, then multiply or divide left to right before adding or subtracting.',
+    },
+    diag_one_side_only: {
+      label: 'Balance Both Sides of an Equation',
+      strand: 'math_proportions_algebra',
+      cue: 'Apply every inverse operation to BOTH sides of the equals sign so the equation stays balanced.',
+    },
+    diag_wrong_inverse: {
+      label: 'Choosing the Opposite Inverse Operation',
+      strand: 'math_proportions_algebra',
+      cue: 'Undo subtraction with addition, undo addition with subtraction, and undo multiplication with division.',
+    },
+    diag_distribute_second_term: {
+      label: 'Distributing to Both Terms Inside Parentheses',
+      strand: 'math_proportions_algebra',
+      cue: 'Multiply the outside factor by BOTH terms inside parentheses using an area-model box.',
+    },
+    diag_inequality_flip_sign: {
+      label: 'Flipping the Inequality Sign with Negatives',
+      strand: 'math_proportions_algebra',
+      cue: 'Whenever you multiply or divide both sides of an inequality by a negative number, reverse the inequality symbol.',
+    },
+    diag_slope_inverted_run_rise: {
+      label: 'Slope Is Rise Over Run (Change in y Over Change in x)',
+      strand: 'math_geometry_data',
+      cue: 'Always divide vertical rise (y2 - y1) by horizontal run (x2 - x1), never run over rise.',
+    },
+    diag_area_perimeter_swap: {
+      label: 'Area (Inside Squares) vs. Perimeter (Distance Around)',
+      strand: 'math_geometry_data',
+      cue: 'Perimeter adds all outer sides; area multiplies base and height (or uses half base times height for a triangle).',
+    },
+    diag_median_unsorted: {
+      label: 'Sorting Data Before Finding the Median',
+      strand: 'math_geometry_data',
+      cue: 'Always order numbers from least to greatest before picking the middle value.',
     },
   };
 
@@ -273,8 +316,11 @@
     var combo = idLow + ' ' + wLow;
     var measure = cleanText(session && session.measure, 48).toLowerCase();
 
+    if (act === 'math_sec_rational') return 'math_rational_ops';
+    if (act === 'math_sec_algebra') return 'math_proportions_algebra';
+    if (act === 'math_sec_geometry') return 'math_geometry_data';
     if (act === 'math_placement_summary') return 'hs_math_placement';
-    if (act === 'math_placement_item' || measure === 'hs_math_placement') {
+    if (act === 'math_placement_item' || measure === 'hs_math_placement' || measure === 'math_secondary_items') {
       if (/(?:^|[-_ ])ms_rat_|(?:^|[-_ ])rat_|rational/.test(combo)) return 'math_rational_ops';
       if (/(?:^|[-_ ])ms_alg_|(?:^|[-_ ])alg_|algebra|prop|eq_/.test(combo)) return 'math_proportions_algebra';
       if (/(?:^|[-_ ])ms_geo_|(?:^|[-_ ])geo_|slope|geometry|data/.test(combo)) return 'math_geometry_data';
@@ -291,7 +337,7 @@
     }
     if (act === 'manip_balance_scale') return 'math_proportions_algebra';
     if (act === 'stem_geometry_grid' || act === 'stem_data_explorer') return 'math_geometry_data';
-    if (/^manip_/.test(act) || act === 'math_studio_worksheet') return 'math_visual_intervention';
+    if (/^manip_/.test(act) || act === 'math_studio_worksheet' || act === 'guided_math_pathway') return 'math_visual_intervention';
     if (measure === 'math_dcpm' || measure === 'math_items' || measure === 'missing_number' || measure === 'quantity_discrimination') {
       return 'math_facts_fluency';
     }
@@ -1287,6 +1333,7 @@
     var toolCounts = Object.create(null);
     var writtenPortfolio = [];
     var wordHistoryMap = Object.create(null);
+    var mathSkillHistoryMap = Object.create(null);
     var NON_SCORED_ACTS = { morph_model: 1, comp_model: 1, gram_model: 1, comp_reflect: 1, hs_placement_summary: 1, math_placement_summary: 1 };
 
     var totalActiveSeconds = 0;
@@ -1302,6 +1349,15 @@
       highestStep: 0,
       needsTeacherAlerts: [],
       _alertKeys: Object.create(null),
+      latestDate: '',
+      latestTime: -1,
+    };
+    var mathPathwayStats = {
+      sessions: 0,
+      items: 0,
+      firstTry: 0,
+      correct: 0,
+      highestStep: 0,
       latestDate: '',
       latestTime: -1,
     };
@@ -1325,6 +1381,8 @@
       var hasPlacement = cleanText(s.measure, 40).toLowerCase() === 'hs_reading_placement';
       var hasMathPlacement = cleanText(s.measure, 40).toLowerCase() === 'hs_math_placement';
       var hasPathway = cleanText(s.measure, 40).toLowerCase() === 'guided_pathway';
+      var hasMathPathway = cleanText(s.packetId, 48).toLowerCase() === 'guided-math-pathway'
+        || cleanText(s.measure, 40).toLowerCase() === 'guided_math_pathway';
       var sAttempted = 0;
       var sFirstTry = 0;
       var sCorrect = 0;
@@ -1396,6 +1454,12 @@
         if (it.firstTry) sFirstTry += 1;
         if (mSt && own(mathAcc, mSt)) {
           if (actLow === 'math_placement_item') hasMathPlacement = true;
+          if (actLow === 'guided_math_pathway') hasMathPathway = true;
+          if (hasMathPathway) {
+            mathPathwayStats.items += 1;
+            if (it.correct) mathPathwayStats.correct += 1;
+            if (it.firstTry && it.correct) mathPathwayStats.firstTry += 1;
+          }
           sessionMathStrands[mSt] = true;
           if (!sessionMathStrandStats[mSt]) sessionMathStrandStats[mSt] = { items: 0, firstTry: 0 };
           sessionMathStrandStats[mSt].items += 1;
@@ -1418,10 +1482,58 @@
             }
           }
           var mSup = parseSupportsMap(it.supports);
-          var hasMathHint = (mSup.hint || 0) > 0 || (mSup.math_hint || 0) > 0 || (mSup.worked_example || 0) > 0 || (mSup.step_hint || 0) > 0;
+          var hasMathHint = (mSup.hint || 0) > 0 || (mSup.math_hint || 0) > 0 || (mSup.worked_example || 0) > 0 || (mSup.step_hint || 0) > 0 || (mSup.step_down_rescue || 0) > 0;
           if (hasMathHint) {
             mBucket.hintCount += 1;
             mBucket.scaffoldItems += 1;
+          }
+          var rescueRecovered = (mSup.rescue_transfer_pass || 0) > 0;
+          Object.keys(mSup).forEach(function (dk) {
+            if (own(MATH_DIAG_FRIENDLY, dk)) {
+              if (!own(mathSkillHistoryMap, dk)) {
+                mathSkillHistoryMap[dk] = {
+                  key: dk,
+                  label: MATH_DIAG_FRIENDLY[dk].label,
+                  strand: MATH_DIAG_FRIENDLY[dk].strand,
+                  cue: MATH_DIAG_FRIENDLY[dk].cue,
+                  misses: 0,
+                  lastMissTime: -1,
+                  lastMasteryTime: -1,
+                };
+              }
+              mathSkillHistoryMap[dk].misses += mSup[dk];
+              if (sTime >= mathSkillHistoryMap[dk].lastMissTime) mathSkillHistoryMap[dk].lastMissTime = sTime;
+              if (rescueRecovered && sTime >= mathSkillHistoryMap[dk].lastMasteryTime) {
+                mathSkillHistoryMap[dk].lastMasteryTime = sTime + 1;
+              }
+            }
+          });
+          var msSkillId = cleanText(it.word || it.itemId, 60);
+          var msSkillKey = msSkillId.toLowerCase();
+          if (msSkillId && msSkillKey && !(msSkillKey in {})) {
+            if (!it.firstTry || !it.correct) {
+              if (!own(mathSkillHistoryMap, msSkillKey)) {
+                var niceSkill = msSkillId.replace(/^ms_(?:rat|alg|geo)_u\d+_/i, '').replace(/[_-]+/g, ' ').trim();
+                mathSkillHistoryMap[msSkillKey] = {
+                  key: msSkillKey,
+                  label: niceSkill ? (MATH_STRAND_DEFS[mSt].shortLabel + ': ' + niceSkill) : (MATH_STRAND_DEFS[mSt].shortLabel + ' practice item'),
+                  strand: mSt,
+                  cue: MATH_STRAND_DEFS[mSt].reteachDetail,
+                  misses: 0,
+                  lastMissTime: -1,
+                  lastMasteryTime: -1,
+                };
+              }
+              mathSkillHistoryMap[msSkillKey].misses += 1;
+              if (sTime >= mathSkillHistoryMap[msSkillKey].lastMissTime) mathSkillHistoryMap[msSkillKey].lastMissTime = sTime;
+              if (rescueRecovered && sTime >= mathSkillHistoryMap[msSkillKey].lastMasteryTime) {
+                mathSkillHistoryMap[msSkillKey].lastMasteryTime = sTime + 1;
+              }
+            } else if (own(mathSkillHistoryMap, msSkillKey)) {
+              if (sTime >= mathSkillHistoryMap[msSkillKey].lastMasteryTime) {
+                mathSkillHistoryMap[msSkillKey].lastMasteryTime = sTime;
+              }
+            }
           }
           return;
         }
@@ -1534,6 +1646,16 @@
         var titleStepM = /step\s+(\d+)/i.exec(cleanText(s.title, 100));
         var tStep = titleStepM ? Math.max(1, Math.min(10, Number(titleStepM[1]) || 1)) : 0;
         if (tStep > pathwayStats.highestStep) pathwayStats.highestStep = tStep;
+      }
+      if (hasMathPathway) {
+        mathPathwayStats.sessions += 1;
+        if (sTime >= mathPathwayStats.latestTime) {
+          mathPathwayStats.latestTime = sTime;
+          mathPathwayStats.latestDate = dStr;
+        }
+        var mathStepM = /step\s+(\d+)/i.exec(cleanText(s.title, 100));
+        var mStep = mathStepM ? Math.max(1, Math.min(13, Number(mathStepM[1]) || 1)) : 0;
+        if (mStep > mathPathwayStats.highestStep) mathPathwayStats.highestStep = mStep;
       }
 
       var matchedKeys = STRAND_ORDER.filter(function (k) { return !!sessionStrands[k]; });
@@ -1679,7 +1801,7 @@
 
     var placement = analyzePlacement(sessions);
     var mathPlacement = analyzeMathPlacement(sessions);
-    var hasMathData = mathSessionCount > 0 || !!mathPlacement;
+    var hasMathData = mathSessionCount > 0 || !!mathPlacement || mathPathwayStats.sessions > 0;
     var distinctDays = Object.keys(daysMap).length;
     var totalMinutes = totalActiveSeconds > 0 ? Math.max(1, Math.round(totalActiveSeconds / 60)) : 0;
     var weekly = computeWeeklyMinutes(sessions, opts.weeklyGoalMin || DEFAULT_WEEKLY_GOAL_MIN);
@@ -1701,6 +1823,25 @@
       return a.word.localeCompare(b.word);
     }).slice(0, 12);
 
+    var mathSkillsToOwn = Object.keys(mathSkillHistoryMap).map(function (mk) {
+      var rec = mathSkillHistoryMap[mk];
+      return {
+        key: rec.key,
+        label: rec.label,
+        strand: rec.strand,
+        cue: rec.cue,
+        misses: rec.misses,
+        masteredLater: rec.misses > 0 && rec.lastMasteryTime > rec.lastMissTime,
+      };
+    }).filter(function (m) { return m.misses > 0; }).sort(function (a, b) {
+      if (a.masteredLater !== b.masteredLater) return a.masteredLater ? 1 : -1;
+      var aDiag = a.key.indexOf('diag_') === 0 ? 0 : 1;
+      var bDiag = b.key.indexOf('diag_') === 0 ? 0 : 1;
+      if (aDiag !== bDiag) return aDiag - bDiag;
+      if (b.misses !== a.misses) return b.misses - a.misses;
+      return a.label.localeCompare(b.label);
+    }).slice(0, 12);
+
     var guidedPathway = pathwayStats.sessions > 0 ? {
       sessions: pathwayStats.sessions,
       items: pathwayStats.items,
@@ -1710,6 +1851,16 @@
       highestStep: Math.max(1, pathwayStats.highestStep || 1),
       dateLabel: formatDate(pathwayStats.latestDate),
       needsTeacherAlerts: pathwayStats.needsTeacherAlerts.slice(0, 8),
+    } : null;
+
+    var guidedMathPathway = mathPathwayStats.sessions > 0 ? {
+      sessions: mathPathwayStats.sessions,
+      items: mathPathwayStats.items,
+      firstTry: mathPathwayStats.firstTry,
+      correct: mathPathwayStats.correct,
+      firstTryPct: mathPathwayStats.items ? Math.round((mathPathwayStats.firstTry / mathPathwayStats.items) * 100) : null,
+      highestStep: Math.max(1, Math.min(13, mathPathwayStats.highestStep || 1)),
+      dateLabel: formatDate(mathPathwayStats.latestDate),
     } : null;
 
     var outSummary = {
@@ -1724,9 +1875,11 @@
         placement: placement,
         mathPlacement: mathPlacement,
         guidedPathway: guidedPathway,
+        guidedMathPathway: guidedMathPathway,
         weekly: weekly,
       },
       guidedPathway: guidedPathway,
+      guidedMathPathway: guidedMathPathway,
       hasMathData: hasMathData,
       mathPlacement: mathPlacement,
       byStrand: byStrand,
@@ -1736,6 +1889,7 @@
       writtenPortfolio: writtenPortfolio.slice(0, 6),
       helpfulTools: helpfulTools.slice(0, 8),
       wordsToOwn: wordsToOwn,
+      mathSkillsToOwn: mathSkillsToOwn,
       history: history,
     };
     outSummary.milestones = detectMilestones(outSummary, weekly);
@@ -1780,6 +1934,14 @@
       }
     });
     if (sum.hasMathData || snap.mathPlacement) {
+      if (sum.guidedMathPathway) {
+        var gmp = sum.guidedMathPathway;
+        lines.push(
+          '',
+          'Guided Math Pathway (' + gmp.dateLabel + '): Step ' + gmp.highestStep + ' of 13'
+            + (gmp.items > 0 ? (' — ' + gmp.items + ' practice items (' + gmp.firstTryPct + '% first-try CRA)') : '')
+        );
+      }
       if (snap.mathPlacement) {
         var mp = snap.mathPlacement;
         lines.push(
@@ -1825,6 +1987,101 @@
       weeklyGoalMin: normalizePresetGoal(weeklyGoalMin),
       sessions: list,
     };
+  }
+
+  function parseMathPathwayFile(rawText, fileName) {
+    if (!rawText || typeof rawText !== 'string') return null;
+    var parsed = null;
+    try { parsed = safeJsonParse(rawText); } catch (_) { return null; }
+    if (!parsed || typeof parsed !== 'object') return null;
+    var isBp = parsed.kind === 'alloflow-math-pathway-backpack';
+    var isRes = parsed.kind === 'alloflow-take-home-result' && (parsed.activity === 'guided_math_pathway' || parsed.domain === 'math');
+    if (!isBp && !isRes) return null;
+    var rawItems = isBp
+      ? (Array.isArray(parsed.attemptHistory) ? parsed.attemptHistory : [])
+      : (Array.isArray(parsed.items) ? parsed.items : []);
+    var items = rawItems.slice(-MAX_COMPACT_ITEMS).map(function (it, idx) {
+      var act = cleanText(it && it.activity, 48) || 'guided_math_pathway';
+      var supList = Array.isArray(it && it.supports) ? it.supports.join(';') : cleanText(it && it.supports, 120);
+      return {
+        itemId: cleanText((it && (it.itemId || it.id)) || ('mpw-' + (idx + 1)), 64),
+        activity: act,
+        word: cleanText((it && (it.word || it.prompt)) || ('Step ' + (it && it.step || parsed.currentStep || 1)), 48),
+        correct: !!(it && it.correct),
+        firstTry: isBp ? !!(it && it.correct && it.phase === 'standard') : !!(it && it.firstTry),
+        practice: false,
+        attempted: true,
+        timeMs: 0,
+        supports: supList,
+      };
+    });
+    var learner = cleanText(parsed.learner || parsed.learnerCode || 'MathExplorer', 60);
+    var finishedAt = cleanText(parsed.finishedAt || parsed.updatedAt || new Date().toISOString(), 40);
+    var stepNum = Math.max(1, Math.min(13, Math.round(Number(parsed.currentStep) || 1)));
+    var activeSec = isBp
+      ? Math.max(0, Math.round(Number(parsed.activeSeconds) || 0))
+      : Math.max(0, Math.round((Number(parsed.summary && parsed.summary.activeMinutes) || Number(parsed.weeklyMinutes) || 0) * 60));
+    var sid = 'mpw-' + learner.toLowerCase().replace(/[^a-z0-9]+/g, '') + '-s' + stepNum + '-' + finishedAt.slice(0, 16).replace(/[^0-9]/g, '');
+    return compactSession({
+      sessionId: sid.slice(0, 64),
+      learner: learner,
+      title: cleanText(parsed.lessonTitle || ('Guided Math Pathway · Step ' + stepNum), 80),
+      packetId: 'guided-math-pathway',
+      finishedAt: finishedAt,
+      durationSec: activeSec,
+      items: items,
+      sourceFile: cleanText(fileName || '', 80),
+    });
+  }
+
+  function parseKioskStationBundle(rawText, fileName) {
+    if (!rawText || typeof rawText !== 'string') return null;
+    var parsed = null;
+    try { parsed = safeJsonParse(rawText); } catch (_) { return null; }
+    if (!parsed || typeof parsed !== 'object' || parsed.kind !== 'alloflow-kiosk-station-bundle' || !Array.isArray(parsed.sessions)) return null;
+    var out = [];
+    var isMathBundle = parsed.domain === 'math';
+    parsed.sessions.forEach(function (sess, sIdx) {
+      if (!sess || typeof sess !== 'object') return;
+      if (isMathBundle || sess.domain === 'math' || sess.activity === 'guided_math_pathway') {
+        var mp = parseMathPathwayFile(JSON.stringify(sess), fileName);
+        if (mp) out.push(mp);
+        return;
+      }
+      var rawItems = Array.isArray(sess.items) ? sess.items : [];
+      var learner = cleanText(sess.learner || sess.learnerName || sess.learnerCode || ('Reader' + (sIdx + 1)), 60);
+      var finishedAt = cleanText(sess.finishedAt || sess.finishedLocal || parsed.exportedAt || new Date().toISOString(), 40);
+      var stepMatch = /step[-_ ](\d+)/i.exec(String(sess.lessonId || sess.lessonTitle || ''));
+      var stepNum = Math.max(1, Math.min(13, Math.round(Number(sess.currentStep) || (sess.score && Number(sess.score.value)) || (stepMatch ? Number(stepMatch[1]) : 1) || 1)));
+      var activeSec = Math.max(0, Math.round(Number(sess.activeMs || sess.durationMs || 0) / 1000))
+        || Math.max(0, Math.round((Number(sess.weeklyMinutes) || 0) * 60));
+      var items = rawItems.slice(-MAX_COMPACT_ITEMS).map(function (it, idx) {
+        return {
+          itemId: cleanText((it && (it.itemId || it.id)) || ('pw-' + (idx + 1)), 64),
+          activity: cleanText((it && it.activity) || 'pathway_step', 48),
+          word: cleanText((it && it.word) || ('Step ' + stepNum), 48),
+          correct: !!(it && it.correct),
+          firstTry: (it && it.firstTry != null) ? !!it.firstTry : !!(it && it.correct && Number(it.attempts || 1) <= 1),
+          practice: false,
+          attempted: true,
+          timeMs: 0,
+          supports: cleanText(it && it.supports, 120),
+        };
+      });
+      var sid = 'pw-' + learner.toLowerCase().replace(/[^a-z0-9]+/g, '') + '-s' + stepNum + '-' + finishedAt.slice(0, 16).replace(/[^0-9]/g, '') + '-' + sIdx;
+      var comp = compactSession({
+        sessionId: sid.slice(0, 64),
+        learner: learner,
+        title: cleanText(sess.lessonTitle || ('Guided Reading Pathway — Step ' + stepNum), 80),
+        packetId: cleanText(sess.lessonId || ('guided-reading-pathway-step-' + stepNum), 64),
+        finishedAt: finishedAt,
+        durationSec: activeSec,
+        items: items,
+        sourceFile: cleanText(fileName || '', 80),
+      });
+      if (comp) out.push(comp);
+    });
+    return out.length ? out : null;
   }
 
   function parseProgressSnapshot(rawText) {
@@ -1947,6 +2204,8 @@
     var toggleMathBtn = doc.getElementById('toggle-math-view');
     var downloadMathPlanBtn = doc.getElementById('download-math-plan');
     var inlineMathPlanBtn = doc.getElementById('btn-math-study-plan');
+    var mathPackZipBtn = doc.getElementById('btn-math-pack-zip');
+    var mathFlashcardsBtn = doc.getElementById('btn-math-flashcards');
     var mathExpandedByUser = false;
     if (!dropZone || !fileInput || !rememberBox || !eraseBtn) return null;
     if (dropZone.getAttribute('data-my-progress-bound') === '1') {
@@ -2489,6 +2748,45 @@
       var storyLink = el('a', 'btn btn-small', 'Wordwright\'s Cottage Stories');
       storyLink.setAttribute('href', 'packets-story-trail.html');
       row.appendChild(storyLink);
+
+      host.appendChild(row);
+      host.hidden = false;
+    }
+
+    function renderGuidedMathPathway(gmp, learnerName) {
+      var host = $('math-pathway-banner');
+      if (!host) return;
+      host.textContent = '';
+      if (!gmp) {
+        host.hidden = true;
+        return;
+      }
+      var head = el('div', 'placement-head');
+      head.appendChild(el('strong', 'placement-title', 'Guided Math Pathway: Step ' + gmp.highestStep + ' of 13'));
+      if (gmp.dateLabel) head.appendChild(el('span', 'placement-date', gmp.dateLabel));
+      host.appendChild(head);
+
+      host.appendChild(el(
+        'p',
+        'hint',
+        countWord(gmp.sessions, 'session')
+          + (gmp.items > 0 ? (' · ' + gmp.items + ' visual math items (' + gmp.firstTryPct + '% first-try CRA).') : ' · Ready to continue visual CRA practice.')
+      ));
+
+      var row = el('div', 'cat-nudge');
+      var copy = el('div', 'cat-nudge-copy');
+      copy.appendChild(el('strong', '', 'Continue your visual math trail'));
+      copy.appendChild(el('span', '', 'Resume calm CRA manipulatives at Step ' + gmp.highestStep + ' or explore standalone visual math tools.'));
+      row.appendChild(copy);
+
+      var contLink = el('a', 'btn btn-primary btn-small', 'Continue Guided Math Pathway at Step ' + gmp.highestStep);
+      contLink.setAttribute('data-math-pathway-continue', '1');
+      contLink.setAttribute('href', 'packets-math-pathway.html#step=' + gmp.highestStep + (learnerName ? ('&student=' + encodeURIComponent(learnerName)) : ''));
+      row.appendChild(contLink);
+
+      var manipLink = el('a', 'btn btn-small', 'Visual Math Manipulatives');
+      manipLink.setAttribute('href', 'packets-manipulatives.html');
+      row.appendChild(manipLink);
 
       host.appendChild(row);
       host.hidden = false;
@@ -3159,7 +3457,7 @@
       var sub = $('dashboard-sub');
       if (sub) {
         sub.textContent = countWord(summary.snapshot.sessionCount, 'session')
-          + ' loaded · ' + summary.snapshot.totalMinutesLabel + ' active reading time';
+          + ' loaded · ' + summary.snapshot.totalMinutesLabel + (summary.hasMathData ? ' active reading & math time' : ' active reading time');
       }
       renderSnapshot(summary.snapshot);
       renderLaunchpad(summary);
@@ -3168,10 +3466,12 @@
       renderPlacement(summary.snapshot.placement);
       renderMathPlacement(summary.snapshot.mathPlacement);
       renderGuidedPathway(summary.guidedPathway, summary.snapshot.learner);
+      renderGuidedMathPathway(summary.guidedMathPathway, summary.snapshot.learner);
       renderStrandCards(summary.strandList, summary);
       var showMath = !!summary.hasMathData || mathExpandedByUser;
       renderMathLaunchpad(summary, showMath);
       renderMathStrandCards(summary.mathStrandList, showMath);
+      renderMathSkillsToOwn(summary, showMath);
       if (toggleMathBtn) {
         toggleMathBtn.setAttribute('aria-expanded', showMath ? 'true' : 'false');
         toggleMathBtn.textContent = showMath ? 'Hide Math Strands' : 'Show Math Strands';
@@ -3224,6 +3524,32 @@
               state.sessions.push(compactS);
               added += 1;
             });
+            continue;
+          }
+          var kioskBundle = parseKioskStationBundle(rawText, fileName);
+          if (kioskBundle) {
+            kioskBundle.forEach(function (kbSess) {
+              if (own(state.byId, kbSess.sessionId)) { duplicates += 1; return; }
+              if (state.sessions.length >= MAX_STORED_SESSIONS) {
+                problems.push(fileName + ': Reached the limit of ' + MAX_STORED_SESSIONS + ' sessions on this page.');
+                return;
+              }
+              state.byId[kbSess.sessionId] = true;
+              state.sessions.push(kbSess);
+              added += 1;
+            });
+            continue;
+          }
+          var mpwSess = parseMathPathwayFile(rawText, fileName);
+          if (mpwSess) {
+            if (own(state.byId, mpwSess.sessionId)) { duplicates += 1; continue; }
+            if (state.sessions.length >= MAX_STORED_SESSIONS) {
+              problems.push(fileName + ': Reached the limit of ' + MAX_STORED_SESSIONS + ' sessions on this page.');
+              continue;
+            }
+            state.byId[mpwSess.sessionId] = true;
+            state.sessions.push(mpwSess);
+            added += 1;
             continue;
           }
           var res = await reader.read(rawText, { name: fileName, lastModified: file && file.lastModified });
@@ -3879,11 +4205,139 @@
       return htmlOut;
     }
 
+    function renderMathSkillsToOwn(summary, visible) {
+      var sec = $('math-skills-section');
+      var list = $('math-skills-list');
+      if (!sec || !list) return;
+      list.textContent = '';
+      var skills = summary && Array.isArray(summary.mathSkillsToOwn) ? summary.mathSkillsToOwn : [];
+      if (!visible || !skills.length) {
+        sec.hidden = true;
+        return;
+      }
+      sec.hidden = false;
+      skills.forEach(function (sk) {
+        var pill = el('span', 'math-skill-pill' + (sk.masteredLater ? ' is-mastered' : ''));
+        pill.setAttribute('data-math-skill-own', sk.key);
+        pill.appendChild(el('strong', '', sk.label));
+        pill.appendChild(doc.createTextNode(sk.masteredLater ? ' \u00b7 Mastered later' : (' \u00b7 Review (' + sk.misses + 'x)')));
+        list.appendChild(pill);
+      });
+    }
+
+    function downloadPersonalizedMathPackZip(summary, triggerBtn) {
+      if (!summary || !summary.snapshot) return Promise.resolve('');
+      if (triggerBtn) triggerBtn.disabled = true;
+      say('Building your personalized 3-strand offline math pack...');
+      var scripts = [
+        'packets_zip.js',
+        'word_sounds_take_home_loader.js',
+        'packets_math_render.js',
+        'packets_read_aloud_math_secondary.js',
+        'packet_math_secondary_builder.js',
+      ];
+      return scripts.reduce(function (p, s) {
+        return p.then(function () { return loadPackScriptOnce(s).catch(function () {}); });
+      }, Promise.resolve()).then(function () {
+        var zipMod = win.AlloPacketZip;
+        var thLoader = win.AlloWordSoundsTakeHome;
+        var secBuilder = win.AlloPacketMathSecondary;
+        var mr = win.AlloPacketMathRender || null;
+        var clips = (win.AlloPacketReadAloudClips && win.AlloPacketReadAloudClips.math_secondary) || undefined;
+        if (!zipMod || !thLoader || !secBuilder || typeof secBuilder.buildHtml !== 'function') {
+          throw new Error('Secondary math builders are not available on this page.');
+        }
+        var plan = selectAdaptiveMathPackTargets(summary);
+        var typedName = certNameInput ? cleanText(certNameInput.value, 60) : '';
+        var studentLabel = typedName || (summary.snapshot && summary.snapshot.learner) || 'Self-Paced Student';
+        var zip = zipMod.create();
+        zip.add('00_My_Math_Study_Plan.html', buildMathStudyPlanHtml(summary, { studentName: studentLabel }));
+
+        var rBuilt = secBuilder.buildHtml({ unitId: plan.rationalUnitId, loader: thLoader, mathRender: mr, readAloudClips: clips, learner: studentLabel });
+        zip.add('01_rational-integers.html', rBuilt.html);
+
+        var aBuilt = secBuilder.buildHtml({ unitId: plan.algebraUnitId, loader: thLoader, mathRender: mr, readAloudClips: clips, learner: studentLabel });
+        zip.add('02_proportions-algebra.html', aBuilt.html);
+
+        var gBuilt = secBuilder.buildHtml({ unitId: plan.geometryUnitId, loader: thLoader, mathRender: mr, readAloudClips: clips, learner: studentLabel });
+        zip.add('03_linear-geometry-data.html', gBuilt.html);
+
+        var fcHtml = buildMyMathFlashcardsHtml(summary, { studentName: studentLabel });
+        if (fcHtml) zip.add('04_My_Math_Skill_Flashcards.html', fcHtml);
+
+        var parts = zip.finish();
+        var fname = 'my-next-3-strand-math-pack.zip';
+        if (typeof win.Blob === 'function' && win.URL && typeof win.URL.createObjectURL === 'function') {
+          var blob = new win.Blob(parts, { type: 'application/zip' });
+          var url = win.URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.setAttribute('href', url);
+          a.setAttribute('download', fname);
+          a.hidden = true;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          }
+        }
+        say('Downloaded ' + fname + ' with 3 personalized strand packets and your Math Study Plan.');
+        return fname;
+      }).catch(function (err) {
+        say((err && err.message) || 'Could not build your 3-strand math pack right now.');
+        return '';
+      }).then(function (out) {
+        if (triggerBtn) triggerBtn.disabled = false;
+        return out;
+      });
+    }
+
+    function downloadMathFlashcards() {
+      if (!state.sessions.length) return '';
+      var summary = state.lastSummary || summarizeSessions(state.sessions, { weeklyGoalMin: state.weeklyGoalMin });
+      var typedName = certNameInput ? cleanText(certNameInput.value, 60) : '';
+      var htmlOut = buildMyMathFlashcardsHtml(summary, {
+        studentName: typedName || (summary.snapshot && summary.snapshot.learner) || 'Self-Paced Student',
+      });
+      if (!htmlOut) return '';
+      var fname = 'my-math-skill-flashcards.html';
+      try {
+        if (typeof win.Blob === 'function' && win.URL && typeof win.URL.createObjectURL === 'function') {
+          var blob = new win.Blob([htmlOut], { type: 'text/html;charset=utf-8' });
+          var url = win.URL.createObjectURL(blob);
+          var a = doc.createElement('a');
+          a.setAttribute('href', url);
+          a.setAttribute('download', fname);
+          a.hidden = true;
+          try {
+            doc.body.appendChild(a);
+            a.click();
+          } finally {
+            if (a.parentNode) a.parentNode.removeChild(a);
+            win.setTimeout(function () { try { win.URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+          }
+          say('Downloaded printable Math Skill Flashcards.');
+        }
+      } catch (_) {}
+      return htmlOut;
+    }
+
     if (downloadMathPlanBtn) {
       downloadMathPlanBtn.addEventListener('click', downloadMathStudyPlan);
     }
     if (inlineMathPlanBtn) {
       inlineMathPlanBtn.addEventListener('click', downloadMathStudyPlan);
+    }
+    if (mathPackZipBtn) {
+      mathPackZipBtn.addEventListener('click', function () {
+        if (!state.sessions.length) return;
+        var summary = state.lastSummary || summarizeSessions(state.sessions, { weeklyGoalMin: state.weeklyGoalMin });
+        downloadPersonalizedMathPackZip(summary, mathPackZipBtn);
+      });
+    }
+    if (mathFlashcardsBtn) {
+      mathFlashcardsBtn.addEventListener('click', downloadMathFlashcards);
     }
     if (toggleMathBtn) {
       toggleMathBtn.addEventListener('click', function () {
@@ -4010,6 +4464,92 @@
       gramUnitId: (gramUnit && gramUnit.id) || 'gram_z1_complete',
       compPassageId: (compPassage && compPassage.id) || 'comp_hs_urban_canopy',
     };
+  }
+
+  function selectAdaptiveMathPackTargets(summary) {
+    var sum = summary && typeof summary === 'object' ? summary : {};
+    var byM = sum.byMathStrand || {};
+    var mp = (sum.snapshot && sum.snapshot.mathPlacement) || sum.mathPlacement || null;
+
+    var pickTier = function (st, placeTrack) {
+      if (st && st.items > 0) {
+        if ((st.recommendation && st.recommendation.tier === 'reteach') || (st.firstTryPct !== null && st.firstTryPct < 65)) return 'bridge';
+        if ((st.recommendation && st.recommendation.tier === 'advance') || (st.firstTryPct !== null && st.firstTryPct >= 85)) return 'stretch';
+        return 'builder';
+      }
+      if (placeTrack === 'bridge' || placeTrack === 'builder' || placeTrack === 'stretch') return placeTrack;
+      return 'builder';
+    };
+
+    var ratTier = pickTier(byM.math_rational_ops, mp && mp.strands && mp.strands.rational && mp.strands.rational.track);
+    var algTier = pickTier(byM.math_proportions_algebra, mp && mp.strands && mp.strands.algebra && mp.strands.algebra.track);
+    var geoTier = pickTier(byM.math_geometry_data, mp && mp.strands && mp.strands.geometry_data && mp.strands.geometry_data.track);
+
+    var POOLS = {
+      rational: { bridge: ['ms_rat_u1', 'ms_rat_u2', 'ms_rat_u3'], builder: ['ms_rat_u4', 'ms_rat_u5', 'ms_rat_u6'], stretch: ['ms_rat_u7', 'ms_rat_u8'] },
+      algebra: { bridge: ['ms_alg_u1', 'ms_alg_u2', 'ms_alg_u3'], builder: ['ms_alg_u4', 'ms_alg_u5', 'ms_alg_u6'], stretch: ['ms_alg_u7', 'ms_alg_u8'] },
+      geometry: { bridge: ['ms_geo_u1', 'ms_geo_u4', 'ms_geo_u5'], builder: ['ms_geo_u2', 'ms_geo_u3', 'ms_geo_u6'], stretch: ['ms_geo_u7', 'ms_geo_u8'] },
+    };
+
+    var ratSess = (byM.math_rational_ops && byM.math_rational_ops.sessions) || 0;
+    var algSess = (byM.math_proportions_algebra && byM.math_proportions_algebra.sessions) || 0;
+    var geoSess = (byM.math_geometry_data && byM.math_geometry_data.sessions) || 0;
+
+    return {
+      rationalTier: ratTier,
+      algebraTier: algTier,
+      geometryTier: geoTier,
+      rationalUnitId: POOLS.rational[ratTier][ratSess % POOLS.rational[ratTier].length],
+      algebraUnitId: POOLS.algebra[algTier][algSess % POOLS.algebra[algTier].length],
+      geometryUnitId: POOLS.geometry[geoTier][geoSess % POOLS.geometry[geoTier].length],
+    };
+  }
+
+  function buildMyMathFlashcardsHtml(summary, opts) {
+    var sum = summary && typeof summary === 'object' ? summary : summarizeSessions([]);
+    var o = opts && typeof opts === 'object' ? opts : {};
+    var who = cleanText(o.studentName || (sum.snapshot && sum.snapshot.learner) || 'Self-Paced Student', 60);
+    var skills = Array.isArray(sum.mathSkillsToOwn) && sum.mathSkillsToOwn.length
+      ? sum.mathSkillsToOwn.slice(0, 12)
+      : [
+        { label: MATH_DIAG_FRIENDLY.diag_order_ops_ltr.label, cue: MATH_DIAG_FRIENDLY.diag_order_ops_ltr.cue, masteredLater: false, misses: 1 },
+        { label: MATH_DIAG_FRIENDLY.diag_one_side_only.label, cue: MATH_DIAG_FRIENDLY.diag_one_side_only.cue, masteredLater: false, misses: 1 },
+        { label: MATH_DIAG_FRIENDLY.diag_distribute_second_term.label, cue: MATH_DIAG_FRIENDLY.diag_distribute_second_term.cue, masteredLater: false, misses: 1 },
+        { label: MATH_DIAG_FRIENDLY.diag_slope_inverted_run_rise.label, cue: MATH_DIAG_FRIENDLY.diag_slope_inverted_run_rise.cue, masteredLater: false, misses: 1 },
+      ];
+    var esc = function (v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var cardsHtml = skills.map(function (sk) {
+      var badge = sk.masteredLater ? 'Mastered later' : 'Practice focus';
+      return '<article class="card">'
+        + '<div class="head"><h2 class="skill">' + esc(sk.label) + '</h2><span class="tag' + (sk.masteredLater ? ' done' : '') + '">' + esc(badge) + '</span></div>'
+        + '<p class="cue"><strong>Strategy Cue:</strong> ' + esc(sk.cue || 'Write each step clearly and check your work by substituting back.') + '</p>'
+        + '<p class="prompt"><strong>My worked example &amp; check:</strong></p>'
+        + '<div class="line"></div><div class="line"></div>'
+        + '</article>';
+    }).join('');
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<meta http-equiv="Content-Security-Policy" content="' + CERT_CSP + '">'
+      + '<title>My Math Skills to Own &mdash; Printable Study Flashcards (' + esc(who) + ')</title>'
+      + '<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111827;background:#fff;margin:0;padding:22px;line-height:1.4}'
+      + '.wrap{max-width:820px;margin:0 auto}h1{margin:0 0 4px;font-size:20px}.sub{margin:0 0 14px;color:#4b5563;font-size:13px}'
+      + '.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}'
+      + '.card{border:2px dashed #64748b;border-radius:10px;padding:12px 14px;break-inside:avoid}'
+      + '.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}'
+      + '.skill{margin:0;font-size:16px;font-weight:800}.cue{margin:0 0 8px;font-size:12.5px;color:#1e293b}'
+      + '.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#eff6ff;color:#1e3a8a;border:1px solid #93c5fd}'
+      + '.tag.done{background:#ecfdf5;color:#065f46;border-color:#6ee7b7}'
+      + '.prompt{margin:6px 0 4px;font-size:12px;color:#334155}'
+      + '.line{height:22px;border-bottom:1px solid #94a3b8;margin-bottom:4px}'
+      + '.foot{margin-top:16px;font-size:11px;color:#4b5563}'
+      + '@media print{body{padding:0}.grid{grid-template-columns:1fr 1fr}}</style></head><body><div class="wrap">'
+      + '<h1>My Math Skills to Own &mdash; Printable Study Flashcards</h1>'
+      + '<p class="sub">' + esc(who) + ' &middot; Cut along the dashed lines and fold each card to review key math steps offline.</p>'
+      + '<div class="grid">' + cardsHtml + '</div>'
+      + '<p class="foot">Informal self-paced math study sheet generated locally in your browser (zero accounts, no AI, no uploads).</p>'
+      + '</div></body></html>';
   }
 
   function collectGrowthWins(summary) {
@@ -4220,6 +4760,7 @@
     MATH_STRAND_ORDER: MATH_STRAND_ORDER.slice(),
     MATH_STRAND_DEFS: MATH_STRAND_DEFS,
     MATH_TRACK_LABELS: MATH_TRACK_LABELS,
+    MATH_DIAG_FRIENDLY: MATH_DIAG_FRIENDLY,
     parseSupportsMap: parseSupportsMap,
     classifyItemStrand: classifyItemStrand,
     classifyMathStrand: classifyMathStrand,
@@ -4231,13 +4772,17 @@
     detectMilestones: detectMilestones,
     buildCertificateHtml: buildCertificateHtml,
     selectAdaptivePackTargets: selectAdaptivePackTargets,
+    selectAdaptiveMathPackTargets: selectAdaptiveMathPackTargets,
     collectGrowthWins: collectGrowthWins,
     buildStudyPlanHtml: buildStudyPlanHtml,
     buildMathStudyPlanHtml: buildMathStudyPlanHtml,
     buildMyWordsFlashcardsHtml: buildMyWordsFlashcardsHtml,
+    buildMyMathFlashcardsHtml: buildMyMathFlashcardsHtml,
     buildNextPracticeDraft: buildNextPracticeDraft,
     buildProgressSnapshot: buildProgressSnapshot,
     parseProgressSnapshot: parseProgressSnapshot,
+    parseMathPathwayFile: parseMathPathwayFile,
+    parseKioskStationBundle: parseKioskStationBundle,
     SNAPSHOT_SCHEMA: SNAPSHOT_SCHEMA,
     VAULT_KEY: VAULT_KEY,
     summarizeSessions: summarizeSessions,

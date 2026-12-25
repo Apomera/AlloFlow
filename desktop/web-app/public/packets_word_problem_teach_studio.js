@@ -993,6 +993,15 @@
       });
     }
 
+    function mountMath(el, expr) {
+      if (!el) return;
+      if (CORE && typeof CORE.mountStudioMath === 'function') {
+        CORE.mountStudioMath(doc, el, expr, langSelect ? langSelect.value : '');
+      } else {
+        el.textContent = String(expr == null ? '' : expr);
+      }
+    }
+
     function renderLive() {
       if (!session) return;
       if (session.isDone()) { finishSession(); return; }
@@ -1030,7 +1039,7 @@
       } else {
         sol.hidden = false;
         sol.classList.remove('wp-solution-hidden');
-        sol.textContent = item.entry.equation + '  →  ' + item.entry.answer;
+        mountMath(sol, item.entry.equation + '  →  ' + item.entry.answer);
       }
 
       $('wp-correction').hidden = ph !== 'fix';
@@ -1075,7 +1084,7 @@
         $('wp-step-label').textContent = 'Correction · Fix a schema miss right away';
         $('wp-prompt').textContent = 'Walk back through the tape diagram together so students see why the operation fits.';
         $('wp-fix-schema').textContent = info.label + ' — ' + info.cue;
-        $('wp-fix-eq').textContent = item.entry.equation;
+        mountMath($('wp-fix-eq'), item.entry.equation);
         $('wp-fix-ans').textContent = item.entry.answer;
         $('wp-next-phase').hidden = true; $('wp-reveal').hidden = true;
         $('wp-got-it').hidden = true; $('wp-not-yet').hidden = true;
@@ -1120,6 +1129,9 @@
       }
       if ($('wp-done-lesson-block')) {
         $('wp-done-lesson-block').setAttribute('href', buildLessonBlockHandoffHref(lastSummary && lastSummary.learners));
+      }
+      if ($('wp-done-secondary')) {
+        $('wp-done-secondary').setAttribute('href', buildSecondaryMathHandoffHref(lastSummary && lastSummary.learners));
       }
       if ($('wp-group-breakdown') && win.AlloPacketFamilyNote && typeof win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable === 'function') {
         win.AlloPacketFamilyNote.renderSmallGroupBreakdownTable(doc, $('wp-group-breakdown'), lastSummary, {
@@ -1211,6 +1223,51 @@
     }
     if ($('wp-visual-practice')) $('wp-visual-practice').addEventListener('click', function () { downloadVisualPractice(null, $('wp-setup-status')); });
     if ($('wp-done-visual-practice')) $('wp-done-visual-practice').addEventListener('click', function () { downloadVisualPractice(lastSummary && lastSummary.taughtEntries, $('wp-done-status')); });
+    function downloadQuickCheck(list, statusEl) {
+      var entries = list && list.length ? list : parseProblemLines($('wp-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioQuickCheck !== 'function') {
+        if (statusEl) statusEl.textContent = 'Offline Student Exit Check builder is unavailable on this page.';
+        return;
+      }
+      var langCode = langSelect ? String(langSelect.value || '') : '';
+      return CORE.downloadStudioQuickCheck({
+        doc: doc,
+        win: win,
+        prefix: 'wp',
+        studioTitle: 'Word-Problem Schemas & Bar Models',
+        title: activeTitle + ' — Student Exit Check',
+        maxItems: 5,
+        learners: parseLearnerCodes($('wp-learner') ? $('wp-learner').value : ''),
+        homeLang: langCode,
+        stationBilingual: win.AlloPacketStationBilingual,
+        mathRender: win.AlloPacketMathRender,
+        items: entries.slice(0, 5).map(function (e, i) {
+          var info = SCHEMA_INFO[e.schema] || SCHEMA_INFO.total;
+          var ansStr = cleanStr(e.answer, 80);
+          var mAns = /^(-?\d+(?:\.\d+)?)/.exec(ansStr);
+          var accepted = [ansStr];
+          if (mAns && accepted.indexOf(mAns[1]) < 0) accepted.push(mAns[1]);
+          return {
+            id: 'wp-chk-' + String(i + 1).padStart(2, '0'),
+            prompt: e.story,
+            word: cleanStr(e.equation || e.story, 80),
+            target: ansStr,
+            acceptedAnswers: accepted,
+            answerKind: mAns ? 'number' : 'text',
+            svgEl: buildTapeDiagramSvg(doc, e, false),
+            tag: info.label
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('wp-exit-check')) $('wp-exit-check').addEventListener('click', function () { downloadQuickCheck(null, $('wp-setup-status')); });
+    if ($('wp-done-exit-check')) $('wp-done-exit-check').addEventListener('click', function () {
+      var missed = lastSummary && Array.isArray(lastSummary.needFirmUp) && lastSummary.needFirmUp.length
+        ? lastSummary.needFirmUp.map(function (o) { return o.entry; }) : null;
+      downloadQuickCheck(missed || (lastSummary && lastSummary.taughtEntries), $('wp-done-status'));
+    });
 
     function downloadSheet(list, statusEl) {
       var entries = list && list.length ? list : parseProblemLines($('wp-problems').value);
@@ -1222,6 +1279,42 @@
     }
     $('wp-print-sheet').addEventListener('click', function () { downloadSheet(null, $('wp-setup-status')); });
     $('wp-done-sheet').addEventListener('click', function () { downloadSheet(lastSummary && lastSummary.taughtEntries, $('wp-done-status')); });
+    function downloadDocx(list, statusEl) {
+      var entries = list && list.length ? list : parseProblemLines($('wp-problems').value);
+      if (!entries.length) { if (statusEl) statusEl.textContent = 'Enter at least one problem first.'; return; }
+      if (!CORE || typeof CORE.downloadStudioVisualDocx !== 'function') {
+        if (statusEl) statusEl.textContent = 'Word (.docx) export is unavailable on this page.';
+        return;
+      }
+      CORE.downloadStudioVisualDocx({
+        doc: doc,
+        win: win,
+        studioKey: 'wp',
+        studioLabel: 'Word-Problem Schemas & Bar Models',
+        title: activeTitle,
+        learners: $('wp-learner') ? $('wp-learner').value : '',
+        homeLang: langSelect ? String(langSelect.value || '') : '',
+        stationBilingual: win.AlloPacketStationBilingual,
+        workspaceType: 'bar_model',
+        directions: 'Name the problem schema, label the bar model with known parts and ?, write the equation, and include units.',
+        bigIdea: 'Understanding the mathematical relationship in a story — not guessing from keywords — determines the operation.',
+        items: entries.map(function (e) {
+          var info = SCHEMA_INFO[e.schema] || SCHEMA_INFO.total;
+          return {
+            prompt: e.story,
+            expression: e.equation,
+            answer: e.answer,
+            note: info.label + ' — ' + (e.equation ? (e.equation + ' → ') : '') + e.answer,
+            svgEl: buildTapeDiagramSvg(doc, e, false),
+            imageAlt: 'Tape diagram bar model for ' + info.label,
+            workspaceType: 'bar_model'
+          };
+        }),
+        statusEl: statusEl
+      });
+    }
+    if ($('wp-download-docx')) $('wp-download-docx').addEventListener('click', function () { downloadDocx(null, $('wp-setup-status')); });
+    if ($('wp-done-docx')) $('wp-done-docx').addEventListener('click', function () { downloadDocx(lastSummary && lastSummary.taughtEntries, $('wp-done-status')); });
     if ($('wp-done-family-note')) {
       $('wp-done-family-note').addEventListener('click', function () {
         if (!win.AlloPacketFamilyNote) return;
@@ -1449,6 +1542,12 @@
 
   function buildLessonBlockHandoffHref(learners) { return CORE.buildLessonBlockHandoffHref("math_schema_20", learners); }
 
+  function buildSecondaryMathHandoffHref(learners) {
+    return CORE && typeof CORE.buildSecondaryMathHandoffHref === 'function'
+      ? CORE.buildSecondaryMathHandoffHref('algebra', 'ms_alg_u1', learners)
+      : 'packets-math-secondary.html#strand=algebra&unit=ms_alg_u1';
+  }
+
   var api = {
     FIRMUP_KIND: FIRMUP_KIND,
     SCHEMA_INFO: SCHEMA_INFO,
@@ -1467,6 +1566,7 @@
     buildDriveFormHandoffHref: buildDriveFormHandoffHref,
     buildOfflineQuizHandoffHref: buildOfflineQuizHandoffHref,
     buildLessonBlockHandoffHref: buildLessonBlockHandoffHref,
+    buildSecondaryMathHandoffHref: buildSecondaryMathHandoffHref,
     normalizeFirmUpStore: normalizeFirmUpStore,
     mergeFirmUpStores: mergeFirmUpStores,
     exportFirmUpStoreJson: exportFirmUpStoreJson,

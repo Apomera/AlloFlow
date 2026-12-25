@@ -7975,7 +7975,7 @@
         "output_4": "አሳዩ የዘንግ መለያ + «የተገኘ/የተቆለፈ» የሁነታ ቺፕ ያሳያል"
       },
       "ui_tool_wordsounds": {
-        "example": "ከፎቶሲንተሲስ ቃላት የተወሰደ የቃላት ዝርዝር፦ sunlight፣ leaf፣ root፣ stomata፣ glucose፣ oxygen\nክፍል፦ ጀማሪ አንባቢዎች (K–2) · ብቃት፦ 3 ተከታታይ ትክክለኛ መልሶች\nተግባራት፦ ድምፆችን ፈልግ (5) → ከፋፍለው (5) → የድምፅ ካርታ (5) → የቤት መምታት ጊዜ (5) → የቃላት ቤተሰቦች (5) → የድምፅ ልውውጥ (5)\ntotalItems፦ 30 · estimatedMinutes፦ 15\n\nበየቃሉ የፎኒክስ ነገሮች\n\n1) «sun» (ከsunlight)\n   ፎኒሞች፦ [s][u][n] · ቤት የሚመታው ከ፦ fun\n   የቃላት ቤተሰብ -un፦ fun፣ run፣ bun፣ nun፣ pun\n   የለውጥ ተግባር፦ «‹sun› በል። /s/ን ወደ /f/ ቀይር። የትኛው ቃል ይሆናል?» → fun\n\n2) «leaf»\n   ፎኒሞች፦ [l][ē][f] (ea = ረጅም e)\n   ቤት የሚመታው ከ፦ beef\n   የለውጥ ተግባር፦ «‹leaf› በል። አሁን ያለ /f/ በለው።» → lea\n\n3) «root»\n   ፎኒሞች፦ [r][ū][t] (oo = ረጅም u)\n   የቃላት ቤተሰብ -oot፦ boot፣ hoot፣ loot፣ toot፣ shoot\n   የለውጥ ተግባር፦ «‹root› በል። /r/ን ወደ /b/ ቀይር።» → boot\n\n4) «stomata» [_fallbackUsed: true]\n   7 ፎኒሞች፣ 3+ ክፍለ ቃላት — ከK–2 መፍታት ክልል ውጭ ተብሎ ምልክት ተደርጎበታል፣ ከፎኒም ልምምዶች ይልቅ ወደ «ትላልቅ አንባቢዎች» ምድብ ተመርቷል።\n\nየመምህር መላኪያ (የፍተሻ CSV)\nDate,Grade,Activity,Items Attempted,Items Correct,Accuracy %,Items/Min,Duration\n6/30/2026,K,segmentation,5,4,80,9.2,33s",
+        "example": "ከፎቶሲንተሲስ ቃላት የተወሰደ የቃላት ዝርዝር፦ sunlight፣ leaf፣ root፣ stomata፣ glucose፣ oxygen\nክፍል፦ ጀማሪ አንባቢዎች (K–2) · ብቃት፦ 3 ተከታታይ ትክክለኛ መልሶች\nተግባራት፦ ድምፆችን ፈልግ (5) → ከፋፍለው (5) → የድምፅ ካርታ (5) → የቤት መምታት ጊዜ (5) → የቃላት ቤተሰቦች (5) → የድምፅ ልውውጥ (5)\ntotalItems፦ 30 · estimatedMinutes፦ 15\n\nበየቃሉ የፎኒክስ ነገሮች\n\n1) «sun» (ከsunlight)\n   ፎኒሞች፦ [s][u][n] · ቤት የሚመታው ከ፦ fun\n   የቃላት ቤተሰብ -un፦ fun፣ run፣ bun፣ nun፣ pun\n   የለውጥ ተግባር፦ «sun በል። /s/ን ወደ /f/ ቀይር። የትኛው ቃል ይሆናል?» → fun\n\n2) «leaf»\n   ፎኒሞች፦ [l][ē][f] (ea = ረጅም e)\n   ቤት የሚመታው ከ፦ beef\n   የለውጥ ተግባር፦ «leaf በል። አሁን ያለ /f/ በለው።» → lea\n\n3) «root»\n   ፎኒሞች፦ [r][ū][t] (oo = ረጅም u)\n   የቃላት ቤተሰብ -oot፦ boot፣ hoot፣ loot፣ toot፣ shoot\n   የለውጥ ተግባር፦ «root በል። /r/ን ወደ /b/ ቀይር።» → boot\n\n4) «stomata» [_fallbackUsed: true]\n   7 ፎኒሞች፣ 3+ ክፍለ ቃላት — ከK–2 መፍታት ክልል ውጭ ተብሎ ምልክት ተደርጎበታል፣ ከፎኒም ልምምዶች ይልቅ ወደ «ትላልቅ አንባቢዎች» ምድብ ተመርቷል።\n\nየመምህር መላኪያ (የፍተሻ CSV)\nDate,Grade,Activity,Items Attempted,Items Correct,Accuracy %,Items/Min,Duration\n6/30/2026,K,segmentation,5,4,80,9.2,33s",
         "headline": "ከትምህርቱ ቃላት የፎኒክስ ልምምዶችን ይገንቡ",
         "how": "በተመራ ሁነታ ይህ ደረጃ ራሱን የቻለውን የቃላት ድምፆች አመንጪ ያስጀምራል። መምህሩ የቃላት ዝርዝር ያሰባስባል እና የትኞቹን የፎኒክስ ተግባራት እንደሚያካትት ይመርጣል፤ እያንዳንዱ ቃል ለጥብቅ የፎኒም ትንተና ወደ Gemini ይላካል፣ እና ውጤቱ በእያንዳንዱ ፎኒም የብቃት ክትትል ያላቸውን ራስ-ገምጋሚ ልምምዶች ያንቀሳቅሳል።",
         "input_1": "ከsourceVocabulary / የቃላት መፍቻ ቃላት የተወሰደ የቃላት ዝርዝር (ምንባብ አይደለም)",
@@ -10478,7 +10478,35 @@
     "take_home_player_word_families_di_rime_cue": "በመጨረሻው ክፍል -{rime} ላይ ያተኩሩ — የቃላት ቤተሰቦች አንድ ዓይነት የመጨረሻ ድምፅ ይጋራሉ።",
     "take_home_player_word_families_di_sound_cue": "ከመምረጥዎ በፊት የእያንዳንዱን ቃል የመጨረሻ ድምፅ ያዳምጡ።",
     "take_home_player_word_scramble_slow": "በቀስታ ይስሙ",
-    "take_home_player_word_scramble_di_retry": "አረንጓዴ ሳጥኖች በትክክለኛው ቦታ ላይ ናቸው። የቀሩትን ፊደላት ለማስቀመጥ ቃሉን በቀስታ ይናገሩ።"
+    "take_home_player_word_scramble_di_retry": "አረንጓዴ ሳጥኖች በትክክለኛው ቦታ ላይ ናቸው። የቀሩትን ፊደላት ለማስቀመጥ ቃሉን በቀስታ ይናገሩ።",
+    "live_pace_region_aria": "የቀጥታ ክፍለ ጊዜ ንጥል ፍጥነት",
+    "live_pace_on": "በመምህር ፍጥነት: በርቷል",
+    "live_pace_start": "ክፍሉን አብረው ያስኬዱ",
+    "live_pace_hint": "የተገናኙትን ተማሪዎች ሁሉ በተመሳሳይ የቃላት ድምጾች ንጥል ላይ ያቆዩ።",
+    "live_pace_prev_aria": "ያለፈው የፍጥነት ንጥል",
+    "live_pace_select_aria": "ክፍሉን ወደ ቃል ንጥል ይውሰዱ",
+    "live_pace_next_aria": "ቀጣዩ የፍጥነት ንጥል",
+    "live_pace_answered": "መልሰዋል",
+    "live_pace_synced": "ከክፍሉ ጋር ተመሳስሏል",
+    "live_pace_release": "ወደ ራስ ፍጥነት ልቀቅ",
+    "live_pace_released": "ክፍሉ ወደ ራስ ፍጥነት ልምምድ ተለቋል።",
+    "live_pace_announced": "ክፍሉ ወደ ንጥል {n} ከ {total} ተመርቷል",
+    "live_pace_reveal": "አብረው ይግለጡ",
+    "live_pace_revealed": "ለክፍሉ ተገልጧል",
+    "live_pace_revealed_short": "ተገልጧል",
+    "live_pace_revealed_announced": "መልሱ ለክፍሉ ተገልጧል: {word}",
+    "live_pace_hidden_announced": "መልሱ ከተማሪዎች ማያ ገጽ ላይ ተደብቋል።",
+    "present_pace_on": "የክፍል ፍጥነት መምራት: በርቷል",
+    "present_pace_start": "ክፍሉን ከሰሌዳው ጋር ያስኬዱ",
+    "student_paced_waiting": "ጎበዝ! መምህሩ ቀጣዩን ንጥል እስኪያሳዩ እየጠበቅን ነው…",
+    "student_paced_following": "መምህርዎን በመከተል ላይ · ንጥል {n} ከ {total}",
+    "student_paced_following_short": "መምህርዎን በመከተል ላይ",
+    "student_paced_moved": "መምህሩ በ{activity} ውስጥ ወደ ንጥል {n} ከ {total} ተሸጋግረዋል",
+    "student_paced_moved_short": "መምህሩ ወደ ቀጣዩ ንጥል ተሸጋግረዋል",
+    "student_paced_check_together": "አብረው ያረጋግጡ",
+    "student_paced_check_together_aria": "መልሱን ከመምህርዎ ጋር አብረው ያረጋግጡ",
+    "student_paced_revealed_sr": "መምህሩ መልሱን ገልጠዋል: {word}",
+    "student_paced_revealed_sr_short": "መምህሩ አብረው ለማረጋገጥ መልሱን ገልጠዋል።"
   },
   "common": {
     "audio_device_voice_no_file": "የመሣሪያው ድምፅ ጮክ ብሎ ያነብባል፣ ነገር ግን እንደ ፋይል ሊቀመጥ አይችልም። ድምፅ ለማውረድ በተራኪ ቅንብሮች ውስጥ የደመና ድምፅ ወይም አካባቢያዊ ድምፅ ይምረጡ።",
@@ -11264,7 +11292,9 @@
       "move_right": "ወደ ቀኝ አንቀሳቅስ"
     },
     "home": "መነሻ",
-    "more": "ተጨማሪ"
+    "more": "ተጨማሪ",
+    "focus_mode": "የትኩረት ሁኔታ",
+    "focus": "ትኩረት"
   },
   "meta": {
     "engagement_ideas": "ተሳትፎ Ideas",
@@ -12576,7 +12606,8 @@
     "remediation_recent_cleared": "የቅርብ ጊዜ ውጤቶች ተጸድተዋል። የኦዲት መሸጎጫዎች፣ የቡድንና የገጽ ሂደት እና የተላኩ ፋይሎች የተለያዩ ናቸው።",
     "remediation_recent_clear_failed": "አንዳንድ የቅርብ ጊዜ ውጤቶችን ማስወገድ አልተቻለም። የማከማቻ ፈቃድን ያረጋግጡና እንደገና ይሞክሩ።",
     "remediation_recent_deleted": "ይህ ውጤት ከቅርብ ጊዜ ሥራዎች ተወግዷል።",
-    "remediation_no_recovery_download": "«ይህ ትር ብቻ» በርቷል። ምንም የመልሶ ማግኛ ፋይል አልወረደም። እንደገና ለመሞከር ትሩን ክፍት ያድርጉት።"
+    "remediation_no_recovery_download": "«ይህ ትር ብቻ» በርቷል። ምንም የመልሶ ማግኛ ፋይል አልወረደም። እንደገና ለመሞከር ትሩን ክፍት ያድርጉት።",
+    "pop_up_blocked_downloaded": "ፖፕ-አፕ ታግዷል — ከፍተው እንዲያትሙት batch-remediation-dashboard.html ወርዷል።"
   },
   "large_file": {
     "modal_title": "አስገባ Large ድምጽ ፋይል",
@@ -12920,7 +12951,23 @@
     "voice_fast_model_preparing": "ፈጣን በመሣሪያ ላይ ያለ ድምፅ በመዘጋጀት ላይ ነው። ጥቂት ጊዜ ብቻ ይወስዳል።",
     "voice_fast_model_saved": "ፈጣን በመሣሪያ ላይ ያለ ድምፅ በዚህ መሣሪያ ላይ ተቀምጧል። ንባብ ሲጀመር ይጀምራል።",
     "voice_fast_model_missing": "ፈጣን በመሣሪያ ላይ ያሉ ድምፆች (እያንዳንዳቸው ~2.3–6.5 MB) በአካባቢው የሚሰሩ ሲሆን ለሌሎች ቋንቋዎች የGemini ኮታን ይቆጥባሉ።",
-    "voice_fast_model_get": "ፈጣን ድምፅን አዘጋጅ"
+    "voice_fast_model_get": "ፈጣን ድምፅን አዘጋጅ",
+    "quick_jump": "ፈጣን ዝላይ",
+    "audio_cache_cleared": "ጊዜያዊ የድምጽ ማጫወቻ መሸጎጫ ጸድቷል። የተቀመጡ የትምህርት ቅንጥቦች እና የወረዱ ድምጾች ተጠብቀዋል።",
+    "audio_cache_already_clear": "በአሁኑ ጊዜ ምንም ንቁ ጊዜያዊ የድምጽ ማጫወቻ መሸጎጫ የለም።",
+    "audio_cache_ready": "ዝግጁ",
+    "audio_cache_saved": "በመሣሪያ ላይ ተቀምጧል",
+    "audio_cache_not_downloaded": "አልወረደም",
+    "audio_cache_title": "ከመስመር ውጭ ድምጾች እና የተቀመጠ ኦዲዮ",
+    "audio_cache_lesson_clips": "የተቀመጡ የትምህርት ቅንጥቦች",
+    "audio_cache_none": "እስካሁን የለም",
+    "audio_cache_fast_voice": "ፈጣን ድምጽ",
+    "audio_cache_kokoro_full": "Kokoro (~88 MB)",
+    "audio_cache_piper": "የPiper ድምጾች",
+    "audio_cache_saved_short": "ተቀምጧል",
+    "audio_cache_whisper": "የWhisper ግቤት",
+    "audio_cache_storage": "የአሳሽ ማከማቻ",
+    "audio_cache_clear_buffer": "ጊዜያዊ የማጫወቻ መሸጎጫ አጽዳ"
   },
   "translate": {
     "target_label": "ወደዚህ ቋንቋ ተርጉም",
@@ -19065,7 +19112,12 @@
     "zoom_in": "አጉላ",
     "zoom_out": "አሳንስ",
     "blank_empty_hint": "ከላይ የርዕስ አርዕስት ይጨምሩ፣ ከዚያ አደራጅዎን ለመገንባት ክፍል ጨምር የሚለውን ይምረጡ።",
-    "placeholder_main_title": "የርዕስ ወይም የአደራጅ አርዕስት..."
+    "placeholder_main_title": "የርዕስ ወይም የአደራጅ አርዕስት...",
+    "add_step": "ደረጃ አክል",
+    "flow_empty_hint": "የመጀመሪያውን ደረጃ በማከል የፍሰት ገበታዎን መገንባት ይጀምሩ።",
+    "remove_step": "ደረጃ አስወግድ",
+    "remove_detail": "ዝርዝር አስወግድ",
+    "add_detail": "ዝርዝር አክል"
   },
   "visuals": {
     "title": "እይታ ድጋፍ",
@@ -20118,7 +20170,8 @@
       "remove_text_tooltip": "ጽሑፍን/መለያዎችን ከዚህ ምስል አስወግድ",
       "refine_placeholder": "ለምሳሌ፦ ይበልጥ ቆንጆ አድርገው",
       "remove_image_aria": "ምስል አስወግድ ለ",
-      "upload_image_title": "ከመሣሪያ ምስል ስቀል"
+      "upload_image_title": "ከመሣሪያ ምስል ስቀል",
+      "read_error": "የምስል ፋይሉን ማንበብ አልተቻለም።"
     },
     "progression_label_default": "ተከታታይ ቅደም ተከተል",
     "order_by": "በቅደም ተከተል:",
@@ -27781,7 +27834,8 @@
     "resource_default": "ግብዓት",
     "assign_student_group_aria": "ቡድን መድብ ለ",
     "student_offline": "ተቋርጧል፦",
-    "student_online": "ተገናኝቷል፦"
+    "student_online": "ተገናኝቷል፦",
+    "group_fallback": "ቡድን"
   },
   "roster": {
     "title": "ክፍል Roster ቁልፍ",
@@ -31317,7 +31371,8 @@
     "offline_note_placeholder": "ዋና ግንዛቤህን ጻፍ እና የ[¶1] ዝርዝር ጥቀስ...",
     "source_passage_aria": "የትምህርቱ ምንጭ ምንባብ",
     "teachback_panel_aria": "መልሶ የማብራራት የብቃት ፍተሻ",
-    "teachback_placeholder": "በራሴ ቃላት፣ ይህ የሚሠራው ምክንያቱም..."
+    "teachback_placeholder": "በራሴ ቃላት፣ ይህ የሚሠራው ምክንያቱም...",
+    "teachback_input_label": "ዋናውን ሐሳብ በራስዎ ቃላት ያብራሩ"
   },
   "hints": {
     "title": "እርዳታ ፍንጭ & Ideas",
@@ -32378,6 +32433,9 @@
       "hint": "ያዳምጡ፡ ንባቡን ለመስማት በመሳሪያው ውስጥ ያለውን ጽሑፍ ይጫኑ ወይም ይንኩ። Alt+R የተመረጠውን ወይም ትኩረት የተደረገበትን ንጥል ያነባል። ለማቆም Alt+Rን እንደገና ይጫኑ ወይም Esc ይጠቀሙ።",
       "no_voice": "በዚህ መሳሪያ ላይ ለዚህ ቋንቋ የድምጽ አገልግሎት የለም",
       "sr_note": "ስክሪን አንባቢ ይጠቀማሉ? 'ያዳምጡ' የሚለውን ያጥፉ።"
+    },
+    "timeline": {
+      "blurb": "አንድ ንባብ ለጥፍ — የታሪክ ወረቀት፣ የሕይወት ታሪክ፣ የሳይንሳዊ ግኝት ታሪክ — AI ቀን ያላቸውን ክስተቶች አግኝቶ ማሸብለልና ደረጃ በደረጃ ማለፍ በሚቻል መስተጋብራዊ የጊዜ መስመር ያስቀምጣቸዋል። ጥቅጥቅ ያለ ጽሑፍን ወደ ግልጽ ቅደም ተከተል ለመቀየር ምርጥ።"
     }
   },
   "glossary_health": {
@@ -45639,7 +45697,7 @@
     "warnings_delivery_and_updates_1tlwvof": "ማስጠንቀቂያዎች፣ አቅርቦት እና ዝማኔዎች",
     "weight_in_final_evaluation_1uba7pk": "በመጨረሻው ግምገማ ውስጥ ያለ ክብደት፦ ",
     "weight_in_final_evaluation_c37rky": "በመጨረሻው ግምገማ ውስጥ ያለ ክብደት",
-    "weight_within_o_and_amp_p_j8olta": "Weight within O&amp;P",
+    "weight_within_o_and_amp_p_j8olta": "Weight within O&P",
     "what_i_m_proud_of_this_year_context_i_want_alongside_my_ra_1tjgw28": "በዚህ ዓመት የምኮራበት ነገር… ከደረጃዎቼ ጎን እንዲኖር የምፈልገው ዐውድ…",
     "what_the_documentation_shows_5puljg": "ሰነዱ የሚያሳየው",
     "what_worked_what_evidence_supports_that_and_what_would_you_pawfkv": "ምን ሠራ፣ ያንን የሚደግፍ ምን ማስረጃ አለ፣ እና ምን ይቀይሩ ነበር?",
@@ -47140,7 +47198,27 @@
     "clear_student_signal": "የ{name} ምልክት ያጽዱ",
     "session_count": "በክፍለ ጊዜው ያሉ ተማሪዎች፦ {count}",
     "synced_seconds": "የመጨረሻ ማመሳሰል፦ ከ{count} ሰከንድ በፊት",
-    "synced_minutes": "የመጨረሻ ማመሳሰል፦ ከ{count} ደቂቃ በፊት"
+    "synced_minutes": "የመጨረሻ ማመሳሰል፦ ከ{count} ደቂቃ በፊት",
+    "code_copied": "የክፍለ ጊዜ ኮድ ተቀድቷል:",
+    "copy_code_aria": "የክፍለ ጊዜ ኮድ ቅዳ",
+    "copy_code_title": "የቀጥታ ዳሽቦርዱን ሳይዘጉ የክፍለ ጊዜ ኮድ ይቅዱ",
+    "connection_qr": "ግንኙነት እና QR",
+    "resume_screens_title": "የተማሪዎችን ማያ ገጽ ይቀጥሉ",
+    "eyes_up_title": "የተማሪዎችን ማያ ገጽ \"ዓይን ወደ ላይ\" በሚል ማስታወቂያ ለአፍታ ያቁሙ",
+    "unlock_room_title": "አዲስ ተማሪዎች እንዲቀላቀሉ ይፍቀዱ",
+    "lock_room_title": "አዲስ ተማሪዎች እንዳይቀላቀሉ ክፍሉን ይቆልፉ",
+    "room_locked": "ተቆልፏል",
+    "lock_room": "ክፍሉን ቆልፍ",
+    "hand_chime_on_title": "ተማሪ እጅ ሲያነሳ ለስላሳ ደወል ይሰማል",
+    "hand_chime_off_title": "ተማሪ እጅ ሲያነሳ ለስላሳ ደወል ያብሩ",
+    "hand_chime": "የእጅ ደወል",
+    "forget_student_title": "የተቋረጠውን ተማሪ ከክፍል ዝርዝር ውስጥ ይርሱ",
+    "remove_student_title": "ተማሪውን ከዚህ የቀጥታ ክፍለ ጊዜ ያስወግዱ",
+    "forget_student": "እርሳ",
+    "remove_student": "አስወግድ",
+    "ws_paced_active": "የቃላት ድምጾች በመምህር ፍጥነት",
+    "item_label": "ንጥል",
+    "open_word_sounds": "የቃላት ድምጾችን ክፈት"
   },
   "live_lesson": {
     "activity_pulse": "የእንቅስቃሴ ምት",
@@ -47293,7 +47371,16 @@
       "send_needs_time": "ጊዜ ለሚያስፈልጋቸው ተማሪዎች ላክ ({count})",
       "groups_active_summary": "{count} ቡድኖች ንቁ ናቸው",
       "saved_presets_count": "{count} የተቀመጡ ቅድመ-ዝግጅቶች"
-    }
+    },
+    "debrief_saved_html": "ግላዊነትን የሚጠብቅ የክፍል ማጠቃለያ HTML ተቀምጧል።",
+    "debrief_save_failed": "የክፍል ማጠቃለያ HTMLን ማስቀመጥ አልተቻለም።",
+    "debrief_copied": "ግላዊነትን የሚጠብቅ የክፍል ማጠቃለያ ተቀድቷል።",
+    "debrief_copy_failed": "የክፍል ማጠቃለያውን መቅዳት አልተቻለም።",
+    "spoken_walkthrough": "የድምጽ ማብራሪያ ቅድመ እይታ (የግል)",
+    "save_debrief_html_aria": "ግላዊነትን የሚጠብቅ የክፍል ማጠቃለያ HTML አስቀምጥ",
+    "save_debrief_html": "📄 ማጠቃለያ HTML አስቀምጥ",
+    "copy_debrief_aria": "ግላዊነትን የሚጠብቅ የክፍል ማጠቃለያ ቅዳ",
+    "copy_debrief": "📋 ማጠቃለያ ቅዳ"
   },
   "live_signals": {
     "button": "✋ ምልክት",
@@ -47436,7 +47523,9 @@
     "results": "ውጤቶች",
     "run": "የመድረክ ፍተሻ አሂድ",
     "storage_probe": "የመሣሪያ ማከማቻን ሞክር",
-    "storage_probe_hint": "የመሣሪያ ማከማቻ ሙከራ የሚፈትሸው ይህ አሳሽ ውሂብ ማቆየት መቻሉን ብቻ ነው። የተቀመጡ የመርጃ ጥቅሎችህን ለማየት፣ ለመመለስ ወይም ለመሰረዝ ከላይ ያለውን «የአካባቢ ማከማቻ እና ማውረዶች» ተጠቀም።"
+    "storage_probe_hint": "የመሣሪያ ማከማቻ ሙከራ የሚፈትሸው ይህ አሳሽ ውሂብ ማቆየት መቻሉን ብቻ ነው። የተቀመጡ የመርጃ ጥቅሎችህን ለማየት፣ ለመመለስ ወይም ለመሰረዝ ከላይ ያለውን «የአካባቢ ማከማቻ እና ማውረዶች» ተጠቀም።",
+    "copied": "ተቀድቷል",
+    "copy_failed": "መቅዳት አልተሳካም"
   },
   "ptour": {
     "altformats_text": "ተመሳሳዩ ተደራሽ ይዘት ለብሬይል ዝግጁ ጽሑፍ፣ ለኢ-አንባቢዎች ePub፣ ተራ ጽሑፍ እና Markdown ሆኖ ይቀርባል።\n**ለምን አስፈላጊ ነው፦** ተደራሽነት አንድ ቅርጸት ብቻ አይደለም — ዝቅተኛ እይታ ያለው ተማሪ የሚስተካከለውን የePub ጽሑፍ ሊፈልግ ይችላል፣ የወረዳህ የብሬይል ገልባጭ ደግሞ ለብሬይል ዝግጁ የሆነውን ፋይል እንደ መነሻ ይፈልጋል። ጉብኝቱ ይህ ነው — የ? አዝራር በየትኛውም ቦታ ለእያንዳንዱ አዝራር እገዛ ይሰጣል።",
@@ -48869,7 +48958,11 @@
     "admin_autofill": "የአስተዳዳሪ ቶከን (ስክሪፕቱን ሲቀዱ ይሞላል ወይም ያለዎትን ቶከን ይለጥፉ)",
     "update_setup_notice": "የአስተዳዳሪ ማዋቀርን ለማቅለልና የደህንነትና የግላዊነት ችግሮችን ለማስተካከል ወደ v{version} ያዘምኑ። ነባር ቶከኖች፣ የDrive ፋይሎችና የክፍል ውሂብ ይጠበቃሉ። ያንኑ የስርጭት URL ይጠቀሙ።",
     "live_retry": "ቀጥታ የመልዕክት ሳጥኑን መጫን አልተቻለም። በራስ-ሰር እንደገና በመሞከር ላይ።",
-    "pack_shared": "መምህርዎ {count} ግብዓቶችን አጋርተዋል — በጥቅልዎ ውስጥ ያስሱዋቸው።"
+    "pack_shared": "መምህርዎ {count} ግብዓቶችን አጋርተዋል — በጥቅልዎ ውስጥ ያስሱዋቸው።",
+    "forget_student_title": "ከክፍል ዝርዝር ውስጥ እርሳ",
+    "remove_student_title": "ከቀጥታ ክፍለ ጊዜ አስወግድ",
+    "forget_student": "እርሳ",
+    "remove_student": "አስወግድ"
   },
   "standards_finder": {
     "ambiguous_framework": "ብዙ ትክክለኛ ተዛማጆች። የታሰበውን ማዕቀፍ ይምረጡ።",

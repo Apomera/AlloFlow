@@ -657,7 +657,7 @@
         ),
         Array.isArray(data.concepts) && data.concepts.length > 0 && e('section', { style: { marginBottom: '24px' } },
           e('h4', { style: { fontWeight: 700, marginBottom: '12px' } }, 'Key concepts'),
-          e('ul', { style: { listStyle: 'disc', paddingLeft: '24px' } },
+          e('ul', { style: { listStyle: 'disc', paddingInlineStart: '24px' } },
             data.concepts.map(function (c, i) {
               return e('li', { key: i, style: { marginBottom: '6px' } }, asString(c));
             })
@@ -675,7 +675,7 @@
             if (!entry || typeof entry !== 'object') return null;
             return e('div', { key: i, style: { marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid ' + theme.sub + '40' } },
               e('dt', { style: { fontWeight: 700 } }, asString(entry.term)),
-              e('dd', { style: { marginLeft: '0', marginTop: '4px', color: theme.sub } }, asString(entry.definition))
+              e('dd', { style: { marginInlineStart: '0', marginTop: '4px', color: theme.sub } }, asString(entry.definition))
             );
           })
         )
@@ -690,7 +690,7 @@
           if (!q || typeof q !== 'object') return null;
           return e('div', { key: i, style: { marginBottom: '20px' } },
             e('p', { style: { fontWeight: 600, marginBottom: '8px' } }, (i + 1) + '. ' + asString(q.text || q.question)),
-            Array.isArray(q.options) && e('ul', { style: { listStyle: 'none', paddingLeft: '0' } },
+            Array.isArray(q.options) && e('ul', { style: { listStyle: 'none', paddingInlineStart: '0' } },
               q.options.map(function (opt, j) {
                 return e('li', {
                   key: j,
@@ -707,7 +707,7 @@
     if (item.type === 'outline' && data && typeof data === 'object') {
       return e('div', null,
         data.main && e('h4', { style: { fontWeight: 700, marginBottom: '12px', fontSize: '1.2em' } }, asString(data.main)),
-        Array.isArray(data.branches) && e('ul', { style: { listStyle: 'circle', paddingLeft: '24px' } },
+        Array.isArray(data.branches) && e('ul', { style: { listStyle: 'circle', paddingInlineStart: '24px' } },
           data.branches.map(function (b, i) {
             return e('li', { key: i, style: { marginBottom: '6px' } }, asString(b));
           })
@@ -721,7 +721,7 @@
       var frames = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
       return e('div', null,
         e('h4', { style: { fontWeight: 700, marginBottom: '12px' } }, 'Sentence frames'),
-        e('ul', { style: { listStyle: 'none', paddingLeft: '0' } },
+        e('ul', { style: { listStyle: 'none', paddingInlineStart: '0' } },
           frames.map(function (f, i) {
             if (f == null) return null;
             return e('li', {
@@ -784,7 +784,7 @@
     }, [artifact, props.onClose]);
     if (!artifact) return null;
     var tableSummary = (artifact.tables || []).map(function (table) { return (table.title || table.id) + ': ' + (table.rowCount || 0) + ' row(s)'; }).join(' | ');
-    return e('div', { className: 'fixed inset-0 z-[320] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4', role: 'presentation', onMouseDown: function (ev) { if (ev.target === ev.currentTarget && typeof props.onClose === 'function') props.onClose(); } },
+    return e('div', { className: 'no-print print:hidden fixed inset-0 z-[320] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4', role: 'presentation', onMouseDown: function (ev) { if (ev.target === ev.currentTarget && typeof props.onClose === 'function') props.onClose(); } },
       e('div', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'a11y-allosheet-title', 'aria-describedby': 'a11y-allosheet-description', tabIndex: -1, onKeyDown: function (ev) { if (ev.isComposing || (ev.nativeEvent && ev.nativeEvent.isComposing) || ev.keyCode === 229) return; if (ev.key === 'Escape') { ev.stopPropagation(); if (typeof props.onClose === 'function') props.onClose(); } }, className: 'bg-white rounded-2xl shadow-2xl border-2 border-indigo-200 w-full max-w-xl max-h-[90vh] overflow-y-auto' },
         e('div', { className: 'p-5 border-b border-slate-200 flex items-start justify-between gap-3' },
           e('div', null,
@@ -3420,7 +3420,7 @@ body.alloflow-sim-reading-stress > ' + SIM_EXCLUDE + ' li {\
     }
 
     var modal = e('div', {
-      className: 'fixed inset-0 z-[300] bg-black/40 flex items-center justify-center p-4',
+      className: 'no-print print:hidden fixed inset-0 z-[300] bg-black/40 flex items-center justify-center p-4',
       'data-alloflow-a11y-lab': 'root',
       onClick: function (ev) { if (ev.target === ev.currentTarget && typeof props.onClose === 'function') props.onClose(); },
     },
