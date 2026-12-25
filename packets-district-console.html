@@ -15,6 +15,7 @@
 <script src="packets_results_reader.js" defer></script>
 <script src="packets_qr_crypto.js" defer></script>
 <script src="packets_district_sync.js" defer></script>
+<script src="packets_zip.js" defer></script>
 <script src="packets-district-console.js" defer></script>
 </head>
 <body>
@@ -142,30 +143,37 @@
       <summary id="dc-source-summary">Data source &amp; District Hub connection (click to expand or hide)</summary>
       <section class="dc-connect-grid" aria-label="Choose a data source">
       <div class="dc-card">
-        <h2>1. Connect to your District Hub</h2>
-        <p class="hint">Point to your self-hosted Docker Hub (<code>district-hub/</code>) or district Google Apps Script Web App URL.</p>
+        <h2>1. Connect to your District Hub or Class Mailbox</h2>
+        <p class="hint" id="dc-hub-mode-hint">Point to your self-hosted Docker Hub (<code>district-hub/</code>), Google Workspace District Hub, or existing Full Class Mailbox Web App URL.</p>
         <div class="dc-form-grid">
           <div>
             <label for="dc-hub-mode">Deployment tier</label>
             <select id="dc-hub-mode">
               <option value="self_hosted">Self-Hosted District Hub (Docker / Node + SQLite)</option>
-              <option value="apps_script">Google Workspace District Edition (Apps Script + Sheets)</option>
+              <option value="apps_script">Google Workspace District Hub (Apps Script + Sheets, $0/yr)</option>
+              <option value="class_mailbox">Existing Full Class Mailbox (Google Drive /exec, $0/yr)</option>
             </select>
           </div>
           <div>
-            <label for="dc-hub-url">District Hub URL</label>
+            <label for="dc-hub-url" id="dc-hub-url-label">District Hub URL</label>
             <input type="url" id="dc-hub-url" placeholder="https://reading.mydistrict.org or http://localhost:8787" autocomplete="off">
           </div>
           <div>
-            <label for="dc-hub-token">District RBAC token (teacher, principal, or admin)</label>
+            <label for="dc-hub-token" id="dc-hub-token-label">District RBAC token (teacher, principal, or admin)</label>
             <input type="password" id="dc-hub-token" placeholder="Issued by your district IT admin" autocomplete="off">
           </div>
         </div>
         <div class="dc-actions">
           <button type="button" class="dc-btn dc-btn-primary" id="dc-connect-btn">Connect &amp; Load Live Hub</button>
+          <button type="button" class="dc-btn" id="dc-save-snapshot-btn" hidden>Save Local Snapshot (.json)</button>
           <button type="button" class="dc-btn" id="dc-disconnect-btn">Disconnect</button>
         </div>
         <p class="hint" id="dc-connect-status" role="status"></p>
+        <ul class="hint" id="dc-workspace-paths-guide">
+          <li><strong>Google Workspace District Hub (Sheet-backed, $0/yr):</strong> multi-school RBAC, multi-week backpacks, and teacher overrides.</li>
+          <li><strong>Existing Full Class Mailbox (Drive-backed, $0/yr):</strong> pulls saved Drive submissions directly into this console using your existing <code>/exec</code> URL and admin token (not saved to browser storage).</li>
+          <li><strong>Mailbox Lite (6-hr cache, E2EE):</strong> stays end-to-end encrypted to your <code>packets-class.html</code> tab — save or download results from <code>packets-class.html</code>, then drop those JSON/CSV files into Section 2 below to inspect them completely offline.</li>
+        </ul>
       </div>
 
       <div class="dc-card">
@@ -234,8 +242,14 @@
             <select id="dc-note-lang" class="dc-input" aria-label="Caregiver note language">
               <option value="en">Notes: English</option>
               <option value="es">Notas: Español</option>
+              <option value="fr">Notes : Français</option>
+              <option value="zh">家长说明：中文</option>
+              <option value="ar">ملاحظات: العربية</option>
+              <option value="vi">Ghi chú: Tiếng Việt</option>
+              <option value="pt">Notas: Português</option>
             </select>
             <button type="button" class="dc-btn" id="dc-export-class-notes">Download Class Caregiver Notes (.html)</button>
+            <button type="button" class="dc-btn" id="dc-export-conference-zip">Download Conference Pack (.zip)</button>
             <span id="dc-roster-count" class="hint" aria-live="polite"></span>
           </div>
           <div class="dc-table-wrap">

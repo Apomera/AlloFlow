@@ -407,7 +407,7 @@ class DistrictHubStore {
     try {
       const parsed = typeof backpackObj === 'string' ? safeParseJson(backpackObj) : backpackObj;
       if (parsed && parsed.currentStep) {
-        const st = Math.max(1, Math.min(10, Math.round(Number(parsed.currentStep) || 1)));
+        const st = Math.max(1, Math.min(16, Math.round(Number(parsed.currentStep) || 1)));
         const sec = parsed.secondaryHandoff && parsed.secondaryHandoff.track ? cleanText(parsed.secondaryHandoff.track, 24) : '';
         const goal = parsed.weeklyGoalMin ? Math.max(15, Math.min(120, Math.round(Number(parsed.weeklyGoalMin)))) : null;
         if (goal) {

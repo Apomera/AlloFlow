@@ -1,10 +1,19 @@
 /**
  * AlloFlow District Progress Hub — Google Workspace Apps Script Edition (Tier A, $0/year).
  * Runs entirely inside a school or district's own Google Workspace domain backed by a single
- * district-owned Google Spreadsheet (tabs: Roster, Sessions, Backpacks, Overrides, AuditLog).
+ * district-owned Google Spreadsheet (tabs: Schools, Classes, Roster, Sessions, Backpacks,
+ * Overrides, AuditLog).
  *
- * Implements the same JSON contract as district-hub/server.cjs so schools can pilot at $0
- * on Google Workspace and graduate seamlessly to self-hosted Docker when scaling district-wide.
+ * Implements full JSON + CSV contract parity with district-hub/server.cjs & store.cjs
+ * (Core Steps 1-10 + PowerUp Steps 11-16, Oral WCPM, L1 transfer notes, 5-Min DI clusters,
+ * OneRoster 1.1 CSV import, Live Classroom Pulse, Student Deep-Dive, MTSS Data-Team Packet,
+ * Teacher Overrides, and RTI CSV export) so schools can pilot at $0 on Google Workspace and
+ * graduate seamlessly to self-hosted Docker when scaling district-wide.
+ *
+ * CORS Note:
+ *   Google Apps Script Web Apps do not answer CORS OPTIONS preflights. Browser clients MUST
+ *   send POST requests with Content-Type: text/plain;charset=utf-8 and pass route/token in
+ *   the JSON body (or query string for GET), with zero Authorization header.
  *
  * Setup:
  *   1. Create a blank Google Sheet in a district-controlled Shared Drive.
@@ -14,12 +23,47 @@
  */
 
 var SHEET_TABS = {
-  roster: ['code', 'school_id', 'class_id', 'display_alias', 'weekly_goal_min', 'current_step', 'secondary_track', 'updated_at'],
-  sessions: ['session_id', 'student_code', 'school_id', 'class_id', 'measure', 'title', 'finished_local', 'active_ms', 'items_total', 'items_first_try', 'highest_step', 'needs_teacher_json', 'received_at'],
+  schools: ['id', 'name', 'created_at'],
+  classes: ['id', 'school_id', 'name', 'teacher_id', 'grade_band', 'created_at'],
+  roster: ['code', 'school_id', 'class_id', 'display_alias', 'weekly_goal_min', 'current_step', 'secondary_track', 'updated_at', 'initial_step'],
+  sessions: ['session_id', 'student_code', 'school_id', 'class_id', 'measure', 'title', 'finished_local', 'active_ms', 'items_total', 'items_first_try', 'highest_step', 'needs_teacher_json', 'received_at', 'payload_json'],
   backpacks: ['student_code', 'backpack_json', 'updated_at'],
   overrides: ['student_code', 'actor_id', 'action', 'payload_json', 'created_at', 'applied_at'],
   audit: ['actor_id', 'role', 'action', 'target', 'details_json', 'created_at']
 };
+
+var DI_STUDIOS_BY_STEP = {
+  1: { href: 'packets-make.html#teach=1', label: 'Sound Skills DI Script' },
+  2: { href: 'packets-make.html#teach=1', label: 'Sound Blending DI Script' },
+  3: { href: 'packets-chain-teach.html', label: 'Word Chaining DI Script' },
+  4: { href: 'packets-chain-teach.html', label: 'Digraph Chaining DI Script' },
+  5: { href: 'packets-chain-teach.html', label: 'Blend Chaining DI Script' },
+  6: { href: 'packets-chain-teach.html', label: 'Silent-e Contrast DI Script' },
+  7: { href: 'packets-spelling-teach.html', label: 'Vowel Team Spelling DI Script' },
+  8: { href: 'packets-spelling-teach.html', label: 'Complex Patterns DI Script' },
+  9: { href: 'packets-morphology-teach.html', label: 'Syllable Split DI Script' },
+  10: { href: 'packets-morphology-teach.html', label: 'Morphology Peel DI Script' },
+  11: { href: 'packets-morphology-teach.html', label: 'PowerUp Bridge DI Script' },
+  12: { href: 'packets-grammar-teach.html', label: 'Academic Syntax DI Script' },
+  13: { href: 'packets-morphology-teach.html', label: 'Greek Morpheme DI Script' },
+  14: { href: 'packets-comprehension-teach.html', label: 'Comprehension Craft DI Script' },
+  15: { href: 'packets-grammar-teach.html', label: 'Argument & Syntax DI Script' },
+  16: { href: 'packets-comprehension-teach.html', label: 'Cross-Text Synthesis DI Script' }
+};
+
+var OR_ADJECTIVES_ = [
+  'Pine', 'Maple', 'Cedar', 'Birch', 'Harbor', 'River', 'Brook', 'Meadow',
+  'Spruce', 'Acorn', 'Cove', 'Tide', 'Pebble', 'Clover', 'Willow', 'Linden',
+  'Fern', 'Summit', 'Trail', 'Coast', 'Breeze', 'Coral', 'Granite', 'Moss',
+  'Alder', 'Rowan', 'Lark', 'Marsh', 'Dune', 'Creek', 'Bay', 'Field'
+];
+
+var OR_NOUNS_ = [
+  'Fox', 'Owl', 'Finch', 'Wren', 'Loon', 'Seal', 'Hawk', 'Jay',
+  'Deer', 'Otter', 'Heron', 'Crane', 'Gull', 'Bear', 'Hare', 'Star',
+  'Swan', 'Robin', 'Mink', 'Duck', 'Trout', 'Shell', 'Leaf', 'Kite',
+  'Bumble', 'Moth', 'Lynx', 'Puffin', 'Tern', 'Osprey', 'Newt', 'Toad'
+];
 
 function getSheet_(name, headers) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -35,6 +79,13 @@ function jsonOut_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function csvOut_(csvText) {
+  var mime = (ContentService && ContentService.MimeType && (ContentService.MimeType.CSV || ContentService.MimeType.TEXT)) || 'text/csv';
+  return ContentService
+    .createTextOutput(String(csvText || ''))
+    .setMimeType(mime);
 }
 
 function safeJsonParse_(raw, fallback) {
@@ -54,6 +105,27 @@ function sheetCell_(v) {
   return s;
 }
 
+function csvCell_(v) {
+  var s = String(v == null ? '' : v);
+  if (/^[=+@\t\r]|^-(?!\d+(?:\.\d+)?$)/.test(s)) s = "'" + s;
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function cleanText_(value, maxLen) {
+  return String(value == null ? '' : value)
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen || 120);
+}
+
+function cleanCode_(value) {
+  return String(value == null ? '' : value)
+    .replace(/[^\w.-]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 48);
+}
+
 function constTimeEq_(a, b) {
   var sa = String(a || '');
   var sb = String(b || '');
@@ -63,6 +135,16 @@ function constTimeEq_(a, b) {
     diff |= (sa.charCodeAt(i) || 0) ^ (sb.charCodeAt(i) || 0);
   }
   return diff === 0 && sa.length > 0;
+}
+
+function isPseudonymousOnly_() {
+  var props = PropertiesService.getScriptProperties();
+  return props.getProperty('PSEUDONYMOUS_ONLY') !== '0';
+}
+
+function getDistrictName_() {
+  var props = PropertiesService.getScriptProperties();
+  return props.getProperty('DISTRICT_NAME') || 'District Google Workspace Reading Hub';
 }
 
 function authActor_(token) {
@@ -95,54 +177,1412 @@ function logAudit_(actor, action, target, details) {
   ]);
 }
 
-function doGet(e) {
-  var params = (e && e.parameter) || {};
-  var route = String(params.route || 'health');
-  var props = PropertiesService.getScriptProperties();
+function parseStepFromSession_(sessionObj) {
+  var maxStep = 0;
+  var items = Array.isArray(sessionObj && sessionObj.items) ? sessionObj.items : [];
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i] || {};
+    var raw = String(it.target || it.itemId || it.sound || it.missed_sound || it.missedSound || '');
+    var m = /step[_\s-]?(\d+)/i.exec(raw);
+    if (m) maxStep = Math.max(maxStep, Math.min(16, Number(m[1]) || 0));
+  }
+  if (sessionObj && sessionObj.score && sessionObj.score.measure === 'guided_pathway') {
+    maxStep = Math.max(maxStep, Math.min(16, Math.round(Number(sessionObj.score.value) || 0)));
+  }
+  var titleM = /step\s+(\d+)/i.exec(String((sessionObj && (sessionObj.lessonTitle || sessionObj.title)) || ''));
+  if (titleM) maxStep = Math.max(maxStep, Math.min(16, Number(titleM[1]) || 0));
+  return maxStep;
+}
 
-  if (route === 'health') {
-    return jsonOut_({
-      ok: true,
-      service: 'alloflow-district-hub-apps-script',
-      version: 1,
-      districtName: props.getProperty('DISTRICT_NAME') || 'District Google Workspace Reading Hub',
-      pseudonymousOnly: props.getProperty('PSEUDONYMOUS_ONLY') !== '0'
+function extractNeedsTeacher_(sessionObj) {
+  var out = [];
+  var seen = {};
+  var items = Array.isArray(sessionObj && sessionObj.items) ? sessionObj.items : [];
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i] || {};
+    var act = String(it.activity || '').toLowerCase();
+    var tk = String(it.teach_kind || it.teachKind || '').toLowerCase();
+    if (act !== 'pathway_needs_teacher' && tk !== 'needs_teacher') continue;
+    var raw = String(it.missed_sound || it.missedSound || it.target || it.itemId || it.sound || '');
+    var m = /step[_\s-]?(\d+)/i.exec(raw);
+    var step = m ? Math.max(1, Math.min(16, Number(m[1]) || 1)) : 1;
+    var skillCode = raw.replace(/^step[_\s-]?\d+[:_]?/i, '') || cleanCode_(it.word || 'pattern');
+    var key = 'step' + step + ':' + skillCode;
+    if (seen[key]) continue;
+    seen[key] = true;
+    out.push({
+      id: key,
+      step: step,
+      skillCode: skillCode,
+      skillName: skillCode.replace(/_/g, ' '),
+      word: cleanText_(it.word, 40),
+      l1Note: cleanText_(it.l1_transfer || it.l1TransferNote || '', 180)
+    });
+  }
+  return out;
+}
+
+function diLinkForGroup_(step, words) {
+  var s = Math.max(1, Math.min(16, Number(step) || 1));
+  var info = DI_STUDIOS_BY_STEP[s] || DI_STUDIOS_BY_STEP[3];
+  var uniqueWords = [];
+  var seen = {};
+  (words || []).forEach(function (w) {
+    if (w && !seen[w] && uniqueWords.length < 10) {
+      seen[w] = true;
+      uniqueWords.push(w);
+    }
+  });
+  if (s > 2 && uniqueWords.length) {
+    return {
+      href: info.href + '#words=' + encodeURIComponent(uniqueWords.join(',')),
+      label: info.label
+    };
+  }
+  return { href: info.href, label: info.label };
+}
+
+function normalizeRoute_(rawRoute, paramsObj) {
+  var raw = String(rawRoute || '').trim();
+  var out = { route: raw, params: {} };
+  if (paramsObj && typeof paramsObj === 'object') {
+    Object.keys(paramsObj).forEach(function (k) {
+      out.params[k] = paramsObj[k];
+    });
+  }
+  if (!raw) {
+    out.route = 'health';
+    return out;
+  }
+
+  // Strip optional query string embedded in route (e.g. /api/v1/report/mtss-packet?schoolId=s1)
+  var qIdx = raw.indexOf('?');
+  if (qIdx >= 0) {
+    var qs = raw.slice(qIdx + 1);
+    raw = raw.slice(0, qIdx);
+    qs.split('&').forEach(function (pair) {
+      if (!pair) return;
+      var eq = pair.indexOf('=');
+      var k = eq >= 0 ? decodeURIComponent(pair.slice(0, eq)) : decodeURIComponent(pair);
+      var v = eq >= 0 ? decodeURIComponent(pair.slice(eq + 1)) : '';
+      if (k && out.params[k] == null) out.params[k] = v;
     });
   }
 
-  var actor = authActor_(String(params.token || ''));
-  if (!actor) return jsonOut_({ ok: false, error: 'District token required.' });
+  if (raw.indexOf('/api/v1/') !== 0) {
+    out.route = raw;
+    return out;
+  }
 
-  if (route === 'backpack' && params.code) {
-    var code = String(params.code).trim();
-    if (actor.role === 'student' && (!actor.studentCode || actor.studentCode !== code)) {
-      return jsonOut_({ ok: false, error: 'Not authorized for this student record.' });
+  if (raw === '/api/v1/health') { out.route = 'health'; return out; }
+  if (raw === '/api/v1/classes') { out.route = 'classes'; return out; }
+  if (raw === '/api/v1/sessions') { out.route = 'sessions'; return out; }
+  if (raw === '/api/v1/roster/import') { out.route = 'roster_import'; return out; }
+  if (raw === '/api/v1/roster/oneroster-csv') { out.route = 'oneroster_csv'; return out; }
+  if (raw === '/api/v1/dashboard/district') { out.route = 'dashboard_district'; return out; }
+  if (raw === '/api/v1/dashboard/growth') { out.route = 'dashboard_growth'; return out; }
+  if (raw === '/api/v1/report/mtss-packet') { out.route = 'mtss_packet'; return out; }
+  if (raw === '/api/v1/export/rti') { out.route = 'export_rti'; return out; }
+  if (raw === '/api/v1/audit') { out.route = 'audit'; return out; }
+
+  var m;
+  m = /^\/api\/v1\/dashboard\/class\/([^/]+)$/.exec(raw);
+  if (m) { out.route = 'dashboard_class'; out.params.classId = decodeURIComponent(m[1]); return out; }
+  m = /^\/api\/v1\/dashboard\/pulse\/([^/]+)$/.exec(raw);
+  if (m) { out.route = 'dashboard_pulse'; out.params.classId = decodeURIComponent(m[1]); return out; }
+  m = /^\/api\/v1\/dashboard\/school\/([^/]+)$/.exec(raw);
+  if (m) { out.route = 'dashboard_school'; out.params.schoolId = decodeURIComponent(m[1]); return out; }
+  m = /^\/api\/v1\/student\/([^/]+)\/backpack$/.exec(raw);
+  if (m) { out.route = 'backpack'; out.params.code = decodeURIComponent(m[1]); return out; }
+  m = /^\/api\/v1\/student\/([^/]+)\/detail$/.exec(raw);
+  if (m) { out.route = 'student_detail'; out.params.code = decodeURIComponent(m[1]); return out; }
+  m = /^\/api\/v1\/student\/([^/]+)\/override$/.exec(raw);
+  if (m) { out.route = 'override'; out.params.code = decodeURIComponent(m[1]); return out; }
+
+  out.route = raw;
+  return out;
+}
+
+// ==================== SHEET READ / WRITE LAYER ====================
+
+function readSessions_() {
+  var sh = getSheet_('Sessions', SHEET_TABS.sessions);
+  var rows = sh.getDataRange().getValues();
+  var out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    var sid = String(r[0] || '').trim();
+    var code = cleanCode_(r[1]);
+    if (!sid && !code) continue;
+    out.push({
+      rowIndex: i + 1,
+      session_id: sid,
+      student_code: code,
+      school_id: cleanCode_(r[2] || 'default_school'),
+      class_id: cleanCode_(r[3] || 'default_class'),
+      measure: String(r[4] || ''),
+      title: String(r[5] || ''),
+      finished_local: String(r[6] || ''),
+      active_ms: Number(r[7] || 0),
+      items_total: Number(r[8] || 0),
+      items_first_try: Number(r[9] || 0),
+      highest_step: Number(r[10] || 0),
+      needs_teacher_json: String(r[11] || '[]'),
+      received_at: String(r[12] || ''),
+      payload_json: String(r[13] || '')
+    });
+  }
+  return out;
+}
+
+function readRosterMap_(sessions) {
+  var sh = getSheet_('Roster', SHEET_TABS.roster);
+  var rows = sh.getDataRange().getValues();
+  var map = {};
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    var code = cleanCode_(r[0]);
+    if (!code) continue;
+    var curStep = Math.max(1, Math.min(16, Math.round(Number(r[5]) || 1)));
+    var initStep = r.length > 8 && r[8] !== '' && r[8] != null
+      ? Math.max(1, Math.min(16, Math.round(Number(r[8]) || curStep)))
+      : curStep;
+    map[code] = {
+      rowIndex: i + 1,
+      code: code,
+      school_id: cleanCode_(r[1] || 'default_school'),
+      class_id: cleanCode_(r[2] || 'default_class'),
+      display_alias: String(r[3] || code),
+      weekly_goal_min: Math.max(15, Math.min(120, Math.round(Number(r[4]) || 45))),
+      current_step: curStep,
+      secondary_track: String(r[6] || ''),
+      updated_at: String(r[7] || ''),
+      initial_step: initStep
+    };
+  }
+  (sessions || []).forEach(function (s) {
+    if (!s.student_code) return;
+    if (!map[s.student_code]) {
+      var stStep = Math.max(1, Math.min(16, Math.round(Number(s.highest_step) || 1)));
+      map[s.student_code] = {
+        rowIndex: 0,
+        code: s.student_code,
+        school_id: s.school_id || 'default_school',
+        class_id: s.class_id || 'default_class',
+        display_alias: s.student_code,
+        weekly_goal_min: 45,
+        current_step: stStep,
+        secondary_track: '',
+        updated_at: s.received_at || '',
+        initial_step: stStep
+      };
+    } else if (Number(s.highest_step || 0) > map[s.student_code].current_step) {
+      map[s.student_code].current_step = Math.min(16, Number(s.highest_step));
     }
-    var sh = getSheet_('Backpacks', SHEET_TABS.backpacks);
-    var rows = sh.getDataRange().getValues();
-    var bp = null;
-    var updatedAt = null;
-    for (var i = 1; i < rows.length; i++) {
-      if (String(rows[i][0]) === code) {
-        bp = safeJsonParse_(rows[i][1], null);
-        updatedAt = rows[i][2];
-        break;
+  });
+  return map;
+}
+
+function readClassesMap_(rosterMap, sessions) {
+  var sh = getSheet_('Classes', SHEET_TABS.classes);
+  var rows = sh.getDataRange().getValues();
+  var map = {};
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    var id = cleanCode_(r[0]);
+    if (!id) continue;
+    map[id] = {
+      id: id,
+      school_id: cleanCode_(r[1] || 'default_school'),
+      name: String(r[2] || id),
+      teacher_id: String(r[3] || ''),
+      grade_band: String(r[4] || 'K-12'),
+      created_at: String(r[5] || '')
+    };
+  }
+  Object.keys(rosterMap || {}).forEach(function (code) {
+    var st = rosterMap[code];
+    if (st.class_id && !map[st.class_id]) {
+      map[st.class_id] = {
+        id: st.class_id,
+        school_id: st.school_id || 'default_school',
+        name: st.class_id,
+        teacher_id: '',
+        grade_band: 'K-12',
+        created_at: st.updated_at || ''
+      };
+    }
+  });
+  (sessions || []).forEach(function (s) {
+    if (s.class_id && !map[s.class_id]) {
+      map[s.class_id] = {
+        id: s.class_id,
+        school_id: s.school_id || 'default_school',
+        name: s.class_id,
+        teacher_id: '',
+        grade_band: 'K-12',
+        created_at: s.received_at || ''
+      };
+    }
+  });
+  return map;
+}
+
+function readSchoolsMap_(classesMap, rosterMap, sessions) {
+  var sh = getSheet_('Schools', SHEET_TABS.schools);
+  var rows = sh.getDataRange().getValues();
+  var map = {};
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    var id = cleanCode_(r[0]);
+    if (!id) continue;
+    map[id] = { id: id, name: String(r[1] || id), created_at: String(r[2] || '') };
+  }
+  Object.keys(classesMap || {}).forEach(function (cid) {
+    var sid = classesMap[cid].school_id;
+    if (sid && !map[sid]) map[sid] = { id: sid, name: sid, created_at: '' };
+  });
+  Object.keys(rosterMap || {}).forEach(function (code) {
+    var sid = rosterMap[code].school_id;
+    if (sid && !map[sid]) map[sid] = { id: sid, name: sid, created_at: '' };
+  });
+  (sessions || []).forEach(function (s) {
+    if (s.school_id && !map[s.school_id]) map[s.school_id] = { id: s.school_id, name: s.school_id, created_at: '' };
+  });
+  return map;
+}
+
+function upsertSchoolRow_(id, name) {
+  var sid = cleanCode_(id);
+  if (!sid) return;
+  var sh = getSheet_('Schools', SHEET_TABS.schools);
+  var rows = sh.getDataRange().getValues();
+  var now = new Date().toISOString();
+  var cleanName = cleanText_(name || sid, 120);
+  for (var i = 1; i < rows.length; i++) {
+    if (cleanCode_(rows[i][0]) === sid) {
+      if (name && String(rows[i][1]) !== cleanName) {
+        sh.getRange(i + 1, 2, 1, 1).setValues([[sheetCell_(cleanName)]]);
+      }
+      return;
+    }
+  }
+  sh.appendRow([sheetCell_(sid), sheetCell_(cleanName), now]);
+}
+
+function upsertClassRow_(clsObj) {
+  var cid = cleanCode_(clsObj && clsObj.id);
+  if (!cid) return;
+  var sid = cleanCode_((clsObj && (clsObj.schoolId || clsObj.school_id)) || 'default_school');
+  upsertSchoolRow_(sid, clsObj && clsObj.schoolName ? clsObj.schoolName : '');
+  var sh = getSheet_('Classes', SHEET_TABS.classes);
+  var rows = sh.getDataRange().getValues();
+  var now = new Date().toISOString();
+  var name = cleanText_((clsObj && clsObj.name) || cid, 120);
+  var teacherId = cleanText_((clsObj && (clsObj.teacherId || clsObj.teacher_id)) || '', 80);
+  var gradeBand = cleanText_((clsObj && (clsObj.gradeBand || clsObj.grade_band)) || 'K-12', 24);
+  for (var i = 1; i < rows.length; i++) {
+    if (cleanCode_(rows[i][0]) === cid) {
+      sh.getRange(i + 1, 2, 1, 4).setValues([[
+        sheetCell_(sid), sheetCell_(name), sheetCell_(teacherId), sheetCell_(gradeBand)
+      ]]);
+      return;
+    }
+  }
+  sh.appendRow([sheetCell_(cid), sheetCell_(sid), sheetCell_(name), sheetCell_(teacherId), sheetCell_(gradeBand), now]);
+}
+
+function upsertRosterRow_(stObj, preserveExistingStep) {
+  var code = cleanCode_(stObj && (stObj.code || stObj.learnerCode || stObj.studentCode));
+  if (!code) return;
+  var sh = getSheet_('Roster', SHEET_TABS.roster);
+  var rows = sh.getDataRange().getValues();
+  var now = new Date().toISOString();
+  var pseudo = isPseudonymousOnly_();
+  var sid = cleanCode_((stObj && (stObj.schoolId || stObj.school_id)) || 'default_school');
+  var cid = cleanCode_((stObj && (stObj.classId || stObj.class_id)) || 'default_class');
+  var alias = pseudo ? code : cleanText_((stObj && (stObj.displayAlias || stObj.alias)) || code, 80);
+  var goalMin = Math.max(15, Math.min(120, Math.round(Number(stObj && (stObj.weeklyGoalMin || stObj.weekly_goal_min)) || 45)));
+  var step = Math.max(1, Math.min(16, Math.round(Number(stObj && (stObj.currentStep || stObj.current_step)) || 1)));
+  var initStep = Math.max(1, Math.min(16, Math.round(Number(stObj && (stObj.initialStep || stObj.initial_step)) || step)));
+  var track = cleanText_((stObj && (stObj.secondaryTrack || stObj.secondary_track)) || '', 24);
+
+  for (var i = 1; i < rows.length; i++) {
+    if (cleanCode_(rows[i][0]) === code) {
+      var existingStep = Math.max(1, Math.min(16, Math.round(Number(rows[i][5]) || 1)));
+      var existingInit = rows[i].length > 8 && rows[i][8] !== '' && rows[i][8] != null
+        ? Math.max(1, Math.min(16, Math.round(Number(rows[i][8]) || existingStep)))
+        : existingStep;
+      var nextStep = preserveExistingStep ? Math.max(existingStep, step) : step;
+      var nextTrack = track || String(rows[i][6] || '');
+      sh.getRange(i + 1, 2, 1, 8).setValues([[
+        sheetCell_(sid), sheetCell_(cid), sheetCell_(alias), goalMin, nextStep, sheetCell_(nextTrack), now, existingInit
+      ]]);
+      return;
+    }
+  }
+  sh.appendRow([sheetCell_(code), sheetCell_(sid), sheetCell_(cid), sheetCell_(alias), goalMin, step, sheetCell_(track), now, initStep]);
+}
+
+function updateStudentFields_(code, patch) {
+  var c = cleanCode_(code);
+  var sh = getSheet_('Roster', SHEET_TABS.roster);
+  var rows = sh.getDataRange().getValues();
+  var now = new Date().toISOString();
+  for (var i = 1; i < rows.length; i++) {
+    if (cleanCode_(rows[i][0]) === c) {
+      var goal = patch.weeklyGoalMin != null ? patch.weeklyGoalMin : Math.max(15, Math.min(120, Math.round(Number(rows[i][4]) || 45)));
+      var step = patch.currentStep != null ? patch.currentStep : Math.max(1, Math.min(16, Math.round(Number(rows[i][5]) || 1)));
+      var track = patch.secondaryTrack != null ? patch.secondaryTrack : String(rows[i][6] || '');
+      var initStep = rows[i].length > 8 && rows[i][8] !== '' && rows[i][8] != null ? Number(rows[i][8]) : Math.max(1, Math.min(16, Math.round(Number(rows[i][5]) || 1)));
+      sh.getRange(i + 1, 5, 1, 5).setValues([[goal, step, sheetCell_(track), now, initStep]]);
+      return true;
+    }
+  }
+  return false;
+}
+
+function getPendingOverrides_(studentCode) {
+  var code = cleanCode_(studentCode);
+  var sh = getSheet_('Overrides', SHEET_TABS.overrides);
+  var rows = sh.getDataRange().getValues();
+  var out = [];
+  for (var i = 1; i < rows.length; i++) {
+    if (cleanCode_(rows[i][0]) === code && !String(rows[i][5] || '').trim()) {
+      out.push({
+        id: i,
+        action: String(rows[i][2] || ''),
+        payload: safeJsonParse_(rows[i][3] || '{}', {}),
+        createdAt: String(rows[i][4] || '')
+      });
+    }
+  }
+  return out;
+}
+
+// ==================== RBAC HELPERS ====================
+
+function canAccessClass_(actor, cls) {
+  if (!actor || !cls) return false;
+  if (actor.role === 'district_admin') return true;
+  if (actor.role === 'principal') return actor.schoolId === cls.school_id;
+  if (actor.role === 'teacher' || actor.role === 'specialist') {
+    if (Array.isArray(actor.classIds) && actor.classIds.indexOf(cls.id) >= 0) return true;
+    return Boolean(cls.teacher_id && cls.teacher_id === actor.id);
+  }
+  return false;
+}
+
+function canAccessStudent_(actor, studentCode) {
+  if (!actor) return false;
+  var code = cleanCode_(studentCode);
+  if (actor.role === 'district_admin') return true;
+  if (actor.role === 'student') return Boolean(actor.studentCode && cleanCode_(actor.studentCode) === code);
+  var sessions = readSessions_();
+  var rosterMap = readRosterMap_(sessions);
+  var st = rosterMap[code];
+  if (!st) return actor.role === 'teacher' || actor.role === 'specialist';
+  if (actor.role === 'principal') return actor.schoolId === st.school_id;
+  if (actor.role === 'teacher' || actor.role === 'specialist') {
+    var classesMap = readClassesMap_(rosterMap, sessions);
+    var cls = classesMap[st.class_id] || { id: st.class_id, school_id: st.school_id, teacher_id: '' };
+    return canAccessClass_(actor, cls);
+  }
+  return false;
+}
+
+// ==================== ONEROOSTER 1.1 CSV PARSER ====================
+
+function parseCsvText_(raw) {
+  var text = String(raw || '').replace(/^\uFEFF/, '');
+  var rows = [];
+  var row = [];
+  var cell = '';
+  var inQuotes = false;
+
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text.charAt(i + 1) === '"') { cell += '"'; i += 1; }
+        else inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (ch === '\r') {
+      if (text.charAt(i + 1) === '\n') i += 1;
+      row.push(cell);
+      if (row.some(function (v) { return v.trim() !== ''; })) rows.push(row);
+      row = [];
+      cell = '';
+    } else if (ch === '\n') {
+      row.push(cell);
+      if (row.some(function (v) { return v.trim() !== ''; })) rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  row.push(cell);
+  if (row.some(function (v) { return v.trim() !== ''; })) rows.push(row);
+  if (rows.length < 2) return [];
+
+  var headers = rows[0].map(function (h) { return h.trim(); });
+  var out = [];
+  for (var r = 1; r < rows.length; r++) {
+    var obj = {};
+    for (var c = 0; c < headers.length; c++) {
+      obj[headers[c]] = String(rows[r][c] || '').trim();
+    }
+    out.push(obj);
+  }
+  return out;
+}
+
+function hashBytes_(inputStr) {
+  var s = String(inputStr || '');
+  if (typeof Utilities !== 'undefined' && Utilities && typeof Utilities.computeDigest === 'function' && Utilities.DigestAlgorithm && Utilities.DigestAlgorithm.SHA_256) {
+    try {
+      var rawBytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s);
+      return rawBytes.map(function (b) { return (b + 256) & 255; });
+    } catch (_) {}
+  }
+  // Deterministic fallback hash for environments without Utilities
+  var h1 = 0x811c9dc5;
+  var h2 = 0x01000193;
+  var h3 = 0x9e3779b1;
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+    h3 = Math.imul(h3 ^ (ch * 31 + i), 0xc2b2ae35) >>> 0;
+  }
+  return [(h1 >>> 16) & 255, (h2 >>> 8) & 255, h3 & 255];
+}
+
+function deriveFriendlyCode_(sourcedId, salt) {
+  var bytes = hashBytes_(String(salt || 'alloflow-district') + ':' + String(sourcedId || ''));
+  var adj = OR_ADJECTIVES_[bytes[0] % OR_ADJECTIVES_.length];
+  var noun = OR_NOUNS_[bytes[1] % OR_NOUNS_.length];
+  var num = (bytes[2] % 90) + 10;
+  return adj + noun + String(num);
+}
+
+function importRosterBundle_(roster, actor) {
+  var schools = Array.isArray(roster && roster.schools) ? roster.schools : [];
+  var classes = Array.isArray(roster && roster.classes) ? roster.classes : [];
+  var students = Array.isArray(roster && roster.students) ? roster.students : [];
+  var sCount = 0;
+  var cCount = 0;
+  var stCount = 0;
+
+  schools.forEach(function (s) {
+    if (!s || !cleanCode_(s.id)) return;
+    upsertSchoolRow_(s.id, s.name || s.id);
+    sCount += 1;
+  });
+  classes.forEach(function (c) {
+    if (!c || !cleanCode_(c.id)) return;
+    upsertClassRow_(c);
+    cCount += 1;
+  });
+  students.forEach(function (st) {
+    if (!st || !cleanCode_(st.code || st.learnerCode || st.studentCode)) return;
+    upsertRosterRow_(st, false);
+    stCount += 1;
+  });
+
+  logAudit_(actor, 'roster_import', 'district', {
+    schools: sCount,
+    classes: cCount,
+    students: stCount,
+    pseudonymousOnly: isPseudonymousOnly_()
+  });
+  return { schools: sCount, classes: cCount, students: stCount };
+}
+
+function parseOneRosterBundle_(files, options) {
+  var pseudo = options && options.pseudonymousOnly !== false;
+  var salt = String((options && options.salt) || 'district-salt');
+  var orgRows = parseCsvText_(files.orgsCsv || '');
+  var classRows = parseCsvText_(files.classesCsv || '');
+  var userRows = parseCsvText_(files.usersCsv || '');
+  var enrollRows = parseCsvText_(files.enrollmentsCsv || '');
+
+  var schools = [];
+  orgRows.forEach(function (r) {
+    if (!r.sourcedId) return;
+    schools.push({ id: r.sourcedId, name: r.name || r.sourcedId });
+  });
+
+  var teacherByClass = {};
+  var studentEnrollments = {};
+  enrollRows.forEach(function (e) {
+    if (!e.classSourcedId || !e.userSourcedId) return;
+    var role = String(e.role || '').toLowerCase();
+    if (role === 'teacher' && !teacherByClass[e.classSourcedId]) {
+      teacherByClass[e.classSourcedId] = e.userSourcedId;
+    } else if (role === 'student' && !studentEnrollments[e.userSourcedId]) {
+      studentEnrollments[e.userSourcedId] = {
+        classId: e.classSourcedId,
+        schoolId: e.schoolSourcedId || ''
+      };
+    }
+  });
+
+  var classes = [];
+  var classById = {};
+  classRows.forEach(function (c) {
+    if (!c.sourcedId) return;
+    var schoolId = c.schoolSourcedId || (schools[0] ? schools[0].id : 'default_school');
+    var rec = {
+      id: c.sourcedId,
+      schoolId: schoolId,
+      name: c.title || c.classCode || c.sourcedId,
+      teacherId: teacherByClass[c.sourcedId] || '',
+      gradeBand: c.grades || 'K-12'
+    };
+    classes.push(rec);
+    classById[c.sourcedId] = rec;
+  });
+
+  var students = [];
+  var binderLines = ['learner_code,sourced_id,given_name,family_name,class_id,school_id'];
+  var usedCodes = {};
+
+  userRows.forEach(function (u) {
+    if (!u.sourcedId) return;
+    var role = String(u.role || '').toLowerCase();
+    if (role && role !== 'student') return;
+    var enr = studentEnrollments[u.sourcedId] || {};
+    var cls = classById[enr.classId];
+    var classId = enr.classId || (classes[0] ? classes[0].id : 'default_class');
+    var schoolId = enr.schoolId || (cls && cls.schoolId) || (schools[0] ? schools[0].id : 'default_school');
+
+    var code = pseudo ? deriveFriendlyCode_(u.sourcedId, salt) : (u.username || u.sourcedId);
+    var suffix = 1;
+    while (usedCodes[code]) {
+      code = code + String(suffix);
+      suffix += 1;
+    }
+    usedCodes[code] = true;
+
+    var alias = pseudo ? code : ([u.givenName, u.familyName].filter(Boolean).join(' ') || code);
+    students.push({
+      code: code,
+      schoolId: schoolId,
+      classId: classId,
+      displayAlias: alias,
+      weeklyGoalMin: 45,
+      currentStep: 1
+    });
+
+    binderLines.push([
+      code,
+      u.sourcedId,
+      u.givenName || '',
+      u.familyName || '',
+      classId,
+      schoolId
+    ].map(csvCell_).join(','));
+  });
+
+  return {
+    roster: { schools: schools, classes: classes, students: students },
+    binderLookupCsv: binderLines.join('\n') + '\n',
+    counts: { schools: schools.length, classes: classes.length, students: students.length }
+  };
+}
+
+// ==================== CONSOLIDATED ANALYTICS ====================
+
+function buildStudentSummary_(st, sessions, cutoffMs, pseudo) {
+  var weeklyMs = 0;
+  var totalMs = 0;
+  var itemsTotal = 0;
+  var itemsFirstTry = 0;
+  var latestFinished = '';
+  var latestWcpm = null;
+  var latestOralAccuracy = null;
+  var activeAlertsMap = {};
+  var activeAlertsList = [];
+
+  (sessions || []).forEach(function (s) {
+    totalMs += Number(s.active_ms || 0);
+    itemsTotal += Number(s.items_total || 0);
+    itemsFirstTry += Number(s.items_first_try || 0);
+    var ts = Date.parse(s.finished_local || s.received_at || '') || Date.parse(s.received_at || '') || 0;
+    if (ts >= cutoffMs) weeklyMs += Number(s.active_ms || 0);
+    var fin = s.finished_local || s.received_at || '';
+    if (fin > latestFinished) latestFinished = fin;
+
+    var alerts = safeJsonParse_(s.needs_teacher_json || '[]', []);
+    if (Array.isArray(alerts)) {
+      alerts.forEach(function (a) {
+        if (!a || !a.id) return;
+        if (!activeAlertsMap[a.id]) {
+          activeAlertsMap[a.id] = true;
+          activeAlertsList.push(a);
+        }
+      });
+    }
+
+    if (s.payload_json && String(s.payload_json).indexOf('pathway_oral_wcpm') >= 0) {
+      var parsed = safeJsonParse_(s.payload_json, null);
+      var pItems = Array.isArray(parsed && parsed.items) ? parsed.items : [];
+      for (var j = 0; j < pItems.length; j++) {
+        var pit = pItems[j];
+        if (pit && pit.activity === 'pathway_oral_wcpm' && Number(pit.wcpm) > 0) {
+          latestWcpm = Math.round(Number(pit.wcpm));
+          latestOralAccuracy = Math.round(Number(pit.accuracy_pct || 0));
+        }
       }
     }
-    return jsonOut_({ ok: true, studentCode: code, backpack: bp, updatedAt: updatedAt, pendingOverrides: [] });
+  });
+
+  var weeklyMinutes = Math.round(weeklyMs / 60000);
+  var goalMin = Number(st.weekly_goal_min || 45);
+  var usagePct = goalMin > 0 ? Math.min(100, Math.round((weeklyMinutes / goalMin) * 100)) : 0;
+  var usageStatus = usagePct >= 100 ? 'met' : (usagePct >= 50 ? 'on_track' : 'needs_minutes');
+  var firstTryPct = itemsTotal > 0 ? Math.round((itemsFirstTry / itemsTotal) * 100) : null;
+  var initStep = Number(st.initial_step || 1);
+  var curStep = Number(st.current_step || 1);
+
+  return {
+    code: st.code,
+    displayAlias: pseudo ? st.code : (st.display_alias || st.code),
+    schoolId: st.school_id,
+    classId: st.class_id,
+    initialStep: initStep,
+    currentStep: curStep,
+    stepsGained: Math.max(0, curStep - initStep),
+    latestWcpm: latestWcpm,
+    latestOralAccuracy: latestOralAccuracy,
+    secondaryTrack: st.secondary_track || '',
+    weeklyMinutes: weeklyMinutes,
+    weeklyGoalMin: goalMin,
+    usagePct: usagePct,
+    usageStatus: usageStatus,
+    supportGroup: activeAlertsList.length >= 2
+      ? 'specialist_checkin'
+      : (activeAlertsList.length === 1
+        ? 'targeted_5min_di'
+        : (usageStatus === 'needs_minutes' ? 'boost_minutes' : 'on_pace')),
+    totalMinutes: Math.round(totalMs / 60000),
+    sessionCount: (sessions || []).length,
+    itemsTotal: itemsTotal,
+    firstTryPct: firstTryPct,
+    latestFinished: latestFinished,
+    needsTeacherAlerts: activeAlertsList
+  };
+}
+
+function groupSkillAlerts_(studentSummaries) {
+  var groups = {};
+  (studentSummaries || []).forEach(function (st) {
+    (st.needsTeacherAlerts || []).forEach(function (al) {
+      if (!al || !al.id) return;
+      if (!groups[al.id]) {
+        groups[al.id] = {
+          id: al.id,
+          step: al.step,
+          skillCode: al.skillCode,
+          skillName: al.skillName,
+          students: [],
+          words: [],
+          l1Notes: []
+        };
+      }
+      var g = groups[al.id];
+      if (!g.students.some(function (x) { return x.code === st.code; })) {
+        g.students.push({ code: st.code, displayAlias: st.displayAlias });
+      }
+      if (al.word && g.words.indexOf(al.word) < 0) g.words.push(al.word);
+      if (al.l1Note && g.l1Notes.indexOf(al.l1Note) < 0) g.l1Notes.push(al.l1Note);
+    });
+  });
+
+  return Object.keys(groups)
+    .map(function (k) { return groups[k]; })
+    .sort(function (a, b) { return b.students.length - a.students.length || a.step - b.step; })
+    .map(function (g) {
+      var di = diLinkForGroup_(g.step, g.words);
+      var learnerCodes = g.students.map(function (x) { return x.code; }).join(',');
+      return {
+        id: g.id,
+        step: g.step,
+        skillCode: g.skillCode,
+        skillName: g.skillName,
+        students: g.students,
+        studentCount: g.students.length,
+        words: g.words,
+        l1Notes: g.l1Notes,
+        diStudioHref: di.href,
+        diStudioLabel: di.label,
+        skillBuilderHref: 'packets-pathway.html#step=' + g.step + '&builder=1',
+        weekPlannerHref: 'packets-week-planner.html#learners=' + encodeURIComponent(learnerCodes),
+        oralCheckHref: 'packets-literacy-cbm.html'
+      };
+    });
+}
+
+function indexSessionsByStudent_(sessions) {
+  var byStudent = {};
+  (sessions || []).forEach(function (s) {
+    if (!byStudent[s.student_code]) byStudent[s.student_code] = [];
+    byStudent[s.student_code].push(s);
+  });
+  return byStudent;
+}
+
+function listClasses_(actor) {
+  var sessions = readSessions_();
+  var rosterMap = readRosterMap_(sessions);
+  var classesMap = readClassesMap_(rosterMap, sessions);
+  var list = Object.keys(classesMap).map(function (k) { return classesMap[k]; });
+  if (actor.role === 'principal') {
+    list = list.filter(function (c) { return c.school_id === actor.schoolId; });
+  } else if (actor.role === 'teacher' || actor.role === 'specialist') {
+    list = list.filter(function (c) { return canAccessClass_(actor, c); });
+  }
+  list.sort(function (a, b) {
+    return String(a.school_id).localeCompare(String(b.school_id)) || String(a.name).localeCompare(String(b.name));
+  });
+  return list;
+}
+
+function buildClassDashboard_(classId) {
+  var cid = cleanCode_(classId);
+  var sessions = readSessions_();
+  var rosterMap = readRosterMap_(sessions);
+  var classesMap = readClassesMap_(rosterMap, sessions);
+  var cls = classesMap[cid];
+  if (!cls) return null;
+
+  var pseudo = isPseudonymousOnly_();
+  var cutoffMs = Date.now() - 7 * 86400000;
+  var byStudent = indexSessionsByStudent_(sessions.filter(function (s) { return s.class_id === cid; }));
+  var students = Object.keys(rosterMap)
+    .filter(function (code) { return rosterMap[code].class_id === cid; })
+    .sort()
+    .map(function (code) {
+      return buildStudentSummary_(rosterMap[code], byStudent[code] || [], cutoffMs, pseudo);
+    });
+
+  var skillGroups = groupSkillAlerts_(students);
+  var metCount = students.filter(function (r) { return r.usageStatus === 'met'; }).length;
+  var onTrackCount = students.filter(function (r) { return r.usageStatus === 'on_track'; }).length;
+  var needsMinCount = students.filter(function (r) { return r.usageStatus === 'needs_minutes'; }).length;
+
+  return {
+    scope: 'class',
+    classInfo: cls,
+    studentCount: students.length,
+    usageSummary: {
+      met: metCount,
+      onTrack: onTrackCount,
+      needsMinutes: needsMinCount,
+      metPct: students.length ? Math.round((metCount / students.length) * 100) : 0
+    },
+    skillGroups: skillGroups,
+    students: students,
+    disclaimer: 'District Google Workspace monitoring — criterion-referenced practice progress, not a standardized test or school grade.'
+  };
+}
+
+function buildSchoolDashboard_(schoolId) {
+  var sid = cleanCode_(schoolId);
+  var sessions = readSessions_();
+  var rosterMap = readRosterMap_(sessions);
+  var classesMap = readClassesMap_(rosterMap, sessions);
+  var schoolsMap = readSchoolsMap_(classesMap, rosterMap, sessions);
+  var school = schoolsMap[sid];
+  if (!school) return null;
+
+  var pseudo = isPseudonymousOnly_();
+  var cutoffMs = Date.now() - 7 * 86400000;
+  var byStudent = indexSessionsByStudent_(sessions.filter(function (s) { return s.school_id === sid; }));
+  var students = Object.keys(rosterMap)
+    .filter(function (code) { return rosterMap[code].school_id === sid; })
+    .sort()
+    .map(function (code) {
+      return buildStudentSummary_(rosterMap[code], byStudent[code] || [], cutoffMs, pseudo);
+    });
+
+  var stepDistribution = {};
+  for (var i = 1; i <= 16; i++) stepDistribution[i] = 0;
+  students.forEach(function (r) {
+    stepDistribution[r.currentStep] = (stepDistribution[r.currentStep] || 0) + 1;
+  });
+
+  var metCount = students.filter(function (r) { return r.usageStatus === 'met'; }).length;
+  var activeAlerts = students.reduce(function (acc, r) { return acc + r.needsTeacherAlerts.length; }, 0);
+  var schoolClasses = Object.keys(classesMap)
+    .map(function (k) { return classesMap[k]; })
+    .filter(function (c) { return c.school_id === sid; })
+    .sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+
+  return {
+    scope: 'school',
+    school: school,
+    classCount: schoolClasses.length,
+    studentCount: students.length,
+    usageMetPct: students.length ? Math.round((metCount / students.length) * 100) : 0,
+    activeAlerts: activeAlerts,
+    stepDistribution: stepDistribution,
+    topSkillGroups: groupSkillAlerts_(students).slice(0, 8),
+    classes: schoolClasses.map(function (c) {
+      var cRows = students.filter(function (r) { return r.classId === c.id; });
+      var cMet = cRows.filter(function (r) { return r.usageStatus === 'met'; }).length;
+      return {
+        id: c.id,
+        name: c.name,
+        teacherId: c.teacher_id,
+        gradeBand: c.grade_band,
+        studentCount: cRows.length,
+        usageMetPct: cRows.length ? Math.round((cMet / cRows.length) * 100) : 0,
+        activeAlerts: cRows.reduce(function (acc, r) { return acc + r.needsTeacherAlerts.length; }, 0)
+      };
+    }),
+    disclaimer: 'District Google Workspace monitoring — criterion-referenced practice progress, not a standardized test or school grade.'
+  };
+}
+
+function buildDistrictDashboard_() {
+  var sessions = readSessions_();
+  var rosterMap = readRosterMap_(sessions);
+  var classesMap = readClassesMap_(rosterMap, sessions);
+  var schoolsMap = readSchoolsMap_(classesMap, rosterMap, sessions);
+  var schoolIds = Object.keys(schoolsMap).sort(function (a, b) {
+    return String(schoolsMap[a].name).localeCompare(String(schoolsMap[b].name));
+  });
+  var schoolBoards = schoolIds.map(function (sid) { return buildSchoolDashboard_(sid); }).filter(Boolean);
+  var totalStudents = schoolBoards.reduce(function (a, b) { return a + b.studentCount; }, 0);
+  var totalMet = schoolBoards.reduce(function (a, b) { return a + Math.round((b.usageMetPct / 100) * b.studentCount); }, 0);
+  var totalAlerts = schoolBoards.reduce(function (a, b) { return a + b.activeAlerts; }, 0);
+  var stepDistribution = {};
+  for (var i = 1; i <= 16; i++) {
+    stepDistribution[i] = schoolBoards.reduce(function (a, b) { return a + (b.stepDistribution[i] || 0); }, 0);
   }
 
-  if (route === 'dashboard_district' || route === 'dashboard_class') {
-    if (actor.role === 'student') {
-      return jsonOut_({ ok: false, error: 'Educator role required.' });
+  return {
+    scope: 'district',
+    schoolCount: schoolBoards.length,
+    studentCount: totalStudents,
+    usageMetPct: totalStudents ? Math.round((totalMet / totalStudents) * 100) : 0,
+    activeAlerts: totalAlerts,
+    stepDistribution: stepDistribution,
+    schools: schoolBoards.map(function (b) {
+      return {
+        id: b.school.id,
+        name: b.school.name,
+        classCount: b.classCount,
+        studentCount: b.studentCount,
+        usageMetPct: b.usageMetPct,
+        activeAlerts: b.activeAlerts
+      };
+    }),
+    disclaimer: 'District Google Workspace monitoring — criterion-referenced practice progress, not a standardized test or school grade.'
+  };
+}
+
+function buildClassPulse_(classId) {
+  var dash = buildClassDashboard_(classId);
+  if (!dash) return null;
+  var nowMs = Date.now();
+  var activeWindowMs = nowMs - 15 * 60 * 1000;
+  var activeNow = [];
+  var certificatesToPrint = [];
+  var oralChecks = [];
+
+  (dash.students || []).forEach(function (st) {
+    var lastRaw = st.latestFinished || '';
+    var lastTs = Date.parse(lastRaw) || 0;
+    if (lastTs >= activeWindowMs) {
+      activeNow.push({ code: st.code, displayAlias: st.displayAlias, step: st.currentStep, latestActivityAt: lastRaw });
     }
-    if (route === 'dashboard_district' && actor.role !== 'district_admin') {
-      return jsonOut_({ ok: false, error: 'District admin role required.' });
+    if (Number(st.stepsGained || 0) > 0) {
+      certificatesToPrint.push({ code: st.code, displayAlias: st.displayAlias, step: st.currentStep, stepsGained: st.stepsGained });
     }
-    return jsonOut_({ ok: true, dashboard: buildSheetDashboard_(params.classId || '') });
+    if (st.latestWcpm != null) {
+      oralChecks.push({ code: st.code, displayAlias: st.displayAlias, wcpm: st.latestWcpm, accuracyPct: st.latestOralAccuracy });
+    }
+  });
+
+  return {
+    classId: dash.classInfo.id,
+    className: dash.classInfo.name,
+    checkedAt: new Date().toISOString(),
+    activeNowCount: activeNow.length,
+    activeNow: activeNow,
+    alertsWaiting: (dash.skillGroups || []).length,
+    certificatesReadyCount: certificatesToPrint.length,
+    certificatesToPrint: certificatesToPrint,
+    oralChecksCount: oralChecks.length,
+    oralChecks: oralChecks
+  };
+}
+
+function buildStudentDetail_(studentCode) {
+  var code = cleanCode_(studentCode);
+  var allSessions = readSessions_();
+  var rosterMap = readRosterMap_(allSessions);
+  var st = rosterMap[code];
+  if (!st) return null;
+
+  var nowMs = Date.now();
+  var cutoffMs = nowMs - 7 * 86400000;
+  var sessions = allSessions
+    .filter(function (s) { return s.student_code === code; })
+    .sort(function (a, b) { return String(b.received_at || '').localeCompare(String(a.received_at || '')); })
+    .slice(0, 40);
+
+  var summary = buildStudentSummary_(st, sessions, cutoffMs, isPseudonymousOnly_());
+  var sixWeekMinutes = [0, 0, 0, 0, 0, 0];
+  var sixWeekSteps = [null, null, null, null, null, null];
+  var sixWeekWcpm = [null, null, null, null, null, null];
+  var sixWeekWcpmTs = [0, 0, 0, 0, 0, 0];
+
+  sessions.forEach(function (s) {
+    var ts = Date.parse(s.finished_local || s.received_at || '') || Date.parse(s.received_at || '') || 0;
+    var ageDays = Math.floor((nowMs - ts) / 86400000);
+    if (ageDays >= 0 && ageDays < 42) {
+      var bucket = 5 - Math.floor(ageDays / 7);
+      sixWeekMinutes[bucket] += Math.round(Number(s.active_ms || 0) / 60000);
+      var hs = Number(s.highest_step || 0);
+      if (hs > 0 && (sixWeekSteps[bucket] == null || hs > sixWeekSteps[bucket])) {
+        sixWeekSteps[bucket] = hs;
+      }
+      if (s.payload_json && String(s.payload_json).indexOf('pathway_oral_wcpm') >= 0) {
+        var parsed = safeJsonParse_(s.payload_json, null);
+        var items = Array.isArray(parsed && parsed.items) ? parsed.items : [];
+        for (var j = 0; j < items.length; j++) {
+          var pit = items[j];
+          if (pit && pit.activity === 'pathway_oral_wcpm' && Number(pit.wcpm) > 0 && ts >= sixWeekWcpmTs[bucket]) {
+            sixWeekWcpm[bucket] = Math.round(Number(pit.wcpm));
+            sixWeekWcpmTs[bucket] = ts;
+          }
+        }
+      }
+    }
+  });
+
+  var bpInfo = readBackpackRecord_(code);
+  var recentSessions = sessions.slice(0, 10).map(function (s) {
+    return {
+      sessionId: s.session_id,
+      title: s.title,
+      measure: s.measure,
+      finishedLocal: s.finished_local,
+      activeMinutes: Math.round(Number(s.active_ms || 0) / 60000),
+      itemsTotal: s.items_total,
+      itemsFirstTry: s.items_first_try,
+      highestStep: s.highest_step
+    };
+  });
+
+  return {
+    student: summary,
+    weeklySeries: sixWeekMinutes.slice(2),
+    sixWeekMinutes: sixWeekMinutes,
+    sixWeekSteps: sixWeekSteps,
+    sixWeekWcpm: sixWeekWcpm,
+    recentSessions: recentSessions,
+    pendingOverrides: getPendingOverrides_(code),
+    hasBackpack: Boolean(bpInfo.backpack)
+  };
+}
+
+function buildGrowthDashboard_(scope) {
+  var sc = scope || {};
+  var sessions = readSessions_();
+  var rosterMap = readRosterMap_(sessions);
+  var pseudo = isPseudonymousOnly_();
+  var now = new Date();
+  var cutoffMs = now.getTime() - 7 * 86400000;
+
+  var codes = Object.keys(rosterMap);
+  if (sc.schoolId) {
+    var sid = cleanCode_(sc.schoolId);
+    codes = codes.filter(function (c) { return rosterMap[c].school_id === sid; });
+    sessions = sessions.filter(function (s) { return s.school_id === sid; });
+  } else if (sc.classId) {
+    var cid = cleanCode_(sc.classId);
+    codes = codes.filter(function (c) { return rosterMap[c].class_id === cid; });
+    sessions = sessions.filter(function (s) { return s.class_id === cid; });
+  }
+  codes.sort();
+
+  var byStudent = indexSessionsByStudent_(sessions);
+  var rows = codes.map(function (c) {
+    return buildStudentSummary_(rosterMap[c], byStudent[c] || [], cutoffMs, pseudo);
+  });
+
+  var supportCounts = { on_pace: 0, boost_minutes: 0, targeted_5min_di: 0, specialist_checkin: 0 };
+  var totalStepsGained = 0;
+  rows.forEach(function (r) {
+    supportCounts[r.supportGroup] = (supportCounts[r.supportGroup] || 0) + 1;
+    totalStepsGained += r.stepsGained;
+  });
+
+  var month = now.getMonth() + 1;
+  var benchmarkWindow = month >= 8 && month <= 11 ? 'Fall' : (month >= 3 && month <= 7 ? 'Spring' : 'Winter');
+
+  return {
+    benchmarkWindow: benchmarkWindow,
+    studentCount: rows.length,
+    totalStepsGained: totalStepsGained,
+    avgStepsGained: rows.length ? Number((totalStepsGained / rows.length).toFixed(2)) : 0,
+    supportCounts: supportCounts,
+    students: rows,
+    disclaimer: 'Criterion-referenced instructional support grouping — not a standardized norm or formal diagnosis.'
+  };
+}
+
+function buildMtssDataPacket_(schoolId) {
+  var sessions = readSessions_();
+  var rosterMap = readRosterMap_(sessions);
+  var classesMap = readClassesMap_(rosterMap, sessions);
+  var schoolsMap = readSchoolsMap_(classesMap, rosterMap, sessions);
+  var targetSchool = null;
+  if (schoolId) {
+    targetSchool = schoolsMap[cleanCode_(schoolId)] || null;
+  } else {
+    var sKeys = Object.keys(schoolsMap).sort(function (a, b) {
+      return String(schoolsMap[a].name).localeCompare(String(schoolsMap[b].name));
+    });
+    targetSchool = sKeys.length ? schoolsMap[sKeys[0]] : null;
   }
 
-  return jsonOut_({ ok: false, error: 'Unknown route.' });
+  var schoolBoard = targetSchool ? buildSchoolDashboard_(targetSchool.id) : null;
+  var growth = buildGrowthDashboard_(targetSchool ? { schoolId: targetSchool.id } : {});
+  var students = (growth && growth.students) || [];
+  var oralList = students.filter(function (s) { return s.latestWcpm != null; });
+  var avgWcpm = oralList.length
+    ? Math.round(oralList.reduce(function (acc, s) { return acc + Number(s.latestWcpm || 0); }, 0) / oralList.length)
+    : null;
+  var topGroups = (schoolBoard && schoolBoard.topSkillGroups) || [];
+  var l1AlertCount = topGroups.reduce(function (acc, g) {
+    return acc + (Array.isArray(g.l1Notes) && g.l1Notes.length ? (g.studentCount || (g.students ? g.students.length : 0)) : 0);
+  }, 0);
+  var coreCount = students.filter(function (s) { return Number(s.currentStep || 1) <= 10; }).length;
+  var powerUpCount = students.filter(function (s) { return Number(s.currentStep || 1) >= 11; }).length;
+
+  return {
+    kind: 'alloflow-mtss-data-packet/1',
+    generatedAt: new Date().toISOString(),
+    districtName: getDistrictName_(),
+    schoolName: targetSchool ? targetSchool.name : 'All Connected Schools',
+    studentCount: students.length,
+    coreCount: coreCount,
+    powerUpCount: powerUpCount,
+    usageMetPct: schoolBoard ? schoolBoard.usageMetPct : 0,
+    supportCounts: (growth && growth.supportCounts) || { on_pace: 0, boost_minutes: 0, targeted_5min_di: 0, specialist_checkin: 0 },
+    crossClassDiGroups: topGroups,
+    specialistCheckInList: students
+      .filter(function (s) { return s.supportGroup === 'specialist_checkin'; })
+      .map(function (s) {
+        return {
+          code: s.code,
+          displayAlias: s.displayAlias,
+          step: s.currentStep,
+          alerts: (s.needsTeacherAlerts || []).length,
+          latestWcpm: s.latestWcpm
+        };
+      }),
+    oralFluencySummary: {
+      loggedCount: oralList.length,
+      avgWcpm: avgWcpm
+    },
+    l1EquityNote: l1AlertCount > 0
+      ? (l1AlertCount + ' flagged sound pattern(s) match normal home-language (L1) phonological transfer. Try 3-minute contrastive listening before intensifying tier placement.')
+      : 'Review multilingual learners\' home-language transfer notes before changing intervention tier.',
+    disclaimer: 'Criterion-referenced MTSS data-team brief — informal instructional monitoring, not a standardized norm or formal diagnosis.'
+  };
+}
+
+function exportRtiCsv_(scope) {
+  var board = buildGrowthDashboard_(scope);
+  var header = ['learner_code', 'school_id', 'class_id', 'benchmark_window', 'initial_step', 'current_step', 'steps_gained', 'weekly_minutes', 'weekly_goal_min', 'first_try_pct', 'active_alerts', 'support_group'];
+  var lines = [header.join(',')];
+  board.students.forEach(function (r) {
+    lines.push([
+      r.code, r.schoolId, r.classId, board.benchmarkWindow,
+      r.initialStep, r.currentStep, r.stepsGained,
+      r.weeklyMinutes, r.weeklyGoalMin,
+      r.firstTryPct == null ? '' : r.firstTryPct,
+      r.needsTeacherAlerts.length, r.supportGroup
+    ].map(csvCell_).join(','));
+  });
+  return lines.join('\n') + '\n';
+}
+
+function readBackpackRecord_(code) {
+  var c = cleanCode_(code);
+  var sh = getSheet_('Backpacks', SHEET_TABS.backpacks);
+  var rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (cleanCode_(rows[i][0]) === c) {
+      return {
+        backpack: safeJsonParse_(rows[i][1], null),
+        updatedAt: rows[i][2] || null
+      };
+    }
+  }
+  return { backpack: null, updatedAt: null };
+}
+
+function saveSheetBackpack_(code, bp) {
+  var c = cleanCode_(code);
+  if (!c) return;
+  var sh = getSheet_('Backpacks', SHEET_TABS.backpacks);
+  var rows = sh.getDataRange().getValues();
+  var payload = typeof bp === 'string' ? bp : JSON.stringify(bp || {});
+  var now = new Date().toISOString();
+  var updated = false;
+  for (var i = 1; i < rows.length; i++) {
+    if (cleanCode_(rows[i][0]) === c) {
+      sh.getRange(i + 1, 2, 1, 2).setValues([[sheetCell_(payload), now]]);
+      updated = true;
+      break;
+    }
+  }
+  if (!updated) {
+    sh.appendRow([sheetCell_(c), sheetCell_(payload), now]);
+  }
+  var parsed = typeof bp === 'string' ? safeJsonParse_(bp, null) : bp;
+  if (parsed && typeof parsed === 'object' && parsed.currentStep) {
+    var patch = {
+      currentStep: Math.max(1, Math.min(16, Math.round(Number(parsed.currentStep) || 1))),
+      secondaryTrack: parsed.secondaryHandoff && parsed.secondaryHandoff.track ? cleanText_(parsed.secondaryHandoff.track, 24) : ''
+    };
+    if (parsed.weeklyGoalMin) {
+      patch.weeklyGoalMin = Math.max(15, Math.min(120, Math.round(Number(parsed.weeklyGoalMin))));
+    }
+    updateStudentFields_(c, patch);
+  }
+}
+
+function applyOverride_(studentCode, overrideObj, actor) {
+  var code = cleanCode_(studentCode);
+  var sessions = readSessions_();
+  var rosterMap = readRosterMap_(sessions);
+  var st = rosterMap[code];
+  if (!st) throw new Error('Student not found: ' + code);
+
+  // Ensure student has a Roster row if synthesized from Sessions
+  if (!st.rowIndex) {
+    upsertRosterRow_({
+      code: st.code,
+      schoolId: st.school_id,
+      classId: st.class_id,
+      displayAlias: st.display_alias,
+      weeklyGoalMin: st.weekly_goal_min,
+      currentStep: st.current_step,
+      initialStep: st.initial_step,
+      secondaryTrack: st.secondary_track
+    }, true);
+  }
+
+  var now = new Date().toISOString();
+  var action = cleanText_(overrideObj && overrideObj.action, 40);
+  if (['set_step', 'set_weekly_goal', 'mark_retaught'].indexOf(action) < 0) {
+    throw new Error('Unsupported override action: ' + action);
+  }
+
+  if (action === 'set_step') {
+    var nextStep = Math.max(1, Math.min(16, Math.round(Number(overrideObj.step) || 1)));
+    updateStudentFields_(code, { currentStep: nextStep });
+  } else if (action === 'set_weekly_goal') {
+    var nextGoal = Math.max(15, Math.min(120, Math.round(Number(overrideObj.weeklyGoalMin) || 45)));
+    updateStudentFields_(code, { weeklyGoalMin: nextGoal });
+  } else if (action === 'mark_retaught') {
+    var alertId = cleanText_(overrideObj.alertId || '', 80);
+    var sh = getSheet_('Sessions', SHEET_TABS.sessions);
+    var rows = sh.getDataRange().getValues();
+    for (var i = 1; i < rows.length; i++) {
+      if (cleanCode_(rows[i][1]) !== code) continue;
+      var arr = safeJsonParse_(rows[i][11] || '[]', []);
+      if (!Array.isArray(arr)) continue;
+      var filtered = arr.filter(function (a) { return a && a.id !== alertId; });
+      if (filtered.length !== arr.length) {
+        sh.getRange(i + 1, 12, 1, 1).setValues([[sheetCell_(JSON.stringify(filtered))]]);
+      }
+    }
+  }
+
+  var ovSheet = getSheet_('Overrides', SHEET_TABS.overrides);
+  ovSheet.appendRow([
+    sheetCell_(code),
+    sheetCell_(actor.id),
+    sheetCell_(action),
+    sheetCell_(JSON.stringify(overrideObj)),
+    now,
+    ''
+  ]);
+
+  logAudit_(actor, 'teacher_override_' + action, code, overrideObj);
+  return { ok: true, studentCode: code, action: action, appliedAt: now };
+}
+
+// ==================== WEB APP ENTRYPOINTS ====================
+
+function doGet(e) {
+  try {
+    var rawParams = (e && e.parameter) || {};
+    var norm = normalizeRoute_(rawParams.route || 'health', rawParams);
+    var route = norm.route;
+    var params = norm.params;
+
+    if (route === 'health') {
+      return jsonOut_({
+        ok: true,
+        service: 'alloflow-district-hub-apps-script',
+        version: 1,
+        districtName: getDistrictName_(),
+        pseudonymousOnly: isPseudonymousOnly_()
+      });
+    }
+
+    var actor = authActor_(String(params.token || ''));
+    if (!actor) return jsonOut_({ ok: false, error: 'District token required.' });
+
+    if (route === 'backpack') {
+      var bpCode = cleanCode_(params.code || params.studentCode || '');
+      if (!bpCode) return jsonOut_({ ok: false, error: 'Student code required.' });
+      if (!canAccessStudent_(actor, bpCode)) {
+        return jsonOut_({ ok: false, error: 'Not authorized for this student record.' });
+      }
+      var rec = readBackpackRecord_(bpCode);
+      return jsonOut_({
+        ok: true,
+        studentCode: bpCode,
+        backpack: rec.backpack,
+        updatedAt: rec.updatedAt,
+        pendingOverrides: getPendingOverrides_(bpCode)
+      });
+    }
+
+    if (route === 'classes') {
+      if (actor.role === 'student') return jsonOut_({ ok: false, error: 'Educator role required.' });
+      return jsonOut_({ ok: true, classes: listClasses_(actor) });
+    }
+
+    if (route === 'dashboard_class') {
+      if (actor.role === 'student') return jsonOut_({ ok: false, error: 'Educator role required.' });
+      var cid = cleanCode_(params.classId || '');
+      if (!cid) return jsonOut_({ ok: false, error: 'Class ID required.' });
+      var sessionsC = readSessions_();
+      var rosterC = readRosterMap_(sessionsC);
+      var classesC = readClassesMap_(rosterC, sessionsC);
+      var clsObj = classesC[cid];
+      if (!clsObj) return jsonOut_({ ok: false, error: 'Class not found.' });
+      if (!canAccessClass_(actor, clsObj)) return jsonOut_({ ok: false, error: 'Not authorized for this class.' });
+      return jsonOut_({ ok: true, dashboard: buildClassDashboard_(cid) });
+    }
+
+    if (route === 'dashboard_pulse') {
+      if (actor.role === 'student') return jsonOut_({ ok: false, error: 'Educator role required.' });
+      var pid = cleanCode_(params.classId || '');
+      if (!pid) return jsonOut_({ ok: false, error: 'Class ID required.' });
+      var sessionsP = readSessions_();
+      var rosterP = readRosterMap_(sessionsP);
+      var classesP = readClassesMap_(rosterP, sessionsP);
+      var pulseCls = classesP[pid];
+      if (!pulseCls) return jsonOut_({ ok: false, error: 'Class not found.' });
+      if (!canAccessClass_(actor, pulseCls)) return jsonOut_({ ok: false, error: 'Not authorized for this class.' });
+      return jsonOut_({ ok: true, pulse: buildClassPulse_(pid) });
+    }
+
+    if (route === 'dashboard_school') {
+      var sid = cleanCode_(params.schoolId || '');
+      if (!sid) return jsonOut_({ ok: false, error: 'School ID required.' });
+      if (actor.role !== 'district_admin' && !(actor.role === 'principal' && actor.schoolId === sid)) {
+        return jsonOut_({ ok: false, error: 'Principal or district admin role required for school rollups.' });
+      }
+      var sBoard = buildSchoolDashboard_(sid);
+      if (!sBoard) return jsonOut_({ ok: false, error: 'School not found.' });
+      return jsonOut_({ ok: true, dashboard: sBoard });
+    }
+
+    if (route === 'dashboard_district') {
+      if (actor.role !== 'district_admin') {
+        return jsonOut_({ ok: false, error: 'District admin role required.' });
+      }
+      return jsonOut_({ ok: true, dashboard: buildDistrictDashboard_() });
+    }
+
+    if (route === 'dashboard_growth') {
+      if (actor.role === 'student') return jsonOut_({ ok: false, error: 'Educator role required.' });
+      var gScope = {};
+      if (actor.role === 'principal') {
+        gScope.schoolId = actor.schoolId;
+      } else if (actor.role === 'teacher' || actor.role === 'specialist') {
+        gScope.classId = params.classId || (Array.isArray(actor.classIds) ? actor.classIds[0] : '');
+      } else {
+        if (params.schoolId) gScope.schoolId = params.schoolId;
+        if (params.classId) gScope.classId = params.classId;
+      }
+      return jsonOut_({ ok: true, growth: buildGrowthDashboard_(gScope) });
+    }
+
+    if (route === 'student_detail') {
+      if (actor.role === 'student') return jsonOut_({ ok: false, error: 'Educator role required.' });
+      var dCode = cleanCode_(params.code || params.studentCode || '');
+      if (!dCode) return jsonOut_({ ok: false, error: 'Student code required.' });
+      if (!canAccessStudent_(actor, dCode)) return jsonOut_({ ok: false, error: 'Not authorized for this student record.' });
+      var detail = buildStudentDetail_(dCode);
+      if (!detail) return jsonOut_({ ok: false, error: 'Student not found.' });
+      return jsonOut_({ ok: true, detail: detail });
+    }
+
+    if (route === 'mtss_packet') {
+      if (actor.role === 'student') return jsonOut_({ ok: false, error: 'Educator role required.' });
+      var reqSchool = params.schoolId || '';
+      var scopeSchool = actor.role === 'district_admin' ? reqSchool : (actor.schoolId || reqSchool);
+      return jsonOut_({ ok: true, packet: buildMtssDataPacket_(scopeSchool) });
+    }
+
+    if (route === 'export_rti') {
+      if (actor.role === 'student') return jsonOut_({ ok: false, error: 'Educator role required.' });
+      var rScope = actor.role === 'principal'
+        ? { schoolId: actor.schoolId }
+        : ((actor.role === 'teacher' || actor.role === 'specialist')
+          ? { classId: params.classId || (Array.isArray(actor.classIds) ? actor.classIds[0] : '') }
+          : { schoolId: params.schoolId || '', classId: params.classId || '' });
+      return csvOut_(exportRtiCsv_(rScope));
+    }
+
+    if (route === 'audit') {
+      if (actor.role !== 'district_admin') return jsonOut_({ ok: false, error: 'District admin role required.' });
+      var cap = Math.max(1, Math.min(500, Number(params.limit) || 50));
+      var ash = getSheet_('AuditLog', SHEET_TABS.audit);
+      var arows = ash.getDataRange().getValues();
+      var entries = [];
+      for (var ai = arows.length - 1; ai >= 1 && entries.length < cap; ai--) {
+        entries.push({
+          id: ai,
+          actor_id: arows[ai][0],
+          role: arows[ai][1],
+          action: arows[ai][2],
+          target: arows[ai][3],
+          details_json: arows[ai][4],
+          created_at: arows[ai][5]
+        });
+      }
+      return jsonOut_({ ok: true, entries: entries });
+    }
+
+    return jsonOut_({ ok: false, error: 'Unknown route.' });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: (err && err.message) || 'Request failed.' });
+  }
 }
 
 function doPost(e) {
@@ -150,115 +1590,146 @@ function doPost(e) {
   lock.waitLock(15000);
   try {
     var body = safeJsonParse_((e && e.postData && e.postData.contents) || '{}', {});
-    var actor = authActor_(String(body.token || ''));
+    var rawParams = (e && e.parameter) || {};
+    var token = String(body.token || rawParams.token || '');
+    var actor = authActor_(token);
     if (!actor) return jsonOut_({ ok: false, error: 'District token required.' });
-    var route = String(body.route || 'sessions');
+
+    var norm = normalizeRoute_(body.route || rawParams.route || 'sessions', rawParams);
+    var route = norm.route;
+    var params = norm.params;
 
     if (route === 'sessions') {
-      var session = body.session || {};
-      var code = String(session.learner || session.learnerName || body.studentCode || '').trim();
-      if (actor.role === 'student' && (!actor.studentCode || actor.studentCode !== code)) {
+      var session = body.session || body;
+      var code = cleanCode_(session.learner || session.learnerName || body.studentCode || '');
+      if (!code) return jsonOut_({ ok: false, error: 'Session payload must include a learner code.' });
+      if (actor.role === 'student' && (!actor.studentCode || cleanCode_(actor.studentCode) !== code)) {
         return jsonOut_({ ok: false, error: 'Students may only submit their own reading sessions.' });
       }
-      var sid = String(session.sessionId || (code + '_' + Date.now()));
+      var sid = cleanCode_(session.sessionId || (code + '_' + (session.finishedLocal || Date.now())));
+
+      // Ensure student, class, and school exist cleanly in Roster/Classes/Schools
+      var existingSessions = readSessions_();
+      var rosterMap = readRosterMap_(existingSessions);
+      var existingSt = rosterMap[code];
+      var schoolId = cleanCode_((existingSt && existingSt.school_id) || body.schoolId || actor.schoolId || 'default_school');
+      var classId = cleanCode_((existingSt && existingSt.class_id) || body.classId || (Array.isArray(actor.classIds) ? actor.classIds[0] : '') || 'default_class');
+      if (!existingSt || !existingSt.rowIndex) {
+        upsertSchoolRow_(schoolId, schoolId);
+        upsertClassRow_({ id: classId, schoolId: schoolId, name: classId });
+        upsertRosterRow_({ code: code, schoolId: schoolId, classId: classId, currentStep: 1 }, true);
+      }
+
       var sh = getSheet_('Sessions', SHEET_TABS.sessions);
       var rows = sh.getDataRange().getValues();
       for (var i = 1; i < rows.length; i++) {
-        if (String(rows[i][0]) === sid) {
+        if (cleanCode_(rows[i][0]) === sid) {
           return jsonOut_({ ok: true, sessionId: sid, deduplicated: true, studentCode: code });
         }
       }
+
       var items = Array.isArray(session.items) ? session.items : [];
       var firstTry = 0;
-      var alerts = [];
-      items.forEach(function (it) {
-        if (it.correct && Number(it.attempts || it.tries || 1) <= 1) firstTry += 1;
-        if (String(it.activity || '') === 'pathway_needs_teacher' || String(it.teach_kind || '') === 'needs_teacher') {
-          alerts.push({ word: it.word || '', target: it.target || it.missed_sound || '' });
-        }
-      });
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j] || {};
+        var ok = it.correct === true || it.correct === 1 || String(it.correct).toLowerCase() === 'true';
+        var tries = Number(it.attempts || it.tries || it.steps_seen || 1);
+        if (ok && tries <= 1) firstTry += 1;
+      }
+      var highestStep = parseStepFromSession_(session);
+      var alerts = extractNeedsTeacher_(session);
+      var now = new Date().toISOString();
+
       sh.appendRow([
-        sheetCell_(sid), sheetCell_(code), sheetCell_(body.schoolId || 'default_school'), sheetCell_(body.classId || 'default_class'),
-        sheetCell_((session.packet && session.packet.measure) || ''), sheetCell_(session.lessonTitle || ''),
-        sheetCell_(session.finishedLocal || new Date().toISOString()), Number(session.activeMs || 0),
-        items.length, firstTry, Number((session.score && session.score.value) || 1),
-        sheetCell_(JSON.stringify(alerts)), new Date().toISOString()
+        sheetCell_(sid),
+        sheetCell_(code),
+        sheetCell_(schoolId),
+        sheetCell_(classId),
+        sheetCell_((session.packet && session.packet.measure) || session.measure || ''),
+        sheetCell_(cleanText_(session.lessonTitle || session.title || 'Reading session', 140)),
+        sheetCell_(cleanText_(session.finishedLocal || now, 40)),
+        Math.max(0, Math.round(Number(session.activeMs || session.durationMs) || 0)),
+        items.length,
+        firstTry,
+        highestStep,
+        sheetCell_(JSON.stringify(alerts)),
+        now,
+        sheetCell_(JSON.stringify(session))
       ]);
-      if (body.backpack) saveSheetBackpack_(code, body.backpack);
-      logAudit_(actor, 'session_ingest', code, { sessionId: sid, items: items.length });
-      return jsonOut_({ ok: true, sessionId: sid, deduplicated: false, studentCode: code });
+
+      if (highestStep > 0) {
+        var curStep = existingSt ? Number(existingSt.current_step || 1) : 1;
+        if (highestStep > curStep) {
+          updateStudentFields_(code, { currentStep: highestStep });
+        }
+      }
+
+      if (body.backpack && typeof body.backpack === 'object') {
+        saveSheetBackpack_(code, body.backpack);
+      }
+
+      logAudit_(actor, 'session_ingest', code, { sessionId: sid, items: items.length, alertsCount: alerts.length });
+      return jsonOut_({ ok: true, sessionId: sid, deduplicated: false, studentCode: code, alertsFound: alerts.length });
     }
 
-    if (route === 'backpack' && body.studentCode && body.backpack) {
-      var bpCode = String(body.studentCode).trim();
-      if (actor.role === 'student' && (!actor.studentCode || actor.studentCode !== bpCode)) {
+    if (route === 'backpack') {
+      var bpCode = cleanCode_(body.studentCode || params.code || '');
+      var bpData = body.backpack;
+      if (!bpCode || !bpData) return jsonOut_({ ok: false, error: 'Student code and backpack required.' });
+      if (!canAccessStudent_(actor, bpCode)) {
         return jsonOut_({ ok: false, error: 'Students may only save their own backpack.' });
       }
-      saveSheetBackpack_(bpCode, body.backpack);
+      saveSheetBackpack_(bpCode, bpData);
       logAudit_(actor, 'backpack_save', bpCode, {});
-      return jsonOut_({ ok: true, studentCode: bpCode });
+      return jsonOut_({ ok: true, studentCode: bpCode, updatedAt: new Date().toISOString() });
+    }
+
+    if (route === 'override') {
+      if (actor.role === 'student') return jsonOut_({ ok: false, error: 'Educator role required.' });
+      var ovCode = cleanCode_(body.studentCode || params.code || '');
+      if (!ovCode) return jsonOut_({ ok: false, error: 'Student code required.' });
+      if (!canAccessStudent_(actor, ovCode)) {
+        return jsonOut_({ ok: false, error: 'Not authorized for this student record.' });
+      }
+      var ovObj = (body.override && typeof body.override === 'object') ? body.override : body;
+      return jsonOut_(applyOverride_(ovCode, ovObj, actor));
+    }
+
+    if (route === 'roster_import') {
+      if (actor.role !== 'district_admin' && actor.role !== 'principal') {
+        return jsonOut_({ ok: false, error: 'Admin or principal role required to import rosters.' });
+      }
+      var imported = importRosterBundle_(body, actor);
+      return jsonOut_({ ok: true, imported: imported });
+    }
+
+    if (route === 'oneroster_csv') {
+      if (actor.role !== 'district_admin' && actor.role !== 'principal') {
+        return jsonOut_({ ok: false, error: 'Admin or principal role required to import OneRoster CSV files.' });
+      }
+      var pseudo = isPseudonymousOnly_();
+      var parsed = parseOneRosterBundle_({
+        orgsCsv: body.orgsCsv || '',
+        classesCsv: body.classesCsv || '',
+        usersCsv: body.usersCsv || '',
+        enrollmentsCsv: body.enrollmentsCsv || ''
+      }, {
+        pseudonymousOnly: pseudo,
+        salt: body.salt || getDistrictName_()
+      });
+      var imp = importRosterBundle_(parsed.roster, actor);
+      return jsonOut_({
+        ok: true,
+        imported: imp,
+        binderLookupCsv: parsed.binderLookupCsv,
+        pseudonymousOnly: pseudo
+      });
     }
 
     return jsonOut_({ ok: false, error: 'Unsupported POST route.' });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: (err && err.message) || 'Request failed.' });
   } finally {
     lock.releaseLock();
   }
-}
-
-function saveSheetBackpack_(code, bp) {
-  var sh = getSheet_('Backpacks', SHEET_TABS.backpacks);
-  var rows = sh.getDataRange().getValues();
-  var payload = typeof bp === 'string' ? bp : JSON.stringify(bp);
-  var now = new Date().toISOString();
-  for (var i = 1; i < rows.length; i++) {
-    if (String(rows[i][0]) === code) {
-      sh.getRange(i + 1, 2, 1, 2).setValues([[sheetCell_(payload), now]]);
-      return;
-    }
-  }
-  sh.appendRow([sheetCell_(code), sheetCell_(payload), now]);
-}
-
-function buildSheetDashboard_(classIdFilter) {
-  var sh = getSheet_('Sessions', SHEET_TABS.sessions);
-  var rows = sh.getDataRange().getValues();
-  var byStudent = {};
-  var cutoff = Date.now() - 7 * 86400000;
-  for (var i = 1; i < rows.length; i++) {
-    var row = rows[i];
-    if (classIdFilter && String(row[3]) !== classIdFilter) continue;
-    var code = String(row[1] || '');
-    if (!code) continue;
-    if (!byStudent[code]) {
-      byStudent[code] = { code: code, displayAlias: code, classId: String(row[3]), schoolId: String(row[2]), currentStep: 1, weeklyMs: 0, itemsTotal: 0, itemsFirstTry: 0, alerts: [] };
-    }
-    var st = byStudent[code];
-    st.currentStep = Math.max(st.currentStep, Number(row[10]) || 1);
-    var ts = Date.parse(String(row[6] || row[12] || '')) || 0;
-    if (ts >= cutoff) st.weeklyMs += Number(row[7] || 0);
-    st.itemsTotal += Number(row[8] || 0);
-    st.itemsFirstTry += Number(row[9] || 0);
-    try {
-      var al = JSON.parse(String(row[11] || '[]'));
-      al.forEach(function (a) { st.alerts.push(a); });
-    } catch (_) {}
-  }
-  var students = Object.keys(byStudent).map(function (k) {
-    var s = byStudent[k];
-    var mins = Math.round(s.weeklyMs / 60000);
-    return {
-      code: s.code, displayAlias: s.displayAlias, classId: s.classId, schoolId: s.schoolId,
-      currentStep: s.currentStep, weeklyMinutes: mins, weeklyGoalMin: 45,
-      usagePct: Math.min(100, Math.round((mins / 45) * 100)),
-      usageStatus: mins >= 45 ? 'met' : (mins >= 23 ? 'on_track' : 'needs_minutes'),
-      firstTryPct: s.itemsTotal ? Math.round((s.itemsFirstTry / s.itemsTotal) * 100) : null,
-      needsTeacherAlerts: s.alerts
-    };
-  });
-  return {
-    scope: classIdFilter ? 'class' : 'district',
-    studentCount: students.length,
-    students: students,
-    disclaimer: 'District Google Workspace monitoring — criterion-referenced practice progress, not a standardized test or school grade.'
-  };
 }

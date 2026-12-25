@@ -139,118 +139,393 @@
     return { source: 'demo', classes: classes, classDashboards: classDashboards, schoolBoard: schoolBoard, districtBoard: districtBoard };
   }
 
-  function buildLocalBoardFromSessions(sessions) {
-    var byStudent = Object.create(null);
-    var skillMap = Object.create(null);
-    var stepDist = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0 };
+  var DI_STUDIOS_BY_STEP = {
+    1: { href: 'packets-make.html#teach=1', label: 'Sound Skills DI Script' },
+    2: { href: 'packets-make.html#teach=1', label: 'Sound Blending DI Script' },
+    3: { href: 'packets-chain-teach.html', label: 'Word Chaining DI Script' },
+    4: { href: 'packets-chain-teach.html', label: 'Digraph Chaining DI Script' },
+    5: { href: 'packets-chain-teach.html', label: 'Blend Chaining DI Script' },
+    6: { href: 'packets-chain-teach.html', label: 'Silent-e Contrast DI Script' },
+    7: { href: 'packets-spelling-teach.html', label: 'Vowel Team Spelling DI Script' },
+    8: { href: 'packets-spelling-teach.html', label: 'Complex Patterns DI Script' },
+    9: { href: 'packets-morphology-teach.html', label: 'Syllable Split DI Script' },
+    10: { href: 'packets-morphology-teach.html', label: 'Morphology Peel DI Script' },
+    11: { href: 'packets-morphology-teach.html', label: 'PowerUp Bridge DI Script' },
+    12: { href: 'packets-grammar-teach.html', label: 'Academic Syntax DI Script' },
+    13: { href: 'packets-morphology-teach.html', label: 'Greek Morpheme DI Script' },
+    14: { href: 'packets-comprehension-teach.html', label: 'Comprehension Craft DI Script' },
+    15: { href: 'packets-grammar-teach.html', label: 'Argument & Syntax DI Script' },
+    16: { href: 'packets-comprehension-teach.html', label: 'Cross-Text Synthesis DI Script' },
+  };
+  var CLASS_MAILBOX_URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/([A-Za-z0-9.-]+)\/|macros\/)s\/[A-Za-z0-9_-]+\/exec$/;
+  var MAILBOX_LITE_HONEST_MSG = 'Mailbox Lite (6-hr cache, E2EE) stays end-to-end encrypted to the packets-class.html tab where the session was opened. Save or download results from packets-class.html, then drop those JSON/CSV files into Section 2 below to inspect them completely offline.';
 
-    (sessions || []).forEach(function (s) {
-      var code = String(s.learner || 'Reader').trim() || 'Reader';
-      if (!byStudent[code]) {
-        byStudent[code] = { code: code, displayAlias: code, classId: 'local_drop', currentStep: 1, weeklyMs: 0, itemsTotal: 0, itemsFirstTry: 0, alertMap: Object.create(null) };
+  function safeJsonParse(raw) {
+    try {
+      return JSON.parse(String(raw || ''), function (k, v) {
+        return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v;
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function cleanSingleLine(value, maxLen) {
+    return String(value == null ? '' : value)
+      .replace(/[\r\n\t]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, maxLen || 140);
+  }
+
+  function validateClassMailboxUrl(rawUrl) {
+    var u = String(rawUrl || '').trim();
+    if (!u || u.length > 1024 || !CLASS_MAILBOX_URL_RE.test(u)) {
+      return { ok: false, error: 'Enter a Full Class Mailbox Web App URL ending in /exec (https://script.google.com/macros/s/.../exec).' };
+    }
+    try {
+      if (new URL(u).href !== u) {
+        return { ok: false, error: 'Use a clean https://script.google.com/.../exec address.' };
       }
-      var st = byStudent[code];
-      st.weeklyMs += Math.max(60000, Number(s.activeMs || s.durationMs || 0));
+    } catch (_) {
+      return { ok: false, error: 'Enter a valid https://script.google.com/.../exec address.' };
+    }
+    return { ok: true, url: u };
+  }
+
+  function diLinkForStep(step, words) {
+    var s = Math.max(1, Math.min(16, Number(step) || 1));
+    var info = DI_STUDIOS_BY_STEP[s] || DI_STUDIOS_BY_STEP[3];
+    var uniq = [];
+    (words || []).forEach(function (w) {
+      var clean = cleanSingleLine(w, 40);
+      if (clean && uniq.indexOf(clean) < 0 && uniq.length < 10) uniq.push(clean);
+    });
+    if (s > 2 && uniq.length) {
+      return { href: info.href + '#words=' + encodeURIComponent(uniq.join(',')), label: info.label };
+    }
+    return { href: info.href, label: info.label };
+  }
+
+  function decorateSessionMeta(sessObj, extra) {
+    if (!sessObj || typeof sessObj !== 'object' || Array.isArray(sessObj)) return null;
+    var out = Object.assign({}, sessObj);
+    if (!out.learner) {
+      out.learner = cleanSingleLine(out.learnerName || (extra && extra.studentName) || (out.meta && out.meta.learner) || '', 64) || 'Reader';
+    }
+    if (!out.classCode && !out.classId && !out.className && extra) {
+      var clsHint = cleanSingleLine(extra.classCode || extra.className || extra.classId || '', 64);
+      if (clsHint) out.classCode = clsHint;
+    }
+    return out;
+  }
+
+  async function extractSessionsFromText(rawText, fileName, reader, meta) {
+    var txt = String(rawText || '');
+    if (txt.charCodeAt(0) === 0xFEFF) txt = txt.slice(1);
+    var trimmed = txt.trim();
+    if (!trimmed) return [];
+
+    if (trimmed.charAt(0) === '{' || trimmed.charAt(0) === '[') {
+      var parsed = safeJsonParse(trimmed);
+      if (Array.isArray(parsed)) {
+        return parsed.map(function (entry) { return decorateSessionMeta(entry, meta); }).filter(function (s) {
+          return s && (Array.isArray(s.items) || s.kind === 'alloflow-take-home-result' || s.score);
+        });
+      }
+      if (parsed && typeof parsed === 'object') {
+        if (Array.isArray(parsed.sessions) && parsed.sessions.length) {
+          return parsed.sessions.map(function (entry) { return decorateSessionMeta(entry, parsed); }).filter(Boolean);
+        }
+        if (parsed.takeHomeResult && typeof parsed.takeHomeResult === 'object') {
+          var wrapped = decorateSessionMeta(parsed.takeHomeResult, {
+            studentName: parsed.studentName || parsed.learner,
+            classCode: parsed.classCode || parsed.className || (meta && meta.classCode) || '',
+          });
+          return wrapped ? [wrapped] : [];
+        }
+        if (parsed.kind === 'alloflow-take-home-result' || Array.isArray(parsed.items)) {
+          var direct = decorateSessionMeta(parsed, meta);
+          return direct ? [direct] : [];
+        }
+        if (typeof parsed.csv === 'string' || typeof parsed.text === 'string') {
+          var innerTxt = typeof parsed.csv === 'string' ? parsed.csv : parsed.text;
+          return extractSessionsFromText(innerTxt, fileName || parsed.name || 'submission.csv', reader, meta);
+        }
+      }
+    }
+
+    if (reader && typeof reader.read === 'function') {
+      try {
+        var r = await reader.read(txt, { name: fileName || 'submission' });
+        if (r && r.ok) {
+          if (Array.isArray(r.sessions) && r.sessions.length) {
+            return r.sessions.map(function (s) { return decorateSessionMeta(s, meta); }).filter(Boolean);
+          }
+          if (r.bundle && Array.isArray(r.bundle.sessions) && r.bundle.sessions.length) {
+            return r.bundle.sessions.map(function (s) { return decorateSessionMeta(s, meta); }).filter(Boolean);
+          }
+        }
+      } catch (_) {}
+    }
+    return [];
+  }
+
+  function buildLocalBoardFromSessions(sessions, options) {
+    var opts = options && typeof options === 'object' ? options : {};
+    var sourceTag = opts.source || 'local';
+    var groupByClass = Boolean(opts.groupByClass);
+    var defaultClassId = opts.defaultClassId || 'local_drop';
+    var defaultClassName = opts.defaultClassName || 'Dropped Local Files';
+    var schoolId = opts.schoolId || (sourceTag === 'class_mailbox' ? 'mailbox_school' : 'local_school');
+    var schoolName = opts.schoolName || (sourceTag === 'class_mailbox' ? 'Full Class Mailbox (Google Drive)' : 'Local Dropped Files');
+    var gradeBandLabel = opts.gradeBand || (sourceTag === 'class_mailbox' ? 'Class Mailbox' : 'Local');
+
+    var stepDist = {};
+    for (var sd = 1; sd <= 16; sd += 1) stepDist[sd] = 0;
+
+    var byClass = Object.create(null);
+    var globalSkillMap = Object.create(null);
+
+    function slugClassId(label) {
+      var slug = String(label || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+      return slug ? ('cls_' + slug) : defaultClassId;
+    }
+
+    function ensureClassBucket(rawClassLabel) {
+      var cleanLabel = groupByClass ? cleanSingleLine(rawClassLabel, 80) : '';
+      var cid = cleanLabel ? slugClassId(cleanLabel) : defaultClassId;
+      var cname = cleanLabel || defaultClassName;
+      if (!byClass[cid]) {
+        byClass[cid] = {
+          info: { id: cid, school_id: schoolId, name: cname, grade_band: gradeBandLabel },
+          byStudent: Object.create(null),
+          skillMap: Object.create(null),
+        };
+      }
+      return byClass[cid];
+    }
+
+    function recordOralReading(st, wcpmVal, accVal, tsMs) {
+      var w = Math.round(Number(wcpmVal) || 0);
+      if (w <= 0) return;
+      if (st.latestWcpm == null || tsMs >= st.latestOralTs) {
+        st.latestWcpm = w;
+        st.latestOralAccuracy = (accVal != null && accVal !== '' && isFinite(Number(accVal)))
+          ? Math.max(0, Math.min(100, Math.round(Number(accVal))))
+          : null;
+        st.latestOralTs = tsMs;
+      }
+    }
+
+    function recordSkillAlert(bucket, st, code, al) {
+      st.alertMap[al.id] = al;
+      [bucket.skillMap, globalSkillMap].forEach(function (mapObj) {
+        if (!mapObj[al.id]) {
+          mapObj[al.id] = { id: al.id, step: al.step, skillCode: al.skillCode, skillName: al.skillName, students: [], words: [], l1Notes: [] };
+        }
+        var g = mapObj[al.id];
+        if (!g.students.some(function (x) { return x.code === code; })) {
+          g.students.push({ code: code, displayAlias: code });
+        }
+        if (al.word && g.words.indexOf(al.word) < 0) g.words.push(al.word);
+        if (al.l1Note && g.l1Notes.indexOf(al.l1Note) < 0) g.l1Notes.push(al.l1Note);
+      });
+    }
+
+    function buildSkillGroupList(mapObj) {
+      return Object.keys(mapObj).map(function (k) {
+        var g = mapObj[k];
+        var di = diLinkForStep(g.step, g.words);
+        var codes = g.students.map(function (x) { return x.code; }).join(',');
+        return {
+          id: g.id, step: g.step, skillCode: g.skillCode, skillName: g.skillName,
+          students: g.students, studentCount: g.students.length,
+          words: g.words, l1Notes: g.l1Notes.slice(),
+          diStudioHref: di.href, diStudioLabel: di.label,
+          skillBuilderHref: 'packets-pathway.html#step=' + g.step + '&builder=1',
+          weekPlannerHref: 'packets-week-planner.html#learners=' + encodeURIComponent(codes),
+          oralCheckHref: 'packets-literacy-cbm.html',
+        };
+      }).sort(function (a, b) { return b.students.length - a.students.length || a.step - b.step; });
+    }
+
+    (sessions || []).forEach(function (s, sIdx) {
+      if (!s || typeof s !== 'object') return;
+      var code = cleanSingleLine(s.learner || s.learnerName || s.studentName || 'Reader', 64) || 'Reader';
+      var bucket = ensureClassBucket(s.classCode || s.className || s.classId || '');
+      if (!bucket.byStudent[code]) {
+        bucket.byStudent[code] = {
+          code: code, displayAlias: code, classId: bucket.info.id,
+          initialStep: null, currentStep: 1,
+          weeklyMs: 0, itemsTotal: 0, itemsFirstTry: 0,
+          latestWcpm: null, latestOralAccuracy: null, latestOralTs: -1,
+          alertMap: Object.create(null),
+        };
+      }
+      var st = bucket.byStudent[code];
+      var sessionTs = Date.parse(s.finishedLocal || s.finishedAt || s.startedLocal || '') || sIdx;
+      st.weeklyMs += Math.max(60000, Number(s.activeMs || s.durationMs || (s.durationS ? Number(s.durationS) * 1000 : 0) || 0));
+
+      var sessionMaxStep = 0;
       var titleM = /step\s+(\d+)/i.exec(String(s.title || s.lessonTitle || ''));
-      if (titleM) st.currentStep = Math.max(st.currentStep, Math.min(10, Number(titleM[1]) || 1));
+      if (titleM) sessionMaxStep = Math.max(sessionMaxStep, Math.min(16, Number(titleM[1]) || 0));
+      if (s.score && s.score.measure === 'guided_pathway') {
+        var scVal = Number(s.score.value != null ? s.score.value : s.score.score);
+        if (scVal > 0) sessionMaxStep = Math.max(sessionMaxStep, Math.min(16, Math.round(scVal)));
+      }
+      if (s.currentStep != null && Number(s.currentStep) > 0) {
+        sessionMaxStep = Math.max(sessionMaxStep, Math.min(16, Math.round(Number(s.currentStep))));
+      }
+      if (s.score && (s.score.measure === 'cbm_orf_wcpm' || s.score.measure === 'orf') && Number(s.score.score || s.score.value) > 0) {
+        recordOralReading(st, s.score.score != null ? s.score.score : s.score.value, s.score.accuracyPct, sessionTs);
+      }
+      if (Array.isArray(s.oralChecks)) {
+        s.oralChecks.forEach(function (oc) {
+          if (!oc || typeof oc !== 'object') return;
+          if (Number(oc.step) > 0) sessionMaxStep = Math.max(sessionMaxStep, Math.min(16, Math.round(Number(oc.step))));
+          if (Number(oc.wcpm) > 0) recordOralReading(st, oc.wcpm, oc.accuracyPct != null ? oc.accuracyPct : oc.accuracy_pct, sessionTs);
+        });
+      }
 
       (s.items || []).forEach(function (it) {
+        if (!it || typeof it !== 'object') return;
         st.itemsTotal += 1;
-        if (it.correct && (it.firstTry || Number(it.tries || it.attempts || 1) <= 1)) st.itemsFirstTry += 1;
-        var rawTag = String(it.target || it.itemId || it.missedSound || it.missed_sound || it.sound || '');
+        var isOk = it.correct === true || it.correct === 1 || String(it.correct).toLowerCase() === 'true';
+        var triesN = Number(it.tries || it.attempts || it.steps_seen || 1);
+        if (isOk && (it.firstTry === true || triesN <= 1)) st.itemsFirstTry += 1;
+
+        var rawTag = String(it.missed_sound || it.missedSound || it.target || it.itemId || it.sound || '');
         var sm = /step[_\s-]?(\d+)/i.exec(rawTag);
-        if (sm) st.currentStep = Math.max(st.currentStep, Math.min(10, Number(sm[1]) || 1));
+        if (sm) sessionMaxStep = Math.max(sessionMaxStep, Math.min(16, Number(sm[1]) || 0));
+
         var act = String(it.activity || '').toLowerCase();
         var tk = String(it.teachKind || it.teach_kind || '').toLowerCase();
-        if (act === 'pathway_needs_teacher' || tk === 'needs_teacher') {
-          var stepN = sm ? Math.max(1, Math.min(10, Number(sm[1]) || 1)) : st.currentStep;
-          var skillCode = rawTag.replace(/^step[_\s-]?\d+[:_]?/i, '') || 'pattern';
-          var key = 'step' + stepN + ':' + skillCode;
-          var al = { id: key, step: stepN, skillCode: skillCode, skillName: skillCode.replace(/_/g, ' '), word: String(it.word || '') };
-          st.alertMap[key] = al;
-          if (!skillMap[key]) {
-            skillMap[key] = { id: key, step: stepN, skillCode: skillCode, skillName: al.skillName, students: [], words: [] };
-          }
-          if (!skillMap[key].students.some(function (x) { return x.code === code; })) {
-            skillMap[key].students.push({ code: code, displayAlias: code });
-          }
-          if (al.word && skillMap[key].words.indexOf(al.word) < 0) skillMap[key].words.push(al.word);
+        if (act === 'pathway_oral_wcpm' || (Number(it.wcpm) > 0)) {
+          recordOralReading(st, it.wcpm, it.accuracy_pct != null ? it.accuracy_pct : it.accuracyPct, sessionTs);
         }
+        if (act === 'pathway_needs_teacher' || tk === 'needs_teacher') {
+          var stepN = sm ? Math.max(1, Math.min(16, Number(sm[1]) || 1)) : Math.max(1, sessionMaxStep || st.currentStep);
+          var skillCode = rawTag.replace(/^step[_\s-]?\d+[:_]?/i, '') || cleanSingleLine(it.word || 'pattern', 40) || 'pattern';
+          var key = 'step' + stepN + ':' + skillCode;
+          var al = {
+            id: key,
+            step: stepN,
+            skillCode: skillCode,
+            skillName: skillCode.replace(/_/g, ' '),
+            word: cleanSingleLine(it.word || '', 40),
+            l1Note: cleanSingleLine(it.l1_transfer || it.l1TransferNote || it.l1Note || '', 180),
+          };
+          recordSkillAlert(bucket, st, code, al);
+        }
+      });
+
+      if (sessionMaxStep > 0) {
+        if (st.initialStep == null || sessionMaxStep < st.initialStep) st.initialStep = sessionMaxStep;
+        st.currentStep = Math.max(st.currentStep, sessionMaxStep);
+      } else if (st.initialStep == null) {
+        st.initialStep = st.currentStep;
+      }
+    });
+
+    var classIds = Object.keys(byClass);
+    if (!classIds.length) {
+      ensureClassBucket('');
+      classIds = Object.keys(byClass);
+    }
+
+    var classes = [];
+    var classDashboards = {};
+    var schoolClasses = [];
+    var totalStudents = 0;
+    var totalMet = 0;
+    var totalAlerts = 0;
+
+    classIds.sort().forEach(function (cid) {
+      var bucket = byClass[cid];
+      var cls = bucket.info;
+      var students = Object.keys(bucket.byStudent).sort().map(function (k) {
+        var r = bucket.byStudent[k];
+        var mins = Math.round(r.weeklyMs / 60000);
+        var pct = Math.min(100, Math.round((mins / 45) * 100));
+        var initStep = r.initialStep != null ? r.initialStep : r.currentStep;
+        stepDist[r.currentStep] = (stepDist[r.currentStep] || 0) + 1;
+        return {
+          code: r.code, displayAlias: r.displayAlias, classId: cid,
+          initialStep: initStep,
+          currentStep: r.currentStep,
+          stepsGained: Math.max(0, r.currentStep - initStep),
+          latestWcpm: r.latestWcpm,
+          latestOralAccuracy: r.latestOralAccuracy,
+          weeklyMinutes: mins, weeklyGoalMin: 45,
+          usagePct: pct, usageStatus: pct >= 100 ? 'met' : (pct >= 50 ? 'on_track' : 'needs_minutes'),
+          firstTryPct: r.itemsTotal ? Math.round((r.itemsFirstTry / r.itemsTotal) * 100) : null,
+          needsTeacherAlerts: Object.keys(r.alertMap).map(function (ak) { return r.alertMap[ak]; }),
+        };
+      });
+
+      var skillGroups = buildSkillGroupList(bucket.skillMap);
+      var met = students.filter(function (s) { return s.usageStatus === 'met'; }).length;
+      var onTrack = students.filter(function (s) { return s.usageStatus === 'on_track'; }).length;
+      var needMin = students.filter(function (s) { return s.usageStatus === 'needs_minutes'; }).length;
+      var alerts = students.reduce(function (acc, s) { return acc + s.needsTeacherAlerts.length; }, 0);
+      var metPct = students.length ? Math.round((met / students.length) * 100) : 0;
+
+      totalStudents += students.length;
+      totalMet += met;
+      totalAlerts += alerts;
+
+      classes.push(cls);
+      classDashboards[cid] = {
+        scope: 'class', id: cid, name: cls.name, classInfo: cls, studentCount: students.length,
+        usageSummary: { met: met, onTrack: onTrack, needsMinutes: needMin, metPct: metPct },
+        skillGroups: skillGroups, students: students,
+      };
+      schoolClasses.push({
+        id: cid, name: cls.name, gradeBand: cls.grade_band,
+        studentCount: students.length, usageMetPct: metPct, activeAlerts: alerts,
       });
     });
 
-    var students = Object.keys(byStudent).sort().map(function (k) {
-      var r = byStudent[k];
-      var mins = Math.round(r.weeklyMs / 60000);
-      var pct = Math.min(100, Math.round((mins / 45) * 100));
-      stepDist[r.currentStep] = (stepDist[r.currentStep] || 0) + 1;
-      return {
-        code: r.code, displayAlias: r.displayAlias, classId: 'local_drop',
-        currentStep: r.currentStep, weeklyMinutes: mins, weeklyGoalMin: 45,
-        usagePct: pct, usageStatus: pct >= 100 ? 'met' : (pct >= 50 ? 'on_track' : 'needs_minutes'),
-        firstTryPct: r.itemsTotal ? Math.round((r.itemsFirstTry / r.itemsTotal) * 100) : null,
-        needsTeacherAlerts: Object.keys(r.alertMap).map(function (ak) { return r.alertMap[ak]; }),
-      };
-    });
-
-    var skillGroups = Object.keys(skillMap).map(function (k) {
-      var g = skillMap[k];
-      var studio = g.step <= 2 ? 'packets-make.html#teach=1'
-        : (g.step <= 6 ? 'packets-chain-teach.html'
-          : (g.step <= 8 ? 'packets-spelling-teach.html' : 'packets-morphology-teach.html'));
-      var diHref = studio + (g.step > 2 && g.words.length ? ('#words=' + encodeURIComponent(g.words.join(','))) : '');
-      var codes = g.students.map(function (x) { return x.code; }).join(',');
-      return {
-        id: g.id, step: g.step, skillCode: g.skillCode, skillName: g.skillName,
-        students: g.students, words: g.words,
-        diStudioHref: diHref, diStudioLabel: 'Launch 5-min Live DI Script (Step ' + g.step + ')',
-        skillBuilderHref: 'packets-pathway.html#step=' + g.step + '&builder=1',
-        weekPlannerHref: 'packets-week-planner.html#learners=' + encodeURIComponent(codes),
-      };
-    }).sort(function (a, b) { return b.students.length - a.students.length || a.step - b.step; });
-
-    var met = students.filter(function (s) { return s.usageStatus === 'met'; }).length;
-    var onTrack = students.filter(function (s) { return s.usageStatus === 'on_track'; }).length;
-    var needMin = students.filter(function (s) { return s.usageStatus === 'needs_minutes'; }).length;
-    var alerts = students.reduce(function (acc, s) { return acc + s.needsTeacherAlerts.length; }, 0);
-    var cls = { id: 'local_drop', school_id: 'local_school', name: 'Dropped Local Files', grade_band: 'Local' };
+    var overallMetPct = totalStudents ? Math.round((totalMet / totalStudents) * 100) : 0;
 
     return {
-      source: 'local',
-      classes: [cls],
-      classDashboards: {
-        local_drop: {
-          scope: 'class', classInfo: cls, studentCount: students.length,
-          usageSummary: { met: met, onTrack: onTrack, needsMinutes: needMin, metPct: students.length ? Math.round((met / students.length) * 100) : 0 },
-          skillGroups: skillGroups, students: students,
-        },
-      },
+      source: sourceTag,
+      classes: classes,
+      classDashboards: classDashboards,
       schoolBoard: {
-        scope: 'school', school: { id: 'local_school', name: 'Local Dropped Files' },
-        classCount: 1, studentCount: students.length,
-        usageMetPct: students.length ? Math.round((met / students.length) * 100) : 0,
-        activeAlerts: alerts, stepDistribution: stepDist,
-        classes: [{ id: 'local_drop', name: cls.name, gradeBand: 'Local', studentCount: students.length, usageMetPct: students.length ? Math.round((met / students.length) * 100) : 0, activeAlerts: alerts }],
+        scope: 'school', school: { id: schoolId, name: schoolName },
+        classCount: classes.length, studentCount: totalStudents,
+        usageMetPct: overallMetPct,
+        activeAlerts: totalAlerts, stepDistribution: stepDist,
+        topSkillGroups: buildSkillGroupList(globalSkillMap).slice(0, 10),
+        classes: schoolClasses,
       },
       districtBoard: {
-        scope: 'district', schoolCount: 1, studentCount: students.length,
-        usageMetPct: students.length ? Math.round((met / students.length) * 100) : 0,
-        activeAlerts: alerts,
-        schools: [{ id: 'local_school', name: 'Local Dropped Files', classCount: 1, studentCount: students.length, usageMetPct: students.length ? Math.round((met / students.length) * 100) : 0, activeAlerts: alerts }],
+        scope: 'district', schoolCount: 1, studentCount: totalStudents,
+        usageMetPct: overallMetPct,
+        activeAlerts: totalAlerts,
+        schools: [{ id: schoolId, name: schoolName, classCount: classes.length, studentCount: totalStudents, usageMetPct: overallMetPct, activeAlerts: totalAlerts }],
       },
     };
   }
 
+  var consoleInitialized = false;
+
   function init() {
+    if (consoleInitialized) return;
+    consoleInitialized = true;
     var syncMod = root.AlloDistrictSync;
     var syncClient = syncMod ? syncMod.createSyncClient() : null;
-    var reader = root.AlloPacketResultsReader;
+    var reader = root.AlloPacketResults || root.AlloPacketResultsReader;
 
     var state = {
       dataset: null,
       activeTab: 'class',
       activeClassId: '',
       liveMode: false,
+      sourceKind: '',
+      loadedSessions: [],
       rosterQuery: '',
       rosterFilter: 'all',
       rosterSort: 'code',
@@ -597,14 +872,12 @@
       careBtn.type = 'button';
       careBtn.id = 'dc-detail-family-note';
       careBtn.addEventListener('click', function () {
-        var lang = ($('dc-note-lang') && $('dc-note-lang').value === 'es') ? 'es' : 'en';
+        var lang = normalizeNoteLang($('dc-note-lang') && $('dc-note-lang').value);
+        var i18n = CAREGIVER_I18N[lang];
+        var signedSlope = (stepStats.slopePerWeek >= 0 ? '+' : '') + stepStats.slopePerWeek;
         var trendLine = stepStats.ready
-          ? (lang === 'es'
-            ? ('Crecimiento en 6 semanas: ' + (stepStats.slopePerWeek >= 0 ? '+' : '') + stepStats.slopePerWeek + ' pasos/semana.')
-            : ('6-week reading growth: ' + stepStats.label + ' (' + (stepStats.slopePerWeek >= 0 ? '+' : '') + stepStats.slopePerWeek + ' steps/week).'))
-          : (lang === 'es'
-            ? 'Construyendo tendencia de 6 semanas a medida que se acumulan las sesiones.'
-            : 'Building a 6-week trend line as weekly sessions accumulate.');
+          ? i18n.trendReady(signedSlope, stepStats.label)
+          : i18n.trendBuilding;
         var html = buildCaregiverNotesDocument([st], { lang: lang, trendByCode: Object.fromEntries([[st.code, trendLine]]) });
         downloadBlob('caregiver-note-' + String(st.code || 'learner').replace(/[^a-z0-9_-]/gi, '-') + '-' + lang + '.html', html, 'text/html;charset=utf-8');
       });
@@ -667,28 +940,10 @@
         sheetBtn.type = 'button';
         sheetBtn.id = 'dc-print-reteach-sheet';
         sheetBtn.addEventListener('click', function () {
-          function escH(v) {
-            return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+          var html = buildSmallGroupReteachHtml(clsDash);
+          if (html) {
+            downloadBlob('small-group-reteach-' + String(clsDash.id || 'class').replace(/[^a-z0-9_-]/gi, '-') + '.html', html, 'text/html;charset=utf-8');
           }
-          var rowsHtml = groups.map(function (g) {
-            var learners = g.students.map(function (x) { return escH(x.displayAlias || x.code); }).join(', ');
-            var words = (g.words && g.words.length) ? escH(g.words.join(', ')) : '—';
-            var l1 = (Array.isArray(g.l1Notes) && g.l1Notes.length) ? ('<br><small>L1 transfer: ' + escH(g.l1Notes[0]) + '</small>') : '';
-            return '<tr><td>Step ' + escH(g.step) + '</td><td><strong>' + escH(g.skillName) + '</strong>' + l1 + '</td><td>' + learners + '</td><td>' + words + '</td><td>&#9744;</td></tr>';
-          }).join('\n');
-          var html = [
-            '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
-            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
-            '<title>5-Minute Small-Group Reteach Sheet</title>',
-            '<style>body{font-family:system-ui,-apple-system,sans-serif;margin:1.25rem;color:#0f172a}h1{font-size:1.25rem;margin:0 0 .35rem}p{color:#475569;margin:0 0 1rem;font-size:.9rem}table{width:100%;border-collapse:collapse}th,td{border:1px solid #94a3b8;padding:.45rem .6rem;text-align:left;vertical-align:top;font-size:.9rem}th{background:#f1f5f9}@media print{body{margin:.5rem}}</style>',
-            '</head><body>',
-            '<h1>5-Minute Small-Group Reteach Sheet — ' + escH(clsDash.name || 'Class') + '</h1>',
-            '<p>Generated ' + escH(new Date().toISOString().slice(0, 10)) + ' · Pseudonymous learner codes only · Offline zero-script printable sheet.</p>',
-            '<table><thead><tr><th>Step</th><th>Skill &amp; Notes</th><th>Learners</th><th>Focus Words</th><th>Done</th></tr></thead><tbody>',
-            rowsHtml,
-            '</tbody></table></body></html>',
-          ].join('\n');
-          downloadBlob('small-group-reteach-' + String(clsDash.id || 'class').replace(/[^a-z0-9_-]/gi, '-') + '.html', html, 'text/html;charset=utf-8');
         });
         sheetBar.appendChild(sheetBtn);
         var copyBtn = el('button', 'dc-btn', 'Copy 5-Min DI Summary');
@@ -791,7 +1046,28 @@
         tr.appendChild(el('td', '', st.displayAlias || st.code));
         var stepText = 'Step ' + st.currentStep + (st.secondaryTrack ? (' (' + st.secondaryTrack + ')') : '');
         tr.appendChild(el('td', '', stepText));
-        tr.appendChild(el('td', '', st.weeklyMinutes + ' / ' + st.weeklyGoalMin + ' min'));
+        var minTd = el('td');
+        var minPct = st.weeklyGoalMin > 0 ? Math.max(0, Math.min(100, Math.round((Number(st.weeklyMinutes || 0) / Number(st.weeklyGoalMin)) * 100))) : 0;
+        var minColor = st.usageStatus === 'met' ? '#15803d' : (st.usageStatus === 'on_track' ? '#2563eb' : '#d97706');
+        var svgNs = 'http://www.w3.org/2000/svg';
+        var gSvg = document.createElementNS(svgNs, 'svg');
+        gSvg.setAttribute('viewBox', '0 0 52 8');
+        gSvg.setAttribute('width', '52');
+        gSvg.setAttribute('height', '8');
+        gSvg.setAttribute('role', 'img');
+        gSvg.setAttribute('aria-label', minPct + '% of weekly active minutes goal');
+        gSvg.setAttribute('data-minutes-gauge', '1');
+        gSvg.style.verticalAlign = 'middle';
+        gSvg.style.marginLeft = '6px';
+        var track = document.createElementNS(svgNs, 'rect');
+        track.setAttribute('x', '0'); track.setAttribute('y', '0'); track.setAttribute('width', '52'); track.setAttribute('height', '8'); track.setAttribute('rx', '4'); track.setAttribute('fill', '#e2e8f0');
+        var fill = document.createElementNS(svgNs, 'rect');
+        fill.setAttribute('x', '0'); fill.setAttribute('y', '0'); fill.setAttribute('width', String(Math.round((minPct / 100) * 52))); fill.setAttribute('height', '8'); fill.setAttribute('rx', '4'); fill.setAttribute('fill', minColor);
+        gSvg.appendChild(track);
+        gSvg.appendChild(fill);
+        minTd.appendChild(document.createTextNode(st.weeklyMinutes + ' / ' + st.weeklyGoalMin + ' min'));
+        minTd.appendChild(gSvg);
+        tr.appendChild(minTd);
         var badgeTd = el('td');
         var bCls = st.usageStatus === 'met' ? 'dc-badge dc-badge-met' : (st.usageStatus === 'on_track' ? 'dc-badge dc-badge-track' : 'dc-badge dc-badge-need');
         var bLbl = st.usageStatus === 'met' ? 'Goal met' : (st.usageStatus === 'on_track' ? 'On track' : 'Needs minutes');
@@ -1045,12 +1321,219 @@
       downloadBlob('district-console-' + (state.activeClassId || 'class') + '.csv', lines.join('\n') + '\n', 'text/csv;charset=utf-8');
     }
 
+    function syncModeUi() {
+      var mode = $('dc-hub-mode') ? $('dc-hub-mode').value : 'self_hosted';
+      var urlLbl = $('dc-hub-url-label');
+      var urlInp = $('dc-hub-url');
+      var tokLbl = $('dc-hub-token-label');
+      var tokInp = $('dc-hub-token');
+      var btn = $('dc-connect-btn');
+      var hint = $('dc-hub-mode-hint');
+      if (mode === 'class_mailbox') {
+        if (urlLbl) urlLbl.textContent = 'Full Class Mailbox Web App URL (/exec)';
+        if (urlInp) urlInp.placeholder = 'https://script.google.com/macros/s/.../exec';
+        if (tokLbl) tokLbl.textContent = 'Full Class Mailbox private admin token (never saved)';
+        if (tokInp) tokInp.placeholder = 'Admin token from your Full Class Mailbox';
+        if (btn) btn.textContent = 'Pull Class Mailbox Submissions';
+        if (hint) hint.textContent = 'Reads saved Google Drive submissions directly from your existing Full Class Mailbox Web App (POST text/plain; zero extra Apps Script needed).';
+      } else if (mode === 'apps_script') {
+        if (urlLbl) urlLbl.textContent = 'Google Workspace District Hub URL (/exec)';
+        if (urlInp) urlInp.placeholder = 'https://script.google.com/macros/s/.../exec';
+        if (tokLbl) tokLbl.textContent = 'District RBAC token (teacher, principal, or admin)';
+        if (tokInp) tokInp.placeholder = 'Token from District Hub Script Properties';
+        if (btn) btn.textContent = 'Connect & Load Live Hub';
+        if (hint) hint.textContent = 'Connects to your district Google Sheets District Hub Web App for multi-school RBAC, backpacks, and overrides.';
+      } else {
+        if (urlLbl) urlLbl.textContent = 'District Hub URL';
+        if (urlInp) urlInp.placeholder = 'https://reading.mydistrict.org or http://localhost:8787';
+        if (tokLbl) tokLbl.textContent = 'District RBAC token (teacher, principal, or admin)';
+        if (tokInp) tokInp.placeholder = 'Issued by your district IT admin';
+        if (btn) btn.textContent = 'Connect & Load Live Hub';
+        if (hint) hint.textContent = 'Point to your self-hosted Docker Hub (district-hub/), Google Workspace District Hub, or existing Full Class Mailbox Web App URL.';
+      }
+    }
+
+    function syncSnapshotButton() {
+      var btn = $('dc-save-snapshot-btn');
+      if (!btn) return;
+      btn.hidden = !(Array.isArray(state.loadedSessions) && state.loadedSessions.length > 0);
+    }
+
+    function saveLocalSnapshot() {
+      if (!Array.isArray(state.loadedSessions) || !state.loadedSessions.length) return;
+      var snap = {
+        kind: 'alloflow-packet-results-bundle',
+        schemaVersion: 1,
+        source: state.sourceKind || 'class_mailbox',
+        exportedAt: new Date().toISOString(),
+        sessions: state.loadedSessions,
+      };
+      var dateTag = new Date().toISOString().slice(0, 10);
+      downloadBlob('class-mailbox-snapshot-' + dateTag + '.json', JSON.stringify(snap, null, 2), 'application/json;charset=utf-8');
+    }
+
+    async function postMailboxJson(endpointUrl, payload) {
+      var fetchFn = (root && typeof root.fetch === 'function') ? root.fetch : (typeof fetch === 'function' ? fetch : null);
+      if (!fetchFn) throw new Error('Network fetch is unavailable in this browser.');
+      var resp = await fetchFn(endpointUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        body: JSON.stringify(payload),
+      });
+      if (!resp || !resp.ok) {
+        throw new Error('Class Mailbox returned HTTP ' + (resp ? resp.status : 'error') + '.');
+      }
+      var raw = typeof resp.text === 'function' ? await resp.text() : JSON.stringify(await resp.json());
+      var parsed = safeJsonParse(raw);
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error('Class Mailbox returned an unreadable response.');
+      }
+      return parsed;
+    }
+
+    async function pullClassMailbox(rawUrl, rawToken) {
+      var status = $('dc-connect-status');
+      var urlCheck = validateClassMailboxUrl(rawUrl);
+      if (!urlCheck.ok) {
+        if (status) status.textContent = urlCheck.error;
+        return;
+      }
+      var token = String(rawToken || '').trim();
+      if (!token) {
+        if (status) status.textContent = 'Enter your Full Class Mailbox private admin token.';
+        return;
+      }
+      if (token.indexOf('lite1_') === 0) {
+        if (status) status.textContent = MAILBOX_LITE_HONEST_MSG;
+        return;
+      }
+      if (status) status.textContent = 'Checking Full Class Mailbox...';
+      try {
+        var hello = await postMailboxJson(urlCheck.url, { a: 'hello' });
+        if (hello && hello.lite === true) {
+          if (status) status.textContent = MAILBOX_LITE_HONEST_MSG;
+          return;
+        }
+        if (!hello || hello.ok !== true) {
+          throw new Error('This endpoint did not answer as a Full Class Mailbox.');
+        }
+        if (hello.v != null && Number(hello.v) > 0 && Number(hello.v) < 29) {
+          throw new Error('Your Full Class Mailbox is v' + hello.v + '. Redeploy v29 or newer to pull Drive submissions.');
+        }
+
+        if (status) status.textContent = 'Listing Google Drive submissions from Full Class Mailbox...';
+        var listResp = await postMailboxJson(urlCheck.url, { a: 'listsubmissions', admin: token, all: true });
+        if (!listResp || listResp.ok !== true) {
+          var reason = listResp && listResp.e;
+          if (reason === 'not-admin') throw new Error('Admin token was rejected by this Full Class Mailbox.');
+          if (reason === 'live-only') {
+            if (status) status.textContent = MAILBOX_LITE_HONEST_MSG;
+            return;
+          }
+          if (reason === 'rate-limited') throw new Error('Class Mailbox is busy. Try again in a minute.');
+          throw new Error('Could not list Drive submissions (' + String(reason || 'error') + ').');
+        }
+
+        var items = Array.isArray(listResp.items)
+          ? listResp.items
+          : (Array.isArray(listResp.submissions) ? listResp.submissions : []);
+        if (!items.length) {
+          if (status) status.textContent = 'Connected to Full Class Mailbox — 0 Drive submissions found yet (admin token not saved).';
+          return;
+        }
+
+        var sessions = [];
+        var pulledFiles = 0;
+        var maxItems = Math.min(items.length, 300);
+        for (var i = 0; i < maxItems; i += 1) {
+          var item = items[i];
+          if (!item || typeof item !== 'object') continue;
+          var subName = typeof item.n === 'string' && item.n ? item.n : '';
+          var subId = typeof item.id === 'string' && item.id ? item.id : '';
+          var fileKey = subName || subId;
+          if (!fileKey) continue;
+
+          var assembled = '';
+          var totalParts = 1;
+          var fetchedOk = false;
+          for (var part = 1; part <= totalParts && part <= 60; part += 1) {
+            var reqBody = subName
+              ? { a: 'getsubmission', admin: token, n: subName, part: part }
+              : { a: 'getsubmission', admin: token, id: subId, n: subId, part: part };
+            var subResp = await postMailboxJson(urlCheck.url, reqBody);
+            if (!subResp || subResp.ok !== true) {
+              fetchedOk = false;
+              break;
+            }
+            var chunk = '';
+            if (typeof subResp.data === 'string') chunk = subResp.data;
+            else if (typeof subResp.content === 'string') chunk = subResp.content;
+            else if (subResp.submission && typeof subResp.submission === 'object') chunk = JSON.stringify(subResp.submission);
+            else if (subResp.payload && typeof subResp.payload === 'object') chunk = JSON.stringify(subResp.payload);
+            assembled += chunk;
+            if (assembled.length > 8 * 1024 * 1024) {
+              fetchedOk = false;
+              break;
+            }
+            totalParts = Math.max(1, Number(subResp.of) || 1);
+            fetchedOk = true;
+          }
+          if (!fetchedOk || !assembled) continue;
+          pulledFiles += 1;
+          var parsedList = await extractSessionsFromText(assembled, fileKey, reader, item);
+          if (parsedList.length) sessions = sessions.concat(parsedList);
+        }
+
+        if (!sessions.length) {
+          if (status) status.textContent = 'Pulled ' + pulledFiles + ' Drive submission file(s), but none contained readable Packets reading results (admin token not saved).';
+          return;
+        }
+
+        var board = buildLocalBoardFromSessions(sessions, {
+          source: 'class_mailbox',
+          groupByClass: true,
+          defaultClassId: 'class_mailbox',
+          defaultClassName: 'Class Mailbox (Google Drive)',
+          schoolName: 'Full Class Mailbox (Google Drive)',
+          gradeBand: 'Class Mailbox',
+        });
+        state.liveMode = false;
+        state.sourceKind = 'class_mailbox';
+        state.loadedSessions = sessions;
+        state.activeClassId = board.classes && board.classes[0] ? board.classes[0].id : 'class_mailbox';
+        syncQrOptionAvailability();
+        syncSnapshotButton();
+        renderDataset(board);
+        if ($('dc-source-fold')) $('dc-source-fold').open = false;
+        var stCount = board.schoolBoard ? board.schoolBoard.studentCount : 0;
+        var clsCount = board.classes ? board.classes.length : 1;
+        var subWord = pulledFiles === 1 ? '1 Drive submission' : (pulledFiles + ' Drive submissions');
+        var stWord = stCount === 1 ? '1 student' : (stCount + ' students');
+        var clsWord = clsCount === 1 ? '1 class' : (clsCount + ' classes');
+        if ($('dc-source-summary')) {
+          $('dc-source-summary').textContent = 'Full Class Mailbox loaded (' + subWord + ', ' + stWord + ' across ' + clsWord + ') — click to change or save snapshot';
+        }
+        if (status) {
+          status.textContent = 'Pulled ' + subWord + ' from Full Class Mailbox (' + stWord + ' across ' + clsWord + ' parsed; token not persisted). Click Save Local Snapshot (.json) to keep an offline copy.';
+        }
+      } catch (err) {
+        if (status) status.textContent = 'Could not pull Class Mailbox submissions: ' + ((err && err.message) || 'check /exec URL and admin token.');
+      }
+    }
+
     async function connectLiveHub() {
       var status = $('dc-connect-status');
-      if (!syncClient) return;
       var mode = $('dc-hub-mode') ? $('dc-hub-mode').value : 'self_hosted';
       var url = $('dc-hub-url') ? $('dc-hub-url').value.trim() : '';
       var token = $('dc-hub-token') ? $('dc-hub-token').value.trim() : '';
+      if (mode === 'class_mailbox') {
+        await pullClassMailbox(url, token);
+        return;
+      }
+      if (!syncClient) return;
       var cfgRes = syncClient.configure({ mode: mode, endpointUrl: url, token: token, persist: false });
       if (!cfgRes.ok) {
         if (status) status.textContent = cfgRes.error;
@@ -1080,7 +1563,10 @@
           } catch (_) {}
         }
         state.liveMode = true;
+        state.sourceKind = mode;
+        state.loadedSessions = [];
         syncQrOptionAvailability();
+        syncSnapshotButton();
         renderDataset({ source: 'live', classes: classes, classDashboards: classDashboards, schoolBoard: schBoard, districtBoard: distBoard });
         if ($('dc-source-fold')) $('dc-source-fold').open = false;
         var clsWord = classes.length === 1 ? '1 class' : (classes.length + ' classes');
@@ -1093,22 +1579,22 @@
 
     async function handleDroppedFiles(fileList) {
       var status = $('dc-local-status');
-      if (!reader || typeof reader.read !== 'function') return;
       var sessions = [];
       for (var i = 0; i < fileList.length; i += 1) {
         var f = fileList[i];
         var txt = await f.text();
-        var parsed = await reader.read(txt, { name: f.name });
-        if (parsed && parsed.ok && Array.isArray(parsed.sessions)) {
-          sessions = sessions.concat(parsed.sessions);
-        }
+        var extracted = await extractSessionsFromText(txt, f.name, reader, null);
+        if (extracted.length) sessions = sessions.concat(extracted);
       }
       if (!sessions.length) {
         if (status) status.textContent = 'No valid Packets CSV or JSON result sessions found in those files.';
         return;
       }
       state.liveMode = false;
+      state.sourceKind = 'local';
+      state.loadedSessions = sessions;
       syncQrOptionAvailability();
+      syncSnapshotButton();
       state.activeClassId = 'local_drop';
       renderDataset(buildLocalBoardFromSessions(sessions));
       if (status) status.textContent = 'Loaded ' + sessions.length + ' local student sessions completely offline.';
@@ -1167,19 +1653,31 @@
         if (state.dataset) renderDataset(state.dataset);
       });
     }
+    if ($('dc-hub-mode')) {
+      $('dc-hub-mode').addEventListener('change', syncModeUi);
+      syncModeUi();
+    }
     if ($('dc-connect-btn')) $('dc-connect-btn').addEventListener('click', connectLiveHub);
+    if ($('dc-save-snapshot-btn')) $('dc-save-snapshot-btn').addEventListener('click', saveLocalSnapshot);
     if ($('dc-disconnect-btn')) {
       $('dc-disconnect-btn').addEventListener('click', function () {
         if (syncClient) syncClient.configure(null);
         state.liveMode = false;
+        state.sourceKind = '';
+        state.loadedSessions = [];
+        if ($('dc-hub-token')) $('dc-hub-token').value = '';
         syncQrOptionAvailability();
-        if ($('dc-connect-status')) $('dc-connect-status').textContent = 'Disconnected from hub.';
+        syncSnapshotButton();
+        if ($('dc-connect-status')) $('dc-connect-status').textContent = 'Disconnected and cleared token from this tab.';
       });
     }
     if ($('dc-load-demo')) {
       $('dc-load-demo').addEventListener('click', function () {
         state.liveMode = false;
+        state.sourceKind = 'demo';
+        state.loadedSessions = [];
         syncQrOptionAvailability();
+        syncSnapshotButton();
         state.activeClassId = 'cls_rm104';
         renderDataset(buildSampleSchoolDataset());
         if ($('dc-source-fold')) $('dc-source-fold').open = false;
@@ -1362,8 +1860,202 @@
         downloadBlob('filtered-roster-' + String(state.rosterFilter || 'all') + '.csv', lines.join('\n') + '\n', 'text/csv;charset=utf-8');
       });
     }
+    var CAREGIVER_I18N = {
+      en: {
+        dir: 'ltr',
+        docTitle: 'Class Caregiver Progress Notes',
+        heading: 'Reading Progress Note — ',
+        sub: function (d) { return 'Date: ' + d + ' · Informal classroom reading update (not a standardized test).'; },
+        stepLbl: 'Current Reading Step:',
+        stepWord: 'Step ',
+        minLbl: 'Weekly Active Practice:',
+        minUnit: ' of ',
+        minEnd: ' minutes',
+        ideasTitle: '5-Minute At-Home Ideas',
+        progressLbl: 'Progress Note:',
+        trendReady: function (sl, lbl) { return '6-week reading growth: ' + lbl + ' (' + sl + ' steps/week).'; },
+        trendBuilding: 'Building a 6-week trend line as weekly sessions accumulate.',
+        tips: {
+          early: ['Play a 3-minute sound swap game ("Say cat — now change /c/ to /m/").', 'Point under each letter sound as your child blends short words aloud.'],
+          mid: ['Read a short page together: you read one paragraph smoothly, then they echo it.', 'When a longer word appears, cover the ending and spot the smaller base word first.'],
+          upper: ['Spot prefixes and roots in everyday words (re-, un-, -tion, struct, port).', 'Ask one open question after 5 minutes of reading: "What was the strongest clue or reason?"'],
+        },
+      },
+      es: {
+        dir: 'ltr',
+        docTitle: 'Notas de Progreso de Lectura para Familias',
+        heading: 'Nota de Progreso de Lectura — ',
+        sub: function (d) { return 'Fecha: ' + d + ' · Actualización informal de lectura en clase (no es una prueba estandarizada).'; },
+        stepLbl: 'Paso Actual de Lectura:',
+        stepWord: 'Paso ',
+        minLbl: 'Práctica Activa Semanal:',
+        minUnit: ' de ',
+        minEnd: ' minutos',
+        ideasTitle: 'Ideas de 5 Minutos en Casa',
+        progressLbl: 'Nota de Progreso:',
+        trendReady: function (sl) { return 'Crecimiento en 6 semanas: ' + sl + ' pasos/semana.'; },
+        trendBuilding: 'Construyendo tendencia de 6 semanas a medida que se acumulan las sesiones.',
+        tips: {
+          early: ['Jueguen 3 minutos a cambiar sonidos ("Di sol — ahora cambia /s/ por /c/").', 'Señale debajo de cada sonido de letra mientras su estudiante une palabras cortas en voz alta.'],
+          mid: ['Lean juntos una página corta: usted lee un párrafo con calma y luego su estudiante lo repite.', 'Cuando aparezca una palabra larga, cubran el final y busquen primero la palabra base.'],
+          upper: ['Identifiquen prefijos y raíces en palabras cotidianas (re-, des-, -ción, port, struct).', 'Haga una pregunta abierta tras 5 minutos de lectura: "¿Cuál fue la pista o razón más fuerte?"'],
+        },
+      },
+      fr: {
+        dir: 'ltr',
+        docTitle: 'Notes de progrès de lecture pour les familles',
+        heading: 'Note de progrès de lecture — ',
+        sub: function (d) { return 'Date : ' + d + ' · Suivi informel de lecture en classe (ce n\'est pas un test standardisé).'; },
+        stepLbl: 'Étape de lecture actuelle :',
+        stepWord: 'Étape ',
+        minLbl: 'Pratique active hebdomadaire :',
+        minUnit: ' sur ',
+        minEnd: ' minutes',
+        ideasTitle: 'Idées de 5 minutes à la maison',
+        progressLbl: 'Note de progrès :',
+        trendReady: function (sl) { return 'Progression sur 6 semaines : ' + sl + ' étapes/semaine.'; },
+        trendBuilding: 'Tendance sur 6 semaines en cours de construction au fil des séances.',
+        tips: {
+          early: ['Jouez 3 minutes à changer un son dans un mot court (ex. « sac » devient « lac »).', 'Pointez sous chaque son de lettre pendant que votre enfant lit des mots courts à voix haute.'],
+          mid: ['Lisez une courte page ensemble : vous lisez un paragraphe avec fluidité, puis votre enfant le relit.', 'Devant un mot long, cachez la fin pour repérer d\'abord le mot de base.'],
+          upper: ['Repérez les préfixes et racines dans les mots courants (re-, dé-, -tion, port, struct).', 'Posez une question ouverte après 5 minutes de lecture : « Quel est l\'indice le plus solide ? »'],
+        },
+      },
+      zh: {
+        dir: 'ltr',
+        docTitle: '家庭阅读进度通知',
+        heading: '阅读进度说明 — ',
+        sub: function (d) { return '日期：' + d + ' · 课堂非正式阅读进展更新（非标准化考试）。'; },
+        stepLbl: '当前阅读阶段：',
+        stepWord: '第 ',
+        minLbl: '本周主动练习时间：',
+        minUnit: ' / ',
+        minEnd: ' 分钟',
+        ideasTitle: '在家 5 分钟阅读小建议',
+        progressLbl: '进度说明：',
+        trendReady: function (sl) { return '6周阅读进展：每周 ' + sl + ' 阶。'; },
+        trendBuilding: '随着每周练习增加，正在生成 6 周阅读趋势。',
+        tips: {
+          early: ['玩 3 分钟换音小游戏（把单词开头的一个音换成另一个音）。', '孩子大声拼读短词时，用手指依次点读每个字母发音。'],
+          mid: ['一起读一小页：您先流畅地朗读一段，再请孩子跟着朗读。', '遇到较长的词时，先遮住词尾，找出里面的基础词根。'],
+          upper: ['在日常英文单词中寻找常见前缀和词根（re-、un-、-tion、struct、port）。', '阅读 5 分钟后问一个开放问题：“文章里最有力的线索或理由是什么？”'],
+        },
+      },
+      ar: {
+        dir: 'rtl',
+        docTitle: 'ملاحظات تقدم القراءة للأسر',
+        heading: 'ملاحظة تقدم القراءة — ',
+        sub: function (d) { return 'التاريخ: ' + d + ' · تحديث غير رسمي للقراءة الصفية (ليس اختباراً معيارياً).'; },
+        stepLbl: 'خطوة القراءة الحالية:',
+        stepWord: 'الخطوة ',
+        minLbl: 'الممارسة النشطة الأسبوعية:',
+        minUnit: ' من ',
+        minEnd: ' دقيقة',
+        ideasTitle: 'أفكار سريعة لمدة 5 دقائق في المنزل',
+        progressLbl: 'ملاحظة التقدم:',
+        trendReady: function (sl) { return 'تقدم القراءة خلال 6 أسابيع: ' + sl + ' خطوة/أسبوع.'; },
+        trendBuilding: 'يتم بناء اتجاه التقدم خلال 6 أسابيع مع تراكم الجلسات الأسبوعية.',
+        tips: {
+          early: ['العبوا لعبة تبديل الأصوات لمدة 3 دقائق (استبدال الصوت الأول في كلمة قصيرة بصوت آخر).', 'أشيروا أسفل كل صوت حرف أثناء دمج الطفل للكلمات القصيرة بصوت عالٍ.'],
+          mid: ['اقرؤوا صفحة قصيرة معاً: اقرأ فقرة بسلاسة ثم يرددها الطفل بعدك.', 'عند ظهور كلمة طويلة، غطوا نهايتها وابحثوا عن الكلمة الأساسية أولاً.'],
+          upper: ['ابحثوا عن البادئات والجذور في الكلمات اليومية (re-, un-, -tion, struct, port).', 'اسألوا سؤالاً مفتوحاً بعد 5 دقائق من القراءة: «ما أقوى دليل أو سبب في النص؟»'],
+        },
+      },
+      vi: {
+        dir: 'ltr',
+        docTitle: 'Ghi chú tiến độ đọc cho gia đình',
+        heading: 'Ghi chú tiến độ đọc — ',
+        sub: function (d) { return 'Ngày: ' + d + ' · Cập nhật không chính thức về việc đọc trên lớp (không phải bài kiểm tra chuẩn hóa).'; },
+        stepLbl: 'Bước đọc hiện tại:',
+        stepWord: 'Bước ',
+        minLbl: 'Thời gian luyện tập chủ động trong tuần:',
+        minUnit: ' / ',
+        minEnd: ' phút',
+        ideasTitle: 'Ý tưởng 5 phút tại nhà',
+        progressLbl: 'Ghi chú tiến độ:',
+        trendReady: function (sl) { return 'Tiến độ đọc 6 tuần: ' + sl + ' bước/tuần.'; },
+        trendBuilding: 'Đang hình thành xu hướng 6 tuần khi các buổi học được tích lũy.',
+        tips: {
+          early: ['Chơi trò đổi âm trong 3 phút (đổi âm đầu của một từ ngắn sang âm khác).', 'Chỉ tay dưới từng âm chữ khi con ghép và đọc to các từ ngắn.'],
+          mid: ['Cùng đọc một trang ngắn: phụ huynh đọc trôi chảy một đoạn, sau đó con đọc lại theo.', 'Khi gặp từ dài, hãy che phần đuôi để tìm từ gốc nhỏ hơn trước.'],
+          upper: ['Tìm tiền tố và gốc từ trong các từ hằng ngày (re-, un-, -tion, struct, port).', 'Hỏi một câu hỏi mở sau 5 phút đọc: "Manh mối hoặc lý do thuyết phục nhất là gì?"'],
+        },
+      },
+      pt: {
+        dir: 'ltr',
+        docTitle: 'Notas de progresso de leitura para famílias',
+        heading: 'Nota de progresso de leitura — ',
+        sub: function (d) { return 'Data: ' + d + ' · Atualização informal de leitura em sala (não é um teste padronizado).'; },
+        stepLbl: 'Etapa atual de leitura:',
+        stepWord: 'Etapa ',
+        minLbl: 'Prática ativa semanal:',
+        minUnit: ' de ',
+        minEnd: ' minutos',
+        ideasTitle: 'Ideias de 5 minutos em casa',
+        progressLbl: 'Nota de progresso:',
+        trendReady: function (sl) { return 'Progresso de 6 semanas: ' + sl + ' etapas/semana.'; },
+        trendBuilding: 'Construindo a tendência de 6 semanas conforme as sessões semanais avançam.',
+        tips: {
+          early: ['Brinquem por 3 minutos de trocar sons em palavras curtas (troque o som inicial por outro).', 'Aponte embaixo de cada som de letra enquanto a criança junta palavras curtas em voz alta.'],
+          mid: ['Leiam uma página curta juntos: você lê um parágrafo com calma e depois a criança repete.', 'Quando aparecer uma palavra longa, cubra o final e procure primeiro a palavra base.'],
+          upper: ['Identifiquem prefixos e raízes em palavras do dia a dia (re-, un-, -tion, struct, port).', 'Faça uma pergunta aberta após 5 minutos de leitura: "Qual foi a pista ou razão mais forte?"'],
+        },
+      },
+    };
+
+    function normalizeNoteLang(raw) {
+      var code = String(raw || 'en').trim().toLowerCase();
+      return Object.prototype.hasOwnProperty.call(CAREGIVER_I18N, code) ? code : 'en';
+    }
+
+    function buildSmallGroupReteachHtml(clsDash) {
+      var groups = (clsDash && Array.isArray(clsDash.skillGroups)) ? clsDash.skillGroups : [];
+      if (!groups.length) return '';
+      function escH(v) {
+        return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      var rowsHtml = groups.map(function (g) {
+        var learners = (g.students || []).map(function (x) { return escH(x.displayAlias || x.code); }).join(', ');
+        var words = (g.words && g.words.length) ? escH(g.words.join(', ')) : '—';
+        var l1 = (Array.isArray(g.l1Notes) && g.l1Notes.length) ? ('<br><small>L1 transfer: ' + escH(g.l1Notes[0]) + '</small>') : '';
+        return '<tr><td>Step ' + escH(g.step) + '</td><td><strong>' + escH(g.skillName) + '</strong>' + l1 + '</td><td>' + learners + '</td><td>' + words + '</td><td>&#9744;</td></tr>';
+      }).join('\n');
+      return [
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
+        '<title>5-Minute Small-Group Reteach Sheet</title>',
+        '<style>body{font-family:system-ui,-apple-system,sans-serif;margin:1.25rem;color:#0f172a}h1{font-size:1.25rem;margin:0 0 .35rem}p{color:#475569;margin:0 0 1rem;font-size:.9rem}table{width:100%;border-collapse:collapse}th,td{border:1px solid #94a3b8;padding:.45rem .6rem;text-align:left;vertical-align:top;font-size:.9rem}th{background:#f1f5f9}@media print{body{margin:.5rem}}</style>',
+        '</head><body>',
+        '<h1>5-Minute Small-Group Reteach Sheet — ' + escH(clsDash.name || 'Class') + '</h1>',
+        '<p>Generated ' + escH(new Date().toISOString().slice(0, 10)) + ' · Pseudonymous learner codes only · Offline zero-script printable sheet.</p>',
+        '<table><thead><tr><th>Step</th><th>Skill &amp; Notes</th><th>Learners</th><th>Focus Words</th><th>Done</th></tr></thead><tbody>',
+        rowsHtml,
+        '</tbody></table></body></html>',
+      ].join('\n');
+    }
+
+    function buildFilteredRosterCsv(rowsList) {
+      var head = ['learner_code', 'current_step', 'weekly_minutes', 'weekly_goal_min', 'usage_status', 'first_try_pct', 'oral_wcpm', 'needs_5min_di'];
+      var lines = [head.join(',')];
+      (rowsList || []).forEach(function (st) {
+        var alertsStr = (st.needsTeacherAlerts || []).map(function (a) { return 'Step ' + a.step + ' ' + (a.skillName || ''); }).join('; ');
+        lines.push([
+          st.displayAlias || st.code,
+          st.currentStep,
+          st.weeklyMinutes,
+          st.weeklyGoalMin,
+          st.usageStatus,
+          st.firstTryPct != null ? st.firstTryPct : '',
+          st.latestWcpm != null ? st.latestWcpm : '',
+          alertsStr,
+        ].map(csvCell).join(','));
+      });
+      return lines.join('\n') + '\n';
+    }
+
     function buildCaregiverNotesDocument(rowsList, opts) {
-      var lang = (opts && opts.lang === 'es') ? 'es' : 'en';
+      var lang = normalizeNoteLang(opts && opts.lang);
+      var i18n = CAREGIVER_I18N[lang];
       var trendByCode = (opts && opts.trendByCode) || {};
       function escH(v) {
         return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1371,45 +2063,26 @@
       var dateStr = new Date().toISOString().slice(0, 10);
       var pages = rowsList.map(function (st) {
         var curStep = Number(st.currentStep || 1);
-        var tips = lang === 'es'
-          ? (curStep <= 4
-            ? ['Jueguen 3 minutos a cambiar sonidos ("Di sol — ahora cambia /s/ por /c/").', 'Señale debajo de cada sonido de letra mientras su estudiante une palabras cortas en voz alta.']
-            : (curStep <= 10
-              ? ['Lean juntos una página corta: usted lee un párrafo con calma y luego su estudiante lo repite.', 'Cuando aparezca una palabra larga, cubran el final y busquen primero la palabra base.']
-              : ['Identifiquen prefijos y raíces en palabras cotidianas (re-, des-, -ción, port, struct).', 'Haga una pregunta abierta tras 5 minutos de lectura: "¿Cuál fue la pista o razón más fuerte?"']))
-          : (curStep <= 4
-            ? ['Play a 3-minute sound swap game ("Say cat — now change /c/ to /m/").', 'Point under each letter sound as your child blends short words aloud.']
-            : (curStep <= 10
-              ? ['Read a short page together: you read one paragraph smoothly, then they echo it.', 'When a longer word appears, cover the ending and spot the smaller base word first.']
-              : ['Spot prefixes and roots in everyday words (re-, un-, -tion, struct, port).', 'Ask one open question after 5 minutes of reading: "What was the strongest clue or reason?"']));
-        var heading = lang === 'es' ? 'Nota de Progreso de Lectura — ' : 'Reading Progress Note — ';
-        var sub = lang === 'es'
-          ? ('Fecha: ' + escH(dateStr) + ' · Actualización informal de lectura en clase (no es una prueba estandarizada).')
-          : ('Date: ' + escH(dateStr) + ' · Informal classroom reading update (not a standardized test).');
-        var stepLbl = lang === 'es' ? 'Paso Actual de Lectura:' : 'Current Reading Step:';
-        var stepWord = lang === 'es' ? 'Paso ' : 'Step ';
-        var minLbl = lang === 'es' ? 'Práctica Activa Semanal:' : 'Weekly Active Practice:';
-        var minUnit = lang === 'es' ? ' de ' : ' of ';
-        var minEnd = lang === 'es' ? ' minutos' : ' minutes';
-        var ideasTitle = lang === 'es' ? 'Ideas de 5 Minutos en Casa' : '5-Minute At-Home Ideas';
+        var tier = curStep <= 4 ? 'early' : (curStep <= 10 ? 'mid' : 'upper');
+        var tips = i18n.tips[tier];
         var trendHtml = trendByCode[st.code]
-          ? ('<br><strong>' + (lang === 'es' ? 'Nota de Progreso:' : 'Progress Note:') + '</strong> ' + escH(trendByCode[st.code]))
+          ? ('<br><strong>' + escH(i18n.progressLbl) + '</strong> ' + escH(trendByCode[st.code]))
           : '';
         return [
           '<article class="note-page">',
-          '<h1>' + heading + escH(st.displayAlias || st.code) + '</h1>',
-          '<small>' + sub + '</small>',
-          '<div class="box"><strong>' + stepLbl + '</strong> ' + stepWord + escH(curStep) + '<br><strong>' + minLbl + '</strong> ' + escH(st.weeklyMinutes) + minUnit + escH(st.weeklyGoalMin) + minEnd + trendHtml + '</div>',
-          '<div class="box"><strong>' + ideasTitle + '</strong><ul><li>' + escH(tips[0]) + '</li><li>' + escH(tips[1]) + '</li></ul></div>',
+          '<h1>' + escH(i18n.heading) + escH(st.displayAlias || st.code) + '</h1>',
+          '<small>' + escH(i18n.sub(dateStr)) + '</small>',
+          '<div class="box"><strong>' + escH(i18n.stepLbl) + '</strong> ' + escH(i18n.stepWord) + escH(curStep) + '<br><strong>' + escH(i18n.minLbl) + '</strong> ' + escH(st.weeklyMinutes) + escH(i18n.minUnit) + escH(st.weeklyGoalMin) + escH(i18n.minEnd) + trendHtml + '</div>',
+          '<div class="box"><strong>' + escH(i18n.ideasTitle) + '</strong><ul><li>' + escH(tips[0]) + '</li><li>' + escH(tips[1]) + '</li></ul></div>',
           '</article>',
         ].join('\n');
       }).join('\n');
-      var docTitle = lang === 'es' ? 'Notas de Progreso de Lectura para Familias' : 'Class Caregiver Progress Notes';
+      var padRule = i18n.dir === 'rtl' ? 'padding-right:1.25rem;padding-left:0' : 'padding-left:1.25rem';
       return [
-        '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
+        '<!doctype html><html lang="' + lang + '" dir="' + i18n.dir + '"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer">',
         '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">',
-        '<title>' + docTitle + '</title>',
-        '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:44rem;margin:0 auto;padding:1rem;color:#0f172a;line-height:1.55}.note-page{padding:1rem 0;border-bottom:2px dashed #cbd5e1;page-break-after:always}.note-page:last-child{border-bottom:0;page-break-after:auto}h1{font-size:1.35rem;margin:0 0 .25rem}.box{border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1rem;margin:.85rem 0;background:#f8fafc}ul{margin:.4rem 0 0;padding-left:1.25rem}small{color:#475569}@media print{.note-page{border-bottom:0}}</style>',
+        '<title>' + escH(i18n.docTitle) + '</title>',
+        '<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:44rem;margin:0 auto;padding:1rem;color:#0f172a;line-height:1.55}.note-page{padding:1rem 0;border-bottom:2px dashed #cbd5e1;page-break-after:always}.note-page:last-child{border-bottom:0;page-break-after:auto}h1{font-size:1.35rem;margin:0 0 .25rem}.box{border:1px solid #cbd5e1;border-radius:10px;padding:.9rem 1rem;margin:.85rem 0;background:#f8fafc}ul{margin:.4rem 0 0;' + padRule + '}small{color:#475569}@media print{.note-page{border-bottom:0}}</style>',
         '</head><body>',
         pages,
         '</body></html>',
@@ -1420,9 +2093,51 @@
       $('dc-export-class-notes').addEventListener('click', function () {
         var rowsList = Array.isArray(state.lastFilteredStudents) ? state.lastFilteredStudents : [];
         if (!rowsList.length) return;
-        var lang = ($('dc-note-lang') && $('dc-note-lang').value === 'es') ? 'es' : 'en';
+        var lang = normalizeNoteLang($('dc-note-lang') && $('dc-note-lang').value);
         var html = buildCaregiverNotesDocument(rowsList, { lang: lang });
         downloadBlob('class-caregiver-notes-' + String(state.rosterFilter || 'all') + '-' + lang + '.html', html, 'text/html;charset=utf-8');
+      });
+    }
+    if ($('dc-export-conference-zip')) {
+      $('dc-export-conference-zip').addEventListener('click', function () {
+        var rowsList = Array.isArray(state.lastFilteredStudents) ? state.lastFilteredStudents : [];
+        if (!rowsList.length || !window.AlloPacketZip || typeof window.AlloPacketZip.create !== 'function') return;
+        var lang = normalizeNoteLang($('dc-note-lang') && $('dc-note-lang').value);
+        var zip = window.AlloPacketZip.create();
+        var enc = typeof window.TextEncoder === 'function' ? new window.TextEncoder() : null;
+        var toBytes = function (str) {
+          if (enc) return enc.encode(String(str || ''));
+          var out = new Uint8Array(str.length);
+          for (var i = 0; i < str.length; i += 1) out[i] = str.charCodeAt(i) & 255;
+          return out;
+        };
+        zip.add('00_Filtered_Roster_Summary.csv', toBytes(buildFilteredRosterCsv(rowsList)));
+        var activeCls = state.dataset && state.dataset.classDashboards ? state.dataset.classDashboards[state.activeClassId] : null;
+        var reteachHtml = buildSmallGroupReteachHtml(activeCls);
+        if (reteachHtml) zip.add('01_5Min_Small_Group_Reteach.html', toBytes(reteachHtml));
+        rowsList.forEach(function (st, idx) {
+          var num = String(idx + 1).padStart(2, '0');
+          var slug = String(st.displayAlias || st.code || 'learner').replace(/[^a-z0-9_-]/gi, '-');
+          var noteHtml = buildCaregiverNotesDocument([st], { lang: lang });
+          zip.add(num + '_' + slug + '_caregiver_note_' + lang + '.html', toBytes(noteHtml));
+        });
+        var readme = [
+          'AlloFlow District Console — Offline Class Conference Pack (' + new Date().toISOString().slice(0, 10) + ')',
+          'Caregiver note language: ' + lang.toUpperCase() + (lang === 'ar' ? ' (RTL)' : ''),
+          'Included: 00_Filtered_Roster_Summary.csv, ' + (reteachHtml ? '01_5Min_Small_Group_Reteach.html, ' : '') + rowsList.length + ' individual caregiver note(s).',
+          'Every HTML file opens offline with zero scripts and zero network connections (connect-src none).',
+        ].join('\r\n') + '\r\n';
+        zip.add('README-conference-pack.txt', toBytes(readme));
+        var parts = zip.finish();
+        var blob = new Blob(parts, { type: 'application/zip' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'class-conference-pack-' + String(state.activeClassId || 'class').replace(/[^a-z0-9_-]/gi, '-') + '-' + lang + '.zip';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_) {} }, 2500);
       });
     }
     document.addEventListener('keydown', function (e) {
