@@ -1324,6 +1324,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { createSc
     } else if (item.type === 'outline') {
       if (!isObject(data) || !text(data.main) || !Array.isArray(data.branches) || data.branches.length < 2) errors.push(error('invalid-outline', path + '.data', 'outline.data needs main and at least two branches.'));
     } else if (item.type === 'quiz') {
+      // Keep the authored value for a lossless round trip. Readers differ in
+      // how they handle unsupported timing, including showing answers early.
+      var delivery = isObject(data) && data.deliverySettings;
+      if (isObject(delivery) && hasOwn.call(delivery, 'feedbackTiming') &&
+          ['immediate', 'after-submit', 'teacher-release', 'teacher-graded'].indexOf(delivery.feedbackTiming) < 0) {
+        warnings.push({
+          code: 'quiz-feedback-timing-review',
+          path: path + '.data.deliverySettings.feedbackTiming',
+          message: delivery.feedbackTiming === 'after-submission'
+            ? 'Use after-submit for feedback after submission. Older readers may show feedback immediately with after-submission.'
+            : 'Check the quiz feedback setting before sharing. Choose immediate, after-submit, teacher-release or teacher-graded and preview the student view.'
+        });
+      }
       if (!isObject(data) || !Array.isArray(data.questions) || data.questions.length < (profile === 'native' ? 1 : 3)) errors.push(error('invalid-quiz', path + '.data', 'quiz.data needs a nonempty questions array (at least three in text/illustrated profiles).'));
       else eachValidation(data.questions, errors, function (question, index) {
         if (!isObject(question)) { errors.push(error('invalid-quiz-question', path + '.data.questions[' + index + ']', 'Each quiz question must be an object.')); return; }

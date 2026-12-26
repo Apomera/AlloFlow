@@ -53,7 +53,7 @@ describe('researchSuiteOnly presentation (module)', () => {
   });
 
   it('research-only mode drops the tab bar and renames the dialog', () => {
-    expect(ac).toContain('!isIndependentMode && !researchSuiteOnly && /*#__PURE__*/React.createElement("div", {\n      className: "flex border-b border-slate-200 bg-slate-50/50 px-4 shrink-0"');
+    expect(ac).toMatch(/!isIndependentMode && !researchSuiteOnly && \/\*#__PURE__\*\/React\.createElement\("div", \{\s*role: "tablist",[\s\S]{0,160}className: "[^"]*border-b border-slate-200 bg-slate-50\/50 px-4 shrink-0"/);
     expect(ac).toContain("researchSuiteOnly ? '\\u{1F9EA} Research Suite' : ");
   });
 

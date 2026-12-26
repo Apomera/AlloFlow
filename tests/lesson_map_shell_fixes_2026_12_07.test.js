@@ -262,7 +262,7 @@ describe('Lesson Map surface rules in the host', () => {
   it('declares every state the new effects read before them', () => {
     // Dependency arrays and render-time expressions are read during render: a later `const` would throw.
     const at = host.indexOf(START);
-    for (const decl of ['const [sourceViewOpen,', 'const [isProcessing,', 'const [isGeneratingSource,', 'const [isZenMode,', 'const [walkthroughActive,', 'const [activeView,', 'const [isParentMode,', 'const [isIndependentMode,', 'const [lessonMapSurface,']) {
+    for (const decl of ['const [sourceViewOpen,', 'const [isProcessing,', 'const [isGeneratingSource,', 'const isZenMode =', 'const [walkthroughActive,', 'const [activeView,', 'const [isParentMode,', 'const [isIndependentMode,', 'const [lessonMapSurface,']) {
       const declared = host.indexOf(decl);
       expect(declared, decl).toBeGreaterThan(-1);
       expect(declared, decl).toBeLessThan(at);

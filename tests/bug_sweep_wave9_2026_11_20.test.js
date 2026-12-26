@@ -182,7 +182,7 @@ describe('Bug Sweep Wave 9 (2026-11-20) — 61 Fixes Regression Suite', () => {
       // The update notice's Connect & self-test refills an empty URL box from the
       // saved config, and the host handler falls back to mbConfig.url as well.
       expect(shareSrc).toContain("if (typeof setMbUrlInput === 'function' && mbConfig && mbConfig.url && !String(mbUrlInput || '').trim()) {");
-      expect(readSrc('host_handlers_source.jsx')).toContain("__d._alloCleanMailboxUrl(__d.mbUrlInput || __d.mbConfig?.url || '')");
+      expect(readSrc('host_handlers_source.jsx')).toContain("__d._alloCleanMailboxUrl(restoring ? candidate.url : (__d.mbUrlInput || __d.mbConfig?.url || ''))");
 
       const liveSrc = readSrc('view_live_lesson_run_module.js');
       // #9 sendDebriefFinding slices up to 250 and handles pendingConfirmation

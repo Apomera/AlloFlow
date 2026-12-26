@@ -6,12 +6,12 @@ import { execFileSync } from 'node:child_process';
 const read = file => readFileSync(file, 'utf8');
 const hosts = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 // deploy.sh's accepted Git pin, verified against the exact committed module bytes.
-// Re-pinned 2026-12-21: the release pin in AlloFlowANTI.txt names commit 4f86b24e85, which holds these exact bytes
-// (allohaven_module.js updated in ad0d7b53b8; prior pin a1ef194186 retained in verifiedHavenPins).
+// Re-pinned 2026-12-26: commit 0217ae6bad holds the current allohaven_module.js bytes
+// (updated in fb71b713b7; prior 4f86b24e85 pin retained in verifiedHavenPins).
 const publishedHaven = {
-  commit: '4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b',
-  pin: '4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b',
-  sha256: '44c17099193a6c96796a1aa3ebf098ea847ab83708e92d61ee2b7853bd2d7877',
+  commit: '0217ae6bada3fcbb6f7f46b870e562b581e24055',
+  pin: '0217ae6bada3fcbb6f7f46b870e562b581e24055',
+  sha256: '4d874080e983fa255ff7830acf1791bde2ab1f2c0411df7b16a3811779a68225',
 };
 // The plugin is pinned by content: the first 10 hex of the exact Git LF asset's sha256.
 const publishedPlugin = {
@@ -25,6 +25,7 @@ const verifiedHavenPins = [
   // the PR's shallow checkout need not contain that earlier deploy commit.
   { pin: 'f7879418fa', sha256: '8961f5c6d47618d8ef09bd5b0e50de1b6a47168b35e8446e269db09737fc9293' },
   { pin: 'a1ef1941860b6ec773f0dca21590ad9434cf2620', sha256: '7185e283cf7649a48730fcaf08f2257663407838c852a72a55cdb53346dbeedb' },
+  { pin: '4f86b24e85e15ecebc0674b9c4b9ceff06f12c4b', sha256: '44c17099193a6c96796a1aa3ebf098ea847ab83708e92d61ee2b7853bd2d7877' },
   { pin: publishedHaven.pin, sha256: publishedHaven.sha256 },
   { pin: '4a23d7b91', sha256: '8961f5c6d47618d8ef09bd5b0e50de1b6a47168b35e8446e269db09737fc9293' }, // deploy 2026-10-16
 ];

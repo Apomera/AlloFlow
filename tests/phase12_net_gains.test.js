@@ -196,7 +196,7 @@ describe('Phase 12 Wave 2 — Views, modals, focus traps & IME guards', () => {
 
   it('Wave 2B views include ancestor display:none filtering, IME Escape guards, no-print, passive listeners & VolumeBuilder L-block clamp', () => {
     expect(read('view_session_modal_source.jsx')).toContain('liveQrSvg, studentAiLabel, qrLabel, tr');
-    expect(read('view_lesson_plan_source.jsx')).toContain('no-print flex justify-center pb-8');
+    expect(read('view_lesson_plan_source.jsx')).toContain('no-print flex flex-wrap items-center justify-center gap-3 pb-8');
     expect(read('view_history_panel_source.jsx')).toContain('{ capture: true, passive: true }');
     expect(read('view_socratic_chat_source.jsx')).toContain('isComposingRef.current');
     expect(read('view_quiz_source.jsx')).toContain('quizVoiceControlRef');

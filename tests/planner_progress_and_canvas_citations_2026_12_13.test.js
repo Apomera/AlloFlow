@@ -272,7 +272,8 @@ describe('Canvas / WebSearchProvider inline citation matching regression fix', (
         groundingMetadata: canvasMeta,
       });
 
-    const h = makeEngineHarness(callGemini);
+    // Keep targetWords < 150 so the automatic shortfall continuation pass does not add a 4th call.
+    const h = makeEngineHarness(callGemini, { sourceLength: '100' });
     await h.engine.handleGenerateSource();
 
     expect(callGemini).toHaveBeenCalledTimes(3);

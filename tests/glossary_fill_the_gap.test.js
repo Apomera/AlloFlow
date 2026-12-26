@@ -183,7 +183,7 @@ describe('Fill the Gap tile in the glossary', () => {
     const props = glossaryMediaProps({ generatedContent: { id: 'fill-gap', type: 'glossary', language: 'English', data: words }, filteredGlossaryData: words.slice(0, 2).map((w, i) => ({ ...w, _originalIdx: i })), inputText: PASSAGE, ErrorBoundary: ({ children }) => children, ...overrides });
     act(() => root.render(React.createElement(window.AlloModules.GlossaryView, props)));
     cleanup = () => { act(() => root.unmount()); rootElement.remove(); };
-    const openGames = () => click([...rootElement.querySelectorAll('button')].find(b => b.textContent.includes('common.start_game')));
+    const openGames = () => click(rootElement.querySelector('button[aria-controls="glossary-games-tools"]') || [...rootElement.querySelectorAll('button')].find(b => /common\.start_game|Start game/i.test(b.textContent)));
     return { container: rootElement, openGames };
   }
 
